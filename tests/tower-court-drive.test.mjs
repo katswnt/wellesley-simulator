@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as T from '../dist/vendor/three.module.min.js';
+import {geo} from '../dist/map-data.js';
+import {sampleGrid} from '../dist/swimming.js';
+import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {addTowerCourt} from '../dist/tower-court.js';
+import {makeTowerPassages,towerBasin,towerPassageLines,towerPlan} from '../dist/tower-court-passages.js';
+
+import {nearestPortal,walkInRoom} from '../dist/room-directory.js';
+import {crossesThreshold} from '../dist/walk-in.js';
+
+const height=(x,z)=>sampleGrid(geo.dem,x,z);
+const tower=geo.buildings.find(b=>b.name==='Tower Court / Claflin Hall / Severance Hall');
+const {canPass}=makeTowerPassages(height);
+
+test('the College Road drive and Claflin footpath pass through the surveyed footprint',()=>{
+  for(const line of towerPassageLines){
+    for(let i=1;i<line.length;i++){
+      const [x,z]=line[i-1],[tx,tz]=line[i],steps=Math.ceil(Math.hypot(tx-x,tz-z)/.125);
+      for(let j=0;j<=steps;j++){
+        const t=j/steps,px=x+(tx-x)*t,pz=z+(tz-z)*t;
+        assert.ok(contains(tower.poly,px,pz)||edgeDistance(tower.poly,px,pz)<.02);
+        assert.ok(canPass(px,pz,height(px,pz)));
+        assert.ok(canPass(px,pz));
+        assert.equal(canPass(px,pz,height(px,pz)+4.0),false);
+      }
+    }
+  }
+  assert.equal(canPass(...towerBasin),false);
+  assert.equal(canPass(-299.7,77),false);
+});
+
+test('the modeled drive and foot passage admit a continuous eye-level ray in both directions',()=>{
+  const previous=globalThis.document,paint=new Proxy({},{get:()=>()=>paint});
+  globalThis.document={createElement:()=>({getContext:()=>paint})};
+  try{
+    const scene=new T.Scene();
+    const parts=Object.fromEntries(['bricks','stone','trim','roofs'].map(key=>[key,new Batch()]));
+    addTowerCourt(scene,tower,height,parts);
+    for(const batch of Object.values(parts))batch.mesh(scene);
+    scene.updateMatrixWorld(true);
+    const trace=(a,b,y)=>{
+      const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+      const ray=new T.Raycaster(new T.Vector3(a[0],y,a[1]),new T.Vector3(dx/len,0,dz/len),0,len);
+      return ray.intersectObjects(scene.children,false).length;
+    };
+    const lines=[[[-274,36.82],[-265.7,36.82],1.6,5.15],[[-297.71,73.56],[-296.29,83.14],1.6,3.90]];
+    for(const [a,b,eye,above]of lines){
+      const y=height(...a);
+      assert.equal(trace(a,b,y+eye),0);
+      assert.equal(trace(b,a,y+eye),0);
+      assert.ok(trace(a,b,y+above)>0);
+    }
+  }finally{globalThis.document=previous;}
+});
+
+
+test('the rear door opens the Great Hall only after the visitor steps out of the vehicle lane',()=>{
+  const here=(u,v)=>{const [x,z]=towerPlan(u,v);return {x,z,move:'ground'};};
+  const door=nearestPortal(...towerPlan(0,-1.27));
+  assert.equal(door.building.id,'tower-court');
+  assert.equal(walkInRoom(door.building.id),'tower-court-great-hall');
+  // Even diagonal movement in the whole paved lane cannot cross the threshold.
+  for(let u=-2.65;u<2.65;u+=.13)for(let z=-6.42;z<=-1.74;z+=.12){
+    assert.equal(crossesThreshold(door,here(u-.14,z-.15),here(u,z)),false);
+    assert.equal(crossesThreshold(door,here(u+.17,z-.15),here(u,z)),false);
+  }
+  assert.equal(crossesThreshold(door,here(0,-1.74),here(0,-1.56)),true);
+  assert.equal(crossesThreshold(door,here(0,-1.56),here(0,-1.74)),false);
+  assert.equal(canPass(...towerPlan(0,-1.46)),true);
+  assert.equal(canPass(...towerPlan(0,-1.24)),false);
+});

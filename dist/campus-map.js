@@ -1,0 +1,250 @@
+import {davisWalkId} from './exterior-views.js';
+import {drawWalkingTrail} from './walking-trail.js';
+import {inventoryTrees,nearestTree,drawTreeLayer} from './tree-map.js';
+
+// The full map and minimap share a single prepainted campus texture.
+export function createCampusMap({container,geo,image,game,world,locked,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,trail,clearTrail}) {
+  const dialog=document.createElement('dialog');
+  dialog.className='full-campus-map';
+  dialog.setAttribute('aria-labelledby','full-map-title');
+  dialog.innerHTML=`<div class="full-map-heading"><h2 id="full-map-title">Campus map</h2><button data-close aria-label="Close campus map">×</button></div>
+    <div class="full-map-frame"><canvas tabindex="0" aria-label="Campus map. Arrow keys pan, plus and minus zoom, and Space pins the center."></canvas>
+      <button class="tree-toggle" type="button" aria-pressed="false" aria-controls="full-map-trees">Trees</button>
+      <div class="full-map-zoom"><button data-zoom="1.5" aria-label="Zoom in">+</button><button data-zoom="0.666667" aria-label="Zoom out">−</button><button data-fit>Fit</button></div>
+    </div>
+    <div class="full-map-controls"><label>Landmark <select><option value="">Choose a landmark</option></select></label><label class="map-orientation"><input type="checkbox"> North-up minimap</label><p role="status"></p><button data-go>Teleport</button></div>
+    <div class="full-map-walk"><a href="?visit=${davisWalkId}">Walk from Davis courtyard to Lulu</a><button type="button" data-fit-walk hidden>Fit marked walk</button><button type="button" data-end-walk hidden>End walk</button></div>
+    <div id="full-map-trees" hidden>
+      <div class="tree-picker"><select aria-label="Find an inventory tree"><option value="">Find a tree</option></select><button type="button" data-nearest>Nearest to me</button></div>
+      <div class="tree-note" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>`;
+  const style=document.createElement('style');
+  style.textContent=`
+    dialog.full-campus-map{width:min(820px,calc(76dvh + 32px),calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 24px);padding:16px;overflow:auto;background:rgb(12 17 26 / .93);backdrop-filter:blur(18px);color:#fcf9f3;border:1px solid #ffffff40;border-radius:18px;box-shadow:0 12px 65px #0005;font:400 15px/1.3 var(--sim-font,system-ui)}
+    dialog.full-campus-map::backdrop{background:rgb(5 10 21 / .44)}
+    .full-campus-map .full-map-heading,.full-campus-map .full-map-controls{display:flex;align-items:center;gap:12px}
+    .full-campus-map .full-map-heading{justify-content:space-between;padding:0 0 12px}
+    dialog.full-campus-map h2{margin:0;color:inherit;font:500 22px var(--sim-font,system-ui);letter-spacing:0}
+    .full-campus-map button,.full-campus-map select{min-height:36px;border-radius:8px;border:1px solid #fff5;background:#2a3238;color:#fff;padding:5px 10px;font:inherit}
+    .full-campus-map .full-map-heading button{font-size:21px;line-height:1}
+    .full-campus-map button:disabled{opacity:.47}
+    .full-campus-map .full-map-frame{position:relative;background:#c8d2ae;border-radius:9px;overflow:hidden}
+    .full-map-frame canvas{display:block;width:100%;height:auto;aspect-ratio:185 / 171;min-height:165px;touch-action:none;cursor:crosshair}
+    .full-map-zoom{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+    .full-map-zoom button{background:#17232cde;min-width:34px}
+    .full-campus-map .full-map-controls{padding-top:12px;flex-wrap:wrap}
+    .full-campus-map label{display:flex;align-items:center;gap:7px;font:inherit;text-transform:none;letter-spacing:0}.full-campus-map select{max-width:195px}.full-campus-map label.map-orientation{font-size:14px}.map-orientation input{width:16px;height:16px;margin:0;accent-color:#a6cda6}
+    .full-campus-map .full-map-controls p{flex:1 1 175px;margin:0;color:#f8f6ef;font:inherit}
+    .full-campus-map .full-map-controls[hidden]{display:none}
+    .full-campus-map .tree-toggle{position:absolute;top:8px;left:8px;background:#17232cde;min-height:44px}
+    .full-campus-map .tree-toggle[aria-pressed=true]{background:#cdebd4;color:#133f30;border-color:#193f31}
+    .full-campus-map .tree-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+    .full-campus-map .tree-picker select{flex:1;min-width:125px;max-width:350px;width:0}
+    .full-campus-map .tree-picker>*{min-height:44px}
+    .full-campus-map .tree-note{color:#f1f4ec;font:inherit;font-size:14px;line-height:1.4}
+    .full-campus-map .tree-note a{color:#bbe8ce;text-underline-offset:2px}
+    .full-campus-map .tree-note .tree-visit{display:inline-flex;align-items:center;min-height:44px}
+    .full-map-walk{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:5px}
+    .full-map-walk a{display:inline-flex;align-items:center;min-height:44px;color:#c4eeeb;text-underline-offset:3px}
+    .full-campus-map .full-map-walk button{min-height:44px}
+    .full-campus-map [data-go]{background:#eee9df;color:#18242b}
+    @media(max-width:600px){dialog.full-campus-map{padding:10px}.full-campus-map label{font-size:0}.full-campus-map select{font-size:14px;max-width:176px}.full-campus-map .full-map-controls p{font-size:13px;flex-basis:100%;order:3}.full-campus-map [data-go]{margin-left:auto}}
+    @media(max-height:490px){dialog.full-campus-map{width:min(720px,calc(100vw - 24px))}.full-map-frame canvas{height:47dvh;min-height:115px}.full-campus-map .full-map-heading{padding-bottom:5px}.full-campus-map .full-map-controls{padding-top:5px}}
+  `;
+  dialog.prepend(style);container.append(dialog);
+  const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const select=dialog.querySelector('select'),status=dialog.querySelector('[role=status]'),go=dialog.querySelector('[data-go]');
+  const travel=dialog.querySelector('.full-map-controls'),treePanel=dialog.querySelector('#full-map-trees');
+  const treeToggle=dialog.querySelector('.tree-toggle'),treeSelect=treePanel.querySelector('select');
+  const treeNote=treePanel.querySelector('.tree-note'),travelHint=canvas.getAttribute('aria-label');
+  const walkBar=dialog.querySelector('.full-map-walk'),walkLink=walkBar.querySelector('a');
+  const fitWalk=walkBar.querySelector('[data-fit-walk]'),endWalk=walkBar.querySelector('[data-end-walk]');
+  const trees=inventoryTrees(geo);
+  let treeMode=false,selectedTree=null;
+  treeToggle.hidden=!trees.length;
+  for(const [i,tree] of trees.entries())treeSelect.add(new Option(tree.name+' · '+tree.sourceName+' #'+tree.id,String(i)));
+  for(const mark of geo.landmarks)select.add(new Option(mark.name,mark.id));
+  const [west,north,east,south]=geo.bounds;
+  canvas.style.aspectRatio=(east-west)+'/'+(south-north);
+  const midX=(west+east)/2,midZ=(north+south)/2;
+  let centerX=midX,centerZ=midZ,zoom=1,scale=1,width=1,height=1,resume=false;
+  const pointers=new Map();let tap=null;
+  const clamp=(x,l,r)=>Math.max(l,Math.min(r,x));
+  function measure() {
+    const box=canvas.getBoundingClientRect();width=Math.max(1,box.width);height=Math.max(1,box.height);
+    const dpi=Math.min(window.devicePixelRatio||1,2);
+    const w=Math.round(width*dpi),h=Math.round(height*dpi);
+    if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;}
+    scale=Math.min(width/(east-west),height/(south-north))*zoom;
+    const rx=Math.min(width/(2*scale),(east-west)/2),rz=Math.min(height/(2*scale),(south-north)/2);
+    centerX=clamp(centerX,west+rx,east-rx);centerZ=clamp(centerZ,north+rz,south-rz);
+  }
+  const screen=(x,z)=>[(x-centerX)*scale+width/2,(z-centerZ)*scale+height/2];
+  const point=(u,v)=>({x:(u-width/2)/scale+centerX,z:(v-height/2)/scale+centerZ});
+  function draw(){
+    if(!dialog.open)return;
+    measure();
+    ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+    ctx.fillStyle='#b7c4a5';ctx.fillRect(0,0,width,height);
+    const [left,top]=screen(west,north);
+    ctx.drawImage(image,left,top,(east-west)*scale,(south-north)*scale);
+    ctx.font='600 13px system-ui';ctx.textBaseline='middle';ctx.lineJoin='round';
+    const walk=trail?.();
+    if(walk&&!treeMode)drawWalkingTrail(ctx,walk.points,screen);
+    walkBar.hidden=treeMode||Boolean(locked?.());
+    walkLink.hidden=Boolean(walk);fitWalk.hidden=endWalk.hidden=!walk;
+    const used=[];
+    for(const l of geo.landmarks){
+      const [u,v]=screen(l.x,l.z);
+      if(u<0||v<0||u>=width||v>=height)continue;
+      ctx.fillStyle='#634844';ctx.beginPath();ctx.arc(u,v,2.5,0,2*Math.PI);ctx.fill();
+      const label=l.name.replace('Wellesley College ','');
+      const labelWidth=ctx.measureText(label).width;
+      const x=clamp(u+5,3,Math.max(3,width-labelWidth-3));
+      if(used.some(b=>v>b[1]-15&&v<b[1]+15&&x<b[2]+4&&x+labelWidth>b[0]-4))continue;
+      used.push([x,v,x+labelWidth]);ctx.strokeStyle='#e6e6d2';ctx.lineWidth=3;ctx.strokeText(label,x,v);ctx.fillText(label,x,v);
+    }
+    if(walk&&!treeMode){
+      const [u,v]=screen(...walk.points.at(-1));
+      if(u>=0&&u<=width&&v>=0&&v<=height){
+        const name='Lulu entrance',labelWidth=ctx.measureText(name).width;
+        const lx=clamp(u+9,3,width-labelWidth-8),ly=clamp(v,13,height-11);
+        ctx.fillStyle='#22454a';ctx.fillRect(lx-3,ly-9,labelWidth+7,18);
+        ctx.fillStyle='#f8faf0';ctx.fillText(name,lx,ly);
+      }
+    }
+    if(treeMode)drawTreeLayer(ctx,trees,selectedTree,screen,width,height);
+    const here=state(); if(here&&Number.isFinite(here.x)){
+      const [u,v]=screen(here.x,here.z);ctx.save();ctx.translate(u,v);ctx.rotate(Math.PI-(here.yaw||0));
+      ctx.fillStyle='#a03b38';ctx.strokeStyle='#fff9ec';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+    }
+    const pin=marker(); if(pin&&!treeMode){
+      const [u,v]=screen(pin.x,pin.z);ctx.fillStyle='#183e56';ctx.strokeStyle='#fff';ctx.lineWidth=1.7;
+      ctx.beginPath();ctx.moveTo(u,v);ctx.bezierCurveTo(u-2,v-5,u-7,v-7,u-7,v-12);ctx.arc(u,v-12,7,Math.PI,0);ctx.bezierCurveTo(u+7,v-7,u+2,v-5,u,v);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+    go.disabled=!pin||Boolean(locked?.());
+    status.textContent=locked?.()?'Teleport is paused during the landmark circuit.':pin?pin.name||'Pinned location':'Tap the map to place a pin.';
+  }
+  function reset(){centerX=midX;centerZ=midZ;zoom=1;draw();}
+  function fitTrail(){
+    const route=trail?.();if(!route)return reset();
+    const xs=route.points.map(p=>p[0]),zs=route.points.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+    const base=Math.min(width/(east-west),height/(south-north));
+    // Keep the northwestern endpoint below the floating Trees and zoom buttons.
+    const topPad=Math.min(61,height*.32),bottomPad=18,sidePad=Math.min(22,width*.08);
+    zoom=clamp(Math.min((width-2*sidePad)/Math.max(1,x1-x0),(height-topPad-bottomPad)/Math.max(1,z1-z0))/base,1,12);
+    centerX=(x0+x1)/2;centerZ=(z0+z1)/2-(topPad-bottomPad)/(2*base*zoom);draw();
+  }
+  fitWalk.onclick=fitTrail;endWalk.onclick=()=>{clearTrail?.();draw();};
+  walkLink.addEventListener('click',event=>{
+    if(!onWalkRequest||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||locked?.())return;
+    event.preventDefault();close();onWalkRequest();
+  });
+  function zoomAt(u,v,factor){
+    const before=point(u,v);zoom=clamp(zoom*factor,1,12);
+    scale=Math.min(width/(east-west),height/(south-north))*zoom;
+    centerX=before.x-(u-width/2)/scale;centerZ=before.z-(v-height/2)/scale;draw();
+  }
+  function treeDetails(tree,focus=false) {
+    selectedTree=tree;
+    treeSelect.value=tree?String(trees.indexOf(tree)):'';
+    treeNote.replaceChildren();
+    if(tree){
+      const name=document.createElement('strong'),source=document.createElement('a');
+      name.textContent=tree.name;source.href=tree.url;source.target='_blank';source.rel='noreferrer';
+      source.textContent=tree.sourceName+' #'+tree.id;
+      treeNote.append(name,' · ',source,document.createElement('br'),
+        (tree.heightNote??('Estimated height '+Math.round(tree.height)+' m in the 2021 lidar survey.'))+' '+tree.position);
+      if(tree.visitUrl&&!locked?.()){
+        const visit=document.createElement('a');visit.className='tree-visit';visit.href=tree.visitUrl;visit.textContent='Visit this tree';
+        treeNote.append(document.createElement('br'),visit);
+      }
+      if(focus){centerX=tree.x;centerZ=tree.z;zoom=Math.max(zoom,5);}
+    }else{
+      treeNote.textContent='Tap a green dot or choose one of the '+trees.length+' inventory trees.';
+    }
+    draw();
+  }
+  function setTreeMode(enabled) {
+    treeMode=enabled;
+    treeToggle.setAttribute('aria-pressed',String(enabled));treePanel.hidden=!enabled;travel.hidden=enabled;
+    canvas.setAttribute('aria-label',enabled?'Inventory tree map. Arrow keys pan, plus and minus zoom, and Space identifies a tree near the center.':travelHint);
+    if(enabled)treeDetails(selectedTree);
+    else draw();
+  }
+  treeToggle.onclick=()=>setTreeMode(!treeMode);
+  treeSelect.onchange=()=>treeDetails(treeSelect.value===''?null:trees[Number(treeSelect.value)],true);
+  treePanel.querySelector('[data-nearest]').onclick=()=>{
+    const here=state();if(here)treeDetails(nearestTree(trees,here.x,here.z),true);
+  };
+  function drop(u,v){
+    const {x,z}=point(u,v);
+    if(x<west||x>east||z<north||z>south)return;
+    if(treeMode){
+      const tree=nearestTree(trees,x,z,20/scale);
+      treeDetails(tree);
+      if(!tree)treeNote.textContent='No inventory tree here. Tap a green dot or choose Nearest to me.';
+      return;
+    }
+    const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<Math.min(18,8/scale));
+    setMarker(near?{x:near.x,z:near.z,name:near.name}:{x,z});
+    select.value=near?.id||'';draw();
+  }
+  function teleport(){
+    const pin=marker();if(!dialog.open||treeMode||!pin||locked?.()||!world||!game)return false;
+    const safe=world.findSpawn(pin.x,pin.z);
+    if(!safe||!Number.isFinite(safe.x)||!Number.isFinite(safe.z)||!world.canWalk(safe.x,safe.z)){
+      status.textContent='Choose a spot closer to a campus path.';return false;
+    }
+    const dx=pin.x-safe.x,dz=pin.z-safe.z;
+    const yaw=Math.hypot(dx,dz)>2?Math.atan2(dx,dz):state()?.yaw;
+    if(game.teleport(safe.x,safe.z,yaw)===false)return false;
+    clearTrail?.();setMarker(null);close();return true;
+  }
+  function open(){
+    if(dialog.open)return true;
+    if(container.hidden||!game?.state?.active||document.querySelector('dialog[open]'))return false;
+    resume=true;game.pause();if(document.pointerLockElement)document.exitPointerLock();
+    dialog.showModal();orientation.checked=getNorthUp();select.value=geo.landmarks.find(l=>marker()?.name===l.name)?.id||'';reset();if(trail?.()&&!treeMode)fitTrail();canvas.focus({preventScroll:true});return true;
+  }
+  function close(){if(dialog.open)dialog.close();}
+  dialog.addEventListener('close',()=>{pointers.clear();if(resume){resume=false;game?.resume();}});
+  dialog.querySelector('[data-close]').onclick=close;dialog.querySelector('[data-fit]').onclick=reset;
+  dialog.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoomAt(width/2,height/2,Number(b.dataset.zoom)));
+  const orientation=dialog.querySelector('.map-orientation input');
+  orientation.onchange=()=>setNorthUp(orientation.checked);
+  select.onchange=()=>{const mark=geo.landmarks.find(l=>l.id===select.value);if(!mark)return;setMarker({x:mark.x,z:mark.z,name:mark.name});centerX=mark.x;centerZ=mark.z;draw();};
+  go.onclick=teleport;
+  const local=e=>{const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];};
+  const pair=()=>{const [a,b]=pointers.values();return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];};
+  canvas.onpointerdown=e=>{if(e.button!==0)return;const p=local(e);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);tap=pointers.size===1?p:null;};
+  canvas.onpointermove=e=>{
+    const old=pointers.get(e.pointerId);if(!old)return;
+    const next=local(e),oldPair=pointers.size===2?pair():null;pointers.set(e.pointerId,next);
+    if(oldPair){const now=pair();centerX-=(now[0]-oldPair[0])/scale;centerZ-=(now[1]-oldPair[1])/scale;zoomAt(now[0],now[1],now[2]/Math.max(oldPair[2],1));}
+    else if(pointers.size===1){
+      if(tap&&Math.hypot(next[0]-tap[0],next[1]-tap[1])<5)return;
+      const from=tap||old;tap=null;centerX-=(next[0]-from[0])/scale;centerZ-=(next[1]-from[1])/scale;draw();
+    }
+  };
+  canvas.onpointerup=e=>{if(pointers.has(e.pointerId)&&tap)drop(...local(e));tap=null;pointers.delete(e.pointerId);};
+  canvas.onpointercancel=e=>{tap=null;pointers.delete(e.pointerId);};
+  canvas.addEventListener('wheel',e=>{e.preventDefault();zoomAt(...local(e),Math.exp(clamp(-e.deltaY*.002,-1,1)));},{passive:false});
+  dialog.addEventListener('keydown',e=>{
+    if(e.code==='KeyM'||e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
+    if(e.target!==canvas)return;
+    const step=Math.min(width,height)*.12/scale;
+    switch(e.key){
+      case 'ArrowLeft':centerX-=step;break;case 'ArrowRight':centerX+=step;break;
+      case 'ArrowUp':centerZ-=step;break;case 'ArrowDown':centerZ+=step;break;
+      case '+':case '=':zoomAt(width/2,height/2,1.5);break;case '-':zoomAt(width/2,height/2,1/1.5);break;
+      case 'Home':reset();break;case ' ':drop(width/2,height/2);break;case 'Enter':if(treeMode)drop(width/2,height/2);else teleport();break;default:return;
+    }
+    e.preventDefault();e.stopPropagation();draw();
+  });
+  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)close();});
+  const observer=new ResizeObserver(()=>draw());observer.observe(canvas);
+  return {open,close,teleport,draw,get isOpen(){return dialog.open;},dispose(){resume=false;close();observer.disconnect();dialog.remove();}};
+}

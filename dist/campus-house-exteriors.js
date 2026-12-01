@@ -1,0 +1,282 @@
+// Slater: College campus map and Wellesley Historical Commission, Agora House
+// (2016, Town Document 42745). Weaver: College campus map and Aimin Tang's
+// 2025 street photograph. Simpson: WCW Research & Action Annual Report 2025.
+// The 2021 roof is retained on the original cottage. The north half of the
+// shared survey predates the replacement health center completed in 2025.
+import {addSurveyRoof,surveyEaves} from './survey-roof.js';
+import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
+
+const cream='#e4ded0', warmWhite='#d9d9c9', slate='#797c80', timber='#715746', brick='#ad7566';
+const active=new Map([[63,'slater'],[69,'weaver'],[77,'simpson']]);
+
+function makeFace(a,b,orientation,trim){
+  const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),u=dx/len,v=dz/len;
+  const p=(x,y,d=0)=>[a[0]+x*u+v*orientation*d,y,a[1]+x*v-u*orientation*d];
+  const quad=(q,tone,batch=trim)=>batch.quad(...q.map(pt=>p(...pt)),tone);
+  const rect=(l,r,lo,hi,d,tone)=>quad([[l,lo,d],[r,lo,d],[r,hi,d],[l,hi,d]],tone);
+  const tri=(l,r,t,tone)=>trim.tri(p(...l),p(...r),p(...t),tone);
+  const box=(l,r,lo,hi,back,front,tone)=>{
+    rect(l,r,lo,hi,front,tone);
+    for(const x of [l,r])quad([[x,lo,back],[x,lo,front],[x,hi,front],[x,hi,back]],tone);
+    quad([[l,hi,back],[l,hi,front],[r,hi,front],[r,hi,back]],tone);
+    quad([[l,lo,back],[l,lo,front],[r,lo,front],[r,lo,back]],tone);
+  };
+  const bar=(a,b,w,d,tone)=>{
+    const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),ox=-dy*w/(length*2),oy=dx*w/(length*2);
+    quad([[a[0]+ox,a[1]+oy,d],[a[0]-ox,a[1]-oy,d],[b[0]-ox,b[1]-oy,d],[b[0]+ox,b[1]+oy,d]],tone);
+  };
+  return {p,quad,rect,tri,box,bar,len};
+}
+
+function sash(f,x,y,w,h,d,frame=cream,cols=2,rows=4){
+  f.rect(x-w/2-.075,x+w/2+.075,y-.07,y+h+.075,d,frame);
+  f.rect(x-w/2,x+w/2,y,y+h,d+.012,'#526766');
+  f.rect(x-w/2+.025,x+w/2-.025,y+h*.50,y+h-.025,d+.016,'#819696');
+  for(let j=1;j<cols;j++){const c=x-w/2+w*j/cols;f.rect(c-.016,c+.016,y,y+h,d+.025,frame);}
+  for(let j=1;j<rows;j++){const c=y+h*j/rows,thickness=j===rows/2?.026:.013;f.rect(x-w/2,x+w/2,c-thickness,c+thickness,d+.026,frame);}
+  f.box(x-w/2-.11,x+w/2+.11,y-.115,y-.065,d-.015,d+.065,frame);
+}
+
+function fanlight(f,x,y,r,d,tone){
+  const n=12;
+  for(let j=0;j<n;j++){
+    const a=Math.PI*j/n,b=Math.PI*(j+1)/n;
+    const at=(v,k)=>[x+k*Math.cos(v),y+k*Math.sin(v),d];
+    f.tri([x,y,d],at(a,r),at(b,r),'#718687');
+    f.quad([at(a,r),at(a,r+.085),at(b,r+.085),at(b,r)],tone);
+  }
+  for(let j=1;j<6;j++){const a=j*Math.PI/6;f.bar([x,y],[x+r*Math.cos(a),y+r*Math.sin(a)],.036,d+.025,tone);}
+}
+function column(f,x,depth,lo,hi,r,tone){
+  const levels=[[lo,r*1.29],[lo+.095,r*1.29],[lo+.13,r*.99],[hi-.24,r*.84],[hi-.19,r],[hi-.13,r*1.18],[hi,r*1.18]],n=12;
+  for(let j=1;j<levels.length;j++)for(let k=0;k<n;k++){
+    const at=(l,c)=>[x+l[1]*Math.cos(c*Math.PI*2/n),l[0],depth+l[1]*Math.sin(c*Math.PI*2/n)];
+    f.quad([at(levels[j-1],k),at(levels[j-1],k+1),at(levels[j],k+1),at(levels[j],k)],tone);
+  }
+}
+function gable(f,x,w,y,rise,d,back,infill,edge){
+  const l=x-w/2,r=x+w/2;
+  f.tri([l,y,d],[r,y,d],[x,y+rise,d],infill);
+  for(const a of [l,r]){
+    f.quad([[a,y,back],[a,y,d],[x,y+rise,d],[x,y+rise,back]],slate);
+    f.bar([a,y],[x,y+rise],.13,d+.028,edge);
+  }
+  f.box(l,r,y-.13,y+.025,back,d+.09,edge);
+}
+function entranceDoor(f,x,y,w,h,d,frame,paint,glazed=false){
+  f.rect(x-w/2-.12,x+w/2+.12,y,y+h+.14,d,frame);f.rect(x-w/2,x+w/2,y+.025,y+h,d+.012,paint);
+  if(glazed)sash(f,x,y+h*.48,w*.71,h*.42,d+.033,paint,2,2);
+  else for(const a of [-1,1])for(const [lo,hi]of [[.10,.47],[.52,.88]])f.rect(x+a*w*.22-w*.165,x+a*w*.22+w*.165,y+h*lo,y+h*hi,d+.029,'#684d3d');
+  f.rect(x+w*.31,x+w*.37,y+.91,y+1.045,d+.049,'#b59e63');
+}
+function shrub(f,x,d,y,r,h,seed){
+  const base=[],middle=[],n=8,greens=['#65734f','#718157','#546945','#768654'];
+  for(let j=0;j<n;j++){
+    const a=j*Math.PI*2/n,t=.89+.13*Math.sin(seed+7*j);
+    base.push([x+Math.cos(a)*r*.64,y-.20,d+Math.sin(a)*r*.43]);
+    middle.push([x+Math.cos(a)*r*t,y+h*(.45+.11*Math.sin(seed+j*4)),d+Math.sin(a)*r*.57*t]);
+  }
+  for(let j=0;j<n;j++){const k=(j+1)%n,color=greens[(seed+j)%4];f.quad([base[j],base[k],middle[k],middle[j]],color);f.tri(middle[j],middle[k],[x-.1,y+h,d],color);}
+}
+function cladding(f,lo,top,tone,spacing=.23,offset=.045){
+  for(let y=lo+.18;y<top-.13;y+=spacing)f.rect(0,f.len,y,y+.012,offset,tone);
+}
+
+function approach(f,x,halfWidth,near,far,tone){
+  // Follow the surveyed incline beneath the photographed entrance walk.
+  for(let d=near;d<far;d+=1.25){
+    const end=Math.min(far,d+1.25);
+    f.quad([[x-halfWidth,f.ground(x-halfWidth,d)+.105,d],[x+halfWidth,f.ground(x+halfWidth,d)+.105,d],
+      [x+halfWidth,f.ground(x+halfWidth,end)+.105,end],[x-halfWidth,f.ground(x-halfWidth,end)+.105,end]],tone);
+  }
+}
+function slater(f,i,y,top){
+  const front=i===0;
+  if(Math.abs(top[0]-top[1])<.5)f.box(0,f.len,Math.min(...top)-.22,Math.min(...top)-.09,-.03,.13,cream);
+  if(!front){
+    const n=Math.floor(f.len/3.9);for(let j=0;j<n;j++)sash(f,(j+.5)*f.len/n,y+1.03,1.12,2.57,.08,cream,3,5);return;
+  }
+  const x=5.72,floor=y+.24,w=5.75,header=floor+5.25;
+  // The two taller lights have an opening fan and short flanking sidelights.
+  for(const t of [1.84,10.53]){
+    sash(f,t,floor+.65,.92,1.98,.12,cream,3,5);
+    fanlight(f,t,floor+2.66,.47,.15,cream);
+    for(const k of [-1,1])sash(f,t+k*.82,floor+.68,.40,1.78,.12,cream,1,5);
+    f.box(t-1.15,t+1.15,floor+2.45,floor+2.58,.02,.18,cream);
+  }
+  for(let s=0;s<3;s++)f.box(x-w*.54,x+w*.54,y-.12,y+.02+s*.06,.03,2.09-.28*s,'#c6c4b5');
+  f.rect(x-1.43,x+1.43,floor,floor+3.74,.045,'#b2c7bd');
+  f.box(x-1.43,x+1.43,floor+3.68,floor+3.82,.018,.15,cream);
+  for(const d of [.43,1.67])for(const k of [-1,1])column(f,x+k*(d>1?2.05:1.63),d,floor,header-.16,.256,cream);
+  f.box(x-w/2,x+w/2,header-.27,header+.03,-.02,2.03,cream);
+  gable(f,x,w+.24,header+.035,1.19,2.06,-.10,'#a1b7ad',cream);
+  entranceDoor(f,x,floor,1.29,2.55,.12,cream,'#654835');
+  sash(f,x,floor+2.60,1.30,.36,.13,cream,4,1);
+  f.box(x-w*.53,x+w*.53,y-.20,floor-.06,.04,2.49,'#bdbbb0');
+  for(const k of [-1,1]){const t=x+k*(w*.52);f.box(t-.034,t+.034,y+.17,y+.94,1.83,1.90,'#505b54');f.box(t-.030,t+.030,y+.91,y+.96,.42,1.91,'#505b54');}
+  approach(f,x,w*.44,2.48,9.06,'#b7b5a8');
+  for(const t of [1.0,11.9])shrub(f,t,.79,y-.06,.76,.56,Math.round(t*18));
+}
+
+function weaverEntrance(f,y){
+  const x=f.len*.51,w=f.len+.12,base=y+.21,eave=y+2.76,back=-2.92;
+  // The survey marks the roof perimeter of this open porch. Recess its door
+  // behind the column line, and leave the existing visitor trigger at the step.
+  const sideL=-2.50,sideR=f.len+2.21,facade=-1.70,head=y+8.80;
+  f.box(sideL,sideR,base-.7,head,facade-3.60,facade,'#d3d4c8');
+  for(let h=base+.12;h<head-.09;h+=.183)f.rect(sideL,sideR,h,h+.014,facade+.018,'#b0b4a8');
+  f.box(sideL-.12,sideR+.12,head-.18,head+.09,facade-.33,facade+.19,'#c4c7b8');
+  f.quad([[sideL-.16,head+.09,facade+.14],[sideR+.16,head+.09,facade+.14],[sideR-2.34,head+2.51,facade-2.75],[sideL+2.21,head+2.51,facade-2.75]],'#767973');
+  for(const t of [sideL+1.20,x,sideR-1.23]){
+    sash(f,t,y+4.13,1.10,1.51,facade+.058,cream,2,3);
+    if(t===x){
+      sash(f,t,y+6.05,1.15,1.60,facade+.058,cream,2,2);
+      fanlight(f,t,y+7.68,.575,facade+.081,cream);
+    }else sash(f,t,y+6.54,1.10,1.48,facade+.058,cream,2,3);
+  }
+  f.rect(0,f.len,y-.45,eave+.14,facade+.025,'#c7c9bc');
+  for(const a of [-1,1]){
+    entranceDoor(f,x+a*.57,base,1.05,2.08,facade+.08,'#b1b3a5','#544c3c',true);
+    f.box(x+a*2.21-.56,x+a*2.21+.56,y-.06,base+.97,back+.19,-.10,'#c1c2b3');
+    for(const v of [-.29,.29])column(f,x+a*2.21+v,-.18,base+.98,eave-.08,.17,cream);
+  }
+  f.box(-.12,f.len+.12,eave-.19,eave+.06,back,.17,cream);
+  gable(f,x,w+.15,eave+.07,1.27,.19,back,'#cbd0c3','#bfc3b5');
+  for(let j=0;j<6;j++){const rise=.13+j*.16,span=(1-rise/1.27)*w/2;f.rect(x-span,x+span,eave+.07+rise,eave+.083+rise,.21,'#aab0a5');}
+  // A low semicircular sign panel sits in the shingled porch pediment.
+  for(let j=0;j<12;j++){
+    const a=j*Math.PI/12,b=(j+1)*Math.PI/12;
+    f.tri([x,eave+.16,.24],[x+.87*Math.cos(a),eave+.16+.50*Math.sin(a),.24],[x+.87*Math.cos(b),eave+.16+.50*Math.sin(b),.24],'#dedecf');
+  }
+  f.rect(x-.92,x+.92,eave+.06,eave+.24,.28,'#d3d4c6');
+  for(let j=0;j<3;j++)f.box(x-1.73,x+1.73,y-.14,y-.01+j*.09,back,.64-j*.21,'#9a9b8b');
+  for(const t of [-.75,f.len+1.38])shrub(f,t,.80,y-.10,1.16,.79,Math.round(t+24));
+}
+function weaver(f,i,y,eTop){
+  if(i>=10&&i<=12){if(i===11)weaverEntrance(f,y);return;}
+  const top=Math.min(...eTop),base=43.28;
+  cladding(f,y-.45,top,'#b5b7aa',.19);f.rect(0,f.len,top-.20,top-.03,.072,warmWhite);
+  const n=Math.floor((f.len+.46)/2.78);
+  for(let j=0;j<n;j++){
+    const x=(j+.5)*f.len/n;
+    for(const lo of [base+.66,base+3.53,base+6.39]){
+      if(lo+1.54>f.top(x)-.23||lo+.5<y)continue;
+      sash(f,x,lo,1.05,1.55,.08,cream,2,3);
+    }
+  }
+  for(const t of [.075,f.len-.075])f.rect(t-.06,t+.06,y-.25,top-.08,.077,'#dddbcf');
+}
+
+function simpsonFront(f,y){
+  const entry=3.76,split=y+3.20,creamwood='#bba280',dark='#6b5140',pale='#bdaa8e';
+  function timberBay(l,r,at,top,depth,number){
+    f.box(l,r,split,top,-.05,depth,pale);
+    for(let j=0;j<=number;j++){
+      const t=l+(r-l)*j/number;f.rect(t-.061,t+.061,split,top,depth+.020,dark);
+    }
+    for(const ht of [split+.05,split+.36,split+(top-split)*.52,top-.25])f.rect(l,r,ht,ht+.115,depth+.037,dark);
+    for(const lo of [split+.54,split+(top-split)*.52+.31]){
+      if(lo+1.56>top-.17)continue;
+      sash(f,at,lo,1.18,1.54,depth+.07,dark,2,3);
+    }
+  }
+  const towerL=7.05,towerR=12.97,head=y+9.17;
+  timberBay(towerL,towerR,9.75,head,.48,7);
+  f.box(towerL-.14,towerR+.14,head-.15,head+.09,-.25,.65,dark);
+  // The front hip meets a short ridge set back from the eaves.
+  const peak=[10.15,head+3.58,-1.28];
+  f.tri([towerL-.18,head,.67],[towerR+.18,head,.67],peak,slate);
+  for(const t of [towerL-.18,towerR+.18])f.tri([t,head,.67],[t,head,-3.55],peak,slate);
+  timberBay(.05,3.90,1.52,y+5.87,.34,6);
+  timberBay(12.97,f.len,13.95,y+5.60,.17,3);
+  f.rect(3.92,7.05,split,y+5.70,.039,'#89796a');
+  sash(f,5.82,split+.49,1.08,1.49,.09,dark,2,3);
+  const dorm=1.49,dormY=y+6.40;
+  f.box(dorm-1.02,dorm+1.02,dormY-.2,dormY+1.76,-1.18,.075,'#ad876d');
+  sash(f,dorm,dormY+.02,1.02,1.45,.105,dark,2,3);
+  gable(f,dorm,2.32,dormY+1.78,1.08,.17,-1.75,'#ad876d',dark);
+  for(const at of [1.24,9.77,13.78]){
+    sash(f,at,y+.68,1.00,1.72,.105,dark,2,4);fanlight(f,at,y+2.4,.49,.125,dark);
+  }
+  const w=3.70,front=1.43,header=y+2.68;
+  entranceDoor(f,entry,y+.23,1.18,2.18,.12,dark,'#594334',true);
+  for(let n=0;n<3;n++)f.box(entry-w*.45,entry+w*.45,y-.15,y+.03+n*.09,.05,2.18-n*.24,'#546f60');
+  for(const k of [-1,1]){
+    const t=entry+k*(w*.5-.22);f.box(t-.19,t+.19,y+.12,y+.92,.95,front+.10,creamwood);
+    for(const d of [front-.12,.31])column(f,t,d,y+.91,header-.10,.125,creamwood);
+  }
+  gable(f,entry,w+.13,header,.68,front+.19,.04,'#806e54',creamwood);
+  for(let k=-3;k<=3;k++)f.bar([entry,header+.025],[entry+k*.36,header+.57-Math.abs(k)*.122],.064,front+.23,creamwood);
+  approach(f,entry,w*.47,2.12,8.10,'#a5a69b');
+  for(const [t,w,h] of [[-.17,1.36,1.18],[.72,.78,.75],[6.34,.69,.60],[12.17,1.11,.85],[13.51,1.52,1.21],[14.77,1.17,.94]])shrub(f,t,.84,y-.17,w,h,Math.abs(Math.round(t+36)));
+}
+function simpson(f,i,y,eTop){
+  if(i===6){simpsonFront(f,y);return;}
+  const cottage=i>=4&&i<=12,minTop=Math.min(...eTop),start=cottage?45.37:41.4,split=48.52;
+  if(cottage){
+    const top=Math.min(minTop-.15,54.35);
+    f.rect(0,f.len,split,top,.058,'#b49e82');
+    const n=Math.max(1,Math.round(f.len/.82));
+    for(let j=0;j<=n;j++){const t=j*f.len/n;f.rect(t-.052,t+.052,split,top,.079,timber);}
+    for(const at of [split+.03,split+.29,51.40,top-.16])if(at+.16<=top)f.rect(0,f.len,at,at+.12,.093,timber);
+  }
+  const n=Math.floor((f.len+.35)/(cottage?3.0:4.35));for(let j=0;j<n;j++){
+    const t=f.len*(j+.5)/n;
+    for(const lo of [start+.68,start+3.65,start+6.45]){
+      if(lo+1.44>f.top(t)-.25||lo+.50<y)continue;
+      sash(f,t,lo,cottage?1.01:1.38,1.45,.13,cottage?timber:'#b9b6a8',2,3);
+    }
+  }
+}
+
+export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
+  const buildings=new Map([...active].map(([index,style])=>[geo.buildings[index],style]));
+  return building=>{
+    const style=buildings.get(building);if(!style||!building.roofSurvey)return false;
+    const poly=building.poly,roof=building.roofSurvey,eave=surveyEaves(roof),base=Math.min(...poly.map(p=>hAt(...p)))-.45;
+    const orientation=Math.sign(poly.reduce((n,p,i)=>{const q=poly[(i+1)%poly.length];return n+p[0]*q[1]-q[0]*p[1];},0));
+    const faces=poly.map((a,i)=>makeFace(a,poly[(i+1)%poly.length],orientation,trim));
+    // Survey eave samples contain the gable heads and varying roof heights,
+    // including the two distinct raised volumes on the cottage front.
+    for(const edge of roof.edges){
+      for(let j=0;j<edge.length;j++){
+        const point=k=>roof.v.slice(3*k,3*k+3).map(x=>x/10);
+        const ends=[point(edge[j]),point(edge[(j+1)%edge.length])];
+        const kept=style==='simpson'?cottageWall(...ends):ends;
+        if(!kept)continue;
+        const [p,q]=kept,x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;
+        if(style==='weaver'&&x>260.12&&x<267.21&&z<284.18)continue;
+        const batch=style==='simpson'?bricks:trim,tone=style==='simpson'?brick:style==='weaver'?'#d3d4c8':'#a3c5c6';
+        const length=Math.hypot(q[0]-p[0],q[2]-p[2]);
+        if(style==='simpson'){
+          // On the front the survey's roof boundary runs through pitched
+          // surfaces. The photographs distinguish these slate slopes from
+          // the masonry ground storey and the timber wall panels below.
+          const front=faces[6],a=front.p(0,0),end=front.p(front.len,0);
+          const tx=(end[0]-a[0])/front.len,tz=(end[2]-a[2])/front.len;
+          const along=(x-a[0])*tx+(z-a[2])*tz,off=Math.abs((x-a[0])*tz-(z-a[2])*tx);
+          if(off<.19&&along>=-.05&&along<=front.len+.05){
+            const split=hAt(326.6,49.3)+3.2;
+            batch.quad([p[0],base,p[2]],[q[0],base,q[2]],[q[0],split,q[2]],[p[0],split,p[2]],tone,[[0,0],[length/3.5,0],[length/3.5,(split-base)/3.5],[0,(split-base)/3.5]]);
+            trim.quad([p[0],split,p[2]],[q[0],split,q[2]],q,p,slate);continue;
+          }
+        }
+        batch.quad([p[0],base,p[2]],[q[0],base,q[2]],q,p,tone,[[0,0],[length/3.5,0],[length/3.5,(q[1]-base)/3.5],[0,(p[1]-base)/3.5]]);
+      }
+    }
+    if(style==='simpson'){
+      addCottageRoof(roofs,roof,'#666673');
+      addKaoExterior({bricks,trim,roofs},hAt,makeFace,shrub);
+    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370');
+    faces.forEach((f,i)=>{
+      const p=f.p(f.len/2,0),y=hAt(p[0],p[2]);
+      f.ground=(t,d)=>{const q=f.p(t,0,d);return hAt(q[0],q[2]);};
+      f.top=t=>{const pt=f.p(t,0);return eave(pt[0],pt[2],base+4);};
+      const eTop=[f.top(.01),f.top(f.len-.01)];
+      if(style==='slater')slater(f,i,y,eTop);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop);
+    });
+    return true;
+  };
+}
+
+export {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding};

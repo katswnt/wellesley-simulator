@@ -1,0 +1,132 @@
+import * as T from './vendor/three.module.min.js';
+import {botanicBeds,mirrorPondCherry} from './botanic-beds.js';
+import {makeMirrorPondCherry} from './mirror-pond-cherry.js';
+import {Batch,contains,seeded} from './landscape-kit.js';
+
+// A tile contains a hand-coded spray of branching stems and leaves, flower
+// spikes or needles. Crossing, offset sprays give each clump a volume at eye
+// level and keep all planting in a collection in one cutout draw.
+const palettes={
+  orchard:[0,0,1,12,13,14], edibles:[12,12,0,1,11,14], berries:[1,1,1,12,14],
+  herbs:[12,12,12,13,8,9,11], flowers:[8,8,9,9,10,11,12], pollinator:[8,8,10,10,9,11],
+  conifers:[4,4,5,6,7,7],juniper:[6,6,7,4,5],native:[0,0,1,13,13],
+  hydrangea:[2,2,2,0],deutzia:[0,0,0,13],smoke:[3,3,3,0],holly:[0,0,0,1],
+  perennial:[10,10,11,12,13,8],rhododendron:[0,0,0,0,13],azalea:[0,0,0,3,13],wetland:[15,15,11,13]
+};
+const plantSize=[
+  [1.18,1.48],[1.04,1.13],[1.32,1.29],[1.55,1.82],[1.1,1.66],[.91,1.28],[1.76,.63],[1.36,.91],
+  [.58,1.06],[.54,1.03],[.58,.72],[.55,.81],[.69,.59],[.72,.66],[1.12,1.27],[.36,.45]
+];
+export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
+  const rng=seeded(31429),groups=new Map(),tiles=[];
+  let requested=false;
+  const atlas=new T.Texture();
+  function loadAtlas(){
+    if(requested||typeof Image==='undefined')return;requested=true;
+    const photo=new Image();
+    photo.onload=()=>{atlas.image=photo;atlas.needsUpdate=true;};
+    photo.src='./assets/garden-planting.webp';
+  }
+  atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
+  const material=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide,alphaTest:.37,vertexColors:true});
+  material.alphaToCoverage=true;
+  const tint=new T.Color();
+  function vertex(batch,p,uv,color){batch.pos.push(...p);batch.uv.push(...uv);batch.col.push(color.r,color.g,color.b);}
+  function spray(batch,x,y,z,w,h,angle,tile,brightness){
+    const dx=Math.cos(angle)*w/2,dz=Math.sin(angle)*w/2,lean=(rng()-.5)*w*.11;
+    if(!batch)return;
+    const a=[x-dx,y,z-dz],b=[x+dx,y,z+dz],c=[x+dx+lean,y+h,z+dz],d=[x-dx+lean,y+h,z-dz];
+    const u=(tile%4)/4,v=1-(Math.floor(tile/4)+1)/4,margin=.0011;
+    const left=u+margin,right=u+.25-margin,lo=v+margin,hi=v+.25-margin;
+    const color=tint.setRGB(brightness,brightness,brightness);
+    for(const [p,uv] of [[a,[left,lo]],[b,[right,lo]],[d,[left,hi]],[b,[right,lo]],[c,[right,hi]],[d,[left,hi]]])vertex(batch,p,uv,color);
+  }
+  const safe=(x,z,r)=>!isSolid(x,z,r)&&!isWet(x,z)&&!nearPath(x,z,r);
+  const ground=(x,z,dy)=>[x,hAt(x,z)+dy,z];
+  for(const bed of botanicBeds){
+    const {collection,kind,poly,rx,rz}=bed,area=Math.PI*rx*rz;
+    if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],plants:0,soil:new Batch(),stones:new Batch()});
+    const batch=groups.get(collection),{soil,stones}=batch,species=palettes[kind];
+    const conifer=kind==='conifers'||kind==='juniper';
+    // Each bed is sampled in square metres, independently of the camera.
+    // Grasses and herbaceous perennials form drifts; woody plants are spaced further apart.
+    const density=conifer?.36:['flowers','herbs','pollinator','perennial','wetland'].includes(kind)?3.2:1.12;
+    const spots=[];
+    for(let i=0;i<Math.ceil(area*density*2);i++){
+      const a=rng()*Math.PI*2,r=Math.sqrt(rng()),u=rx*r*Math.cos(a),v=rz*r*Math.sin(a);
+      const cos=Math.cos(bed.angle),sin=Math.sin(bed.angle),x=bed.x+u*cos-v*sin,z=bed.z+u*sin+v*cos;
+      const drift=kind==='flowers'||kind==='pollinator';
+      const index=drift&&rng()<.77?Math.floor((u+rx)*1.25+Math.floor((v+rz)*.57)*2.0)%species.length:Math.floor(rng()*species.length);
+      const tile=species[index],scale=.80+rng()*.41;
+      const w=plantSize[tile][0]*scale*(.85+rng()*.36),h=plantSize[tile][1]*scale;
+      if(!contains(poly,x,z)||!safe(x,z,w*.38+.10))continue;
+      const spacing=conifer?w*.72:w*.45;
+      if(spots.some(p=>(p[0]-x)**2+(p[1]-z)**2<spacing*spacing))continue;
+      spots.push([x,z]);
+      const base=hAt(x,z),turn=rng()*Math.PI;
+      // Keep the photographed ground open beneath the cherry. Consume the
+      // same seeded samples for culled shrubs so other beds keep their layout.
+      const visible=collection!=='mirror'||Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)>=mirrorPondCherry.radius+w*.35;
+      const n=conifer?6:tile<=3||tile===14?5:4;
+      for(let j=0;j<n;j++){
+        const angle=turn+Math.PI*j/n+(rng()-.5)*.17;
+        const off=w*(.03+.14*rng()),dx=Math.cos(angle),dz=Math.sin(angle);
+        spray(visible?batch:null,x-dz*off,base-.018,z+dx*off,w*(.88+.22*rng()),h*(.84+.18*rng()),angle,tile,.84+.31*rng());
+      }
+      if(visible)batch.plants++;
+    }
+    // Scatter low, warm soil between stems only. A tessellated patch cannot
+    // cross a mapped path or sloped lawn simply because its centre was clear.
+    if(collection==='edible'||collection==='creighton'||collection==='molly'){
+      const rmax=Math.max(rx,rz)*1.11,step=.72;
+      for(let x=bed.x-rmax;x<bed.x+rmax;x+=step)for(let z=bed.z-rmax;z<bed.z+rmax;z+=step){
+        const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
+        if(!corners.every(p=>contains(poly,...p)&&safe(...p,.12)))continue;
+        soil.quad(...corners.map(p=>ground(...p,.035)),rng()<.51?'#695b43':'#74634a');
+      }
+    }
+    // WCBG's photograph shows large, rough stones along sections of the
+    // teaching-garden path. Break the edging where a walking lane enters.
+    if(collection==='edible'&&['flowers','herbs'].includes(kind)){
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+        if(length<.37||rng()<.30)continue;
+        const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+        if(!safe(x,z,.47))continue;
+        const width=.12+.11*rng(),n=[dz/length*width,-dx/length*width];
+        const points=[[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]],[a[0]-n[0],a[1]-n[1]]];
+        const high=points.map(p=>ground(...p,.10+.14*rng())),c=rng()<.5?'#9c9985':'#8a8878';
+        stones.quad(...high,c);
+        for(let j=0;j<4;j++){const k=(j+1)%4;stones.quad(ground(...points[j],-.04),ground(...points[k],-.04),high[k],high[j],c);}
+      }
+    }
+  }
+  for(const [name,b] of groups){
+    if(!b.plants)continue;
+    const geom=new T.BufferGeometry();
+    for(const [key,data,n] of [['position',b.pos,3],['color',b.col,3],['uv',b.uv,2]])geom.setAttribute(key,new T.Float32BufferAttribute(data,n));
+    // Leaf cards represent foliage lit from above and both sides instead of
+    // a flat, dark sheet when the camera walks around a flower head.
+    const normals=new Float32Array(b.pos.length);
+    for(let i=0;i<normals.length;i+=3)normals[i+1]=1;
+    geom.setAttribute('normal',new T.BufferAttribute(normals,3));geom.computeBoundingSphere();
+    const mesh=new T.Mesh(geom,material);mesh.name='Garden planting · '+name;mesh.userData.plantCount=b.plants;
+    scene.add(mesh);
+    const cover=[mesh,b.soil.mesh(scene),b.stones.mesh(scene)].filter(Boolean);
+    // The collection is one visibility unit. Keep its own surface batches out
+    // of the generic opaque-building culler, which uses a different region.
+    for(const part of cover){part.visible=false;part.geometry.userData.campusBatch=false;}
+    tiles.push({cover,ball:geom.boundingSphere});
+  }
+  let cherry;
+  return (x,z,range=125)=>{
+    const showCherry=Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)<range+mirrorPondCherry.radius;
+    if(showCherry&&!cherry){cherry=makeMirrorPondCherry(hAt);scene.add(cherry);}
+    if(cherry)cherry.visible=showCherry;
+    for(const {cover,ball} of tiles){
+      const shown=(x-ball.center.x)**2+(z-ball.center.z)**2<(ball.radius+range)**2;
+      for(const part of cover)part.visible=shown;
+      if(shown)loadAtlas();
+    }
+  };
+}

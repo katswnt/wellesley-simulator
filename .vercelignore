@@ -1,0 +1,9 @@
+.git/
+.openai/
+.wrangler/
+.dev.vars*
+.env*
+worker/
+tests/
+node_modules/
+build/

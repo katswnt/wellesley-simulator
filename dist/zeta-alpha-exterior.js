@@ -1,0 +1,86 @@
+// Coordinates follow the street-facing edge of MassGIS structure 215978_893380.
+// The town's Zeta Alpha House photograph supplies the portico and planting.
+export function addZetaAlpha(m) {
+  const {trim, tile, quad, tri, block, wall} = m;
+  const white = '#fffaf0', shade = '#dfdcd3', roof = '#665e59', glass = '#536369';
+  const floor = 38.27, eave = 43.52, crest = 45.60, center = 4.28;
+  const front = wall([0, 0], [8.56, 0], [0, -1]);
+  const inner = wall([0, 1.8], [8.56, 1.8], [0, -1]);
+  function sash(face, x, y, w, h, cols, rows) {
+    face.rect(trim, x-w/2-.10, x+w/2+.10, y-.09, y+h+.10, white, .042);
+    face.rect(trim, x-w/2, x+w/2, y, y+h, glass, .064);
+    for (let i=1; i<cols; i++) {
+      const t=x-w/2+w*i/cols;
+      face.rect(trim, t-.018, t+.018, y, y+h, shade, .074);
+    }
+    for (let i=1; i<rows; i++) {
+      const t=y+h*i/rows;
+      face.rect(trim, x-w/2, x+w/2, t-.020, t+.020, shade, .075);
+    }
+    face.rect(trim, x-w/2-.13, x+w/2+.13, y-.09, y, shade, .10);
+  }
+  function column(x, z) {
+    const r=.162, n=12;
+    for (let i=0; i<n; i++) {
+      const outline=(angle, radius, y)=>[x+radius*Math.cos(angle),y,z+radius*Math.sin(angle)];
+      const a=i*2*Math.PI/n, b=(i+1)*2*Math.PI/n;
+      for (const [low,high,base,top] of [[floor+.04,floor+.18,.245,.23],[floor+.18,eave-.43,r+.035,r],[eave-.43,eave-.28,.20,.25]]) {
+        quad(trim, outline(a,base,low),outline(b,base,low),outline(b,top,high),outline(a,top,high),white);
+      }
+    }
+    block(x-.26,x+.26,z-.26,z+.26,eave-.29,eave-.19,white,trim);
+  }
+  function shrub(x,z,r,h) {
+    const base=m.terrain(x,z), n=9, greens=['#395032','#4b6140','#405a37'];
+    const p=(i,s,y)=>[x+r*Math.cos(2*Math.PI*i/n)*s,base+y*h,z+r*Math.sin(2*Math.PI*i/n)*s];
+    for(let i=0;i<n;i++) {
+      quad(trim,p(i,.45,0),p(i+1,.45,0),p(i+1,1,.2),p(i,1,.2),greens[i%3]);
+      quad(trim,p(i,1,.2),p(i+1,1,.2),p(i+1,.48,.75),p(i,.48,.75),greens[(i+1)%3]);
+      tri(trim,p(i,.48,.75),p(i+1,.48,.75),[x,base+h,z],greens[i%3]);
+    }
+  }
+  // Each wing steps back from the pediment. The middle bay continues behind them.
+  block(.6,7.72,1.75,12.20,36.7,eave,white,trim);
+  block(-3.92,.62,1.75,10.04,36.7,42.12,white,trim);
+  block(7.7,11.77,1.75,10.67,36.7,42.12,white,trim);
+  for (const [lo,hi,back] of [[-3.92,.62,10.04],[7.7,11.77,10.67]]) {
+    block(lo-.10,hi+.10,1.67,back+.09,42.1,42.24,shade,trim);
+    block(lo-.13,hi+.13,1.64,back+.13,42.24,42.31,roof,tile);
+    const face=wall([lo,1.75],[hi,1.75],[0,-1]);
+    sash(face,(hi-lo)/2,39.34,1.13,1.67,3,4);
+    for (let y=38.48; y<41.91; y+=.19) {
+      face.rect(trim,0,face.length,y,y+.012,shade,.012);
+    }
+    const outer=lo<0?lo:hi,side=wall([outer,1.75],[outer,back],[lo<0?-1:1,0]);
+    for(const t of [2.0,5.6]) sash(side,t,39.36,.96,1.46,3,4);
+  }
+  block(.02,8.53,-.04,1.83,floor-.20,floor,shade,trim);
+  for (let i=0;i<3;i++) block(-.12-i*.04,8.68+i*.04,-.28*(i+1),-.27*i,
+    floor-.17*(i+1)-.14,floor-.17*i,white,trim);
+  inner.rect(trim,0,8.56,37.74,eave-.15,white);
+  inner.rect(trim,center-.63,center+.63,floor,floor+2.59,'#233e34',.08);
+  for(const x of [center-.82,center+.82]) sash(inner,x,floor+.10,.27,2.42,1,6);
+  sash(inner,center,floor+2.69,2.0,.40,7,2);
+  inner.rect(trim,center+.34,center+.39,floor+1.06,floor+1.16,'#baaa76',.096);
+  for (const x of [.23,8.33]) {
+    block(x-.21,x+.21,-.01,.37,floor,eave-.19,white,trim);
+    block(x-.28,x+.28,-.06,.41,eave-.32,eave-.19,shade,trim);
+  }
+  for (const x of [2.72,5.84]) column(x,.15);
+  block(-.12,8.68,-.14,1.82,eave-.20,eave+.04,white,trim);
+  tri(trim,[-.13,eave,-.12],[8.69,eave,-.12],[center,crest,-.12],white);
+  tri(trim,[.60,eave,12.20],[7.72,eave,12.20],[center,crest,12.20],white);
+  for (const [x,z] of [[-.18,0],[8.74,0]]) {
+    quad(tile,[x,eave+.07,z-.21],[center,crest+.06,z-.21],[center,crest+.06,12.35],[x,eave+.07,12.35],roof);
+    front.strip(x,eave+.025,center,crest,.14,shade,.19);
+  }
+  front.rect(trim,-.13,8.69,eave-.05,eave+.04,shade,.22);
+  const circle=(a,r,d)=>front.at(center+Math.cos(a)*r,eave+.72+Math.sin(a)*r,d);
+  for(let i=0;i<24;i++) {
+    const a=2*Math.PI*i/24,b=a+2*Math.PI/24;
+    trim.quad(circle(a,.35,.16),circle(b,.35,.16),circle(b,.44,.16),circle(a,.44,.16),shade);
+    trim.tri(front.at(center,eave+.72,.16),circle(a,.34,.16),circle(b,.34,.16),glass);
+  }
+  shrub(-2.49,1.10,.50,1.10);
+  shrub(10.49,1.10,.66,1.61);
+}

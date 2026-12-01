@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {Batch,Instances} from '../dist/landscape-kit.js';
+import {geo} from '../dist/map-data.js';
+import {addHazardQuad} from '../dist/quad-exteriors.js';
+import {sampleGrid} from '../dist/swimming.js';
+import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
+import {addBeebeFoundationPlanting} from '../dist/beebe-pavilion.js';
+
+test('each Quad hall retains its surveyed corner turrets and the shared link has one lantern',()=>{
+  const evidence={
+    'Beebe Hall':[-214.22,-207.31,69.23],
+    'Shafer Hall':[-145.87,-210.18,69.32],
+    'Cazenove Hall':[-211.74,-292.68,69.66],
+    'Pomeroy Hall':[-155.55,-295.16,69.64]
+  };
+  let lanterns=0;
+  const arcade=[];
+  for(const [name,[east,south,crown]] of Object.entries(evidence)){
+    const building=geo.buildings.find(b=>b.name===name),packed=building.roofSurvey.v.slice();
+    const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(key=>[key,new Batch()]));
+    const height=(x,z)=>sampleGrid(geo.dem,x,z);
+    assert.equal(addHazardQuad(building,height,batches),true);
+    assert.deepEqual(building.roofSurvey.v,packed);
+    const p=batches.trim.pos;let finial=false,hasLantern=false;
+    for(let i=0;i<p.length;i+=3){
+      if(Math.hypot(p[i]-east,p[i+2]-south)<.025&&Math.abs(p[i+1]-(crown+.77))<.025)finial=true;
+      if(Math.hypot(p[i]+183.65,p[i+2]+288.85)<.025&&p[i+1]>72.50)hasLantern=true;
+    }
+    assert.equal(finial,true,name+' corner cupola');
+    if(hasLantern)lanterns++;
+    for(const [material,batch] of Object.entries(batches))assert.ok(batch.pos.every(Number.isFinite),name+' '+material);
+    assert.ok(batches.roofs.pos.length>0);
+    if(name==='Pomeroy Hall'||name==='Cazenove Hall'){
+      const positions=batches.roofs.pos,pointX=-184.25,pointZ=-280.45;
+      for(let i=0;i<positions.length;i+=9){
+        const [x0,y0,z0,x1,y1,z1,x2,y2,z2]=positions.slice(i,i+9);
+        const area=(x1-x0)*(z2-z0)-(x2-x0)*(z1-z0);
+        if(Math.abs(area)<.00001)continue;
+        const s=((pointX-x0)*(z2-z0)-(pointZ-z0)*(x2-x0))/area;
+        const t=((pointZ-z0)*(x1-x0)-(pointX-x0)*(z1-z0))/area;
+        if(s>=0&&t>=0&&s+t<=1)arcade.push(y0+s*(y1-y0)+t*(y2-y0));
+      }
+    }
+  }
+  assert.equal(lanterns,1);
+  assert.ok(arcade.length>0&&Math.abs(Math.max(...arcade)-53.5)<.15,'arcade has its own low roof below the lantern tower');
+  assert.equal(addHazardQuad({name:'Munger Hall'},()=>0,{}),false);
+});
+
+test('Beebe’s copper domes sit on the surveyed octagonal shafts and its road wing has a downhill window row',()=>{
+  const b=geo.buildings.find(v=>v.name==='Beebe Hall');
+  const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(k=>[k,new Batch()]));
+  addHazardQuad(b,(x,z)=>sampleGrid(geo.dem,x,z),batches);
+  const {trim,plainWindows}=batches;
+  for(const [cx,cz] of [[-213.72,-196.72],[-225.79,-196.05]]){
+    const band=new Set(),neck=new Set();
+    for(let j=0;j<trim.pos.length;j+=3){
+      const x=trim.pos[j]-cx,y=trim.pos[j+1],z=trim.pos[j+2]-cz,r=Math.hypot(x,z);
+      if(Math.abs(y-68.39)<.001&&Math.abs(r-2.12*.71)<.001){band.add(x.toFixed(3)+','+z.toFixed(3));}
+      if(Math.abs(y-69.44)<.001&&r>.19&&r<.21)neck.add(x.toFixed(3)+','+z.toFixed(3));
+    }
+    assert.equal(band.size,24,'round copper dome at the surveyed crown station');
+    assert.equal(neck.size,8,'faceted copper finial knop');
+  }
+  assert.ok(plainWindows.pos.some((x,i,p)=>i%3===0&&x< -230&&Math.abs(p[i+1]-46.12)<.001&&Math.abs(p[i+2]+194.44)<.12));
+  assert.ok(trim.pos.length/9<7800,'shared trim including the sculpted entrance remains bounded');
+});
+
+test('the College Road side of Beebe shows its brick upper wall and sash above a continuous low roof',()=>{
+  const beebe=geo.buildings.find(b=>b.name==='Beebe Hall');
+  const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(key=>[key,new Batch()]));
+  addHazardQuad(beebe,(x,z)=>sampleGrid(geo.dem,x,z),batches);
+  const scene=new Group();
+  for(const [name,batch] of Object.entries(batches))batch.mesh(scene).name=name;
+  const ray=new Raycaster();
+  function firstHit(origin,direction){
+    ray.set(new Vector3(...origin),new Vector3(...direction));
+    return ray.intersectObjects(scene.children,false)[0];
+  }
+  for(const [z,material] of [[-203.28,'plainWindows'],[-201,'bricks'],[-199.75,'plainWindows']]){
+    const hit=firstHit([-245,60.4,z],[1,0,0]);
+    assert.equal(hit?.object.name,material,'west elevation at z = '+z);
+    assert.ok(hit.point.x> -227.3&&hit.point.x< -226.9,'wall follows the measured break');
+  }
+  for(const x of [-229,-227.8,-227.10,-227.05]){
+    const hit=firstHit([x,58,-201],[0,-1,0]);
+    assert.equal(hit?.object.name,'roofs','lower wing closes up to the wall');
+    assert.ok(hit.point.y>54.9&&hit.point.y<55.2);
+  }
+});
+
+test('the two Beebe planting groups stay within the observed low growth north of the Quad door',()=>{
+  const near=new Instances(),far=new Instances(),sites=[];
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z);
+  addBeebeFoundationPlanting(near,far,sites,ground);
+  assert.deepEqual(far.items,near.items,'distance detail preserves the same planting envelope');
+  assert.deepEqual(sites,near.items.map(([x,,z])=>[x,z]));
+  const groups=new Set();
+  for(const [x,y,z,rx,ry,rz] of near.items){
+    assert.ok(x-rx> -212.5&&x+rx< -207.9,'within the planted strip east of the wall');
+    const south=z> -228;
+    assert.ok(south?z-rz> -226.7&&z+rz< -220.9:z-rz> -234&&z+rz< -227.9);
+    assert.ok(Math.abs(y-ry-ground(x,z))<1e-6&&ry*2>=1&&ry*2<=2);
+    groups.add(south);
+  }
+  assert.equal(groups.size,2);
+});
+
+test('the canted Beebe bay faces the court and only closes the glass projection to walking',async()=>{
+  const {currentBuildingFootprint}=await import('../dist/kao-site.js');
+  const {contains}=await import('../dist/landscape-kit.js');
+  const original=geo.buildings.find(b=>b.name==='Beebe Hall'),walk=currentBuildingFootprint(original);
+  assert.ok(contains(walk.poly,-213.1,-201.90)&&!contains(original.poly,-213.1,-201.90));
+  for(const [x,z] of [[-211.98,-201.9],[-212.2,-211.7],[-185,-219]])assert.ok(!contains(walk.poly,x,z));
+  const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(k=>[k,new Batch()]));
+  addHazardQuad(original,(x,z)=>sampleGrid(geo.dem,x,z),batches);
+  const scene=new Group();for(const [key,batch] of Object.entries(batches))batch.mesh(scene).name=key;
+  const ray=new Raycaster(),hit=(y,z)=>{
+    ray.set(new Vector3(-201,y,z),new Vector3(-1,0,0));
+    return ray.intersectObjects(scene.children,false)[0];
+  };
+  const center=hit(47.25,-202.40),north=hit(47.25,-204.48),south=hit(47.25,-199.60);
+  for(const h of [center,north,south])assert.equal(h?.object.name,'plainWindows','three glazed faces');
+  assert.ok(center.point.x>north.point.x+.30&&center.point.x>south.point.x+.22,'canted returns project behind central glass');
+  assert.equal(hit(46.15,-202.4).object.name,'trim');
+});
+
+test('the Beebe cartouche and divided fanlight clear the brickwork above its walkable front steps',async()=>{
+  const {beebeThreshold}=await import('../dist/beebe-quad-door.js');
+  const {campusStairHeight}=await import('../dist/campus-stairs.js');
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),z=-211.7;
+  const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(key=>[key,new Batch()]));
+  addHazardQuad(geo.buildings[40],ground,batches);
+  const scene=new Group(),ray=new Raycaster();
+  for(const [name,batch] of Object.entries(batches))batch.mesh(scene).name=name;
+  function first(y,offset){
+    ray.set(new Vector3(-205,beebeThreshold+y,z+offset),new Vector3(-1,0,0));
+    return ray.intersectObjects(scene.children,false)[0];
+  }
+  for(const u of [-.56,-.08,.3,.65])assert.equal(first(2.63,u).object.name,'trim','clear amber fanlight');
+  assert.equal(first(2.85,.10).object.name,'trim','arched head above the former brick band');
+  assert.ok(first(3.49,0).point.x> -212.19,'stone tablet projects from facade');
+  for(const u of [-.445,.445])assert.ok(first(1.07,u).point.x> -212.42,'paired raised diamonds');
+  assert.equal(campusStairHeight(ground,-212.3,z),beebeThreshold);
+  assert.ok(campusStairHeight(ground,-211.5,z)>campusStairHeight(ground,-211.1,z));
+});

@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {geo} from '../dist/map-data.js';
+import {butlerRoof} from '../dist/butler-roof.js';
+import {Batch} from '../dist/landscape-kit.js';
+import {sampleGrid} from '../dist/swimming.js';
+import {createCampusPublicExteriors} from '../dist/campus-public-facades.js';
+import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
+import {currentBuildingFootprint} from '../dist/kao-site.js';
+import {crossesThreshold} from '../dist/walk-in.js';
+import {facultyExteriorReview} from '../tools/faculty-exterior-review.mjs';
+import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
+import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
+import {contains} from '../dist/landscape-kit.js';
+import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
+import {buildings} from '../dist/room-directory.js';
+
+const ground=(x,z)=>sampleGrid(geo.dem,x,z);
+test('public architectural studies retain the complete surveyed roof in each building',()=>{
+  let totalTriangles=0;
+  for(const index of [38,44,45,55,56,58,60,62,64,67,78,79,80,222,263,291]){
+    const b=geo.buildings[index],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
+    const add=createCampusPublicExteriors(geo,ground,{bricks,trim,roofs});
+    assert.equal(add(b),true,b.name);
+    const survey=index===golfHouseIndex?golfRoof:index===56?butlerRoof:b.roofSurvey;
+    for(let j=0;j<survey.t.length;j++){
+      const k=3*survey.t[j];
+      assert.deepEqual(roofs.pos.slice(3*j,3*j+3),survey.v.slice(k,k+3).map(v=>v/10));
+    }
+    for(const batch of [bricks,trim,roofs]){
+      assert.ok(batch.pos.every(Number.isFinite));
+      assert.equal(batch.pos.length,batch.col.length);assert.equal(batch.uv.length,batch.pos.length*2/3);
+      totalTriangles+=batch.pos.length/9;
+    }
+    if(index===222){
+      const crown=roofs.pos.filter((_,i)=>i%3===1);
+      assert.equal(Math.max(...crown),53.7,'carriage-house keeps the measured central high return');
+      assert.equal(roofs.pos.length,survey.t.length*3,'no unsurveyed roof or vent geometry');
+      assert.equal(bricks.pos.length,0,'shared Town record lists stucco');
+      assert.equal(trim.pos.length,survey.edges.reduce((n,e)=>n+e.length*18,0),'walls follow only the surveyed perimeter');
+    }
+    if(index===golfHouseIndex)assert.equal(roofs.pos.length,survey.t.length*3,'the entire four-plane hip is represented once');
+    if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
+  }
+  assert.ok(totalTriangles<18000,'all 16 studies fit within the merged scenery batches');
+});
+test('the first campus audit covers each assigned identity with an identified evidence level',()=>{
+  const ids=buildings.filter(b=>b.category==='campus'&&b.id!=='whitin-house').map(b=>b.id).sort((a,b)=>a.localeCompare(b)).slice(0,24);
+  const reviews=[...campusExteriorReviewA,...facultyExteriorReview.filter(r=>ids.includes(r.id))];
+  assert.deepEqual(reviews.map(r=>r.id).sort((a,b)=>a.localeCompare(b)),ids);
+  for(const row of reviews){
+    assert.ok(['checked','partial','unverified'].includes(row.status));
+    assert.ok(['http:','https:'].includes(new URL(row.source).protocol)&&row.observed&&row.flora&&row.comparison);
+  }
+});
+
+test('verified address points stay inside the correct faculty destination and surveyed model',()=>{
+  const points=new Map([['cheever-house',[182.0,1031.0]],['horton-house',[672,246]],['hallowell-house',[721,306]],
+    ['shepard-house',[709,262]],['ridgeway-apartments',[749,-14]],['west-lodge',[-619,-277]]]);
+  for(const review of facultyExteriorReview){
+    const entry=buildings.find(b=>b.id===review.id),shell=geo.buildings[review.footprint];
+    assert.equal(entry.footprint,review.footprint);
+    assert.ok(contains(shell.poly,...points.get(review.id)),review.id);
+    assert.ok(review.positionProof&&review.addressSource&&review.parcel);
+    const batches={bricks:new Batch(),roofs:new Batch(),trim:new Batch()};
+    const handlers=[createFacultyHouseExteriors(geo,ground,batches),createFacultyEastExteriors(geo,ground,batches)];
+    assert.deepEqual(handlers.map(h=>h(shell)).sort(),[false,true]);
+    if(shell.roofSurvey)assert.equal(batches.roofs.pos.length,shell.roofSurvey.t.length*3);
+    else {assert.equal(review.id,'west-lodge');assert.ok(batches.roofs.pos.length>=36);}
+    assert.ok(batches.trim.pos.length>120&&batches.trim.pos.every(Number.isFinite));
+  }
+});
+
+test('Alumnae Hall’s dated foliage stays on the two brick panels clear of the arcade and glazing',async()=>{
+  const {addAlumnaeClimbers,datedFacadeClimbers}=await import('../dist/facade-climbers.js');
+  const row=datedFacadeClimbers.find(r=>r.id==='alumnae-hall');
+  assert.match(row.source,/clubs2010forweb\.pdf#page=1$/);assert.match(row.detail,/fisherdachs.com/);
+  const trim=new Batch();
+  addAlumnaeClimbers({len:30,p:(x,y,d)=>[x-15,y,d]},trim,0);
+  assert.ok(trim.pos.length/9>100&&trim.pos.length/9<520);
+  let side=false,upper=false;
+  for(let i=0;i<trim.pos.length;i+=3){
+    const [x,y,d]=trim.pos.slice(i,i+3);
+    assert.ok(d>.18&&d<.32);
+    if(y<4){assert.ok(x> -6.85&&x< -5.40&&y>.45);side=true;}
+    else{assert.ok(x> -4.8&&x< -2.65&&y>7.20&&y<7.85);upper=true;}
+  }
+  assert.ok(side&&upper);
+});
+
+test('the Golf House enters from the sixth fairway and keeps the porch bay clear in both directions',()=>{
+  const place=buildings.find(b=>b.id==='nehoiden-golf-house');
+  const original=geo.buildings[golfHouseIndex],present=currentBuildingFootprint(original,golfHouseIndex);
+  assert.equal(place.footprint,golfHouseIndex);
+  assert.equal(present.roofSurvey,golfRoof);
+  assert.notDeepEqual(present.poly,original.poly,'survey extends beyond the inventory polygon');
+  assert.deepEqual(place.door,golfEntrance.door);
+  assert.deepEqual(place.arrival,golfEntrance.arrival);
+  const width=Math.hypot(present.poly[1][0]-present.poly[0][0],present.poly[1][1]-present.poly[0][1]);
+  assert.ok(Math.abs(width-13.98)<.001);
+  const approach=d=>{const [x,z]=golfPoint(11.75,d);return {x,z,move:'ground'};};
+  assert.equal(crossesThreshold(place,approach(-.38),approach(-.17)),true);
+  assert.equal(crossesThreshold(place,approach(-.17),approach(-.38)),false);
+  for(const [u,d] of [[11.75,-.20],[11.75,.40],[11.75,1.9],[13.0,2.5],[1.85,.94]]){
+    const point=golfPoint(u,d);assert.equal(golfPorchPassage(...point,44.35),true);
+    assert.equal(golfPorchPassage(...point,48),false,'roof still supports traversal from above');
+  }
+  for(const u of golfPosts)assert.equal(golfPorchPassage(...golfPoint(u,golfPostDepth)),false,'post');
+  assert.equal(golfPorchPassage(...golfPoint(7,2.09)),false,'enclosed building');
+  assert.equal(golfPorchPassage(...golfPoint(7,0),47.5),false,'ceiling');
+  assert.equal(golfPorchPassage(77,0),false);
+});

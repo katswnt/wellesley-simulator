@@ -1,0 +1,236 @@
+import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
+import {golfPorchPassage} from './golf-porch-site.js';
+import {addWhitinHouseSite} from './whitin-house.js';
+import {currentBuildingFootprint} from './kao-site.js';
+import {whitinHouseIndex,inWhitinHouseClearing} from './whitin-house-site.js';
+import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
+import {keohanePassage,keohaneCourtPaving,keohaneStairHeight} from './keohane-walk.js';
+import {davisStairPassage} from './arts-campus-walk.js';
+import {davisEntrancePassage} from './modeled-entrances.js';
+import {createGreenDrive} from './green-drive.js';
+import {makeTowerPassages} from './tower-court-passages.js';
+import {addCampusSculptures,clappApproachHeight} from './library-and-sculpture.js';
+import {addLongfellowFountain} from './longfellow-fountain.js';
+import {longfellowBasinContains} from './longfellow-basin.js';
+import * as T from './vendor/three.module.min.js';
+import { geo } from './map-data.js';
+import { Grid, contains, edgeDistance, extent, foot } from './landscape-kit.js';
+import { buildTerrain } from './terrain.js';
+import { buildCampus } from './campus-buildings.js';
+import { makeGrounds } from './campus-grounds.js';
+import {createCampusBatchCulling} from './campus-batch-culling.js';
+import {addEntranceInlay} from './entrance-inlay-3d.js';
+import { createTitleTour } from './title-tour.js';
+import {campusStairHeight,stairBarrier} from './campus-stairs.js';
+import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage} from './campus-passages.js';
+
+const palettes={
+  day:{top:0x79b0da,horizon:0xd6e4e0,fog:0xd0deda,sky:0xfff4dc,shade:0xafbcb3,light:0xffedcd,intensity:1.64,ambient:1.38,sun:[-.50,.70,.45]},
+  dusk:{top:0x787eab,horizon:0xffc7a3,fog:0xe7bdac,sky:0xf1dbd0,shade:0x918aa5,light:0xffb075,intensity:1.55,ambient:1.04,sun:[-.80,.17,.35]},
+  night:{top:0x17233e,horizon:0x56657b,fog:0x576678,sky:0xbdd7ff,shade:0x6d7795,light:0xe4efff,intensity:.54,ambient:.57,sun:[.4,.62,-.62]}
+};
+
+function atmosphere(scene) {
+  const uniforms={
+    zenith:{value:new T.Color()},horizon:{value:new T.Color()},solar:{value:new T.Vector3()},
+    moon:{value:0},clock:{value:0}
+  };
+  const mat=new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,fog:false,
+    vertexShader:`varying vec3 ray;
+    void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`precision highp float;
+    varying vec3 ray;uniform vec3 zenith,horizon,solar;uniform float clock,moon;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float noise(vec2 p){vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);}
+    void main(){
+      vec3 v=normalize(ray);
+      float h=max(v.y,0.),s=max(dot(v,solar),0.);
+      vec3 col=mix(horizon,zenith,pow(h,.56));
+      col+=vec3(.45,.28,.11)*pow(s,12.)*(1.-moon*.8);
+      if(h>.015){
+        vec2 uv=v.xz/(h+.08)*vec2(1.7,3.)+vec2(clock*.006,0.);
+        float f=noise(uv)*.6+noise(uv*2.03)*.27+noise(uv*4.19)*.13;
+        float vapor=smoothstep(.57,.76,f)*smoothstep(.015,.16,h);
+        col=mix(col,mix(vec3(.99,.978,.92),vec3(.32,.35,.45),moon),vapor*.83);
+        vec2 stars=vec2(atan(v.x,v.z),asin(v.y))*430.;float star=step(.994,hash(floor(stars)))*(1.-smoothstep(.05,.45,length(fract(stars)-.5)));
+        col+=vec3(star*moon*.63);
+      }
+      col=mix(col,mix(vec3(1.,.98,.84),vec3(.87,.92,1.),moon),smoothstep(.99973,.99989,s));
+      gl_FragColor=vec4(col,1.);
+      #include <colorspace_fragment>
+    }`
+  });
+  const dome=new T.Mesh(new T.SphereGeometry(2450,40,24),mat);dome.renderOrder=-100;dome.frustumCulled=false;scene.add(dome);
+  return {uniforms,dome};
+}
+
+export function createWorld(container, context) {
+  const existingCanvas=container.tagName==='CANVAS';
+  const canvas=existingCanvas?container:context?.canvas;
+  const renderer=new T.WebGLRenderer({canvas,...(context?{context}:{}),antialias:true,alpha:false,powerPreference:'high-performance'});
+  if(!existingCanvas)container.append(renderer.domElement);
+  renderer.domElement.style.display='block';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+  // Select a conservative opening resolution on software GPUs, then use actual
+  // animation timing for automatic quality as the player explores.
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const device=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  const software=/swiftshader|llvmpipe|software|lavapipe/i.test(device||'');
+  let quality='auto',automaticScale=1,frameCount=0,sampleTime=0;
+  function applyResolution(w,h) {
+    const dpr=window.devicePixelRatio||1;
+    const pixels=quality==='high'?3200000:quality==='low'||software?520000:1800000;
+    const cap=quality==='high'?2:quality==='low'||software?1:1.7;
+    const ratio=Math.min(cap,dpr,Math.sqrt(pixels/(w*h||1)))*(quality==='auto'?automaticScale:1);
+    if(Math.abs(renderer.getPixelRatio()-ratio)>.012)renderer.setPixelRatio(Math.max(.35,ratio));
+  }
+
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.18,3200);
+  const hemi=new T.HemisphereLight(),sun=new T.DirectionalLight();
+  scene.add(hemi,sun,sun.target);
+  const sky=atmosphere(scene);
+  const terrain=buildTerrain(scene,geo);
+  const hAt=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)??mungerCourtHeight(x,z,terrain.groundHeight)??keohaneStairHeight(terrain.groundHeight,x,z)??clappApproachHeight(terrain.groundHeight,x,z)??wangApproachHeight(x,z)??campusStairHeight(terrain.groundHeight,x,z);
+  const setEntrancePortal=addEntranceInlay(scene,hAt);
+  const greenDrive=createGreenDrive(geo.paths,hAt);
+  const towerPassages=makeTowerPassages(hAt);
+  let historicalWhitinHouse=false;
+  const toggleHouse=addWhitinHouseSite(scene,geo.buildings[whitinHouseIndex],hAt);
+  function setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);toggleHouse(historicalWhitinHouse);}
+  const buildingPresent=b=>historicalWhitinHouse || b!==geo.buildings[whitinHouseIndex];
+  const passageAt=(x,z,feet)=>(!historicalWhitinHouse&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet);
+  const paving=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null;
+  const buildings=new Grid(36),bounds=geo.bounds;
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks)};
+  for(const b of walkingGeo.buildings) {
+    const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
+  }
+  function solid(x,z,margin=.35,feet) {
+    if(pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z))return true;
+    if(passageAt(x,z,feet))return false;
+    return buildings.at(x,z).some(b=>(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
+  }
+  const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,solid,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
+  addCampusSculptures(scene,terrain.groundHeight);
+  addLongfellowFountain(scene,terrain.groundHeight);
+  function canTraverse(x,z,feet) {
+    return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(terrain.groundHeight,x,z,feet);
+  }
+  function canWalk(x,z){return canTraverse(x,z)&&!terrain.waterSample(x,z);}
+  function findSpawn(x,z) {
+    const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
+    if(near?.arrival&&canWalk(...near.arrival))return {x:near.arrival[0],z:near.arrival[1]};
+    if(canWalk(x,z))return {x,z};
+    let best=null,cost=Infinity;
+    for(const seg of grounds.paths) {
+      const p=foot(x,z,seg.a,seg.b),d=Math.hypot(p[0]-x,p[1]-z);
+      if(d>=cost||d<2.5||!canWalk(...p))continue;
+      cost=d;best={x:p[0],z:p[1]};
+    }
+    if(best)return best;
+    for(let r=2;r<150;r+=2)for(let a=0;a<Math.PI*2;a+=.3) {
+      const sx=x+Math.cos(a)*r,sz=z+Math.sin(a)*r;
+      if(canWalk(sx,sz))return {x:sx,z:sz};
+    }
+    return {x:-26.9,z:21.2};
+  }
+  function setTime(time='day',conditions={}) {
+    const p=palettes[time]||palettes.day;
+    grounds.setLampTime(time);
+    scene.userData.setBoathouseTime?.(time);
+    scene.fog=new T.FogExp2(p.fog,time==='night'?.0017:.00113);
+    scene.background=new T.Color(p.horizon);
+    hemi.color.setHex(p.sky);hemi.groundColor.setHex(p.shade);hemi.intensity=p.ambient;
+    sun.color.setHex(p.light);sun.intensity=p.intensity;sun.position.set(...p.sun).multiplyScalar(450);
+    sky.uniforms.zenith.value.setHex(p.top);sky.uniforms.horizon.value.setHex(p.horizon);sky.uniforms.solar.value.copy(sun.position).normalize();sky.uniforms.moon.value=time==='night'?1:0;
+    if(conditions.direction){
+      sun.position.set(...conditions.direction);
+      sun.position.y=Math.max(.025,sun.position.y);
+      sun.position.normalize().multiplyScalar(450);
+      sky.uniforms.solar.value.copy(sun.position).normalize();
+    }
+    const weather=conditions.weather;
+    if(weather){
+      const clouds=weather.clouds;
+      sun.intensity*=1-.62*clouds;
+      sky.uniforms.zenith.value.lerp(sky.uniforms.horizon.value,clouds*.7);
+      if(weather.visibility!==null)scene.fog.density=Math.max(scene.fog.density,2/Math.max(200,weather.visibility));
+    }
+  }
+  function resize(){
+    const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
+    applyResolution(w,h);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  }
+  function setQuality(mode) {
+    if(!['auto','low','high'].includes(mode))return false;
+    quality=mode;automaticScale=1;frameCount=0;sampleTime=0;resize();return true;
+  }
+  function sampleFrame(dt) {
+    if(quality!=='auto'||dt<=0||dt>.25)return;
+    sampleTime+=dt;frameCount++;
+    if(sampleTime<1.5||frameCount<16)return;
+    const frame=sampleTime/frameCount;
+    const next=frame>1/31?Math.max(.54,automaticScale-.14):frame<1/54?Math.min(1,automaticScale+.055):automaticScale;
+    if(next!==automaticScale) {automaticScale=next;resize();}
+    frameCount=0;sampleTime=0;
+  }
+  const tour=createTitleTour(camera,geo.landmarks,hAt,tower.position);
+  let tourFrame=false,renderedShot=-1,pendingShot=-1,secondsIntoShot=0;
+  let still=null,stillContext=null;
+  function titleView(elapsed=0) {
+    if(camera.fov!==60){camera.fov=60;camera.updateProjectionMatrix();}
+    const shot=tour(elapsed);
+    tourFrame=true;pendingShot=shot.sequence;secondsIntoShot=shot.phase;
+    return shot.name;
+  }
+  function cacheOutgoingFrame() {
+    const canvas=renderer.domElement,host=canvas.parentElement;
+    if(!host)return;
+    if(!still) {
+      still=document.createElement('canvas');still.setAttribute('aria-hidden','true');
+      still.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';
+      if(getComputedStyle(host).position==='static')host.style.position='relative';
+      host.append(still);stillContext=still.getContext('2d',{alpha:false});
+    }
+    if(!stillContext)return;
+    const scale=Math.min(1,1440/canvas.width);
+    still.width=Math.max(1,Math.round(canvas.width*scale));still.height=Math.max(1,Math.round(canvas.height*scale));
+    stillContext.drawImage(canvas,0,0,still.width,still.height);
+  }
+  function update(dt,t) {
+    sampleFrame(dt);sky.uniforms.clock.value=t||0;terrain.update?.(t||0);
+    const nearLeaves=quality==='low'||(quality==='auto'&&(software||automaticScale<.76))?125:245;
+    grounds.updateTrees(camera.position.x,camera.position.z,nearLeaves);
+  }
+  const cullBatches=createCampusBatchCulling(scene);
+  let cachedShot=-1;
+  function render() {
+    sky.dome.position.copy(camera.position);
+    // Position the key light relative to this view, keeping the sky's solar direction.
+    sun.target.position.copy(camera.position);
+    sun.position.copy(sky.uniforms.solar.value).multiplyScalar(450).add(sun.target.position);
+    cullBatches(camera);renderer.render(scene,camera);
+    // Capture immediately after WebGL draws, before its back buffer is discarded.
+    // Once per cut keeps the transfer off the normal animation path.
+    if(tourFrame&&secondsIntoShot>11.65&&cachedShot!==pendingShot) {
+      cacheOutgoingFrame();cachedShot=pendingShot;
+    }
+    if(still) {
+      const fade=tourFrame&&cachedShot>=0&&cachedShot===pendingShot-1&&secondsIntoShot<.72&&renderedShot>=0;
+      still.style.display=fade?'block':'none';
+      if(fade)still.style.opacity=String(1-secondsIntoShot/.72);
+    }
+    renderedShot=tourFrame?pendingShot:-1;
+    if(!tourFrame)cachedShot=-1;
+    tourFrame=false;
+  }
+  const observer=new ResizeObserver(resize);observer.observe(container);
+  function dispose(){
+    observer.disconnect();still?.remove();
+    scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of [].concat(o.material)){m.map?.dispose();m.dispose();}}});
+    renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
+  }
+  setTime('day');resize();titleView(0);
+  const createCircuitMarker=()=>new T.Mesh(new T.TorusGeometry(3.4,.14,7,48),new T.MeshBasicMaterial({color:'#efc967'}));
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,createCircuitMarker,treeTops:grounds.treeTops,groundHeight:hAt,passageAt,waterSample:terrain.waterSample,bridgeHeight:terrain.bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
+}

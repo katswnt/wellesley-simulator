@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as T from '../dist/vendor/three.module.min.js';
+import {academicRooms} from '../dist/room-catalog.js';
+import {buildRehearsalShell} from '../dist/pendleton-rehearsal.js';
+import {furnishAcademic} from '../dist/academic-props.js';
+import {profileFor,roomBuilder} from '../dist/indoor-kit.js';
+
+test('the Pendleton rehearsal room uses its scaled plan, clear entrance and separated clerestory glazing',t=>{
+  const room=academicRooms.find(r=>r.id==='pendleton-west-rehearsal-hall');
+  const p=profileFor(room),group=new T.Group(),builder=roomBuilder(group);
+  assert.deepEqual([p.width,p.depth,p.height],[10,14.1,10.67]);
+  const original=globalThis.document;
+  globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+  t.after(()=>{if(original===undefined)delete globalThis.document;else globalThis.document=original;});
+  buildRehearsalShell(group,builder,p,new T.Texture(),.73);
+  const oak=group.getObjectByName('Pendleton rehearsal hall white oak walls').geometry;
+  const glass=group.getObjectByName('Pendleton rehearsal hall corner glazing').geometry;
+  oak.computeBoundingBox();glass.computeBoundingBox();
+  assert.ok(Math.abs(oak.boundingBox.max.y-10.67)<.001);
+  assert.ok(glass.boundingBox.min.y<.01&&glass.boundingBox.max.y>10);
+  assert.equal(glass.attributes.position.count,18,'two clerestories and the lower window');
+  const walls=new T.Mesh(oak,new T.MeshBasicMaterial({side:T.DoubleSide}));
+  const hits=(x,y)=>new T.Raycaster(new T.Vector3(x,y,0),new T.Vector3(0,0,1)).intersectObject(walls);
+  assert.equal(hits(0,1.6).length,0,'entry remains open at eye height');
+  assert.equal(hits(2,1.6).length,1);
+  const solid=furnishAcademic(builder,p,room);
+  assert.equal(solid.length,19,'pictured arrangement of 18 movable chairs and a piano');
+  assert.ok(solid.every(([l,t,r,b])=>l>=-p.width/2&&r<=p.width/2&&t>=-p.depth/2&&b<=p.depth/2));
+  const combined=builder.finish().geometry;
+  assert.ok(combined.attributes.position.count/3<4600);
+});

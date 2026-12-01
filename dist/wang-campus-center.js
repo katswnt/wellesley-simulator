@@ -1,0 +1,319 @@
+// Scogin / Elam's 2005 Wang Campus Center. All survey triangles retain their
+// georeferenced vertices; the tilted light collectors are part of that surface.
+import * as T from './vendor/three.module.min.js';
+import {Batch,seeded} from './landscape-kit.js';
+import {wangRamp as eastRamp,wangRampHalfWidth as halfRamp} from './campus-passages.js';
+export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
+
+const copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
+const landingRoof=[[-291.2,-130.68],[-288.6,-130.81],[-287.82,-130.34],[-283.06,-123.06],[-286.52,-123.31],[-290.93,-129.57]];
+// This is the projection OVER the stairs. Its elevation is a roof-class return.
+const southwestRoofY=46.17;
+const clear=['#91a9a9','#82979b','#8da19b','#a3b1a7','#8f9d9d','#859797'];
+const interior=['#5e787a','#697d76','#877e69','#697f7d','#607978','#7b877c'];
+function slateTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;
+  const g=c.getContext('2d'),random=seeded(2005);g.fillStyle='#a69e9c';g.fillRect(0,0,256,256);
+  for(let row=0;row<20;row++){
+    let u=-(row%2)*19,height=256/20;
+    while(u<256){
+      const w=32+random()*22,n=Math.floor(208+random()*38);
+      const reddish=row%6===0||random()<.10;
+      g.fillStyle='rgb('+n+','+(n-(reddish?18:1))+','+(n-(reddish?23:0))+')';
+      g.fillRect(u+.65,row*height+1.0,w-.95,height-.6);u+=w;
+    }
+  }
+  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
+  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;return tex;
+}
+
+export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall}){
+  if(building.name!=='Lulu Chow Wang Campus Center'||!building.roofSurvey)return false;
+  const skin=new Batch(),panes=new Batch(),survey=building.roofSurvey,ring=building.poly;
+  const points=[];
+  for(let i=0;i<survey.v.length;i+=3){
+    const x=survey.v[i]/10,z=survey.v[i+2]/10;
+    let y=survey.v[i+1]/10;
+    // Two ground-height samples fall below the unbroken roof of the overhang.
+    // Fit its upper plane to the adjacent 361/256 dense roof-class returns.
+    if(y===39.5&&x===-283.1&&z===-122.9)y=55.94;
+    if(y===39.5&&x===-282.1&&z===-121.2)y=56.16;
+    points.push([x,y,z]);
+  }
+
+  // White low-slope membrane, oxide-coloured light scoop, grey collector and a
+  // narrow planted recess have different finishes in the 2025 orthophoto.
+  for(let i=0;i<survey.t.length;i+=3){
+    const a=points[survey.t[i]],b=points[survey.t[i+1]],c=points[survey.t[i+2]];
+    const x=(a[0]+b[0]+c[0])/3,y=(a[1]+b[1]+c[1])/3,z=(a[2]+b[2]+c[2])/3;
+    const ab=b.map((n,j)=>n-a[j]),ac=c.map((n,j)=>n-a[j]);
+    const nx=ab[1]*ac[2]-ab[2]*ac[1],ny=ab[2]*ac[0]-ab[0]*ac[2],nz=ab[0]*ac[1]-ab[1]*ac[0];
+    const upright=Math.hypot(nx,nz)>Math.abs(ny)*1.35;
+    const scoop=x>-281.8&&x< -264.2&&z> -165.7&&z< -146.5&&y>54.2;
+    const west=x> -298.2&&x< -282.2&&z> -165&&z< -151&&y>55.03;
+    const garden=x>-269.0&&x< -255.6&&z> -143.5&&z< -133.4&&Math.abs(y-50.05)<.65;
+    const tint=garden?'#747c60':scoop?(upright&&nz<0?'#d8d5cb':'#9f786c'):west?'#828889':upright?'#a59d94':'#d3d1c8';
+    const d=Math.abs(nx)>Math.abs(nz)?2:0;
+    // Steep clerestory cheeks are shingled; the roof receives the survey
+    // triangles even where a change in height is too steep to traverse.
+    const uv=[a,b,c].map(p=>upright?[p[d]/3.8,p[1]/2.3]:[p[0]/6,p[2]/6]);
+    roofs.tri(a,b,c,tint,uv);
+  }
+
+  const edges=ring.map((a,i)=>{
+    const b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+    return {a,ux:dx/l,uz:dz/l,l,samples:[]};
+  });
+  // The measured eave segments bound all roof faces. Resolve original wall
+  // lengths against those segments so fasciae meet the survey at each corner.
+  const boundary=survey.edges[0];
+  for(let j=0;j<boundary.length;j++){
+    const p=points[boundary[j]],q=points[boundary[(j+1)%boundary.length]],x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;
+    let best,dist=Infinity;
+    for(const e of edges){
+      const s=Math.max(0,Math.min(e.l,(x-e.a[0])*e.ux+(z-e.a[1])*e.uz));
+      const dd=(x-e.a[0]-s*e.ux)**2+(z-e.a[1]-s*e.uz)**2;
+      if(dd<dist){dist=dd;best=e;}
+    }
+    for(const h of [p,q]){
+      const t=(h[0]-best.a[0])*best.ux+(h[2]-best.a[1])*best.uz;
+      best.samples.push([Math.max(0,Math.min(best.l,t)),h[1]]);
+    }
+  }
+
+  const orientation=Math.sign(ring.reduce((s,p,i)=>{const q=ring[(i+1)%ring.length];return s+p[0]*q[1]-q[0]*p[1];},0));
+  function facade(e,index){
+    const {a,ux,uz,l}=e,nx=uz*orientation,nz=-ux*orientation;
+    const at=(t,y,d=0)=>[a[0]+t*ux+d*nx,y,a[1]+t*uz+d*nz];
+    const samples=e.samples.sort((p,q)=>p[0]-q[0]).filter((p,i,all)=>!i||Math.abs(p[0]-all[i-1][0])>.02);
+    function top(t){
+      for(let i=1;i<samples.length;i++){
+        const [s,y]=samples[i],[s0,y0]=samples[i-1];
+        if(t<=s)return y0+(y-y0)*Math.max(0,(t-s0)/(s-s0));
+      }
+      return samples.at(-1)?.[1]??53.9;
+    }
+    function panel(batch,left,right,low,high,depth,color){
+      const L=Math.min(high,top(left)),R=Math.min(high,top(right));
+      if(Math.max(L,R)<=low||right-left<.002)return;
+      batch.quad(at(left,Math.min(low,L),depth),at(right,Math.min(low,R),depth),at(right,R,depth),at(left,L,depth),color,
+        [[left/3.8,Math.min(low,L)/2.3],[right/3.8,Math.min(low,R)/2.3],[right/3.8,R/2.3],[left/3.8,L/2.3]]);
+    }
+    function glass(left,right,low,high,depth,lit,wide=false){
+      if(high<=low||right<=left)return;
+      const n=Math.max(1,Math.round((right-left)/(wide?2.18:1.50))),step=(right-left)/n;
+      const palette=lit?clear:interior;
+      const rear=depth-(high-low>2.1?3.8:2.30);
+      reveal(left,right,low,rear,depth,'#8e7767');
+      reveal(left,right,high,rear,depth,'#ded9ca');
+      for(let k=0;k<n;k++){
+        const t=left+k*step,r=t+step;
+        const tint=palette[(k+index*3+(lit?1:3))%palette.length];
+        panel(panes,t,r,low,high,depth,tint);
+        const rooms=['#827969','#c1b5a0','#72695d','#a69882','#7a827a','#b5a48a'];
+        panel(modernWall,t,r,low,high,rear,rooms[(index+k)%rooms.length]);
+        if(k%3===0)panel(trim,t+.18,t+.34,low,high,rear+.22,'#bfab8d');
+        panel(trim,t,t+.060,low,high,depth+.03,bronze);
+        const h=Math.min(high,low+Math.min(2.6,(high-low)*.76));
+        if(h<high-.22)panel(trim,t,r,h-.035,h+.035,depth+.03,bronze);
+      }
+      panel(trim,left,right,low,low+.095,depth+.055,bronze);
+      panel(trim,left,right,high-.11,high,depth+.055,bronze);
+    }
+    function reveal(start,end,y,back,fore,color){
+      if(end<=start||Math.abs(back-fore)<.01||Math.min(top(start),top(end))<y-.04)return;
+      trim.quad(at(start,y,back),at(end,y,back),at(end,y,fore),at(start,y,fore),color);
+    }
+    function endReturn(t,lo,hi,depth,color){
+      const h=Math.min(hi,top(t));
+      if(h<=lo||depth>=-.08)return;
+      skin.quad(at(t,lo,depth),at(t,lo,0),at(t,h,0),at(t,h,depth),color,
+        [[0,lo/2.3],[-depth/3.8,lo/2.3],[-depth/3.8,h/2.3],[0,h/2.3]]);
+    }
+    return {l,index,at,panel,glass,reveal,endReturn,top,samples};
+  }
+
+  for(const [i,e] of edges.entries()){
+    const f=facade(e,i),l=f.l;
+    const west=i>=17&&i<=23,east=i>=5&&i<=8,valley=i>=9&&i<=16,north=i<=2||i===24;
+    const recess=west?-1.65:east?-1.56:valley?-1.27:-1.05;
+    const floor=Math.min(ground(...e.a),ground(...ring[(i+1)%ring.length]))-.42;
+    const oxideEnd=i===9||i===16||i===23||i===0,side=i===3||i===4||i===10||i===12||i===13;
+    if(i===16){
+      // The blunt south prow projects several metres beyond the lower glazing.
+      // The white soffit and slender dark piers are visible from Alumnae Valley.
+      const back=-5.15,lid=49.42;
+      f.panel(skin,0,l,floor,40.28,back,oxide);
+      f.glass(0,l,40.28,42.37,back,false);
+      f.panel(skin,0,l,42.37,43.19,back,oxide);
+      f.glass(0,l,43.19,46.12,back+.22,false,true);
+      f.panel(skin,0,l,46.12,46.59,back+.22,bronze);
+      f.glass(0,l,46.59,lid,back+.22,false,true);
+      f.reveal(0,l,lid,back,.18,'#dedbce');
+      f.panel(skin,0,l,lid,lid+.30,.15,oxide);
+      for(let k=1;k<f.samples.length;k++){
+        const left=f.samples[k-1][0],right=f.samples[k][0];
+        f.panel(skin,left,right,lid+.30,80,.13,'#8c706c');
+        const a=f.top(left),b=f.top(right);
+        trim.quad(f.at(left,a-.22,.18),f.at(right,b-.22,.18),f.at(right,b+.02,.18),f.at(left,a+.02,.18),bronze);
+      }
+      for(const k of [.08,.91]){
+        const [x,,z]=f.at(k*l,0,-.70);pier(x,z,ground(x,z)-.12,lid,.24);
+      }
+      continue;
+    }
+    const glassLow=west||i===6||i===8||i===14||i===1;
+    const glassMid=west||valley||i===6||i===7||i===1;
+    // Under the prow the side elevation is cut back too. The curved east ramp
+    // terminates in a recessed entrance; its doorway is modelled separately.
+    const firstLow=i===7||i===15?l:i===8?3.16:i===17?6.68:0;
+    if((i===15||i===17)&&firstLow>0){
+      f.panel(skin,0,firstLow,floor,40.32,-3.85,oxide);
+      f.glass(0,firstLow,40.32,45.36,-3.85,false,true);
+      f.panel(skin,0,firstLow,45.36,46.06,-3.85,bronze);
+      f.glass(0,firstLow,46.06,49.42,-3.85,false,true);
+      f.reveal(0,firstLow,49.42,-3.85,.06,'#dedbce');
+      // The exterior photograph shows the tapered support below the side glazing.
+      const a=f.at(.10,49.43,-.17),b=f.at(firstLow,46.64,-.17),c=f.at(firstLow,49.43,-.17);
+      skin.tri(a,b,c,'#8d736e',[[0,1],[firstLow/3.8,0],[firstLow/3.8,1]]);
+      f.endReturn(firstLow,floor,49.42,-3.85,oxide);
+    }
+    if(glassLow){
+      const lo=west?40.43:40.77;
+      f.panel(skin,firstLow,l,floor,lo,recess,oxideEnd?copper:oxide);
+      f.glass(firstLow,l,lo,42.52,recess,false);
+    }else f.panel(skin,firstLow,l,floor,42.52,recess,side?'#827d7b':oxide);
+    f.reveal(firstLow,l,42.52,recess,-.19,soffit);
+    f.panel(skin,firstLow,l,42.51,43.22,-.18,west?'#726968':copper);
+    if(glassMid)f.glass(firstLow,l,43.21,46.10,-.24,true,west);
+    else if(i===0||i===2||i===24){
+      f.panel(skin,firstLow,l,43.21,46.1,-.21,slate);
+      if(l>8)f.glass(l*.22,l*.72,44.35,45.68,-.19,false);
+    }else f.panel(skin,firstLow,l,43.21,46.1,-.19,slate);
+    f.reveal(firstLow,l,46.1,-.24,.055,soffit);
+    f.panel(skin,firstLow,l,46.1,46.66,.042,oxide);
+    const upperGlazing=west||i===5||i===6||i===7||i===8||i===11||i===14||i===15||i===16||i===1;
+    if(upperGlazing){
+      f.glass(i===15||i===17?firstLow:0,l,46.65,49.87,-.42,true,true);
+      f.reveal(0,l,49.87,-.42,.10,soffit);
+    }else f.panel(skin,0,l,46.65,49.87,-.04,slate);
+    f.panel(skin,0,l,49.87,50.35,.10,oxideEnd?copper:slate);
+    const upperEnd=oxideEnd||side||i===8||i===15||i===21;
+    for(let j=0;j+1<f.samples.length;j++){
+      const [left]=f.samples[j],[right]=f.samples[j+1];
+      if(upperEnd){
+        f.panel(skin,left,right,50.31,80,.10,oxideEnd?'#866b66':slate);
+      }else{
+        const clerestory=Math.min(53.76,Math.min(f.top(left),f.top(right))-.26);
+        if(clerestory>50.35)f.glass(left,right,50.33,clerestory,-.18,true,true);
+        f.panel(skin,left,right,Math.max(50.33,clerestory),80,.09,west?'#817578':slate);
+      }
+      // Keep the cap and its copper drip edge tight to the measured roof line.
+      const A=f.top(left),B=f.top(right);
+      trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
+    }
+    f.endReturn(0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);
+    if((i===6||i===9||i===16||i===22||i===1)&&l>6){
+      const n=Math.max(2,Math.round(l/6.5));
+      for(let k=0;k<n;k++){
+        const [x,,z]=f.at((k+.45)*l/n,0,-.35);
+        pier(x,z,ground(x,z)-.1,42.55,.21);
+      }
+    }
+  }
+  function pier(x,z,low,high,radius){
+    for(let j=0;j<8;j++){
+      const a=Math.PI*j/4,b=Math.PI*(j+1)/4;
+      const px=x+Math.cos(a)*radius,pz=z+Math.sin(a)*radius,qx=x+Math.cos(b)*radius,qz=z+Math.sin(b)*radius;
+      trim.quad([px,low,pz],[qx,low,qz],[qx,high,qz],[px,high,pz],j%2?shadow:'#666760');
+    }
+  }
+
+  // Cladding turns across the two exposed folds in the central collector.
+  // These cheeks close the sharp height break in the survey, whose sloping
+  // top is already drawn above. The light inside the fold has a pale finish.
+  const collector=[[-281.04,64.06,-155.14],[-276.24,66.02,-146.98],[-269.53,64.50,-149.10]];
+  for(let k=0;k<2;k++){
+    const a=collector[k],b=collector[k+1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz);
+    const y=k===0?55.16:54.06;
+    const loA=[a[0],y,a[2]],loB=[b[0],y,b[2]];
+    skin.quad(loA,loB,b,a,k===0?oxide:'#a28072',[[0,0],[l/3.8,0],[l/3.8,(b[1]-y)/2.3],[0,(a[1]-y)/2.3]]);
+    trim.quad([a[0],a[1]-.16,a[2]],[b[0],b[1]-.16,b[2]],b,a,'#775e56');
+  }
+
+  // The angular glazed clerestory faces southwest under the copper collector.
+  // A deep frame and visible mullions stand against the bright inner lightwell.
+  {
+    const a=collector[0],b=collector[1],dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;
+    const at=(s,y,d)=>[a[0]+s*dx+nx*d,y,a[2]+s*dz+nz*d];
+    const head=s=>a[1]+s*(b[1]-a[1])-.43;
+    const foot=s=>58.15-.30*s;
+    const back=s=>at(s,foot(s),.22);
+    const n=5;
+    for(let i=0;i<n;i++){
+      const s=.075+i*.84/n,t=.075+(i+1)*.84/n;
+      trim.quad(back(s),back(t),at(t,head(t),.22),at(s,head(s),.22),i%2?'#b7c0b5':'#a5b8b2');
+      panes.quad(at(s,foot(s),.48),at(t,foot(t),.48),at(t,head(t),.48),at(s,head(s),.48),'#b3d2cf');
+      trim.quad(at(s,foot(s),.50),at(s+.010,foot(s),.50),at(s+.010,head(s),.50),at(s,head(s),.50),bronze);
+      const y=foot(s)+2.08,yt=foot(t)+2.08;
+      trim.quad(at(s,y,.50),at(t,yt,.50),at(t,yt+.07,.50),at(s,y+.07,.50),bronze);
+    }
+    trim.quad(at(0,head(0),.58),at(1,head(1),.58),at(1,head(1),-.07),at(0,head(0),-.07),soffit);
+    // A second white blade crowns the east dining wing; roof-class returns
+    // follow its dark copper rim from 56.6 m at the heel to 63.05 m at the tip.
+    const heel=[-258.9,56.57,-143.8],tip=[-254.0,63.05,-133.8],base=[-254.1,55.08,-133.85];
+    trim.tri(heel,tip,base,'#dedace');
+    trim.quad(heel,tip,[tip[0]+.18,tip[1],tip[2]],[heel[0]+.18,heel[1],heel[2]],bronze);
+  }
+  // The College Road entrance ramp has a gently curved center line, glazed
+  // balustrades and a bronze rail. Its mesh and walking surface share the path.
+  const deck=eastRamp.map((p,i)=>{
+    const a=eastRamp[Math.max(i-1,0)],b=eastRamp[Math.min(i+1,eastRamp.length-1)];
+    const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+    return [-1,1].map(side=>[p[0]-side*dz/len*halfRamp,p[1],p[2]+side*dx/len*halfRamp]);
+  });
+  for(let i=1;i<deck.length;i++){
+    const [a,b]=deck[i-1],[c,d]=deck[i];
+    trim.quad(a,c,d,b,'#b0aaa2');
+    for(const [u,v] of [[a,c],[b,d]]){
+      const up=(p,h)=>[p[0],p[1]+h,p[2]];
+      trim.quad(up(u,-.23),up(v,-.23),v,u,oxide);
+      panes.quad(up(u,.14),up(v,.14),up(v,.96),up(u,.96),'#b1c3b9');
+      trim.quad(up(u,.96),up(v,.96),up(v,1.04),up(u,1.04),bronze);
+      const len=Math.hypot(v[0]-u[0],v[2]-u[2]),count=Math.max(1,Math.ceil(len/2.25));
+      for(let j=0;j<count;j++){
+        const t=j/count,x=u[0]+t*(v[0]-u[0]),z=u[2]+t*(v[2]-u[2]),y=u[1]+t*(v[1]-u[1]);
+        trim.quad([x-.027,y,z],[x+.027,y,z],[x+.027,y+1.04,z],[x-.027,y+1.04,z],bronze);
+      }
+    }
+  }
+  const door=eastRamp.at(-1),doorAt=(w,h)=>[door[0]-.14,door[1]+h,door[2]+w];
+  for(const side of [-1,1]){
+    const l=side<0?-1.25:.035,r=side<0?-.035:1.25;
+    trim.quad(doorAt(l,0),doorAt(r,0),doorAt(r,2.48),doorAt(l,2.48),'#65827d');
+    trim.quad(doorAt(l,1.15),doorAt(r,1.15),doorAt(r,1.21),doorAt(l,1.21),bronze);
+  }
+
+  // A low shingled projection covers the southwest entrance stairs. Its
+  // measured roof is ~4.9 m above the separate, lower pedestrian landing.
+  const canopy=landingRoof.map(([x,z])=>[x,southwestRoofY,z]);
+  for(let i=0;i<canopy.length;i++){
+    const a=canopy[i],b=canopy[(i+1)%canopy.length],l=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    skin.quad([a[0],a[1]-.86,a[2]],[b[0],b[1]-.86,b[2]],b,a,slate,[[0,0],[l/3.8,0],[l/3.8,.38],[0,.38]]);
+    if(i>0&&i<canopy.length-1){
+      roofs.tri(canopy[0],a,b,'#acaeaa');
+      trim.tri(...[canopy[0],a,b].map(p=>[p[0],p[1]-.86,p[2]]),soffit);
+    }
+  }
+  pier(-285.72,-123.95,ground(-285.72,-123.95),45.32,.135);
+
+  const mesh=skin.mesh(scene,slateTexture());
+  if(mesh)mesh.name='Wang Campus Center slate and copper cladding';
+  const glazing=panes.mesh(scene);
+  if(glazing){
+    glazing.name='Wang Campus Center curtain walls';
+    glazing.material.transparent=true;glazing.material.opacity=.44;
+    glazing.material.depthWrite=false;glazing.material.forceSinglePass=true;
+  }
+  return true;
+}

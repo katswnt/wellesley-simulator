@@ -1,0 +1,252 @@
+import * as T from './vendor/three.module.min.js';
+import {addFoundersClimbers} from './facade-climbers.js';
+import {foundersEntry} from './founders-entry.js';
+import {createGreenDrive} from './green-drive.js';
+import {buildDriveArches} from './green-drive-arches.js';
+import {Batch} from './landscape-kit.js';
+import {addSurveyRoof,surveyEaves} from './survey-roof.js';
+
+// Day & Klauder’s Green/Founders complex is a single mapped footprint on a
+// hillside. The quad elevation and entrances follow the College, the Society
+// of Architectural Historians and M&A Architectural Preservation photographs.
+const brick='#895b4c',slate='#6b7276',limestone='#c5baaa',shade='#9f9588',ashlar='#9a8c7b';
+const eave=[60.2,57.5,54.2,54.8,53.4,55.4,57.2,57.5,60.4,58,55.7,55.4,58.7,58.4,57,51.8,51.3,50.8,51.2,54,55,55,56.8,59.2,59.4,58.4,57.5,59.7,59.2,56,59.5,60,55.7,57.5,57,55.8,55,55.7,54.6,51.8,55.7,54.7,53,53,54.5,54.3,52,53.3,53.6,58.7,53.8,51.8,51.2,51.6,52,57.5];
+
+function glazing(){
+  const cv=document.createElement('canvas');cv.width=512;cv.height=256;
+  const ctx=cv.getContext('2d');
+  for(let type=0;type<4;type++){
+    const x=type*128,n=type+1;
+    ctx.save();ctx.translate(x,0);
+    ctx.fillStyle='#988c7d';ctx.fillRect(0,0,128,256);
+    ctx.fillStyle='#d2cabc';ctx.fillRect(2,2,124,248);
+    const margin=7,bar=n===1?0:7,w=(128-margin*2-(n-1)*bar)/n;
+    for(let i=0;i<n;i++){
+      const left=margin+i*(w+bar),right=left+w,mid=(left+right)/2;
+      ctx.fillStyle='#6d6961';ctx.fillRect(left-1,8,w+2,236);
+      ctx.save();ctx.beginPath();ctx.moveTo(left,241);ctx.lineTo(left,30);
+      ctx.quadraticCurveTo(left,20,mid,10);ctx.quadraticCurveTo(right,20,right,30);
+      ctx.lineTo(right,241);ctx.closePath();ctx.clip();
+      const glass=ctx.createLinearGradient(left,15,right,242);
+      glass.addColorStop(0,'#a4adb0');glass.addColorStop(.42,'#74888b');glass.addColorStop(.55,'#788a87');glass.addColorStop(1,'#506264');
+      ctx.fillStyle=glass;ctx.fillRect(left,8,w,233);
+      ctx.fillStyle='rgba(198,209,196,.19)';ctx.beginPath();ctx.moveTo(left,53);ctx.lineTo(right,30);ctx.lineTo(right,50);ctx.lineTo(left,83);ctx.fill();
+      ctx.strokeStyle='#354446';ctx.lineWidth=1.25;
+      for(let y=35;y<242;y+=16){ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();}
+      for(let j=1;j<4;j++){const a=left+w*j/4;ctx.beginPath();ctx.moveTo(a,14);ctx.lineTo(a,240);ctx.stroke();}
+      ctx.fillStyle='#918e82';ctx.fillRect(left,87,w,5);ctx.restore();
+    }
+    ctx.fillStyle='#ddceba';ctx.fillRect(0,0,128,3);ctx.fillRect(0,248,128,4);ctx.restore();
+  }
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return tex;
+}
+
+export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
+  const {bricks,roofs,trim}=batches;
+  const windows=new Batch(),survey=b.roofSurvey;
+  const arches=buildDriveArches(poly,createGreenDrive(paths,hAt),trim);
+  const level=surveyEaves(survey);
+  const bottom=Math.min(...poly.map(p=>hAt(...p)))-.45;
+  const faces=poly.map((a,i)=>{
+    const end=poly[(i+1)%poly.length],len=Math.hypot(end[0]-a[0],end[1]-a[1]);
+    const ux=(end[0]-a[0])/len,uz=(end[1]-a[1])/len;
+    // The Green/Founders exterior ring runs clockwise on the campus map.
+    const pt=(t,y,offset=0)=>[a[0]+ux*t-uz*offset,y,a[1]+uz*t+ux*offset];
+    const rect=(batch,t0,t1,y0,y1,d,color,uv)=>batch.quad(pt(t0,y0,d),pt(t1,y0,d),pt(t1,y1,d),pt(t0,y1,d),color,uv);
+    return {index:i,pt,rect,len,eave:eave[i],floor:t=>{const p=pt(t,0);return hAt(p[0],p[2]);}};
+  });
+  function block(f,t,y,w,h,front,tint,thick=.19){
+    const a=t-w/2,b=t+w/2,back=front-thick;
+    f.rect(trim,a,b,y,y+h,front,tint);
+    trim.quad(f.pt(a,y+h,front),f.pt(b,y+h,front),f.pt(b,y+h,back),f.pt(a,y+h,back),tint);
+    for(const l of [a,b])trim.quad(f.pt(l,y,front),f.pt(l,y,back),f.pt(l,y+h,back),f.pt(l,y+h,front),shade);
+  }
+  function window(f,t,y,width,height,lights=3,offset=.065){
+    if(arches.windowOverlap(f.index,t,y,width))return;
+    const u=(lights-1)/4+.002,v=lights/4-.002;
+    f.rect(windows,t-width/2,t+width/2,y,y+height,offset,0xffffff,[[u,.003],[v,.003],[v,.997],[u,.997]]);
+    block(f,t,y-.085,width+.22,.13,offset+.14,limestone);
+    f.rect(trim,t-width/2-.04,t+width/2+.04,y+height-.03,y+height+.08,offset+.038,limestone);
+    for(const edge of [t-width/2,t+width/2])f.rect(trim,edge-.055,edge+.055,y,y+height,offset+.042,limestone);
+    for(let i=1;i<lights;i++){
+      const x=t-width/2+width*i/lights;
+      f.rect(trim,x-.041,x+.033,y,y+height-.07,offset+.045,'#c7bead');
+      f.rect(trim,x+.033,x+.061,y,y+height-.07,offset+.043,'#a19485');
+    }
+  }
+  function arch(f,t,y,width,height,depth,color){
+    const crown=Math.min(width*.77,height*.41),spring=height-crown;
+    const base=f.pt(t,y,depth),edges=[[t-width/2,y],[t-width/2,y+spring]];
+    for(let k=1;k<=10;k++){
+      const u=k/10;edges.push([t-width*.5*(1-u*u),y+spring+crown*u]);
+    }
+    for(let k=9;k>=0;k--){const u=k/10;edges.push([t+width*.5*(1-u*u),y+spring+crown*u]);}
+    edges.push([t+width/2,y]);
+    for(let i=0;i<edges.length-1;i++)trim.tri(base,f.pt(...edges[i],depth),f.pt(...edges[i+1],depth),color);
+  }
+  function buttress(f,t,y,height){
+    for(const [w,bottom,h,d,color] of [[.74,0,.31,.78,shade],[.61,.30,height*.58,.64,limestone],
+      [.49,height*.60,height*.22,.55,shade],[.34,height*.82,height*.14,.45,limestone]]){
+      block(f,t,y+bottom,w,h,d,color,d);
+    }
+    const top=y+height;
+    trim.tri(f.pt(t-.23,top-.43,.45),f.pt(t+.23,top-.43,.45),f.pt(t,top+.24,.43),limestone);
+  }
+  function portal(f,t,ground,grand){
+    const w=grand?4.38:3.34,h=grand?6.70:5.10,base=ground+.34;
+    const wallWidth=w+1.85,cap=base+h+(grand?1.64:1.41);
+    // The west entries project from the wall. The visible soffit narrows
+    // back to the doors, with separate faces for the limestone mouldings.
+    function opening(width,height,d){
+      const pts=[[t-width/2,base]];const rise=Math.min(width*.77,height*.41),spring=height-rise;
+      for(let k=0;k<=10;k++){const v=k/10;pts.push([t-width*.5*(1-v*v),base+spring+rise*v]);}
+      for(let k=9;k>=0;k--){const v=k/10;pts.push([t+width*.5*(1-v*v),base+spring+rise*v]);}
+      pts.push([t+width/2,base]);return pts.map(([x,y])=>f.pt(x,y,d));
+    }
+    function bead(out,inside,color){
+      for(let i=0;i<out.length-1;i++)trim.quad(out[i],out[i+1],inside[i+1],inside[i],color);
+    }
+    for(const sign of [-1,1]){
+      const outer=t+sign*wallWidth/2,inner=t+sign*(w+.55)/2;
+      f.rect(bricks,Math.min(outer,inner),Math.max(outer,inner),base,cap,.94,brick);
+      bricks.quad(f.pt(outer,base,.01),f.pt(outer,base,.94),f.pt(outer,cap,.94),f.pt(outer,cap,.01),brick);
+    }
+    const edge=opening(w+.55,h+.40,.94);
+    for(let i=1;i<edge.length-2;i++){
+      const a=edge[i],b=edge[i+1];
+      bricks.quad(a,b,[b[0],cap,b[2]],[a[0],cap,a[2]],brick,[[0,0],[.24,0],[.24,1.3],[0,1.3]]);
+    }
+    let rim=edge;
+    for(const [dw,dh,d,color] of [[.42,.31,.99,limestone],[.22,.18,.85,shade],[.09,.08,.89,'#dbceba'],
+       [-.04,-.04,.70,'#9f9280'],[-.23,-.17,.71,'#cbc0ab'],[-.36,-.29,.32,'#a79a86']]){
+      const inside=opening(w+dw,h+dh,d);bead(rim,inside,color);rim=inside;
+    }
+    arch(f,t,base,w-.38,h-.30,.099,'#746b60');
+    if(grand){
+      window(f,t,base+h*.52,w*.42,1.46,2,.115);
+      for(const sign of [-1,1]){
+        const c=t+sign*w*.20;
+        arch(f,c,base+.045,w*.365,2.82,.14,'#ab9f87');
+        arch(f,c,base+.085,w*.31,2.67,.16,'#3e342b');
+        for(let col=-1;col<=1;col++)for(let row=0;row<3;row++)
+          f.rect(trim,c+col*.31-.103,c+col*.31+.103,base+.24+row*.58,base+.65+row*.58,.172,'#574637');
+        f.rect(trim,c-.035,c+.035,base+1.10,base+1.27,.18,'#a99b71');
+      }
+    }else{
+      arch(f,t,base+.14,w-.70,h-.62,.13,'#514c43');
+      arch(f,t-.11,base+.15,w-.95,h-1.13,.14,'#353a34');
+      block(f,t+.43,base+.16,.09,h*.48,.18,'#766658',.03);
+    }
+    block(f,t,cap,wallWidth+.09,.18,1.03,limestone,1.04);
+    block(f,t,cap-.28,wallWidth,.070,1.0,shade,.45);
+    for(const sign of [-1,1]){
+      const x=t+sign*(w*.5+.55);
+      buttress(f,x,base,h+1.04);
+      for(let j=0;j<4;j++){
+        const y=base+1.82+j*.63;
+        arch(f,x,y,.29,.58,1.003,'#948b7a');
+        trim.tri(f.pt(x-.19,y+.44,1.04),f.pt(x+.19,y+.44,1.04),f.pt(x,y+.84,1.04),limestone);
+      }
+    }
+    for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,2.29-i*.35,'#b4a690',1.75-i*.31);
+    for(const side of [-1,1])block(f,t+side*(w*.5+.66),ground,.28,.62,2.05,limestone,1.25);
+  }
+  function gable(f,t,width,eaves,rise){
+    const l=t-width/2,r=t+width/2,tip=eaves+rise,back=width*.77;
+    const front=[f.pt(l,eaves,.075),f.pt(r,eaves,.075),f.pt(t,tip,.075)];
+    bricks.tri(...front,brick,[[0,0],[width/3.5,0],[width/7,rise/3.5]]);
+    const rear=f.pt(t,tip,-back);
+    for(const [edge,sg] of [[l,-1],[r,1]]){
+      roofs.quad(f.pt(edge,eaves,-back),f.pt(edge,eaves,.065),f.pt(t,tip,.065),rear,slate);
+      trim.quad(f.pt(edge,eaves+.03,.11),f.pt(t,tip+.04,.11),f.pt(t,tip-.08,.11),f.pt(edge+sg*.015,eaves-.08,.11),'#ada596');
+    }
+  }
+  // Day & Klauder’s 1918 north elevation: three double-height bays to the
+  // east of the central panel and four to its west, with four inset dormers.
+  function foundersNorth(f){
+    const sill=f.eave-6.75,entry=f.len*.43;
+    f.rect(trim,.16,f.len-.16,sill-.22,sill-.04,.09,limestone);
+    for(const u of [.065,.18,.296,.56,.683,.805,.926]){
+      const t=u*f.len;
+      for(const side of [-1,1]){
+        let c=t+side*1.09;
+        // The portal model carries its own nearest tall casement on each side.
+        // Keep the second light group beside each of those stone surrounds.
+        if(Math.abs(c-entry)<6)continue;
+        if(Math.abs(c-entry)<8)c=entry+Math.sign(c-entry)*5.98;
+        window(f,c,sill,2.06,3.02,2,.095);
+        f.rect(trim,c-1.04,c+1.04,sill+3.04,sill+3.39,.067,shade);
+        window(f,c,sill+3.40,2.06,2.91,2,.095);
+        const low=sill-2.71;
+        if(low>f.floor(t)+.08)window(f,c,low,1.60,2.25,2);
+      }
+    }
+    const [x,,z]=f.pt(entry,0);
+    foundersEntry(f,entry,f.floor(entry),{trim,bricks,window,block,hAt,eave:level(x,z,f.eave)});
+    for(const u of [.11,.28,.60,.78]){
+      const t=u*f.len,w=2.58,front=-1.8,base=f.eave+1.62,top=base+1.74;
+      f.rect(trim,t-w/2,t+w/2,base,top,front,'#596467');
+      const a=f.pt(t-w/2-.13,top,front+.11),b=f.pt(t+w/2+.13,top,front+.11);
+      const c=f.pt(t+w/2+.13,top,front-1.85),d=f.pt(t-w/2-.13,top,front-1.85),peak=f.pt(t,top+1.15,front-.72);
+      for(const [v,q] of [[a,b],[b,c],[c,d],[d,a]])roofs.tri(v,q,peak,slate);
+      window(f,t,base+.05,w-.29,1.55,3,front+.023);
+    }
+  }
+  for(let i=0;i<faces.length;i++){
+    const f=faces[i],parts=Math.max(1,Math.ceil(f.len/1.6));
+    if(!Number.isFinite(f.eave))continue;
+    const cuts=arches.cuts(i,f.len);
+    for(let j=1;j<parts;j++)cuts.push(f.len*j/parts);
+    cuts.sort((a,b)=>a-b);
+    for(let j=1;j<cuts.length;j++){
+      const t=cuts[j-1],u=cuts[j];if(u-t<.0001)continue;
+      const a=f.pt(t,0),c=f.pt(u,0),y0=level(a[0],a[2],f.eave),y1=level(c[0],c[2],f.eave);
+      const aperture=arches.wall(i,f,t,u,bottom),[low0,low1]=aperture??[bottom,bottom];
+      bricks.quad(f.pt(t,low0),f.pt(u,low1),f.pt(u,y1+.025),f.pt(t,y0+.025),brick,
+        [[t/3.5,(low0-bottom)/3.5],[u/3.5,(low1-bottom)/3.5],[u/3.5,(y1-bottom)/3.5],[t/3.5,(y0-bottom)/3.5]]);
+      if(!aperture){
+        const lower=Math.min(f.eave-7.7,(f.floor(t)+f.floor(u))*.5+.57);
+        f.rect(trim,t,u,bottom,lower,.021,ashlar);
+      }
+    }
+    if(i===40){foundersNorth(f);continue;}
+    addFoundersClimbers(f,trim);
+    const quad=i===32||i===34,mainCourt=i===10,founders=i===46;
+    const portalT=i===34?f.len*.54:i===32?f.len*.16:null;
+    const floor=f.floor(f.len*.5),h=f.eave-floor;
+    const stories=quad?2:Math.max(1,Math.min(4,Math.round((h+.80)/3.55)));
+    const storey=quad?3.75:Math.max(3.05,Math.min(3.78,(h-.45)/stories));
+    const centers=quad?(i===32?[.27,.47,.67,.87]:[.16,.87]):mainCourt?[.13,.33,.55,.78,.94]:[.15,.45,.72,.90];
+    const spacing=quad?6.88:mainCourt?6.70:founders?6.20:5.50;
+    const bays=Math.floor((f.len+.6)/spacing);
+    for(let j=0;j<bays;j++){
+      const t=(j+.50)*f.len/bays;
+      const omitDoor=portalT!==null&&Math.abs(t-portalT)<3.75;
+      const lights=quad?4:mainCourt||founders?3:f.len>7?3:2;
+      for(let k=0;k<stories;k++){
+        const y=f.eave-.57-storey*k-(quad?2.16:2.32);
+        if(y<f.floor(t)+.24||omitDoor&&y<floor+(i===34?7.2:5.8))continue;
+        if(quad&&k===0&&centers.some(c=>Math.abs(t-f.len*c)<2.34))continue;
+        window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,quad?2.16:2.32,lights);
+      }
+    }
+    if(quad||mainCourt||founders){
+      f.rect(trim,.04,f.len-.04,f.eave-.38,f.eave-.25,.085,shade);
+      for(let t=.35;t<f.len;t+=.70)block(f,t,f.eave-.52,.15,.25,.11,'#896b5a',.09);
+      for(const u of centers){
+        const t=f.len*u,w=quad?3.07:mainCourt?3.05:3.65,rise=quad?3.60:3.03;
+        f.rect(bricks,t-w/2,t+w/2,f.eave-.94,f.eave+.09,.073,brick);
+        gable(f,t,w,f.eave,rise);
+        window(f,t,f.eave+.05,w*.73,rise*.60,2,.105);
+        if(quad){
+          f.rect(trim,t-w*.34,t+w*.34,f.eave-.70,f.eave+.04,.092,limestone);
+          window(f,t,f.eave-2.65,w*.71,1.9,2,.10);
+        }
+      }
+    }
+    if(portalT!==null)portal(f,portalT,f.floor(portalT),i===34);
+  }
+  if(survey)addSurveyRoof(roofs,survey,slate);
+  else roofMesh(poly,b.holes??[],Math.max(...eave)-3.6,1,roofs,slate);
+  const pane=windows.mesh(scene,glazing());if(pane)pane.name='Green Hall limestone casements';
+}

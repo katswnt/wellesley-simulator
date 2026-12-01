@@ -1,0 +1,223 @@
+import {addButlerDocks} from './butler-docks.js';
+import {artsApproaches} from './arts-campus-walk.js';
+import * as T from './vendor/three.module.min.js';
+import {addBotanicPlanting} from './botanic-planting.js';
+import {greenDriveAprons} from './green-drive.js';
+import {addCampusStairs,campusStairPaving} from './campus-stairs.js';
+import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
+import {lanternSites} from './lantern-sites.js';
+import {roomBuildings} from './room-buildings.js';
+import {exteriorViews} from './exterior-views.js';
+import {addCampusFixtures} from './campus-fixtures.js';
+import { addSurveyTree } from './survey-trees.js';
+import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
+import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
+import {limitTreeInstances} from './tree-instance-culling.js';
+import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
+
+const driveColor='#88847d';
+const onDriveApron=(x,z)=>x>47&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
+const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
+function scatterShade() {
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const ctx=cv.getContext('2d'),g=ctx.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(30,46,34,.30)');g.addColorStop(.52,'rgba(30,46,34,.19)');g.addColorStop(1,'rgba(30,45,32,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
+  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  return new Instances(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat);
+}
+
+export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
+  const rng=seeded(16237),pathGrid=new Grid();
+  const walks=new Batch(),highways=new Batch(),paint=new Batch();
+  const paths=[],props=[];
+  for(const p of [...geo.paths,...artsApproaches]) {
+    if(p.points.length<2)continue;
+    const width=p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
+    const collegeRoad=p.name==='College Road';
+    const color=p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
+    const batch=road?highways:walks;
+    // Join successive sides with a bisector to keep the pavement continuous at bends.
+    const normals=p.points.map(([x,z],i)=>{
+      const a=p.points[Math.max(0,i-1)],b=p.points[Math.min(p.points.length-1,i+1)];
+      const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;return [dz/len,-dx/len];
+    });
+    let distance=0,nextProp=20+rng()*70;
+    for(let i=1;i<p.points.length;i++) {
+      const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
+      const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
+      const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
+      const angle=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
+      const cross=(t,offset,dy)=>{
+        const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
+        const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
+        const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
+        return [x,(deck??hAt(x,z))+(pavedAt?.(x,z)||campusStairPaving(x,z)?-.30:dy),z];
+      };
+      const meetsStair=!road && (campusStairPaving(...a)||campusStairPaving(...b));
+      const n=Math.max(1,Math.ceil(len/(meetsStair?.4:4)));
+      for(let j=0;j<n;j++) {
+        const t=j/n,u=(j+1)/n,dy=road?.105:.145;
+        // A centerline keeps its navigation connectivity through a stair,
+        // while the surveyed treads replace the generic path pavement.
+        const mid=(t+u)/2;
+        if(!road&&campusStairPaving(a[0]+(b[0]-a[0])*mid,a[1]+(b[1]-a[1])*mid))continue;
+        const ribbon=(obj,l,r,height,c)=>obj.quad(cross(t,l,height),cross(t,r,height),cross(u,r,height),cross(u,l,height),c);
+        ribbon(batch,-width/2,width/2,dy,color);
+        const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
+        if(!onDriveApron(midX,midZ))for(const side of [-1,1])
+          ribbon(batch,side*width/2,side*(width/2+.26),dy-.011,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+        if(collegeRoad&&Math.hypot(a[0]+248,a[1]+190)<68)ribbon(paint,-.052,.052,dy+.023,'#aa9564');
+        if(['primary','secondary'].includes(p.kind)&&Math.floor((distance+len*t)/6)%2===0)ribbon(paint,-.08,.08,dy+.03,'#c9b885');
+      }
+      while(nextProp<distance+len) {
+        const side=rng()>.5?1:-1, t=(nextProp-distance)/len, pos=cross(t,side*(width/2+1.2),0);
+        const propCarriage=carriage&&!p.greenDrive,bench=!propCarriage&&rng()>.47;
+        if(!p.greenDrive&&!onDriveApron(pos[0],pos[2]))props.push({x:pos[0],z:pos[2],angle,bench});
+        nextProp+=propCarriage?95+rng()*78:66+rng()*83;
+      }
+      distance+=len;
+    }
+  }
+  // Subdivide the survey traces to follow the same terrain as the road.
+  function apronTriangle(a,b,c){
+    const ab=Math.hypot(a[0]-b[0],a[1]-b[1]),bc=Math.hypot(b[0]-c[0],b[1]-c[1]);
+    const ca=Math.hypot(c[0]-a[0],c[1]-a[1]);
+    if(Math.max(ab,bc,ca)>4){
+      const middle=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+      if(ab>=bc&&ab>=ca){const m=middle(a,b);apronTriangle(a,m,c);apronTriangle(m,b,c);}
+      else if(bc>=ca){const m=middle(b,c);apronTriangle(b,m,a);apronTriangle(m,c,a);}
+      else{const m=middle(c,a);apronTriangle(c,m,b);apronTriangle(m,a,b);}
+      return;
+    }
+    const vertex=([x,z])=>[x,hAt(x,z)+.118,z];
+    highways.tri(vertex(a),vertex(b),vertex(c),driveColor);
+  }
+  for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face);
+  addCampusFixtures(paint,highways,walks,hAt);
+  addCampusStairs(walks,landHeight);
+  const dockLevel=bridgeHeight?.(-422,95.2);
+  if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
+  highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
+  const nearPath=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
+    const q=foot(x,z,s.a,s.b);
+    return Math.hypot(q[0]-x,q[1]-z)<s.width/2+margin;
+  });
+  const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
+  const matte=new T.MeshLambertMaterial({flatShading:true});
+  const lampSites=lanternSites.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
+  const foliage=createTreeFoliage();
+  const clusters=new Instances(foliage.nearGeometry,foliage.nearMaterial);
+  const stems=new Instances(new T.CylinderGeometry(.69,1,1,9,1,true),foliage.barkMaterial);
+  const fineWood=new Instances(new T.CylinderGeometry(.52,1,1,5,1,true),foliage.twigMaterial);
+  const shadows=scatterShade();
+  const cube=new Instances(new T.BoxGeometry(1,1,1),matte);
+  const treeTops=[];
+  const distantCrowns=new Instances(foliage.farGeometry,foliage.farMaterial),crownSites=[];
+  const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
+  for(let index=0;index<geo.trees.length;index++){
+    const tree=geo.trees[index],[x,z]=tree;
+    const observation=geo.treeInventory[index];
+    // A mapped public stem takes precedence over an approximate road width.
+    // An inferred peak can overhang a path. In that case the measured crown
+    // centroid is a second plausible stem anchor that preserves the canopy.
+    const mappedStem=observation?.[0]==='town';
+    let row=tree;
+    if(isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
+    if(!mappedStem&&nearPath(x,z,.3)){
+      const cx=x+tree[8],cz=z+tree[9];
+      if(nearPath(cx,cz,.3)||isSolid(cx,cz,.55)||isWet(cx,cz))continue;
+      row=tree.slice();row[0]=cx;row[1]=cz;row[8]=0;row[9]=0;
+    }
+    const start=clusters.items.length;
+    addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops);
+    const site=[row[0]+row[8],row[1]+row[9]];
+    for(let i=start;i<clusters.items.length;i++)crownSites.push(site);
+  }
+  addBeebeFoundationPlanting(clusters,distantCrowns,crownSites,hAt);
+  const entries=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
+    ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
+  for(const p of props) {
+    const {x,z,angle}=p; if(isWet(x,z)||isSolid(x,z,1)||x<-650||x>650||z>500)continue;
+    const y=hAt(x,z);
+    if(p.bench) {
+      if(Math.hypot(x-beebeRoadLamp.x,z-beebeRoadLamp.z)<9)continue;
+      if(entries.some(([door,approach])=>{
+        const point=foot(x,z,door,approach);return Math.hypot(x-point[0],z-point[1])<3;
+      }))continue;
+      const offset=(dx,dz)=>[x+Math.cos(angle)*dx+Math.sin(angle)*dz,z-Math.sin(angle)*dx+Math.cos(angle)*dz];
+      for(const dx of [-.68,.68])for(const dz of [-.18,.18]){
+        const [bx,bz]=offset(dx,dz);cube.add(bx,y+.24,bz,.11,.48,.11,'#454f4a',angle);
+      }
+      for(const dz of [-.17,.04,.25]){
+        const [bx,bz]=offset(0,dz);cube.add(bx,y+.5,bz,1.95,.10,.14,'#865c3d',angle);
+      }
+      for(const yy of [.71,.9]) {
+        const [bx,bz]=offset(0,-.25);cube.add(bx,y+yy,bz,1.95,.15,.08,'#9b7050',angle);
+      }
+    }
+  }
+  const lamps=addCampusLamps(scene,lampSites);
+  // Low planting at woodland edges brings leaves and seed heads within reach of pedestrians.
+  const blades=new Batch(),leafTints=['#9eab68','#9eac70','#bbc183','#8a9d66','#b4a46a'];
+  for(let i=0;i<9000;i++) {
+    const x=-660+rng()*1300,z=-390+rng()*900;
+    if(isSolid(x,z)||isWet(x,z)||nearPath(x,z,.6))continue;
+    const y=hAt(x,z),rad=.018+rng()*.047,tint=leafTints[Math.floor(rng()*leafTints.length)];
+    for(let j=0;j<4;j++) {
+      const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
+      blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,y+.25+rng()*.34,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
+    }
+  }
+  blades.mesh(scene);
+  cube.mesh(scene);
+  function partition(group,blockSize,sites=null) {
+    const blocks=new Map();
+    for(let i=0;i<group.items.length;i++) {
+      const item=group.items[i],site=sites?.[i];
+      const ix=Math.floor((site?site[0]:item[0])/blockSize),iz=Math.floor((site?site[1]:item[2])/blockSize),key=ix+','+iz;
+      if(!blocks.has(key))blocks.set(key,{x:(ix+.5)*blockSize,z:(iz+.5)*blockSize,inst:new Instances(group.geometry,group.material)});
+      blocks.get(key).inst.items.push(item);
+    }
+    const tiles=[];
+    for(const {x,z,inst} of blocks.values())tiles.push({x,z,mesh:inst.mesh(scene)});
+    return tiles;
+  }
+  const trunks=partition(stems,300),shadeTiles=partition(shadows,300);
+  // Near and distant foliage share the same measured crown envelope.
+  const crowns=partition(clusters,112,crownSites),distant=partition(distantCrowns,320),twigs=partition(fineWood,112);
+  const nearbyBlocks=[...crowns,...twigs];
+  for(const tile of nearbyBlocks){
+    tile.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);tile.mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+    tile.mesh.name='Detailed tree '+(tile.mesh.geometry===foliage.nearGeometry?'foliage':'branches');
+  }
+  let lastX=Infinity,lastZ=Infinity,lastCullRadius=0,lastTreeUpdate;
+  function updateTrees(x,z,nearLeaves=245) {
+    updateGardens(x,z,nearLeaves<160?94:130);
+    const goal=Math.min(115,nearLeaves*.49),now=performance.now();
+    const elapsed=lastTreeUpdate===undefined?Infinity:(now-lastTreeUpdate)/1000;
+    lastTreeUpdate=now;
+    const difference=goal-foliage.radius.value;
+    foliage.radius.value+=Math.sign(difference)*Math.min(Math.abs(difference),elapsed*70);
+    const detail=foliage.radius.value;
+    if((x-lastX)**2+(z-lastZ)**2<9&&Math.abs(lastCullRadius-detail)<3)return;
+    lastX=x;lastZ=z;lastCullRadius=detail;
+    lamps.update(x,z);
+    const margin=112*.71+28;
+    for(const block of nearbyBlocks) {
+      const squared=(x-block.x)**2+(z-block.z)**2;
+      if(squared>=(detail+margin)**2){block.mesh.visible=false;continue;}
+      // Distance masks depend on instance centres, not the outer edge of the
+      // tree tile. Allow camera motion and the quality transition between updates.
+      limitTreeInstances(block.mesh,x,z,detail+treeBlendWidth+7);
+    }
+    for(const block of distant) {
+      const squared=(x-block.x)**2+(z-block.z)**2;
+      block.mesh.visible=squared<1700**2;
+    }
+    for(const b of trunks)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<900**2;
+    for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
+  }
+  updateTrees(0,0);
+  return {paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
+}

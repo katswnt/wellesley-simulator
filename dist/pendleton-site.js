@@ -1,0 +1,42 @@
+// The 2017 addition lies outside the older mapped Pendleton footprint.
+// The two principal roof planes are from classified USGS 3DEP returns (2021).
+// https://kierantimberlake.com/work/pendleton-west/
+const rect=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+export const pendletonTerraceLevel=44.47;
+export const pendletonBlocks=[
+  {name:'Pendleton West rehearsal hall',poly:rect(-92.45,-103.4,-79.95,-87.05),roofY:60.39},
+  {name:'Pendleton West glazed circulation',poly:rect(-79.98,-101.9,-73.08,-86.98),roofY:56.65},
+  {name:'Pendleton West south link',poly:rect(-73.1,-93.08,-68.86,-87),roofY:53.42},
+  {name:'Pendleton West Arts Passage bridge',poly:[[-80.2,-87.1],[-73.1,-87.1],[-73.1,-84.65],[-68.78,-82.3],[-68.78,-79.42],[-76.25,-83.05],[-79.68,-76.38],[-82.55,-77.61],[-79.16,-83.92],[-80.2,-84.58]],roofY:52.92,soffit:49.18}
+];
+export const pendletonTerrace=rect(-73.08,-103.75,-52.26,-93.02);
+export const pendletonBeds=[[-64.3,-100.48,-52.65,-96.64],[-72.86,-93.98,-67.9,-93.15]];
+// Canvas keeps the same 35 cm standing clearance as the 3D collision grid.
+export function pendletonFacadeClearance(x,z){
+  if(x< -92.8||x> -68.51||z< -103.75||z> -86.63)return false;
+  for(let i=0;i<3;i++){
+    const [west,north]=pendletonBlocks[i].poly[0],[east,south]=pendletonBlocks[i].poly[2];
+    const dx=Math.max(west-x,0,x-east),dz=Math.max(north-z,0,z-south);
+    if(dx*dx+dz*dz<.35*.35)return true;
+  }
+  return false;
+}
+export function pendletonBridgePassage(x,z,feet=-Infinity){
+  if(x< -82.95||x> -68.86||z< -87.46||z> -76.0||feet+1.6>pendletonBlocks[3].soffit)return false;
+  // Only the detached upper volume has a clear ground storey.
+  return !(x< -73.08&&z< -86.98)&&!(x>=-73.1&&z< -87.0);
+}
+export function pendletonHeight(x,z,ground){
+  if(x< -73.13||x> -52.22||z< -103.74||z> -93.0)return null;
+  if(z< -100.7&&x> -66.55){
+    // The northern flight descends eastwards to the wooded service-road side.
+    // Match the local bare-earth surface at its east landing.
+    const low=ground(-54.68,-103.72),t=Math.max(0,Math.min(1,(-55.55-x)/10.85));
+    return Math.max(ground(x,z)+.025,low+(pendletonTerraceLevel-low)*t);
+  }
+  return pendletonTerraceLevel;
+}
+export function pendletonGuard(x,z,feet=-Infinity){
+  if(x< -73.2||x> -52.1||z< -103.92||z> -100.39||feet>pendletonTerraceLevel+1.05)return false;
+  return (z< -103.58&&x< -55.8)||(Math.abs(z+100.63)<.13&&x> -66.12);
+}

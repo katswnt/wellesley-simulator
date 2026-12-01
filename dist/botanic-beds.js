@@ -1,0 +1,70 @@
+// Original planting masses in local metres. The state aerial locates the
+// teaching garden islands and paths. The College's guides identify each
+// collection. Individual plants and flowering dates are illustrative.
+export const botanicCollections=[
+  {id:'edible',name:'Edible Ecosystem Teaching Garden',x:193,z:-194,arrival:[195.5,-208.22],target:[194,-194]},
+  {id:'creighton',name:'Creighton Educational Garden',x:326,z:-82,arrival:[326.4,-75.9],target:[324,-83]},
+  {id:'mirror',name:'Mirror Pond shrub collections',x:191,z:-274},
+  {id:'molly',name:'Molly’s Garden',x:45,z:-215},
+  {id:'azalea',name:'Rhododendron Dell',x:345,z:-210},
+  {id:'bog',name:'Bog Garden',x:75,z:-179}
+];
+
+// WCBG’s public 2022 outdoor inventory, feature 753, records a 23-inch
+// trunk. The 2021 laser returns and the College's photographs inform the
+// model's approximate height and spread. This is distinct from the nearby
+// taller, inventory-matched ginkgo in the campus-wide canopy.
+export const mirrorPondCherry={
+  id:'mirror-pond-cherry',name:'Shidare-Yoshino weeping cherry',x:214.84,z:-280.21,
+  trunkDiameter:.584,height:5.9,radius:5.35,
+  source:'https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/2/753',
+  photoPage:'https://storymaps.arcgis.com/stories/f68a522666724cf4ae3e6e9e23b5b7eb'
+};
+
+// x, z, east/west radius, north/south radius, rotation (degrees).
+// Fruit woodland beds follow the pale circulation paths in the state image.
+// The other collections have generalized planting masses within their bounds.
+const beds={
+  edible:[
+    ['orchard',184,-209.6,4.9,2.6,-26],['herbs',191.5,-211.6,3.7,1.75,43],
+    ['edibles',189.6,-207.3,2.6,4.0,15],['flowers',194.5,-206.4,1.35,2.7,-36],
+    ['herbs',193.1,-202.8,2.3,3.25,38],['flowers',196.6,-202.0,1.8,1.25,48],
+    ['berries',186.9,-200.5,2.6,3.55,-14],['herbs',190.9,-196.9,1.75,3.4,29],
+    ['flowers',196.4,-194.7,1.6,4.03,22],['berries',201.5,-195.1,1.86,3.55,-22],
+    ['herbs',199.1,-188.6,1.2,1.45,-18],['flowers',194.4,-184.5,1.2,2.66,10],
+    ['edibles',200.0,-181.24,2.3,3.35,22],['berries',185.6,-186.1,2.9,5.0,-7],
+    ['orchard',177.3,-195.6,3.5,5.6,-15],['flowers',204.55,-191.05,1.25,2.85,-20]
+  ],
+  creighton:[
+    ['pollinator',314.5,-81.3,4.5,4.0,-12],['pollinator',308.2,-85.7,3.1,4.4,-30],
+    ['conifers',322.9,-81.4,3.0,3.25,22],['conifers',328.0,-82.8,3.7,3.1,-17],
+    ['juniper',334.0,-85.2,3.5,2.2,-19],['conifers',340.1,-88.7,2.93,2.31,3],
+    ['juniper',346.2,-91.3,1.5,1.6,-19]
+  ],
+  mirror:[
+    ['hydrangea',167.0,-271.1,3.8,1.9,-11],['hydrangea',174.5,-271.5,3.1,1.60,-8],
+    ['deutzia',184.8,-272.8,3.8,2.0,-17],['smoke',193,-274.3,3.7,2.2,-18],
+    ['holly',229.15,-288.2,3.1,3.4,-18],['holly',236.6,-283.6,3.4,2.4,36],
+    ['native',205.15,-266.1,2.6,2.0,-18],['native',214.5,-276.1,2.4,1.8,26]
+  ],
+  molly:[
+    ['perennial',44.8,-216.8,2.9,2.3,-25],['perennial',50.5,-221.2,4.9,2.4,-35],
+    ['perennial',55.2,-225.2,2.15,3.0,39],['native',48.5,-231.4,3.8,2.3,19]
+  ],
+  azalea:[
+    ['rhododendron',328,-211.1,5.1,4.0,-12],['rhododendron',341.4,-211.7,5.46,3.3,5],
+    ['rhododendron',354.7,-207.0,5.9,3.5,18],['rhododendron',365,-202.2,3.8,2.55,-20],
+    ['azalea',375.6,-218.2,5.6,4.1,-9],['azalea',387.3,-226.0,5.0,4.6,28],
+    ['azalea',401,-224.3,6.0,3.6,20]
+  ],
+  bog:[['wetland',75.7,-179.0,2.05,1.96,-28]]
+};
+export const botanicBeds=Object.entries(beds).flatMap(([collection,rows])=>rows.map(([kind,x,z,rx,rz,angle],i)=>{
+  const a=angle*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),phase=i*.8;
+  const poly=Array.from({length:18},(_,j)=>{
+    const b=j*Math.PI/9,r=1+.08*Math.sin(3*b+phase)+.035*Math.cos(5*b-phase);
+    const u=rx*r*Math.cos(b),v=rz*r*Math.sin(b);
+    return [x+u*cos-v*sin,z+u*sin+v*cos];
+  });
+  return {collection,kind,x,z,rx,rz,angle:a,poly};
+}));

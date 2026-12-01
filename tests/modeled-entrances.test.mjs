@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {geo} from '../dist/map-data.js';
+import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
+import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {addHazardQuad} from '../dist/quad-exteriors.js';
+import {sampleGrid} from '../dist/swimming.js';
+import {createParkour} from '../dist/parkour.js';
+import {wangApproachPassage,jewettPassage,wangApproachHeight} from '../dist/campus-passages.js';
+import {modeledEntrances,davisEntrancePassage} from '../dist/modeled-entrances.js';
+import {nearestPortal,roomEntrance,walkInRoom,roomsIn} from '../dist/room-directory.js';
+import {roomBuildingById} from '../dist/room-buildings.js';
+import {crossesThreshold} from '../dist/walk-in.js';
+
+function along(p,depth){
+  const dx=p.arrival[0]-p.door[0],dz=p.arrival[1]-p.door[1],l=Math.hypot(dx,dz);
+  return {x:p.door[0]+dx*depth/l,z:p.door[1]+dz*depth/l,move:'ground'};
+}
+const raw=(x,z)=>sampleGrid(geo.dem,x,z);
+const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint)};
+const grounded=(x,z)=>wangApproachHeight(x,z)??raw(x,z);
+const passage=(x,z,y)=>davisEntrancePassage(x,z,y)||jewettPassage(x,z,y)||wangApproachPassage(x,z,y);
+function traversable(x,z,y){
+  if(passage(x,z,y))return true;
+  return !walkingGeo.buildings.some(b=>(contains(b.poly,x,z)||edgeDistance(b.poly,x,z)<.35)&&!(b.holes??[]).some(h=>contains(h,x,z)));
+}
+const walker=createParkour({geo:walkingGeo,groundHeight:grounded,canTraverse:traversable,passageAt:passage});
+
+test('the two Kao terraces enter their respective public rooms and keep the cottage separate',()=>{
+  const id='health-services';
+  for(const [approach,roomId] of [[kaoLobby,'health-services-kao-reception'],[kaoUpperEntrance,'health-services-kao-upper-seating']]){
+    const portal=nearestPortal(...approach.arrival);
+    assert.equal(portal.building.id,id);
+    assert.equal(walkInRoom(id,portal),roomId);
+    assert.ok(roomsIn(id).some(room=>room.id===roomId));
+  }
+  const upper=roomEntrance(id,'health-services-kao-upper-seating');
+  assert.deepEqual(upper.door,kaoUpperEntrance.door);
+  assert.ok(roomsIn(id).find(room=>room.id===upper.roomId).views[upper.view]);
+  const cottage=nearestPortal(...roomBuildingById.get('stone-center').arrival);
+  assert.equal(walkInRoom(cottage.building.id,cottage),'simpson-cottage-common-area');
+});
+
+test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
+  const counts={};
+  for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1});
+  for(const p of modeledEntrances){
+    const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
+    for(let depth=d;depth>=.65;depth-=.14){
+      const {x,z}=along(p,depth),nearest=nearestPortal(x,z);
+      assert.equal(nearest?.building.id,p.buildingId,JSON.stringify(p.door)+' resolves to wrong building');
+      assert.deepEqual(nearest.door,p.door,'another door intercepted '+p.door+' at depth '+depth);
+      assert.ok(walker.canOccupy(x,z,grounded(x,z)),JSON.stringify(p.door)+' has a blocked approach at '+depth);
+    }
+    assert.equal(crossesThreshold(p,along(p,1.52),along(p,1.32)),true);
+    assert.equal(crossesThreshold(p,along(p,1.32),along(p,1.52)),false);
+  }
+});
+
+test('the visible green Beebe arch and the mapped ramp both admit walkers to the hallway',()=>{
+  const id='beebe-hall',building=roomBuildingById.get(id);
+  assert.deepEqual(roomEntrance(id,'beebe-hall-bedroom-and-hall').door,[-212.485,-211.7]);
+  const mesh=Object.fromEntries(['trim','bricks','doors','roofs','plainWindows'].map(k=>[k,new Batch()]));
+  addHazardQuad(geo.buildings.find(b=>b.name===building.name),raw,mesh);
+  const vertices=mesh.doors.pos;
+  const east=vertices.filter((_,i)=>i%3===0),south=vertices.filter((_,i)=>i%3===2);
+  const arch=modeledEntrances.find(p=>p.buildingId===id);
+  assert.ok(east.length&&east.every(x=>Math.abs(x-arch.door[0])<.01),'threshold registered at the leaf plane');
+  assert.ok(Math.abs((Math.max(...south)+Math.min(...south))/2-arch.door[1])<.01,'threshold centered on the two leaves');
+  assert.ok(Math.hypot(building.door[0]-arch.door[0],building.door[1]-arch.door[1])>18);
+  for(const entrance of [building,arch]){
+    const portal=nearestPortal(...entrance.arrival);
+    assert.deepEqual(portal.door,entrance.door);
+    assert.equal(walkInRoom(id,portal),'beebe-hall-bedroom-and-hall');
+    assert.equal(portal.view,'hallway');
+    assert.ok(crossesThreshold(portal,along(portal,1.5),along(portal,1.3)));
+  }
+});
+
+test('Davis preserves its map entrance while clearing the modeled overhang, not its glass or the upper gallery',()=>{
+  const b=roomBuildingById.get('davis-museum');
+  const p={door:b.door,arrival:b.arrival};
+  const atDoor=along(p,1.12);
+  assert.equal(nearestPortal(atDoor.x,atDoor.z).building.id,b.id);
+  assert.deepEqual(nearestPortal(atDoor.x,atDoor.z).door,p.door);
+  for(const depth of [3.15,2.7,2.3,1.85,1.32,.63]){
+    const q=along(p,depth);assert.equal(davisEntrancePassage(q.x,q.z,42.3),true);
+    assert.ok(walker.canOccupy(q.x,q.z,grounded(q.x,q.z)));
+    assert.equal(davisEntrancePassage(q.x,q.z,50),false);
+  }
+  for(const depth of [.20,-.09,-.8]){
+    const q=along(p,depth);assert.equal(davisEntrancePassage(q.x,q.z,42.3),false);
+    assert.equal(walker.canOccupy(q.x,q.z,grounded(q.x,q.z)),false);
+  }
+  assert.equal(davisEntrancePassage(-136,-38,43),false);
+});

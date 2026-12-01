@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d1c"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
+<meta name="description" content="Explore Wellesley College in 3D. Step inside residence halls, classrooms and the Global Flora Conservatory, or bicycle from Galen Stone Tower to Lake Waban.">
+<link rel="canonical" href="https://wellesleysimulator.katswint.com/">
+<meta property="og:site_name" content="Wellesley Simulator">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wellesley Simulator","alternateName":"Wellesley College Simulator","url":"https://wellesleysimulator.katswint.com/","inLanguage":"en"}</script>
+<meta property="og:type" content="website"><meta property="og:title" content="Wellesley College Simulator">
+<meta property="og:description" content="Explore Wellesley College on foot or by bicycle in this independent virtual campus.">
+<meta property="og:url" content="https://wellesleysimulator.katswint.com/"><meta property="og:image" content="https://wellesleysimulator.katswint.com/assets/title-campus.webp"><link rel="preload" href="./assets/inter-light.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./assets/crest.svg"><link rel="stylesheet" href="./styles.css"></head>
+<body data-screen="title">
+<section id="title" class="sim-title" aria-labelledby="sim-name">
+  <img id="titleStill" src="./assets/title-campus.webp" fetchpriority="high" alt="" width="1680" height="945">
+  <div class="title-shade"></div>
+  <div class="title-mid">
+    <h1 id="sim-name"><span>Wellesley</span> <span>Simulator</span></h1>
+    <div class="title-slot">
+      <nav class="title-menu" aria-label="Main menu">
+        <button id="titlePlay" class="title-action primary-action" type="button">Play</button>
+        <button id="titleCustomize" class="title-action" type="button">Customize character</button>
+        <button id="titleAccount" class="title-action" type="button" hidden>Sign in</button>
+      </nav>
+      <p id="titleStatus" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="title-foot">
+    <div class="title-location">
+      <span id="titlePlace">Galen Stone Tower</span>
+      <a class="title-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+    </div>
+    <div class="title-resources">
+      <button id="titleBuildings" type="button">Buildings &amp; rooms</button>
+      <button id="titleAtlas" type="button">Campus map</button>
+      <a href="./field-guide/">Field guide</a>
+      <a href="./field-guide/structures/#checklist">Building comparisons</a>
+    </div>
+  </div>
+</section>
+<header id="atlasHeader"><button id="atlasHome" class="brand" type="button" aria-label="Return to main menu"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></button><nav aria-label="Campus navigation"><button id="exploreTab" class="tab active"><i data-i="compass"></i>Explore</button><a href="./field-guide/" id="guideTab" class="tab"><i data-i="book"></i>Field guide</a></nav><div class="utility"><button id="sound" class="round" aria-label="Enable ambient sound" title="Enable ambient sound"><i data-i="mute"></i></button><button id="help" class="round" aria-label="Show controls" title="Controls"><i data-i="keys"></i></button></div></header>
+<main id="atlas" aria-label="Campus map" hidden><div class="art-layer" id="artLayer"><picture><source id="atlasAvif" type="image/avif" data-srcset="assets/campus-aerial.avif"><img id="mapArt" data-src="assets/campus-aerial.webp" alt="Spring 2025 aerial photograph of Wellesley College and Lake Waban from MassGIS" draggable="false"></picture><div id="pins"></div></div>
+<div class="edge-frame"></div>
+<section class="intro"><div class="eyebrow"><span class="tiny-rule"></span> Campus explorer</div><h2>Wellesley<br><em>College</em></h2><p class="location"><i data-i="pin"></i> Wellesley, Massachusetts</p><div class="rule"></div><p class="intro-copy">Choose a landmark on the aerial map to explore it on foot.</p><label for="destination">Starting location</label><div class="select-wrap"><i data-i="pin"></i><select id="destination"></select><i data-i="down"></i></div><button id="enter" class="primary"><i data-i="walk"></i>Enter campus</button><div class="atlas-sources"><a id="photoCompare" target="_blank" rel="noopener">Campus photo</a><a id="earthCompare" target="_blank" rel="noopener noreferrer">Google Earth</a></div><p id="loadStatus" role="status" hidden></p></section>
+<div class="rose" aria-hidden="true"><b>N</b><svg viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="40" cy="40" r="24"/><circle cx="40" cy="40" r="20"/><path d="m16 16 48 48m0-48L16 64"/></g><g stroke="currentColor" stroke-width="1.3"><path d="M40 2l6 32 32 6-32 6-6 32-6-32-32-6 32-6Z" fill="#f6efd7"/><path d="m40 2 0 38 6-6zm38 38H40l6 6zM40 78V40l-6 6zM2 40h38l-6-6z" fill="currentColor"/></g><circle cx="40" cy="40" r="3" fill="#f4ecd5" stroke="currentColor"/></svg></div>
+<div class="atlas-caption"><i data-i="map"></i> Spring 2025 aerial · MassGIS</div><div class="zoom"><button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button><button id="resetMap" title="Reset map view" aria-label="Reset map view"><i data-i="target"></i></button></div>
+</main>
+<section id="play" hidden aria-label="3D campus">
+  <button type="button" id="houseHistory" hidden>See Whitin House in 2023</button>
+  <div id="viewport"></div>
+  <div id="webZone" hidden aria-hidden="true"><i></i></div>
+  <div id="webMark" hidden aria-hidden="true"></div>
+  <div id="playHud">
+    <span id="currentPlace" role="status"></span>
+    <div class="campus-weather"><time id="campusClock" aria-label="Wellesley local time"></time><span id="weatherLine"></span></div>
+    <details id="hudOptions">
+      <summary aria-label="Game menu" title="Game menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="m9 3 .7-1h4.6l.7 2 1.7 1 2.1-.3 2.3 4-1.5 1.7v2.2l1.5 1.7-2.3 4-2.1-.3-1.7 1-.7 2h-4.6l-.7-2-1.7-1-2.1.3-2.3-4L4.4 13v-2.2L2.9 9.1l2.3-4 2.1.3L9 4.4Z"/><circle cx="12" cy="11.85" r="3.5"/></svg>
+      </summary>
+      <div class="hud-options-list">
+        <button id="settings" type="button">Explorer settings</button>
+        <button id="challenge" type="button">Landmark circuit</button>
+        <button id="onlineBtn" type="button" hidden>Online</button>
+        <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+        <label for="liveWeather">Local weather<input id="liveWeather" type="checkbox"></label>
+        <button id="fullMap" type="button">Campus map</button>
+        <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
+        <button id="leave" type="button">Aerial atlas</button>
+        <button id="menuHome" type="button">Main menu</button>
+      </div>
+    </details>
+  </div>
+  <button id="nearbyDoor" type="button" hidden></button>
+  <div class="actions" aria-label="Movement actions">
+    <button id="swing" hidden class="hud-action" type="button">Swing</button>
+    <button id="glide" hidden class="hud-action" type="button">Glide</button>
+    <button id="bike" class="hud-action" type="button"><i data-i="bike"></i><span>Bicycle</span></button>
+    <button id="jump" class="hud-action" type="button">Jump</button>
+  </div>
+</section>
+<section id="interior" hidden aria-label="Building interior">
+  <div id="interiorViewport"></div>
+  <button id="leaveBuilding" type="button">Go outside</button>
+  <p id="roomLoad" role="status"></p>
+</section>
+<dialog id="buildingDirectory" aria-labelledby="roomDirectoryHeading">
+  <div class="room-dialog-heading"><h2 id="roomDirectoryHeading">Buildings &amp; rooms</h2><button type="button" id="closeDirectory" aria-label="Close building directory">×</button></div>
+  <p id="roomDirectoryStatus" role="status">Loading buildings…</p>
+  <form id="roomForm" hidden>
+    <label for="roomSearch">Find a building or room</label>
+    <input id="roomSearch" type="search" autocomplete="off" placeholder="Hall name or room number">
+    <label for="roomBuilding">Building</label><select id="roomBuilding"></select>
+    <label for="roomPick">Room</label><select id="roomPick"></select>
+    <p id="roomFacts"></p>
+    <a id="roomSource" target="_blank" rel="noopener">Room reference ↗</a>
+    <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
+  </form>
+</dialog>
+<footer id="atlasFooter"><span class="status"><i></i><span id="footerMode">Exploration mode</span></span><div class="coordinates">42.2932° N <b>·</b> 71.3055° W</div><a class="osm-credit" id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><button id="about"><i data-i="info"></i> About the map</button></footer>
+<dialog id="panel"><button id="close" class="round" aria-label="Close dialog"><i data-i="x"></i></button><div id="dialogBody"></div></dialog>
+<noscript><p>Turn on JavaScript to play the simulator, or <a href="./field-guide/">read the campus field guide</a>.</p></noscript>
+<script type="module" src="./app.js"></script></body></html>

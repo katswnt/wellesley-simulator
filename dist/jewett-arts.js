@@ -1,0 +1,182 @@
+import * as T from './vendor/three.module.min.js';
+import {campusStairHeight} from './campus-stairs.js';
+import {Batch,triangles} from './landscape-kit.js';
+import {jewettPoint as point,passageTop,passageLeft,passageRight} from './campus-passages.js';
+export {jewettPassage,jewettPaving} from './campus-passages.js';
+
+// Paul Rudolph's ground and third-floor drawings, checked against the built
+// north music block, raised gallery and screened south (visual arts) wing.
+// The 15'-0" structural bay is published. Local roof heights (NAVD88 metres)
+// were sampled from the 886,218 classified USGS building returns for the core.
+// https://www.paulrudolph.institute/195501-mary-jewett-arts-center
+// https://sites.google.com/wellesley.edu/art-dept-exhibitions/exhibitions/a-question-of-imagination-and-taste
+// https://www.docomomo-us.org/register/the-mary-cooper-jewett-arts-center
+const bay=4.572;
+
+// Retain the Jewett-specific height query used by standalone scene consumers.
+export function jewettGround(raw,x,z){
+  return x>-140&&x<-60&&z>-44&&z<0?campusStairHeight(raw,x,z):raw(x,z);
+}
+
+function grilleMaterial(){
+  const cv=document.createElement('canvas');cv.width=160;cv.height=240;
+  const c=cv.getContext('2d');c.clearRect(0,0,160,240);
+  // Folded porcelain-enamel blades in alternating banks. The narrow gaps are
+  // transparent, exposing the independent curtain wall nearly a metre behind.
+  for(let j=0;j<8;j++){
+    const x=j*20;
+    c.fillStyle='#d0d0c4';c.fillRect(x,0,1.55,240);
+    for(let i=-1;i<25;i++){
+      const y=i*10+(j%2)*5;
+      c.fillStyle='#b9b9ad';c.beginPath();c.moveTo(x,y);c.lineTo(x+20,y+1.5);c.lineTo(x+20,y+3);c.lineTo(x,y+1.6);c.fill();
+      c.fillStyle='#ebe8d8';c.fillRect(x+1,y,18,.9);
+    }
+  }
+  const map=new T.CanvasTexture(cv);map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+  return map;
+}
+
+export function addJewett(scene,b,raw,{bricks,roofs,trim}){
+  const screen=new Batch(),red='#985e4d',redDark='#805345';
+  const precast='#c1bcaa',shadow='#89887e',offWhite='#dad9c9',roof='#777978',glass='#617a82',mullion='#4f5e5c';
+  const bottom=40.2;
+  function quad(batch,pts,color,uv){batch.quad(...pts.map(p=>point(...p)),color,uv);}
+  // Axis-aligned faces within the original architect's fifteen-foot grid.
+  function facade(batch,u0,v0,u1,v1,lo,hi,color,repeat=false){
+    const width=Math.hypot(u1-u0,v1-v0);
+    quad(batch,[[u0,lo,v0],[u1,lo,v1],[u1,hi,v1],[u0,hi,v0]],color,
+      repeat?[[0,0],[width/3.3,0],[width/3.3,(hi-lo)/3.3],[0,(hi-lo)/3.3]]:undefined);
+  }
+  function block(u,v,w,d,lo,hi,color,batch=trim){
+    const l=u-w/2,r=u+w/2,n=v-d/2,s=v+d/2;
+    const useBrick=batch===bricks;
+    facade(batch,l,s,r,s,lo,hi,color,useBrick);facade(batch,r,s,r,n,lo,hi,color,useBrick);
+    facade(batch,r,n,l,n,lo,hi,color,useBrick);facade(batch,l,n,l,s,lo,hi,color,useBrick);
+    quad(batch,[[l,hi,s],[r,hi,s],[r,hi,n],[l,hi,n]],color);
+  }
+  function lid(poly,y,color=roof){
+    for(const [a,b,c] of triangles(poly))roofs.tri(point(a[0],y,a[1]),point(b[0],y,b[1]),point(c[0],y,c[1]),color);
+  }
+  function wallRing(ring,lo,hi,color){
+    for(let i=0;i<ring.length;i++){
+      const a=ring[i],c=ring[(i+1)%ring.length];facade(bricks,...a,...c,lo,hi,color,true);
+    }
+  }
+  // Photographically visible cross-shaped exposed aggregate columns.
+  function column(u,v,lo,hi){
+    block(u,v,.30,.79,lo,hi,precast);block(u,v,.78,.30,lo,hi,precast);
+    for(const s of [-1,1])block(u+s*.15,v,.085,.65,lo,hi,shadow);
+  }
+  const asBuilt=b.roofSurvey;
+  const music=[[-.78,-41.42],[-.73,-81.2],[18.23,-85.92],[37.3,-81.22],[37.21,-41.87]];
+  wallRing(music,bottom,53.42,red);
+  if(!asBuilt)lid(music,53.42);
+  // The clerestory surrounds the taller closed performance volume. Classified
+  // roof returns put this crown 4.6 m above the surrounding practice rooms.
+  const auditorium=[[5.1,-76.6],[15.8,-80.5],[20.0,-80.5],[29.0,-76.6],
+    [29.0,-50.2],[19.1,-45.9],[15.3,-45.9],[5.1,-49.7]];
+  wallRing(auditorium,53.4,57.97,redDark);
+  if(!asBuilt)lid(auditorium,57.97,'#7b7d79');
+  for(let i=0;i<auditorium.length;i++){
+    const a=auditorium[i],c=auditorium[(i+1)%auditorium.length];
+    facade(trim,...a,...c,57.78,58.0,precast);
+    const len=Math.hypot(c[0]-a[0],c[1]-a[1]),count=Math.max(1,Math.floor(len/1.5));
+    const dx=(c[0]-a[0])/len,dv=(c[1]-a[1])/len;
+    for(let j=0;j<count;j++){
+      const u=a[0]+(j+.5)*(c[0]-a[0])/count+dv*.026,v=a[1]+(j+.5)*(c[1]-a[1])/count-dx*.026;
+      facade(trim,u-dx*.57,v-dv*.57,u+dx*.57,v+dv*.57,53.59,54.32,glass);
+    }
+  }
+  for(const u of [-.84,37.33])for(let k=0;k<8;k++){
+    const v=-78.37+k*bay;
+    facade(trim,u,v-1.38,u,v+1.38,49.55,51.52,glass);
+    block(u,v,.13,.075,49.55,51.57,precast);
+    column(u,v+bay/2,bottom,53.35);
+  }
+  for(let k=0;k<8;k++){
+    const u=1.7+k*bay;
+    facade(trim,u-1.36,-41.38,u+1.36,-41.40,49.52,51.51,glass);
+    block(u,-41.43,.08,.24,49.55,51.53,precast);
+  }
+
+  const art=[[0,-17.02],[58.0,-17.02],[57.98,0],[0,0]];
+  if(!asBuilt)lid(art,60.35);
+  // Upper red-brick ends hover over set-back glazing, with the concrete slab
+  // carried by paired cross columns. The sunscreens occupy the long faces.
+  wallRing(art,53.47,60.35,red);
+  block(29,-8.50,57.94,16.98,53.12,53.50,shadow);
+  block(29,-8.50,57.94,16.98,52.97,53.14,precast);
+  quad(trim,[[.03,52.97,-.01],[57.97,52.97,-.01],[57.97,52.97,-16.99],[.03,52.97,-16.99]],shadow);
+  block(29,-8.50,54.94,12.9,bottom,49.48,red,bricks);
+  block(29,-8.50,55.8,13.85,49.45,52.97,glass);
+  for(const sign of [-1,1]){
+    const v=sign===1?0:-17.02,sgn=sign,brise=v+sgn*.86;
+    for(let k=0;k<12;k++){
+      const u=1.57+k*bay,r=u+bay;
+      column(u+.13,v-sgn*.53,bottom,53.12);
+      facade(trim,u+.10,v+sgn*.016,r-.1,v+sgn*.016,54.22,59.72,k%3===0?'#6c8186':glass);
+      for(let j=0;j<3;j++)block(u+j*bay/3,v+sgn*.09,.065,.095,54.22,59.75,mullion);
+      facade(trim,u,v-sgn*1.62,r-.07,v-sgn*1.62,46.3,49.15,'#576b71');
+      block(u+bay/2,v-sgn*1.60,.10,.09,46.3,49.17,precast);
+      for(let j=0;j<3;j++)block(u+j*bay/3,v-sgn*1.53,.072,.13,49.55,52.89,mullion);
+      block(u+bay/2,v-sgn*1.54,bay-.10,.15,51.95,52.04,'#92978d');
+      quad(screen,[[u,53.34,brise],[r-.07,53.34,brise],[r-.07,60.0,brise],[u,60,brise]],'#ffffff',[[0,0],[1.7,0],[1.7,1.65],[0,1.65]]);
+      block(u,brise,.13,.15,53.20,60.26,offWhite);
+      block(u,v+sgn*.46,.12,.97,60.11,60.25,offWhite);
+      for(const y of [53.29,56.66,59.91])block((u+r)/2,brise,bay-.06,.115,y,y+.072,offWhite);
+      // The pointed lanterns are half-pyramids along each roof edge, as
+      // seen in the College's contemporary photograph of the glazed tops.
+      const center=u+bay/2,hw=1.28,root=v-sgn*.2,back=v-sgn*1.94,a=point(center,60.85,back),y=59.61;
+      const A=point(center-hw,y,root),B=point(center+hw,y,root),C=point(center+hw,y,back),D=point(center-hw,y,back);
+      trim.tri(A,B,a,'#c6d2ca');trim.tri(B,C,a,'#9fb5b8');trim.tri(D,A,a,'#b0c1bd');
+      for(const [du,dv] of [[-hw,root],[0,root],[hw,root]]) {
+        const l=point(center+du-.043,y+.03,dv),r=point(center+du+.043,y+.03,dv);
+        trim.quad(l,r,point(center+.041,60.88,back),point(center-.041,60.88,back),mullion);
+      }
+    }
+    column(56.55,v-sgn*.53,bottom,53.12);
+    block(56.46,brise,.13,.15,53.20,60.24,offWhite);
+  }
+
+  // The museum gallery is a bridge between two teaching wings. An actual
+  // open stair runs beneath it from the lower court to the academic quad.
+  const bridgeEndA=-41.55,bridgeEndB=-16.98;
+  for(const [a,c] of [[bridgeEndA,passageLeft],[passageRight,bridgeEndB]])
+    block(18.3,(a+c)/2,18.88,c-a,bottom,passageTop,red,bricks);
+  block(18.3,(bridgeEndA+bridgeEndB)/2,18.9,bridgeEndB-bridgeEndA,passageTop,53.32,red,bricks);
+  for(const v of [passageLeft,passageRight])block(18.3,v,19.02,.19,50.12,50.39,precast);
+  block(18.3,-29.26,18.89,10.25,50.27,50.37,shadow);
+  for(let i=0;i<15;i++)block(9.0+i*1.32,-29.16,.16,10.28,50.10,50.38,precast);
+  facade(trim,27.79,-36.18,27.79,-21.95,50.5,53.12,glass);
+  for(let i=0;i<=8;i++)block(27.84,-36.18+i*1.775,.09,.072,50.46,53.19,precast);
+  block(27.84,-29.1,.25,14.58,50.41,50.54,precast);
+  if(!asBuilt){
+    const s1=-41.5,s2=-17.0;
+    lid([[8.84,s1],[27.75,s1],[27.75,s2],[8.84,s2]],53.34);
+    for(const [l,r,ly,ry] of [[10.7,14.55,53.40,55.12],[14.55,18.6,55.12,55.12],[18.6,22.0,55.12,53.40]])
+      quad(roofs,[[l,ly,s1],[r,ry,s1],[r,ry,s2],[l,ly,s2]],'#938f83');
+  }
+  // Upper sculpture court and two low stair cheeks. Paving follows the
+  // terrain so the route works from both the Davis side and the upper quad.
+  for(let u=28.0;u<36;u+=1.6)for(let v=-41.55;v< -17.8;v+=2.0){
+    if(v+2>passageLeft-.1&&v<passageRight+.1)continue;
+    const corners=[[u,v],[u+1.6,v],[u+1.6,v+2],[u,v+2]].map(([a,c])=>{
+      const p=point(a,0,c);p[1]=raw(p[0],p[2])+.072;return p;
+    });
+    trim.quad(...corners,((Math.round(u*5)+Math.round(-v))%3)?'#b9b8aa':'#b1b1a3');
+  }
+  for(const side of [passageLeft-.22,passageRight+.22])for(const [l,r] of [[1.5,8.77],[27.81,32.58]]){
+    const ends=[l,r].map(u=>{const p=point(u,0,side);return raw(p[0],p[2]);});
+    const [yl,yr]=ends,wl=point(l,yl+.70,side),wr=point(r,yr+.70,side);
+    trim.quad(point(l,yl,side),point(r,yr,side),wr,wl,'#996d58');
+    quad(trim,[[l,yl+.70,side-.15],[r,yr+.70,side-.15],[r,yr+.70,side+.15],[l,yl+.70,side+.15]],precast);
+  }
+  if(asBuilt){
+    const vert=i=>asBuilt.v.slice(i*3,i*3+3).map(n=>n/10);
+    for(let i=0;i<asBuilt.t.length;i+=3)
+      roofs.tri(vert(asBuilt.t[i]),vert(asBuilt.t[i+1]),vert(asBuilt.t[i+2]),roof);
+  }
+  const lattice=screen.mesh(scene,grilleMaterial());
+  lattice.name='Jewett Arts Center · suspended porcelain-enamel screens';
+  lattice.material.alphaTest=.28;lattice.material.needsUpdate=true;
+}

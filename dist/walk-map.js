@@ -1,0 +1,498 @@
+import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
+import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
+import {golfPorchPassage} from './golf-porch-site.js';
+import {whitinHouseIndex} from './whitin-house-site.js';
+import {currentBuildingFootprint} from './kao-site.js';
+import {loadSurveyPhoto} from './aerial-photo.js';
+import {mungerCourtBarrier} from './munger-court.js';
+import {longfellowBasinContains,longfellowBasinOutline,nearbyLongfellowFountain} from './longfellow-basin.js';
+import {keohaneCoveredTraces,keohanePassage} from './keohane-walk.js';
+import {artsApproaches,davisPassagePoint,davisStairPassage} from './arts-campus-walk.js';
+import {davisEntrancePassage} from './modeled-entrances.js';
+// A canvas campus walk for browsers without a working WebGL context.
+// Coordinates, elevations and collision geometry come from the same map as the 3D scene.
+import {createBotanicMap,nearbyBotanicCollection} from './botanic-map.js';
+import {drawWalkingTrail} from './walking-trail.js';
+import {createGreenDrive,greenDriveAprons} from './green-drive.js';
+import {makeTowerPassages,towerPassageLines,towerBasin} from './tower-court-passages.js';
+import {loadMovementSettings,movementKeyLabel} from './movement-settings.js';
+import {createTouchInput} from './touch-input.js';
+import {bikeControls} from './bike-input.js';
+import {lanternSites} from './lantern-sites.js';
+import {entranceInlay} from './entrance-inlay.js';
+import {campusSculptures} from './sculpture-sites.js';
+import {buildWaterQuery,waterSpeed} from './swimming.js';
+import {jewettPassage,wangApproachPassage} from './campus-passages.js';
+
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+const TAU = 2 * Math.PI;
+const palettes = {
+  day: {land:'#d8d8b5',campus:'#dce3c1',green:'#c3d4a5',woods:'#a2bd94',contour:'#879671',water:'#85afb0',wave:'#d4e4d4',road:'#e9e4cc',edge:'#b3ae95',path:'#f7f1d9',roof:'#b18068',rim:'#805d51',shadow:'#796b5170',text:'#354d40',paper:'#fcf7e9',ink:'#254e43'},
+  dusk: {land:'#c6b99c',campus:'#d0c7a8',green:'#b1b993',woods:'#95a088',contour:'#8e8768',water:'#829aab',wave:'#d8d1c4',road:'#ddd0b4',edge:'#a59a85',path:'#eae0c9',roof:'#b77d69',rim:'#795c58',shadow:'#77596577',text:'#544a4a',paper:'#faebd8',ink:'#554b60'},
+  night: {land:'#354942',campus:'#40564c',green:'#445e4f',woods:'#304b43',contour:'#79907a',water:'#294c5b',wave:'#6b9c9e',road:'#60665c',edge:'#414f4c',path:'#858677',roof:'#80766d',rim:'#a09684',shadow:'#17262d99',text:'#eee6cb',paper:'#263e3e',ink:'#bdcfbe'}
+};
+
+function makePath(points, closed = true, holes = []) {
+  const path = new Path2D();
+  for(const ring of [points,...holes]){
+    ring.forEach(([x,z],i) => i ? path.lineTo(x,z) : path.moveTo(x,z));
+    if (closed) path.closePath();
+  }
+  return path;
+}
+function feature(item) {
+  const points = item.poly ?? item.points;
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const [x,z] of points) {
+    left = Math.min(left,x); right = Math.max(right,x);
+    top = Math.min(top,z); bottom = Math.max(bottom,z);
+  }
+  return {...item, left,right,top,bottom,path:makePath(points,Boolean(item.poly),item.holes)};
+}
+function inside(x,z,shape) {
+  if (x<shape.left || x>shape.right || z<shape.top || z>shape.bottom) return false;
+  return inRing(x,z,shape.poly)&&!shape.holes?.some(hole=>inRing(x,z,hole));
+}
+function inRing(x,z,poly){
+  let hit = false;
+  for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
+    const [ax,az]=poly[i], [bx,bz]=poly[j];
+    if ((az>z)!==(bz>z) && x<(bx-ax)*(z-az)/(bz-az)+ax) hit=!hit;
+  }
+  return hit;
+}
+// Interpolate contour crossings at five-metre elevation intervals.
+function contourPath(dem) {
+  const path = new Path2D();
+  if (!dem) return path;
+  const {cols,rows,step,heights} = dem;
+  for (let j=0;j<rows-1;j++) for (let i=0;i<cols-1;i++) {
+    const k=j*cols+i;
+    const values=[heights[k],heights[k+1],heights[k+cols+1],heights[k+cols]];
+    const x=dem.x+i*step, z=dem.z+j*step;
+    const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
+    for (let level=5*Math.ceil(Math.min(...values)/5);level<=Math.max(...values);level+=5) {
+      let open=false;
+      for (let a=0;a<4;a++) {
+        const b=(a+1)%4;
+        if ((values[a]>level)===(values[b]>level)) continue;
+        const amount=(level-values[a])/(values[b]-values[a]);
+        const cx=corners[a][0]+amount*(corners[b][0]-corners[a][0]);
+        const cz=corners[a][1]+amount*(corners[b][1]-corners[a][1]);
+        if (open) path.lineTo(cx,cz); else path.moveTo(cx,cz);
+        open=!open;
+      }
+    }
+  }
+  return path;
+}
+
+export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {}) {
+  const canvas=document.createElement('canvas');
+  const {bindings}=loadMovementSettings();
+  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
+  mapLabel('topographic');
+  canvas.tabIndex=0;
+  canvas.style.cssText='display:block;width:100%;height:100%;outline-offset:-4px;touch-action:none';
+  container.replaceChildren(canvas);
+  const ctx=canvas.getContext('2d');
+  const abort=new AbortController(), signal=abort.signal;
+  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches].map(feature);
+  const historicFootprint=buildings[whitinHouseIndex];
+  let historicalWhitinHouse=false;
+  const present=b=>b!==historicFootprint||historicalWhitinHouse;
+  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace].map(poly=>feature({poly}));
+  const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
+  const davisUnderpass=makePath([davisPassagePoint(1.55,0),davisPassagePoint(22.1,0)],false);
+  const towerPassages=makeTowerPassages(),towerWays=towerPassageLines.map(points=>feature({points}));
+  const boatDocks=[...butlerDocks,...butlerApproaches].map(feature);
+  const longfellowBasin=feature({poly:longfellowBasinOutline});
+  const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
+  const contour=contourPath(geo.dem), waterAt=buildWaterQuery(geo);
+  const gardenMap=createBotanicMap(geo);
+  const ripples=[];
+  const held=new Set();
+  const [xmin,zmin,xmax,zmax]=geo.bounds;
+  let x=0,z=0,yaw=Math.PI,facing=yaw,riding=false,screen='title',phase=0;
+  let elevation=0,vY=0,time='day',elapsed=0,lastReport=-1,zoomFactor=1;
+  let width=1,height=1,dpr=1,dirty=true,frameScale=1,touchRun=false;
+  let dragId=null,lastX=0,camX=x,camZ=z;
+  let rightPad=0, forwardPad=0, bikeSpeed=0;
+  let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
+  let pictureRequested=false, aerial=null;
+  let entrance=null,entryShapes=[],walkingTrail=null;
+  function loadAerial(){
+    if(pictureRequested||signal.aborted)return;
+    pictureRequested=true;
+    // Reuse the atlas image whenever it is already loading or decoded.
+    const atlas=document.getElementById?.('mapArt');
+    const reuse=atlas?.getAttribute('src')&&(!atlas.complete||atlas.naturalWidth>0);
+    if(!reuse&&typeof Image==='undefined')return;
+    const photo=reuse?atlas:new Image();
+    const height=zmax-zmin, atlasWidth=height*1.5, defaultLeft=(xmin+xmax-atlasWidth)/2;
+    const [left,top,right,bottom]=geo.atlasBounds??[defaultLeft,zmin,defaultLeft+atlasWidth,zmax];
+    function ready(){
+      if(signal.aborted||!photo.naturalWidth)return;
+      aerial={photo,left,top,width:right-left,height:bottom-top};
+      mapLabel('aerial (MassGIS, spring 2025)');dirty=true;
+    }
+    if(reuse&&photo.complete){ready();return;}
+    photo.addEventListener('load',ready,{once:true,signal});
+    if(!reuse){photo.decoding='async';loadSurveyPhoto(photo);}
+  }
+  function rotate(dx) {yaw-=dx*.006;dirty=true;}
+  const touch=createTouchInput({
+    canvas,signal,active:()=>screen==='play',
+    move(right,forward){rightPad=right;forwardPad=forward;},
+    sprint(on){touchRun=on;},look:rotate,
+    zoom(factor){zoomFactor=clamp(zoomFactor/factor,.55,2.4);dirty=true;}
+  });
+  function resetInput(){held.clear();touch.reset();rightPad=forwardPad=0;touchRun=false;dragId=null;}
+  function state(){
+    const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
+    const move=swimming?'swim':wading?'wade':riding?'ride':elevation?'air':'ground';
+    return {x,y:elevation,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
+  }
+  function notify(){onState?.(state());lastReport=elapsed;}
+  function setScreen(next){screen=next;if(next==='play')loadAerial();resetInput();touch.sync();dirty=true;notify();}
+  function openAt(px,pz){
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!longfellowBasinContains(px,pz)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!buildings.some(shape=>
+      present(shape)&&inside(px,pz,shape)&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
+      !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
+      !(shape.name==='Keohane Sports Center'&&keohanePassage(px,pz))&&
+      !(shape.name==='Jewett Arts Center'&&jewettPassage(px,pz))&&
+      !(shape.name==='Green Hall and Founders Hall'&&drive.canPass(px,pz))&&
+      !(shape.name==='Tower Court / Claflin Hall / Severance Hall'&&towerPassages.canPass(px,pz))&&
+      !(shape.name==='Lulu Chow Wang Campus Center'&&wangApproachPassage(px,pz)));
+  }
+  function dryAt(px,pz){return openAt(px,pz)&&!waterAt(px,pz);}
+  function findSpawn(px,pz){
+    const spot=geo.landmarks.find(p=>Math.hypot(p.x-px,p.z-pz)<1);
+    if(spot?.arrival && dryAt(...spot.arrival)) return {x:spot.arrival[0],z:spot.arrival[1]};
+    if(dryAt(px,pz)) return {x:px,z:pz};
+    for(let r=3;r<200;r+=3) for(let j=0;j<16;j++){
+      const a=j*TAU/16,sx=px+Math.cos(a)*r,sz=pz+Math.sin(a)*r;
+      if(dryAt(sx,sz))return {x:sx,z:sz};
+    }
+    const arrival=geo.landmarks.find(p=>p.arrival&&dryAt(...p.arrival))?.arrival;
+    return arrival?{x:arrival[0],z:arrival[1]}:null;
+  }
+  function teleport(px,pz,bearing) {
+    if(!Number.isFinite(px)||!Number.isFinite(pz))return false;
+    const p=findSpawn(px,pz);
+    if(!p)return false;
+    x=camX=p.x;z=camZ=p.z;yaw=bearing??Math.PI;facing=yaw;
+    elevation=vY=bikeSpeed=speed=0;waterHere=null;ripples.length=0;resetInput();
+    if(riding){riding=false;onBikeChange?.(false);}
+    dirty=true;notify();return true;
+  }
+  function toggleBike(){
+    if(screen!=='play'||waterHere)return;
+    riding=!riding;bikeSpeed=0;
+    if(riding)facing=yaw;
+    onBikeChange?.(riding);dirty=true;notify();
+  }
+  function jump(){
+    if(screen!=='play'||elevation||vY)return;
+    if(waterHere){
+      const dx=Math.sin(facing),dz=Math.cos(facing);
+      for(let d=.2;d<=1.61;d+=.2){
+        const sx=x+dx*d,sz=z+dz*d;
+        if(!openAt(sx,sz))break;
+        if(waterAt(sx,sz))continue;
+        const deck=waterAt.deckAt(sx,sz);
+        if(deck!==null&&deck>waterHere.surface+1.0)break;
+        ripples.push({x,z,start:elapsed,splash:true});
+        x=sx;z=sz;waterHere=null;speed=0;elevation=.12;vY=2.3;dirty=true;notify();return;
+      }
+      return;
+    }
+    vY=riding?3.8:5;dirty=true;
+  }
+  const arrows={forward:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
+  const actions=['forward','back','left','right','run','bike','jump','lookLeft','lookRight'];
+  const accepted=new Set(['Escape',...Object.values(arrows),...actions.map(action=>bindings[action])]);
+  const pressed=action=>held.has(bindings[action])||(bindings[action]==='ShiftLeft'&&held.has('ShiftRight'))||held.has(arrows[action]);
+  window.addEventListener('keydown',e=>{
+    const code=e.code==='ShiftRight'?'ShiftLeft':e.code;
+    if(screen!=='play'||!accepted.has(code)||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+    if(e.code==='Space'&&e.target?.closest?.('button,a')&&e.target.matches(':focus-visible'))return;
+    e.preventDefault();held.add(e.code);if(e.repeat)return;
+    if(e.code==='Escape'){setScreen('pause');onPause?.();}
+    if(code===bindings.bike)toggleBike();if(code===bindings.jump)jump();
+  },{signal});
+  window.addEventListener('keyup',e=>held.delete(e.code),{signal});
+  window.addEventListener('blur',resetInput,{signal});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput();},{signal});
+  canvas.addEventListener('pointerdown',e=>{if(['touch','pen'].includes(e.pointerType)||screen!=='play'||dragId!==null)return;dragId=e.pointerId;lastX=e.clientX;canvas.setPointerCapture(dragId);},{signal});
+  canvas.addEventListener('pointermove',e=>{if(dragId!==e.pointerId)return;rotate(e.clientX-lastX);lastX=e.clientX;},{signal});
+  for(const type of ['pointercancel','pointerup','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===dragId)dragId=null;},{signal});
+  canvas.addEventListener('wheel',e=>{if(screen!=='play')return;e.preventDefault();zoomFactor=clamp(zoomFactor*Math.exp(-e.deltaY*(e.deltaMode===1?.07:.001)),.55,2.4);dirty=true;},{passive:false,signal});
+  function update(delta) {
+    if(screen!=='play')return;
+    const dt=clamp(delta,0,.07);
+    const oldX=x,oldZ=z;
+    elapsed+=dt;
+    const forward=forwardPad+Number(pressed('forward'))-Number(pressed('back'));
+    const right=rightPad+Number(pressed('right'))-Number(pressed('left'));
+    const turn=Number(pressed('lookLeft'))-Number(pressed('lookRight'));
+    if(turn){yaw+=turn*dt*1.65;dirty=true;}
+    const sprint=touchRun||pressed('run');
+    if(riding){
+      const input=bikeControls(right,forward,sprint);
+      if(input.forward) bikeSpeed=Math.min(sprint?13:9.5,bikeSpeed+(sprint?3.8:2.8)*dt);
+      else if(input.back) bikeSpeed=Math.max(-1.3,bikeSpeed-(bikeSpeed>0?6.5:1.6)*dt);
+      else bikeSpeed-=Math.sign(bikeSpeed)*Math.min(Math.abs(bikeSpeed),(.12+.004*bikeSpeed*bikeSpeed)*dt);
+      const speed=Math.abs(bikeSpeed);
+      facing+=input.steer*2.4/(1+.28*speed)*Math.min(1,speed/1.2)*Math.sign(bikeSpeed)*dt;
+      const nx=x+Math.sin(facing)*bikeSpeed*dt, nz=z+Math.cos(facing)*bikeSpeed*dt;
+      if(dryAt(nx,nz)){x=nx;z=nz;}else bikeSpeed=0;
+      if(speed>.01)dirty=true;
+    }else if(forward||right){
+      const pace=waterHere?waterSpeed({water:waterHere,swimming:waterHere.deep},sprint):(sprint?7.2:3.8);
+      const stride=pace*dt/Math.max(1,Math.hypot(forward,right));
+      const dx=(forward*Math.sin(yaw)-right*Math.cos(yaw))*stride;
+      const dz=(forward*Math.cos(yaw)+right*Math.sin(yaw))*stride;
+      if(openAt(x+dx,z))x+=dx;if(openAt(x,z+dz))z+=dz;
+      facing=Math.atan2(dx,dz);phase+=Math.hypot(x-oldX,z-oldZ);dirty=true;
+    }
+    speed=dt?Math.hypot(x-oldX,z-oldZ)/dt:0;
+    const before=waterHere;
+    if(x!==oldX||z!==oldZ)waterHere=riding?null:waterAt(x,z);
+    const crossed=before?.body!==waterHere?.body;
+    const transition=crossed||Boolean(before?.deep)!==Boolean(waterHere?.deep);
+    if(waterHere?.deep)elevation=vY=0;
+    if(crossed||waterHere&&(Math.hypot(x-strokeX,z-strokeZ)>.8||elapsed-lastStroke>1.65)){
+      ripples.push({x,z,start:elapsed,splash:crossed});
+      strokeX=x;strokeZ=z;lastStroke=elapsed;
+    }
+    while(ripples.length&&elapsed-ripples[0].start>1.85){ripples.shift();dirty=true;}
+    if((waterHere||ripples.length)&&elapsed-lastWaveDraw>.055){lastWaveDraw=elapsed;dirty=true;}
+    if(elevation||vY){vY-=13*dt;elevation=Math.max(0,elevation+vY*dt);if(!elevation)vY=0;dirty=true;}
+    if(Math.hypot(x-camX,z-camZ)>.015){
+      const ease=1-Math.exp(-7*dt);camX+=(x-camX)*ease;camZ+=(z-camZ)*ease;dirty=true;
+    }
+    if(transition||elapsed-lastReport>.12)notify();
+  }
+  function resize() {
+    const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight),r=Math.min(window.devicePixelRatio||1,2);
+    if(w===width&&h===height&&r===dpr)return;
+    width=w;height=h;dpr=r;canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);dirty=true;
+  }
+  function drawTopography(p,visible,roads,houses){
+    ctx.fillStyle=p.campus;ctx.fill(campus);
+    for(const [features,color] of [[greens,p.green],[woods,p.woods]]){
+      ctx.fillStyle=color;for(const f of features)if(visible(f))ctx.fill(f.path);
+    }
+    ctx.strokeStyle=p.contour;ctx.lineWidth=.32;ctx.globalAlpha=.54;ctx.stroke(contour);ctx.globalAlpha=1;
+    for(const w of water)if(visible(w)){
+      ctx.fillStyle=p.water;ctx.fill(w.path);ctx.save();ctx.clip(w.path);ctx.strokeStyle=p.wave;
+      for(const n of [11,5,1]){ctx.globalAlpha=.23;ctx.lineWidth=n;ctx.stroke(w.path);}ctx.restore();
+    }
+    ctx.fillStyle=p.road;for(const a of aprons)if(visible(a))ctx.fill(a.path);
+    for(const outline of [true,false]){
+      for(const r of roads){
+        const trail=['path','footway','steps','track'].includes(r.kind);
+        ctx.strokeStyle=outline?p.edge:trail?p.path:p.road;
+        ctx.lineWidth=Math.max(1,r.width)+(outline?.85:0);ctx.stroke(r.path);
+      }
+    }
+    ctx.save();ctx.translate(1.8,2.3);ctx.fillStyle=p.shadow;
+    for(const b of houses)ctx.fill(b.path,'evenodd');ctx.restore();
+    for(const b of houses){
+      ctx.fillStyle=p.roof;ctx.strokeStyle=p.rim;ctx.lineWidth=.55;ctx.fill(b.path,'evenodd');ctx.stroke(b.path);
+      ctx.save();ctx.clip(b.path,'evenodd');ctx.translate(.7,.7);ctx.strokeStyle=p.path;ctx.globalAlpha=.5;ctx.lineWidth=.65;ctx.stroke(b.path);ctx.restore();
+    }
+    // Show covered ways above the roof overlay so walkers can follow them.
+    ctx.save();ctx.strokeStyle=p.paper;ctx.lineWidth=.65;ctx.setLineDash([1,.9]);
+    for(const r of roads)if(r.greenDrive&&r.tunnel)ctx.stroke(r.path);
+    ctx.restore();
+  }
+  function drawAerial(visible,roads,houses,scale){
+    const {photo,left,top,width,height}=aerial;
+    ctx.save();ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
+    ctx.drawImage(photo,left,top,width,height);
+    if(time!=='day'){
+      ctx.fillStyle=time==='night'?'rgba(12,28,53,.62)':'rgba(91,45,66,.28)';
+      ctx.fillRect(left,top,width,height);
+    }
+    // Hairline routes remain visible under leaf cover, with roof and shore
+    // edges for orientation. The photograph supplies the actual surfaces.
+    ctx.lineWidth=.8/scale;ctx.strokeStyle='rgba(243,238,220,.32)';
+    for(const b of houses)ctx.stroke(b.path);
+    ctx.lineWidth=1/scale;ctx.strokeStyle='rgba(182,232,234,.55)';
+    for(const w of water)if(visible(w))ctx.stroke(w.path);
+    ctx.lineWidth=1.25/scale;ctx.strokeStyle=time==='night'?'rgba(255,241,203,.65)':'rgba(255,245,215,.49)';
+    for(const r of roads)ctx.stroke(r.path);
+    ctx.restore();
+  }
+  function render(){
+    resize();if(!dirty||width<2||height<2)return;dirty=false;
+    const p=palettes[time], scale=clamp(Math.min(width,height)/250,1.25,3.3)*zoomFactor;
+    frameScale=scale;
+    const midX=width/2,midY=height/2+6,angle=yaw-Math.PI,co=Math.cos(angle),si=Math.sin(angle);
+    const clipRadius=Math.hypot(width,height)/(2*scale)+35;
+    const visible=f=>!(f.right<camX-clipRadius||f.left>camX+clipRadius||f.bottom<camZ-clipRadius||f.top>camZ+clipRadius);
+    const project=(px,pz)=>[midX+((px-camX)*co-(pz-camZ)*si)*scale,midY+((px-camX)*si+(pz-camZ)*co)*scale];
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=p.land;ctx.fillRect(0,0,width,height);
+    ctx.save();ctx.translate(midX,midY);ctx.rotate(angle);ctx.scale(scale,scale);ctx.translate(-camX,-camZ);
+    ctx.lineJoin='round';ctx.lineCap='round';
+    const roads=paths.filter(visible),houses=buildings.filter(b=>present(b)&&visible(b));
+    // At the survey edge, the vector map continues beyond the photograph.
+    if(!aerial||camX-clipRadius<aerial.left||camZ-clipRadius<aerial.top||
+      camX+clipRadius>aerial.left+aerial.width||camZ+clipRadius>aerial.top+aerial.height){
+      drawTopography(p,visible,roads,houses);
+    }
+    if(aerial)drawAerial(visible,roads,houses,scale);
+    for(const dock of boatDocks)if(visible(dock)){
+      if(!aerial){ctx.fillStyle=time==='night'?'#928b78':'#c1b69b';ctx.fill(dock.path);}
+      ctx.strokeStyle=time==='night'?'#cbc4a8':'#837b67';ctx.lineWidth=aerial?.18:.35;ctx.stroke(dock.path);
+    }
+    if(historicalWhitinHouse&&historicFootprint&&visible(historicFootprint)){
+      ctx.fillStyle='#b3aba0';ctx.fill(historicFootprint.path);
+      ctx.strokeStyle='#625e54';ctx.lineWidth=.34;ctx.stroke(historicFootprint.path);
+    }
+    if(towerWays.some(visible)){
+      ctx.save();ctx.strokeStyle=aerial?'#f4e5c2':p.paper;ctx.lineWidth=1.1;ctx.setLineDash([.9,.68]);
+      for(const route of towerWays)ctx.stroke(route.path);
+      ctx.setLineDash([]);ctx.fillStyle='#aaa296';ctx.strokeStyle='#716a5d';ctx.lineWidth=.36;
+      ctx.beginPath();ctx.ellipse(towerBasin[0],towerBasin[1],1.64,.71,.028,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#595d55';ctx.beginPath();ctx.arc(towerBasin[0],towerBasin[1],.42,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+    ctx.save();ctx.strokeStyle=p.paper;ctx.lineWidth=.85;ctx.setLineDash([1.15,.85]);
+    ctx.stroke(davisUnderpass);
+    for(const path of keohaneWalks)ctx.stroke(path);
+    ctx.restore();
+    if(time!=='day'){
+      // Draw the same lanterns as the walking scene. Keep the point legible at
+      // map scale, with a small warm pool below it after sunset.
+      const inView=lanternSites.filter(([lx,lz])=>Math.abs(lx-camX)<clipRadius&&Math.abs(lz-camZ)<clipRadius);
+      for(const [radius,color] of [[3.6,time==='night'?'#ffe1a226':'#ffe1a216'],[1.6,'#ffdf9955'],[.65,'#fff1c9']]){
+        ctx.fillStyle=color;ctx.beginPath();
+        for(const [lx,lz] of inView){ctx.moveTo(lx+radius,lz);ctx.arc(lx,lz,radius,0,TAU);}
+        ctx.fill();
+      }
+    }
+    if(camX+clipRadius>26&&camX-clipRadius<415&&camZ+clipRadius>-301&&camZ-clipRadius< -61)
+      gardenMap.draw(ctx,aerial?(time==='night'?.46:.93):.97);
+    if(visible(longfellowBasin)){
+      if(!aerial){ctx.fillStyle=p.water;ctx.fill(longfellowBasin.path);}
+      ctx.strokeStyle=aerial?'#b9d6ce':p.ink;ctx.lineWidth=Math.max(.55,1/scale);ctx.stroke(longfellowBasin.path);
+    }
+    if(walkingTrail)drawWalkingTrail(ctx,walkingTrail,(x,z)=>[x,z],3/scale);
+    if(entryShapes.length){
+      ctx.lineJoin='round';ctx.lineWidth=1.4/scale;ctx.strokeStyle='#4d4535';ctx.fillStyle='#f4dc97';
+      for(const path of entryShapes){ctx.stroke(path);ctx.fill(path);}
+    }
+    ctx.strokeStyle=p.wave;ctx.lineWidth=1/scale;
+    for(const r of ripples){
+      const t=(elapsed-r.start)/1.85, radius=(10+t*(r.splash?21:16))/scale;
+      ctx.globalAlpha=.84*(1-t);ctx.beginPath();ctx.ellipse(r.x,r.z,radius,radius*.80,0,0,TAU);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.restore();
+    // The nine lettered museum stops use a small geometric sculpture glyph.
+    // Draw it at screen size so that zooming keeps the artwork easy to spot.
+    for(const work of campusSculptures){
+      const [px,pz]=project(work.x,work.z);
+      if(px<0||px>width||pz<0||pz>height)continue;
+      ctx.save();ctx.translate(px,pz);ctx.fillStyle='#284a49';ctx.strokeStyle='#f5dfac';ctx.lineWidth=1.1;
+      ctx.beginPath();ctx.moveTo(0,-5.4);ctx.lineTo(4.7,0);ctx.lineTo(0,5.4);ctx.lineTo(-4.7,0);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-2,1.4);ctx.lineTo(-.9,-1.6);ctx.lineTo(1.7,1.4);ctx.stroke();ctx.restore();
+    }
+    const [sx,sz]=project(x,z);
+    const boxes=[];
+    ctx.font='600 14px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    const sorted=geo.landmarks.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
+    for(const lm of sorted){
+      const [lx,lz]=project(lm.x,lm.z);const span=ctx.measureText(lm.name).width+12;
+      const y=lz-16,box=[lx-span/2,y-10,lx+span/2,y+10];
+      if(box[0]<4||box[2]>width-4||box[1]<54||box[3]>height-10)continue;
+      if(boxes.some(b=>b[0]<box[2]+4&&b[2]>box[0]-4&&b[1]<box[3]+3&&b[3]>box[1]-3))continue;
+      boxes.push(box);ctx.fillStyle=p.paper;ctx.globalAlpha=.9;ctx.fillRect(box[0],box[1],span,20);ctx.globalAlpha=1;
+      ctx.fillStyle=p.text;ctx.fillText(lm.name,lx,y);ctx.beginPath();ctx.arc(lx,lz,2.7,0,TAU);ctx.fill();
+    }
+    ctx.save();ctx.translate(sx,sz);
+    ctx.fillStyle='#23372f48';ctx.beginPath();ctx.ellipse(0,3,9,4.5,0,0,TAU);ctx.fill();
+    ctx.translate(0,-elevation*9);
+    const marker=15+(riding?1:0);
+    ctx.fillStyle=p.paper;ctx.beginPath();ctx.arc(0,0,marker,0,TAU);ctx.fill();
+    ctx.fillStyle=waterHere?'#256570':'#244f77';ctx.beginPath();ctx.arc(0,0,marker-2.4,0,TAU);ctx.fill();
+    if(riding){
+      ctx.save();ctx.rotate(yaw-facing);ctx.fillStyle=p.ink;
+      ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(4,-15);ctx.lineTo(-4,-15);ctx.closePath();ctx.fill();ctx.restore();
+      ctx.strokeStyle='#fffbef';ctx.lineWidth=1.25;ctx.lineJoin='round';
+      for(const vx of [-6,6]){ctx.beginPath();ctx.arc(vx,2.5,3.35,0,TAU);ctx.stroke();}
+      ctx.beginPath();ctx.moveTo(-6,2.5);ctx.lineTo(-2,-3);ctx.lineTo(1,2.5);ctx.closePath();ctx.moveTo(1,2.5);ctx.lineTo(4,-4);ctx.lineTo(6,2.5);ctx.moveTo(4,-4);ctx.lineTo(7,-4);ctx.stroke();
+    }else if(waterHere?.deep){
+      // Low swimmer's head, alternating recovery arm and two wake lines.
+      ctx.strokeStyle=ctx.fillStyle='#fff8e5';ctx.lineWidth=1.7;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(4.9,-3.5,2.2,0,TAU);ctx.fill();
+      const arm=Math.sin(speed>.15?phase*3.3:elapsed*2)*1.4;
+      ctx.beginPath();ctx.moveTo(-7,-1);ctx.lineTo(-2,-6+arm);ctx.lineTo(2,-1);ctx.stroke();
+      for(const row of [2.5,6.5]){
+        ctx.beginPath();ctx.moveTo(-8,row);ctx.quadraticCurveTo(-5,row-2.6,-2,row);
+        ctx.quadraticCurveTo(1,row+2,4,row);ctx.quadraticCurveTo(6,row-1.5,8,row);ctx.stroke();
+      }
+    }else{
+      ctx.rotate(yaw-facing);ctx.fillStyle='#fff8e5';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6.4,6.2);ctx.lineTo(0,3.2);ctx.lineTo(-6.4,6.2);ctx.closePath();ctx.fill();
+    }
+    ctx.restore();
+    if(entrance&&entryShapes.length){
+      // The player marker is wider than a doorway on a phone. Offset a small
+      // door pictogram toward the building, with its stem at the actual facade.
+      const [px,pz]=project(...entrance.door),[ax,az]=project(...entrance.arrival);
+      const distance=Math.hypot(px-ax,pz-az),dx=(px-ax)/distance,dz=(pz-az)/distance;
+      const ix=px+dx*22,iz=pz+dz*22;
+      ctx.save();ctx.lineWidth=1.5;ctx.strokeStyle='#ead39a';ctx.fillStyle='#263c36';
+      ctx.beginPath();ctx.moveTo(px,pz);ctx.lineTo(ix,iz);ctx.stroke();
+      ctx.beginPath();ctx.arc(ix,iz,8.5,0,TAU);ctx.fill();ctx.stroke();
+      ctx.translate(ix,iz);ctx.beginPath();ctx.moveTo(-3.5,4);ctx.lineTo(-3.5,-4.5);ctx.lineTo(3.5,-4.5);ctx.lineTo(3.5,4);ctx.stroke();
+      ctx.fillStyle='#ead39a';ctx.fillRect(.7,0,1.4,1.4);ctx.restore();
+    }
+    // A north arrow and map scale stay aligned with the screen as the user rotates and zooms.
+    ctx.save();ctx.translate(width-37,97);
+    ctx.fillStyle=p.paper;ctx.globalAlpha=.92;ctx.beginPath();ctx.arc(0,0,19,0,TAU);ctx.fill();ctx.globalAlpha=1;
+    ctx.rotate(angle);ctx.fillStyle=p.ink;ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(5.2,8);ctx.lineTo(0,4);ctx.lineTo(-5.2,8);ctx.closePath();ctx.fill();ctx.restore();
+    const bar=20*frameScale;ctx.fillStyle=p.paper;ctx.fillRect(15,69,bar+16,27);ctx.fillStyle=p.ink;
+    ctx.fillRect(23,89,bar,1);ctx.fillRect(23,84,1,6);ctx.fillRect(22+bar,84,1,6);
+    ctx.font='12px system-ui,sans-serif';ctx.fillText('20 m',23+bar/2,79);
+    const feature=nearbyLongfellowFountain(x,z)||nearbyBotanicCollection(x,z);
+    if(feature){
+      const [px,pz]=project(feature.x,feature.z),label=feature.name;
+      ctx.save();ctx.font='600 12px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
+      const labelWidth=ctx.measureText(label).width,xx=clamp(px,labelWidth/2+5,width-labelWidth/2-5);
+      const yy=clamp(pz-38,26,height-28);
+      ctx.fillStyle='rgba(30,56,41,.86)';ctx.fillRect(xx-labelWidth/2-5,yy-9,labelWidth+10,18);
+      ctx.fillStyle='#fff9dc';ctx.fillText(label,xx,yy);ctx.restore();
+    }
+    if(aerial){
+      const credit='MassGIS · Spring 2025';
+      ctx.font='10px system-ui,sans-serif';ctx.textAlign='right';
+      const length=ctx.measureText(credit).width;
+      ctx.fillStyle='rgba(14,24,25,.68)';ctx.fillRect(width-length-12,height-17,length+9,15);
+      ctx.fillStyle='#fff';ctx.fillText(credit,width-7,height-9);
+    }
+  }
+  function dispose(){abort.abort();aerial=null;touch.dispose();canvas.remove();}
+  touch.sync();resize();
+  const game={update,teleport,toggleBike,jump,
+    start(spawn){
+      if(Number.isFinite(spawn?.mapZoom))zoomFactor=clamp(spawn.mapZoom,.55,2.4);
+      teleport(spawn?.x??0,spawn?.z??0,spawn?.yaw);setScreen('play');
+    },
+    pause(){setScreen('pause');},resume(){setScreen('play');},title(){setScreen('title');},
+    setTouchMove(right,forward){rightPad=clamp(right,-1,1);forwardPad=clamp(forward,-1,1);},
+    setRun(run){touchRun=Boolean(run);},get state(){return state();},dispose
+  };
+  const world={resize,render,update(){},dispose,
+    get historicalWhitinHouse(){return historicalWhitinHouse;},
+    setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);dirty=true;},
+    setWalkingTrail(points){walkingTrail=points;dirty=true;},
+    setEntrancePortal(portal){
+      if(entrance===portal)return;
+      entrance=portal;entryShapes=(entranceInlay(portal)??[]).map(points=>makePath(points));dirty=true;
+    },findSpawn,canWalk:dryAt,waterAt,groundHeight(){return 0;},
+    setTime(value){if(palettes[value]){time=value;dirty=true;}},titleView(){}};
+  return {game,world};
+}

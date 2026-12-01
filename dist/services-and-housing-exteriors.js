@@ -1,0 +1,231 @@
+// Exterior elevations use the College's campus-map photographs of the service
+// building, modular classrooms and President's House. The rings stay in the
+// shared map coordinate system, including the narrow modular connections.
+import {triangles} from './landscape-kit.js';
+
+function facade(a,b,ground,batch) {
+  const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+  const tx=dx/length, tz=dz/length;
+  const point=(s,y,n=0)=>[a[0]+s*tx+n*tz,y,a[1]+s*tz-n*tx];
+  function rect(l,r,lo,hi,color,n=0) {
+    batch.quad(point(l,lo,n),point(r,lo,n),point(r,hi,n),point(l,hi,n),color);
+  }
+  function slab(l,r,n1,n2,y,color) {
+    batch.quad(point(l,y,n1),point(r,y,n1),point(r,y,n2),point(l,y,n2),color);
+  }
+  function sill(s,n=0) {const p=point(s,0,n);return ground(p[0],p[2]);}
+  return {length,point,rect,slab,sill};
+}
+
+function windowBay(w,x,y,width,height,frame,grid=false) {
+  const l=x-width/2,r=x+width/2;
+  w.rect(l-.075,r+.075,y-.075,y+height+.075,frame,.035);
+  w.rect(l,r,y,y+height,'#60757a',.055);
+  w.rect(x-.025,x+.025,y,y+height,frame,.07);
+  w.rect(l,r,y+height*.52-.022,y+height*.52+.022,frame,.071);
+  if(grid) for(const fraction of [.25,.75]) {
+    w.rect(l+width*fraction-.016,l+width*fraction+.016,y,y+height,frame,.071);
+    w.rect(l,r,y+height*fraction-.016,y+height*fraction+.016,frame,.071);
+  }
+}
+
+function lawnShrub(w,batch,s,n,radius,height) {
+  const y=w.sill(s,n), palette=['#52683e','#728448','#5d783e'];
+  const at=(i,r,h)=>w.point(s+r*radius*Math.cos(i*Math.PI/4),y+h*height,n+r*radius*.75*Math.sin(i*Math.PI/4));
+  for(let i=0;i<8;i++) {
+    batch.quad(at(i,.8,.1),at(i+1,.8,.1),at(i+1,1,.6),at(i,1,.6),palette[i%3]);
+    batch.quad(at(i,1,.6),at(i+1,1,.6),at(i+1,.56,.94),at(i,.56,.94),palette[(i+1)%3]);
+    batch.tri(at(i,.56,.94),at(i+1,.56,.94),w.point(s,y+height,n),palette[(i+2)%3]);
+  }
+}
+
+function flatRoof(poly,y,batch,color) {
+  for(const t of triangles(poly)) {
+    const [a,b,c]=t.map(([x,z])=>[x,y,z]);batch.tri(a,b,c,color);
+  }
+}
+
+function services(building,ground,{trim,roofs}) {
+  const ring=building.poly, eave=53.13;
+  flatRoof(ring,eave,roofs,'#c2bfb5');
+  for(let i=0;i<ring.length;i++) {
+    const w=facade(ring[i],ring[(i+1)%ring.length],ground,trim);
+    const l=w.length, bottom=Math.min(w.sill(0),w.sill(l))-.25;
+    w.rect(0,l,bottom,eave,'#765647');
+    for(let y=bottom+.22;y<eave;y+=.23) w.rect(0,l,y,y+.019,'#533e34',.015);
+    w.rect(-.07,l+.07,eave-.14,eave+.05,'#5c483e',.055);
+    if(i===1 || i===2) {
+      // The loading wing has a deep fascia and a shaded open apron.
+      w.slab(-.05,l+.05,.01,1.45,eave-.45,'#665345');
+      w.rect(-.05,l+.05,eave-.83,eave+.09,'#755343',1.45);
+      for(let row=0;row<4;row++)w.rect(-.05,l+.05,eave-.77+row*.22,eave-.74+row*.22,'#49382f',1.47);
+      const bays=i===1?[.23,.50,.75]:[.34,.63];
+      for(const x of bays.map(f=>f*l)) {
+        const y=w.sill(x)+.06, hw=1.78;
+        w.rect(x-hw-.12,x+hw+.12,y-.08,y+3.75,'#574b42',.035);
+        w.rect(x-hw,x+hw,y,y+3.62,'#99938a',.05);
+        for(let j=1;j<8;j++)w.rect(x-hw,x+hw,y+j*.45-.022,y+j*.45+.022,'#7d766c',.065);
+        for(let j=0;j<4;j++)w.rect(x-hw+.13+j*.86,x-hw+.82+j*.86,y+2.15,y+2.49,'#51646a',.08);
+      }
+    }
+    if(i===4) {
+      const y=w.sill(l*.25);w.rect(l*.25-.56,l*.25+.56,y,y+2.25,'#47565b',.055);
+      for(const x of [.50,.71,.89])windowBay(w,l*x,y+.95,1.66,1.15,'#9d9482');
+    }
+    // Paved yard visible in the official photo and on both long sides in the orthophoto.
+    if(i===0 || i===1 || i===2 || i===5) {
+      for(let t=0;t<l;t+=5) {
+        const r=Math.min(l,t+5),points=[[t,0],[r,0],[r,4.0],[t,4.0]].map(([s,n])=>w.point(s,w.sill(s,n)+.055,n));
+        trim.quad(...points,'#a8a399');
+      }
+    }
+  }
+}
+
+function modulars(building,ground,{trim,roofs}) {
+  const ring=building.poly, a=ring[0],b=ring[1],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
+  const coord=p=>(p[0]-a[0])*ux+(p[1]-a[1])*uz;
+  const bands=[[-1,23,46.2],[23,49,46.65],[49,72,47.15],[72,97,47.80]];
+  function clip(poly,limit,keepAbove) {
+    const result=[];let previous=poly.at(-1);
+    for(const p of poly) {
+      const t0=coord(previous),t1=coord(p),before=keepAbove?t0>=limit:t0<=limit,after=keepAbove?t1>=limit:t1<=limit;
+      if(before!==after){const t=(limit-t0)/(t1-t0);result.push(previous.map((c,i)=>c+(p[i]-c)*t));}
+      if(after)result.push(p);
+      previous=p;
+    }
+    return result;
+  }
+  for(const [lo,hi,y] of bands) {
+    const roof=clip(clip(ring,lo,true),hi,false);
+    if(roof.length>=3)flatRoof(roof,y,roofs,'#62666a');
+  }
+  for(let i=0;i<ring.length;i++) {
+    const p=ring[i],q=ring[(i+1)%ring.length],mid=p.map((n,j)=>(n+q[j])/2);
+    const band=bands.findIndex(([lo,hi])=>coord(mid)>=lo&&coord(mid)<=hi), y=bands[band][2];
+    const w=facade(p,q,ground,trim),l=w.length,grade=(w.sill(0)+w.sill(l))/2;
+    const panel=['#dbe2c5','#ead49b','#c1d5ca','#afcbdc'][band],floor=grade+.36;
+    w.rect(0,l,Math.min(w.sill(0),w.sill(l))-.15,floor,'#726d62');
+    w.rect(0,l,floor,y,panel);w.rect(0,l,y-.09,y+.04,'#b8b7a7',.045);
+    for(let s=.40;s<l;s+=.43)w.rect(s,s+.014,floor,y-.11,'#91998a',.014);
+    const hasDeck=[30,26,22,18].includes(i);
+    if(l>7) {
+      const count=Math.max(1,Math.floor(l/4));
+      for(let j=0;j<count;j++){const x=l*(j+.5)/count;if(!hasDeck || Math.abs(x-l*.46)>2)windowBay(w,x,floor+.9,1.32,1.25,'#e9e3cd');}
+    }
+    if(hasDeck) {
+      const door=l*.46;
+      w.rect(door-.87,door+.87,floor,floor+2.36,'#58626b',.04);
+      for(const s of [door-.42,door+.42])w.rect(s-.29,s+.29,floor+.98,floor+2.08,'#76868a',.06);
+      const left=door-3.5,right=door+3.4,n=1.65;
+      const gravel=[[left-.8,.04],[right+1.4,.04],[right+1.4,3.6],[left-.8,3.6]].map(([s,n])=>w.point(s,w.sill(s,n)+.048,n));
+      trim.quad(...gravel,'#b9b6a8');
+      w.slab(left,right,0,n,floor-.01,'#9a7f66');
+      const rampStart=left-4.5,rampBase=w.sill(rampStart,.9)+.035;
+      trim.quad(w.point(rampStart,rampBase,.14),w.point(left,floor,.14),w.point(left,floor,n),w.point(rampStart,rampBase,n),'#9a7f66');
+      for(const offset of [.14,n]) {
+        trim.quad(w.point(rampStart,rampBase+.80,offset),w.point(left,floor+.80,offset),w.point(left,floor+.92,offset),w.point(rampStart,rampBase+.92,offset),'#735b48');
+        for(let j=0;j<6;j++) {
+          const t=j/5,x=rampStart+4.5*t,y=rampBase+(floor-rampBase)*t;
+          w.rect(x-.048,x+.048,y,y+.87,'#806954',offset);
+        }
+      }
+      for (const [from,to] of [[left,door-.90],[door+1.0,right]]) {
+        w.rect(from,to,floor+.82,floor+.93,'#735b48',n);
+        w.rect(from,to,floor+.12,floor+.17,'#796451',n);
+        for(let x=from;x<=to+.01;x+=.24)w.rect(x-.027,x+.027,floor+.14,floor+.89,'#806954',n);
+      }
+      for(let j=0;j<3;j++) {
+        w.slab(door-.92,door+.98,n+j*.27,n+(j+1)*.27,floor-j*.12,'#baa993');
+        w.rect(door-.92,door+.98,floor-(j+1)*.12,floor-j*.12,'#85796c',n+(j+1)*.27);
+      }
+    }
+  }
+}
+
+function president(building,ground,{trim,roofs}) {
+  const ring=building.poly,front=facade(ring[8],ring[9],ground,trim);
+  const point=front.point,white='#f3f5f6',edge='#f8f8f3',frame='#fcf9eb';
+  function rectangle(l,r,near,far,lo,hi,color) {
+    for(const [s,n,t,m] of [[l,near,r,near],[r,near,r,far],[r,far,l,far],[l,far,l,near]]) {
+      trim.quad(point(s,lo,n),point(t,lo,m),point(t,hi,m),point(s,hi,n),color);
+    }
+    front.slab(l,r,near,far,hi,color);
+  }
+  // The survey places the low north wing eaves at 44.2 m and the main
+  // front eaves near 47.8 m. The College photo resolves the shallow
+  // hipped roof and two chimney stacks beyond the resolution of the scan.
+  function hip(l,r,frontN,backN,eave,rise) {
+    const mid=(frontN+backN)/2, inset=Math.min((frontN-backN)*.48,(r-l)*.4);
+    const a=point(l,eave,frontN),b=point(r,eave,frontN),c=point(r,eave,backN),d=point(l,eave,backN);
+    const left=point(l+inset,eave+rise,mid),right=point(r-inset,eave+rise,mid);
+    roofs.quad(a,b,right,left,'#c9d4cc');roofs.quad(c,d,left,right,'#b5c5bf');
+    roofs.tri(d,a,left,'#c0cfc6');roofs.tri(b,c,right,'#becbc4');
+  }
+  hip(4.74,23.73,.17,-8.70,47.70,1.57);
+  hip(4.74,17.89,-6.9,-12.34,47.70,1.18);
+  hip(23.53,34.64,2.25,-6.53,44.20,1.20);
+  front.slab(-.09,4.88,.10,-7.36,43.72,'#c7c9c3');
+  // Sunroom, two-storey main house, and the low north wing step apart at
+  // the survey returns. Split the lake elevation at the sunroom corner.
+  function elevation(w,terrace,low) {
+    const l=w.length,hi=terrace?43.72:low?44.2:47.70;
+    const bottom=Math.min(w.sill(0),w.sill(l))-.28;
+    w.rect(0,l,bottom,hi,white);
+    for(let y=38.78;y<hi-.25;y+=.21)w.rect(0,l,y,y+.014,'#d1d8d7',.014);
+    w.rect(-.09,l+.09,hi-.41,hi-.18,'#dce0df',.08);
+    w.rect(-.15,l+.15,hi-.19,hi+.04,edge,.16);
+    w.slab(-.15,l+.15,0,.16,hi+.04,edge);
+    if(l>2.7) {
+      const count=Math.max(1,Math.round(l/(terrace?2.45:3.5)));
+      for(let n=0;n<count;n++) {
+        const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.45);
+        windowBay(w,x,39.62,wide,terrace?2.45:1.98,frame,true);
+        w.rect(x-wide/2-.14,x+wide/2+.14,41.62,41.80,edge,.08);
+        if(!terrace&&!low) {
+          windowBay(w,x,43.78,1.25,1.82,frame,true);
+          for(const sign of [-1,1])w.rect(x+sign*.89-.18,x+sign*.89+.18,43.75,45.65,'#293f3a',.065);
+        }
+      }
+    }
+    if(terrace) {
+      w.rect(-.05,l+.05,44.48,44.61,edge,.08);
+      for(let s=.08;s<l;s+=.23)w.rect(s-.032,s+.032,hi,44.54,edge,.055);
+      for(let x=.08;x<l+.1;x+=2.15)w.rect(x-.12,x+.12,hi,44.72,edge,.07);
+    }
+  }
+  function localWall(l,n,r,m) {
+    const a=point(l,0,n),b=point(r,0,m);
+    return facade([a[0],a[2]],[b[0],b[2]],ground,trim);
+  }
+  for(let i=0;i<ring.length;i++) {
+    const w=facade(ring[i],ring[(i+1)%ring.length],ground,trim);
+    if(i===8) {
+      elevation(localWall(0,0,4.85,0),true,false);
+      elevation(localWall(4.85,0,23.61,0),false,false);
+    } else elevation(w,[6,7].includes(i),[0,1,9,10,11].includes(i));
+    if([7,8].includes(i))for(let t=.1;t<w.length;t+=.88)lawnShrub(w,trim,t,1.05,.85,1.1+.13*Math.sin(t));
+  }
+  elevation(localWall(4.85,-7.23,4.85,0),false,false);
+  for(const x of [7.6,12.35,17.1]) {
+    const face=-.86,back=-2.41,lo=47.84,hi=48.98,hw=.71;
+    rectangle(x-hw,x+hw,face,back,lo,hi,white);
+    front.rect(x-.52,x+.52,lo+.14,hi-.11,'#71858a',face+.022);
+    front.rect(x-.024,x+.024,lo+.14,hi-.11,edge,face+.035);
+    front.slab(x-hw-.10,x+hw+.10,face+.10,back-.07,hi+.07,'#b6c7c3');
+  }
+  for(const [x,n,top] of [[9.4,-6.0,51.1],[18.5,-5.6,50.7]]) {
+    rectangle(x-.50,x+.50,n+.46,n-.46,48.38,top,white);
+    rectangle(x-.63,x+.63,n+.58,n-.58,top,top+.14,'#c5cecd');
+    front.slab(x-.37,x+.37,n+.35,n-.35,top+.15,'#4c5555');
+  }
+}
+
+export function addServicesAndHousing(building,ground,batches) {
+  if(building.name==='Services Building')services(building,ground,batches);
+  else if(building.name==='Modular buildings')modulars(building,ground,batches);
+  else if(building.name==="President's House")president(building,ground,batches);
+  else return false;
+  return true;
+}

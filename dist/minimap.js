@@ -1,0 +1,119 @@
+import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
+import {createBotanicMap} from './botanic-map.js';
+import {pendletonBlocks,pendletonTerrace} from './pendleton-site.js';
+import {currentBuildingFootprint} from './kao-site.js';
+import {longfellowBasinOutline} from './longfellow-basin.js';
+import {createWalkDirections,drawWalkingTrail} from './walking-trail.js';
+import { createCampusMap } from './campus-map.js';
+
+// Baked once from the same metre-based campus coordinates used by the 3D scene.
+function drawCampus(geo) {
+  const [west,north,east,south]=geo.bounds, scale=1;
+  const map=document.createElement('canvas');
+  map.width=Math.ceil((east-west)*scale);map.height=Math.ceil((south-north)*scale);
+  const g=map.getContext('2d');g.scale(scale,scale);g.translate(-west,-north);
+  g.fillStyle='#c8d2ae';g.fillRect(west,north,east-west,south-north);
+  const trace=(points,close=false)=>{
+    if(!points.length)return;
+    g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);
+    if(close)g.closePath();
+  };
+  const area=(features,color,outline)=>{
+    g.fillStyle=color;g.strokeStyle=outline||color;g.lineWidth=1.3;
+    for(const f of features){
+      g.beginPath();trace(f.poly,true);for(const hole of f.holes||[])trace(hole,true);
+      g.fill('evenodd');if(outline)g.stroke();
+    }
+  };
+  area(geo.greens||[],'#b8cd9e');area(geo.woods,'#a5b995');area(geo.water.map(b=>({...b,poly:butlerShoreline(b)})),'#81a9ad','#779b95');
+  g.lineJoin=g.lineCap='round';
+  for(const p of geo.paths) {
+    g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);
+    g.beginPath();trace(p.points);g.stroke();
+  }
+  if(geo.paths.length)createBotanicMap(geo).draw(g);
+  area([...butlerDocks,...butlerApproaches],'#c1b69b','#837b67');
+  area([{poly:pendletonTerrace}],'#d4d1be');
+  area(geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks),'#a09178','#7c786a');
+  area([{poly:longfellowBasinOutline}],'#81a9ad','#686c62');
+  return map;
+}
+
+export function createMinimap(container,geo,{game,world,locked,onWalkRequest}={}) {
+  const size=144,radius=142,[west,north]=geo.bounds,dpi=Math.min(window.devicePixelRatio||1,2);
+  const outline=document.createElement('aside'),canvas=document.createElement('canvas'),button=document.createElement('button');
+  outline.className='walking-minimap';outline.style.position='absolute';outline.setAttribute('aria-label','Nearby campus map');
+  canvas.width=canvas.height=Math.round(size*dpi);canvas.setAttribute('aria-hidden','true');
+  button.type='button';button.textContent='Map';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-label','Open campus map');
+  outline.append(canvas,button);container.append(outline);
+  const ctx=canvas.getContext('2d'),image=drawCampus(geo);
+  let trail=null,directions=null;
+  let state=null,marker=null,northUp=false,lastX=NaN,lastZ=NaN,lastYaw=NaN;
+  try{northUp=localStorage.getItem('wellesley.minimap.north')==='true';}catch{}
+  const full=createCampusMap({container,geo,image,game,world,locked,onWalkRequest,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
+    setMarker(value){marker=value;lastX=NaN;update(game?.state||state);}
+  });
+  function setTrail(value){
+    trail=value;lastX=NaN;
+    world?.setWalkingTrail?.(value?.points??null);
+  }
+  function clearTrail(){
+    setTrail(null);directions?.hide();update(game?.state??state);full.draw();
+  }
+  function startWalk(value){
+    directions??=createWalkDirections(container,clearTrail);
+    directions.hide();setTrail(value);update(game?.state??state);full.draw();
+  }
+  function update(next) {
+    state=next;
+    if(!state||!Number.isFinite(state.x)||!Number.isFinite(state.z))return;
+    const {x,z}=state,yaw=state.yaw||0;
+    if(trail&&state.active){
+      if(locked?.()){setTrail(null);directions.hide();}
+      else{
+        const step=trail.next(state);
+        directions.show(step);
+        if(step.arrived)setTrail(null);
+      }
+    }
+    if(marker&&state.active&&!full.isOpen&&Math.hypot(marker.x-x,marker.z-z)<15){marker=null;lastX=NaN;}
+    if(Math.abs(lastX-x)<.3&&Math.abs(lastZ-z)<.3&&Math.abs(lastYaw-yaw)<.009)return;
+    lastX=x;lastZ=z;lastYaw=yaw;
+    const heading=Math.PI-yaw,rotation=northUp?0:-heading,scale=size/(2*radius);
+    ctx.setTransform(dpi,0,0,dpi,0,0);ctx.fillStyle='#c8d2ae';ctx.fillRect(0,0,size,size);
+    ctx.translate(size/2,size/2);ctx.save();ctx.rotate(rotation);ctx.scale(scale,scale);
+    // Draw only the local crop, padded to cover the corners of the rotated view.
+    const r=radius*1.43,srcX=x-west-r,srcZ=z-north-r;
+    ctx.drawImage(image,srcX,srcZ,2*r,2*r,-r,-r,2*r,2*r);
+    if(trail)drawWalkingTrail(ctx,trail.points,(tx,tz)=>[tx-x,tz-z],2.6/scale);
+    ctx.restore();
+    if(marker) {
+      const dx=(marker.x-x)*scale,dz=(marker.z-z)*scale,cos=Math.cos(rotation),sin=Math.sin(rotation);
+      let u=dx*cos-dz*sin,v=dx*sin+dz*cos;
+      const dist=Math.hypot(u,v),edge=size/2-12;if(dist>edge){u*=edge/dist;v*=edge/dist;}
+      ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u-5,v-8);ctx.arc(u,v-8,5,Math.PI,0);ctx.closePath();
+      ctx.fillStyle='#19445b';ctx.strokeStyle='#fff7e9';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
+    }
+    ctx.save();ctx.rotate(heading+rotation);ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();
+    ctx.lineWidth=2.7;ctx.strokeStyle='#fffbed';ctx.stroke();ctx.fillStyle='#9e4634';ctx.fill();ctx.restore();
+    const nx=Math.sin(rotation)*(size/2-13),nz=-Math.cos(rotation)*(size/2-13);
+    ctx.fillStyle='#f8f5e8';ctx.beginPath();ctx.arc(nx,nz,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#294536';ctx.textAlign='center';ctx.font='bold 11px Arial';ctx.fillText('N',nx,nz+4);
+  }
+  function setNorthUp(value) {
+    northUp=Boolean(value);lastX=NaN;update(game?.state||state);
+    try{localStorage.setItem('wellesley.minimap.north',String(northUp));}catch{}
+  }
+  function shortcuts(e) {
+    if(e.defaultPrevented||e.repeat||e.altKey||e.metaKey||e.ctrlKey||full.isOpen||container.hidden||!game?.state?.active)return;
+    if(e.target?.matches?.('input,textarea,select,[contenteditable=true]')||document.querySelector('dialog[open]'))return;
+    if(e.code==='KeyM'){if(!full.open())return;}
+    else if(e.code==='KeyY')setNorthUp(!northUp);
+    else return;
+    e.preventDefault();e.stopImmediatePropagation();
+  }
+  window.addEventListener('keydown',shortcuts,true);button.onclick=full.open;
+  return {open:full.open,close:full.close,update,setNorthUp,startWalk,clearTrail,get northUp(){return northUp;},get isOpen(){return full.isOpen;},
+    dispose(){window.removeEventListener('keydown',shortcuts,true);directions?.dispose();full.dispose();outline.remove();image.width=image.height=1;}
+  };
+}

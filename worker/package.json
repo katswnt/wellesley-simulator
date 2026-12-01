@@ -1,0 +1,16 @@
+{
+  "name": "wellesley-campus-multiplayer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config ../wrangler.jsonc --assets ../dist",
+    "dev:production": "wrangler dev --config ../wrangler.jsonc",
+    "test": "node ../tests/server/session-recovery.mjs && node ../tests/server/room.mjs && node ../tests/server/sessions.mjs",
+    "test:front": "node ../tests/server/production-front.mjs",
+    "predeploy": "npm --prefix .. run build",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.158.0"
+  }
+}

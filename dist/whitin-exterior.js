@@ -1,0 +1,271 @@
+// Wellesley College, Whitin Observatory, and designLAB's restoration photographs.
+// The white marble and etched mirrored glass are rendered with original artwork.
+// https://www.wellesley.edu/whitin-observatory
+// https://www.designlabarch.com/whitin-observatory
+import * as T from './vendor/three.module.min.js';
+import {Batch,seeded} from './landscape-kit.js';
+import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
+
+const cream='#e9e8e1',lip='#f0eee9',shade='#bcbcb6',baseStone='#bfc0b8';
+const turn=Math.PI*2;
+function mirrorTexture(){
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+  const g=canvas.getContext('2d'),colors=g.createLinearGradient(0,0,0,128);
+  colors.addColorStop(0,'#91a6b2');colors.addColorStop(.35,'#c1d1cc');colors.addColorStop(.7,'#8d9b89');colors.addColorStop(1,'#7b897c');
+  g.fillStyle=colors;g.fillRect(0,0,512,128);
+  const r=seeded(8306);
+  for(let row=0;row<3;row++){
+    g.fillStyle=['#7d968d','#657c73','#546762'][row];
+    for(let i=0;i<41;i++){
+      const x=r()*512,z=29+r()*38+row*10,rad=5+r()*10;
+      for(const dx of [-512,0,512]){
+        g.fillRect(x+dx-1,z,2,122-z);
+        g.beginPath();g.ellipse(x+dx,z,rad,rad*(1.45+r()*.42),0,0,turn);g.fill();
+      }
+    }
+  }
+  // Toned, low-contrast tree reflections under the etched mirrored finish.
+  g.fillStyle='rgba(198,211,211,.66)';g.fillRect(0,0,512,128);
+  for(let i=0;i<350;i++){
+    const x=Math.floor(r()*512),y=Math.floor(r()*112);
+    g.fillStyle=i%2?'rgba(222,235,237,.15)':'rgba(112,138,136,.09)';
+    g.fillRect(x,y,1,5+r()*19);
+  }
+  const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;return tex;
+}
+
+function wall(a,b){
+  const dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz),ux=dx/n,uz=dz/n;
+  // The source outline runs clockwise as seen on an east/south campus map.
+  const point=(t,y,o=0)=>[a[0]+t*ux+uz*o,y,a[1]+t*uz-ux*o];
+  const rect=(batch,l,r,y0,y1,col,o=.02,uv)=>batch.quad(point(l,y0,o),point(r,y0,o),point(r,y1,o),point(l,y1,o),col,uv);
+  return {n,point,rect};
+}
+
+function surround(batch,face,t,y,width,height,door=false){
+  const l=t-width/2,r=t+width/2,mid=y+height*.49;
+  face.rect(batch,l-.11,r+.11,y-.08,y+height+.09,lip,.055);
+  face.rect(batch,l-.025,r+.025,y,y+height,'#7d7c74',.077);
+  face.rect(batch,l+.045,r-.045,y+.045,y+height-.045,door?'#56645d':'#405159',.088);
+  const frames=door?'#87938c':'#6b706c',panes=width>1.44?4:3;
+  for(let i=1;i<panes;i++){
+    const x=l+i*width/panes;face.rect(batch,x-.016,x+.016,y+.045,y+height-.04,frames,.100);
+  }
+  for(let i=1;i<5;i++){
+    const yy=y+height*i/5;face.rect(batch,l+.04,r-.04,yy-.018,yy+.018,frames,.100);
+  }
+  face.rect(batch,l,r,mid-.035,mid+.035,'#666963',.106);
+  face.rect(batch,l-.11,r+.11,y-.11,y-.045,'#b2ac98',.122);
+  if(door)face.rect(batch,r-.22,r-.194,y+.87,y+1.13,'#c4b898',.126);
+}
+
+function glassWall(skin,glass,f,y0,y1,index){
+  const l=f.n,low=Math.max(y0+.30,46.35),top=y1-.11;
+  f.rect(skin,0,l,y0,low,'#96968b');
+  const count=Math.max(1,Math.round(l/1.19)),w=l/count;
+  for(let j=0;j<count;j++){
+    const a=j*w,b=a+w,u=index*.197+a/10.5,v=u+w/10.5;
+    const etched=(index===77||index===79||index===0)&&j%5!==1;
+    const lower=low+(top-low)*.28,upper=low+(top-low)*.77;
+    for(const [y,z,tint] of [[low,lower,etched?'#c3c9c2':'#c6d1cf'],[lower,upper,etched?'#b1baba':'#d4e2d8'],[upper,top,'#c3cfd1']]){
+      glass.quad(f.point(a,y,.036),f.point(b,y,.036),f.point(b,z,.036),f.point(a,z,.036),tint,
+        [[u,(y-low)/(top-low)],[v,(y-low)/(top-low)],[v,(z-low)/(top-low)],[u,(z-low)/(top-low)]]);
+    }
+    if(!etched)for(const y of [lower,upper])f.rect(skin,a,b,y-.029,y+.029,'#838d8f',.085);
+    f.rect(skin,a,a+.052,low,top,'#737e80',.082);
+    f.rect(skin,a+.052,a+.072,low,top,'#bfc6c3',.088);
+  }
+  f.rect(skin,0,l,top,y1+.025,'#a4adae',.105);
+}
+
+// The College's daylight south-approach photograph shows the shutter leaves
+// parked clear of the optical openings. This is one possible observing state.
+// The long Fitz and Clark rails also stand clear of the 2021 shell returns.
+function dome(batch,{x,z,radius:r,equator,opening,bearing},baseY,modern){
+  const sn=Math.sin(bearing),cs=Math.cos(bearing);
+  const local=(side,up,out)=>[x+side*cs+out*sn,equator+up,z-side*sn+out*cs];
+  const skin=(a,t,lift=0)=>{
+    const rr=r+lift;
+    return local(rr*Math.sin(a)*Math.cos(t),rr*Math.sin(t),rr*Math.cos(a)*Math.cos(t));
+  };
+  const skirt=(a,y,rr)=>local(Math.sin(a)*rr,y-equator,Math.cos(a)*rr);
+  const divisions=14,levels=[0,.10,.28,.46,.64,.82,1,1.18,1.35,1.49,Math.PI/2];
+  const gap=t=>Math.asin(Math.min(.86,opening/(r*Math.cos(Math.min(t,1.35)))));
+  const bearingAt=(i,t,side)=>side*(gap(t)+(Math.PI-gap(t))*i/divisions);
+  const finish=['#dde2e3','#e3e7e7','#dbe1e3','#e4e8e7'];
+  for(let i=0;i<divisions*2;i++){
+    const a=turn*i/(2*divisions),b=turn*(i+1)/(2*divisions);
+    const courses=[[baseY,r*(modern?.92:.98)],[equator-.20,r*.98],[equator-.14,r*1.045],
+      [equator-.055,r*1.045],[equator+.015,r*1.009]];
+    const colors=['#ccd0cf','#a5b0b7','#bac3c8','#e3e8e8'];
+    for(let k=1;k<courses.length;k++){
+      const [y0,r0]=courses[k-1],[y1,r1]=courses[k];
+      batch.quad(skirt(a,y0,r0),skirt(b,y0,r0),skirt(b,y1,r1),skirt(a,y1,r1),colors[k-1]);
+    }
+  }
+  for(let j=1;j<levels.length;j++){
+    const lo=levels[j-1],hi=levels[j];
+    for(const side of [-1,1])for(let k=0;k<divisions;k++){
+      const a=bearingAt(k,lo,side),b=bearingAt(k+1,lo,side),c=bearingAt(k+1,hi,side),d=bearingAt(k,hi,side);
+      if(j===levels.length-1)batch.tri(skin(a,lo),skin(b,lo),skin(c,hi),finish[k%4]);
+      else batch.quad(skin(a,lo),skin(b,lo),skin(c,hi),skin(d,hi),finish[k%4]);
+      if(k>0&&k%2===0&&j<levels.length-1)
+        batch.quad(skin(a,lo,.025),skin(a+.008,lo,.025),skin(d+.008,hi,.025),skin(d,hi,.025),'#afbbc0');
+    }
+    const near=(side,t,lift=0)=>skin(side*gap(t),t,lift);
+    const left=near(-1,lo),right=near(1,lo),leftTop=near(-1,hi),rightTop=near(1,hi);
+    if(j===1||lo>=1.35){
+      // Continue the metal surface below the opening and behind its head.
+      for(const side of [-1,1])batch.quad(near(side,lo),skin(0,lo),skin(0,hi),near(side,hi),'#e1e7e8');
+      continue;
+    }
+    const inset=modern?r*.46:.30,pull=p=>[p[0]-sn*inset,p[1]-.035,p[2]-cs*inset];
+    // The dark back plane sits behind the opening. Both projecting jambs have
+    // real depth, so the pale running tracks change silhouette as one walks.
+    batch.quad(pull(left),pull(right),pull(rightTop),pull(leftTop),j>5?'#495357':'#313a3c');
+    for(const side of [-1,1]){
+      const rail=(t,ox,rad)=>skin(side*(gap(t)+ox/Math.max(.28,r*Math.cos(t))),t,rad);
+      batch.quad(pull(near(side,lo)),rail(lo,0,.09),rail(hi,0,.09),pull(near(side,hi)),'#526065');
+      batch.quad(rail(lo,0,.09),rail(lo,.065,.09),rail(hi,.065,.09),rail(hi,0,.09),'#ccd7dd');
+      if(!modern&&side===-1){
+        // The parked curved leaf stands proud of the fixed shell on the
+        // two historic refractor domes, alongside the running track.
+        const width=opening*.92;
+        batch.quad(rail(lo,.07,.12),rail(lo,width,.12),rail(hi,width,.12),rail(hi,.07,.12),'#f0f3ef');
+        batch.quad(rail(lo,width,.12),rail(lo,width,.005),rail(hi,width,.005),rail(hi,width,.12),'#b5c1c5');
+      }
+    }
+  }
+  if(modern){
+    // The front flap hinges outward below the southern instrument's opening.
+    const rr=r*.995,hinge=(side)=>local(side*opening,.10*r,rr);
+    const tip=side=>local(side*opening,.035*r,rr+r*.19);
+    batch.quad(hinge(-1),hinge(1),tip(1),tip(-1),'#cad4d7');
+    for(const side of [-1,1]){
+      const p=tip(side),q=hinge(side);
+      batch.quad(q,p,[p[0],p[1]-.07,p[2]],[q[0],q[1]-.07,q[2]],'#8e9ca3');
+    }
+    // The photograph sees the upper optical ring and angled supports inside
+    // the larger opening, behind the flap. Only this visible end is modeled.
+    const ring=(a,rad)=>local(rad*Math.cos(a),.64*r+.45*rad*Math.sin(a),
+      .64*r-.89*rad*Math.sin(a));
+    for(let j=0;j<20;j++){
+      const a=j*turn/20,b=(j+1)*turn/20;
+      batch.quad(ring(a,.39),ring(b,.39),ring(b,.328),ring(a,.328),'#cfdbde');
+      batch.tri(ring(a,.328),ring(b,.328),local(0,.64*r,.64*r),'#253033');
+    }
+    for(const side of [-1,1]){
+      const foot=side*.19,top=side*.33;
+      batch.quad(local(foot-.025,.23*r,.57*r),local(foot+.025,.23*r,.57*r),
+        local(top+.025,.64*r,.64*r),local(top-.025,.64*r,.64*r),'#9aa5a7');
+    }
+  }
+}
+
+function southDrumRibs(batch,hAt){
+  const x=245.32,z=-179.38,r=2.66;
+  // Narrow folded vertical flanges cast tall shadows on the light metal drum.
+  for(let i=0;i<18;i++){
+    const a=i*turn/18,cs=Math.cos(a),sn=Math.sin(a);
+    const at=(side,rad,y)=>[x+cs*rad-sn*side,y,z+sn*rad+cs*side];
+    const base=hAt(x+r*cs,z+r*sn)-.03,top=52.42;
+    const profile=[[-.10,r-.04],[-.065,r+.15],[.055,r+.15],[.11,r-.04]];
+    for(let j=1;j<profile.length;j++){
+      const p=profile[j-1],q=profile[j];
+      batch.quad(at(...p,base),at(...q,base),at(...q,top),at(...p,top),['#a5b2bc','#e0e6e6','#b9c7cf'][j-1]);
+    }
+  }
+}
+
+function stoneWall(batch,f,top,bottom,index,ground){
+  const len=f.n;
+  f.rect(batch,0,len,bottom,top,cream,0);
+  f.rect(batch,0,len,bottom,Math.min(ground+.36,top-.20),baseStone,.045);
+  // Broken ashlar courses; fine half-joints avoid the dense grid of brickwork.
+  let row=0;
+  for(let y=46.16;y<top-.31;y+=.49,row++){
+    if(y<bottom)continue;
+    f.rect(batch,0,len,y,y+.015,'#c9c5bc',.018);
+    for(let t=(row%2===0?.45:1.20);t<len-.13;t+=1.76)f.rect(batch,t,t+.015,y+.016,Math.min(y+.49,top-.3),'#cfcbc1',.019);
+  }
+  for(const [off,h,c,o] of [[-.32,.12,shade,.07],[-.21,.12,cream,.13],[-.08,.12,lip,.18]])f.rect(batch,-.03,len+.03,top+off,top+off+h,c,o);
+  if(len<2.45)return;
+  for(const t of [.04,len-.35])f.rect(batch,t,t+.28,Math.min(ground+.34,top-.5),top-.2,'#d9d4c7',.062);
+  if(index===72){
+    const y=top-.01,m=len/2;
+    batch.tri(f.point(-.12,y,.085),f.point(len+.12,y,.085),f.point(m,y+.43,.085),cream);
+    for(const [l,r,yl,yr] of [[-.16,m,y,y+.43],[m,len+.16,y+.43,y]]){
+      batch.quad(f.point(l,yl,.11),f.point(r,yr,.11),f.point(r,yr+.1,.11),f.point(l,yl+.1,.11),lip);
+    }
+    // Corner finials are intentionally small, based on the photographed antefixes.
+    for(const t of [.08,len-.08])batch.tri(f.point(t-.09,top+.035,.13),f.point(t+.09,top+.035,.13),f.point(t,top+.24,.13),shade);
+    surround(batch,f,m,top-2.77,1.13,1.70);return;
+  }
+  if(index===69){
+    // Wellesley's current south-approach photograph shows a plain timber
+    // door and a broad divided sash beneath the original Fitz/Clark dome.
+    // The 2021 returns pick out the step group in front of this opening.
+    const t=6.80,sill=ground+.39,doorW=1.25,half=doorW/2,head=sill+2.14;
+    f.rect(batch,t-half-.105,t+half+.105,sill-.015,head+.105,lip,.048);
+    f.rect(batch,t-half,t+half,sill,head,'#554b3e',.054);
+    f.rect(batch,t-half+.047,t+half-.047,sill+.035,head-.045,'#775d49',.063);
+    for(const side of [-1,1])f.rect(batch,t+side*.26-.13,t+side*.26+.13,sill+.26,head-.18,'#705641',.068);
+    f.rect(batch,t+.41,t+.44,sill+.9,sill+1.03,'#d5c6a3',.076);
+    surround(batch,f,3.61,top-2.42,1.74,1.38);
+    for(let i=0;i<3;i++){
+      const y=ground+.13*(i+1),out=1.02-i*.32;
+      f.rect(batch,t-.86,t+.86,y-.13,y,'#bcbcb4',out);
+      batch.quad(f.point(t-.86,y,out),f.point(t+.86,y,out),
+        f.point(t+.86,y,out-.33),f.point(t-.86,y,out-.33),'#d1d1c7');
+    }
+    for(const side of [-1,1]){
+      const u=t+side*.83;
+      const rail=(y,out)=>batch.quad(f.point(u-.017,y+.06,out),f.point(u+.017,y+.06,out),
+        f.point(u+.017,y+.82,out),f.point(u-.017,y+.82,out),'#5c6360');
+      rail(ground+.13,.96);rail(sill,.12);
+      batch.quad(f.point(u-.02,ground+.95,.96),f.point(u+.02,ground+.95,.96),
+        f.point(u+.02,sill+.82,.12),f.point(u-.02,sill+.82,.12),'#58605c');
+    }
+  }else if(index===64){
+    const t=.85*len;
+    surround(batch,f,t,ground-.03,1.39,2.18,true);
+    for(const frac of [.18,.41,.62])surround(batch,f,frac*len,top-2.50,1.12,1.53);
+  }else if([71,73,75].includes(index)){
+    surround(batch,f,len*.5,top-2.63,len>7?1.55:1.07,len>7?1.55:1.69);
+  }else if(len>4)surround(batch,f,len*.51,top-2.58,1.05,1.49);
+}
+
+export function addWhitinObservatory(scene,b,hAt){
+  if(b.name!=='Whitin Observatory')return false;
+  b=whitinObservatoryFootprint(b);
+  const poly=b.poly,stone=new Batch(),glass=new Batch(),roof=new Batch(),metal=new Batch();
+  const bottom=Math.min(...poly.map(p=>hAt(...p)))-.30;
+  const d=b.domes;
+  const surveyed=b.roofSurvey,vertices=[];
+  for(let i=0;i<surveyed.v.length;i+=3){
+    const x=surveyed.v[i]/10,z=surveyed.v[i+2]/10,y=surveyed.v[i+1]/10;
+    const cap=d.find(s=>Math.hypot(s.x-x,s.z-z)<s.radius+1.48);
+    vertices.push([x,cap?Math.min(y,cap===d[0]?50.83:cap===d[1]?51.16:51.74):y,z]);
+  }
+  for(let i=0;i<surveyed.t.length;i+=3)roof.tri(...surveyed.t.slice(i,i+3).map(j=>vertices[j]),'#a6a8a1');
+  for(let i=0;i<poly.length;i++){
+    const f=wall(poly[i],poly[(i+1)%poly.length]);
+    const p=f.point(f.n*.5,0),ground=hAt(p[0],p[2]);
+    if(i>=9&&i<=61){
+      f.rect(stone,0,f.n,bottom,52.46,'#d6dfe3',0);
+      f.rect(stone,0,f.n,52.31,52.48,'#b6c1c6',.04);
+    }else if(i<=5||i>=76){
+      glassWall(stone,glass,f,bottom,i>=76&&i<=78?52.40:51.14,i);
+    }else{
+      const top=i>=68?50.85:i===64?50.54:50.91;
+      stoneWall(stone,f,top,bottom,i,ground);
+    }
+  }
+  southDrumRibs(metal,hAt);
+  [50.68,51.12,52.41].forEach((y,i)=>dome(metal,d[i],y,i===2));
+  const s=stone.mesh(scene);s.name='Whitin · white marble wings and etched-glass framing';
+  const g=glass.mesh(scene,mirrorTexture());g.name='Whitin · etched mirrored classroom wings';
+  const r=roof.mesh(scene);r.name='Whitin · surveyed lower roofs';r.userData.walkableRoof=true;
+  const m=metal.mesh(scene);m.name='Whitin · three ribbed domes and raised shutters';m.userData.walkableRoof=true;
+  return true;
+}

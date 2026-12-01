@@ -1,0 +1,47 @@
+import {butlerWalls,butlerRoof} from './butler-roof.js';
+import {golfHouseIndex,golfOutline,golfRoof} from './golf-porch-site.js';
+import {beebeBayFootprint} from './beebe-court-bay.js';
+import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
+
+// Local coordinates follow the long 1941 foundation. The white membrane in the
+// spring 2025 MassGIS orthophoto distinguishes the replacement from the cottage.
+// The trace is an exterior reconstruction, not an architectural survey.
+const origin=[290.8,17.2];
+const length=Math.hypot(30.3,16.4),ux=30.3/length,uz=-16.4/length;
+export function kaoPoint(u,v){return [origin[0]+ux*u-uz*v,origin[1]+uz*u+ux*v];}
+export function kaoLocal(x,z){
+  const dx=x-origin[0],dz=z-origin[1];return [dx*ux+dz*uz,-dx*uz+dz*ux];
+}
+export const kaoCottageSeam=24;
+export function kaoCottageSide(x,z){return kaoLocal(x,z)[1]>=kaoCottageSeam;}
+
+// The visitor terrace and the uphill paved apron both stay outside this ring.
+// For a flush joint, interpolate the contact point on each old connecting wall.
+const cottage=[[314.7,36.8],[312.7,37.9],[320.7,52.5],[333.9,45.3],[331.4,40.6],[335.5,38.3],[331,30.2],[325.9,33],[324.4,30.2],[320,32.6]];
+function atSeam(a,b){
+  const p=kaoLocal(...a),q=kaoLocal(...b);
+  return [p[0]+(q[0]-p[0])*(kaoCottageSeam-p[1])/(q[1]-p[1]),kaoCottageSeam];
+}
+const westJoin=atSeam([306.6,22.1],cottage[0]);
+const eastJoin=atSeam([315.5,24.4],cottage.at(-1));
+export const kaoWestLobbyU=.68;
+const main=[[34.45,0],[1.05,0],[1.05,6.05],[kaoWestLobbyU,6.05],[kaoWestLobbyU,18.65],[1.55,18.65],[1.55,19.35],[10.35,19.35],[10.35,22.85],[westJoin[0],22.85],westJoin];
+const east=[eastJoin,[19.45,24],[19.45,11.3],[34.45,11.3]];
+export const kaoWingLocal=[...main,...east];
+export const kaoCampusOutline=[...main.map(p=>kaoPoint(...p)),...cottage,...east.map(p=>kaoPoint(...p))];
+export const kaoLobby={door:kaoPoint(kaoWestLobbyU,10.35),arrival:kaoPoint(kaoWestLobbyU-3.2,10.35)};
+// The glass corner at the uphill terrace faces toward the cottage. The
+// approach reaches the near side of the entry rather than crossing its wall.
+export const kaoUpperEntrance={door:kaoPoint(5.72,19.35),arrival:kaoPoint(5.72,22.5)};
+
+// Keep the source inventory intact. Both renderers use this same present-day
+// ground outline for doors, collision and player movement.
+export function currentBuildingFootprint(building,index){
+  if(building.name==='Boat House')return {...building,poly:butlerWalls,roofSurvey:butlerRoof};
+  if(building.name==='Whitin Observatory')return whitinObservatoryFootprint(building);
+  if(index===golfHouseIndex)return {...building,name:'Nehoiden Golf House',poly:golfOutline,roofSurvey:golfRoof};
+  if(building.name==='Beebe Hall')return {...building,poly:beebeBayFootprint(building.poly)};
+  return building.name==='Stone Center/Simpson Infirmary'
+    ? {...building,name:'Kao Center / Simpson Cottage',poly:kaoCampusOutline}
+    : building;
+}

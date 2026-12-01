@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {geo} from '../dist/map-data.js';
+import {inventoryTrees,nearestTree} from '../dist/tree-map.js';
+import {mirrorPondCherry} from '../dist/botanic-beds.js';
+import {nearbyBotanicCollection} from '../dist/botanic-map.js';
+
+test('each tree marker retains the measured geometry and its exact inventory reference',()=>{
+  const records=inventoryTrees(geo);
+  const original=new Map(Object.entries(geo.treeInventory).map(([index,[source,id,taxon]])=>
+    [source+'/'+id,{row:geo.trees[index],name:geo.treeTaxa[taxon]}]));
+  const matched=records.filter(t=>t.source!=='garden-stem');
+  assert.equal(matched.length,original.size);
+  for(const tree of matched){
+    const {row,name}=original.get(tree.source+'/'+tree.id);
+    assert.deepEqual([tree.x,tree.z,tree.height],row.slice(0,3));
+    assert.equal(tree.name,name);assert.ok(tree.url.endsWith('/'+tree.id));
+    assert.match(tree.position,tree.source==='town'?/stem/:/Approximate crown/);
+  }
+  assert.ok(records.every((v,i)=>i===0||records[i-1].name.localeCompare(v.name)<=0));
+});
+
+test('the separate Mirror Pond stem remains identifiable beside the matched ginkgo',()=>{
+  const records=inventoryTrees(geo),site=mirrorPondCherry;
+  const cherry=nearestTree(records,site.x,site.z,1);
+  assert.equal(records.length,Object.keys(geo.treeInventory).length+1);
+  assert.equal(records.filter(r=>r.url===site.source).length,1);
+  assert.equal(cherry.name,site.name);assert.equal(cherry.source,'garden-stem');
+  assert.match(cherry.url,/FeatureServer\/2\/753$/);
+  assert.equal(cherry.visitUrl,'?visit=mirror-pond-cherry&light=day');
+  assert.match(cherry.position,/trunk in August 2022/);
+  assert.match(cherry.heightNote,/5\.9 m.*lidar/);
+  assert.equal(nearestTree(records,204.8,-281.2,1).name,'Ginkgo biloba');
+  assert.equal(nearbyBotanicCollection(218.1,-267.63).id,site.id);
+  assert.equal(nearbyBotanicCollection(191,-274).id,'mirror');
+});
+
+test('tree identification selects the closest known record within the map hit radius',()=>{
+  const a={x:7,z:0},b={x:0,z:-5};
+  assert.equal(nearestTree([a,b],0,0,6),b);
+  assert.equal(nearestTree([a,b],0,0,3),null);
+  assert.equal(nearestTree([a,b],6,0),a);
+  assert.equal(nearestTree([],0,0),null);
+  assert.deepEqual(inventoryTrees({}),[]);
+});

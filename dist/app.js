@@ -1,0 +1,599 @@
+import {campusSculptures} from './sculpture-sites.js';
+import {crossesThreshold} from './walk-in.js';
+import {davisWalkId,exteriorViews} from './exterior-views.js';
+import {places,featuredRooms} from './places.js';
+import {atlasMarkers} from './atlas-markers.js';
+import {icon} from './icons.js';
+import {createCampusClock} from './campus-time.js';
+import {nearbyLongfellowFountain} from './longfellow-basin.js';
+
+const $ = id => document.getElementById(id);
+const atlas=$('atlas'), art=$('artLayer'), select=$('destination'), dialog=$('panel');
+for(const slot of document.querySelectorAll('[data-i]')) slot.innerHTML=icon(slot.dataset.i);
+let selected=places[0], zoom=1, panX=0, panY=0, drag=null;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+for (const p of places) {
+  select.add(new Option(p.name,p.id));
+  const pin=document.createElement('button');
+  pin.className='pin'; pin.dataset.id=p.id; pin.setAttribute('aria-label','Choose '+p.name);
+  const [u,v]=atlasMarkers[p.id];
+  pin.style.left=u*100+'%'; pin.style.top=v*100+'%';
+  pin.innerHTML='<span class="pin-name">'+p.name+'</span><span class="pin-body">'+icon(p.icon)+'</span>';
+  pin.onclick=()=>choose(p.id);
+  $('pins').append(pin);
+}
+function loadAtlasPhoto(){
+  const image=$('mapArt');
+  if(!image.getAttribute('src')){
+    $('atlasAvif').srcset=$('atlasAvif').dataset.srcset;
+    image.src=image.dataset.src;
+  }
+}
+function choose(id) {
+  selected=places.find(p=>p.id===id)||places[0];select.value=selected.id;
+  const [,,lat,lon]=atlasMarkers[selected.id];
+  $('photoCompare').href='./field-guide/#'+selected.id;
+  $('photoCompare').setAttribute('aria-label','See photographs of '+selected.name);
+  $('earthCompare').href='https://earth.google.com/web/search/'+lat+','+lon;
+  $('earthCompare').setAttribute('aria-label','View '+selected.name+' in Google Earth');
+  for(const pin of $('pins').children) {
+    const current=pin.dataset.id===selected.id;
+    pin.classList.toggle('chosen',current);pin.setAttribute('aria-pressed',String(current));
+  }
+}
+const launchParams=new URLSearchParams(window.location.search);
+let viewId=launchParams.get('visit');
+if(viewId==='green-hall-entry'){
+  viewId='founders-hall-entry';
+  const corrected=new URL(location.href);
+  corrected.searchParams.set('visit',viewId);
+  history.replaceState(history.state,'',corrected);
+}
+const exteriorView=Object.hasOwn(exteriorViews,viewId)?exteriorViews[viewId]:null;
+const visit=places.find(place=>place.id===launchParams.get('visit'));
+choose(visit?.id||launchParams.get('place')||selected.id);
+select.onchange=()=>choose(select.value);
+function sizeArt(){
+  if(atlas.hidden)return;
+  const w=Math.max(atlas.clientWidth,atlas.clientHeight*1.5)*zoom, h=w/1.5;
+  const extentX=(w-atlas.clientWidth)/2,extentY=(h-atlas.clientHeight)/2;
+  panX=clamp(panX,-extentX,extentX);panY=clamp(panY,-extentY,extentY);
+  Object.assign(art.style,{width:w+'px',height:h+'px',transform:'translate('+panX+'px,'+panY+'px)'});
+  $('zoomIn').disabled=zoom>=2; $('zoomOut').disabled=zoom<=1;
+}
+function scale(delta){zoom=clamp(zoom+delta,1,2);sizeArt()}
+$('zoomIn').onclick=()=>scale(.25);$('zoomOut').onclick=()=>scale(-.25);
+$('resetMap').onclick=()=>{zoom=1;panX=panY=0;sizeArt()};
+art.onpointerdown=e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,px:panX,py:panY};art.setPointerCapture(e.pointerId)};
+art.onpointermove=e=>{if(drag){panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clientY-drag.y;sizeArt()}};
+art.onlostpointercapture=()=>drag=null;
+art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
+window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
+let world,game,geo,minimap,circuit,online,onlinePending,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
+let resumeOnClose=false;
+let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
+const directory=$('buildingDirectory');
+let roomDirectory,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
+let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
+let historicalWhitinHouse=false,comparisonStation=null;
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const titleScreen=$('title');
+const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherSwitch:$('liveWeather'),active:()=>inGame});
+const visibleScreen=()=>document.body.dataset.screen;
+
+function screen(name){
+  document.body.dataset.screen=name;
+  titleScreen.hidden=name!=='title';
+  atlas.hidden=name!=='atlas';
+  $('play').hidden=name!=='play' && !(name==='title' && world && !fallback);
+  $('play').inert=name!=='play';
+  $('interior').hidden=name!=='interior';
+  cancelAnimationFrame(tourFrame);
+  previousTourFrame=0;
+}
+
+function drawTour(now){
+  if(visibleScreen()!=='title'||loading||directory.open||document.hidden||!world||fallback)return;
+  if(!previousTourFrame || now-previousTourFrame>=1000/24){
+    const dt=previousTourFrame?Math.min(.2,(now-previousTourFrame)/1000):0;
+    previousTourFrame=now;
+    if(!reducedMotion.matches)tourTime+=dt;
+    const landmark=world.titleView(reducedMotion.matches?0:tourTime);
+    world.update(0,tourTime);
+    world.render();
+    titleScreen.dataset.live='true';
+    if(landmark && $('titlePlace').textContent!==landmark)$('titlePlace').textContent=landmark;
+  }
+  if(!reducedMotion.matches)tourFrame=requestAnimationFrame(drawTour);
+}
+
+async function startTour(){
+  if(document.hidden||visibleScreen()!=='title'||loading||directory.open||fallback||navigator.connection?.saveData)return;
+  try{
+    if(!await prepareScene()||visibleScreen()!=='title'||loading||directory.open)return;
+    $('play').hidden=false;
+    world.resize();
+    cancelAnimationFrame(tourFrame);
+    previousTourFrame=0;drawTour(performance.now());
+  }catch(e){console.warn('Campus tour unavailable',e)}
+}
+function home(){
+  if(loading)return;
+  minimap?.clearTrail();circuit?.cancel();
+  inGame=false;game?.title();cancelAnimationFrame(frame);
+  $('osmCredit').hidden=true;
+  screen('title');
+  $('titlePlay').focus({preventScroll:true});
+  world?.setTime('day');
+  startTour();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){cancelAnimationFrame(tourFrame);previousTourFrame=0}
+  else if(visibleScreen()==='title')startTour();
+});
+reducedMotion.addEventListener('change',()=>{if(visibleScreen()==='title')startTour()});
+
+function paint(){
+  if(!inGame)return;
+  const now=performance.now(),dt=Math.min(.075,(now-last)/1000);
+  last=now;clock+=dt;
+  campusClock.tick();
+  game.update(dt,clock);
+  if(!inGame)return;
+  const state=game.state;
+  if(state.active)circuit?.update(state);
+  online?.frame(dt,clock);
+  world.update(dt,clock);world.render();
+  frame=requestAnimationFrame(paint);
+}
+function showControls(){
+  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Hold R / Swing','Aim between the brackets. A diamond swings from an anchor, and a circle zips toward it. Release to let go.'],['Space twice','Double jump'],['X','Glide while airborne'],['Shift in midair','Wall run'],['Space / Z','Climb or drop from a ledge'],['Hold F','Charge a jump'],['H','Landmark circuit'],['Esc','Pause']];
+  rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
+  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, move on the left and drag on the right to look. Pinch to zoom. Push beyond the stick rim to run. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+}
+function showPanel(heading,body){
+  if(loading)return;
+  if(inGame){game.pause();resumeOnClose=true}
+  $('dialogBody').innerHTML='<h2>'+heading+'</h2>'+body;
+  if(!dialog.open)dialog.showModal();
+}
+function guide(){
+  showPanel('Field guide',places.map(p=>'<details class="guide-row" '+(p===selected?'open':'')+'><summary>'+icon(p.icon)+p.name+icon('down')+'</summary><p>'+p.description+'</p><button class="small-button" data-choose="'+p.id+'">Explore here</button></details>').join(''));
+  if(!dialog.open)return;
+  $('guideTab').classList.add('active');$('exploreTab').classList.remove('active');
+  for(const b of dialog.querySelectorAll('[data-choose]')) b.onclick=()=>{resumeOnClose=false;dialog.close();choose(b.dataset.choose);enter()};
+}
+dialog.addEventListener('close',()=>{
+  $('guideTab').classList.remove('active');$('exploreTab').classList.add('active');
+  if(resumeOnClose && inGame)game.resume();resumeOnClose=false;
+});
+$('guideTab').onclick=e=>{e.preventDefault();guide()};$('close').onclick=()=>dialog.close();
+dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
+$('help').onclick=showControls;
+$('about').onclick=()=>showPanel('About the map','<p>An independent exploration of Wellesley College, inspired by Matthew Yu’s <a href="https://github.com/matthewyuart/stanford-simulator" target="_blank" rel="noopener">Stanford Simulator</a>.</p><p>The campus atlas, the 2D walking map and the 3D terrain use spring 2025 aerial photography from MassGIS. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. In Buildings &amp; rooms, each interior links to its references and describes which details are known.</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
+function campusMap(){
+  if(loading)return;
+  minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
+  screen('atlas');
+  loadAtlasPhoto();
+  $('footerMode').textContent='Exploration mode';sizeArt();
+  select.focus({preventScroll:true});
+}
+$('exploreTab').onclick=campusMap;$('leave').onclick=campusMap;
+function stateUpdate(state){
+  if(!geo||!inGame)return;
+  const atHouseSite=Math.hypot(state.x-258,state.z+155)<32;
+  $('houseHistory').hidden=(!historicalWhitinHouse&&!atHouseSite)||Boolean(circuitInProgress());
+  minimap?.update(state);
+  updateEntrance(state);
+  const swing=$('swing'),glide=$('glide');
+  swing.hidden=!(state.touchInput && state.webEnabled);
+  glide.hidden=!(state.touchInput && state.glideEnabled);
+  swing.disabled=swing.hidden || state.riding || state.swimming || !state.active;
+  $('bike').disabled=Boolean(state.swimming||state.wading);
+  const jumpLabel=state.swimming?'Climb out':'Jump';
+  if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
+  glide.disabled=glide.hidden || state.riding || !state.airborne || state.swinging || state.traversal!=='air' || !state.active;
+  swing.setAttribute('aria-pressed',String(Boolean(state.swinging)));
+  glide.setAttribute('aria-pressed',String(Boolean(state.gliding)));
+  let nearest=null,dist=Infinity;
+  for(const l of geo.landmarks){
+    const d=Math.hypot(l.x-state.x,l.z-state.z);
+    if(d<dist){nearest=l;dist=d}
+  }
+  const waterAction=state.swimming?'Swimming':state.wading?'Wading':'';
+  if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
+  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||nearbyGarden?.(state.x,state.z)?.name||comparisonStation?.name||(dist<120?nearest.name:'Wellesley College');
+  const locationText=waterAction?place+' · '+waterAction:place;
+  if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
+}
+function pauseMenu(){
+  showPanel('Exploration paused','<button class="primary" id="resumeGame">Resume exploring</button><button class="paper-btn" id="backAtlas" style="width:100%;justify-content:center;margin-top:8px">Return to campus map</button><button class="paper-btn" id="pauseHome" style="width:100%;justify-content:center;margin-top:8px">Main menu</button>');
+  $('pauseHome').onclick=()=>{resumeOnClose=false;dialog.close();home()};
+  $('resumeGame').onclick=()=>dialog.close();$('backAtlas').onclick=()=>{resumeOnClose=false;dialog.close();campusMap()};
+}
+let nearbyGarden,preWalkCamera;
+const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
+async function prepareScene(){
+  if(scenePromise)return scenePromise;
+  scenePromise=(async()=>{
+    const canvas=document.createElement('canvas');
+    const options={alpha:false,antialias:true,powerPreference:'high-performance'};
+    let context;
+    try{
+      context=canvas.getContext('webgl2',options)||canvas.getContext('webgl',options);
+      if(!context)return false;
+      const [source,scene]=await Promise.all([import('./map-data.js'),import('./world.js')]);
+      geo=source.geo;world=scene.createWorld($('viewport'),context);
+      return true;
+    }catch(e){
+      console.warn('Using campus walking map',e);
+      world?.dispose();world=null;$('viewport').replaceChildren();
+      context?.getExtension('WEBGL_lose_context')?.loseContext();return false;
+    }
+  })();
+  return scenePromise;
+}
+async function enter(resume=false,building=null,view=null){
+  if(loading)return;
+  minimap?.clearTrail();circuit?.cancel();cancelAnimationFrame(tourFrame);
+  loading=true;$('enter').disabled=$('titlePlay').disabled=true;
+  $('enter').textContent='Opening campus…';$('titleStatus').textContent='Opening campus…';$('loadStatus').hidden=true;
+  try{
+    if(!game){
+      if(await prepareScene()){
+        try{
+          const control=await import('./game.js');
+          game=control.createGame(world,callbacks);game.bindTouchJump?.($('jump'));
+        }catch(e){
+          console.warn('Player graphics unavailable',e);
+          game?.dispose();game=null;world?.dispose();world=null;$('viewport').replaceChildren();
+        }
+      }
+      if(!game){
+        const [source,map]=await Promise.all([import('./map-data.js'),import('./walk-map.js')]);
+        geo=source.geo;({game,world}=map.createMapGame($('viewport'),geo,callbacks));fallback=true;delete titleScreen.dataset.live;
+      }
+    }
+    if(!minimap){
+      const {createMinimap}=await import('./minimap.js');
+      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,locked:()=>Boolean(circuit?.state&&!circuit.state.done)});
+    }
+    if(!circuit){
+      const {createCircuit}=await import('./circuit.js');
+      circuit=createCircuit({container:$('play'),geo,game,world});
+    }
+    if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
+    const l=geo.landmarks.find(l=>l.id===selected.id);
+    if(!l)throw new Error('Missing destination');
+    const [x,z]=l.arrival||[l.x,l.z];
+    const yaw=Math.hypot(l.x-x,l.z-z)>1?Math.atan2(l.x-x,l.z-z):Math.PI;
+    priorWalk=null;nearPortal=null;
+    if(!resume){
+      historicalWhitinHouse=Boolean(view?.historicalWhitinHouse||building?.id==='whitin-house');
+      world.setHistoricalWhitinHouse?.(historicalWhitinHouse);
+      $('houseHistory').textContent=historicalWhitinHouse?'Whitin House · 2023 | Return to today':'See Whitin House in 2023';
+    }
+    screen('play');inGame=true;world.resize();campusClock.tick(true);
+    if(!resume && game.setCamera){
+      if(view?.comparison){
+        if(preWalkCamera===undefined)preWalkCamera=game.cameraMode;
+        game.setCamera('first-person',{persist:false});
+      }else if(preWalkCamera!==undefined){
+        if(game.cameraMode==='first-person')game.setCamera(preWalkCamera,{persist:false});
+        preWalkCamera=undefined;
+      }
+    }
+    if(view){
+      const [vx,vz]=view.arrival;
+      game.start({x:vx,z:vz,yaw:Math.atan2(view.target[0]-vx,view.target[1]-vz),pitch:view.pitch,mapZoom:view.mapZoom});
+    }else if(building)game.start({x:building.arrival[0],z:building.arrival[1],yaw:building.yaw});
+    else if(resume===true && hasExplored)game.resume();
+    else game.start({x:l.x,z:l.z,yaw,pitch:selected.pitch});
+    // Camera changes report the old position. Name this view once the walker has arrived.
+    if(!resume)comparisonStation=view?.comparison?view:null;
+    hasExplored=true;$('osmCredit').hidden=false;
+    $('footerMode').textContent=fallback?'2D walking map':'Campus exploration';
+    $('play').setAttribute('aria-label',fallback?'Campus walking map':'3D campus');
+    cancelAnimationFrame(frame);last=performance.now();paint();
+    $('settings').hidden=fallback;
+    stateUpdate(game.state);
+    if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
+    if(!fallback && !online && !onlinePending && document.querySelector('meta[name=mp]')){
+      onlinePending=import('./online/index.js').then(async ({startOnline})=>{
+        online=await startOnline({world,game,geo,active:()=>inGame});
+        $('onlineBtn').hidden=!online;
+      }).catch(e=>console.warn('Campus online features unavailable',e)).finally(()=>{onlinePending=null});
+    }
+    $('viewport').tabIndex=-1;$('viewport').focus({preventScroll:true});
+  }catch(err){
+    console.error(err);inGame=false;game?.title();screen('atlas');loadAtlasPhoto();$('loadStatus').hidden=false;
+    $('loadStatus').textContent='The campus could not load. Please try again.';sizeArt();
+  }finally{loading=false;$('enter').disabled=$('titlePlay').disabled=false;$('titleStatus').textContent='';$('enter').innerHTML=icon('walk')+'Enter campus'}
+}
+$('enter').onclick=()=>enter();
+$('houseHistory').onclick=()=>{
+  openExteriorView(historicalWhitinHouse?'whitin-house-site':'whitin-house-2023');
+};
+
+async function loadRoomDirectory(){
+  roomDirectory??=await import('./room-directory.js');
+  return roomDirectory;
+}
+function circuitInProgress(){return Boolean(circuit?.state&&!circuit.state.done);}
+function updateEntrance(state){
+  const locked=circuitInProgress();
+  $('browseBuildings').disabled=locked;
+  const canEnter=state.active&&state.move==='ground'&&!locked&&!directory.open&&!dialog.open;
+  nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
+  if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
+  world?.setEntrancePortal?.(nearPortal);
+  const candidate=nearPortal?.building??null;
+  const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
+  priorWalk=canEnter?{x:state.x,z:state.z}:null;
+  if(crossing){
+    visitInterior(candidate,roomDirectory.walkInRoom(candidate.id,nearPortal),nearPortal);
+    return;
+  }
+  if(candidate!==nearDoor){
+    nearDoor=candidate;
+    $('nearbyDoor').hidden=!candidate;
+    if(candidate)$('nearbyDoor').textContent='Enter '+candidate.name;
+  }
+}
+function dismissDirectory(){
+  directoryOrigin=null;
+  if(directory.open)directory.close();
+}
+async function openDirectory(buildingId,roomId){
+  if(loading||directory.open||circuitInProgress())return;
+  directoryOrigin=visibleScreen();
+  if(inGame)game.pause();
+  cancelAnimationFrame(tourFrame);
+  $('roomDirectoryStatus').textContent='Loading buildings…';$('roomForm').hidden=true;
+  directory.showModal();
+  try{
+    const catalog=await loadRoomDirectory();
+    if(!directory.open)return;
+    catalog.showRoomChoices(directory,{buildingId,roomId,
+      onVisit:visitInterior,onOutside:(building,roomId)=>{dismissDirectory();enterAtRoomDoor(building,roomId);}
+    });
+    $('roomBuilding').focus({preventScroll:true});
+  }catch{
+    if(directory.open)$('roomDirectoryStatus').textContent='Buildings could not load. Close the directory and try again.';
+  }
+}
+directory.addEventListener('close',()=>{
+  const origin=directoryOrigin;directoryOrigin=null;
+  if(origin==='play'&&inGame)game.resume();
+  else if(origin==='title'&&visibleScreen()==='title')startTour();
+});
+$('closeDirectory').onclick=()=>directory.close();
+$('titleBuildings').onclick=()=>openDirectory();
+$('browseBuildings').onclick=()=>openDirectory(nearDoor?.id);
+$('nearbyDoor').onclick=()=>{if(nearDoor)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
+
+function enterAtRoomDoor(building,roomId){
+  const portal=roomDirectory?.roomEntrance(building.id,roomId);
+  return enter(false,building,portal?{name:building.name,arrival:portal.cameraArrival??portal.arrival,target:portal.door,pitch:portal.pitch??0,comparison:!!portal.cameraArrival}:null);
+}
+async function visitInterior(building,roomId,approach=null,initialView=null){
+  if(loading||circuitInProgress()||visibleScreen()==='interior')return;
+  const visit=++indoorVisit;
+  const controller=new AbortController();
+  indoorAbort=controller;returnPortal=approach??roomDirectory?.roomEntrance(building.id,roomId);priorWalk=null;
+  dismissDirectory();
+  inGame=false;game?.pause();cancelAnimationFrame(frame);
+  nearDoor=null;$('nearbyDoor').hidden=true;
+  indoorBuilding=building;
+  screen('interior');
+  const viewport=$('interiorViewport');
+  $('roomLoad').textContent='Opening '+building.name+'…';
+  try{
+    const [catalog,{createInteriorSession}]=await Promise.all([loadRoomDirectory(),import('./interiors.js')]);
+    if(indoorVisit!==visit)return;
+    const session=await createInteriorSession(viewport,{place:building,rooms:catalog.roomsIn(building.id),
+      initialRoomId:roomId,initialView:initialView??approach?.view,onExit:leaveInterior,signal:controller.signal});
+    if(indoorVisit!==visit){session.dispose();return;}
+    indoorSession=session;
+    $('roomLoad').textContent='';
+    viewport.querySelector('canvas')?.focus({preventScroll:true});
+  }catch(error){
+    if(indoorVisit!==visit)return;
+    console.warn('Building interior unavailable',error);
+    $('roomLoad').textContent='This interior could not load. Go outside to return to campus.';
+    $('leaveBuilding').focus({preventScroll:true});
+  }
+}
+function leaveInterior(){
+  if(!indoorBuilding)return;
+  indoorVisit++;
+  indoorAbort?.abort();indoorAbort=null;
+  const building=indoorBuilding;indoorBuilding=null;
+  indoorSession?.dispose();indoorSession=null;
+  $('roomLoad').textContent='Returning to campus…';
+  const approach=returnPortal;returnPortal=null;
+  if(approach){
+    const [x,z]=approach.arrival,[dx,dz]=approach.door;
+    enter(false,null,{arrival:[x,z],target:[2*x-dx,2*z-dz],pitch:0,historicalWhitinHouse:building.id==='whitin-house'});
+  }else enter(false,building);
+}
+const leaveButton=$('leaveBuilding');
+leaveButton.onclick=leaveInterior;
+// After panning a room, a touch can end on this button without a native click.
+leaveButton.addEventListener('touchend',event=>{
+  if(event.touches.length||event.changedTouches.length!==1)return;
+  const {clientX,clientY}=event.changedTouches[0];
+  if(!leaveButton.contains(document.elementFromPoint(clientX,clientY)))return;
+  event.preventDefault();
+  leaveInterior();
+},{passive:false});
+$('bike').onclick=()=>game?.toggleBike();$('jump').onclick=()=>game?.jump();
+let audioContext=null,wind=null;
+$('sound').onclick=async()=>{
+  try{
+    if(!audioContext){
+      audioContext=new AudioContext();
+      const buffer=audioContext.createBuffer(1,audioContext.sampleRate*5,audioContext.sampleRate),samples=buffer.getChannelData(0);
+      let previous=0;
+      for(let i=0;i<samples.length;i++){previous=(previous+Math.random()*.05-.025)/1.022;samples[i]=previous}
+      const source=audioContext.createBufferSource();source.buffer=buffer;source.loop=true;
+      wind=audioContext.createGain();wind.gain.value=0;source.connect(wind);wind.connect(audioContext.destination);source.start();
+    }
+    const enable=$('sound').getAttribute('aria-pressed')!=='true';
+    if(enable)await audioContext.resume();
+    wind.gain.setTargetAtTime(enable?.28:0,audioContext.currentTime,.2);
+    $('sound').setAttribute('aria-pressed',String(enable));$('sound').setAttribute('aria-label',enable?'Mute ambient sound':'Enable ambient sound');
+    $('sound').title=$('sound').getAttribute('aria-label');$('sound').innerHTML=icon(enable?'audio':'mute');
+  }catch{$('sound').title='Ambient sound unavailable'}
+};
+sizeArt();
+
+$('challenge').onclick=()=>circuit?.open();
+$('onlineBtn').onclick=()=>online?.open();
+$('glide').onclick=()=>game?.toggleGlider();
+$('swing').onpointerdown=e=>{
+  e.preventDefault();
+  e.currentTarget.setPointerCapture(e.pointerId);
+  game?.setSwing(true);
+};
+for(const type of ['pointerup','pointercancel','lostpointercapture'])$('swing').addEventListener(type,()=>game?.setSwing(false));
+$('settings').onclick=async()=>{
+  if(!game?.setAppearance)return;
+  showPanel('Explorer settings','<div id="preferences"></div>');
+  const form=$('preferences');
+  function setting(label,options,current,change) {
+    const row=document.createElement('label');
+    row.className='preference';
+    row.append(document.createTextNode(label));
+    const input=document.createElement(options?'select':'input');
+    if(options)for(const [key,name] of options)input.add(new Option(name,key));
+    else input.type='color';
+    input.value=current;
+    input.onchange=()=>change(input.value);
+    row.append(input);form.append(row);
+  }
+  const look=game.appearance;
+  setting('Camera',[['explore','Explore'],['first-person','First person'],['cinematic','Cinematic'],['poster','Portrait'],['wide','Ultrawide']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
+  setting('Hairstyle',[['ponytail','Ponytail'],['short','Short']],look.style,v=>game.setAppearance({style:v}));
+  setting('Hair color',null,look.hair,v=>game.setAppearance({hair:v}));
+  setting('Top',[['hoodie','Hoodie'],['tee','T-shirt']],look.top,v=>game.setAppearance({top:v}));
+  setting('Top color',null,look.color,v=>game.setAppearance({color:v}));
+  if(world.setQuality)setting('Graphics',[['auto','Automatic'],['low','Low'],['high','High']],world.quality||'auto',v=>world.setQuality(v));
+  const {mountMovementSettings}=await import('./movement-settings.js');
+  if(form.isConnected&&game.getMovementSettings)mountMovementSettings(form,game);
+};
+
+$('titlePlay').onclick=()=>enter(true);
+if(document.querySelector('meta[name=mp]')){
+  const accountButton=$('titleAccount');
+  accountButton.textContent='Account';accountButton.hidden=false;
+  accountButton.onclick=async()=>{
+    if(accountButton.disabled || visibleScreen()!=='title')return;
+    accountButton.disabled=true;$('titleStatus').textContent='';
+    try{
+      const {openTitleAccount}=await import('./online/index.js');
+      if(!await openTitleAccount() && visibleScreen()==='title')$('titleStatus').textContent='Account service unavailable. Try again.';
+    }catch{
+      if(visibleScreen()==='title')$('titleStatus').textContent='Account service unavailable. Try again.';
+    }finally{accountButton.disabled=false;}
+  };
+}
+
+$('titleAtlas').onclick=campusMap;
+$('atlasHome').onclick=home;
+$('menuHome').onclick=home;
+$('fullMap').onclick=()=>minimap?.open();
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
+$('titleCustomize').onclick=async()=>{
+  if(loading||visibleScreen()!=='title')return;
+  screen('character');
+  try{
+    const {openCharacter}=await import('./character.js');
+    await openCharacter({game,onClose:home});
+  }catch(e){
+    console.warn('Character editor unavailable',e);
+    home();$('titleStatus').textContent='Character editor could not open. Please try again.';
+  }
+};
+const light=launchParams.get('light');
+if(['day','dusk','night'].includes(light))$('light').value=light;
+async function startDavisWalk(){
+  if(loading||circuitInProgress())return;
+  try{
+    const {davisToLulu}=await import('./davis-to-lulu.js');
+    await enter(false,null,davisToLulu.departure);
+    if(inGame)minimap?.startWalk(davisToLulu.trail);
+  }catch(error){
+    console.warn('Davis walk unavailable',error);
+    showPanel('Davis to Lulu','<p>The marked walk could not load. Open the campus map to try again.</p>');
+  }
+}
+async function openExteriorView(id){
+  const v=exteriorViews[id];
+  await enter(false,null,{...v,comparison:true});
+  if(!fallback||!inGame)return;
+  showPanel(v.name,'<img class="walk-scene-still" src="./assets/view-'+id+'.webp" alt="'+v.name+' in the 3D simulator"><button class="primary" id="walkFromView">Walk from here</button>');
+  $('walkFromView').onclick=()=>dialog.close();
+}
+if(viewId===davisWalkId)startDavisWalk();
+else if(exteriorView){openExteriorView(viewId);
+}else if(Object.hasOwn(featuredRooms,viewId)){
+  const [buildingId,roomId,initialView]=featuredRooms[viewId];
+  screen('title');
+  loadRoomDirectory().then(({buildings})=>{
+    const building=buildings.find(b=>b.id===buildingId);
+    if(building)return visitInterior(building,roomId,null,initialView);
+    return openDirectory(buildingId,roomId);
+  }).catch(()=>openDirectory(buildingId,roomId));
+}else if(launchParams.has('facade')){
+  const id=launchParams.get('facade');
+  if(id==='whitin-house'){
+    openExteriorView('whitin-house-2023');
+  }else{
+    Promise.all([import('./exterior-lookouts.js'),loadRoomDirectory()]).then(([{exteriorLookouts,portraitLookouts},{buildings}])=>{
+      if(!Object.hasOwn(exteriorLookouts,id))return openDirectory();
+      const narrow=Object.hasOwn(portraitLookouts,id)&&matchMedia('(max-aspect-ratio: 1/1)').matches;
+      const [x,z,tx,tz,pitch]=narrow?portraitLookouts[id]:exteriorLookouts[id];
+      const building=buildings.find(b=>b.id===id);
+      if(!building)return openDirectory();
+      return enter(false,null,{name:building.name,arrival:[x,z],target:[tx,tz],pitch,comparison:true}).then(()=>{
+        if(!fallback||!inGame)return;
+        const i=Object.keys(exteriorLookouts).indexOf(id);
+        const preview=narrow
+          ? '<img class="walk-scene-still" src="./assets/view-'+id+'-portrait.webp" alt="'+building.name+' from the walking viewpoint">'
+          : '<div class="exterior-thumb facade-col-'+(i%9)+' facade-row-'+Math.floor(i/9)+'" role="img" aria-label="Street-level simulator view"></div>';
+        showPanel(building.name,preview+'<button class="primary" id="walkFromView">Walk from here</button>');
+        $('walkFromView').onclick=()=>dialog.close();
+      });
+    }).catch(()=>openDirectory());
+  }
+}else if(launchParams.has('outside')||launchParams.has('inside')){
+  screen('title');
+  const outside=launchParams.has('outside'),id=launchParams.get(outside?'outside':'inside');
+  loadRoomDirectory().then(catalog=>{
+    const building=catalog.buildings.find(b=>b.id===id);
+    if(!building)return openDirectory();
+    const requested=launchParams.get('room');
+    if(outside)return enterAtRoomDoor(building,requested);
+    const roomId=requested&&catalog.roomsIn(id).some(room=>room.id===requested)?requested:catalog.walkInRoom(id);
+    return visitInterior(building,roomId,null,launchParams.get('view'));
+  }).catch(()=>openDirectory());
+}else if(campusSculptures.some(s=>s.id===launchParams.get('art'))){
+  const work=campusSculptures.find(s=>s.id===launchParams.get('art'));
+  enter(false,null,{arrival:work.arrival,target:[work.x,work.z],pitch:-.07}).then(()=>{
+    if(!inGame)return;
+    showPanel(work.name,'<p id="artCredit"></p><p>'+work.representation+' · '+work.placement+
+      '</p><button class="primary" id="walkFromArt">Walk from here</button>');
+    $('artCredit').textContent=work.artist+' · '+work.year+' · '+work.material+' · '+work.location;
+    $('walkFromArt').onclick=()=>dialog.close();
+  });
+}else if(visit)enter();
+else if(places.some(place=>place.id===launchParams.get('place')))campusMap();
+else{
+  screen('title');
+  if(launchParams.has('building'))openDirectory(launchParams.get('building'),launchParams.get('room'));
+  else if('requestIdleCallback' in window)window.requestIdleCallback(startTour,{timeout:1200});
+  else setTimeout(startTour,100);
+}
