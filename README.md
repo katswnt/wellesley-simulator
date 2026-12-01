@@ -2,7 +2,7 @@
 
 Explore Wellesley College from Galen Stone Tower to Lake Waban, on foot or by bicycle. The opening campus flyover leads to character customization and play. The aerial atlas and sourced field guide offer eight starting points. Browsers without WebGL can walk and cycle over a spring 2025 aerial photograph of Wellesley. The simulation runs locally in the browser, with optional multiplayer on a dedicated Cloudflare Workers target.
 
-[Play the public simulator](https://wellesleysimulator.katswint.com/) · [Geography and accuracy](DATA-SOURCES.md) · [Credits and licenses](NOTICES.md)
+[Play the public simulator](https://wellesleysimulator.katswint.com/) · [Long-term roadmap](ROADMAP.md) · [Geography and accuracy](DATA-SOURCES.md) · [Credits and licenses](NOTICES.md)
 
 ## Run the project
 
