@@ -1,5 +1,10 @@
 # Long-term goals for the Wellesley Simulator
 
+## Off-campus buildings
+
+- [ ] **Rebuild French House (La Maison Française) first.** From the paved forecourt, match the main house’s asymmetric brown roof, chimney and projecting windows to the College’s October 2017 photograph. Check the cream walls, dark window frames, canopy over the recessed door and shrubs along the right wing from the same angle in the simulator. Continue through the entrance and compare the shared rooms with department and resident photographs. Review the separate carriage house against its own references. [French House exterior comparison](https://wellesleysimulator.katswint.com/field-guide/structures/#review-french-house) · [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
+- [ ] **Review every off-campus College building at street level.** Compare the walk up from the street with a dated photograph. Check the building’s outline, roof, windows, entrance, paths and planting. Record what still looks wrong in the structure checklist and repeat the same view after correcting the model.
+
 ## Walking routes
 
 - [ ] **Fix walking under arches and along the colonnade.** Players report getting blocked in openings that look walkable. Start with the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening, then check each covered route from both ends at walking height. A player should be able to follow the path beneath the arch or along the colonnade, pass between the columns, and reach the far side without hitting an invisible wall or triggering a building entrance. Retest with keyboard and touch controls, and record each result in the [campus passage audit](PASSAGE-AUDIT.md).
