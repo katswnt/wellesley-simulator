@@ -36,6 +36,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 
 ### Grounds
 
+- [ ] Finer terrain. Replace the 15 m elevation grid with one near 2 m, built from the ground returns of the 2021 LiDAR survey the project already uses. The rebuild needs network access to the USGS point cloud. Recheck the hand-coded height overrides (Jewett, Wang, Clapp, Munger, Keohane, Pendleton and three outdoor stairs) against the new surface.
 - [ ] Flowers and plants in many more spots across campus.
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
