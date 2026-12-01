@@ -13,6 +13,9 @@
 
 ## Interiors
 
+- [ ] **Fix window and door placement and clipping.** Use photographs and floor plans to line up each opening on both sides of the wall. Check sill heights, frame depth and door swings at walking height. Open each modeled door and walk through from both directions on desktop and phone. The avatar and camera should clear the opening, and the frame, glass and door should stay visible without flickering or cutting through adjacent surfaces.
+- [ ] **Make buildings navigable through their real hallways.** Use floor plans to match corridor turns, room order and connections between floors. Test a continuous walk from a familiar entrance to a classroom and back using the hallways, stairs and signs a visitor would recognize.
+- [ ] **Add professors’ offices to academic buildings.** Place documented offices on the correct floor and side of the hall. Match room numbers and door signs to College references, use photographs for furnishings where available, and verify that a player can walk in from the hallway and return through the same door.
 - [ ] **Make campus interiors recognizable from the doorway.** Match room proportions, window views, materials, lighting and fixtures to plans and photographs. In the [room source notes](ROOM-SOURCES.md), distinguish measured features from estimates.
 - [ ] **Show the works in the Davis Museum.** Recreate a documented gallery hang with the works at their relative sizes and positions. Identify the artist, title and exhibition date, and use images cleared for display.
 - [ ] **Recreate the alum’s Beebe Hall dorm rooms across different years.** Match the doors, window surrounds, wood furniture and bed arrangements to each year’s photographs. Keep the two views of the string-lit double connected as one room.
