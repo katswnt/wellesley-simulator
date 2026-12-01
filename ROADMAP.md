@@ -62,6 +62,36 @@ Starts when Phase 1 is complete.
 - [ ] Kat's dorm rooms in Beebe Hall. Room numbers and photographs to come from Kat.
 - [ ] The rare books room and the archives in Clapp Library.
 
+## Repository fixes
+
+Found in the December 2026 review. These are defects in what exists today, separate from new features.
+
+### Data pipeline
+
+- [ ] North–south scale mismatch. `tools/build-trees.py:87` and `tools/build-roofs.py:490` convert LiDAR points at about 111,319.5 m per degree of latitude; the map uses 111,132. LiDAR-derived trees and roofs are stretched 0.17% relative to footprints, paths and the aerial: about 0.5 m at 300 m from the origin and 2 m at the south edge. Fix the conversion and rebuild both layers. The rebuild needs network access to the USGS point cloud.
+- [ ] The base map cannot be rebuilt from the repository. No script regenerates the original footprints, paths, terrain grid or building heights, and no raw inputs are stored. Add the missing builders, or record the exact extraction steps and source dates.
+- [ ] Nine supplemental building heights that the docs call estimates are not flagged `heightEstimated`.
+
+### Documentation that has drifted
+
+- [ ] `ROOM-SOURCES.md` says 47 buildings have reference-based interior scenes. 29 have a room-specific scene; the other 18 use only templates or generated studies.
+- [ ] `DATA-SOURCES.md` gives 9 water polygons, 13 bridge-tagged paths, 3 measured decks and 12 arrival points. The data has 11, 17, 7 and 13 since the eastern extension.
+- [ ] `README.md` says 115 trees can be identified. The map lists 116.
+- [ ] `PASSAGE-AUDIT.md` omits three passages that exist in code: the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
+- [ ] A comment in `dist/online/net.js` says the chat, note and tag keys can be rebound. They are fixed.
+
+### Rough edges
+
+- [ ] The graphics quality choice is not saved between visits.
+- [ ] The sound button appears only on the atlas screen, and only above 700 px width.
+- [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
+- [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
+
+### Project
+
+- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is used by permission and cannot be relicensed; `NOTICES.md` already records that.
+- [ ] No automated checks. Tests, build and release checks run only by hand.
+
 ## Easter eggs
 
 To add when the place each one belongs to is built.
