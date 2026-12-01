@@ -8,15 +8,23 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 2. **College buildings are the scope.** Town buildings are context, not a fidelity target.
 3. **Size parity with Stanford is no longer a goal.** The build may grow, since interiors make this map larger than Stanford's.
 
-## Phase 0: Housekeeping
+## Release 1: exterior preview
 
-- [ ] Remove the transfer-size cap tied to Stanford's build (`tools/build.mjs`) and the README text that frames it as a release check.
+A public, exterior-only build that looks convincing, with interiors marked as coming soon. This goes out before anything else.
+
+- [ ] Interiors switched off behind one flag, with "Interiors coming soon" wherever a visitor would have entered.
+- [ ] Transfer-size cap tied to Stanford's build removed (`tools/build.mjs`), along with the README text that frames it as a release check.
+- [ ] Town buildings reduced to plain massing.
+- [ ] The most visible exterior defects fixed, landmark buildings first.
+- [ ] Arches and colonnades walkable wherever the fix is mechanical.
+- [ ] French House entrance corrected. Full accuracy follows in Phase 1, once references are in hand.
+- [ ] Published from this repository on a host the owner controls.
 
 ## Phase 1: Exterior, to 100% fidelity
 
 ### Correctness
 
-- [ ] Walkable arches and colonnades. Many are blocked today. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot.
+- [ ] Walkable arches and colonnades. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot.
 - [ ] Window and door placement on every College building, matched to references.
 - [ ] Clipping: no geometry intersecting or showing through where it should not.
 
@@ -24,13 +32,13 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 - [ ] French House, built accurately.
 - [ ] Butler Boathouse docks.
-- [ ] Off-campus buildings. They are in poor shape now. Treatment to be decided (see open questions).
+- [ ] College-owned buildings off the main campus get the same treatment as those on it.
 
 ### Grounds
 
 - [ ] Flowers and plants in many more spots across campus.
-- [ ] The botanical gardens.
-- [ ] The Hunnewell garden.
+- [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
+- [ ] The Hunnewell estate's topiary garden across Lake Waban.
 
 ### Campus systems
 
@@ -51,7 +59,7 @@ Starts when Phase 1 is complete.
 - [ ] Davis Museum, including the works on display.
 - [ ] The tunnel system.
 - [ ] The gym (Keohane Sports Center).
-- [ ] Kat's dorm rooms.
+- [ ] Kat's dorm rooms in Beebe Hall. Room numbers and photographs to come from Kat.
 - [ ] The rare books room and the archives in Clapp Library.
 
 ## Easter eggs
@@ -59,15 +67,16 @@ Starts when Phase 1 is complete.
 To add when the place each one belongs to is built.
 
 - [ ] A warning when you try to swim in Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
-- [ ] The 9¾ passage with the trans flag.
+- [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
 - [ ] The rare books room and the archives in Clapp Library.
 - [ ] The carillon plays "America the Beautiful".
 
+## Decisions
+
+- **Off-campus buildings:** town buildings become plain massing; College-owned ones are built properly.
+- **Hunnewell:** both gardens are wanted. The topiary garden across the lake is the one meant by "the Hunnewell garden".
+
 ## Open questions
 
-- Which garden is "the Hunnewell garden": the H. H. Hunnewell Arboretum on campus, or the Hunnewell estate's topiary garden across Lake Waban?
-- Which residence halls and room numbers are "my dorm rooms", and are there photographs to work from?
-- Where is the 9¾ passage, and what does it look like?
-- Off-campus buildings: remove them, reduce them to plain massing, or repair them?
 - Davis Museum works: public-domain works only, or everything on display?
 - Professors' offices: generic offices by department, or named individuals' offices?
