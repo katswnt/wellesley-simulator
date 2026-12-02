@@ -13,6 +13,8 @@ const atlas=$('atlas'), art=$('artLayer'), select=$('destination'), dialog=$('pa
 for(const slot of document.querySelectorAll('[data-i]')) slot.innerHTML=icon(slot.dataset.i);
 let selected=places[0], zoom=1, panX=0, panY=0, drag=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// Times kept by an earlier release are no longer read, so they are cleared.
+try{for(const kind of ['regular','fun'])localStorage.removeItem('wellesley.landmark-circuit.v1.'+kind)}catch{}
 for (const p of places) {
   select.add(new Option(p.name,p.id));
   const pin=document.createElement('button');
@@ -69,7 +71,7 @@ art.onpointermove=e=>{if(drag){panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clie
 art.onlostpointercapture=()=>drag=null;
 art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
-let world,game,geo,minimap,circuit,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
+let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 const directory=$('buildingDirectory');
@@ -124,7 +126,7 @@ async function startTour(){
 }
 function home(){
   if(loading)return;
-  minimap?.clearTrail();circuit?.cancel();
+  minimap?.clearTrail();
   inGame=false;game?.title();cancelAnimationFrame(frame);
   $('osmCredit').hidden=true;
   screen('title');
@@ -145,14 +147,12 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   if(!inGame)return;
-  const state=game.state;
-  if(state.active)circuit?.update(state);
   world.update(dt,clock);world.render();
   frame=requestAnimationFrame(paint);
 }
 function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['H','Landmark circuit'],['Esc','Pause']];
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
@@ -178,7 +178,7 @@ $('help').onclick=showControls;
 $('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.com/katswint" target="_blank" rel="noopener">Kat Swint</a>.</p><p>An independent exploration of Wellesley College. Built with techniques described by the <a href="https://stanfordsimulator.com/" target="_blank" rel="noopener">Stanford Simulator</a> project.</p><p>The campus atlas and the 2D walking map are drawn from the map data. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
 function campusMap(){
   if(loading)return;
-  minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
+  minimap?.clearTrail();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
   screen('atlas');
   loadAtlasPhoto();
   $('footerMode').textContent='Exploration mode';sizeArt();
@@ -188,7 +188,7 @@ $('exploreTab').onclick=campusMap;$('leave').onclick=campusMap;
 function stateUpdate(state){
   if(!geo||!inGame)return;
   const atHouseSite=Math.hypot(state.x-258,state.z+155)<32;
-  $('houseHistory').hidden=(!historicalWhitinHouse&&!atHouseSite)||Boolean(circuitInProgress());
+  $('houseHistory').hidden=!historicalWhitinHouse&&!atHouseSite;
   minimap?.update(state);
   updateEntrance(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
@@ -234,7 +234,7 @@ async function prepareScene(){
 }
 async function enter(resume=false,building=null,view=null){
   if(loading)return;
-  minimap?.clearTrail();circuit?.cancel();cancelAnimationFrame(tourFrame);
+  minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
   $('enter').textContent='Opening campus…';$('titleStatus').textContent='Opening campus…';$('loadStatus').hidden=true;
   try{
@@ -255,11 +255,7 @@ async function enter(resume=false,building=null,view=null){
     }
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
-      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,locked:()=>Boolean(circuit?.state&&!circuit.state.done)});
-    }
-    if(!circuit){
-      const {createCircuit}=await import('./circuit.js');
-      circuit=createCircuit({container:$('play'),geo,game,world});
+      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     const l=geo.landmarks.find(l=>l.id===selected.id);
@@ -312,11 +308,8 @@ async function loadRoomDirectory(){
   roomDirectory??=await import('./room-directory.js');
   return roomDirectory;
 }
-function circuitInProgress(){return Boolean(circuit?.state&&!circuit.state.done);}
 function updateEntrance(state){
-  const locked=circuitInProgress();
-  $('browseBuildings').disabled=locked;
-  const canEnter=state.active&&state.move==='ground'&&!locked&&!directory.open&&!dialog.open;
+  const canEnter=state.active&&state.move==='ground'&&!directory.open&&!dialog.open;
   nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
   if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
   world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
@@ -341,7 +334,7 @@ function dismissDirectory(){
   if(directory.open)directory.close();
 }
 async function openDirectory(buildingId,roomId){
-  if(loading||directory.open||circuitInProgress())return;
+  if(loading||directory.open)return;
   directoryOrigin=visibleScreen();
   if(inGame)game.pause();
   cancelAnimationFrame(tourFrame);
@@ -379,7 +372,7 @@ async function startAtDoor(building,roomId){
   if(inGame)$('interiorsSoon').hidden=false;
 }
 async function visitInterior(building,roomId,approach=null,initialView=null){
-  if(loading||circuitInProgress()||visibleScreen()==='interior')return;
+  if(loading||visibleScreen()==='interior')return;
   if(!interiorsOpen)return startAtDoor(building,roomId);
   const visit=++indoorVisit;
   const controller=new AbortController();
@@ -451,7 +444,6 @@ $('sound').onclick=async()=>{
 };
 sizeArt();
 
-$('challenge').onclick=()=>circuit?.open();
 $('settings').onclick=async()=>{
   if(!game?.setAppearance)return;
   showPanel('Explorer settings','<div id="preferences"></div>');
@@ -500,7 +492,7 @@ $('titleCustomize').onclick=async()=>{
 const light=launchParams.get('light');
 if(['day','dusk','night'].includes(light))$('light').value=light;
 async function startDavisWalk(){
-  if(loading||circuitInProgress())return;
+  if(loading)return;
   try{
     const {davisToLulu}=await import('./davis-to-lulu.js');
     await enter(false,null,davisToLulu.departure);

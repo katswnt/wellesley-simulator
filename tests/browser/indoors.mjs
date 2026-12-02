@@ -175,14 +175,9 @@ async function run(name,mobile) {
     }
     await page.locator('#leaveBuilding').click();await nearby.waitFor();
     assert.match(await nearby.textContent(),/Global Flora/);
-    if (!(await menu.evaluate(n=>n.open))) await menu.locator('summary').click();
-    await page.locator('#challenge').click();
-    await page.getByRole('button',{name:'Start at Galen Stone Tower'}).click();
-    await page.waitForFunction(()=>document.querySelector('#browseBuildings').disabled);
-    assert.ok(await nearby.isHidden(),'No entrance while circuit timer is running');
     assert.ok(await directory.isHidden());
     assert.deepEqual(errors,[]);
-    console.log(name+': directory, deep link, physical room transition, academic/residence/conservatory rendering, exterior arrival, re-entry and circuit lock passed');
+    console.log(name+': directory, deep link, physical room transition, academic/residence/conservatory rendering, exterior arrival and re-entry passed');
   } catch(e) {
     await capture(page,name+'-failure');
     console.error(name,await page.locator('#roomLoad').textContent(),errors);
