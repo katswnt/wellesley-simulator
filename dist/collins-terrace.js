@@ -1,11 +1,11 @@
-import {seeded} from './landscape-kit.js';
+import {Batch,seeded} from './landscape-kit.js';
 
 // MassGIS 2025: fit to the visible circular cut-out in the café forecourt.
 // The College's 1998 landscape plan and Moneo's court photograph identify
 // this as a planted bed. Neither fixes the species or count of today's trees.
 const bed={x:-139.69,z:-29.19,r:4.46};
 
-export function addCollinsTerrace(batch,ground){
+export function addCollinsTerrace(batch,ground,scene){
   const {x,z,r}=bed,random=seeded(1993);
   // The surrounding aggregate mesh is draped 0.175 m over the terrain DEM.
   // Keep the low groundcover and fine exposed soil edge flush with that plane.
@@ -31,4 +31,29 @@ export function addCollinsTerrace(batch,ground){
         at(u+dx*reach,v+dz*reach,.07+.075*random()),tone);
     }
   }
+  // The College café photograph shows black tables and chairs behind the
+  // plaza bollards. These two groups stay outside the bed and covered stair.
+  if(!scene)return;
+  const furniture=new Batch(),metal='#303633';
+  const box=(cx,cy,cz,w,h,d)=>{
+    const x0=cx-w/2,x1=cx+w/2,y0=cy-h/2,y1=cy+h/2,z0=cz-d/2,z1=cz+d/2;
+    furniture.quad([x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],metal);
+    furniture.quad([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],metal);
+    furniture.quad([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],metal);
+    furniture.quad([x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],metal);
+    furniture.quad([x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],metal);
+  };
+  for(const [cx,cz] of [[-145.0,-24.0],[-140.8,-22.8]]){
+    const y=at(cx,cz)[1];
+    box(cx,y+.72,cz,.72,.045,.72);
+    box(cx,y+.36,cz,.045,.68,.045);
+    for(const [dx,dz] of [[-.46,0],[.46,0],[0,.46]]){
+      const sx=cx+dx,sz=cz+dz,sy=at(sx,sz)[1];
+      box(sx,sy+.43,sz,.39,.045,.39);
+      box(sx,sy+.73,sz+.17,.39,.55,.035);
+      for(const ox of [-.15,.15])for(const oz of [-.15,.15])
+        box(sx+ox,sy+.22,sz+oz,.035,.42,.035);
+    }
+  }
+  furniture.mesh(scene).name='Collins café terrace tables and chairs';
 }

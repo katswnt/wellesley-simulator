@@ -189,7 +189,7 @@ export function buildCampus(scene,geo,hAt) {
     }
     if(name==='Whitin Observatory'&&addWhitinObservatory(scene,b,hAt))continue;
     if(name==='Davis Museum'&&addDavisMuseum(scene,b,hAt,{bricks,roofs,trim})){
-      addCollinsTerrace(trim,hAt);continue;
+      addCollinsTerrace(trim,hAt,scene);continue;
     }
     if(addSocietyExterior(scene,b,hAt,{bricks,trim}))continue;
     const modern=/science center|davis museum|jewett|campus center|sport|global flora|greenhouses|physical plant|services|parking facility|distribution/i.test(name);
