@@ -21,7 +21,7 @@ const stamp=text=>text.replace(/(['"`(=]\s*(?:\.\.?\/)*)assets\//g,'$1'+assetDir
 await rm(out,{force:true,recursive:true});
 await mkdir(out);
 const result=await build({
-  absWorkingDir:root,entryPoints:['dist/app.js'],outdir:'build/bundles',bundle:true,splitting:true,
+  absWorkingDir:root,entryPoints:['dist/app.js','dist/analytics.js'],outdir:'build/bundles',bundle:true,splitting:true,
   entryNames:'[name]-[hash]',chunkNames:'[name]-[hash]',format:'esm',target:'es2022',minify:true,metafile:true,
   plugins:[{name:'downloadable-map',setup(b){
     b.onResolve({filter:/^\.\/map-data\.js$/},()=>({path:'../map-data.js?v='+mapVersion,external:true}));
@@ -32,6 +32,11 @@ const result=await build({
 const outputs=result.metafile.outputs;
 const entryFor=source=>Object.keys(outputs).find(file=>outputs[file].entryPoint===source);
 const entry=entryFor('dist/app.js');
+const analytics=path.join(root,entryFor('dist/analytics.js'));
+function withAnalytics(html,page){
+  const script=path.relative(path.dirname(page),analytics).split(path.sep).join('/');
+  return html.replace('</head>',`<script type="module" src="${script}"></script></head>`);
+}
 // Phones using the Canvas map must be able to walk before downloading any 3D code.
 const walkBundles=new Set([entry,entryFor('dist/walk-map.js'),entryFor('dist/minimap.js')]);
 for(const file of walkBundles){
@@ -52,11 +57,12 @@ await cp(path.join(src,'assets','title-campus.webp'),path.join(out,'assets','tit
 for(const file of await readdir(path.join(out,'field-guide'),{recursive:true,withFileTypes:true})){
   if(!file.isFile()||!file.name.endsWith('.html'))continue;
   const page=path.join(file.parentPath,file.name);
-  await writeFile(page,stamp(await readFile(page,'utf8')));
+  await writeFile(page,withAnalytics(stamp(await readFile(page,'utf8')),page));
 }
 await writeFile(path.join(out,'map-data.js'),mapSource);
 const html=stamp(await readFile(path.join(src,'index.html'),'utf8')).replace('./app.js','./'+path.relative(out,path.join(root,entry)));
-await writeFile(path.join(out,'index.html'),html);
+const home=path.join(out,'index.html');
+await writeFile(home,withAnalytics(html,home));
 const css=await transform(stamp(await readFile(path.join(src,'styles.css'),'utf8')),{loader:'css',minify:true});
 await writeFile(path.join(out,'styles.css'),css.code);
 const {headers}=JSON.parse(await readFile(path.join(root,'vercel.json'),'utf8'));
