@@ -5,7 +5,7 @@ import {addBeebeCourtBay} from './beebe-court-bay.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
-import {arcade,arcadeCeiling,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,cant,flat,outer,pavilions,plan,quadOutline} from './quad-plan.js';
+import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
@@ -284,12 +284,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     wingFace.rect(bricks,0,length,base,arcadeCeiling,brick);
     // The west hall opens onto the covered floor. Pomeroy keeps its south-wing arrival.
     const hallDoor=front>0?wingFace:face(-143.50,-257.59,1,-.0203,.0203,1);
-    const station=front>0?length/2:0,threshold=front>0?49.315:hAt(-143.50,-257.59);
+    const [a,b]=endWall,d0=a[1]-outer(a[0]),d1=b[1]-outer(b[0]);
+    const station=front>0?length*(-2.17-d0)/(d1-d0):0,threshold=front>0?49.315:hAt(-143.50,-257.59);
     hallDoor.rect(trim,station-.48,station+.48,threshold,threshold+2.22,sand,.035);
     hallDoor.rect(doors,station-.42,station+.42,threshold,threshold+2.15,'#929981',.05);
     // The 1916–19 link spans two named footprints. The seam is internal.
     const {start,end,n,span}=arcade(front);
-    const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=-3.85;
+    const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=arcadeBackingDepth;
     const roofBand=(l,r,near,z0,far,z1)=>{
       if(r<=l)return;
       roofs.quad(f.at(l,z0,near),f.at(r,z0,near),f.at(r,z1,far),f.at(l,z1,far),slate,
@@ -299,29 +300,46 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const l=front>0?start:-179.3,r=front>0?-188.02:end;
     roofBand(l,r,back,59.40,-6.55,63.1);roofBand(l,r,-6.55,63.1,-10.2,63.1);
     roofBand(l,r,-10.2,63.1,-13.92,59.13);
-    rear.rect(bricks,start,end,ceiling,59.17,brick);
     const soffit=arcadeCeiling;
     trim.quad(f.at(start,soffit,.12),f.at(end,soffit,.12),f.at(end,soffit,arcadeRear-.12),f.at(start,soffit,arcadeRear-.12),'#aba18d');
+    // Period photographs show brick and sash set well behind the lawn arches.
+    // Keep the covered walkway continuous between the piers and this wall.
+    const backY=Math.min(base,lo-.18);
+    const {center:gate,half:gateHalf,passageCenter,passageHalf}=arcadeGate;
+    const openingLeft=passageCenter-passageHalf,openingRight=passageCenter+passageHalf;
+    for(const [l,r] of arcadeWallSpans(start,end,passageCenter,passageHalf)){
+      f.rect(bricks,l,r,backY,ceiling,brick,back);
+      f.rect(trim,l,r,lo+.67,lo+.80,'#ab9d87',back+.018);
+    }
+    const gateHeight=4.8,gateTop=lo+gateHeight;
+    rear.rect(bricks,start,end,gateTop,59.17,brick,.12);
+    for(const [l,r] of arcadeWallSpans(start,end,gate,gateHalf)){
+      rear.rect(bricks,l,r,backY,gateTop,brick,.12);
+      for(const y of [lo+.69,lo+3.08,lo+4.79])rear.rect(trim,l,r,y,y+.115,'#a99b85',.145);
+    }
+    if(front<0){
+      bricks.quad(f.at(end,backY,back),f.at(end,backY,arcadeRear-.12),
+        f.at(end,ceiling,arcadeRear-.12),f.at(end,ceiling,back),brick);
+      centralGate();
+    }
     for(let i=0;i<n;i++){
       const edge=start+i*span,t=edge+span/2,r=span*.395;
-      // Carry the two rows of arches on short piers, leaving the space between them open.
-      for(const row of [f,rear]){
-        const inside=.12-arcadePierDepth;
-        for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
-          for(const d of [.12,inside])row.rect(bricks,l,h,base,ceiling,brick,d);
-          for(let j=0;j<5;j++)row.rect(trim,l,h,lo+.1+j*.78,lo+.25+j*.78,sand,.135);
-          const jamb=l===edge?h:l;
-          bricks.quad(row.at(jamb,base,.12),row.at(jamb,base,inside),row.at(jamb,lo,inside),row.at(jamb,lo,.12),brick);
-        }
-        arch(row,t,lo,2*r,3.76,arcadePierDepth);
-        const rise=3.76*.33,spring=lo+3.76-rise;
-        for(let k=0;k<12;k++){
-          const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
-          const l=t+Math.cos(a)*r,h=t+Math.cos(b)*r;
-          for(const d of [.12,inside])bricks.quad(row.at(l,spring+Math.sin(a)*rise,d),row.at(h,spring+Math.sin(b)*rise,d),
-            row.at(h,ceiling,d),row.at(l,ceiling,d),brick);
-        }
+      const inside=.12-arcadePierDepth;
+      for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
+        for(const d of [.12,inside])f.rect(bricks,l,h,base,ceiling,brick,d);
+        for(let j=0;j<5;j++)f.rect(trim,l,h,lo+.1+j*.78,lo+.25+j*.78,sand,.135);
+        const jamb=l===edge?h:l;
+        bricks.quad(f.at(jamb,base,.12),f.at(jamb,base,inside),f.at(jamb,lo,inside),f.at(jamb,lo,.12),brick);
       }
+      arch(f,t,lo,2*r,3.76,arcadePierDepth);
+      const rise=3.76*.33,spring=lo+3.76-rise;
+      for(let k=0;k<12;k++){
+        const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
+        const l=t+Math.cos(a)*r,h=t+Math.cos(b)*r;
+        for(const d of [.12,inside])bricks.quad(f.at(l,spring+Math.sin(a)*rise,d),f.at(h,spring+Math.sin(b)*rise,d),
+          f.at(h,ceiling,d),f.at(l,ceiling,d),brick);
+      }
+      if(passageCenter<edge||passageCenter>=edge+span)f.sash(t,lo+1.12,1.48,1.68,back+.066);
       const floorPoint=(u,d)=>{
         const [x,z]=arcadePoint(u,d);
         return [x,arcadeLevel(x,z,d,hAt),z];
@@ -331,7 +349,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         const d0=depths[j-1],d1=depths[j];
         trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a19781');
       }
-      if(front>0||t> -179.3)rear.sash(t,55.2,1.11,1.6);
+      for(const station of [t-.78,t+.78]){
+        if(Math.abs(station-gate)>gateHalf+.74)rear.sash(station,lo+1.20,1.08,1.50,.17);
+        if(front>0||t> -179.3)rear.sash(station,55.20,1.08,1.60,.17);
+      }
       const wl=front>0?edge:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):edge+span;
       if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,59.42,brick,back);
       if(t>wl+1.2&&t<wr-1.2){
@@ -343,6 +364,44 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
           roofs.tri(f.at(t+side*half,high-.90,back+.10),f.at(t,high,back+.10),f.at(t,high,-6.57),slate);
           f.sash(t+side*.63,59.56,.91,1.38,back+.16);
         }
+      }
+    }
+    function centralGate(){
+      const leafBase=lo-.49,leafTop=arcadeGate.head,gateRise=gateHeight*.33,gateSpring=gateTop-gateRise;
+      const green='#829982',rail='#354740',depth=.07;
+      const gateLeft=gate-gateHalf,gateRight=gate+gateHalf;
+      arch(rear,gate,lo,gateHalf*2,gateHeight,.28);
+      rear.rect(trim,gateLeft+.13,gateRight-.13,gateTop,59.19,sand,.165);
+      for(const offset of [-1.45,-.48,.48,1.45])rear.sash(gate+offset,grade+5.37,.72,2.02,.191);
+      for(let k=0;k<12;k++){
+        const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
+        const l=gate+Math.cos(a)*gateHalf,r=gate+Math.cos(b)*gateHalf;
+        const y=gateSpring+Math.sin(a)*gateRise,yy=gateSpring+Math.sin(b)*gateRise;
+        bricks.quad(rear.at(l,y,.12),rear.at(r,yy,.12),rear.at(r,gateTop,.12),rear.at(l,gateTop,.12),brick);
+        trim.tri(rear.at(l,y,depth),rear.at(r,yy,depth),rear.at(gate,gateSpring,depth),green);
+      }
+      rear.rect(trim,gateLeft,gateRight,leafTop,gateSpring,green,depth);
+      for(const [l,r] of [[gateLeft,openingLeft],[openingRight,gateRight]]){
+        rear.rect(trim,l,r,leafBase,leafTop,green,depth);
+        for(let t=l+.24;t<r-.08;t+=.24)rear.rect(trim,t,t+.018,leafBase,gateSpring,'#627d66',depth+.017);
+      }
+      for(const y of [lo+.14,lo+.81,lo+1.63])rear.rect(trim,gateLeft+.12,openingLeft-.14,y,y+.09,rail,depth+.03);
+      rear.rect(trim,openingLeft-.065,openingLeft,leafBase,leafTop+.06,rail,depth+.027);
+      rear.rect(trim,openingRight,openingRight+.065,leafBase,leafTop+.06,rail,depth+.027);
+      rear.rect(trim,openingLeft-.065,openingRight+.065,leafTop,leafTop+.065,rail,depth+.027);
+      f.rect(bricks,openingLeft,openingRight,leafTop,ceiling,brick,back);
+      for(const t of [openingLeft,openingRight]){
+        bricks.quad(f.at(t,backY,back),f.at(t,backY,arcadeRear-.12),
+          f.at(t,ceiling,arcadeRear-.12),f.at(t,ceiling,back),brick);
+        f.rect(trim,t-.055,t+.055,lo,leafTop+.05,sand,back+.022);
+      }
+      f.rect(trim,openingLeft-.055,openingRight+.055,leafTop,leafTop+.09,sand,back+.022);
+      const apronPoint=(t,d)=>{
+        const [x,z]=arcadePoint(t,d);return [x,hAt(x,z)+.042,z];
+      };
+      for(let d=arcadeRear-.12;d> -20.25;d-=1){
+        const end=Math.max(d-1,-20.25),l=passageCenter-1.5,r=passageCenter+1.5;
+        trim.quad(apronPoint(l,d),apronPoint(r,d),apronPoint(r,end),apronPoint(l,end),'#99958a');
       }
     }
     f.rect(trim,start,end,ceiling-.04,ceiling+.14,sand,.06);

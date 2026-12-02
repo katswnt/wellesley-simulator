@@ -2,7 +2,7 @@ import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} f
 import {golfPorchPassage} from './golf-porch-site.js';
 import {addWhitinHouseSite} from './whitin-house.js';
 import {currentBuildingFootprint} from './kao-site.js';
-import {arcadeDeck,arcadePiers,quadBlocks,quadFloor} from './quad-plan.js';
+import {arcadeBackings,arcadeDeck,arcadeGateHeader,arcadePiers,quadBlocks,quadFloor} from './quad-plan.js';
 import {whitinHouseIndex,inWhitinHouseClearing} from './whitin-house-site.js';
 import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
 import {keohanePassage,keohaneCourtPaving,keohaneStairHeight} from './keohane-walk.js';
@@ -75,14 +75,14 @@ export function campusCollision(ground,houseStanding=()=>false) {
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds;
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeDeck,wangBlocks)};
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,wangBlocks)};
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }
   function solid(x,z,margin=.35,feet) {
     if(pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z))return true;
     if(passageAt(x,z,feet))return false;
-    return buildings.at(x,z).some(b=>(b!==arcadeDeck||(feet??-Infinity)+1.6>b.soffit)&&(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
+    return buildings.at(x,z).some(b=>((b!==arcadeDeck&&b!==arcadeGateHeader)||(feet??-Infinity)+1.6>b.soffit)&&(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
   }
   function canTraverse(x,z,feet) {
     return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(ground,x,z,feet);
