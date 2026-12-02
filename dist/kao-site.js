@@ -1,6 +1,6 @@
 import {butlerWalls,butlerRoof} from './butler-roof.js';
 import {golfHouseIndex,golfOutline,golfRoof} from './golf-porch-site.js';
-import {quadOutline} from './quad-exteriors.js';
+import {quadOutline} from './quad-plan.js';
 import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
 
 // Local coordinates follow the long 1941 foundation. The white membrane in the

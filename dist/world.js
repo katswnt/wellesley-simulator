@@ -2,7 +2,7 @@ import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} f
 import {golfPorchPassage} from './golf-porch-site.js';
 import {addWhitinHouseSite} from './whitin-house.js';
 import {currentBuildingFootprint} from './kao-site.js';
-import {quadBlocks,quadFloor} from './quad-exteriors.js';
+import {quadBlocks,quadFloor} from './quad-plan.js';
 import {whitinHouseIndex,inWhitinHouseClearing} from './whitin-house-site.js';
 import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
 import {keohanePassage,keohaneCourtPaving,keohaneStairHeight} from './keohane-walk.js';
