@@ -83,6 +83,7 @@ let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,las
 let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null;
+let wasInLake=false,lakeTimer=0;
 const directory=$('buildingDirectory');
 if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
@@ -213,6 +214,10 @@ function stateUpdate(state){
     if(d<dist){nearest=l;dist=d}
   }
   const waterAction=state.swimming?'Swimming':state.wading?'Wading':'';
+  // Easter egg: each time the explorer steps into Lake Waban, a warning shows for a few seconds.
+  const inLake=Boolean(waterAction&&state.waterName==='Lake Waban');
+  if(inLake&&!wasInLake){$('lakeWarning').hidden=false;clearTimeout(lakeTimer);lakeTimer=setTimeout(()=>{$('lakeWarning').hidden=true},8000);}
+  wasInLake=inLake;
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||nearbyGarden?.(state.x,state.z)?.name||comparisonStation?.name||(dist<120?nearest.name:'Wellesley College');
   const locationText=waterAction?place+' · '+waterAction:place;

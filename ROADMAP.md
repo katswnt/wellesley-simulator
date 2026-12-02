@@ -126,8 +126,8 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Documentation that has drifted
 
 - [ ] `ROOM-SOURCES.md` says 47 buildings have reference-based interior scenes. 29 have a room-specific scene; the other 18 use only templates or generated studies.
-- [ ] `DATA-SOURCES.md` gives 9 water polygons, 13 bridge-tagged paths, 3 measured decks and 12 arrival points. The data has 11, 17, 7 and 13 since the eastern extension.
-- [ ] `README.md` says 115 trees can be identified. The map lists 116.
+- [x] `DATA-SOURCES.md` now gives the water polygons (11), bridge-tagged ways (17) and measured decks (7) the data has.
+- [ ] `DATA-SOURCES.md` says there are 12 arrival points. Recount them and correct the figure.
 - [ ] `PASSAGE-AUDIT.md` omits three passages that exist in code: the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
 
 ### Rough edges
@@ -146,7 +146,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 To add when the place each one belongs to is built.
 
-- [ ] A warning when you try to swim in Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
+- [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
 - [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
 - [ ] The rare books room and the archives in Clapp Library.
 - [ ] The carillon plays "America the Beautiful".
