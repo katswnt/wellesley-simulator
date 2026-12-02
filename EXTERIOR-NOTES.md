@@ -345,7 +345,7 @@ This is water, not a building, so there is no facade to compare. Three things a 
 ## Margaret Clapp Library
 
 **References**
-- [College campus map](https://www.wellesley.edu/ajax/campus-map/drawer/margaret-clapp-library) — the east portico with the bronzes, in blossom; date unknown.
+- [College campus map](https://www.wellesley.edu/ajax/campus-map/drawer/margaret-clapp-library) — the portico with the bronzes, in blossom; date unknown. **"East portico" was wrong:** the portico faces north-north-east onto the Academic Quad. The modelling session moved it there in open PR #25; this section still describes the pre-#25 model. Its wing treatments are also reported to be on the wrong sides — the concrete band-window wing is really on the east and the blank limestone on the west — and that is not yet fixed.
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Margaret_Clapp_Library_-_Wellesley_College_-_DSC09625.JPG) — the portico through the trees.
 - [Commons, 22 June 2006](https://commons.wikimedia.org/wiki/File:Wellesley_College_Clapp_Library.jpg) — the 1975 west wing and the fountain, a different architecture entirely.
 - Street View, seven sides (September 2012 to July 2017). **No coverage N.**
