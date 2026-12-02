@@ -124,9 +124,14 @@ The campus should look like Wellesley, measured and not invented.
 
 ## Signature mechanic
 
-Hoop rolling, the College's spring tradition.
+Hoop rolling, the College's spring tradition: seniors race down Tupelo Lane rolling a wooden hoop with a stick, and the winner goes into Lake Waban.
 
-**Status: not yet built.** The rules of the hoop roll are to be confirmed by the owner.
+- **Where:** about 260 m down the road past the Zeta Alpha and Tau Zeta Epsilon houses, from a blue ribbon near the Academic Quad to a gold ribbon where the road's turning loop begins. The map data does not name Tupelo Lane; this road is the owner's recollection of it, to be confirmed against a College map.
+- **How to start:** "Hoop rolling" on the first screen's card or in the in-game Menu sets the explorer down just short of the start. Enter, the on-screen prompt or the Hoop touch key takes a hoop and stick.
+- **The skill:** the hoop wobbles on a turn, on a downhill, in the air and at a flat-out run, and settles on a steady straight roll. Past its limit it falls, and the explorer has to stand by it for 2.5 seconds to pick it up while the clock runs. Walking the whole lane is safe and slow; running in bursts is quickest.
+- **The finish:** the clock stops at the gold ribbon, the view cuts to a splash in Lake Waban, and a card shows the time, the best time on this device and the number of falls.
+
+It is drawn in the 3D campus only. The 2D map shown without WebGL has no hoop rolling. ([dist/hoop-rolling.js](dist/hoop-rolling.js))
 
 ## Performance
 

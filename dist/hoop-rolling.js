@@ -1,19 +1,23 @@
 // Hoop rolling, the College's spring tradition: seniors race down Tupelo Lane
 // rolling a wooden hoop with a stick, and the winner goes into Lake Waban.
+// The hoop wobbles on a turn, on a downhill, in the air and at a flat-out run.
 import * as THREE from './vendor/three.module.min.js';
 
-// The map data leaves the lakeside lane unnamed, so it is found by the two points
-// it has to pass through: its head below Tower Court and a spot on the shore.
-const laneEnds=[[-216.2,161.8],[-136.4,269.5]];
-// Metres from the head of the lane to the start ribbon, and the half width of a gate.
-const startAfter=8,gateHalf=2.4;
+// The map data does not name Tupelo Lane. It is taken to be the road the Zeta Alpha and
+// Tau Zeta Epsilon houses stand on: OpenStreetMap way 9335489, from its head near the
+// Academic Quad down to where its turning loop begins between the two houses.
+const tupeloWay=9335489;
+// Metres from the head of the lane to the start ribbon and from the finish ribbon to the
+// loop, and how far a gate post stands outside the edge of the road.
+const startAfter=8,finishBefore=4,postOutside=.4;
 export const hoopRadius=.45;
 // Wobble runs from 0 to `limit`, where the hoop falls. `turn` is wobble per radian
 // of turning at a run, `down` is wobble per metre descended beyond `free` m/s,
 // `air` is wobble per second off the ground and `ease` is what a steady roll
-// sheds each second. A fallen hoop takes `pickup` seconds within `reach` metres.
+// sheds each second. `rush` is wobble per second at a flat-out run, fading to none at
+// `steady` m/s, so a sprint has to be broken up. A fallen hoop takes `pickup` seconds within `reach` metres.
 export const hoopRules=Object.freeze({limit:1,turn:.65,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
-  pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7});
+  pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5});
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ease=(rate,dt)=>1-Math.exp(-rate*dt);
@@ -33,16 +37,12 @@ function nearestOn(points,x,z) {
 
 // The race: the lane's own line, a start gate near its head and a finish gate by the lake.
 export function hoopCourse(geo) {
-  const [head,shore]=laneEnds;
-  let lane=null,miss=2;
-  for(const way of geo.paths) {
-    if(!['path','footway'].includes(way.kind)||way.bridge||way.tunnel)continue;
-    const gap=Math.max(nearestOn(way.points,...head).gap,nearestOn(way.points,...shore).gap);
-    if(gap<miss){miss=gap;lane=way;}
-  }
+  const lane=geo.paths.find(way=>way.osmWay===tupeloWay);
   if(!lane)return null;
-  const line=lane.points.map(p=>[p[0],p[1]]);
-  if(nearestOn(line,...head).s>nearestOn(line,...shore).s)line.reverse();
+  // The way ends by closing a loop on itself; the race uses the stem before the loop.
+  const [endX,endZ]=lane.points.at(-1),joins=lane.points.findIndex(p=>p[0]===endX&&p[1]===endZ);
+  const line=lane.points.slice(0,joins+1).map(p=>[p[0],p[1]]);
+  if(line.length<2)return null;
   const marks=[0];
   for(let i=1;i<line.length;i++)marks.push(marks[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
   // A point `s` metres down the lane and the direction of travel there.
@@ -52,13 +52,13 @@ export function hoopCourse(geo) {
     const [ax,az]=line[i-1],[bx,bz]=line[i],length=marks[i]-marks[i-1],k=(s-marks[i-1])/length;
     return {x:ax+(bx-ax)*k,z:az+(bz-az)*k,dx:(bx-ax)/length,dz:(bz-az)/length};
   };
-  const gate=s=>({...at(s),s,half:gateHalf});
-  const startS=nearestOn(line,...head).s+startAfter,finishS=nearestOn(line,...shore).s;
+  const gate=s=>({...at(s),s,half:(lane.width||4)/2+postOutside});
+  const startS=startAfter,finishS=marks.at(-1)-finishBefore;
   const start=gate(startS),finish=gate(finishS),wait=at(startS-6);
   const lake=geo.water?.find(body=>body.name==='Lake Waban')?.poly;
   let splash=null;
   if(lake) {
-    // The splash lands a few metres out from the bank nearest the finish.
+    // The winner is carried to the lake: the splash lands a few metres out from the bank nearest the finish.
     const bank=nearestOn(lake.concat([lake[0]]),finish.x,finish.z),gap=bank.gap||1;
     const ox=(bank.x-finish.x)/gap,oz=(bank.z-finish.z)/gap;
     splash={x:bank.x+ox*5,z:bank.z+oz*5,bank:[bank.x,bank.z],out:[ox,oz]};
@@ -71,7 +71,8 @@ export function hoopCourse(geo) {
 export function wobbleRate({turnRate=0,speed=0,descent=0,airborne=false},rules=hoopRules) {
   const pace=Math.min(1,speed/rules.runPace);
   const steering=rules.turn*Math.abs(turnRate)*(.35+.65*pace)*Math.min(1,speed);
-  return steering+(airborne?rules.air:rules.down*Math.max(0,descent-rules.free))-rules.ease;
+  const hurry=rules.rush*Math.max(0,Math.min(1,(speed-rules.steady)/(rules.runPace-rules.steady)));
+  return steering+hurry+(airborne?rules.air:rules.down*Math.max(0,descent-rules.free))-rules.ease;
 }
 
 // One race, advanced from the explorer's position each frame. Phases: idle (no
@@ -348,7 +349,7 @@ export function createHoopRolling({container,geo,game,world}) {
     const best=readBest(globalThis.localStorage);
     const text=phase==='ready'?'Roll through the blue ribbon to start the clock.'+(best?' Best '+clockText(best)+'.':''):
       phase==='down'?'The hoop is down. Stand by it to pick it up.':
-      Math.round(run.left)+' m to the gold ribbon. Turn gently and ease off downhill.';
+      Math.round(run.left)+' m to the gold ribbon. Turn gently and run in bursts.';
     if(text!==noteText){noteText=text;write(note,text);}
   }
   function finish() {

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {geo} from '../dist/map-data.js';
 import {contains,edgeDistance} from '../dist/landscape-kit.js';
-import {walkPlans} from '../dist/campus-reel.js';
 import {hoopCourse,hoopRules,wobbleRate,createHoopRun,readBest,recordTime,clockText,hoopGate,hoopRadius} from '../dist/hoop-rolling.js';
 import {rules,terrain} from './support/campus-walker.mjs';
 
@@ -38,10 +37,11 @@ function race(pace,{seconds=120,stopAtFall=false}={}) {
   return {run,me,events};
 }
 
-test('the race runs down the lakeside lane the reel calls Tupelo Lane',t=>{
+test('the race runs down the road past the Zeta Alpha and Tau Zeta Epsilon houses',()=>{
   assert.ok(course,'the lane is in the map data');
-  assert.ok(course.length>100&&course.length<200,'the race is '+course.length.toFixed(0)+' m');
-  const mapped=geo.paths.filter(way=>['path','footway'].includes(way.kind));
+  assert.ok(course.length>200&&course.length<300,'the race is '+course.length.toFixed(0)+' m');
+  const mapped=geo.paths.filter(way=>way.osmWay===9335489);
+  assert.equal(mapped.length,1);
   for(const [x,z] of course.line)assert.ok(mapped.some(way=>way.points.some(p=>p[0]===x&&p[1]===z)));
   for(let s=course.start.s-6;s<=course.finish.s+2;s+=1) {
     const {x,z}=course.at(s),at=' at '+x.toFixed(1)+', '+z.toFixed(1);
@@ -49,9 +49,12 @@ test('the race runs down the lakeside lane the reel calls Tupelo Lane',t=>{
     assert.ok(!wet(x,z),'in the water'+at);
   }
   assert.ok(course.locate(course.finish.x,course.finish.z).s>course.locate(course.start.x,course.start.z).s);
-  const plan=walkPlans.find(plan=>plan.id==='tupelo-lane');
-  if(!plan)return t.diagnostic('the reel no longer names a Tupelo Lane walk');
-  for(const [x,z] of [plan.from,plan.to])assert.ok(course.locate(x,z).gap<3,'the reel walks another path');
+  // Both society houses stand within a short walk of the finish.
+  const middle=poly=>[poly.reduce((n,p)=>n+p[0],0)/poly.length,poly.reduce((n,p)=>n+p[1],0)/poly.length];
+  for(const name of ['Zeta Alpha House','Tau Zeta Epsilon (TZE) House']) {
+    const [x,z]=middle(geo.buildings.find(b=>b.name===name).poly);
+    assert.ok(Math.hypot(x-course.finish.x,z-course.finish.z)<90,name+' is far from the finish');
+  }
 });
 
 test('the menu sets the explorer down just short of the start, facing along the lane',()=>{
@@ -85,11 +88,11 @@ test('both gates stand on dry, open ground with the ribbon overhead',()=>{
   }
 });
 
-test('the splash lands in Lake Waban, a short throw from the finish',()=>{
+test('the splash lands in Lake Waban, off the bank nearest the finish',()=>{
   const {x,z,bank}=course.splash;
   assert.ok(contains(lake,x,z));
   assert.ok(edgeDistance(lake,x,z)>3);
-  assert.ok(Math.hypot(bank[0]-course.finish.x,bank[1]-course.finish.z)<12);
+  assert.ok(Math.hypot(bank[0]-course.finish.x,bank[1]-course.finish.z)<160);
 });
 
 test('the hoop wobbles more the faster the turn and the faster the run downhill',()=>{
@@ -104,7 +107,10 @@ test('the hoop wobbles more the faster the turn and the faster the run downhill'
   const slope=.12;
   const walked=wobbleRate({speed:walkPace,descent:walkPace*slope}),ran=wobbleRate({speed:runPace,descent:runPace*slope});
   assert.ok(ran>walked&&ran>0);
-  assert.ok(wobbleRate({speed:runPace,descent:-runPace*slope})<0,'uphill is no harder than the flat');
+  assert.ok(wobbleRate({speed:walkPace,descent:-walkPace*slope})<0,'uphill is no harder than the flat');
+  const rush=wobbleRate({speed:runPace});
+  assert.ok(rush>0&&rush<.2,'a flat-out run on the level shakes the hoop slowly');
+  assert.ok(wobbleRate({speed:5})<0,'a jog settles');
   assert.ok(wobbleRate({speed:0,turnRate:6})<0,'turning on the spot does not shake a hoop that is not rolling');
   assert.ok(wobbleRate({speed:walkPace,airborne:true})>0,'a hoop cannot be jumped');
 });
@@ -153,9 +159,8 @@ test('sprinting the whole lane drops the hoop, and pacing it beats walking',()=>
   const sprint=race(()=>runPace,{stopAtFall:true});
   assert.equal(sprint.events.at(-1),'fall','a flat-out run loses the hoop');
   assert.equal(sprint.run.phase,'down');
-  // Walk the drop from the start and the dip above the shore, run the rest.
-  const steep=s=>s<course.start.s+16||s>course.start.s+62&&s<course.start.s+84;
-  const paced=race(s=>steep(s)?walkPace:runPace);
+  // Run in bursts: 26 m at a run, then 14 m at a walk to let the hoop settle.
+  const paced=race(s=>(s-course.start.s+400)%40<26?runPace:walkPace);
   assert.deepEqual(paced.events,['start','finish']);
   assert.ok(paced.run.time<course.length/walkPace-5,'pacing took '+paced.run.time.toFixed(1)+' s');
 });
@@ -167,7 +172,7 @@ test('a fallen hoop costs the seconds it takes to pick up, on a running clock',(
   const fellAt=run.time,spot=[run.hoop.x,run.hoop.z];
   // Walking on leaves the hoop where it fell, and the finish does not count without it.
   const on={...me};
-  for(let t=0;t<40;t+=frame) {
+  for(let t=0;t<70;t+=frame) {
     const s=course.locate(on.x,on.z).s,p=course.at(Math.min(s+walkPace*frame,course.finish.s+6));
     Object.assign(on,{x:p.x,z:p.z,y:terrain(p.x,p.z),facing:Math.atan2(p.dx,p.dz),speed:walkPace});
     assert.equal(run.step(frame,on),null);
@@ -178,7 +183,7 @@ test('a fallen hoop costs the seconds it takes to pick up, on a running clock',(
   // Only the moments spent within reach of it counted toward picking it up.
   const begun=run.pickup;
   assert.ok(begun<.5,'pick-up ran on while walking away');
-  assert.ok(Math.abs(run.time-fellAt-40)<.1,'the clock ran on');
+  assert.ok(Math.abs(run.time-fellAt-70)<.1,'the clock ran on');
   // Walking back and standing by the hoop picks it up after the set time.
   while(Math.hypot(on.x-spot[0],on.z-spot[1])>hoopRules.reach+.5) {
     const p=course.at(course.locate(on.x,on.z).s-walkPace*frame);

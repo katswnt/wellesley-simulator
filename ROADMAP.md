@@ -33,7 +33,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 
 ## Ship checklist
 
-The published campus-simulator checklist, worked through in December 2026. Done: own first screen (a walking reel), HUD, typeface and touch controls; no copied code, photographs or map tiles; original explorer and bicycle; multiplayer, swing, glide, wall run, double and charged jump and the landmark circuit removed; loading bar; reload notice for a lost graphics context; unofficial statement; `DESIGN.md`; boot check before every deploy; rollback path.
+The published campus-simulator checklist, worked through in December 2026. Done: own first screen (a walking reel), HUD, typeface and touch controls; hoop rolling as the signature mechanic; no copied code, photographs or map tiles; original explorer and bicycle; multiplayer, swing, glide, wall run, double and charged jump and the landmark circuit removed; loading bar; reload notice for a lost graphics context; unofficial statement; `DESIGN.md`; boot check before every deploy; rollback path.
 
 Still open:
 
@@ -43,6 +43,7 @@ Still open:
 - [ ] Images, fonts and the stylesheet get content-hashed names and long cache headers, as the script bundles already have. Some image names are built at run time, so this needs a manifest.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [ ] Lighting checked by eye at morning, noon, golden hour and night.
+- [ ] Hoop rolling: difficulty judged by a person, graduation robes during the race, a walk to the start instead of being set down there, and a version for the 2D map.
 
 ## Phase 1: Exterior, to 100% fidelity
 
