@@ -154,9 +154,9 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   facade(trim,27.79,centerV-doorWidth/2,27.79,centerV+doorWidth/2,51.17,53.25,glass);
   for(let i=0;i<=4;i++)block(27.84,centerV+(i/4-.5)*doorWidth,.09,.065,51.15,53.26,precast);
   block(27.84,centerV,.25,doorWidth+.22,51.10,51.19,precast);
-  block(27.84,centerV,.24,3.45,50.75,50.99,precast);
+  block(27.76,centerV,.044,3.45,50.75,50.99,precast);
   const label=[[1.65,50.755],[-1.65,50.755],[-1.65,50.985],[1.65,50.985]];
-  addDoorwayLettering(scene,label.map(([dv,y])=>point(27.968,y,centerV+dv)),'JEWETT ARTS CENTER');
+  addDoorwayLettering(scene,label.map(([dv,y])=>point(27.787,y,centerV+dv)),'JEWETT ARTS CENTER');
   if(!asBuilt){
     const s1=-41.5,s2=-17.0;
     lid([[8.84,s1],[27.75,s1],[27.75,s2],[8.84,s2]],53.34);

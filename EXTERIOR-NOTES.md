@@ -41,6 +41,8 @@ For each precinct, list the neighboring courts, terraces, greens, stairs and ent
 | Davis–Jewett museum court | The court and upper landing have measured terrain profiles, a walk test and a check on the Collins café planting. | Keep the view into the court and the return climb in the same review as the buildings. [Davis Museum and Cultural Center](https://www.wellesley.edu/davismuseum/about/building) |
 | Edible Ecosystem Teaching Garden | Individually modeled beds, stone edging, planting and clear path centers have tests. | Check the visitor's view into the beds from the entrance when updating the plantings. [College garden photograph, item 135](https://magazine.wellesley.edu/issues/fall-2025/129-136-woods-and-waters) |
 
+The follow-up compared Harris from its drive arch and from the garden seat, then walked both approaches in 3D and on the 2D map. The jointed paths, backless stone seat and low perimeter beds now frame the lawn. The small stair in the Paulson tour still needs a location. The tour audit also identified the missing classroom stones and white oak, and dated the old woodland labyrinth using the College’s 2022 garden map. The field guide provides a walking view at each of the tour’s eight places.
+
 ## Two things to know before reading
 
 - **Most Commons coverage is a single photographic run on 2 July 2011** (the

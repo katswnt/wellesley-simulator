@@ -15,6 +15,7 @@ import {addCampusFixtures} from './campus-fixtures.js';
 import { addSurveyTree } from './survey-trees.js';
 import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
+import {addClassroomOak,classroomOak,classroomOakRow} from './classroom-oak.js';
 import {harrisCourtyardWalk,harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
 import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
@@ -192,12 +193,13 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const distantCrowns=new Instances(foliage.farGeometry,foliage.farMaterial),crownSites=[];
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   for(let index=0;index<geo.trees.length;index++){
-    const tree=geo.trees[index],[x,z]=tree;
     const observation=geo.treeInventory[index];
+    const gardenOak=observation?.[0]==='garden'&&observation[1]===classroomOak.inventoryId;
+    const tree=gardenOak?classroomOakRow(geo.trees[index]):geo.trees[index],[x,z]=tree;
     // A mapped public stem takes precedence over an approximate road width.
     // An inferred peak can overhang a path. In that case the measured crown
     // centroid is a second plausible stem anchor that preserves the canopy.
-    const mappedStem=observation?.[0]==='town';
+    const mappedStem=observation?.[0]==='town'||gardenOak;
     let row=tree;
     if(isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
     if(!mappedStem&&nearPath(x,z,.3)){
@@ -206,7 +208,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       row=tree.slice();row[0]=cx;row[1]=cz;row[8]=0;row[9]=0;
     }
     const start=clusters.items.length;
-    addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops);
+    if(gardenOak)addClassroomOak(row,hAt,treeParts,treeTops);
+    else addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops);
     const site=[row[0]+row[8],row[1]+row[9]];
     for(let i=start;i<clusters.items.length;i++)crownSites.push(site);
   }

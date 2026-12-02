@@ -126,9 +126,9 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     if(grand){
       window(f,t,base+h*.52,w*.42,1.46,2,.115);
       const lintel=base+3.04;
-      block(f,t,lintel,w-.47,.37,.194,limestone,.060);
-      const corners=[[t-w*.42,lintel+.012],[t+w*.42,lintel+.012],[t+w*.42,lintel+.35],[t-w*.42,lintel+.35]];
-      addDoorwayLettering(scene,corners.map(([u,y])=>f.pt(u,y,.20)),'HETTY · H · R · GREEN · HALL');
+      block(f,t,lintel,w-.47,.37,.188,limestone,.035);
+      const corners=[[t-w*.35,lintel+.012],[t+w*.35,lintel+.012],[t+w*.35,lintel+.35],[t-w*.35,lintel+.35]];
+      addDoorwayLettering(scene,corners.map(([u,y])=>f.pt(u,y,.192)),'HETTY · H · R · GREEN · HALL',{ink:'#8d8272',highlight:'#dbd0bb'});
       for(const sign of [-1,1]){
         const c=t+sign*w*.20;
         arch(f,c,base+.045,w*.365,2.82,.14,'#ab9f87');

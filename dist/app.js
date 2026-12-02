@@ -94,7 +94,7 @@ if(!interiorsOpen){
 }
 let roomDirectory,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
 let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
-let historicalWhitinHouse=false,comparisonStation=null;
+let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const titleScreen=$('title');
 const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),active:()=>inGame});
@@ -228,7 +228,9 @@ function stateUpdate(state){
   if(inLake&&!wasInLake){$('lakeWarning').hidden=false;clearTimeout(lakeTimer);lakeTimer=setTimeout(()=>{$('lakeWarning').hidden=true},8000);}
   wasInLake=inLake;
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
-  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||nearbyGarden?.(state.x,state.z)?.name||comparisonStation?.name||(dist<120?nearest.name:'Wellesley College');
+  const garden=nearbyGarden?.(state.x,state.z);
+  const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
+  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||(dist<120?nearest.name:'Wellesley College');
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
@@ -302,7 +304,8 @@ async function enter(resume=false,building=null,view=null,{hoopRequested=false}=
     if(!resume){
       historicalWhitinHouse=Boolean(view?.historicalWhitinHouse||building?.id==='whitin-house');
       world.setHistoricalWhitinHouse?.(historicalWhitinHouse);
-      world.setHistoricalLabyrinth?.(Boolean(view?.historicalLabyrinth));
+      historicalLabyrinth=Boolean(view?.historicalLabyrinth);
+      world.setHistoricalLabyrinth?.(historicalLabyrinth);
       $('houseHistory').textContent=historicalWhitinHouse?'Whitin House · 2023 | Return to today':'See Whitin House in 2023';
     }
     screen('play');inGame=true;world.resize();campusClock.tick(true);
