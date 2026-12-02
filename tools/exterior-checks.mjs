@@ -190,7 +190,7 @@ function panes({made,shared}){
 // a sill is buried when it is under the ground at either jamb.
 function windowChecks(windows,tris,shared){
   const glazed=new Set(tris.sources.filter(s=>/window|casement/i.test(s.name)||s.batch===shared.gothicWindows||s.batch===shared.plainWindows||s.batch===shared.doors));
-  const out=new Map();
+  const masonry=new Set([shared.bricks,shared.stone,shared.modernWall]),out=new Map();
   for(const w of windows){
     const row=out.get(w.owner)||out.set(w.owner,{windows:0,headsAbove:0,sillsBelow:0,kinds:{},bare:[]}).get(w.owner),poly=geo.buildings[w.owner]?.poly;
     row.windows++;row.kinds[w.kind]=(row.kinds[w.kind]||0)+1;
@@ -201,9 +201,10 @@ function windowChecks(windows,tris,shared){
     const skip=t=>{
       const s=tris.sources[tris.src[t]];
       if(s.roof||glazed.has(s))return true;
+      if(masonry.has(s.batch))return false;
       for(let k=0;k<9;k+=3){
         const x=tris.p[t*9+k]-w.a[0],y=tris.p[t*9+k+1],z=tris.p[t*9+k+2]-w.a[2],along=x*w.ux+z*w.uz;
-        if(along<-.3||along>w.width+.3||y<w.sill-.3||y>w.head+.3||Math.abs(x*nx+z*nz)>.3)return false;
+        if(along<-.13||along>w.width+.13||y<w.sill-.13||y>w.head+.13||Math.abs(x*nx+z*nz)>.3)return false;
       }
       return true;
     };
