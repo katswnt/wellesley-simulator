@@ -32,7 +32,7 @@ function build(){
       const file=/([\w-]+)\.m?js:\d+/.exec(line)?.[1];
       if(!file||file==='landscape-kit'||file==='exterior-checks')continue;
       if(!drawnBy.has(current))drawnBy.set(current,new Set());
-      drawnBy.get(current).add(file);break;
+      drawnBy.get(current).add(file);(batch.files??=new Set()).add(file);break;
     }
   };
   Batch.prototype.appendTriangle=function(...a){(this.owner??=[]).push(current);note(this);return appendTriangle.apply(this,a);};
@@ -159,6 +159,77 @@ function collisionRays(i,rules,tris){
   return out;
 }
 
+// Window panes that can be told from the geometry: every quad of the two shared window
+// batches and of a mesh named for its windows or casements, and upright glass-toned
+// rectangles in the shared trim batch, where the hand-built houses draw their sashes.
+const glassTone=color=>{
+  if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return false;
+  const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
+  return g-r>=12&&b-r>=8&&r>=60&&r<=140&&g<=165;
+};
+function panes({made,shared}){
+  const found=[];
+  for(const [batch,mesh] of made){
+    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;
+    if(!kind||!mesh)continue;
+    for(const [start,color] of batch.quads||[]){
+      if(kind==='trim glass'&&!glassTone(color))continue;
+      const o=start*9,c=[[0,1,2],[3,4,5],[6,7,8],[15,16,17]].map(k=>k.map(j=>batch.pos[o+j])).sort((m,n)=>m[1]-n[1]);
+      const [a,b,d,e]=c,width=Math.hypot(b[0]-a[0],b[2]-a[2]),height=d[1]-a[1];
+      if(Math.abs(b[1]-a[1])>.02||Math.abs(e[1]-d[1])>.02||width<.25||width>9||height<.3||height>7)continue;
+      // Upright: each head corner stands over a sill corner.
+      if(Math.min(Math.hypot(d[0]-a[0],d[2]-a[2]),Math.hypot(d[0]-b[0],d[2]-b[2]))>.06)continue;
+      found.push({kind,owner:batch.owner[start],a,b,width,sill:a[1],head:d[1],ux:(b[0]-a[0])/width,uz:(b[2]-a[2])/width});
+    }
+  }
+  // A lighter upper sash drawn inside its own pane is the same window.
+  return found.filter(w=>!found.some(v=>v!==w&&v.owner===w.owner&&v.kind===w.kind&&v.head>=w.head-.001&&v.sill<=w.sill+.001&&v.width>w.width&&
+    Math.abs((w.a[0]-v.a[0])*v.uz-(w.a[2]-v.a[2])*v.ux)<.08&&Math.abs((w.a[0]+w.b[0]-v.a[0]-v.b[0])*v.ux+(w.a[2]+w.b[2]-v.a[2]-v.b[2])*v.uz)/2<v.width/2));
+}
+// 4. A head is bare when no wall lies within 1.2 m behind it at either end or the middle;
+// a sill is buried when it is under the ground at either jamb.
+function windowChecks(windows,tris,shared){
+  const glazed=new Set(tris.sources.filter(s=>/window|casement/i.test(s.name)||s.batch===shared.gothicWindows||s.batch===shared.plainWindows||s.batch===shared.doors));
+  const out=new Map();
+  for(const w of windows){
+    const row=out.get(w.owner)||out.set(w.owner,{windows:0,headsAbove:0,sillsBelow:0,kinds:{},bare:[]}).get(w.owner),poly=geo.buildings[w.owner]?.poly;
+    row.windows++;row.kinds[w.kind]=(row.kinds[w.kind]||0)+1;
+    const mx=(w.a[0]+w.b[0])/2,mz=(w.a[2]+w.b[2])/2,nx=w.uz,nz=-w.ux;
+    const front=poly&&contains(poly,mx+nx*.7,mz+nz*.7),back=poly&&contains(poly,mx-nx*.7,mz-nz*.7);
+    const ways=front===back?[1,-1]:[front?1:-1];
+    // The frame, bars and sill drawn with a pane are not the wall behind it.
+    const skip=t=>{
+      const s=tris.sources[tris.src[t]];
+      if(s.roof||glazed.has(s))return true;
+      for(let k=0;k<9;k+=3){
+        const x=tris.p[t*9+k]-w.a[0],y=tris.p[t*9+k+1],z=tris.p[t*9+k+2]-w.a[2],along=x*w.ux+z*w.uz;
+        if(along<-.3||along>w.width+.3||y<w.sill-.3||y>w.head+.3||Math.abs(x*nx+z*nz)>.3)return false;
+      }
+      return true;
+    };
+    const backed=s=>ways.some(k=>tris.cast(w.a[0]+w.ux*s+nx*k*.01,w.head-.04,w.a[2]+w.uz*s+nz*k*.01,nx*k,nz*k,limits.behind,skip));
+    if(![.08,w.width/2,w.width-.08].every(backed)){row.headsAbove++;row.bare.push([+mx.toFixed(1),+w.head.toFixed(1),+mz.toFixed(1),w.kind]);}
+    if(w.sill<terrain(w.a[0],w.a[2])-.05||w.sill<terrain(w.b[0],w.b[2])-.05)row.sillsBelow++;
+  }
+  return out;
+}
+// 5. Doors can be told from the geometry only as quads of the shared doors batch.
+function doorChecks({shared,drawnBy}){
+  const writers=shared.doors?.files||new Set(),doors=(shared.doors?.quads||[]).map(([start])=>{
+    const p=shared.doors.pos,o=start*9;return {owner:shared.doors.owner[start],a:[p[o],p[o+2]],b:[p[o+3],p[o+5]]};
+  });
+  const gap=(x,z)=>doors.reduce((best,{a,b})=>{
+    const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+    return Math.min(best,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz));
+  },Infinity);
+  return i=>{
+    const drawn=doors.filter(d=>d.owner===i).length,portals=entrancePortals.filter(p=>p.building.footprint===i);
+    if(!drawn&&![...drawnBy.get(i)||[]].some(file=>writers.has(file)))return {doors:null,portals:portals.length,doorGap:null,doorGaps:[]};
+    const doorGaps=portals.map(p=>[p.building.id,...p.door.map(v=>+v.toFixed(1)),+Math.min(99,gap(...p.door)).toFixed(2)]);
+    return {doors:drawn,portals:portals.length,doorGap:Math.max(0,...doorGaps.map(g=>g[3])),doorGaps};
+  };
+}
+
 let result;
 export function exteriorChecks(){
   if(result)return result;
@@ -168,12 +239,14 @@ export function exteriorChecks(){
     if(!footprints.has(b.footprint))footprints.set(b.footprint,[]);
     footprints.get(b.footprint).push(b.id);
   }
+  const glazing=windowChecks(panes(built),tris,built.shared),entrances=doorChecks(built);
   const rows=[...footprints].map(([i,ids])=>{
-    const b=geo.buildings[i],rays=collisionRays(i,rules,tris);
+    const b=geo.buildings[i],rays=collisionRays(i,rules,tris),w=glazing.get(i)||{windows:0,headsAbove:0,sillsBelow:0,kinds:{},bare:[]};
     const row={key:ids.join('+'),footprint:i,ids,name:b.name||ids[0],audited:ids.some(id=>audited.has(id)),drawnBy:[...built.drawnBy.get(i)||[]].sort(),
       spikes:wallSpikes(b.roofSurvey),steepRoof:steepRoof(b.roofSurvey),
-      rays:rays.rays,invisible:rays.invisible,through:rays.through,worstInvisible:+rays.worstInvisible.toFixed(2),worstThrough:+rays.worstThrough.toFixed(2),passageRays:rays.passage,enclosedRays:rays.enclosed,rayNotes:rays.at};
-    row.score=row.spikes+Math.round(row.steepRoof||0)+row.invisible+row.through;
+      rays:rays.rays,invisible:rays.invisible,through:rays.through,worstInvisible:+rays.worstInvisible.toFixed(2),worstThrough:+rays.worstThrough.toFixed(2),passageRays:rays.passage,enclosedRays:rays.enclosed,rayNotes:rays.at,
+      windows:w.windows,windowKinds:w.kinds,headsAbove:w.headsAbove,sillsBelow:w.sillsBelow,bareHeads:w.bare,...entrances(i)};
+    row.score=row.spikes+Math.round(row.steepRoof||0)+row.invisible+row.through+row.headsAbove+row.sillsBelow+Math.round(Math.max(0,(row.doorGap||0)-1));
     return row;
   }).sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
   return result={limits,rows,sources:tris.sources.map(s=>s.name),triangles:tris.total};
@@ -186,9 +259,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     if(file)writeFileSync(file,text);else console.log(text);
   }else{
     const cols=[['building',r=>r.key.slice(0,44),45],['fp',r=>r.footprint,4],['seen',r=>r.audited?'yes':'NEW',5],['spikes',r=>r.spikes,7],['steep%',r=>r.steepRoof??'-',7],
-      ['rays',r=>r.rays,6],['invis',r=>r.invisible,6],['thru',r=>r.through,6]];
+      ['rays',r=>r.rays,6],['invis',r=>r.invisible,6],['thru',r=>r.through,6],
+      ['wins',r=>r.windows||'-',6],['above',r=>r.windows?r.headsAbove:'-',6],['inGrnd',r=>r.windows?r.sillsBelow:'-',7],['doors',r=>r.doors??'?',6],['doorGap',r=>r.doorGap??'?',8]];
     console.log(cols.map(([name,,w])=>name.padEnd(w)).join(''));
     for(const r of rows)console.log(cols.map(([,get,w])=>String(get(r)).padEnd(w)).join(''));
-    console.log(`${rows.length} College footprints in ${Math.round(performance.now()-started)} ms. seen: looked at by the earlier visual audit. invis/thru: rays stopped more than ${limits.gap} m before, or reaching, a drawn wall.`);
+    console.log(`${rows.length} College footprints in ${Math.round(performance.now()-started)} ms. seen: looked at by the earlier visual audit. invis/thru: rays stopped more than ${limits.gap} m before, or reaching, a drawn wall. wins -: no window can be told from the geometry. doors ?: this exterior draws its doors where they cannot be told apart.`);
   }
 }
