@@ -145,3 +145,42 @@ test('the Beebe cartouche and divided fanlight clear the brickwork above its wal
   assert.equal(campusStairHeight(ground,-212.3,z),beebeThreshold);
   assert.ok(campusStairHeight(ground,-211.5,z)>campusStairHeight(ground,-211.1,z));
 });
+
+test('the Beebe pirate flag flies from a pole above the name stone, clear of the stone and the sash',async()=>{
+  const {beebeThreshold}=await import('../dist/beebe-quad-door.js');
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),z=-211.7;
+  const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(key=>[key,new Batch()]));
+  addHazardQuad(geo.buildings[40],ground,batches);
+  const scene=new Group(),ray=new Raycaster();
+  for(const [name,batch] of Object.entries(batches))batch.mesh(scene).name=name;
+  // Level rays from the Quad; a positive offset runs north along the wall, with the cloth.
+  function first(y,north){
+    ray.set(new Vector3(-205,beebeThreshold+y,z-north),new Vector3(-1,0,0));
+    const hit=ray.intersectObjects(scene.children,false)[0],tone=hit.object.geometry.attributes.color,i=hit.face.a;
+    return {name:hit.object.name,x:hit.point.x,light:tone.getX(i)+tone.getY(i)+tone.getZ(i)};
+  }
+  const wall=-212.49,bone=1.9,black=.1;
+  // The raked pole stands further off the wall the higher it is met.
+  const pole=[4,4.3,4.9].map(y=>first(y,0));
+  for(const hit of pole)assert.equal(hit.name,'trim');
+  assert.ok(pole[0].x>wall+.4&&pole[1].x>pole[0].x+.25&&pole[2].x>pole[1].x+.5,'pole rakes up and out');
+  // Black cloth with a white skull, dark eye sockets and crossed bones beneath.
+  const skull=first(4.462,.69);
+  assert.ok(skull.x>wall+1.2&&skull.light>bone,'white skull well out from the wall');
+  const corner=first(4.83,.12);
+  assert.ok(corner.x>wall+1&&corner.light<black,'black cloth');
+  let socket=0,crossed=0;
+  for(let n=.60;n<=.95;n+=.01){
+    const hit=first(4.45,n);
+    if(hit.x>wall+1&&hit.light<black)socket++;
+  }
+  for(let n=.35;n<=1.15;n+=.01){
+    const hit=first(4.13,n);
+    if(hit.x>wall+.9&&hit.light>bone)crossed++;
+  }
+  assert.ok(socket>6&&crossed>8,'eye sockets and bones');
+  // Neither the name stone nor the sash beside the hoist is hidden behind it.
+  for(const n of [-.5,0,.5])assert.ok(Math.abs(first(3.6,n).x-(wall+.31))<.03,'name stone');
+  for(const y of [4.1,4.6,5.2])assert.ok(first(y,-.3).x<wall+.2,'sash');
+  assert.ok(first(5.3,.3).x<wall+.2,'sash above the cloth');
+});

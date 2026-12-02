@@ -1,6 +1,7 @@
 // Original visitor-side elevation after an alum's head-on photograph of Beebe.
 // The door centre is the existing walk-in target. Profiles and finish colours
-// are estimated from the photo. The folded flag records its historical view.
+// are estimated from the photo. A former resident places the pirate flag on a
+// pole fixed to the wall above the name stone; its sizes are estimates.
 export const beebeThreshold=47.25;
 
 export function addBeebeQuadDoor(f,station,{bricks,trim,doors}){
@@ -139,9 +140,8 @@ export function addBeebeQuadDoor(f,station,{bricks,trim,doors}){
     x+=.116;
   }
 
-  // Green sash immediately over the cartouche. The folded keepsake hangs
-  // through the lower sash and gathers on the sill; only a glimpse of its
-  // white device is visible, with no flagpole or fully displayed design.
+  // Green sash immediately over the cartouche. The flagpole's bracket sits
+  // on the sill stone between the two, covering neither.
   box(-.565,.565,3.785,5.55,.007,.096,pale);
   rect(-.493,.493,3.825,5.505,.11,'#28473c');
   for(const [i,c] of ['#69807a','#667b77','#788a80','#75867d','#71837b','#829388'].entries()){
@@ -158,16 +158,48 @@ export function addBeebeQuadDoor(f,station,{bricks,trim,doors}){
     tri([x,base,.226],[x+.131,base,d],[x,tip,.082],shade);
     tri([x-.131,base,d],[x,base,.226],[x,tip,.082],light);
   }
-  const cloth=[
-    [-.058,.039,4.604,.148],[-.041,.069,4.45,.164],[-.053,.029,4.24,.179],
-    [-.064,.011,3.99,.17],[-.046,.051,3.808,.198],[-.016,.079,3.788,.222]
-  ];
-  const fold=(row,k)=>[row[0]+k*(row[1]-row[0]),row[2],row[3]+(k===.56?.023:0)];
-  for(let i=1;i<cloth.length;i++)for(const [l,r,c] of [[0,.56,'#22282a'],[.56,1,'#373b37']]){
-    quad(fold(cloth[i-1],l),fold(cloth[i-1],r),fold(cloth[i],r),fold(cloth[i],l),c);
+  // The pirate flag as a former resident describes it: a short pole fixed to
+  // the wall just above the name stone, raked up and out over the steps. The
+  // 1.7 m pole at 45 degrees and the 0.9 by 1.5 m cloth are estimates, as is
+  // the plain skull and crossed bones. The cloth is held still in a light
+  // breeze along the wall, so its device faces the Quad lawn.
+  const rake=Math.SQRT1_2,foot=[0,3.76,.19],reach=1.7,hoist=.9,fly=1.5,cs=.906,sn=.423;
+  box(-.05,.05,3.732,3.79,.177,.20,'#2c2f2d');
+  const pole=(k,t)=>[.017*Math.cos(t),foot[1]+rake*(k+.017*Math.sin(t)),foot[2]+rake*(k-.017*Math.sin(t))];
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2,b=a+Math.PI/2;
+    quad(pole(0,a),pole(0,b),pole(reach,b),pole(reach,a),i%2?'#8f918a':'#b9bbb3');
   }
-  tri([-.041,4.214,.205],[-.007,4.231,.210],[-.018,4.195,.211],'#c8c6ad');
-  stroke([-.049,4.172],[-.014,4.186],.009,.211,'#c8c6ad');
+  quad(...[0,1,2,3].map(i=>pole(reach,i*Math.PI/2)),'#b9bbb3');
+  // a runs out along the fly and b up the hoist; o lifts the device off the
+  // cloth. The cloth sags a little and billows across its own plane.
+  const flag=(a,b,o=0)=>{
+    const k=reach-.05-hoist+b,sag=sn*a+.05*a*a,w=.03*Math.sin(3.3*a)+o;
+    return [cs*a+sn*w,foot[1]+rake*(k-sag+cs*w),foot[2]+rake*(k+sag-cs*w)];
+  };
+  for(let i=0;i<8;i++){
+    const a=i*fly/8,b=a+fly/8;
+    quad(flag(a,0),flag(b,0),flag(b,hoist),flag(a,hoist),i%2?'#1b1d1f':'#141618');
+  }
+  const bone='#e9e6da',ink='#141618';
+  const mark=(pts,color,o)=>{for(let i=2;i<pts.length;i++)tri(flag(...pts[0],o),flag(...pts[i-1],o),flag(...pts[i],o),color);};
+  const skull=[[.75,.74],[.85,.712],[.925,.645],[.952,.555],[.915,.47],[.86,.44],[.84,.335],
+    [.66,.335],[.64,.44],[.585,.47],[.548,.555],[.575,.645],[.65,.712]];
+  for(const side of [-1,1]){
+    const o=side*.01,over=side*.018;
+    for(const [p,q] of [[[.47,.10],[1.03,.34]],[[.47,.34],[1.03,.10]]]){
+      const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,h=.026;
+      const at=g=>[p[0]+dx*g,p[1]+dy*g];
+      for(const [[x0,y0],[x1,y1]] of [[p,at(.5)],[at(.5),q]]){
+        mark([[x0+nx*h,y0+ny*h],[x1+nx*h,y1+ny*h],[x1-nx*h,y1-ny*h],[x0-nx*h,y0-ny*h]],bone,o);
+      }
+      for(const [x,y] of [p,q])for(const k of [-1,1])mark(ellipse(x+k*nx*.032,y+k*ny*.032,.04,.04,5),bone,o);
+    }
+    mark(skull,bone,o);
+    for(const k of [-1,1])mark(ellipse(.75+k*.088,.55,.06,.055,6),ink,over);
+    mark([[.75,.478],[.718,.415],[.782,.415]],ink,over);
+    for(const x of [.705,.75,.795])mark([[x-.007,.335],[x+.007,.335],[x+.007,.39],[x-.007,.39]],ink,over);
+  }
 
   // Forged handrails flank the same three treads that carry the visitor.
   // Each folds down at the foot and returns into the wall at the landing.
