@@ -30,7 +30,7 @@ export const exteriorLookouts={
   "french-carriage-house":[686.13,532.4,663.8,548.3,-0.07],
   "french-house":[698.7,564.9,686.88,567.57,-0.09],
   "global-flora":[294,-55,289,-37,-0.14],
-  "green-hall":[51.65,40.05,29.48,2.88,-0.07],
+  "green-hall":[-52,-8,16.6,22,-0.2],
   "hallowell-house":[743.24,322.3,727.4,305.6,-0.107],
   "harambee-house":[-104.3,276.2,-98,261.8,-0.09],
   "health-services":[282.45,29.55,295.4,24.4,-0.16],

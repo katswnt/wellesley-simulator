@@ -432,6 +432,13 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     box(u,v,.045,.045,lo+2.03,lo+3.1,shadow);
   }
   for(const u of [-13.1,30.7])for(const v of [10.6,39.6])lantern(u,v,66.5);
+  // The sundial on the courtyard lawn, east of the centre path: a stone pedestal on a step, with a bronze gnomon.
+  {
+    const u=15.4,v=31,y=ground(u,v);
+    box(u,v,1.1,1.1,y-.05,y+.12,shadow);box(u,v,.46,.46,y+.12,y+.26,stone);
+    box(u,v,.3,.3,y+.26,y+.98,stone);box(u,v,.52,.52,y+.98,y+1.08,stone);
+    tri(trim,[[u,y+1.085,v-.2],[u,y+1.085,v+.2],[u,y+1.33,v-.2]],'#5d6b62');
+  }
   // Annex roofs step with the hillside, leaving the open court beside Severance.
   ridge(-48.6,38,-35.2,80.5,57.5,63.3,true);
   ridge(-54.2,80.3,-19.0,91.05,53.5,59.0,false,3.3);
