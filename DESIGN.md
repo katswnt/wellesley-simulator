@@ -145,7 +145,7 @@ Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera'
 | Davis Museum | 76 | 235,946 |
 | Science Center | 81 | 249,668 |
 
-The whole site is 1.9 MB to download with Brotli. Frame time on High at a device pixel ratio of 2 has not been measured on a real graphics card: the build machines draw in software, so their timings say nothing about a visitor's device. To be measured by the owner. Triangle and draw-call counts for single landmarks have not been taken.
+The whole site is 2.0 MB to download with Brotli. Script bundles, images and fonts have content-hashed addresses and are cached for a year. Frame time on High at a device pixel ratio of 2 has not been measured on a real graphics card: the build machines draw in software, so their timings say nothing about a visitor's device. To be measured by the owner. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 240,533 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
 
 ## Devices
 

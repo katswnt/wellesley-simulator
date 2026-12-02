@@ -39,8 +39,8 @@ Still open:
 
 - [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. Needs the owner's photographs.
 - [ ] Frame time at the starting view on High at a device pixel ratio of 2, measured on a real graphics card and written into `DESIGN.md`.
-- [ ] Triangle and draw-call counts for single landmarks.
-- [ ] Images, fonts and the stylesheet get content-hashed names and long cache headers, as the script bundles already have. Some image names are built at run time, so this needs a manifest.
+- [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
+- [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [ ] Lighting checked by eye at morning, noon, golden hour and night.
 - [ ] Hoop rolling: difficulty judged by a person, graduation robes during the race, a walk to the start instead of being set down there, and a version for the 2D map.
@@ -126,8 +126,8 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Documentation that has drifted
 
 - [ ] `ROOM-SOURCES.md` says 47 buildings have reference-based interior scenes. 29 have a room-specific scene; the other 18 use only templates or generated studies.
-- [ ] `DATA-SOURCES.md` gives 9 water polygons, 13 bridge-tagged paths, 3 measured decks and 12 arrival points. The data has 11, 17, 7 and 13 since the eastern extension.
-- [ ] `README.md` says 115 trees can be identified. The map lists 116.
+- [x] `DATA-SOURCES.md` now gives the water polygons (11), bridge-tagged ways (17) and measured decks (7) the data has.
+- [ ] `DATA-SOURCES.md` says there are 12 arrival points. Recount them and correct the figure.
 - [ ] `PASSAGE-AUDIT.md` omits three passages that exist in code: the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
 
 ### Rough edges
@@ -146,7 +146,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 To add when the place each one belongs to is built.
 
-- [ ] A warning when you try to swim in Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
+- [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
 - [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
 - [ ] The rare books room and the archives in Clapp Library.
 - [ ] The carillon plays "America the Beautiful".
