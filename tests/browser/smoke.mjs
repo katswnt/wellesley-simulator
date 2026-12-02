@@ -77,13 +77,13 @@ async function testDevice({name,width,height,mobile}) {
       await page.setViewportSize({width,height});
     }
     await page.locator('#titleCustomize').click();
-    const character=page.getByRole('dialog',{name:'Character',exact:true});
+    const character=page.getByRole('dialog',{name:'Dress your explorer',exact:true});
     await character.waitFor();
     await character.locator('canvas').waitFor();
-    const shirt=character.getByRole('button',{name:'T-shirt',exact:true});
-    await shirt.click();
-    assert.equal(await shirt.getAttribute('aria-pressed'),'true');
-    await character.getByRole('button',{name:'Rotate character right'}).click();
+    const coat=character.getByRole('button',{name:'Coat: Spruce',exact:true});
+    await coat.click();
+    assert.equal(await coat.getAttribute('aria-pressed'),'true');
+    await character.getByRole('button',{name:'Turn the explorer to the right'}).click();
     await capture(page,name+'-character');
     await character.getByRole('button',{name:'Done',exact:true}).click();
     await page.locator('#titleAtlas').click();

@@ -46,7 +46,7 @@ test('circuit advances in order and has distinct Regular and Abilities results',
   assert.equal(race.state.mode,'fun');
   race.update(sample(300,250));assert.equal(race.state,null,'Teleport cancels a run');
 });
-test('local result survives a failed leaderboard request and publishing requires a name', async()=>{
+test('finished runs are ranked on this device and the circuit never uses the network', async()=>{
   class El extends EventTarget {
     constructor(tag){super();this.tag=tag;this.style={};this.children=[];this.classList={add(){}};}
     setAttribute(){} append(...nodes){this.children.push(...nodes);} replaceChildren(...nodes){this.children=nodes;}
@@ -54,51 +54,60 @@ test('local result survives a failed leaderboard request and publishing requires
     find(fn){if(fn(this))return this; for(const child of this.children){const found=child.find(fn);if(found)return found;}}
   }
   globalThis.window=new EventTarget();
-  let hosted=false;
-  const doc={createElement:tag=>new El(tag),querySelector:()=>hosted};
+  const doc={createElement:tag=>new El(tag),querySelector(){throw Error('The circuit must not look for page markers');}};
   globalThis.document=doc;
-  const container=new El('section'), values=new Map(), requests=[];
+  const container=new El('section'), values=new Map();
   globalThis.localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
-  let connection=false;
-  globalThis.fetch=async(url,options)=>{
-    requests.push({url,options});
-    if(!connection)throw Error('Offline');
-    return new Response(JSON.stringify({times:[]}),{headers:{'content-type':'application/json'}});
-  };
+  const originalFetch=globalThis.fetch;
+  let requests=0;
+  globalThis.fetch=async()=>{requests++;throw Error('The circuit must not use the network');};
   const originalPerformance=globalThis.performance;
   let ms=0;
   Object.defineProperty(globalThis,'performance',{value:{now:()=>ms},configurable:true});
-  const start=course[0].line[0];
   const arrivals=[];
   const game={state:sample(500,400),pause(){this.state.active=false;},resume(){this.state.active=true;},
     teleport(x,z,yaw){arrivals.push([x,z]);this.state=sample(x,z,{yaw});}};
   const circuit=createCircuit({container,geo,game,world:{}});
-  try{
-    circuit.open(); await new Promise(r=>setImmediate(r));
-    const startButton=container.find(el=>el.textContent==='Start at Galen Stone Tower');
-    assert.equal(requests.length,0,'Static mode skips the shared leaderboard');
-    hosted=true;assert.ok(startButton);startButton.onclick();
-    assert.deepEqual(arrivals,[[-26.9,21.2]],'Start at the circuit gate independently of the atlas arrival');
-    let last=start;
+  const lap=(pace,move={})=>{
+    let last=circuit.course[0].line[0];
     for(const leg of circuit.course)for(const point of leg.line.slice(1)){
-      ms+=Math.max(1,Math.hypot(point[0]-last[0],point[1]-last[1])/4*1000);
-      game.state=sample(...point);circuit.update(game.state);last=point;
+      ms+=Math.max(1,Math.hypot(point[0]-last[0],point[1]-last[1])/pace*1000);
+      game.state=sample(...point,move);circuit.update(game.state);last=point;
     }
-    await new Promise(r=>setImmediate(r));
-    assert.ok(circuit.state.done);
-    assert.ok([...values.keys()].some(key=>key.endsWith('.regular')));
-    assert.ok(container.find(el=>el.textContent==='Campus leaderboard is offline.'));
-    assert.equal(requests.some(r=>r.options.method==='POST'),false);
-    container.find(el=>el.textContent==='Close').onclick();
-    connection=true;circuit.open(); await new Promise(r=>setImmediate(r));
-    const form=container.find(el=>el.tag==='form');assert.equal(form.hidden,false);
-    const name=form.find(el=>el.tag==='input');name.value='Campus walker';
-    await form.onsubmit({preventDefault(){}});
-    const req=requests.find(r=>r.options.method==='POST');
-    assert.equal(req.url,'/api/hop?mode=regular');
-    const data=JSON.parse(req.options.body);
-    assert.equal(data.name,'Campus walker');assert.equal(data.ms,circuit.state.elapsed);assert.match(data.dev,/^[0-9a-f]{32}$/);
+    assert.ok(circuit.state.done);return circuit.state.elapsed;
+  };
+  const board=()=>container.find(el=>el.className==='board');
+  const listed=()=>board().find(el=>el.tag==='ol').children.map(li=>li.textContent);
+  const status=()=>board().find(el=>el.tag==='p').textContent;
+  const clock=t=>{const tenths=Math.floor(t/100);return Math.floor(tenths/600)+':'+String(Math.floor(tenths/10)%60).padStart(2,'0')+'.'+tenths%10;};
+  try{
+    circuit.open();
+    assert.ok(container.find(el=>el.textContent==='Best times on this device'));
+    assert.deepEqual(listed(),[]);assert.equal(status(),'No Regular times yet.');
+    container.find(el=>el.textContent==='Start at Galen Stone Tower').onclick();
+    assert.deepEqual(arrivals,[[-26.9,21.2]],'Start at the circuit gate independently of the atlas arrival');
+    const slow=lap(4);
+    assert.deepEqual(listed(),[clock(slow)]);assert.equal(status(),'');
+    container.find(el=>el.textContent==='Run again').onclick();
+    const fast=lap(6);
+    assert.ok(fast<slow);
+    assert.deepEqual(listed(),[clock(fast),clock(slow)],'Fastest first');
+    assert.ok(container.find(el=>el.tag==='p'&&el.textContent.endsWith('Best on this device '+clock(fast))));
+    const category=board().find(el=>el.tag==='select');
+    category.value='fun';category.onchange();
+    assert.deepEqual(listed(),[]);assert.equal(status(),'No Abilities times yet.');
+    container.find(el=>el.textContent==='Run again').onclick();
+    const ridden=lap(8,{riding:true});
+    assert.equal(board().find(el=>el.tag==='select').value,'fun','A finished run opens on its own category');
+    assert.deepEqual(listed(),[clock(ridden)]);
+    assert.deepEqual(Object.fromEntries(values),{
+      'wellesley.landmark-circuit.v1.regular':JSON.stringify([fast,slow]),
+      'wellesley.landmark-circuit.v1.fun':JSON.stringify([ridden]),
+    },'Only the two lists of times are stored');
+    assert.equal(container.find(el=>['form','input'].includes(el.tag)),undefined,'Nothing asks for a name');
+    assert.equal(requests,0);
   }finally{
-    circuit.dispose();Object.defineProperty(globalThis,'performance',{value:originalPerformance,configurable:true});
+    circuit.dispose();globalThis.fetch=originalFetch;
+    Object.defineProperty(globalThis,'performance',{value:originalPerformance,configurable:true});
   }
 });

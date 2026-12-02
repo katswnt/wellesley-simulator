@@ -1,4 +1,4 @@
-"""Serve the editable campus modules for local development or a Sites preview."""
+"""Serve the editable campus modules for local development."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer

@@ -1,0 +1,143 @@
+# Design
+
+What this simulator is, where its edges are, and how it should look and play. Every figure below comes from the repository at the time of writing, and the file that holds it is named beside it. Anything that could not be established from the repository is marked “to be confirmed by the owner”.
+
+## Name
+
+Wellesley College Simulator. The site name given to search engines is “Wellesley Simulator”, and the public address is `wellesleysimulator.katswint.com`. Whether the name itself should change is to be confirmed by the owner.
+
+## Look and feel, in the owner’s words
+
+> I'm having fun making it obsess over fidelity
+
+> fully 100% high fidelity finish the exterior before we work on interiors
+
+> accent color all over the site has to be made that wellesley blue
+
+> just change it now and we can make it cute later
+
+## Bounds
+
+| | |
+| --- | --- |
+| Origin | longitude −71.3055°, latitude 42.2932° (WGS84), about 30 m from Galen Stone Tower |
+| Axes | local metres, `x` east and `z` south |
+| Play area | `x` −1,020 to 930 and `z` −510 to 1,200: 1,950 m east to west by 1,710 m north to south |
+| Corners | about 42.2978° N to 42.2824° N and 71.3179° W to 71.2942° W, from the projection in [DATA-SOURCES.md](DATA-SOURCES.md) |
+| Terrain | 131 × 115 elevation samples on a 15 m grid, USGS 3DEP |
+| Contents | 406 mapped building footprints, 578 paths, 5,167 trees, and 11 water outlines including Lake Waban |
+
+Source: `geo.origin`, `geo.bounds` and `geo.dem` in [dist/map-data.js](dist/map-data.js). Interiors are modelled but switched off in the public build by `interiorsOpen` in [dist/release.js](dist/release.js).
+
+## Landmarks
+
+The thirteen entries of `geo.landmarks`, in order. Positions are local metres.
+
+| Landmark | id | x | z |
+| --- | --- | ---: | ---: |
+| Galen Stone Tower | `galen-stone-tower` | 16.6 | 26 |
+| Green Hall | `green-hall` | 20 | 2 |
+| Tower Court | `tower-court` | −266 | 55 |
+| Lake Waban | `lake-waban` | −209 | 180 |
+| Davis Museum | `davis-museum` | −150 | −55 |
+| Houghton Chapel | `houghton-chapel` | 79 | 189 |
+| Whitin Observatory | `whitin-observatory` | 244 | −191 |
+| Clapp Library | `clapp-library` | −75 | 184 |
+| Lulu Chow Wang Campus Center | `campus-center` | −277 | −144 |
+| Severance Green | `severance-green` | −132 | 65 |
+| Wellesley College Botanic Gardens | `botanic-gardens` | 206 | −262 |
+| Science Center | `science-center` | 215 | −89 |
+| Hazard Quadrangle | `hazard-quadrangle` | −184 | −287 |
+
+Eight of them are the named starting points on the campus map ([dist/places.js](dist/places.js)): Galen Stone Tower, Lake Waban, Tower Court, Davis Museum, Houghton Chapel, Science Center, Hazard Quadrangle and the Lulu Chow Wang Campus Center.
+
+### Buildings with hand-built exteriors
+
+`node tools/exterior-checks.mjs` follows 72 College footprints and records which module draws each one. These are drawn, in whole or in part, by a module written for that building or group. Being on this list means the building has its own drawing code. It does not mean the exterior is finished: [ROADMAP.md](ROADMAP.md) holds the open work.
+
+| Buildings | Module in `dist/` |
+| --- | --- |
+| Galen Stone Tower, Green Hall and Founders Hall | `tower.js`, `green-hall.js`, `founders-entry.js`, `green-drive-arches.js` |
+| Tower Court, Claflin Hall and Severance Hall | `tower-court.js`, `tower-court-drive.js`, `tower-court-figure.js` |
+| Hazard Quadrangle: Beebe, Cazenove, Pomeroy and Shafer Halls | `quad-exteriors.js`, `beebe-court-bay.js`, `beebe-pavilion.js`, `beebe-quad-door.js` |
+| Munger Hall; Bates, Freeman and McAfee Halls; Stone-Davis Hall; Lake House; Casa Cervantes; Dower House; Homestead and Instead; French House; Cedar Lodge | `residence-exteriors.js`, `munger-court.js` |
+| French House carriage house | `french-carriage-exterior.js` |
+| Clapp Library | `library-and-sculpture.js` |
+| Davis Museum and Collins Cinema | `davis-museum.js`, `collins-terrace.js` |
+| Jewett Arts Center | `jewett-arts.js` |
+| Pendleton West | `pendleton-west.js` |
+| Lulu Chow Wang Campus Center | `wang-campus-center.js` |
+| Science Center and Global Flora | `science-exteriors.js`, `global-flora-exterior.js` |
+| Whitin Observatory and Whitin House | `whitin-exterior.js`, `whitin-house.js` |
+| Houghton Chapel steeple | `houghton-steeple.js` |
+| Keohane Sports Center court | `keohane-court.js` |
+| Butler Boathouse | `butler-exterior.js` |
+| Shakespeare, Tau Zeta Epsilon and Zeta Alpha houses | `society-exteriors.js`, `zeta-alpha-exterior.js` |
+| Kao Health and Counseling Center and Simpson Cottage | `kao-center-exterior.js`, `campus-house-exteriors.js` |
+| Slater International Center; Weaver, Hallowell, Horton and Cheever Houses; West Lodge | `campus-house-exteriors.js`, `faculty-house-exteriors.js` |
+| Ridgeway apartments and Shepard House | `faculty-east-exteriors.js` |
+| President’s House, Services Building and the science modular buildings | `services-and-housing-exteriors.js` |
+| Waban House | `waban-exterior.js` |
+| Nehoiden Golf House porch | `golf-porch.js` |
+| Weston Terrace faculty housing | `weston-terrace.js` |
+| Acorns, Alumnae Hall, Billings Hall and Schneider Center, Campus Police, Child Study Center, Continuing Education, Davis Parking Facility, Distribution Center, Fiske House, Harambee House, Physical Plant, Wellesley College Club, Wellesley Community Children’s Center | `campus-public-facades.js` |
+
+East Lodge, Nehoiden House, the rest of Pendleton Hall and ten unnamed outbuildings use the general wall builder in `campus-buildings.js` with their surveyed roofs. Footprints outside the College are drawn as plain town massing.
+
+## Palette
+
+**Site and interface** (`:root` in [dist/styles.css](dist/styles.css)).
+
+| Role | Colour |
+| --- | --- |
+| Blue ink: text, accents, the shield and the footer bar | `#0f3d8c` |
+| Dark blue | `#0c3172` |
+| Cream paper: page and card background | `#f8f5e9` |
+| Rule lines | `#cdc9b8` |
+| Rust, used sparingly | `#a64a31` |
+
+Typefaces: Baskervville for the wordmark and headings, DM Sans for labels and controls. Both ship with the site.
+
+**Campus**, as named in the exterior modules.
+
+| Material | Colours |
+| --- | --- |
+| Brick | tower `#986957`, Green Hall `#895b4c`, Founders entry `#985f4f`, society houses `#b87962`, Davis Museum `#bf8675` |
+| Limestone and stone | Green Hall `#c5baaa`, tower `#c7bba7`, Tower Court `#ddd2bd`, Clapp Library `#e3d8c6` |
+| Slate | Green Hall `#6b7276`, Tower Court `#737b83`, Hazard Quadrangle `#818a8b` |
+| Copper | Tower Court `#7ca99d`, Hazard Quadrangle `#85a79b`, Houghton steeple `#4c605e` |
+
+**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#79b0da` over a `#d6e4e0` horizon, dusk `#787eab` over `#ffc7a3`, night `#17233e` over `#56657b`.
+
+## Art direction
+
+The campus should look like Wellesley, measured and not invented.
+
+- The ground is the MassGIS spring 2025 aerial photograph laid over measured terrain.
+- Building roofs come from the 2021 USGS lidar survey. Façades follow the photographs and records listed in [DATA-SOURCES.md](DATA-SOURCES.md).
+- Trees stand where the survey found them, and 115 carry their botanical names.
+- The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. Distance fades into fog of the horizon colour.
+- Light is one sun and one sky light. By default both follow the hour in Wellesley. Fixed day, dusk and night are available.
+- There is no post-processing pass.
+- The interface follows the campus map page: a cream paper card over the map, the Baskervville wordmark with the blue shield, DM Sans labels, blue ink and a blue footer bar. The final layout of the first screen and the in-game controls is to be confirmed by the owner.
+- Character and bicycle design: to be confirmed by the owner.
+
+## Signature mechanic
+
+Hoop rolling, the College's spring tradition, planned to replace the timed landmark circuit
+
+**Status: not yet built.** What ships today is the timed landmark circuit: 1.08 km through five landmarks, from Galen Stone Tower to the Davis Museum, Tower Court, Lake Waban, Clapp Library and back ([dist/circuit.js](dist/circuit.js)). The rules of the hoop roll are to be confirmed by the owner.
+
+## Devices
+
+| | |
+| --- | --- |
+| Desktop | keyboard and mouse, drawn with WebGL 2, or WebGL 1 where 2 is missing |
+| Touch phones | on-screen controls |
+| Without WebGL | a 2D map over the aerial photograph, for walking and cycling |
+| Checked before every deploy | 1366 × 768 desktop, 390 × 844 touch phone, and that phone with WebGL refused ([tools/boot-check.mjs](tools/boot-check.mjs)) |
+| Supported browsers and a frame-rate target | to be confirmed by the owner |
+
+## Host
+
+A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no server, database or account. The only request to another origin is the optional weather observation from `api.weather.gov`. [Deployment and rollback](DEPLOYMENT.md)

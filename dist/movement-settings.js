@@ -24,15 +24,15 @@ const abilityLabels = {
 
 const keys = new Map();
 for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-  // H opens the circuit, M/Y control the map, and N/T are reserved for notes and tag.
-  if (!['H','M','N','T','Y'].includes(letter)) keys.set('Key'+letter,letter);
+  // H opens the circuit and M/Y control the map.
+  if (!['H','M','Y'].includes(letter)) keys.set('Key'+letter,letter);
 }
 for (const digit of '0123456789') keys.set('Digit'+digit,digit);
 for (const [code,label] of Object.entries({
   Space:'Space', ShiftLeft:'Shift',
   Backquote:'Backquote', Minus:'Minus', Equal:'Equals', BracketLeft:'Left bracket',
   BracketRight:'Right bracket', Backslash:'Backslash', Semicolon:'Semicolon',
-  Quote:'Quote', Comma:'Comma', Period:'Period'
+  Quote:'Quote', Comma:'Comma', Period:'Period', Slash:'Slash'
 })) keys.set(code,label);
 
 export const movementKeyLabel=code=>keys.get(code)??code;

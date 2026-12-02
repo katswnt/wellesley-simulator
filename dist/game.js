@@ -1,11 +1,11 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createAvatar, parseLook} from './player.js';
+import {createExplorer} from './explorer.js';
+import {saveOutfit} from './explorer-outfit.js';
 import {createTouchInput} from './touch-input.js';
 import {bikeControls} from './bike-input.js';
 import {createWebSwing,createWebAimHUD} from './web-swing.js';
 import {createParkour} from './parkour.js';
-import {poseTraversal} from './traversal-pose.js';
-import {createWaterState,createWaterPose,waterSpeed} from './swimming.js';
+import {createWaterState,waterSpeed} from './swimming.js';
 import {createWaterTrail} from './water-trail.js';
 import {loadMovementSettings, saveMovementSettings, movementDefaults, assignBinding} from './movement-settings.js';
 
@@ -31,10 +31,6 @@ function readCameraMode() {
   } catch {}
   return 'explore';
 }
-function appearanceOf(look) {
-  const {sex,top,hair,color} = parseLook(look);
-  return {style:sex === 'f' ? 'ponytail' : 'short', top:top === 'h' ? 'hoodie' : 'tee', hair, color};
-}
 function remember(key, value) {
   try { localStorage.setItem(key,value); } catch {}
 }
@@ -44,7 +40,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
   const canvas = renderer.domElement;
   const parkour = createParkour(world);
   const settings = loadMovementSettings();
-  const waterState=createWaterState(),waterPose=createWaterPose(),waterTrail=createWaterTrail(world.scene);
+  const waterState=createWaterState(),waterTrail=createWaterTrail(world.scene);
   const waterAt=world.waterSample??(()=>null);
   const hand = new THREE.Vector3();
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3();
@@ -52,7 +48,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
   // On open ground the wheels sample many tyre contacts per frame. Roof queries
   // are only necessary once the rider is actually above the terrain surface.
   const rideHeight = (x,z,ref=pos.y) => roofContact||world.bridgeHeight?.(x,z)!=null ? parkour.support(x,z,ref) : groundHeight(x,z);
-  const avatar = createAvatar({scene:world.scene,ground:rideHeight,spotFree:(x,z)=>!waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)});
+  const avatar = createExplorer({scene:world.scene,ground:rideHeight,spotFree:(x,z)=>!waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)});
   const swing = createWebSwing({...world,canWalkAt:parkour.canOccupy,supportHeight:parkour.support});
   const webHUD=createWebAimHUD(swing,camera,canvas);
   let webHeld=false;
@@ -83,8 +79,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
   });
   function refreshVisibility() {
     const hide = screen === 'title';
-    avatar.body.visible = !hide && cameraMode !== 'first-person';
-    avatar.bikeMesh.visible = !hide;
+    avatar.show(!hide && cameraMode !== 'first-person', !hide);
     touch.sync();
   }
   function currentState() {
@@ -93,7 +88,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
       move:waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
       touchInput:touch.detected, webEnabled:settings.abilities.web, glideEnabled:settings.abilities.glide,
       airborne, gliding, charging, charge, assistCount, traversal:parkour.mode, swinging:swing.active, speed:avatar.riding ? avatar.speed : Math.hypot(velocity.x,velocity.z),
-      webMode:webMode(), vy:jumpVelocity, look:avatar.look, cameraMode};
+      webMode:webMode(), vy:jumpVelocity, outfit:avatar.outfit, cameraMode};
   }
   function notify() {
     if (lastRiding !== avatar.riding) {
@@ -160,7 +155,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
     const spawn = world.findSpawn ? world.findSpawn(x,z) : {x,z};
     pos.set(spawn.x, Math.max(groundHeight(spawn.x,spawn.z),world.bridgeHeight?.(spawn.x,spawn.z)??-Infinity),spawn.z);
-    waterState.reset();waterPose.reset();waterTrail.reset();
+    waterState.reset();waterTrail.reset();
     const offset = Math.hypot(x-pos.x,z-pos.z);
     yaw = bearing ?? (offset > 2 ? Math.atan2(x-pos.x,z-pos.z) : Math.PI);
     facing = yaw;
@@ -171,8 +166,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     jumpVelocity = 0;
     airborne = launched = gliding = false;
     jumps = 0; roofContact = false; parkour.reset();
-    avatar.reset(pos, facing);
-    avatar.update(0, frameElapsed, {pos, prePos:pos, vel:velocity, facing, lean:0});
+    avatar.place(pos, facing);
     moveCamera(true,0);
     notify();
     return true;
@@ -188,18 +182,9 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     return true;
   }
   function setAppearance(changes = {}) {
-    const current = appearanceOf(avatar.look);
-    for (const key of ['hair','color']) {
-      if (/^#[0-9a-f]{6}$/i.test(changes[key])) current[key] = changes[key].toLowerCase();
-    }
-    if (['ponytail','short'].includes(changes.style)) current.style = changes.style;
-    if (['hoodie','tee'].includes(changes.top)) current.top = changes.top;
-    const look = (current.style === 'ponytail' ? 'f' : 'm') + (current.top === 'hoodie' ? 'h' : 't') +
-      current.hair.slice(1) + current.color.slice(1);
-    avatar.setLook(look);
-    remember('wellesley.look',look);
+    const outfit = avatar.wear(saveOutfit(changes,avatar.outfit));
     notify();
-    return current;
+    return outfit;
   }
   function releaseSwing(jump = false) {
     if (!swing.active) return false;
@@ -232,15 +217,13 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
   function toggleBike() {
     if (screen !== 'play' || airborne || waterState.swimming || waterState.wading) return;
     charging=false; charge=0;
-    if (avatar.mode === 'foot') {
-      // The summoned bike faces the current view. Looking around on foot before
-      // mounting never reverses the meaning of the first forward pedal stroke.
+    if (!avatar.riding) {
+      // The bicycle is wheeled out facing the current view. Looking around on foot
+      // before mounting never reverses the meaning of the first forward pedal stroke.
       facing=yaw;
-      avatar.attach(pos,facing);
-      avatar.whistle(true);
-      if (avatar.mount()) yaw=facing=avatar.yaw;
+      avatar.mount(pos,facing);
     } else {
-      avatar.dismount();
+      avatar.dismount(pos);
     }
     notify();
   }
@@ -429,8 +412,8 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     manualOrbit = Math.max(0,manualOrbit-dt);
     previous.copy(pos);
     if (avatar.riding) {
-      avatar.ride(dt,bikeControls(right,forward,sprint));
-      facing = avatar.yaw;
+      avatar.pedal(dt,pos,bikeControls(right,forward,sprint));
+      facing = avatar.heading;
       if (!manualOrbit && avatar.speed > 0.3) yaw += angleDelta(yaw,facing)*blend(3.2,dt);
     } else if (swing.active) {
       const steerX = forward*Math.sin(yaw) - right*Math.cos(yaw);
@@ -468,7 +451,6 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
       velocity.z = THREE.MathUtils.lerp(velocity.z,vz,acceleration);
       pos.x += velocity.x*dt;
       pos.z += velocity.z*dt;
-      avatar.pushOut(pos);
     }
     proposed.copy(pos);
     const oldMode=parkour.mode;
@@ -530,13 +512,12 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
       else if(Math.hypot(velocity.x,velocity.z)>.15)
         facing+=angleDelta(facing,Math.atan2(velocity.x,velocity.z))*blend(15,dt);
     }
-    avatar.update(dt,frameElapsed,{pos,prePos:proposed,vel:velocity,facing,lean:0,air:airborne,vy:jumpVelocity,
-      anchor:swing.anchor,webMode:webMode(),webProgress:swing.progress,gliding});
-    poseTraversal(avatar, charging?'charge':parkour.mode,charging?charge:parkour.progress||0,frameElapsed);
     const speed=Math.hypot(velocity.x,velocity.z);
-    waterPose(avatar,{swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,speed,pos,facing},dt);
+    avatar.animate(dt,{pos,facing,speed,vy:jumpVelocity,airborne,gliding,swinging:swing.active,flying:!swing.active&&webMode()==='launch',
+      hold:charging?'charge':parkour.mode,amount:charging?charge:parkour.progress||0,
+      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth});
     waterTrail.update(pos,facing,speed,waterState,dt);
-    if (swing.active) swing.render(avatar.hand(hand,1));
+    if (swing.active) swing.render(avatar.grip(hand));
     moveCamera(false,dt);
     webHUD.update(settings.abilities.web&&!avatar.riding&&!waterState.swimming,pos,frameElapsed);
     if (frameElapsed-lastReport > 0.12 || lastRiding !== avatar.riding) notify();
@@ -546,7 +527,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     update, teleport, toggleBike, jump, setCamera, setAppearance, setSwing, toggleGlider, setCharging, dropLedge,
     getMovementSettings, setBinding, setAbility, resetMovementSettings, bindTouchJump,
     get cameraMode() {return cameraMode;},
-    get appearance() {return appearanceOf(avatar.look);},
+    get appearance() {return avatar.outfit;},
     start(spawn) {if (spawn) teleport(spawn.x,spawn.z,spawn.yaw,spawn.pitch); else if (screen==='title') teleport(0,0); setScreen('play');},
     pause() {setScreen('pause');}, resume() {setScreen('play');}, title() {setScreen('title');},
     setTouchMove(right,forward) {touchRight=clamp(right,-1,1); touchForward=clamp(forward,-1,1);},
@@ -554,9 +535,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     get state() {return currentState();},
     dispose() {
       abort.abort(); touch.dispose(); swing.dispose(); waterTrail.dispose();webHUD.hide();
-      world.scene.remove(avatar.body,avatar.bikeMesh);
-      avatar.body.geometry.dispose(); avatar.bikeMesh.geometry.dispose();
-      avatar.body.skeleton.dispose(); avatar.bikeMesh.skeleton.dispose();
+      avatar.dispose();
     }
   };
 }
