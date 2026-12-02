@@ -5,7 +5,7 @@ import {addBeebeCourtBay} from './beebe-court-bay.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
-import {arcade,cant,flat,outer,pavilions,plan} from './quad-plan.js';
+import {arcade,arcadeCeiling,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,cant,flat,outer,pavilions,plan,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
@@ -91,12 +91,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
     return [face(...a,dx/l,dz/l,flip*dz/l,-flip*dx/l),l];
   }
-  // Properly recessed openings have a shadowed vertical back plane, an arched
-  // soffit with physical depth, and narrow stone voussoirs along the brick face.
+  // The stone lining returns around each opening. Only the Shafer doorway has a back.
   function arch(f,t,lo,w,h,d,door=false){
     const r=w*.5,rise=h*.33,spring=lo+h-rise,depth=.12,segments=12;
-    f.rect(trim,t-r,t+r,lo,spring,door?'#31423f':'#4c4942',depth-d);
-    if(door)f.rect(doors,t-r*.88,t+r*.88,lo,spring,'#99a99b',depth-d+.015);
+    if(door){
+      f.rect(trim,t-r,t+r,lo,spring,'#31423f',depth-d);
+      f.rect(doors,t-r*.88,t+r*.88,lo,spring,'#99a99b',depth-d+.015);
+    }
     for(const side of [-1,1]){
       const edge=t+side*r;
       trim.quad(f.at(edge,lo,depth),f.at(edge,lo,depth-d),f.at(edge,spring,depth-d),f.at(edge,spring,depth),'#8d7a69');
@@ -107,12 +108,15 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const at=(angle,rad,y,offset)=>f.at(t+Math.cos(angle)*rad,spring+Math.sin(angle)*y,offset);
       const a1=at(a,r,rise,depth),b1=at(b,r,rise,depth),a2=at(a,r,rise,depth-d),b2=at(b,r,rise,depth-d);
       trim.quad(a1,b1,b2,a2,'#817261');
-      trim.tri(a2,b2,f.at(t,spring,depth-d),door?'#3e4740':'#4c4942');
+      if(door)trim.tri(a2,b2,f.at(t,spring,depth-d),'#3e4740');
       trim.quad(a1,b1,at(b,r+.19,rise+.20,depth+.015),at(a,r+.19,rise+.20,depth+.015),k%3===0?sill:sand);
     }
   }
-  // Keep an opening in the measured low south wall of the Cazenove/Pomeroy link.
-  function galleryEdge(x,z){return north&&x>-212.5&&x<-157.15&&z>-281.5&&z<-278;}
+  // Both elevations of the gallery are drawn below, independently of the roof survey.
+  function galleryEdge(x,z){
+    const d=z-outer(x);
+    return north&&x>-212.7&&x<-157.1&&(Math.abs(d)<.55||Math.abs(d-arcadeRear)<.55);
+  }
   const loops=survey.edges;
   function point(i){return [v[3*i]/10,v[3*i+1]/10,v[3*i+2]/10];}
   // End walls meet the facade plane itself. The court edge is the facade.
@@ -153,7 +157,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
-      if(Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9||inZone(u,w)||onCourt(u,w))continue;
+      if(galleryEdge(u,w)||Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9||inZone(u,w)||onCourt(u,w))continue;
       if(Math.abs(u-courtX)<4.4&&w<Math.max(...model.gables)+5&&w>Math.min(...model.gables)-5)continue;
       const head=heightAt(u,w,60);
       for(let y=grade+.68;y+1.72<head-.25;y+=3.42)f.sash(t,y,1.10,1.65);
@@ -272,8 +276,18 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   return true;
 
   function addLink(){
-    // The 1916–19 link spans two named footprints. The seam is internal.
     const slope=-.019;
+    const [rearX,rearZ]=arcadePoint(0,arcadeRear),rear=face(rearX,rearZ,1,slope,slope,-1);
+    const wing=quadOutline(building).poly;
+    const endWall=front>0?[wing.at(-1),wing[0]]:[wing.at(-2),wing.at(-1)];
+    const [wingFace,length]=along(...endWall);
+    wingFace.rect(bricks,0,length,base,arcadeCeiling,brick);
+    // The west hall opens onto the covered floor. Pomeroy keeps its south-wing arrival.
+    const hallDoor=front>0?wingFace:face(-143.50,-257.59,1,-.0203,.0203,1);
+    const station=front>0?length/2:0,threshold=front>0?49.315:hAt(-143.50,-257.59);
+    hallDoor.rect(trim,station-.48,station+.48,threshold,threshold+2.22,sand,.035);
+    hallDoor.rect(doors,station-.42,station+.42,threshold,threshold+2.15,'#929981',.05);
+    // The 1916–19 link spans two named footprints. The seam is internal.
     const {start,end,n,span}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=-3.85;
     const roofBand=(l,r,near,z0,far,z1)=>{
@@ -285,23 +299,39 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const l=front>0?start:-179.3,r=front>0?-188.02:end;
     roofBand(l,r,back,59.40,-6.55,63.1);roofBand(l,r,-6.55,63.1,-10.2,63.1);
     roofBand(l,r,-10.2,63.1,-13.92,59.13);
-    f.rect(bricks,start,end,base,59.17,brick,-13.93);
+    rear.rect(bricks,start,end,ceiling,59.17,brick);
+    const soffit=arcadeCeiling;
+    trim.quad(f.at(start,soffit,.12),f.at(end,soffit,.12),f.at(end,soffit,arcadeRear-.12),f.at(start,soffit,arcadeRear-.12),'#aba18d');
     for(let i=0;i<n;i++){
-      const t=start+(i+.5)*span,r=span*.395,pier=span*.105,edge=start+i*span;
-      f.rect(bricks,edge-pier,edge+pier,base,ceiling,brick);
-      for(let j=0;j<5;j++)f.rect(trim,edge-pier-.03,edge+pier+.03,lo+.1+j*.78,lo+.25+j*.78,sand,.04);
-      arch(f,t,lo,2*r,3.76,3.9);
-      // Recessed doors and sash are visible from the lawn beneath the arcade.
-      if(i%2===1)f.rect(doors,t-.62,t+.62,lo,lo+2.30,'#929981',back+.18);
-      else f.sash(t,lo+.62,1.34,1.48,back+.18);
-      const y0=lo+3.76-3.76*.33;
-      for(let k=0;k<10;k++){
-        const a=Math.PI*k/10,b=Math.PI*(k+1)/10;
-        const l=t+Math.cos(a)*r,r1=t+Math.cos(b)*r;
-        bricks.quad(f.at(l,y0+Math.sin(a)*1.24,0),f.at(r1,y0+Math.sin(b)*1.24,0),
-          f.at(r1,ceiling,0),f.at(l,ceiling,0),brick);
+      const edge=start+i*span,t=edge+span/2,r=span*.395;
+      // Carry the two rows of arches on short piers, leaving the space between them open.
+      for(const row of [f,rear]){
+        const inside=.12-arcadePierDepth;
+        for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
+          for(const d of [.12,inside])row.rect(bricks,l,h,base,ceiling,brick,d);
+          for(let j=0;j<5;j++)row.rect(trim,l,h,lo+.1+j*.78,lo+.25+j*.78,sand,.135);
+          const jamb=l===edge?h:l;
+          bricks.quad(row.at(jamb,base,.12),row.at(jamb,base,inside),row.at(jamb,lo,inside),row.at(jamb,lo,.12),brick);
+        }
+        arch(row,t,lo,2*r,3.76,arcadePierDepth);
+        const rise=3.76*.33,spring=lo+3.76-rise;
+        for(let k=0;k<12;k++){
+          const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
+          const l=t+Math.cos(a)*r,h=t+Math.cos(b)*r;
+          for(const d of [.12,inside])bricks.quad(row.at(l,spring+Math.sin(a)*rise,d),row.at(h,spring+Math.sin(b)*rise,d),
+            row.at(h,ceiling,d),row.at(l,ceiling,d),brick);
+        }
       }
-      trim.quad(f.at(t-r,lo+.015,0),f.at(t+r,lo+.015,0),f.at(t+r,lo+.015,back),f.at(t-r,lo+.015,back),'#a19781');
+      const floorPoint=(u,d)=>{
+        const [x,z]=arcadePoint(u,d);
+        return [x,arcadeLevel(x,z,d,hAt),z];
+      };
+      const depths=[.12,.12-1.5,arcadeRear-.12+1.5,arcadeRear-.12];
+      for(let j=1;j<depths.length;j++){
+        const d0=depths[j-1],d1=depths[j];
+        trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a19781');
+      }
+      if(front>0||t> -179.3)rear.sash(t,55.2,1.11,1.6);
       const wl=front>0?edge:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):edge+span;
       if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,59.42,brick,back);
       if(t>wl+1.2&&t<wr-1.2){
@@ -320,14 +350,14 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const x=-183.65,z=-288.85,w=8.65,d=8.9,y=66.52;
     const corners=[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
     for(let j=0;j<4;j++){
-      const [g,l]=along(corners[j],corners[(j+1)%4]);g.rect(bricks,0,l,base,y+.38,brick);
+      const [g,l]=along(corners[j],corners[(j+1)%4]);g.rect(bricks,0,l,ceiling,y+.38,brick);
       if(j===2||j===0){
-        g.rect(trim,l*.19,l*.81,grade+.22,y-1.09,sand,.09);
-        for(const level of [grade+1.5,grade+5.15,grade+8.8,grade+12.45]){
+        g.rect(trim,l*.19,l*.81,ceiling,y-1.09,sand,.09);
+        for(const level of [grade+5.15,grade+8.8,grade+12.45]){
           g.rect(trim,l*.185,l*.815,level-.27,level-.09,'#a99a7e',.14);
           for(const k of [.275,.425,.575,.725])g.sash(l*k,level,1.03,2.22,.17);
         }
-        for(const t of [.07,.93])for(let h=grade+3.0;h<y-.45;h+=1.28)
+        for(const t of [.07,.93])for(let h=grade+4.28;h<y-.45;h+=1.28)
           g.rect(trim,l*t-.10,l*t+.10,h,h+.34,sand,.05);
         const m=l/2,rad=.38,cy=y+.53;
         bricks.tri(g.at(m-1.02,y+.32,.025),g.at(m+1.02,y+.32,.025),g.at(m,y+1.20,.025),brick);
