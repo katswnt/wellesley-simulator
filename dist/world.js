@@ -15,6 +15,8 @@ import {createGreenDrive} from './green-drive.js';
 import {makeTowerPassages} from './tower-court-passages.js';
 import {addCampusSculptures,clappApproachHeight} from './library-and-sculpture.js';
 import {addLongfellowFountain} from './longfellow-fountain.js';
+import {addBatesPersephone} from './bates-persephone.js';
+import {persephoneBlocks,persephoneCourtContains} from './bates-persephone-site.js';
 import {longfellowBasinContains} from './longfellow-basin.js';
 import * as T from './vendor/three.module.min.js';
 import { geo } from './map-data.js';
@@ -85,7 +87,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }
   function solid(x,z,margin=.35,feet) {
-    if(harambeeEntryBarrier(x,z,feet,ground)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z))return true;
+    if(harambeeEntryBarrier(x,z,feet,ground)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin))return true;
     if(x> -321&&x< -271&&z>149&&z<166&&spoonholders.some(site=>
       site.railAt(x,z)&&(feet??-Infinity)<hAt(...site.a)+1.24))return true;
     if(passageAt(x,z,feet))return false;
@@ -95,7 +97,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
     return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(ground,x,z,feet);
   }
   // Trees, props and grass keep out of covered floors as they do out of walls.
-  const rooted=(x,z,margin)=>solid(x,z,margin)||harambeeEntryPlanting(x,z)||harambeeEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||quadFloor(x,z,ground)!==null||jewettColonnade(x,z)||porchPassage(x,z)||wangUndercroft(x,z);
+  const rooted=(x,z,margin)=>solid(x,z,margin)||harambeeEntryPlanting(x,z)||harambeeEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||persephoneCourtContains(x,z,margin)||quadFloor(x,z,ground)!==null||jewettColonnade(x,z)||porchPassage(x,z)||wangUndercroft(x,z);
   return {hAt,passageAt,walkingGeo,solid,rooted,canTraverse};
 }
 
@@ -148,6 +150,7 @@ export function createWorld(container, context) {
   };
   const waterSample=(x,z,feetY)=>terrain.waterSample(x,z,feetY,bridgeHeight);
   addCampusSculptures(scene,terrain.groundHeight);
+  addBatesPersephone(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
   function canWalk(x,z){return canTraverse(x,z)&&!waterSample(x,z);}
   function findSpawn(x,z) {
