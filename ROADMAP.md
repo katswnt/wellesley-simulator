@@ -12,12 +12,16 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 A public, exterior-only build that looks convincing, with interiors marked as coming soon. This goes out before anything else.
 
-- [ ] Interiors switched off behind one flag, with "Interiors coming soon" wherever a visitor would have entered.
-- [ ] Transfer-size cap tied to Stanford's build removed (`tools/build.mjs`), along with the README text that frames it as a release check.
-- [ ] Town buildings reduced to plain massing.
-- [ ] The most visible exterior defects fixed, landmark buildings first.
+- [x] Interiors switched off behind one flag (`dist/release.js`), with "Interiors coming soon" wherever a visitor would have entered.
+- [x] Transfer-size cap tied to Stanford's build removed (`tools/build.mjs`), along with the README text that frames it as a release check.
+- [x] Town buildings reduced to plain massing.
+- [x] Raw LiDAR roof heights cleaned before drawing (`dist/survey-clean.js`): wall-top spikes on College buildings 159 → 9, roof pits filled.
+- [x] Generic wall path (Pendleton and a few unnamed structures): one floor datum per face, a door at each mapped entrance.
+- [ ] Hazard Quad: collision matches the drawn facades (Beebe's Quad front can be walked through), Shafer wall gaps closed, Pomeroy pavilion face unhidden.
 - [ ] Arches and colonnades walkable wherever the fix is mechanical.
-- [ ] French House entrance corrected. Full accuracy follows in Phase 1, once references are in hand.
+- [ ] Green Hall and Founders: top-row windows sit above the levelled wall; put windows and wall on one height datum.
+- [ ] Roof peaks that are wider than one sample (Stone-Davis) and the dark link masses on Bates, Freeman and McAfee.
+- [ ] French House entrance corrected. Needs the owner to say which wall the front door is on. Full accuracy follows in Phase 1, once references are in hand.
 - [ ] Published from this repository on a host the owner controls.
 
 ## Phase 1: Exterior, to 100% fidelity
