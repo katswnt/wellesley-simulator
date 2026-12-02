@@ -12,7 +12,7 @@ export const hoopRadius=.45;
 // of turning at a run, `down` is wobble per metre descended beyond `free` m/s,
 // `air` is wobble per second off the ground and `ease` is what a steady roll
 // sheds each second. A fallen hoop takes `pickup` seconds within `reach` metres.
-export const hoopRules=Object.freeze({limit:1,turn:.8,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
+export const hoopRules=Object.freeze({limit:1,turn:.65,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
   pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7});
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
