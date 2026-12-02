@@ -81,6 +81,15 @@ Still open:
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
 
+### The explorer
+
+- [ ] Redesign the walker. The December 2026 replacement (long coat, scarf, bobble hat, backpack) was built plain and fast to be the project's own, and it looks rough. Give it a proper design pass: proportions, face and hair, a walk and run that read well from behind, the coat no longer clipping the saddle when riding, and the backpack sitting right when swimming. The bicycle gets the same pass.
+
+### Places
+
+- [ ] Tupelo Lane, named and placed correctly. The map data does not name it. The owner's recollection, supported by the College's annotated campus map, puts it at the road the Zeta Alpha and Tau Zeta Epsilon houses stand on (OpenStreetMap way 9335489). Confirm against a College map, then name it in the place banners and on the minimap.
+- [ ] Tupelo Point as a destination of its own: a named place a visitor can travel to from the map, with the point modelled from references.
+
 ### Campus systems
 
 - [ ] Weather controls: let the player switch between clear skies, rain and snow, in addition to the live observation. The change should show on paths, plants and rooftops.
