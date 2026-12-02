@@ -1,20 +1,43 @@
-// Solar direction at the Wellesley map origin. Coordinates are east, up, south.
-// NOAA fractional-year approximation to declination and equation of time.
-const radians=Math.PI/180;
-const latitude=42.2932*radians, longitude=-71.3055;
-const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+// The sun over the Wellesley map origin, for the live clock. The steps are the
+// textbook ones: declination, equation of time, hour angle, then altitude and
+// azimuth. All angles below are in degrees unless a name says otherwise.
+const DEG=Math.PI/180;
+const sin=a=>Math.sin(a*DEG),cos=a=>Math.cos(a*DEG);
+const site={latitude:42.2932,longitude:-71.3055};
+const eastern=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+// The sun's altitude decides the light: night below civil twilight, dusk while it is low.
+const CIVIL_TWILIGHT=-6,LOW_SUN=10;
+
+// 1.0 at the first midnight (UTC) of the year, counting days and their fractions.
+const dayOfYear=date=>1+(date.getTime()-Date.UTC(date.getUTCFullYear(),0,1))/86400000;
+// The axial tilt seen from the Earth's place on its orbit, which is counted from
+// the December solstice ten days before the new year and nudged for eccentricity.
+function declination(day){
+  const orbit=360/365.24*(day+10)+360/Math.PI*.0167*sin(360/365.24*(day-2));
+  return -Math.asin(sin(23.44)*cos(orbit))/DEG;
+}
+// Minutes by which a sundial runs ahead of a clock.
+function equationOfTime(day){
+  const b=360/365*(day-81);
+  return 9.87*sin(2*b)-7.53*cos(b)-1.5*sin(b);
+}
+// Zero at solar noon and 15 degrees for each hour after it.
+function hourAngle(date,day){
+  const utcMinutes=date.getUTCHours()*60+date.getUTCMinutes()+date.getUTCSeconds()/60;
+  return (utcMinutes+equationOfTime(day))/4+site.longitude-180;
+}
+// Altitude above the horizon and azimuth clockwise from north.
+export function sunPosition(date){
+  const day=dayOfYear(date),tilt=declination(day),hour=hourAngle(date,day),lat=site.latitude;
+  const altitude=Math.asin(sin(lat)*sin(tilt)+cos(lat)*cos(tilt)*cos(hour))/DEG;
+  const azimuth=Math.atan2(-cos(tilt)*sin(hour),cos(lat)*sin(tilt)-sin(lat)*cos(tilt)*cos(hour))/DEG;
+  return {altitude,azimuth};
+}
+const dayPhase=altitude=>altitude<CIVIL_TWILIGHT?'night':altitude<LOW_SUN?'dusk':'day';
+// Map axes are east, up and south, so north is the negative third component.
 export function campusTime(date=new Date()){
-  const hour=date.getUTCHours()+date.getUTCMinutes()/60;
-  const day=(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate())-Date.UTC(date.getUTCFullYear(),0,0))/86400000;
-  const gamma=2*Math.PI/365*(day-1+(hour-12)/24);
-  const decl=.006918-.399912*Math.cos(gamma)+.070257*Math.sin(gamma)-.006758*Math.cos(2*gamma)+.000907*Math.sin(2*gamma)-.002697*Math.cos(3*gamma)+.00148*Math.sin(3*gamma);
-  const equation=229.18*(.000075+.001868*Math.cos(gamma)-.032077*Math.sin(gamma)-.014615*Math.cos(2*gamma)-.040849*Math.sin(2*gamma));
-  const angle=(hour*15+longitude+equation/4-180)*radians;
-  const east=-Math.cos(decl)*Math.sin(angle);
-  const up=Math.sin(latitude)*Math.sin(decl)+Math.cos(latitude)*Math.cos(decl)*Math.cos(angle);
-  const south=Math.sin(latitude)*Math.cos(decl)*Math.cos(angle)-Math.cos(latitude)*Math.sin(decl);
-  const altitude=Math.asin(up)/radians;
-  return {label:clock.format(date),phase:altitude< -6?'night':altitude<9?'dusk':'day',direction:[east,up,south]};
+  const {altitude,azimuth}=sunPosition(date),flat=cos(altitude);
+  return {label:eastern.format(date),phase:dayPhase(altitude),direction:[flat*sin(azimuth),sin(altitude),-flat*cos(azimuth)]};
 }
 
 export function readObservation(data, now=Date.now()){
