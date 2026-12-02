@@ -10,18 +10,6 @@ const thigh=.43,shin=.47,upperArm=.27,foreArm=.3,hipHeight=.9,hipWide=.095,shoul
 const tau=Math.PI*2;
 const shoeY=-.418,shoeZ=.04,shoeRadius=.052,shoeLength=.11;
 const shoeReach=Math.hypot(shoeY,shoeZ),shoeAngle=Math.atan2(-shoeZ,-shoeY);
-const solePoints=[
-  [0,0,shoeRadius],
-  ...[-1,1].flatMap(end=>[
-    // Probe the curved toe and heel as well as the ball of the shoe.
-    ...[0,Math.PI/8,Math.PI/4,3*Math.PI/8,Math.PI/2].map(angle=>
-      [0,end*(shoeLength/2+shoeRadius*Math.sin(angle)),shoeRadius*Math.cos(angle)]),
-    ...[-1,1].flatMap(side=>[
-      [side*shoeRadius,end*shoeLength/2,0],
-      [side*shoeRadius*Math.SQRT1_2,end*shoeLength/2,shoeRadius*Math.SQRT1_2]
-    ])
-  ])
-];
 
 function paint(colour){return new THREE.MeshLambertMaterial({color:colour});}
 // Rounded parts: a tapered tube, a ball, and a shape turned from [radius, height] points.
@@ -197,13 +185,14 @@ export function createFigure(initial){
       const shoe=shoes[side],hip=limbs['hip'+side],knee=limbs['knee'+side];
       // Keep the stride’s horizontal reach. Bend the leg where its heel or
       // toe would pass below the paving, including when it straddles a curb.
-      let remaining=.32;
-      for(let pass=0;pass<3&&remaining>.005;pass++){
+      const vertices=shoe.geometry.attributes.position;
+      let remaining=.68;
+      for(let pass=0;pass<4&&remaining>.005;pass++){
         let lift=0;
-        for(const point of solePoints){
-          contact.fromArray(point).applyMatrix4(shoe.matrixWorld);
+        for(let i=0;i<vertices.count;i++){
+          contact.fromBufferAttribute(vertices,i).applyMatrix4(shoe.matrixWorld);
           const height=footing(contact.x,contact.z,root.position.y);
-          if(height<=root.position.y+.35)lift=Math.max(lift,height-contact.y);
+          if(height<=root.position.y+.85)lift=Math.max(lift,height-contact.y);
         }
         if(lift<=.006)break;
         const correction=Math.min(remaining,lift+.003);
@@ -300,7 +289,7 @@ export function createFigure(initial){
   };
 }
 
-export function createExplorer({scene,ground=()=>0,spotFree=()=>true,outfit=loadOutfit()}={}){
+export function createExplorer({scene,ground=()=>0,footing=ground,spotFree=()=>true,outfit=loadOutfit()}={}){
   const figure=createFigure(outfit),cycle=createCycle({ground,spotFree});
   scene.add(figure.root,cycle.root);
   let riding=false,shown=true;
@@ -314,7 +303,7 @@ export function createExplorer({scene,ground=()=>0,spotFree=()=>true,outfit=load
     // Stand the walker at pos; the bicycle is put away until it is next asked for.
     place(pos,facing){
       riding=false;cycle.stow();figure.still();
-      figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);figure.pose(0,{footing:ground});
+      figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);figure.pose(0,{footing});
     },
     mount(pos,facing){
       if(riding)return false;
@@ -333,7 +322,7 @@ export function createExplorer({scene,ground=()=>0,spotFree=()=>true,outfit=load
         figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank});
       }else{
         figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);
-        figure.pose(dt,{...state,footing:ground});
+        figure.pose(dt,{...state,footing});
       }
     },
     grip(out=at){return figure.grip(out);},

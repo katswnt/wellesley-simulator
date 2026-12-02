@@ -136,7 +136,7 @@ test('walking soles follow a flat path, a slope, and the changes at each stair t
           clearance=Math.min(clearance,point.y-footing(point.x,point.z));
         }
       }
-      assert.ok(clearance>=-.03&&clearance<=.035,`foot clearance ${clearance} at z=${z}`);
+      assert.ok(clearance>=-.012&&clearance<=.035,`foot clearance ${clearance} at z=${z}`);
     }
   }
   figure.dispose();

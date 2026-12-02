@@ -45,7 +45,17 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   // On open ground the wheels sample many tyre contacts per frame. Roof queries
   // are only necessary once the rider is actually above the terrain surface.
   const rideHeight = (x,z,ref=pos.y) => roofContact||world.bridgeHeight?.(x,z)!=null ? parkour.support(x,z,ref) : groundHeight(x,z);
-  const avatar = createExplorer({scene:world.scene,ground:rideHeight,spotFree:(x,z)=>!waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)});
+  const shoeHeight = (x,z,ref)=>{
+    const deck=world.bridgeHeight?.(x,z);
+    if(deck==null)return roofContact?parkour.support(x,z,ref):groundHeight(x,z);
+    const underExplorer=world.bridgeHeight(pos.x,pos.z);
+    // Body collision still limits stepping up onto a deck from below. When
+    // already on its grade, the trailing boot can reach back uphill beyond
+    // one step of the body without crossing under the deck.
+    if(underExplorer!=null&&Math.abs(underExplorer-ref)<.09)return Math.max(deck,groundHeight(x,z));
+    return parkour.support(x,z,ref);
+  };
+  const avatar = createExplorer({scene:world.scene,ground:rideHeight,footing:shoeHeight,spotFree:(x,z)=>!waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)});
   const proposed = new THREE.Vector3(), previous = new THREE.Vector3();
   const eye = new THREE.Vector3(), target = new THREE.Vector3();
   const held = new Set();
