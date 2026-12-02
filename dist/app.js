@@ -6,6 +6,7 @@ import {atlasMarkers} from './atlas-markers.js';
 import {icon} from './icons.js';
 import {createCampusClock} from './campus-time.js';
 import {nearbyLongfellowFountain} from './longfellow-basin.js';
+import {interiorsOpen} from './release.js';
 
 const $ = id => document.getElementById(id);
 const atlas=$('atlas'), art=$('artLayer'), select=$('destination'), dialog=$('panel');
@@ -73,6 +74,10 @@ let world,game,geo,minimap,circuit,online,onlinePending,inGame=false,loading=fal
 let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 const directory=$('buildingDirectory');
+if(!interiorsOpen){
+  for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
+  $('titleSoon').hidden=false;
+}
 let roomDirectory,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
 let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
 let historicalWhitinHouse=false,comparisonStation=null;
@@ -171,7 +176,7 @@ dialog.addEventListener('close',()=>{
 $('guideTab').onclick=e=>{e.preventDefault();guide()};$('close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 $('help').onclick=showControls;
-$('about').onclick=()=>showPanel('About the map','<p>An independent exploration of Wellesley College, inspired by Matthew Yu’s <a href="https://github.com/matthewyuart/stanford-simulator" target="_blank" rel="noopener">Stanford Simulator</a>.</p><p>The campus atlas, the 2D walking map and the 3D terrain use spring 2025 aerial photography from MassGIS. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. In Buildings &amp; rooms, each interior links to its references and describes which details are known.</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
+$('about').onclick=()=>showPanel('About the map','<p>An independent exploration of Wellesley College, inspired by Matthew Yu’s <a href="https://github.com/matthewyuart/stanford-simulator" target="_blank" rel="noopener">Stanford Simulator</a>.</p><p>The campus atlas, the 2D walking map and the 3D terrain use spring 2025 aerial photography from MassGIS. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
 function campusMap(){
   if(loading)return;
   minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
@@ -332,15 +337,18 @@ function updateEntrance(state){
   const candidate=nearPortal?.building??null;
   const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
   priorWalk=canEnter?{x:state.x,z:state.z}:null;
-  if(crossing){
+  if(crossing&&interiorsOpen){
     visitInterior(candidate,roomDirectory.walkInRoom(candidate.id,nearPortal),nearPortal);
     return;
   }
   if(candidate!==nearDoor){
+    // The notice stays until the walker leaves the door that prompted it.
+    if(nearDoor)$('interiorsSoon').hidden=true;
     nearDoor=candidate;
-    $('nearbyDoor').hidden=!candidate;
+    $('nearbyDoor').hidden=!candidate||!interiorsOpen;
     if(candidate)$('nearbyDoor').textContent='Enter '+candidate.name;
   }
+  if(crossing)$('interiorsSoon').hidden=false;
 }
 function dismissDirectory(){
   directoryOrigin=null;
@@ -378,8 +386,15 @@ function enterAtRoomDoor(building,roomId){
   const portal=roomDirectory?.roomEntrance(building.id,roomId);
   return enter(false,building,portal?{name:building.name,arrival:portal.cameraArrival??portal.arrival,target:portal.door,pitch:portal.pitch??0,comparison:!!portal.cameraArrival}:null);
 }
+// While interiors are closed, a visit starts outside at the room's door instead.
+async function startAtDoor(building,roomId){
+  dismissDirectory();
+  await enterAtRoomDoor(building,roomId);
+  if(inGame)$('interiorsSoon').hidden=false;
+}
 async function visitInterior(building,roomId,approach=null,initialView=null){
   if(loading||circuitInProgress()||visibleScreen()==='interior')return;
+  if(!interiorsOpen)return startAtDoor(building,roomId);
   const visit=++indoorVisit;
   const controller=new AbortController();
   indoorAbort=controller;returnPortal=approach??roomDirectory?.roomEntrance(building.id,roomId);priorWalk=null;
@@ -569,13 +584,14 @@ else if(exteriorView){openExteriorView(viewId);
       });
     }).catch(()=>openDirectory());
   }
-}else if(launchParams.has('outside')||launchParams.has('inside')){
+}else if(launchParams.has('outside')||launchParams.has('inside')||!interiorsOpen&&launchParams.has('building')){
   screen('title');
-  const outside=launchParams.has('outside'),id=launchParams.get(outside?'outside':'inside');
+  const outside=launchParams.has('outside'),id=launchParams.get(outside?'outside':launchParams.has('inside')?'inside':'building');
   loadRoomDirectory().then(catalog=>{
     const building=catalog.buildings.find(b=>b.id===id);
     if(!building)return openDirectory();
     const requested=launchParams.get('room');
+    if(!interiorsOpen&&(requested||!outside))return startAtDoor(building,requested);
     if(outside)return enterAtRoomDoor(building,requested);
     const roomId=requested&&catalog.roomsIn(id).some(room=>room.id===requested)?requested:catalog.walkInRoom(id);
     return visitInterior(building,roomId,null,launchParams.get('view'));

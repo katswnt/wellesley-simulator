@@ -4,6 +4,8 @@ Explore Wellesley College from Galen Stone Tower to Lake Waban, on foot or by bi
 
 [Play the public simulator](https://wellesleysimulator.katswint.com/) · [Geography and accuracy](DATA-SOURCES.md) · [Credits and licenses](NOTICES.md)
 
+**Exterior-only preview.** The public build shows the campus from outside for now, and interiors are coming soon. Doorways and room links start at the building’s door with an “Interiors coming soon” notice. The interior notes below describe what returns when `interiorsOpen` in `dist/release.js` is set to `true`.
+
 ## Run the project
 
 No install is needed for local exploration. From the repository root:
@@ -49,7 +51,7 @@ A marked walk starts in the Davis courtyard, descends the stairs beneath the mus
 The map used for the alum photograph studies preserves all 5,167 trees, roof triangles, path vertices and terrain samples. Reversible packing reduced the Brotli size of the map module from 356,436 to 312,821 bytes. Across eleven fresh Node processes, its median cold import took about 127 ms (previously 122 ms) and retained about 4.95 MB (previously 5.10 MB). In twelve fresh Chromium worker imports, median parsing and reconstruction took 63.6 ms (previously 57.4 ms). The release checks reconstruct the original map and compare every value, including signed zero. The room studies load on demand.
 
 
-The build checks the complete static distribution against the 2.96 MB transfer size of Stanford’s production build at commit `25970309`, using Brotli for text. The first screen displays a still while the flyover loads. Browsers without a WebGL context skip the 3D engine and open a photographic walking map. A topographic map stays playable while the photograph loads, including when a connection cannot load it. The editor and gameplay controls load when opened.
+The build reports the transfer size of the complete static distribution, using Brotli for text. Earlier releases were held to the 2.96 MB transfer size of Stanford’s production build at commit `25970309`. That limit no longer applies. The first screen displays a still while the flyover loads. Browsers without a WebGL context skip the 3D engine and open a photographic walking map. A topographic map stays playable while the photograph loads, including when a connection cannot load it. The editor and gameplay controls load when opened.
 
 In the paired measurement before the streetlamp, Beebe, Founders and society-house revisions, each project's own default High starting view rendered on the same 720 × 405 ANGLE SwiftShader renderer. Wellesley submitted 449,380 triangles in 82 draws. Two runs had three-frame medians of 371 and 787 ms. Stanford submitted 1,594,801 triangles in 124 draws, with a three-frame median of 3,204 ms. The campuses, rendering features and starting views differ. The offscreen renderer decodes the same photographic ground and facade textures as the browser before timing the frames. Timings characterize these software-rendered views. In fresh Chromium processes with a 390 × 844 touch viewport, the starting walk retained 44.6 MiB of JavaScript heap and 51.3 MiB of backing storage at Wellesley after garbage collection. Stanford retained 84.4 MiB and 204.4 MiB respectively. Hardware frame rates, peak memory and multiplayer latency across devices require separate measurement. [Reproduce the graphics checks](tools/render-test/README.md)
 

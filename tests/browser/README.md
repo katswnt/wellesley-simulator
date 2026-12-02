@@ -14,6 +14,8 @@ To test the optimized release locally, run `npm run build`, serve `build/` with 
 
 `node tests/browser/online.mjs http://127.0.0.1:8787/` runs an additional Worker-only check. It opens the account panel from the title, confirms the guest has no room connection, opts into online play, returns to the live title screen and verifies disconnection. Re-entering the world must create one new connection.
 
+The `indoors`, `public-interiors`, `floorplans`, `nehoiden`, `golf-porch`, `beebe-dorm-studies` and `room-exit-touch` checks enter buildings. Run them with `interiorsOpen` set to `true` in `dist/release.js`.
+
 Run the buildings and rooms regression with `node tests/browser/indoors.mjs http://127.0.0.1:8787/`.
 It searches the directory, follows a preselected classroom URL, physically walks through two doors into an adjacent classroom, returns to the mapped exterior and reenters, explores a French House bedroom and the three Global Flora environments, and checks that a timed landmark circuit locks the directory. Desktop uses WebGL and checks that a lost context can switch to a software surface while the visitor remains inside. The phone test sends Chromium touch events to the joystick with WebGL disabled to exercise software-rendered interiors. Set `BROWSER_SCREENSHOTS` to keep both devices’ directory, academic room, residence, and conservatory views.
 
