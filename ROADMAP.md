@@ -39,8 +39,8 @@ Still open:
 
 - [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. Needs the owner's photographs.
 - [ ] Frame time at the starting view on High at a device pixel ratio of 2, measured on a real graphics card and written into `DESIGN.md`.
-- [ ] Triangle and draw-call counts for single landmarks.
-- [ ] Images, fonts and the stylesheet get content-hashed names and long cache headers, as the script bundles already have. Some image names are built at run time, so this needs a manifest.
+- [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
+- [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [ ] Lighting checked by eye at morning, noon, golden hour and night.
 - [ ] Hoop rolling: difficulty judged by a person, graduation robes during the race, a walk to the start instead of being set down there, and a version for the 2D map.
