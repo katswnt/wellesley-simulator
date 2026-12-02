@@ -88,7 +88,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
         down(){if(!airborne&&!avatar.riding)setCharging(true);},
         up(){if(!setCharging(false))jump();},
         cancel(){charging=false;charge=0;}},
-      {id:'bike',label:'Bicycle',disabled:()=>waterState.swimming||waterState.wading,up(){toggleBike();}}
+      {id:'bike',label:()=>avatar.riding?'Dismount':'Bicycle',disabled:()=>waterState.swimming||waterState.wading,up(){toggleBike();}}
     ]
   });
   function refreshVisibility() {

@@ -126,6 +126,7 @@ test('action keys report a press, a timed release or a cancellation, and track t
   ]});
   const {layer,keys}=parts(),[jump,bike]=keys;
   assert.deepEqual(keys.map(k=>k.textContent),['Jump','Bicycle']);assert.ok(rootClasses.has('touch-controls'));
+  assert.deepEqual(keys.map(k=>k.getAttribute('data-key')),['jump','bike']);
   point(jump,'pointerdown',1,350,400);assert.deepEqual(log,['down']);assert.equal(jump.className,'touch-key is-down');
   point(jump,'pointerdown',2,350,400);assert.deepEqual(log,['down'],'one finger owns a key at a time');
   point(jump,'pointerup',1,350,400);assert.deepEqual(log.at(-1),['up',true]);assert.equal(jump.className,'touch-key');

@@ -459,4 +459,5 @@ body[data-screen="interior"] #atlasFooter {display:none}
 .touch-actions {position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
 .touch-key {width:64px;height:64px}
 .touch-key:disabled {opacity:.45}
-.touch-controls #play .actions {display:none}
+/* The page's own Jump and Bicycle buttons give way to the touch keys. */
+.touch-controls #play :is(#jump,#bike) {display:none}

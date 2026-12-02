@@ -53,7 +53,7 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   // Action keys. A key reports the press, then either the release (with how long
   // it was held, in milliseconds) or a cancellation, so a caller can time a hold.
   const keys=actions.map(spec=>{
-    const el=make('button','touch-key');el.type='button';
+    const el=make('button','touch-key');el.type='button';el.setAttribute('data-key',spec.id);
     const key={spec,el,pointer:null,since:0};
     key.drop=()=>{key.pointer=null;el.className='touch-key';};
     el.addEventListener('pointerdown',e=>{

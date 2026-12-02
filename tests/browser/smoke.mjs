@@ -103,7 +103,7 @@ async function testDevice({name,width,height,mobile}) {
       return gl?{width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,error:gl.getError()}:null;
     });
     assert.ok(webgl?.width>0 && webgl.height>0,'WebGL drawing buffer');assert.equal(webgl.error,0);
-    const hud=mobile?['#bike','#jump','#swing','#glide','[aria-label="Movement joystick"]']:[];
+    const hud=mobile?['[data-key="bike"]','[data-key="jump"]','.touch-run','#swing','#glide','[aria-label="Movement pad"]']:[];
     for(const selector of hud){
       const box=await page.locator(selector).boundingBox();
       assert.ok(box && box.width>=44 && box.height>=44,selector+' minimum touch target');
@@ -111,11 +111,11 @@ async function testDevice({name,width,height,mobile}) {
     try{await layout(page,name+' play',['#hudOptions summary',...hud]);}catch(e){failureMessages.push(e.message);}
     await capture(page,name+'-play');
     if(mobile){
-      const joystick=page.getByLabel('Movement joystick',{exact:true});
-      const box=await joystick.boundingBox();
+      const pad=page.getByLabel('Movement pad',{exact:true});
+      const box=await pad.boundingBox();
       await page.touchscreen.tap(box.x+box.width/2,box.y+box.height*.2);
-      await cycle(page,()=>page.locator('#bike').tap());
-      await page.locator('#jump').tap();
+      await cycle(page,()=>page.locator('[data-key="bike"]').tap());
+      await page.locator('[data-key="jump"]').tap();
     }else{
       await page.locator('#viewport canvas').click();
       await page.keyboard.down('w');
