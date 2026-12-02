@@ -38,7 +38,7 @@ Enter [Butler’s shell bay](https://wellesleysimulator.katswint.com/?visit=butl
 
 ## Hosting and multiplayer
 
-- Sites and Vercel serve the standalone static build. [Domain and Search Console setup](DEPLOYMENT.md)
+- Vercel serves the standalone static build from the `main` branch. [Domain and Search Console setup](DEPLOYMENT.md)
 - The Cloudflare Worker target adds guest presence, remote avatars, tag, shared times, and verified `@wellesley.edu` sign-in for chat and place notes. Its local integration suite uses two WebSocket clients. [Run and deploy multiplayer](worker/README.md)
 - The campus is an independent interpretation based on public map and survey data. The outdoor model combines aerial imagery, measured terrain and building models. [Data sources and limitations](DATA-SOURCES.md)
 
