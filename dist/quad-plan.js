@@ -52,11 +52,11 @@ export function quadFloor(x,z){
   const front=x<-185.7?1:-1,{start,span}=arcade(front),d=z-outer(x),t=((x-start)/span%1-.5)*span;
   return d<.12&&d>-3.85&&Math.abs(t)<span*.395?49.315:null;
 }
-// Turret shafts and chimney flues stand outside that outline.
+// Turret shafts stand outside that outline, and so do the northern flues, which reach the ground.
 export const quadBlocks=Object.entries(pavilions).flatMap(([hall,{centers,north}])=>{
   const stacks=north?[centers[0],centers[1]]:[centers[2],centers[3]];
   const x=(stacks[0][0]+stacks[1][0])/2,z=(stacks[0][1]+stacks[1][1])/2+(north?-1.10:1.03);
   const blocks=centers.map(([u,w])=>Array.from({length:8},(_,i)=>[u+Math.cos((i+.5)*Math.PI/4)*2.12,w+Math.sin((i+.5)*Math.PI/4)*2.12]));
-  blocks.push([[x-.88,z-.46],[x+.88,z-.46],[x+.88,z+.46],[x-.88,z+.46]]);
+  if(north)blocks.push([[x-.88,z-.46],[x+.88,z-.46],[x+.88,z+.46],[x-.88,z+.46]]);
   return blocks.map(poly=>({name:'',hall,poly}));
 });

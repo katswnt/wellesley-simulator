@@ -21,6 +21,12 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   // Replace only the returns occupied by explicit cupolas, retaining the
   // underlying pitched surfaces and the independently surveyed wing elevations.
   const v=survey.v.slice();
+  // On its court side the flat roof stops just behind the pavilion wall, not at the mapped edge beyond it.
+  const [wallA,wallB]=front>0?[centers[1],centers[2]]:[centers[0],centers[3]];
+  for(let i=0;i<v.length;i+=3){
+    const x=v[i]/10,z=v[i+2]/10,wallX=wallA[0]+(wallB[0]-wallA[0])*(z-wallA[1])/(wallB[1]-wallA[1])-.05*front;
+    if(inZone(x,z)&&(x-wallX)*front>0){v[i]=wallX*10;v[i+1]=deck*10;}
+  }
   for(let i=0;i<v.length;i+=3){
     const x=v[i]/10,z=v[i+2]/10;
     if(Math.abs(x-px)<8.8&&Math.abs(z-pz)<7.9&&v[i+1]>deck*10)v[i+1]=deck*10;

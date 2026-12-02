@@ -43,7 +43,7 @@ test('each Quad court face stops the walker at the drawn brick, not at the mappe
 });
 
 test('the whole plan of each Quad hall agrees with its collision outline',()=>{
-  const limits={'Beebe Hall':[1,4],'Shafer Hall':[0,3],'Cazenove Hall':[3,12],'Pomeroy Hall':[3,12]};
+  const limits={'Beebe Hall':[1,1],'Shafer Hall':[0,0],'Cazenove Hall':[3,12],'Pomeroy Hall':[3,12]};
   for(const i of halls){
     const b=geo.buildings[i],xs=b.poly.map(p=>p[0]),zs=b.poly.map(p=>p[1]),own=currentBuildingFootprint(b,i).poly;
     const box=[Math.min(...xs)-9,Math.min(...zs)-9,Math.max(...xs)+9,Math.max(...zs)+9];
@@ -62,7 +62,7 @@ test('the whole plan of each Quad hall agrees with its collision outline',()=>{
       }
     }
     // Before the outline followed the drawing these read 98/25 (Beebe), 22/80, 87/61 and 62/85 of some 320 to 430 rays.
-    // What remains grazes a wall end on, passes the 0.35 m strip beside an arcade reveal, or meets a flue above the ray.
+    // What remains grazes a wall end on or passes the 0.35 m strip beside an arcade reveal.
     assert.equal(open,0,b.name+' has no outline where nothing is drawn');
     assert.equal(unguarded,0,b.name+' has no drawn wall without an outline');
     assert.ok(through<=limits[b.name][0],`${b.name}: ${through} rays reach brick before the outline`);
