@@ -65,6 +65,29 @@ function atmosphere(scene) {
   return {uniforms,dome};
 }
 
+// The walking rules, apart from the renderer: node tests walk the same
+// collision the game does. ground is the terrain before stairs and ramps.
+export function campusCollision(ground,houseStanding=()=>false) {
+  const hAt=(x,z)=>pendletonHeight(x,z,ground)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangApproachHeight(x,z)??campusStairHeight(ground,x,z);
+  const greenDrive=createGreenDrive(geo.paths,hAt);
+  const towerPassages=makeTowerPassages(hAt);
+  const passageAt=(x,z,feet)=>(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet);
+  const buildings=new Grid(36),bounds=geo.bounds;
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks)};
+  for(const b of walkingGeo.buildings) {
+    const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
+  }
+  function solid(x,z,margin=.35,feet) {
+    if(pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z))return true;
+    if(passageAt(x,z,feet))return false;
+    return buildings.at(x,z).some(b=>(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
+  }
+  function canTraverse(x,z,feet) {
+    return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(ground,x,z,feet);
+  }
+  return {hAt,passageAt,walkingGeo,solid,canTraverse};
+}
+
 export function createWorld(container, context) {
   const existingCanvas=container.tagName==='CANVAS';
   const canvas=existingCanvas?container:context?.canvas;
@@ -92,32 +115,16 @@ export function createWorld(container, context) {
   const sky=atmosphere(scene);
   const terrain=buildTerrain(scene,geo);
   cleanSurveys(geo.buildings,terrain.groundHeight);
-  const hAt=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)??mungerCourtHeight(x,z,terrain.groundHeight)??keohaneStairHeight(terrain.groundHeight,x,z)??clappApproachHeight(terrain.groundHeight,x,z)??wangApproachHeight(x,z)??campusStairHeight(terrain.groundHeight,x,z);
-  const setEntrancePortal=addEntranceInlay(scene,hAt);
-  const greenDrive=createGreenDrive(geo.paths,hAt);
-  const towerPassages=makeTowerPassages(hAt);
   let historicalWhitinHouse=false;
+  const {hAt,passageAt,walkingGeo,solid,canTraverse}=campusCollision(terrain.groundHeight,()=>historicalWhitinHouse);
+  const setEntrancePortal=addEntranceInlay(scene,hAt);
   const toggleHouse=addWhitinHouseSite(scene,geo.buildings[whitinHouseIndex],hAt);
   function setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);toggleHouse(historicalWhitinHouse);}
   const buildingPresent=b=>historicalWhitinHouse || b!==geo.buildings[whitinHouseIndex];
-  const passageAt=(x,z,feet)=>(!historicalWhitinHouse&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet);
   const paving=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null;
-  const buildings=new Grid(36),bounds=geo.bounds;
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks)};
-  for(const b of walkingGeo.buildings) {
-    const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
-  }
-  function solid(x,z,margin=.35,feet) {
-    if(pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z))return true;
-    if(passageAt(x,z,feet))return false;
-    return buildings.at(x,z).some(b=>(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
-  }
   const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,solid,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
   addCampusSculptures(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
-  function canTraverse(x,z,feet) {
-    return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(terrain.groundHeight,x,z,feet);
-  }
   function canWalk(x,z){return canTraverse(x,z)&&!terrain.waterSample(x,z);}
   function findSpawn(x,z) {
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
