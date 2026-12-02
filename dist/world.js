@@ -2,6 +2,7 @@ import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} f
 import {golfPorchPassage} from './golf-porch-site.js';
 import {addWhitinHouseSite} from './whitin-house.js';
 import {currentBuildingFootprint} from './kao-site.js';
+import {quadBlocks,quadFloor} from './quad-plan.js';
 import {whitinHouseIndex,inWhitinHouseClearing} from './whitin-house-site.js';
 import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
 import {keohanePassage,keohaneCourtPaving,keohaneStairHeight} from './keohane-walk.js';
@@ -68,12 +69,12 @@ function atmosphere(scene) {
 // The walking rules, apart from the renderer: node tests walk the same
 // collision the game does. ground is the terrain before stairs and ramps.
 export function campusCollision(ground,houseStanding=()=>false) {
-  const hAt=(x,z)=>pendletonHeight(x,z,ground)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangApproachHeight(x,z)??porchHeight(x,z,ground)??campusStairHeight(ground,x,z);
+  const hAt=(x,z)=>quadFloor(x,z)??pendletonHeight(x,z,ground)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangApproachHeight(x,z)??porchHeight(x,z,ground)??campusStairHeight(ground,x,z);
   const greenDrive=createGreenDrive(geo.paths,hAt);
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds;
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks)};
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,quadBlocks)};
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }

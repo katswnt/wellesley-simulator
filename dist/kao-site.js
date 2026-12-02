@@ -1,6 +1,6 @@
 import {butlerWalls,butlerRoof} from './butler-roof.js';
 import {golfHouseIndex,golfOutline,golfRoof} from './golf-porch-site.js';
-import {beebeBayFootprint} from './beebe-court-bay.js';
+import {quadOutline} from './quad-plan.js';
 import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
 
 // Local coordinates follow the long 1941 foundation. The white membrane in the
@@ -40,7 +40,9 @@ export function currentBuildingFootprint(building,index){
   if(building.name==='Boat House')return {...building,poly:butlerWalls,roofSurvey:butlerRoof};
   if(building.name==='Whitin Observatory')return whitinObservatoryFootprint(building);
   if(index===golfHouseIndex)return {...building,name:'Nehoiden Golf House',poly:golfOutline,roofSurvey:golfRoof};
-  if(building.name==='Beebe Hall')return {...building,poly:beebeBayFootprint(building.poly)};
+  // The four Hazard Quad halls are walked round as drawn, not as mapped.
+  const quad=quadOutline(building);
+  if(quad!==building)return quad;
   return building.name==='Stone Center/Simpson Infirmary'
     ? {...building,name:'Kao Center / Simpson Cottage',poly:kaoCampusOutline}
     : building;
