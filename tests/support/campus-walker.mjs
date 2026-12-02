@@ -1,5 +1,6 @@
-// A headless walker over the game's own collision: world.js's walking rules,
-// parkour.js's occupancy test and game.js's per-frame axis resolution.
+// A headless walker over the game's own collision: world.js's walking rules
+// and parkour.js's occupancy and footing tests, as game.js calls them each
+// frame. It walks straight and does not slide along walls.
 import {geo} from '../../dist/map-data.js';
 import {sampleGrid} from '../../dist/swimming.js';
 import {cleanSurveys} from '../../dist/survey-clean.js';
