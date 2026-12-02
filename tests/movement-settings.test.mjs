@@ -21,7 +21,7 @@ test('custom movement layouts persist without changing the defaults', () => {
 
 test('reserved inputs and conflicting bindings leave the active layout intact', () => {
   const settings=structuredClone(movementDefaults);
-  for (const key of ['ArrowUp','Escape','KeyH','KeyM','KeyY','Slash','KeyN','Enter','KeyT','Tab','F5','KeyW','Space','ShiftLeft'])
+  for (const key of ['ArrowUp','Escape','KeyH','KeyM','KeyY','Enter','Tab','F5','KeyW','Space','ShiftLeft'])
     assert.equal(assignBinding(settings,'bike',key),false,key);
   assert.equal(assignBinding(settings,'unknown','KeyJ'),false);
   assert.deepEqual(settings,movementDefaults);
@@ -36,11 +36,24 @@ test('reserved inputs and conflicting bindings leave the active layout intact', 
   assert.equal(assignBinding(settings,'run','ShiftLeft'),false);
 });
 
+test('only the circuit and map shortcuts are withheld from the letter keys', () => {
+  const settings=structuredClone(movementDefaults);
+  const taken=new Set(Object.values(movementDefaults.bindings));
+  const free=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>'Key'+letter).filter(code=>!taken.has(code));
+  const accepted=free.filter(code=>assignBinding(settings,'bike',code));
+  assert.deepEqual(free.filter(code=>!accepted.includes(code)),['KeyH','KeyM','KeyY']);
+  assert.ok(accepted.includes('KeyN')&&accepted.includes('KeyT'));
+  assert.ok(assignBinding(settings,'bike','Slash'));
+  globalThis.localStorage={getItem:()=>JSON.stringify({bindings:{bike:'KeyN',glide:'KeyT',view:'Slash'}})};
+  const restored=loadMovementSettings().bindings;
+  assert.deepEqual([restored.bike,restored.glide,restored.view],['KeyN','KeyT','Slash']);
+});
+
 test('corrupt or unavailable storage yields usable controls', () => {
   let saved='{';
   globalThis.localStorage={getItem:()=>saved,setItem:()=>{ throw Error('quota'); }};
   assert.deepEqual(loadMovementSettings(),movementDefaults);
-  saved=JSON.stringify({bindings:{bike:'KeyW',forward:'Slash',left:'KeyL'},abilities:{glide:false,web:'off'}});
+  saved=JSON.stringify({bindings:{bike:'KeyW',forward:'Enter',left:'KeyL'},abilities:{glide:false,web:'off'}});
   const restored=loadMovementSettings();
   assert.equal(restored.bindings.bike,'KeyB');
   assert.equal(restored.bindings.forward,'KeyW');

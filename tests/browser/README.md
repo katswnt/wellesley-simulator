@@ -1,6 +1,6 @@
 # Browser smoke checks
 
-Start the simulator with the static development server or local Wrangler. Run the checks with Node 22 or newer, Playwright, and Chromium:
+Start the simulator with the static development server, `python3 tools/serve.py --port 8787`. Run the checks with Node 22 or newer, Playwright, and Chromium:
 
 ```sh
 node tests/browser/smoke.mjs http://127.0.0.1:8787/
@@ -11,8 +11,6 @@ The script uses a Playwright installation resolvable from the project. To use on
 Each run creates fresh Chromium contexts for a 1366 × 768 desktop and a 390 × 844 touch phone. It checks the live title scene, narrow and landscape phone layouts, character editing, control bounds and touch targets, exercises the campus map and destinations, enters the 3D world, checks the WebGL drawing buffer, uses the bike, drops a map pin and teleports, changes the light, tests ability settings and leaves the world. Script errors, failed local assets, and WebGL errors fail the suite. Software WebGL uses SwiftShader. The phone run emulates touch and mobile layout in Chromium.
 
 To test the optimized release locally, run `npm run build`, serve `build/` with `python3 -m http.server 18789 --bind 127.0.0.1 --directory build`, and point the same script at `http://127.0.0.1:18789/`.
-
-`node tests/browser/online.mjs http://127.0.0.1:8787/` runs an additional Worker-only check. It opens the account panel from the title, confirms the guest has no room connection, opts into online play, returns to the live title screen and verifies disconnection. Re-entering the world must create one new connection.
 
 The `indoors`, `public-interiors`, `floorplans`, `nehoiden`, `golf-porch`, `beebe-dorm-studies` and `room-exit-touch` checks enter buildings. Run them with `interiorsOpen` set to `true` in `dist/release.js`.
 
