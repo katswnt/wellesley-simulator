@@ -14,6 +14,8 @@ export const exteriorViews={
   'science-lab-court':{name:'Science Center east laboratory court',arrival:[300,-84],target:[258.5,-85.0641],pitch:-.0864},
   'tower-court-drive':{name:'Tower Court carriage entrance and two-faced figure',arrival:[-276.52,26.70],target:[-269.90,35.70],pitch:-.13515},
   'green-hall-drive':{name:'The drive behind Green Hall',arrival:[60.2,20.8],target:[68.75,2.71],pitch:-.06},
+  'harris-courtyard-arch':{name:'Harris Courtyard through the eastern arch',kind:'courtyard',mapZoom:2.2,arrival:[70.65,-1.4],target:[61.8,14.8],pitch:.018},
+  'harris-courtyard':{name:'Inside Harris Courtyard',kind:'courtyard',mapZoom:2.2,arrival:[49.9,23.5],target:[50.5,7],pitch:.045},
   'clapp-library-front':{name:'Clapp Library’s portico',arrival:[-52.53,145.87],target:[-59.88,161.98],pitch:-.235},
   'global-flora-exterior':{name:'Global Flora from the courtyard',arrival:[294,-55],target:[289,-37],pitch:-.14},
   'whitin-exterior':{name:'Whitin Observatory from the northwest',arrival:[211.8,-217.5],target:[228.2,-210.2],pitch:-.10},

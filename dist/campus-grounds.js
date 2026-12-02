@@ -13,6 +13,7 @@ import {addCampusFixtures} from './campus-fixtures.js';
 import { addSurveyTree } from './survey-trees.js';
 import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
+import {harrisCourtyardWalk,harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
 import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
 
@@ -69,7 +70,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     if(p.points.length<2)continue;
     const width=p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
     const collegeRoad=p.name==='College Road';
-    const color=p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
+    const gardenWalk=harrisCourtyardWalk(p);
+    const color=gardenWalk?'#c3bdb0':p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
     const batch=road?highways:walks;
     // Join successive sides with a bisector to keep the pavement continuous at bends.
     const normals=p.points.map(([x,z],i)=>{
@@ -91,7 +93,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
-      const n=Math.max(1,Math.ceil(len/(meetsStair?.4:4)));
+      const n=Math.max(1,Math.ceil(len/(meetsStair?.4:gardenWalk?1.55:4)));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n,dy=road?roadLift:walkLift;
         // A centerline keeps its navigation connectivity through a stair,
@@ -115,14 +117,19 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         };
         ribbon(batch,-width/2,width/2,dy,dy,color);
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+        if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){
+          const jointHeight=dy+.005,half=.014/len;
+          paint.quad(cross(t-half,-width/2,jointHeight),cross(t-half,width/2,jointHeight),
+            cross(t+half,width/2,jointHeight),cross(t+half,-width/2,jointHeight),'#a7a093');
+        }
         if(collegeRoad&&Math.hypot(a[0]+248,a[1]+190)<68)ribbon(paint,-.052,.052,dy+.023,dy+.023,'#aa9564');
         if(['primary','secondary'].includes(p.kind)&&Math.floor((distance+len*t)/6)%2===0)ribbon(paint,-.08,.08,dy+.03,dy+.03,'#c9b885');
       }
       while(nextProp<distance+len) {
         const side=rng()>.5?1:-1, t=(nextProp-distance)/len, pos=cross(t,side*(width/2+1.2),0);
         const propCarriage=carriage&&!p.greenDrive,bench=!propCarriage&&rng()>.47;
-        if(!p.greenDrive&&!onDriveApron(pos[0],pos[2]))props.push({x:pos[0],z:pos[2],angle,bench});
+        if(!gardenWalk&&!p.greenDrive&&!onDriveApron(pos[0],pos[2]))props.push({x:pos[0],z:pos[2],angle,bench});
         nextProp+=propCarriage?95+rng()*78:66+rng()*83;
       }
       distance+=len;
@@ -186,6 +193,20 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(let i=start;i<clusters.items.length;i++)crownSites.push(site);
   }
   addBeebeFoundationPlanting(clusters,distantCrowns,crownSites,hAt);
+  const {x:seatX,z:seatZ,length:seatLength,depth:seatDepth,angle:seatAngle}=harrisStoneSeat;
+  const seatY=hAt(seatX,seatZ);
+  cube.add(seatX,seatY+.42,seatZ,seatLength,.125,seatDepth,'#c3bdad',seatAngle);
+  for(const end of [-.63,.63]){
+    const x=seatX+end*Math.cos(seatAngle),z=seatZ-end*Math.sin(seatAngle);
+    const ground=hAt(x,z),height=seatY+.362-ground;
+    cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
+  }
+  for(const [i,[x,z,rx,rz,height]] of harrisPlanting.entries()){
+    const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
+    clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
+    distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
+    crownSites.push([x,z]);
+  }
   const entries=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
     ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
   for(const p of props) {

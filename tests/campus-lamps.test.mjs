@@ -56,6 +56,10 @@ test('all street-level views start outdoors and face the advertised campus featu
       assert.ok(Math.hypot(target[0]-195.8,target[1]+200.9)<2,id+' teaching garden');
       continue;
     }
+    if(kind==='courtyard'){
+      assert.ok(target[0]>40&&target[0]<66&&target[1]>0&&target[1]<25,id+' Harris Courtyard');
+      continue;
+    }
     assert.ok(geo.buildings.some(b=>contains(b.poly,...target)||b.poly.some(p=>Math.hypot(p[0]-target[0],p[1]-target[1])<8)),id+' target');
   }
 });
