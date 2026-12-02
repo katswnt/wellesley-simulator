@@ -3,7 +3,6 @@ import test from 'node:test';
 import * as THREE from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {createGame} from '../dist/game.js';
-import {createRemoteStudent} from '../dist/player.js';
 import {createMapGame} from '../dist/walk-map.js';
 
 function browser() {
@@ -117,35 +116,26 @@ test('aiming at a low facade zips on a short tether, carries momentum and respec
   game.dispose();
 });
 
-test('appearance, camera lenses and remote character animation', () => {
+test('appearance and camera lenses persist between games', () => {
   const {Element,key}=browser();
   const world=worldStub(Element),game=createGame(world);
   game.start({x:15,z:10,yaw:Math.PI});
-  const desired={style:'short',top:'tee',hair:'#403122',color:'#993322'};
+  const desired={coat:'#993322',hat:'#f1e9d2',hair:'#403122',skin:'#70452c',pack:false};
   assert.deepEqual(game.setAppearance(desired),desired);
-  assert.equal(game.state.look,'mt403122993322');
-  assert.equal(game.setAppearance({color:'bad'}).color,desired.color);
+  assert.deepEqual(game.state.outfit,desired);
+  assert.deepEqual(JSON.parse(localStorage.getItem('wellesley.explorer')),desired);
+  assert.deepEqual(game.setAppearance({coat:'bad',skin:'#123456',pack:'yes'}),desired,'malformed values change nothing');
+  assert.equal(game.setAppearance({hat:'#0F3D8C'}).hat,'#0f3d8c');
   for(const mode of ['first-person','cinematic','poster','wide','explore']) {
     assert.ok(game.setCamera(mode)); advance(game,2);
     assert.equal(game.state.cameraMode,mode);
     assert.ok(world.camera.fov>10 && world.camera.fov<120);
   }
   key('keydown','KeyC'); assert.equal(game.cameraMode,'first-person');
-  const remote=createRemoteStudent(world.scene,game.state.look);
-  const state={x:2,y:0,z:-4,facing:0,speed:4};
-  for(const action of [{},{airborne:true},{gliding:true},{swinging:true}])
-    remote.update({...state,...action},1/60,1);
-  assert.deepEqual(remote.mesh.position.toArray(),[2,0,-4]);
-  for(let i=0;i<30;i++)remote.update({...state,swimming:true},1/30,1+i/30);
-  assert.ok(Math.abs(remote.mesh.rotation.x)>.3, 'A remote swimmer leans into their stroke');
-  remote.update({...state,wading:true},1/30,2);
-  assert.equal(remote.mesh.rotation.x,0,'Wading restores the upright body');
-  remote.resetPose();remote.update(state,1/30,2.1);
-  assert.deepEqual(remote.mesh.position.toArray(),[2,0,-4]);
-  assert.equal(remote.look,game.state.look);
-  remote.dispose();game.dispose();
+  assert.equal(world.scene.getObjectByName('Explorer').visible,false,'the walker is hidden from its own eyes');
+  game.dispose();
   const resumed=createGame(world);
-  assert.deepEqual(resumed.appearance,desired);
+  assert.deepEqual(resumed.appearance,{...desired,hat:'#0f3d8c'});
   assert.equal(resumed.cameraMode,'first-person');
   resumed.dispose();
 });

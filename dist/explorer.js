@@ -1,0 +1,233 @@
+import * as THREE from './vendor/three.module.min.js';
+import {cleanOutfit,loadOutfit} from './explorer-outfit.js';
+import {createCycle,cycleFit} from './explorer-bike.js';
+
+// The campus explorer: a walker in a long coat, scarf and bobble hat with a canvas
+// satchel-backpack, jointed from rigid prisms. Forward is +Z; +X is the left side.
+const clamp=THREE.MathUtils.clamp;
+const ease=(rate,dt)=>dt>0?1-Math.exp(-rate*dt):1;
+const thigh=.43,shin=.47,upperArm=.27,foreArm=.3,hipHeight=.9,hipWide=.095,shoulderWide=.235,shoulderHigh=.49,chest=1.05;
+const tau=Math.PI*2;
+
+function paint(colour){return new THREE.MeshLambertMaterial({color:colour,flatShading:true});}
+function prism(top,bottom,height,sides=6){return new THREE.CylinderGeometry(top,bottom,height,sides,1);}
+function block(w,h,d){return new THREE.BoxGeometry(w,h,d);}
+function joint(parent,x=0,y=0,z=0){const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;}
+function add(parent,geometry,material,x=0,y=0,z=0){
+  const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;
+}
+// Two-segment reach in the body's side plane. Returns the upper angle and the bend
+// for a target dy below and dz ahead of the joint; knees fold back, elbows forward.
+function reach(first,second,dy,dz,elbow=false){
+  const far=clamp(Math.hypot(dy,dz),Math.abs(first-second)+.01,first+second-.004);
+  const line=Math.atan2(-dz,-dy);
+  const inner=Math.acos(clamp((first*first+far*far-second*second)/(2*first*far),-1,1));
+  const fold=Math.PI-Math.acos(clamp((first*first+second*second-far*far)/(2*first*second),-1,1));
+  return elbow?[line+inner,-fold]:[line-inner,fold];
+}
+
+const rest={hipL:0,hipR:0,splayL:0,splayR:0,kneeL:.04,kneeR:.04,armL:.04,armR:.04,outL:.07,outR:.07,elbowL:-.1,elbowR:-.1,
+  bend:0,twist:0,nod:0,look:0,pitch:0,bank:0,drop:0,shift:0,float:0};
+const poseKeys=Object.keys(rest);
+
+export function createFigure(initial){
+  let outfit=cleanOutfit(initial);
+  const root=new THREE.Group();root.name='Explorer';root.rotation.order='YXZ';
+  const coat=paint(outfit.coat),knit=paint(outfit.hat),hair=paint(outfit.hair),skin=paint(outfit.skin);
+  const cloth=paint('#39404d'),boot=paint('#4a3327'),canvas=paint('#b78d4c'),strap=paint('#6d4a2a'),wool=paint('#f1e9d2');
+  const materials=[coat,knit,hair,skin,cloth,boot,canvas,strap,wool];
+  const lean=joint(root,0,chest,0),frame=joint(lean,0,-chest,0),pelvis=joint(frame,0,hipHeight,0);
+  const hem=joint(pelvis,0,.03,0);
+  add(hem,prism(.205,.27,.36,8),coat,0,-.17,0).scale.z=.74;
+  const trunk=joint(pelvis,0,.02,0);
+  add(trunk,prism(.2,.21,.5,8),coat,0,.25,0).scale.z=.7;
+  add(trunk,prism(.105,.125,.09,8),knit,0,.535,0);
+  add(trunk,block(.075,.24,.03),knit,.07,.4,.15).rotation.z=-.06;
+  const pack=joint(trunk,0,.29,-.2);
+  add(pack,block(.27,.31,.13),canvas);add(pack,block(.28,.11,.14),strap,0,.1,-.004);
+  add(pack,block(.2,.02,.1),strap,0,.17,0);
+  for(const x of [-.115,.115])add(pack,block(.045,.37,.012),strap,x,.05,.35);
+  const neck=joint(trunk,0,.58,0);
+  add(neck,prism(.108,.096,.2,8),skin,0,.12,0);add(neck,block(.03,.045,.03),skin,0,.1,.108);
+  add(neck,block(.21,.2,.075),hair,0,.09,-.085);
+  for(const x of [-.108,.108])add(neck,block(.03,.15,.13),hair,x,.105,-.015);
+  add(neck,prism(.124,.124,.055,8),knit,0,.215,0);add(neck,prism(.08,.12,.13,8),knit,0,.3,0);
+  add(neck,new THREE.IcosahedronGeometry(.048,0),wool,0,.395,0);
+  const limbs={};
+  for(const [side,s] of [['L',1],['R',-1]]){
+    const hip=joint(pelvis,s*hipWide,0,0),knee=joint(hip,0,-thigh,0);
+    add(hip,prism(.078,.062,thigh,6),cloth,0,-thigh/2,0);
+    add(knee,prism(.06,.05,.37,6),cloth,0,-.185,0);add(knee,block(.105,.12,.23),boot,0,-.41,.04);
+    const arm=joint(trunk,s*shoulderWide,shoulderHigh,0),elbow=joint(arm,0,-upperArm,0);
+    add(arm,prism(.06,.052,upperArm,6),coat,0,-upperArm/2,0);
+    add(elbow,prism(.052,.046,.23,6),coat,0,-.115,0);add(elbow,block(.078,.095,.088),knit,0,-.265,0);
+    Object.assign(limbs,{['hip'+side]:hip,['knee'+side]:knee,['arm'+side]:arm,['elbow'+side]:elbow});
+  }
+  // Gliding is done under an open umbrella held overhead in the right hand.
+  const brolly=joint(limbs.elbowR,0,-.27,0);brolly.visible=false;
+  add(brolly,prism(.011,.011,.95,5),strap,0,-.4,0);
+  const canopy=add(brolly,new THREE.ConeGeometry(.82,.3,10,1,true),knit,0,-.76,0);
+  canopy.rotation.x=Math.PI;canopy.material=knit.clone();canopy.material.side=THREE.DoubleSide;materials.push(canopy.material);
+  add(brolly,prism(.004,.02,.09,5),strap,0,-.93,0).rotation.x=Math.PI;
+
+  const now={...rest},want={...rest};
+  let clock=0,stride=0,stroke=0,crawl=0;
+  function wear(next){
+    outfit=cleanOutfit(next,outfit);
+    coat.color.set(outfit.coat);knit.color.set(outfit.hat);canopy.material.color.set(outfit.hat);
+    hair.color.set(outfit.hair);skin.color.set(outfit.skin);pack.visible=outfit.pack;
+    return outfit;
+  }
+  wear(outfit);
+  function step(speed,lift=0){
+    const run=clamp((speed-3.8)/3.4,0,1),go=clamp(speed/1.1,0,1),a=(.5+.42*run)*go;
+    const s=Math.sin(stride),c=Math.cos(stride),fold=.75+.75*run+lift;
+    want.hipL=-a*s-.1*run-lift*.35*Math.max(0,c);want.hipR=a*s-.1*run-lift*.35*Math.max(0,-c);
+    want.kneeL=.1*go+fold*go*Math.max(0,c);want.kneeR=.1*go+fold*go*Math.max(0,-c);
+    want.armL=.85*a*s;want.armR=-.85*a*s;
+    want.elbowL=want.elbowR=-.12-(.2+1.15*run)*go;
+    want.bend=.05*go+.17*run;want.twist=.16*a*s;want.drop=-.05*go*Math.abs(s);
+  }
+  function idle(){
+    want.bend=.015*Math.sin(clock*1.7);want.look=.16*Math.sin(clock*.43);
+    want.armL=.04+.02*Math.sin(clock*1.7);want.armR=.04-.02*Math.sin(clock*1.7);
+  }
+  function pose(dt,s={}){
+    clock+=dt;
+    const speed=s.speed||0;
+    Object.assign(want,rest);
+    let glide=false,quick=14;
+    if(s.riding){
+      // Feet follow the pedals and mittens stay on the grips.
+      const {seat,bracket,crank,grip}=cycleFit,turn=s.crank||0,tip=.2+clamp(speed,0,10)*.012;
+      want.bend=tip;want.nod=-tip*.7;want.drop=seat.y-hipHeight;want.shift=seat.z;
+      for(const [side,sg] of [['L',1],['R',-1]]){
+        const pedalY=bracket.y+.03+sg*crank*Math.cos(turn),pedalZ=bracket.z+sg*crank*Math.sin(turn);
+        const [hip,knee]=reach(thigh,shin,pedalY-seat.y,pedalZ-seat.z);
+        want['hip'+side]=hip;want['knee'+side]=knee;want['splay'+side]=.05;
+        const shoulderY=seat.y+.02+shoulderHigh*Math.cos(tip),shoulderZ=seat.z+shoulderHigh*Math.sin(tip);
+        const [arm,elbow]=reach(upperArm,foreArm,grip.y-shoulderY,grip.z-shoulderZ,true);
+        want['arm'+side]=arm-tip;want['elbow'+side]=elbow;want['out'+side]=.06;
+      }
+      quick=40;
+    }else if(s.swimming){
+      // Sculling and an eggbeater kick while still; a crawl once under way.
+      crawl+=(clamp((speed-.3)/.9,0,1)-crawl)*ease(3.5,dt);
+      stroke+=dt*(2.2+speed*2.2);
+      const mix=(still,moving)=>still+(moving-still)*crawl,a=Math.sin(stroke),b=Math.cos(stroke);
+      const beat=Math.sin(clock*4.2),kick=Math.sin(stroke*2.6);
+      want.pitch=mix(.1,1.3);want.float=mix(-.13,.12);want.nod=mix(-.05,-.8);want.bank=.14*a*crawl;
+      want.armL=mix(-.85+.2*beat,-1.7+1.3*a);want.armR=mix(-.85-.2*beat,-1.7-1.3*a);
+      want.outL=mix(.85+.25*Math.cos(clock*4.2),.12+.4*Math.max(0,-b));want.outR=mix(.85-.25*Math.cos(clock*4.2),.12+.4*Math.max(0,b));
+      want.elbowL=mix(-.7,-.25-.5*Math.max(0,-b));want.elbowR=mix(-.7,-.25-.5*Math.max(0,b));
+      want.hipL=mix(-.5+.35*beat,.24*kick);want.hipR=mix(-.5-.35*beat,-.24*kick);
+      want.splayL=mix(.24,.03);want.splayR=mix(.24,.03);
+      want.kneeL=mix(1-.35*beat,.2+.22*Math.max(0,kick));want.kneeR=mix(1+.35*beat,.2+.22*Math.max(0,-kick));
+    }else if(s.hold==='ledge'||s.hold==='climb'){
+      // Hanging by both mittens, then one knee comes up as the arms push down.
+      const over=s.hold==='climb'?clamp(s.amount||0,0,1):0,heave=Math.sin(Math.PI*over),sway=s.hold==='ledge'?.05*Math.sin(clock*1.6):0;
+      want.armL=want.armR=-3+2.4*over;want.elbowL=want.elbowR=-.12-1.25*heave;want.outL=want.outR=.1;
+      want.hipL=sway-1.35*heave;want.kneeL=.3+1.4*heave;want.hipR=-sway+.12*heave;want.kneeR=.3+.35*heave;
+      want.bend=.3*heave;want.nod=-.38*(1-over);
+    }else if(s.hold==='wall-run'){
+      stride+=dt*14;step(8);want.bend=.3;want.armL-=.5;want.armR-=.5;
+    }else if(s.swinging||s.flying){
+      // One mitten on the line, legs trailing; a zip or launch stretches out flat.
+      const flat=s.flying?1:0,sway=.12*Math.sin(clock*2.4);
+      want.armR=-2.95;want.elbowR=-.08;want.armL=flat?-2.7:-2.5;want.elbowL=flat?-.1:-.5;
+      want.pitch=flat?.95:clamp(speed*.035,0,.55);
+      want.hipL=flat?.15:-.55+sway;want.kneeL=flat?.15:1.05;want.hipR=flat?.2:.3-sway;want.kneeR=flat?.2:.65;
+      want.nod=flat?-.7:-.2;
+    }else if(s.gliding){
+      glide=true;
+      const sway=Math.sin(clock*2.1);
+      want.armR=-3.02;want.elbowR=-.06;want.outR=.02;want.armL=-.25;want.outL=.8;want.elbowL=-.35;
+      want.hipL=-.14+.1*sway;want.hipR=.06-.1*sway;want.kneeL=.3;want.kneeR=.45;
+      want.pitch=.07;want.bank=.05*Math.sin(clock*1.5);want.nod=.1;
+    }else if(s.airborne){
+      const up=clamp((s.vy||0)/6,-1,1),rising=Math.max(0,up),falling=Math.max(0,-up);
+      want.hipL=-.75*rising-.3*falling;want.kneeL=1.2*rising+.55*falling;
+      want.hipR=.2*rising-.05*falling;want.kneeR=.45*rising+.3*falling;
+      want.armL=want.armR=-.45-1.5*falling;want.outL=want.outR=.5+.35*falling;
+      want.elbowL=want.elbowR=-.45;want.bend=.1*rising;
+    }else if(s.hold==='charge'){
+      const low=clamp(s.amount||0,0,1);
+      want.drop=-.33*low;want.hipL=want.hipR=-1.05*low;want.kneeL=want.kneeR=1.75*low;
+      want.bend=.5*low;want.nod=-.3*low;want.armL=want.armR=.9*low;want.elbowL=want.elbowR=-.1-.3*low;
+    }else{
+      const deep=s.wading?clamp((s.depth??.5)/1.1,0,1):0;
+      stride=(stride+dt*speed/(2.2+clamp((speed-3.8)/3.4,0,1))*tau)%tau;
+      step(speed,.7*deep);
+      if(deep){want.outL=want.outR=.07+.4*deep;want.elbowL=want.elbowR=-.5;}
+      if(speed<.2)idle();
+    }
+    if(!s.swimming)crawl=0;
+    const k=ease(quick,dt);
+    for(const key of poseKeys)now[key]+=(want[key]-now[key])*k;
+    brolly.visible=glide;
+    const {hipL,hipR,kneeL,kneeR,armL,armR,elbowL,elbowR}=limbs;
+    hipL.rotation.set(now.hipL,0,now.splayL);hipR.rotation.set(now.hipR,0,-now.splayR);
+    kneeL.rotation.x=now.kneeL;kneeR.rotation.x=now.kneeR;
+    armL.rotation.set(now.armL,0,now.outL);armR.rotation.set(now.armR,0,-now.outR);
+    elbowL.rotation.x=now.elbowL;elbowR.rotation.x=now.elbowR;
+    trunk.rotation.set(now.bend,now.twist,0);neck.rotation.set(now.nod,now.look,0);
+    // The coat's skirt swings with whichever thigh is further forward.
+    hem.rotation.x=Math.min(now.hipL,now.hipR)*.55+now.bend*.4;
+    lean.rotation.set(now.pitch,0,now.bank);lean.position.y=chest+now.float;pelvis.position.set(0,hipHeight+now.drop,now.shift);
+    root.updateMatrixWorld(true);
+  }
+  return {
+    root,wear,pose,
+    get outfit(){return {...outfit};},
+    get meshes(){const list=[];root.traverse(node=>{if(node.isMesh&&node.visible&&node.parent.visible)list.push(node);});return list;},
+    // World position of the right mitten, where a line or handle is held.
+    grip(out){return limbs.elbowR.localToWorld(out.set(0,-.27,0));},
+    still(){Object.assign(now,rest);clock=stride=stroke=crawl=0;},
+    dispose(){
+      root.removeFromParent();
+      root.traverse(node=>node.geometry?.dispose());
+      for(const material of materials)material.dispose();
+    }
+  };
+}
+
+export function createExplorer({scene,ground=()=>0,spotFree=()=>true,outfit=loadOutfit()}={}){
+  const figure=createFigure(outfit),cycle=createCycle({ground,spotFree});
+  scene.add(figure.root,cycle.root);
+  let riding=false,shown=true;
+  const at=new THREE.Vector3();
+  return {
+    figure:figure.root,cycle:cycle.root,
+    get outfit(){return figure.outfit;},
+    get riding(){return riding;},get speed(){return cycle.speed;},get heading(){return cycle.heading;},
+    wear(next){return figure.wear(next);},
+    show(walker,bicycle){figure.root.visible=walker;shown=bicycle;cycle.root.visible=bicycle&&cycle.used;},
+    // Stand the walker at pos; the bicycle is put away until it is next asked for.
+    place(pos,facing){
+      riding=false;cycle.stow();figure.still();
+      figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);figure.pose(0,{});
+    },
+    mount(pos,facing){
+      if(riding)return false;
+      riding=true;cycle.wheelOut(pos,facing);cycle.root.visible=shown;return true;
+    },
+    dismount(pos){
+      if(!riding)return false;
+      riding=false;cycle.park(pos??cycle.root.position);return true;
+    },
+    pedal(dt,pos,controls){if(riding)cycle.roll(dt,pos,controls);},
+    hop(){return riding&&cycle.hop();},
+    animate(dt,state){
+      const {pos,facing=0}=state;
+      if(riding){
+        cycle.root.position.copy(pos);figure.root.position.copy(pos);figure.root.rotation.copy(cycle.root.rotation);
+        figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank});
+      }else{
+        figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);
+        figure.pose(dt,state);
+      }
+    },
+    grip(out=at){return figure.grip(out);},
+    dispose(){figure.dispose();cycle.dispose();}
+  };
+}

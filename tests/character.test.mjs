@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {openCharacter} from '../dist/character.js';
-import {DEFAULT_LOOK} from '../dist/player.js';
+import {defaultOutfit,skinTones,outfitKey,cleanOutfit,loadOutfit,saveOutfit} from '../dist/explorer-outfit.js';
 import {interiorsOpen} from '../dist/release.js';
 
 function editorBrowser() {
@@ -21,44 +21,81 @@ function editorBrowser() {
     close(){this.open=false;this.dispatchEvent(new Event('close'));}
     getContext(type) {
       if(type!=='2d')return null;
-      return {fillText(){},getImageData:(x,y,w,h)=>pixels(w,h),createImageData:pixels,putImageData:p=>{this.frame=p.data.slice();}};
+      return {createImageData:pixels,putImageData:p=>{this.frame=p.data.slice();}};
     }
   }
   globalThis.document={body:new Element('body'),createElement:t=>new Element(t),activeElement:new Element('button')};
   globalThis.window={devicePixelRatio:1};globalThis.ResizeObserver=class{observe(){}disconnect(){}};
   globalThis.localStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
-  return {elements,values};
+  const saved=()=>JSON.parse(values.get(outfitKey));
+  const pick=(key,value)=>elements.filter(n=>n.dataset.key===key&&n.dataset.value===String(value)).at(-1);
+  return {elements,values,saved,pick};
 }
 
-test('pre-game appearance controls render and persist the actual student on canvas without WebGL',async()=>{
-  const {elements,values}=editorBrowser();
+test('the outfit is a small validated object with ten skin tones from very light to very dark',()=>{
+  editorBrowser();
+  assert.deepEqual(Object.keys(defaultOutfit).sort(),['coat','hair','hat','pack','skin']);
+  assert.equal(skinTones.length,10);
+  const light=skinTones.map(([hex])=>parseInt(hex.slice(1,3),16)+parseInt(hex.slice(3,5),16)+parseInt(hex.slice(5),16));
+  for(let i=1;i<light.length;i++)assert.ok(light[i]<light[i-1],'each tone is darker than the one before');
+  for(const [hex] of skinTones){
+    const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    assert.ok(r>g&&g>b,'tones stay in the natural range');
+  }
+  assert.deepEqual(cleanOutfit(null),defaultOutfit);
+  assert.deepEqual(cleanOutfit('fh2a201b285581'),defaultOutfit);
+  assert.deepEqual(cleanOutfit({coat:'#ABCDEF',hat:'red',skin:'#00ff00',pack:0,extra:1}),{...defaultOutfit,coat:'#abcdef'});
+  assert.deepEqual(saveOutfit({pack:false,skin:skinTones[9][0]}),{...defaultOutfit,pack:false,skin:skinTones[9][0]});
+  assert.deepEqual(loadOutfit(),{...defaultOutfit,pack:false,skin:skinTones[9][0]});
+});
+
+test('a look saved by the earlier character format is neither read nor rewritten',()=>{
+  const {values}=editorBrowser();
+  values.set('wellesley.look','mt403122993322');
+  assert.deepEqual(loadOutfit(),defaultOutfit);
+  values.set(outfitKey,'not json');
+  assert.deepEqual(loadOutfit(),defaultOutfit);
+  assert.equal(values.get('wellesley.look'),'mt403122993322');
+});
+
+test('the outfitting desk redraws and stores each choice on canvas without WebGL',async()=>{
+  const {elements,values,saved,pick}=editorBrowser();
   const editor=openCharacter();
   await editor.ready;
-  const first=elements.find(n=>n.tagName==='canvas'&&n.frame);
-  assert.ok(first?.frame.some(pixel=>pixel>0));
+  const canvas=elements.find(n=>n.tagName==='canvas'&&n.frame);
+  assert.ok(canvas?.frame.some(pixel=>pixel>0));
+  assert.equal(pick('coat',defaultOutfit.coat).attrs['aria-pressed'],'true');
   const member=elements.find(n=>n.textContent==='TZE member');assert.equal(member.attrs['aria-pressed'],'false');
   member.onclick();assert.equal(values.get('wellesley.society'),'tze');
-  const original=first.frame;
-  const tee=elements.find(n=>n.dataset.value==='tee');
-  tee.onclick();
-  assert.equal(tee.attrs['aria-pressed'],'true');
-  assert.equal(values.get('wellesley.look'),DEFAULT_LOOK[0]+'t'+DEFAULT_LOOK.slice(2));
-  assert.notDeepEqual(first.frame,original);
-  const chosen=elements.find(n=>n.attrs['aria-label']==='Custom clothing colour');
-  chosen.value='#547832';chosen.oninput();
-  assert.equal(values.get('wellesley.look').slice(8),'547832');
-  const beforeTurn=first.frame;
-  elements.find(n=>n.attrs['aria-label']==='Rotate character right').onclick();
-  assert.notDeepEqual(first.frame,beforeTurn);
+  let before=canvas.frame;
+  const brick=pick('coat','#7a2e2a');
+  assert.equal(brick.attrs['aria-label'],'Coat: Brick');
+  brick.onclick();
+  assert.equal(brick.attrs['aria-pressed'],'true');assert.equal(pick('coat',defaultOutfit.coat).attrs['aria-pressed'],'false');
+  assert.deepEqual(saved(),{...defaultOutfit,coat:'#7a2e2a'});
+  assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
+  pick('skin',skinTones[8][0]).onclick();
+  assert.equal(saved().skin,skinTones[8][0]);assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
+  pick('pack',false).onclick();
+  assert.equal(saved().pack,false);assert.equal(pick('pack',false).attrs['aria-pressed'],'true');
+  assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
+  const own=elements.find(n=>n.attrs['aria-label']==='Your own hat and scarf colour');
+  own.value='#547832';own.oninput();
+  assert.equal(saved().hat,'#547832');assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
+  assert.equal(elements.some(n=>n.attrs['aria-label']==='Your own skin tone colour'),false);
+  elements.find(n=>n.attrs['aria-label']==='Turn the explorer to the right').onclick();
+  assert.notDeepEqual(canvas.frame,before);
+  assert.equal(values.has('wellesley.look'),false);
   editor.close();
   let nextAppearance,closed=0;
-  const next=openCharacter({game:{setAppearance:look=>{nextAppearance=look;}},onClose:()=>closed++});
+  const next=openCharacter({game:{setAppearance:outfit=>{nextAppearance=outfit;}},onClose:()=>closed++});
   await next.ready;
-  assert.equal(elements.filter(n=>n.dataset.value==='tee').at(-1).attrs['aria-pressed'],'true');
-  elements.filter(n=>n.textContent==='Reset').at(-1).onclick();
-  assert.equal(values.get('wellesley.look'),DEFAULT_LOOK);
+  assert.equal(pick('coat','#7a2e2a').attrs['aria-pressed'],'true');
+  assert.equal(pick('pack',false).attrs['aria-pressed'],'true');
+  elements.filter(n=>n.textContent==='Start over').at(-1).onclick();
+  assert.deepEqual(saved(),defaultOutfit);
   assert.equal(values.has('wellesley.society'),false);
-  assert.equal(nextAppearance.color,'#285581');assert.equal(nextAppearance.top,'hoodie');
+  assert.deepEqual(nextAppearance,defaultOutfit);
   next.dialog.dispatchEvent(new Event('cancel',{cancelable:true}));
   next.close();assert.equal(closed,1);assert.equal(document.body.children.length,0);
 });
@@ -80,6 +117,6 @@ test('the in-game society choice is offered only while interiors are open',async
   const society=elements.find(n=>n.textContent==='In-game society').parentElement;
   assert.equal(society.tagName,'fieldset');
   assert.equal(Boolean(society.parentElement),interiorsOpen);
-  assert.ok(elements.find(n=>n.textContent==='Hair style').parentElement.parentElement);
+  assert.ok(elements.find(n=>n.textContent==='Skin tone').parentElement.parentElement);
   editor.close();
 });
