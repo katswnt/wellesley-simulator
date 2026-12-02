@@ -111,6 +111,7 @@ test('the hoop wobbles more the faster the turn and the faster the run downhill'
   const rush=wobbleRate({speed:runPace});
   assert.ok(rush>0&&rush<.2,'a flat-out run on the level shakes the hoop slowly');
   assert.ok(wobbleRate({speed:5})<0,'a jog settles');
+  assert.equal(wobbleRate({turnRate:hoopRules.slack*.9,speed:walkPace}),steady,'a small correction costs nothing');
   assert.ok(wobbleRate({speed:0,turnRate:6})<0,'turning on the spot does not shake a hoop that is not rolling');
   assert.ok(wobbleRate({speed:walkPace,airborne:true})>0,'a hoop cannot be jumped');
 });

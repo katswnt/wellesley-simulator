@@ -18,7 +18,7 @@ export const hoopRadius=.45;
 // `steady` m/s, so a sprint has to be broken up. For `grace` seconds after a pick-up
 // the hoop cannot wobble, so turning back down the lane does not drop it again. A fallen hoop takes `pickup` seconds within `reach` metres.
 export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
-  pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5,grace:2});
+  pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5,grace:2,slack:.6});
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ease=(rate,dt)=>1-Math.exp(-rate*dt);
@@ -71,7 +71,8 @@ export function hoopCourse(geo) {
 // How fast the wobble grows (or, below zero, settles) for one moment of rolling.
 export function wobbleRate({turnRate=0,speed=0,descent=0,airborne=false},rules=hoopRules) {
   const pace=Math.min(1,speed/rules.runPace);
-  const steering=rules.turn*Math.abs(turnRate)*(.35+.65*pace)*Math.min(1,speed);
+  // Turning slower than `slack` radians a second is free, so small corrections cost nothing.
+  const steering=rules.turn*Math.max(0,Math.abs(turnRate)-rules.slack)*(.35+.65*pace)*Math.min(1,speed);
   const hurry=rules.rush*Math.max(0,Math.min(1,(speed-rules.steady)/(rules.runPace-rules.steady)));
   return steering+hurry+(airborne?rules.air:rules.down*Math.max(0,descent-rules.free))-rules.ease;
 }
