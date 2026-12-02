@@ -3,7 +3,7 @@ import {drawWalkingTrail} from './walking-trail.js';
 import {inventoryTrees,nearestTree,drawTreeLayer} from './tree-map.js';
 
 // The full map and minimap share a single prepainted campus texture.
-export function createCampusMap({container,geo,image,game,world,locked,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,trail,clearTrail}) {
+export function createCampusMap({container,geo,image,game,world,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,trail,clearTrail}) {
   const dialog=document.createElement('dialog');
   dialog.className='full-campus-map';
   dialog.setAttribute('aria-labelledby','full-map-title');
@@ -91,7 +91,7 @@ export function createCampusMap({container,geo,image,game,world,locked,state,mar
     ctx.font='600 13px system-ui';ctx.textBaseline='middle';ctx.lineJoin='round';
     const walk=trail?.();
     if(walk&&!treeMode)drawWalkingTrail(ctx,walk.points,screen);
-    walkBar.hidden=treeMode||Boolean(locked?.());
+    walkBar.hidden=treeMode;
     walkLink.hidden=Boolean(walk);fitWalk.hidden=endWalk.hidden=!walk;
     const used=[];
     for(const l of geo.landmarks){
@@ -123,8 +123,8 @@ export function createCampusMap({container,geo,image,game,world,locked,state,mar
       const [u,v]=screen(pin.x,pin.z);ctx.fillStyle='#183e56';ctx.strokeStyle='#fff';ctx.lineWidth=1.7;
       ctx.beginPath();ctx.moveTo(u,v);ctx.bezierCurveTo(u-2,v-5,u-7,v-7,u-7,v-12);ctx.arc(u,v-12,7,Math.PI,0);ctx.bezierCurveTo(u+7,v-7,u+2,v-5,u,v);ctx.closePath();ctx.fill();ctx.stroke();
     }
-    go.disabled=!pin||Boolean(locked?.());
-    status.textContent=locked?.()?'Teleport is paused during the landmark circuit.':pin?pin.name||'Pinned location':'Tap the map to place a pin.';
+    go.disabled=!pin;
+    status.textContent=pin?pin.name||'Pinned location':'Tap the map to place a pin.';
   }
   function reset(){centerX=midX;centerZ=midZ;zoom=1;draw();}
   function fitTrail(){
@@ -139,7 +139,7 @@ export function createCampusMap({container,geo,image,game,world,locked,state,mar
   }
   fitWalk.onclick=fitTrail;endWalk.onclick=()=>{clearTrail?.();draw();};
   walkLink.addEventListener('click',event=>{
-    if(!onWalkRequest||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||locked?.())return;
+    if(!onWalkRequest||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     event.preventDefault();close();onWalkRequest();
   });
   function zoomAt(u,v,factor){
@@ -157,7 +157,7 @@ export function createCampusMap({container,geo,image,game,world,locked,state,mar
       source.textContent=tree.sourceName+' #'+tree.id;
       treeNote.append(name,' · ',source,document.createElement('br'),
         (tree.heightNote??('Estimated height '+Math.round(tree.height)+' m in the 2021 lidar survey.'))+' '+tree.position);
-      if(tree.visitUrl&&!locked?.()){
+      if(tree.visitUrl){
         const visit=document.createElement('a');visit.className='tree-visit';visit.href=tree.visitUrl;visit.textContent='Visit this tree';
         treeNote.append(document.createElement('br'),visit);
       }
@@ -193,7 +193,7 @@ export function createCampusMap({container,geo,image,game,world,locked,state,mar
     select.value=near?.id||'';draw();
   }
   function teleport(){
-    const pin=marker();if(!dialog.open||treeMode||!pin||locked?.()||!world||!game)return false;
+    const pin=marker();if(!dialog.open||treeMode||!pin||!world||!game)return false;
     const safe=world.findSpawn(pin.x,pin.z);
     if(!safe||!Number.isFinite(safe.x)||!Number.isFinite(safe.z)||!world.canWalk(safe.x,safe.z)){
       status.textContent='Choose a spot closer to a campus path.';return false;

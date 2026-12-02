@@ -103,7 +103,7 @@ async function testDevice({name,width,height,mobile}) {
       return gl?{width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,error:gl.getError()}:null;
     });
     assert.ok(webgl?.width>0 && webgl.height>0,'WebGL drawing buffer');assert.equal(webgl.error,0);
-    const hud=mobile?['[data-key="bike"]','[data-key="jump"]','.touch-run','#swing','#glide','[aria-label="Movement pad"]']:[];
+    const hud=mobile?['[data-key="bike"]','[data-key="jump"]','.touch-run','[aria-label="Movement pad"]']:[];
     for(const selector of hud){
       const box=await page.locator(selector).boundingBox();
       assert.ok(box && box.width>=44 && box.height>=44,selector+' minimum touch target');
@@ -166,18 +166,14 @@ async function testDevice({name,width,height,mobile}) {
     assert.equal(await page.locator('#light').inputValue(),'dusk');
     await page.locator('#settings').click();
     assert.equal(await page.getByRole('heading',{name:'Explorer settings'}).isVisible(),true);
-    if(mobile){
-      const abilities=page.locator('#preferences details').filter({hasText:'Movement abilities'});
-      await abilities.locator('summary').click();
-      for(const [label,id] of [['Web swing','swing'],['Gliding','glide']]){
-        await abilities.getByLabel(label,{exact:true}).uncheck();
-        await page.locator('#'+id).waitFor({state:'hidden'});
-        await abilities.getByLabel(label,{exact:true}).check();
-        await page.locator('#'+id).waitFor({state:'visible'});
-      }
-    }
+    const climbing=page.locator('#preferences details').filter({hasText:'Climbing'});
+    await climbing.locator('summary').click();
+    const ledge=climbing.getByLabel('Ledge grab',{exact:true});
+    assert.equal(await climbing.locator('input').count(),1,'the ledge hold is the only movement switch');
+    await ledge.uncheck();assert.equal(await ledge.isChecked(),false);
+    await ledge.check();assert.equal(await ledge.isChecked(),true);
     await page.locator('#close').click();
-    if(mobile)assert.ok(await page.locator('#glide').isDisabled(),'glide unavailable on ground');
+    assert.equal(await page.locator('#swing,#glide,#challenge,#webZone,#webMark,.circuit-hud').count(),0,'no removed controls on the page');
     if(await menu.getAttribute('open')===null)await menu.locator('summary').click();
     await page.locator('#leave').click();
     await page.locator('#atlasHome').click();

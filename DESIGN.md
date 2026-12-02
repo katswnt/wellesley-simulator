@@ -124,9 +124,9 @@ The campus should look like Wellesley, measured and not invented.
 
 ## Signature mechanic
 
-Hoop rolling, the College's spring tradition, planned to replace the timed landmark circuit
+Hoop rolling, the College's spring tradition.
 
-**Status: not yet built.** What ships today is the timed landmark circuit: 1.08 km through five landmarks, from Galen Stone Tower to the Davis Museum, Tower Court, Lake Waban, Clapp Library and back ([dist/circuit.js](dist/circuit.js)). The rules of the hoop roll are to be confirmed by the owner.
+**Status: not yet built.** The rules of the hoop roll are to be confirmed by the owner.
 
 ## Performance
 

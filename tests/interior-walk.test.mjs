@@ -283,7 +283,7 @@ test('entering a room reloads saved movement, look and run keys and leaves an ac
   assert.equal(button.attrs['aria-keyshortcuts'],'F');
   assert.deepEqual(travel('ShiftRight','ArrowUp'),travel('ShiftLeft','ArrowUp'));
   const settings=loadMovementSettings();
-  for(const [action,key] of Object.entries({charge:'KeyL',forward:'KeyF',left:'KeyJ',back:'KeyK',right:'KeyI',lookLeft:'Digit3',lookRight:'Digit4',run:'KeyU'})){
+  for(const [action,key] of Object.entries({forward:'KeyF',left:'KeyJ',back:'KeyK',right:'KeyI',lookLeft:'Digit3',lookRight:'Digit4',run:'KeyU'})){
     assert.equal(assignBinding(settings,action,key),true,action);
   }
   assert.equal(saveMovementSettings(settings),true);

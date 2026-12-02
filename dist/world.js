@@ -248,6 +248,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  const createCircuitMarker=()=>new T.Mesh(new T.TorusGeometry(3.4,.14,7,48),new T.MeshBasicMaterial({color:'#efc967'}));
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,createCircuitMarker,treeTops:grounds.treeTops,groundHeight:hAt,passageAt,waterSample:terrain.waterSample,bridgeHeight:terrain.bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight:hAt,passageAt,waterSample:terrain.waterSample,bridgeHeight:terrain.bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

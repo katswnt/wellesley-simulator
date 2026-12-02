@@ -35,7 +35,7 @@ test('actual Lake Waban bed supports a plunge, stable tread and dry exit',()=>{
     assert.equal(st.waterName,'Lake Waban');
     assert.ok(Math.abs(st.y-(32.9-1.17))<.1);
     assert.equal(st.airborne,false);assert.ok(st.speed<.03);
-    assert.equal(game.setSwing(true),false);game.toggleBike();game.jump();frames(15);
+    game.toggleBike();game.jump();frames(15);
     assert.equal(game.state.swimming,true);assert.equal(game.state.riding,false);
     game.setCamera('first-person');frames(2);
     assert.ok(playerWorld.camera.position.y>32.9);

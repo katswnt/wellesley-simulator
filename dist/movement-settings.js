@@ -1,31 +1,23 @@
 const bindings = Object.freeze({
   forward:'KeyW', left:'KeyA', back:'KeyS', right:'KeyD', run:'ShiftLeft',
-  jump:'Space', bike:'KeyB', lookLeft:'KeyQ', lookRight:'KeyE', view:'KeyC',
-  web:'KeyR', glide:'KeyX', wallrun:'ShiftLeft', drop:'KeyZ', charge:'KeyF'
+  jump:'Space', bike:'KeyB', lookLeft:'KeyQ', lookRight:'KeyE', view:'KeyC', drop:'KeyZ'
 });
 
-const abilities = Object.freeze({
-  web:true, glide:true, doublejump:true, wallrun:true, ledge:true, charge:true
-});
+const abilities = Object.freeze({ledge:true});
 
 export const movementDefaults = Object.freeze({bindings, abilities});
 const storageKey = 'wellesley.movement.v1';
-const sharedActions = new Set(['run','wallrun']);
 const actionLabels = {
   forward:'Move forward', left:'Move left', back:'Move back', right:'Move right',
   run:'Run', jump:'Jump', bike:'Mount or dismount', lookLeft:'Look left',
-  lookRight:'Look right', view:'Change camera', web:'Web swing', glide:'Glide',
-  wallrun:'Wall run', drop:'Drop from ledge', charge:'Charge jump'
+  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge'
 };
-const abilityLabels = {
-  web:'Web swing', glide:'Gliding', doublejump:'Double jump',
-  wallrun:'Wall running', ledge:'Ledge grab', charge:'Charged jump'
-};
+const abilityLabels = {ledge:'Ledge grab'};
 
 const keys = new Map();
 for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-  // H opens the circuit and M/Y control the map.
-  if (!['H','M','Y'].includes(letter)) keys.set('Key'+letter,letter);
+  // M and Y control the map.
+  if (!['M','Y'].includes(letter)) keys.set('Key'+letter,letter);
 }
 for (const digit of '0123456789') keys.set('Digit'+digit,digit);
 for (const [code,label] of Object.entries({
@@ -38,9 +30,7 @@ for (const [code,label] of Object.entries({
 export const movementKeyLabel=code=>keys.get(code)??code;
 
 function conflicts(map, action, code) {
-  return Object.keys(bindings).some(other =>
-    other!==action && map[other]===code && !(sharedActions.has(other) && sharedActions.has(action))
-  );
+  return Object.keys(bindings).some(other => other!==action && map[other]===code);
 }
 
 export function assignBinding(settings, action, code) {
@@ -95,7 +85,7 @@ export function mountMovementSettings(form,game) {
     details.append(summary);section.append(details);
     return details;
   }
-  const keyGroup=group('Keyboard controls'), abilityGroup=group('Movement abilities');
+  const keyGroup=group('Keyboard controls'), abilityGroup=group('Climbing');
   const status=document.createElement('p');
   status.setAttribute('role','status');
   const fields=new Map(), switches=new Map();

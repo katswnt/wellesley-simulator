@@ -139,7 +139,7 @@ function geometry(world,data) {
 
 export function createParkour(world) {
   const {support,canOccupy,contact,elevation}=geometry(world,world.geo??campus);
-  let mode='air',hit=null,elapsed=0,cooldown=0,along=0,runSpeed=0,rise=0,progress=0;
+  let mode='air',hit=null,elapsed=0,cooldown=0,progress=0;
   const normal=new T.Vector3(),from=new T.Vector3(),to=new T.Vector3();
   function reset() {mode='air';hit=null;elapsed=0;progress=0;cooldown=0;}
   function detach(time=.32) {reset();cooldown=time;}
@@ -153,19 +153,15 @@ export function createParkour(world) {
     pos.set(hit.x+normal.x*bodyRadius,hit.lip-hangHeight,hit.z+normal.z*bodyRadius);
     velocity.set(0,0,0);
   }
+  // From a hang, a jump climbs over the coping when there is room to stand beyond it.
   function jump(pos,velocity) {
-    if(mode==='ledge') {
-      from.copy(pos);
-      const x=hit.x-normal.x*.76,z=hit.z-normal.z*.76;
-      const level=elevation(hit.wall.area,x,z);
-      if(!within(hit.wall.area,x,z) || level>hit.lip+1.7 || !canOccupy(x,z,level)) return false;
-      to.set(x,level,z);mode='climb';elapsed=progress=0;
-      velocity.set(0,0,0);return true;
-    }
-    if(mode!=='wall-run') return false;
-    velocity.x=normal.x*6.7+normal.z*along*runSpeed*.55;
-    velocity.z=normal.z*6.7-normal.x*along*runSpeed*.55;
-    velocity.y=7.2;detach();return true;
+    if(mode!=='ledge') return false;
+    from.copy(pos);
+    const x=hit.x-normal.x*.76,z=hit.z-normal.z*.76;
+    const level=elevation(hit.wall.area,x,z);
+    if(!within(hit.wall.area,x,z) || level>hit.lip+1.7 || !canOccupy(x,z,level)) return false;
+    to.set(x,level,z);mode='climb';elapsed=progress=0;
+    velocity.set(0,0,0);return true;
   }
   function update(pos,previous,velocity,delta,input={}) {
     const dt=T.MathUtils.clamp(delta,0,.08);
@@ -174,10 +170,10 @@ export function createParkour(world) {
       if(mode!=='air')detach();
       return false;
     }
-    function dropAtWall() {pos.copy(previous);return drop(velocity);}
-    if(input.enabled===false) return mode!=='air' && dropAtWall();
-    if((mode==='wall-run'&&(input.wallrun===false||!input.run)) ||
-       ((mode==='ledge'||mode==='climb')&&input.ledge===false)) return dropAtWall();
+    if(input.ledge===false) {
+      if(mode==='air')return false;
+      pos.copy(previous);return drop(velocity);
+    }
     if(mode==='climb') {
       elapsed+=dt;progress=Math.min(1,elapsed/.51);
       // Rise first, then move over the coping. A smoothstep keeps both ends still.
@@ -188,35 +184,15 @@ export function createParkour(world) {
       return true;
     }
     if(mode==='ledge'){grab(pos,velocity);return true;}
-    if(mode==='air') {
-      if(cooldown>0 || (input.wallrun===false && input.ledge===false)) return false;
-      const fx=input.approachX??input.forwardX??0,fz=input.approachZ??input.forwardZ??0;
-      const c=contact(previous.x,previous.z,pos.y,1.05);
-      if(!c)return false;
-      const n=c.wall;
-      const toward=Math.max(-(fx*n.nx+fz*n.nz),-(velocity.x*n.nx+velocity.z*n.nz)/6);
-      if(toward<.12) return false;
-      hit=c;normal.set(n.nx,0,n.nz);
-      const diff=c.lip-pos.y;
-      if(input.ledge!==false && diff>.32 && diff<1.95){grab(pos,velocity);return true;}
-      if(!input.run||input.wallrun===false||pos.y<=world.groundHeight(pos.x,pos.z)+.12){hit=null;return false;}
-      const tangent=fx*normal.z-fz*normal.x;
-      along=Math.sign(Math.abs(tangent)>.1?tangent:velocity.x*normal.z-velocity.z*normal.x);
-      runSpeed=Math.min(8,Math.max(Math.abs(tangent)*7,Math.abs(velocity.x*normal.z-velocity.z*normal.x)));
-      rise=Math.max(4.8,Math.min(9,velocity.y+3+4*toward));
-      mode='wall-run';elapsed=0;
-    }
-    elapsed+=dt;
-    if(elapsed>2.1) return dropAtWall();
-    const nx=hit.x+normal.x*bodyRadius+normal.z*along*runSpeed*dt;
-    const nz=hit.z+normal.z*bodyRadius-normal.x*along*runSpeed*dt;
-    const next=contact(nx,nz,previous.y,.85,hit.wall.area);
-    if(!next) return dropAtWall();
-    hit=next;normal.set(hit.wall.nx,0,hit.wall.nz);
-    velocity.set(normal.z*along*runSpeed,rise-elapsed*4.4,-normal.x*along*runSpeed);
-    pos.set(hit.x+normal.x*bodyRadius,previous.y+velocity.y*dt,hit.z+normal.z*bodyRadius);
-    if(input.ledge!==false && pos.y>=hit.lip-1.91){grab(pos,velocity);return true;}
-    if(pos.y>=hit.lip-.25 || pos.y<=world.groundHeight(pos.x,pos.z))detach();
+    if(cooldown>0) return false;
+    // In the air, a coping within arm's reach of a wall the walker is heading for is caught.
+    const fx=input.approachX??input.forwardX??0,fz=input.approachZ??input.forwardZ??0;
+    const c=contact(previous.x,previous.z,pos.y,1.05);
+    if(!c)return false;
+    const n=c.wall,diff=c.lip-pos.y;
+    const toward=Math.max(-(fx*n.nx+fz*n.nz),-(velocity.x*n.nx+velocity.z*n.nz)/6);
+    if(toward<.12 || diff<=.32 || diff>=1.95) return false;
+    hit=c;normal.set(n.nx,0,n.nz);grab(pos,velocity);
     return true;
   }
   return {support,canOccupy,update,jump,drop,reset,get mode(){return mode;},
