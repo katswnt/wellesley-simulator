@@ -257,6 +257,35 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .reference-gaps li a {display:flex;align-items:center;min-height:44px}
 .guide-credit{margin:28px auto 22px;text-align:center;font:12px "DM Sans",sans-serif}.guide-credit a{color:var(--ink)}
 
+/* Hoop rolling, built by hoop-rolling.js: a prompt above the actions, a race card at
+   the top right, and a result card and lake caption in the middle of the view. */
+.hoop-prompt,.hoop-card,.hoop-result{position:absolute;z-index:6;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;box-shadow:0 2px 7px #17305c29;font-family:var(--sans)}
+.hoop-prompt{left:50%;bottom:calc(128px + var(--pad-b));transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;font:600 14px var(--sans)}
+.hoop-prompt:hover{background:#dedfce}
+.hoop-prompt kbd{padding:2px 7px;border:1px solid var(--edge);border-radius:3px;font:600 11px var(--sans)}
+.hoop-card{top:calc(14px + var(--pad-t));right:calc(14px + var(--pad-r));display:grid;gap:4px;width:232px;padding:9px 12px 10px}
+.hoop-name{font:italic 16px/1.1 var(--serif)}
+.hoop-time{font:700 28px/1 var(--sans);font-variant-numeric:tabular-nums}
+.hoop-meter{height:8px;border:1px solid var(--edge);border-radius:4px;background:#ecebd9;overflow:hidden}
+.hoop-meter i{display:block;height:100%;width:0;background:var(--rust)}
+.hoop-card[data-phase="down"] .hoop-meter i{background:var(--ink)}
+.hoop-card[data-phase="ready"] :is(.hoop-time,.hoop-meter){display:none}
+.hoop-note,.hoop-lore{margin:0;font:500 12.5px/1.35 var(--sans)}
+.hoop-caption{position:absolute;z-index:6;left:50%;bottom:calc(92px + var(--pad-b));transform:translateX(-50%);width:max-content;max-width:86vw;margin:0;padding:9px 18px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;font:italic 20px/1.25 var(--serif);text-align:center}
+.hoop-result{left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:8px;width:min(320px,calc(100vw - 32px));padding:18px 20px}
+.hoop-result h2{margin:0;font:26px/1.1 var(--serif);letter-spacing:-.3px}
+.hoop-result .hoop-time{font-size:40px}
+.hoop-result .hoop-lore{font:italic 15px/1.3 var(--serif)}
+.hoop-result .paper-btn{width:100%;justify-content:center}
+:is(.hoop-prompt,.hoop-card,.hoop-caption,.hoop-result)[hidden],.touch-key[data-key="hoop"]:disabled{display:none}
+.touch-controls .hoop-prompt kbd{display:none}
+@media(max-width:700px){
+  .hoop-prompt{bottom:calc(250px + var(--pad-b))}
+  .hoop-card{top:calc(10px + var(--pad-t));right:calc(10px + var(--pad-r));width:186px;padding:7px 9px 8px}
+  .hoop-time{font-size:22px}
+  .hoop-caption{bottom:calc(200px + var(--pad-b));font-size:17px}
+}
+
 /* Touch controls, built by touch-input.js: a paper pad with a blue knob and a Run
    toggle at bottom left, and the action keys stacked on the right edge. */
 .touch-layer {position:absolute;inset:0;z-index:4;pointer-events:none;font-family:"DM Sans",Arial,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
