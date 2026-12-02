@@ -4,7 +4,7 @@ import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
-import {quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
+import {cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
@@ -118,5 +118,43 @@ test('the wing ends close against the court facades and the mapped doors sit on 
     assert.equal(door[0],x);
     assert.ok(edgeDistance(currentBuildingFootprint(geo.buildings[footprint],footprint).poly,...door)<.012&&!solid(...arrival,.35));
     assert.ok(Math.abs(drawn(...arrival,Math.sign(door[0]-arrival[0]),0).distance-3.2)<.25,id+' arrival faces drawn brick 3.2 m away');
+  }
+});
+
+test('no drawn wall covers a turret face: from open ground three metres off its axis, every shaft is the first thing met',()=>{
+  // The full-length facade ran on to each door turret's centre and hid the canted face beside the door behind flush brick.
+  // A fin of wall 66 m high also stood before Beebe's road turret, and Shafer's extension wall crossed its north-east one.
+  const open={};
+  for(const [hall,{centers}] of Object.entries(pavilions))centers.forEach(([x,z],j)=>{
+    open[hall+' '+j]=0;
+    for(let k=0;k<72;k++){
+      const dx=Math.cos(k*Math.PI/36),dz=Math.sin(k*Math.PI/36),sx=x+3*dx,sz=z+3*dz;
+      if(solid(sx,sz,.35))continue;
+      open[hall+' '+j]++;
+      for(const y of [50.6,54,57.5,61]){
+        ray.set(new Vector3(sx,y,sz),new Vector3(-dx,0,-dz));ray.far=3;
+        const hit=ray.intersectObjects(scene.children,false)[0];
+        assert.ok(hit&&hit.distance>3-2.12-.13&&hit.distance<3-flat+.03,`${hall} turret ${j} from ${k*5}° at ${y} m: ${hit?hit.distance.toFixed(2)+' m to '+hit.object.name:'nothing'}`);
+      }
+    }
+  });
+  // The outline may not swallow the faces instead: each shaft keeps the arc of ground it is seen from.
+  assert.deepEqual(open,{'Beebe Hall 0':0,'Beebe Hall 1':23,'Beebe Hall 2':49,'Beebe Hall 3':28,'Shafer Hall 0':27,'Shafer Hall 1':17,'Shafer Hall 2':34,'Shafer Hall 3':52,
+    'Cazenove Hall 0':31,'Cazenove Hall 1':51,'Cazenove Hall 2':15,'Cazenove Hall 3':0,'Pomeroy Hall 0':52,'Pomeroy Hall 1':32,'Pomeroy Hall 2':12,'Pomeroy Hall 3':20});
+  // Standing before each Quad door, the whole canted face beside it is in view, quoin edge to quoin edge.
+  for(const [name,side] of [['Beebe Hall',1],['Shafer Hall',-1]]){
+    const {centers,door}=pavilions[name],[x,z]=centers[side>0?1:0],eye=[x+side*(1.74+8.98),door];
+    assert.ok(!solid(...eye,.35));
+    for(const t of [.06,.5,.94])for(const y of [50.6,54,57.5]){
+      const to=[x+side*(cant+t*(flat-cant)),z-flat+t*(flat-cant)],d=Math.hypot(to[0]-eye[0],to[1]-eye[1]);
+      ray.set(new Vector3(eye[0],y,eye[1]),new Vector3((to[0]-eye[0])/d,0,(to[1]-eye[1])/d));ray.far=d+1;
+      const hit=ray.intersectObjects(scene.children,false)[0];
+      assert.ok(hit&&Math.abs(hit.distance-d)<.2,`${name} door turret, ${t} along its canted face at ${y} m: ${hit&&(hit.distance-d).toFixed(2)}`);
+    }
+  }
+  // Both returns are drawn where the outline turns: facade end to turret corner.
+  for(const [x,z,dx,at] of [[-205,-209.5,-1,-212.91],[-155,-212.3,1,-147.25]]){
+    const hit=drawn(x,z,dx,0,20,[at-dx*.8,z]),stop=stopped(x,z,dx,0,20);
+    assert.ok(Math.abs(hit.point.x-at)<.12&&Math.abs(hit.distance-stop)<.12,`return at z ${z}: brick ${hit.point.x.toFixed(2)}, stop ${stop.toFixed(2)}`);
   }
 });

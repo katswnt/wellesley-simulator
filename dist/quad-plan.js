@@ -14,6 +14,8 @@ export const pavilions={
 // the court edge of each wing lies on its facade plane, and the outline gives
 // way to the pavilion inside its zone (west, east, north, south limits).
 export const outer=x=>-279.6+(x+185.7)*-.019;
+// An octagonal shaft of 2.12 m radius: the distance to a flat side, and half that side's width.
+export const flat=2.12*Math.cos(Math.PI/8),cant=2.12*Math.sin(Math.PI/8);
 export function plan(building){
   const {centers,front,north,edge,zone}=pavilions[building.name],ring=building.poly;
   const courtX=front>0?centers[1][0]:centers[0][0],facadeX=courtX+front*1.74;
@@ -21,17 +23,23 @@ export function plan(building){
   const [w,e,n,s]=zone||[px-9.2,px+9.2,pz-7.8,pz+7.8];
   const a=ring[edge],b=ring[edge+1],z0=Math.min(a[1],b[1]),z1=north?Math.max(a[1],b[1]):centers[front>0?1:0][1];
   const onCourt=(x,z)=>z>z0-.05&&z<z1+.05&&Math.abs(x-a[0]-(b[0]-a[0])*(z-a[1])/(b[1]-a[1]))<.3;
-  return {courtX,facadeX,px,pz,z0,z1,onCourt,inZone:(x,z)=>x>w&&x<e&&z>n&&z<s};
+  // Beside a Quad door the facade stops short of the turret, and a splayed
+  // return closes it against the shaft's north corner: every court face of the octagon stays in view.
+  const {gables,door}=pavilions[building.name],[tx,tz]=centers[front>0?1:0];
+  const end=north?z1:Math.max(Math.max(...gables)+3.55,door+2),jamb=[tx+front*cant,tz-flat];
+  return {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone:(x,z)=>x>w&&x<e&&z>n&&z<s};
 }
 export function arcade(front){
   const start=front>0?-212.38:-185.70,end=front>0?-185.70:-157.37;
   return {start,end,n:4,span:(end-start)/4};
 }
 // Mapped corners p, turret centres c (north-west, north-east, south-east,
-// south-west), facade plane f, and a point on a mapped edge at a given x.
+// south-west), facade plane f, a point on a mapped edge at a given x, and
+// the facade's end e with the turret corner j its return runs to. A wing wall
+// that runs into a shaft likewise turns in to the corner beside it.
 const outlines={
-  'Beebe Hall':(p,c,f,on)=>beebeBayFootprint([p[0],[f,p[1][1]],[f,c[1][1]],c[1],c[2],c[3],on(2,c[3][0]-2.12),p[3],p[4],p[5]]),
-  'Shafer Hall':(p,c,f,on)=>[p[0],on(0,c[2][0]),c[3],c[0],[f,c[0][1]],[f,p[2][1]],p[3],p[4],p[5]],
+  'Beebe Hall':(p,c,f,on,e,j)=>beebeBayFootprint([p[0],[f,p[1][1]],[f,e],j,c[1],c[2],c[3],[c[3][0]-flat,c[3][1]+cant],on(2,c[3][0]-flat),p[3],p[4],p[5]]),
+  'Shafer Hall':(p,c,f,on,e,j)=>[p[0],on(0,c[2][0]),c[3],c[0],j,[f,e],[f,p[2][1]],p[3],p[4],c[1],[c[1][0]+flat,c[1][1]-cant],on(4,c[1][0]+flat),p[5]],
   'Cazenove Hall':(p,c,f,on)=>[p[0],[f,p[1][1]],[f,p[2][1]],...p.slice(3,9),c[1],c[2],on(10,c[2][0]),p[11]],
   'Pomeroy Hall':(p,c,f,on)=>[c[0],c[1],on(0,c[1][0]+2.12),...p.slice(1,7),[f,p[7][1]],[f,p[8][1]],p[9],p[10],on(10,c[3][0])]
 };
@@ -40,11 +48,11 @@ const outlines={
 export function quadOutline(building){
   const draw=outlines[building.name];
   if(!draw)return building;
-  const {centers,front,north}=pavilions[building.name],p=building.poly,{facadeX}=plan(building);
+  const {centers,front,north}=pavilions[building.name],p=building.poly,{facadeX,end,jamb}=plan(building);
   const on=(i,x)=>{const a=p[i],b=p[(i+1)%p.length];return [x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])];};
   const {start,n,span}=arcade(front),r=span*.395-.35,at=(t,d)=>[t+.019*d,outer(t)+d];
   const bays=Array.from({length:n},(_,i)=>{const t=start+(i+.5)*span;return [at(t-r,.45),at(t+r,.45),at(t+r,-3.43),at(t-r,-3.43)];});
-  return {...building,poly:draw(p,centers,facadeX,on),...(north?{holes:bays}:{})};
+  return {...building,poly:draw(p,centers,facadeX,on,end,jamb),...(north?{holes:bays}:{})};
 }
 // The paved arcade floor stands a step above the lawn.
 export function quadFloor(x,z){
