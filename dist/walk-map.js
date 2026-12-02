@@ -9,6 +9,7 @@ import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers} from './quad
 import {currentBuildingFootprint} from './kao-site.js';
 import {traceContours} from './drawn-map.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryBarrier,stoneDavisEntryPavingPolys,stoneDavisTreadLines,stoneDavisRailLines} from './stone-davis-site.js';
+import {harambeeEntryBarrier,harambeePavingPlan,harambeeTreadPlan,harambeeRailPlan} from './harambee-entry-site.js';
 import {mungerCourtBarrier} from './munger-court.js';
 import {longfellowBasinContains,longfellowBasinOutline,nearbyLongfellowFountain} from './longfellow-basin.js';
 import {keohaneCoveredTraces,keohanePassage} from './keohane-walk.js';
@@ -28,7 +29,7 @@ import {lanternSites} from './lantern-sites.js';
 import {entranceInlay} from './entrance-inlay.js';
 import {campusSculptures} from './sculpture-sites.js';
 import {buildWaterQuery,waterSpeed} from './swimming.js';
-import {jewettPassage,wangApproachPassage} from './campus-passages.js';
+import {jewettPassage,porchPassage,wangApproachPassage} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const TAU = 2 * Math.PI;
@@ -92,6 +93,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const stoneDavisEntry=stoneDavisEntryPavingPolys.map(poly=>feature({poly}));
   const stoneDavisTreads=stoneDavisTreadLines.map(points=>makePath(points,false));
   const stoneDavisRails=stoneDavisRailLines.map(points=>makePath(points,false));
+  const harambeeEntry=harambeePavingPlan.map(poly=>feature({poly}));
+  const harambeeTreads=harambeeTreadPlan.map(points=>makePath(points,false));
+  const harambeeRails=harambeeRailPlan.map(points=>makePath(points,false));
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
   const davisUnderpass=makePath([davisPassagePoint(1.55,0),davisPassagePoint(22.1,0)],false);
   const towerPassages=makeTowerPassages(),towerWays=towerPassageLines.map(points=>feature({points}));
@@ -129,8 +133,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz){
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!longfellowBasinContains(px,pz)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!longfellowBasinContains(px,pz)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape)&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
+      !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
       !(shape.name==='Keohane Sports Center'&&keohanePassage(px,pz))&&
       !(shape.name==='Jewett Arts Center'&&jewettPassage(px,pz))&&
@@ -292,6 +297,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     for(const b of houses){
       ctx.fillStyle=p.roof;ctx.strokeStyle=p.rim;ctx.lineWidth=.55;ctx.fill(b.path,'evenodd');ctx.stroke(b.path);
       ctx.save();ctx.clip(b.path,'evenodd');ctx.translate(.7,.7);ctx.strokeStyle=p.path;ctx.globalAlpha=.5;ctx.lineWidth=.65;ctx.stroke(b.path);ctx.restore();
+    }
+    if(harambeeEntry.some(visible)){
+      ctx.fillStyle=p.road;
+      for(const a of harambeeEntry)ctx.fill(a.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.19;
+      for(const line of harambeeTreads)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.24;
+      for(const line of harambeeRails)ctx.stroke(line);
     }
     // Show covered ways above the roof overlay so walkers can follow them.
     ctx.save();ctx.strokeStyle=p.paper;ctx.lineWidth=.65;ctx.setLineDash([1,.9]);

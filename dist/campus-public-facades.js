@@ -1,4 +1,6 @@
 import {addButlerExterior} from './butler-exterior.js';
+import {addHarambeeEntry} from './harambee-entry-exterior.js';
+import {harambeeDeckBase,harambeeDeckRise} from './harambee-entry-site.js';
 import {addGolfPorch} from './golf-porch.js';
 // Original exterior studies. Source photographs and remaining uncertainties
 // appear alongside each building in tools/campus-exterior-review-a.mjs.
@@ -61,8 +63,10 @@ function plants(f,batch,ground,positions){
   }
 }
 function classical(f,batch,ground,top,kind){
-  const n=kind==='harambee'?4:2,white=kind==='harambee'?'#ebe8da':'#e2d8bf',floor=ground(...[f.p(f.len/2,0)[0],f.p(f.len/2,0)[2]])+.34;
-  const spring=Math.min(top-.65,floor+(kind==='harambee'?4.6:4.3)),peak=spring+f.len*.19,offset=kind==='harambee'?-1.28:-.61;
+  const harambee=kind==='harambee',n=harambee?4:2,white=harambee?'#ebe8da':'#e2d8bf';
+  const [x,,z]=f.p(f.len/2,0),base=ground(x,z)+.34;
+  const floor=harambee?harambeeDeckBase(ground)+harambeeDeckRise:base;
+  const spring=Math.min(top-.65,base+(harambee?4.6:4.3)),peak=spring+f.len*.19,offset=harambee?-1.28:-.61;
   f.rect(0,f.len,floor-.38,spring,white,offset);
   sash(f,f.len/2,floor+.04,1.45,2.46,white,offset+.015,2,3);
   for(let j=0;j<n;j++){
@@ -75,7 +79,8 @@ function classical(f,batch,ground,top,kind){
   f.tri(-.14,spring+.29,f.len+.14,spring+.29,f.len/2,peak+.19,white,.13);
   f.beam(-.27,spring+.22,f.len/2,peak+.25,.16,limestone,.24);
   f.beam(f.len/2,peak+.25,f.len+.27,spring+.22,.16,limestone,.24);
-  plants(f,batch,ground,[[-.85,.96,.62,.74],[f.len+.8,1.02,.71,.68]]);
+  if(harambee)addHarambeeEntry(batch,ground);
+  else plants(f,batch,ground,[[-.85,.96,.62,.74],[f.len+.8,1.02,.71,.68]]);
 }
 function musicHall(f,trim,roofs,ground){
   const mid=f.len/2,q=f.p(mid,0),y=ground(q[0],q[2]),shoulder=y+11.4;

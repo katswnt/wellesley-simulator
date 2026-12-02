@@ -1,6 +1,7 @@
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryPavingPolys} from './stone-davis-site.js';
+import {harambeePavingPlan} from './harambee-entry-site.js';
 import {createBotanicMap} from './botanic-map.js';
 import {pendletonBlocks,pendletonTerrace} from './pendleton-site.js';
 import {houghtonPaving} from './campus-stairs.js';
@@ -41,6 +42,7 @@ function drawCampus(geo) {
   area([...butlerDocks,...butlerApproaches],'#c1b69b','#837b67');
   area([pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving,...stoneDavisEntryPavingPolys].map(poly=>({poly})),'#d4d1be');
   area(geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse()),'#a09178','#7c786a');
+  area(harambeePavingPlan.map(poly=>({poly})),'#d4d1be');
   area([{poly:longfellowBasinOutline}],'#81a9ad','#686c62');
   return map;
 }
