@@ -5,7 +5,7 @@ import {addBeebeCourtBay} from './beebe-court-bay.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
-import {arcade,outer,pavilions,plan} from './quad-plan.js';
+import {arcade,cant,flat,outer,pavilions,plan} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
@@ -14,7 +14,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const {centers,deck,cap,front,north}=model;
   const beebe=building.name==='Beebe Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
-  const {courtX,facadeX,px,pz,z0,z1,onCourt,inZone}=plan(building);
+  const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
   const base=Math.min(...building.poly.map(p=>hAt(...p)))-.38;
   const grade=north?49.42:48.72;
   const heightAt=surveyEaves(survey);
@@ -122,7 +122,19 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
     if(galleryEdge(x,z)||court.has(m)&&court.has(n)||inZone(x,z)||north&&Math.abs(x+185.8)<.24&&z>-294&&z<-279)continue;
     // Beebe's road wing runs on under its own eave as far as the south turret.
-    if(beebe&&z>-195&&x<-226)a[1]=b[1]=Math.min(a[1],b[1]);
+    if(beebe&&z>-195&&x<-226)a[1]=b[1]=Math.min(a[1],b[1],point(loop[(i+2)%loop.length])[1]);
+    // A wall that runs into a turret stops at the shaft's flat side and
+    // returns to the corner beside it: the canted face next to it stays in view.
+    for(const [p,q] of [[a,b],[b,a]])for(const c of centers){
+      const off=u=>[u[0]-c[0],u[2]-c[1]],[o,far]=[off(p),off(q)];
+      if(Math.max(...o.map(Math.abs))>=flat||Math.abs(o[0])+Math.abs(o[1])>=flat*Math.SQRT2||Math.max(...far.map(Math.abs))<flat)continue;
+      const ks=far.map((f,d)=>Math.abs(f)>flat?(Math.sign(f)*flat-o[d])/(f-o[d]):2),d=ks[0]<ks[1]?0:1,k=ks[d];
+      for(let n=0;n<3;n++)p[n]+=k*(q[n]-p[n]);
+      const side=off(p)[1-d],corner=[...p];
+      if(Math.abs(side)<=cant)continue;
+      corner[d?0:2]=c[d?0:1]+Math.sign(side)*cant;
+      bricks.quad([p[0],base,p[2]],[corner[0],base,corner[2]],corner,p,brick);
+    }
     const l=Math.hypot(a[0]-b[0],a[2]-b[2]);
     bricks.quad([a[0],base,a[2]],[b[0],base,b[2]],b,a,brick,[[0,0],[l/3.3,0],[l/3.3,(b[1]-base)/3.3],[0,(a[1]-base)/3.3]]);
   }
@@ -222,10 +234,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   }
 
   const main=face(facadeX,0,0,1,front,0),gEnd=Math.max(...model.gables)+3.55,gStart=Math.min(...model.gables)-3.55;
-  const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=Math.max(z1,north?gEnd:Math.max(gEnd,model.door+2));
+  const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=north?Math.max(z1,gEnd):end;
   if(north)main.rect(bricks,first,last,base,59.25,brick);
   else{
-    const t=model.door;
+    const t=model.door,stop=[facadeX,end],[g,l]=along(...(front>0?[stop,jamb]:[jamb,stop]));
+    g.rect(bricks,0,l,base,59.25,brick);
     main.rect(bricks,first,t-1.11,base,59.25,brick);
     main.rect(bricks,t+1.11,last,base,59.25,brick);
     main.rect(bricks,t-1.11,t+1.11,beebe?beebeThreshold+3.29:hAt(facadeX,t)+3.30,59.25,brick);

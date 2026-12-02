@@ -1,4 +1,4 @@
-import {butlerDockAt,butlerDockHeight,butlerLandingAt,butlerLandingHeight,butlerShoreline} from './butler-waterfront.js';
+import {butlerBankAt,butlerBankHeight,butlerDockAt,butlerDockHeight,butlerLandingAt,butlerLandingHeight,butlerShoreline} from './butler-waterfront.js';
 // The topographic and 3D views use the same shoreline, high-water surface,
 // gently graded model bed and bridge clearances. The bed is not a depth survey.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -86,6 +86,8 @@ export function buildWaterQuery(geo,groundHeight){
       if(butlerDockAt(x,z))return butlerLevel;
       const landing=butlerLandingAt(x,z);
       if(landing)return butlerLandingHeight(landing,x,z,butlerLevel,dockGround);
+      const up=butlerBankAt(x,z);
+      if(up!==null)return butlerBankHeight(up,x,z,butlerLevel,dockGround);
     }
     for(const e of spans){
       const t=fraction(e,x,z);

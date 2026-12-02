@@ -55,3 +55,19 @@ test('the East dorms are flat roofs joined by walls, not by slanted roof faces',
   const plan=new Set();for(let i=0;i<was.v.length;i+=3)plan.add(was.v[i]+'/'+was.v[i+2]);
   for(let i=was.v.length;i<s.v.length;i+=3)assert.ok(plan.has(s.v[i]+'/'+s.v[i+2]));
 });
+
+test('the wall at the south-east corner of Founders stands at its eave, not at the level of the taller block beside it',()=>{
+  // Levelling carried the 58.9 m of the block at the west end of edge 50 along to the corner at (17.5, 80.1),
+  // where the returns read 46.1 to 55.1 m and the roof behind lies near 53 m: a brick peak 5 m above its eave.
+  const s=geo.buildings[49].roofSurvey,was=raw.get(49).v,ring=s.edges[0];
+  const tops=ring.filter(id=>Math.hypot(s.v[3*id]/10-13.5,s.v[3*id+2]/10-78.6)<6.2);
+  assert.equal(tops.length,5);
+  for(const id of tops){
+    assert.ok(was[3*id+1]<=551,'the survey never read these samples above 55.1 m');
+    assert.ok(s.v[3*id+1]>=535&&s.v[3*id+1]<=538,`wall top at ${s.v[3*id]/10}, ${s.v[3*id+2]/10}: ${s.v[3*id+1]/10} m`);
+  }
+  // The taller block west of them keeps its own level.
+  const west=ring.filter(id=>Math.hypot(s.v[3*id]/10-4,s.v[3*id+2]/10-75.2)<3);
+  assert.equal(west.length,4);
+  for(const id of west)assert.ok(s.v[3*id+1]===589||s.v[3*id+1]===591);
+});

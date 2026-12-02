@@ -52,14 +52,41 @@ export function butlerShoreline(body){
 }
 export function butlerDockAt(x,z){
   if(x< -427.54||x> -408.57||z<35.94||z>97.25)return null;
-  for(const dock of butlerDocks){
-    const p=dock.poly;let inside=false;
-    for(let i=0,j=p.length-1;i<p.length;j=i++){
-      const [a,b]=p[i],[c,d]=p[j];
-      if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
-    }
-    if(inside)return dock;
-  }
+  for(const dock of butlerDocks)if(within(dock.poly,x,z))return dock;
   return null;
 }
 export function butlerDockHeight(surface){return surface+.27;}
+// Away from the three landings the bank lies 0.5 to 0.8 m below the boards,
+// more than a walker's step, so a visitor walked in under the planks and waded.
+// Within reach of a deck edge the bank is made up to the boards. Returns how
+// far up (0 at the foot, 1 at the planks), or null off the bank or in the lake.
+export const butlerBankReach=1.5;
+const lakeSide=[...shore,[-470,98.8],[-470,25.8]];
+function within(p,x,z){
+  let inside=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[i],[c,d]=p[j];
+    if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+  }
+  return inside;
+}
+// Squared distance to an outline, or to an open line.
+function off2(p,x,z,closed=true){
+  let best=Infinity;
+  for(let i=closed?0:1;i<p.length;i++){
+    const a=p[(i||p.length)-1],b=p[i],dx=b[0]-a[0],dz=b[1]-a[1];
+    const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
+    best=Math.min(best,(x-a[0]-t*dx)**2+(z-a[1]-t*dz)**2);
+  }
+  return best;
+}
+// The bank also closes the slivers of water, up to 1.2 m wide, between the shoreline and a deck edge.
+export function butlerBankAt(x,z){
+  if(x< -425||x> -407||z<34.4||z>98.8||within(lakeSide,x,z)&&off2(shore,x,z,false)>1.44)return null;
+  const d2=Math.min(...butlerDocks.map(dock=>off2(dock.poly,x,z)));
+  return d2<butlerBankReach**2?1-Math.sqrt(d2)/butlerBankReach:null;
+}
+export function butlerBankHeight(up,x,z,deck,ground){
+  const foot=ground(x,z)+.025;
+  return foot+Math.max(0,deck-foot)*up;
+}
