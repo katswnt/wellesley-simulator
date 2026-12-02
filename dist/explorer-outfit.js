@@ -31,7 +31,7 @@ export const bagColours=[
 // The choices that change the figure's shape, with the first of each as the default.
 export const builds=[['feminine','Feminine'],['masculine','Masculine']];
 export const seasons=[['cold','Cold weather'],['warm','Warm weather']];
-export const hairStyles=[['bob','Bob'],['short','Short'],['long','Long']];
+export const hairStyles=[['bob','Bob'],['short','Short'],['long','Long'],['bun','Low bun']];
 const shapes={build:builds,season:seasons,hairStyle:hairStyles};
 export const colourKeys=['coat','hat','hair','skin','legs','shoes','bag'];
 export const defaultOutfit=Object.freeze({build:'feminine',season:'cold',hairStyle:'bob',

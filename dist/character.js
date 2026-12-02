@@ -27,6 +27,7 @@ dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:n
 .outfit-desk .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font:400 13px "DM Sans",Arial,sans-serif;letter-spacing:0;text-transform:none}
 .outfit-desk .od-own input{width:46px;height:32px;padding:0;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;cursor:pointer}
 .outfit-desk .od-pair{display:flex;gap:7px}.outfit-desk .od-pair button{flex:1}
+.outfit-desk .od-pair [data-key=hairStyle]{padding-inline:6px}
 .outfit-desk .od-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#0f3d8c}
 .outfit-desk .od-foot button{background:transparent;border-color:#f8f5e9;color:#f8f5e9}
 .outfit-desk .od-foot .od-done{min-width:128px;background:#f8f5e9;color:#0f3d8c}
