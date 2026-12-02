@@ -47,6 +47,21 @@ Still open:
 
 ## Phase 1: Exterior, to 100% fidelity
 
+### Next up
+
+The exterior work list is `EXTERIOR-NOTES.md`, which compares each building with photographs. Done from it so far: Alumnae Hall's gable, bays and piers (built from the description, not yet checked against the photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
+
+In order:
+
+- [ ] Tower Court and the Hazard Quad: decide from the photographs whether the top floor sits below the eaves or in the roof, then lower the eaves, steepen the roofs and add the dormers and the Quad's shaped gables. The surveyed roof edge follows the dormer tops, so walls drawn up to it are too tall and the roof looks thin.
+- [ ] Check Alumnae Hall's gable width and height against the photograph and correct them.
+- [ ] Wang Campus Center: the cantilevered roof and the canted bays.
+- [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back.
+- [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.
+- [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
+- [ ] Hoop rolling: move the start and finish to what the College's page says, once read.
+- [ ] Then the rest of the main-campus buildings in the notes' order, and the field guide thumbnails, which still show old views.
+
 ### Correctness
 
 - [ ] Walkable arches and colonnades. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot from both ends, with keyboard and with touch. The trouble spots first reported were the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening.
