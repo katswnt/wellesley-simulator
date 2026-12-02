@@ -27,7 +27,7 @@ export function obstacle(x,z,y){
 // Walk straight from point to point at a 6 cm stride, as a walker holding W
 // would. Returns where it stopped and why, or {open:true}.
 export function walk(points,stride=.06){
-  let [x,z]=points[0],y=parkour.support(x,z);
+  let [x,z]=points[0],y=rules.hAt(x,z);
   if(!parkour.canOccupy(x,z,y))return {open:false,at:[x,z],y,by:'start: '+obstacle(x,z,y)};
   let rise=0;
   for(let i=1;i<points.length;i++){

@@ -23,7 +23,7 @@ import {createCampusBatchCulling} from './campus-batch-culling.js';
 import {addEntranceInlay} from './entrance-inlay-3d.js';
 import { createTitleTour } from './title-tour.js';
 import {campusStairHeight,stairBarrier} from './campus-stairs.js';
-import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage} from './campus-passages.js';
+import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,coveredWalk} from './campus-passages.js';
 
 const palettes={
   day:{top:0x79b0da,horizon:0xd6e4e0,fog:0xd0deda,sky:0xfff4dc,shade:0xafbcb3,light:0xffedcd,intensity:1.64,ambient:1.38,sun:[-.50,.70,.45]},
@@ -71,7 +71,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
   const hAt=(x,z)=>pendletonHeight(x,z,ground)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangApproachHeight(x,z)??campusStairHeight(ground,x,z);
   const greenDrive=createGreenDrive(geo.paths,hAt);
   const towerPassages=makeTowerPassages(hAt);
-  const passageAt=(x,z,feet)=>(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet);
+  const passageAt=(x,z,feet)=>(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet)||coveredWalk(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds;
   const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks)};
   for(const b of walkingGeo.buildings) {

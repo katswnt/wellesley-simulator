@@ -1,5 +1,6 @@
 // Foot and head clearances shared by the walking map and 3D world. Geometry
 // and walking queries use the same measured building coordinates in metres.
+import {archRise,towerPlan} from './tower-court-passages.js';
 
 // Jewett gallery bridge, on the axes of Paul Rudolph’s fifteen-foot bay grid.
 const x0=-134.5,z0=-2.9,ux=.94886,uz=.31570;
@@ -40,3 +41,36 @@ export function wangApproachHeight(x,z){
 export function wangApproachPassage(x,z,feet=-Infinity){
   return x< -246.10&&feet<45.82&&wangApproachHeight(x,z)!==null;
 }
+
+// Jewett art wing. The upper storey overhangs the ground floor on all four
+// sides (jewett-arts.js): glazing 1.62 m behind each long face, brick 1.53 m
+// behind each end, and cross columns 53 cm inside the long faces on the bays.
+const artLength=58,artDepth=17.02,artSoffit=52.97,artBay=4.572;
+export const jewettColumns=[-.53,.53-artDepth].flatMap(v=>Array.from({length:13},(_,k)=>[1.70+k*artBay,v]));
+export function jewettColonnade(x,z,feet=-Infinity){
+  if(x< -136||x> -73||z< -20||z>16.5||feet+1.45>artSoffit)return false;
+  const [u,v]=station(x,z);
+  if(u< -.4||u>artLength+.4||v>.4||v< -artDepth-.4)return false;
+  // Keep the walker's normal radius at the set-back walls and at the brick
+  // pier of the gallery bridge, which meets the north face.
+  if(u>1.18&&u<artLength-1.18&&v< -1.27&&v>1.27-artDepth)return false;
+  if(u>8.51&&u<28.09&&v<.39-artDepth)return false;
+  return !jewettColumns.some(([cu,cv])=>Math.abs(u-cu)<.40&&Math.abs(v-cv)<.40);
+}
+
+// Tower Court's porte cochère has a third arch, north to College Road
+// (tower-court-drive.js). The drive rule in tower-court-passages.js covers
+// the lane between the east and west arches. This is the throat between the
+// north jambs and the bay behind it, inside the 42 cm walls.
+const [towerX,towerZ]=towerPlan(0,0),towerU=[towerPlan(1,0)[0]-towerX,towerPlan(1,0)[1]-towerZ];
+export const towerPorchBase=46.67;
+export function towerNorthPortal(x,z,feet=-Infinity){
+  if(x< -273.5||x> -266.5||z<31.9||z>35.1)return false;
+  const dx=x-towerX,dz=z-towerZ,u=dx*towerU[0]+dz*towerU[1],v=-dx*towerU[1]+dz*towerU[0];
+  if(v< -8.8||v> -6.2)return false;
+  if(Math.abs(u)<1.62)return feet+1.45<towerPorchBase+archRise(u,1.82,2.26,1.24);
+  return v> -7.37&&Math.abs(u-.035)<2.18&&feet+1.45<towerPorchBase+3.83;
+}
+
+// Openings recorded in this file that a building footprint would close.
+export const coveredWalk=(x,z,feet)=>jewettColonnade(x,z,feet)||towerNorthPortal(x,z,feet);
