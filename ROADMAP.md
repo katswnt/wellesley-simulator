@@ -100,7 +100,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Project
 
-- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is used by permission and cannot be relicensed; `NOTICES.md` already records that.
+- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is not the owner's to relicense; `NOTICES.md` credits it.
 - [ ] No automated checks. Tests, build and release checks run only by hand.
 
 ## Easter eggs
