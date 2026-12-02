@@ -103,7 +103,7 @@ async function visit(file){
         satelliteLinks.add(satellite[0]);
       }
       assert.equal(satelliteLinks.size,places.length,'Each landmark has its own coordinates');
-      assert.ok(text.includes('src="../assets/tower-court-roof-survey.webp"'));
+      assert.ok(/src="\.\.\/assets-[0-9a-f]{10}\/tower-court-roof-survey\.webp"/.test(text));
     }
     links=[...text.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
   }else if(file.endsWith('.js')){
@@ -127,7 +127,13 @@ for(const route of routes)assert.ok(visited.has(resolve(root,'.'+route,'index.ht
 for(const name of await readdir(resolve(root,'bundles')))await visit(resolve(root,'bundles',name));
 assert.ok(mapImported,'The world references the downloadable campus database');
 // No third-party photograph ships: the atlas, the ground and Tower Court's stonework are drawn.
-for(const name of await readdir(resolve(root,'assets')))
+// Images and fonts live in one folder named for a hash of their contents; only the link-preview image keeps a plain path.
+const assetDirs=(await readdir(root)).filter(name=>/^assets-[0-9a-f]{10}$/.test(name));
+assert.equal(assetDirs.length,1,'one hashed asset folder');
+assert.deepEqual(await readdir(resolve(root,'assets')),['title-campus.webp']);
+for(const file of visited)if(/\.(?:html|css|js)$/.test(file)&&!file.endsWith('map-data.js'))
+  assert.ok(!/['"`(=]\s*(?:\.\.?\/)*assets\//.test(await readFile(file,'utf8')),file+' names an asset outside the hashed folder');
+for(const name of await readdir(resolve(root,assetDirs[0])))
   assert.ok(!/^(?:photo-|campus-aerial|tower-court-stonework|tower-court-west-spandrels)/.test(name),name+' is an imported photograph');
 await access(resolve(root,'vendor/THREE-LICENSE.txt'));
 assert.ok(![...visited].some(f=>/\/tests\/|node_modules/.test(f)));
