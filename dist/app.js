@@ -84,6 +84,7 @@ let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
+let carillon=null,carillonTimer=0;
 const directory=$('buildingDirectory');
 if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
@@ -98,6 +99,7 @@ const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:
 const visibleScreen=()=>document.body.dataset.screen;
 
 function screen(name){
+  if(name!=='play')carillon?.stop();
   document.body.dataset.screen=name;
   titleScreen.hidden=name!=='title';
   atlas.hidden=name!=='atlas';
@@ -158,6 +160,11 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
+  if(carillon){
+    carillon.hear(game.state.x,game.state.z);
+    const label=carillon.playing?'Stop the carillon':'Ring the carillon';
+    if($('carillonMenu').textContent!==label)$('carillonMenu').textContent=label;
+  }
   if(!inGame)return;
   world.update(dt,clock);world.render();
   frame=requestAnimationFrame(paint);
@@ -504,6 +511,19 @@ $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
 $('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>hoop?.goToStart();
+// The bells are synthesised, and heard louder the nearer the explorer stands to the tower.
+$('carillonMenu').onclick=async()=>{
+  $('hudOptions').open=false;
+  try{
+    if(!carillon){
+      const {createCarillon}=await import('./carillon.js');
+      carillon=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:()=>new AudioContext()});
+    }
+    if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
+    if(!carillon.play())return;
+    $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
+  }catch(e){console.warn('Carillon unavailable',e)}
+};
 $('titleHoop').onclick=async()=>{await enter(true);if(inGame)hoop?.goToStart()};
 $('titleCustomize').onclick=async()=>{
   if(loading||visibleScreen()!=='title')return;
