@@ -40,16 +40,17 @@ function drawCampus(geo) {
 }
 
 export function createMinimap(container,geo,{game,world,locked,onWalkRequest}={}) {
-  const size=144,radius=142,[west,north]=geo.bounds,dpi=Math.min(window.devicePixelRatio||1,2);
+  const width=184,height=128,radius=142,[west,north]=geo.bounds,dpi=Math.min(window.devicePixelRatio||1,2);
   const outline=document.createElement('aside'),canvas=document.createElement('canvas'),button=document.createElement('button');
-  outline.className='walking-minimap';outline.style.position='absolute';outline.setAttribute('aria-label','Nearby campus map');
-  canvas.width=canvas.height=Math.round(size*dpi);canvas.setAttribute('aria-hidden','true');
+  outline.className='walking-minimap';outline.setAttribute('aria-label','Nearby campus map');
+  canvas.width=Math.round(width*dpi);canvas.height=Math.round(height*dpi);canvas.setAttribute('aria-hidden','true');
   button.type='button';button.textContent='Map';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-label','Open campus map');
-  outline.append(canvas,button);container.append(outline);
+  // The map sits in the HUD's card when the page provides one.
+  outline.append(canvas,button);(container.querySelector('#mapSlot')||container).append(outline);
   const ctx=canvas.getContext('2d'),image=drawCampus(geo);
   let trail=null,directions=null;
-  let state=null,marker=null,northUp=false,lastX=NaN,lastZ=NaN,lastYaw=NaN;
-  try{northUp=localStorage.getItem('wellesley.minimap.north')==='true';}catch{}
+  let state=null,marker=null,northUp=true,lastX=NaN,lastZ=NaN,lastYaw=NaN;
+  try{northUp=localStorage.getItem('wellesley.minimap.north')!=='false';}catch{}
   const full=createCampusMap({container,geo,image,game,world,locked,onWalkRequest,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
     setMarker(value){marker=value;lastX=NaN;update(game?.state||state);}
   });
@@ -79,24 +80,25 @@ export function createMinimap(container,geo,{game,world,locked,onWalkRequest}={}
     if(marker&&state.active&&!full.isOpen&&Math.hypot(marker.x-x,marker.z-z)<15){marker=null;lastX=NaN;}
     if(Math.abs(lastX-x)<.3&&Math.abs(lastZ-z)<.3&&Math.abs(lastYaw-yaw)<.009)return;
     lastX=x;lastZ=z;lastYaw=yaw;
-    const heading=Math.PI-yaw,rotation=northUp?0:-heading,scale=size/(2*radius);
-    ctx.setTransform(dpi,0,0,dpi,0,0);ctx.fillStyle='#c8d2ae';ctx.fillRect(0,0,size,size);
-    ctx.translate(size/2,size/2);ctx.save();ctx.rotate(rotation);ctx.scale(scale,scale);
+    const heading=Math.PI-yaw,rotation=northUp?0:-heading,scale=height/(2*radius);
+    ctx.setTransform(dpi,0,0,dpi,0,0);ctx.fillStyle='#c8d2ae';ctx.fillRect(0,0,width,height);
+    ctx.translate(width/2,height/2);ctx.save();ctx.rotate(rotation);ctx.scale(scale,scale);
     // Draw only the local crop, padded to cover the corners of the rotated view.
-    const r=radius*1.43,srcX=x-west-r,srcZ=z-north-r;
+    const r=Math.hypot(width,height)/2/scale+2,srcX=x-west-r,srcZ=z-north-r;
     ctx.drawImage(image,srcX,srcZ,2*r,2*r,-r,-r,2*r,2*r);
     if(trail)drawWalkingTrail(ctx,trail.points,(tx,tz)=>[tx-x,tz-z],2.6/scale);
     ctx.restore();
     if(marker) {
       const dx=(marker.x-x)*scale,dz=(marker.z-z)*scale,cos=Math.cos(rotation),sin=Math.sin(rotation);
       let u=dx*cos-dz*sin,v=dx*sin+dz*cos;
-      const dist=Math.hypot(u,v),edge=size/2-12;if(dist>edge){u*=edge/dist;v*=edge/dist;}
+      const held=Math.min(1,(width/2-12)/Math.abs(u||1e-9),(height/2-12)/Math.abs(v||1e-9));u*=held;v*=held;
       ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u-5,v-8);ctx.arc(u,v-8,5,Math.PI,0);ctx.closePath();
       ctx.fillStyle='#19445b';ctx.strokeStyle='#fff7e9';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
     }
     ctx.save();ctx.rotate(heading+rotation);ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();
     ctx.lineWidth=2.7;ctx.strokeStyle='#fffbed';ctx.stroke();ctx.fillStyle='#9e4634';ctx.fill();ctx.restore();
-    const nx=Math.sin(rotation)*(size/2-13),nz=-Math.cos(rotation)*(size/2-13);
+    const nu=Math.sin(rotation),nv=-Math.cos(rotation),rim=Math.min((width/2-13)/Math.abs(nu||1e-9),(height/2-13)/Math.abs(nv||1e-9));
+    const nx=nu*rim,nz=nv*rim;
     ctx.fillStyle='#f8f5e8';ctx.beginPath();ctx.arc(nx,nz,8,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#294536';ctx.textAlign='center';ctx.font='bold 11px Arial';ctx.fillText('N',nx,nz+4);
   }
