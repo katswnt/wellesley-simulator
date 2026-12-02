@@ -43,7 +43,7 @@ test('the walker stands about 1.9 m tall on its own two boots and wears what it 
   const worn=figure.wear({coat:'#7a2e2a',skin:skinTones[9][0],pack:false,hat:'nope'});
   assert.deepEqual(worn,{...defaultOutfit,coat:'#7a2e2a',skin:skinTones[9][0],pack:false});
   assert.ok(colours().has('7a2e2a')&&colours().has(skinTones[9][0].slice(1))&&!colours().has(defaultOutfit.coat.slice(1)));
-  assert.ok(figure.meshes.length<count,'the backpack and its straps come off together');
+  assert.ok(figure.meshes.length<count,'the whole backpack comes off together');
   figure.dispose();
 });
 

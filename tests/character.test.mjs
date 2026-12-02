@@ -78,6 +78,9 @@ test('the outfitting desk redraws and stores each choice on canvas without WebGL
   assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
   pick('skin',skinTones[8][0]).onclick();
   assert.equal(saved().skin,skinTones[8][0]);assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
+  // The backpack is on the back, so turn the explorer round before taking it off.
+  for(let i=0;i<3;i++)elements.find(n=>n.attrs['aria-label']==='Turn the explorer to the right').onclick();
+  before=canvas.frame;
   pick('pack',false).onclick();
   assert.equal(saved().pack,false);assert.equal(pick('pack',false).attrs['aria-pressed'],'true');
   assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
