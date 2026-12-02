@@ -179,7 +179,7 @@ function showControls(){
 function showPanel(heading,body){
   if(loading)return;
   if(inGame){game.pause();resumeOnClose=true}
-  $('dialogBody').innerHTML='<h2>'+heading+'</h2>'+body;
+  $('dialogBody').innerHTML='<h2 id="panelHeading">'+heading+'</h2>'+body;
   if(!dialog.open)dialog.showModal();
 }
 function guide(){
@@ -258,7 +258,7 @@ async function prepareScene(){
   })();
   return scenePromise;
 }
-async function enter(resume=false,building=null,view=null){
+async function enter(resume=false,building=null,view=null,{hoopRequested=false}={}){
   if(loading)return;
   minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
@@ -273,13 +273,15 @@ async function enter(resume=false,building=null,view=null){
         }catch(e){
           console.warn('Player graphics unavailable',e);
           game?.dispose();game=null;world?.dispose();world=null;$('viewport').replaceChildren();
+          scenePromise=Promise.resolve(false);
         }
       }
-      if(!game){
+      if(!game&&!hoopRequested){
         const [source,map]=await Promise.all([import('./map-data.js'),import('./walk-map.js')]);
         geo=source.geo;({game,world}=map.createMapGame($('viewport'),geo,callbacks));fallback=true;delete titleScreen.dataset.live;
       }
     }
+    if(hoopRequested&&(!game||fallback))return false;
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
@@ -530,7 +532,18 @@ $('carillonMenu').onclick=async()=>{
     $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
   }catch(e){console.warn('Carillon unavailable',e)}
 };
-$('titleHoop').onclick=async()=>{await enter(true);if(inGame)hoop?.goToStart()};
+$('titleHoop').onclick=async()=>{
+  if(loading)return;
+  const entered=await enter(true,null,null,{hoopRequested:true});
+  if(entered===false){
+    showPanel('Hoop rolling unavailable',`
+      <p>Hoop rolling needs the 3D campus, which this browser couldn’t open. You can still explore on the 2D walking map.</p>
+      <button class="primary" id="chooseHoopWalk" type="button">Open 2D walking map</button>
+      <button class="paper-btn" id="backFromHoop" type="button" style="width:100%;min-height:44px;justify-content:center;margin-top:8px">Back to main menu</button>`);
+    $('chooseHoopWalk').onclick=()=>{dialog.close();enter(true)};
+    $('backFromHoop').onclick=()=>dialog.close();
+  }else if(inGame)hoop?.goToStart();
+};
 $('titleCustomize').onclick=async()=>{
   if(loading||visibleScreen()!=='title')return;
   screen('character');
