@@ -7,6 +7,8 @@ import {icon} from './icons.js';
 import {createCampusClock} from './campus-time.js';
 import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
+import {builds,seasons,hairStyles} from './explorer-outfit.js';
+import {mountMovementSettings} from './movement-settings.js';
 
 const $ = id => document.getElementById(id);
 // The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
@@ -478,7 +480,7 @@ $('sound').onclick=async()=>{
 };
 sizeArt();
 
-$('settings').onclick=async()=>{
+$('settings').onclick=()=>{
   if(!game?.setAppearance)return;
   showPanel('Explorer settings','<div id="preferences"></div>');
   const form=$('preferences');
@@ -493,7 +495,7 @@ $('settings').onclick=async()=>{
     input.onchange=()=>change(input.value);
     row.append(input);form.append(row);
   }
-  const look=game.appearance,{builds,seasons,hairStyles}=await import('./explorer-outfit.js');
+  const look=game.appearance;
   setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
   setting('Build',builds,look.build,v=>game.setAppearance({build:v}));
   setting('Dressed for',seasons,look.season,v=>game.setAppearance({season:v}));
@@ -507,8 +509,7 @@ $('settings').onclick=async()=>{
   setting('Backpack',[['on','Carried'],['off','Left behind']],look.pack?'on':'off',v=>game.setAppearance({pack:v==='on'}));
   setting('Backpack colour',null,look.bag,v=>game.setAppearance({bag:v}));
   if(world.setQuality)setting('Graphics',[['auto','Automatic'],['low','Low'],['high','High']],world.quality||'auto',v=>world.setQuality(v));
-  const {mountMovementSettings}=await import('./movement-settings.js');
-  if(form.isConnected&&game.getMovementSettings)mountMovementSettings(form,game);
+  if(game.getMovementSettings)mountMovementSettings(form,game);
 };
 
 $('titlePlay').onclick=()=>enter(true);

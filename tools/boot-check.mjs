@@ -63,6 +63,26 @@ async function boot(browser,base,{name,webgl=true,...device}){
     await page.waitForFunction(()=>document.body.dataset.screen==='play');
     await frames(page,5);
     await page.keyboard.down('w');await frames(page,3);await page.keyboard.up('w');
+    if(webgl){
+      // An existing session must keep its settings when the host changes builds.
+      const scripts=url=>url.pathname.endsWith('.js');
+      await page.route(scripts,route=>route.abort('failed'));
+      try{
+        const activate=locator=>device.hasTouch?locator.tap():locator.click();
+        const openSettings=async()=>{
+          await activate(page.locator('#hudOptions summary'));
+          await activate(page.locator('#settings'));
+        };
+        await openSettings();
+        const hair=page.getByLabel(/^Hair style/);
+        await hair.selectOption('bun',{timeout:5000});
+        await activate(page.locator('#close'));
+        await openSettings();
+        if(await hair.inputValue()!=='bun'||!await page.getByText('Keyboard controls',{exact:true}).isVisible())
+          throw new Error('Explorer settings failed to reopen with the saved hairstyle and movement controls.');
+        await activate(page.locator('#close'));
+      }finally{await page.unroute(scripts);}
+    }
     // Chunks that load after arrival get three seconds to fail.
     await page.waitForTimeout(3000);
     const view=await page.evaluate(()=>{
