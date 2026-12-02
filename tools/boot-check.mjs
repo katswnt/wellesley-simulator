@@ -1,0 +1,99 @@
+// Headless boot check, run before every deploy: node tools/boot-check.mjs [site URL]
+// Without a URL it serves build/ itself under the response headers in vercel.json.
+// On a desktop, a touch phone, and the same phone with WebGL refused, it opens the first
+// screen, then enters the campus through the public ?visit= link and takes a few steps.
+// A script error, console error, failed request or request to another origin fails it.
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {extname,resolve,sep} from 'node:path';
+
+const root=resolve(import.meta.dirname,'..'),site=resolve(root,'build');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.xml':'application/xml','.txt':'text/plain; charset=utf-8',
+  '.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.avif':'image/avif','.woff2':'font/woff2'};
+async function serve(){
+  const rules=JSON.parse(await readFile(resolve(root,'vercel.json'),'utf8')).headers||[];
+  const headers=Object.fromEntries(rules.filter(r=>r.source==='/(.*)').flatMap(r=>r.headers.map(h=>[h.key,h.value])));
+  await readFile(resolve(site,'index.html')).catch(()=>{throw new Error('build/index.html is missing. Run npm run build first.');});
+  const server=createServer(async(request,response)=>{
+    let path=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
+    if(path.endsWith('/'))path+='index.html';
+    const file=resolve(site,'.'+path);
+    try{
+      if(!file.startsWith(site+sep))throw new Error('outside build/');
+      const body=await readFile(file);
+      response.writeHead(200,{...headers,'content-type':types[extname(file)]||'application/octet-stream'}).end(body);
+    }catch{response.writeHead(404,headers).end('Not found');}
+  });
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  return server;
+}
+
+const runs=[
+  {name:'desktop',viewport:{width:1366,height:768}},
+  {name:'phone',viewport:{width:390,height:844},isMobile:true,hasTouch:true},
+  {name:'phone without WebGL',viewport:{width:390,height:844},isMobile:true,hasTouch:true,webgl:false}
+];
+const frames=(page,count)=>page.evaluate(count=>new Promise(done=>{
+  const tick=()=>--count<0?done():requestAnimationFrame(tick);tick();
+}),count);
+
+async function boot(browser,base,{name,webgl=true,...device}){
+  const context=await browser.newContext({...device,deviceScaleFactor:1}),page=await context.newPage(),problems=[],origin=new URL(base).origin;
+  const local=url=>new URL(url).origin===origin;
+  await context.route(url=>!local(url.href)&&/^https?:$/.test(url.protocol),route=>{problems.push('requested another origin: '+route.request().url());return route.abort();});
+  page.on('pageerror',e=>problems.push('script error: '+e.message));
+  page.on('crash',()=>problems.push('the tab crashed'));
+  page.on('console',m=>{if(m.type()==='error'||/shader error|context lost/i.test(m.text()))problems.push('console: '+m.text());});
+  page.on('response',r=>{if(r.status()>=400&&local(r.url()))problems.push(r.status()+' '+new URL(r.url()).pathname);});
+  page.on('requestfailed',r=>{
+    const reason=r.failure()?.errorText||'failed';
+    if(local(r.url())&&!/ERR_ABORTED/.test(reason))problems.push(reason+' '+new URL(r.url()).pathname);
+  });
+  if(!webgl)await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(kind,...rest){return /^(experimental-)?webgl/.test(kind)?null:original.call(this,kind,...rest);};
+  });
+  page.setDefaultTimeout(120000);
+  try{
+    await page.goto(base,{waitUntil:'load'});
+    await page.waitForLoadState('networkidle');
+    if(!await page.evaluate(()=>document.body.innerText.trim().length))problems.push('the first screen shows no text');
+    await page.goto(new URL('?visit=galen-stone-tower&light=day',base).href,{waitUntil:'load'});
+    await page.waitForFunction(()=>document.body.dataset.screen==='play');
+    await frames(page,5);
+    await page.keyboard.down('w');await frames(page,3);await page.keyboard.up('w');
+    // Chunks that load after arrival get three seconds to fail.
+    await page.waitForTimeout(3000);
+    const view=await page.evaluate(()=>{
+      const area=c=>{const r=c.getBoundingClientRect();return r.width*r.height;};
+      const canvas=[...document.querySelectorAll('canvas')].filter(c=>area(c)>1).sort((a,b)=>area(b)-area(a))[0];
+      if(!canvas)return null;
+      const gl=canvas.getContext('webgl2')||canvas.getContext('webgl');
+      return {width:canvas.width,height:canvas.height,webgl:!!gl,error:gl?gl.getError():0};
+    });
+    if(!view||!view.width||!view.height)problems.push('no campus view is drawn');
+    else if(view.webgl!==webgl)problems.push(webgl?'the campus is not drawn with WebGL':'the campus still asked for WebGL');
+    else if(view.error)problems.push('WebGL error '+view.error);
+    console.log(name+': '+(problems.length?'FAILED':'entered the campus')+' '+JSON.stringify(view));
+  }catch(error){
+    problems.push(error.message.split('\n')[0]);
+    console.log(name+': FAILED');
+  }finally{await context.close();}
+  return problems.map(problem=>name+': '+problem);
+}
+
+const server=process.argv[2]?null:await serve();
+const base=process.argv[2]||'http://127.0.0.1:'+server.address().port+'/';
+const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
+  args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const problems=[];
+try{
+  for(const run of runs)problems.push(...await boot(browser,base,run));
+}finally{await browser.close();server?.close();}
+if(problems.length){
+  console.error('Boot check failed at '+base+'\n'+[...new Set(problems)].map(p=>'  '+p).join('\n'));
+  process.exit(1);
+}
+console.log('Boot check passed at '+base+': '+runs.length+' devices, no script errors, console errors or failed requests.');
