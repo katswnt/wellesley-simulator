@@ -120,7 +120,7 @@ The campus should look like Wellesley, measured and not invented.
 - Light is one sun and one sky light. By default both follow the hour in Wellesley. Fixed day, dusk and night are available.
 - There is no post-processing pass.
 - The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
-- The explorer wears a long coat, scarf, bobble hat and backpack, and rides an upright bicycle with a basket. Coat, hat, hair and skin tone can be changed.
+- The explorer is a rounded figure with a simple face and a backpack, who rides an upright bicycle with a basket. The visitor chooses a feminine or masculine build, cold-weather clothes (coat, scarf, bobble hat) or warm (T-shirt and shorts), a hair style, and any colour for skin, hair and each piece of clothing.
 
 ## Signature mechanic
 
