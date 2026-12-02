@@ -4,13 +4,13 @@ import {foundersEntry} from './founders-entry.js';
 import {createGreenDrive} from './green-drive.js';
 import {buildDriveArches} from './green-drive-arches.js';
 import {Batch} from './landscape-kit.js';
+import {greenEaves as eave} from './survey-clean.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 
 // Day & Klauder’s Green/Founders complex is a single mapped footprint on a
 // hillside. The quad elevation and entrances follow the College, the Society
 // of Architectural Historians and M&A Architectural Preservation photographs.
 const brick='#895b4c',slate='#6b7276',limestone='#c5baaa',shade='#9f9588',ashlar='#9a8c7b';
-const eave=[60.2,57.5,54.2,54.8,53.4,55.4,57.2,57.5,60.4,58,55.7,55.4,58.7,58.4,57,51.8,51.3,50.8,51.2,54,55,55,56.8,59.2,59.4,58.4,57.5,59.7,59.2,56,59.5,60,55.7,57.5,57,55.8,55,55.7,54.6,51.8,55.7,54.7,53,53,54.5,54.3,52,53.3,53.6,58.7,53.8,51.8,51.2,51.6,52,57.5];
 
 function glazing(){
   const cv=document.createElement('canvas');cv.width=512;cv.height=256;
@@ -235,9 +235,10 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       for(let t=.35;t<f.len;t+=.70)block(f,t,f.eave-.52,.15,.25,.11,'#896b5a',.09);
       for(const u of centers){
         const t=f.len*u,w=quad?3.07:mainCourt?3.05:3.65,rise=quad?3.60:3.03;
-        f.rect(bricks,t-w/2,t+w/2,f.eave-.94,f.eave+.09,.073,brick);
+        // The base stops above the top-floor heads, and the light stays inside the gable.
+        f.rect(bricks,t-w/2,t+w/2,f.eave-(quad?.94:.49),f.eave+.09,.073,brick);
         gable(f,t,w,f.eave,rise);
-        window(f,t,f.eave+.05,w*.73,rise*.60,2,.105);
+        window(f,t,f.eave+.05,w*.46,rise*.46,2,.105);
         if(quad){
           f.rect(trim,t-w*.34,t+w*.34,f.eave-.70,f.eave+.04,.092,limestone);
           window(f,t,f.eave-2.65,w*.71,1.9,2,.10);

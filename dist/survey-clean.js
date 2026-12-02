@@ -4,9 +4,15 @@
 // of them runs: pits are filled, each straight wall run is levelled, and a
 // gable survives only where an end wall plainly shows one.
 const band=2,step=2.5,pit=3,needle=2;
-// Footprint index → {skip}, {outliers} (single stray samples only) and
-// {set:[[x,z,radius,height],…]} for the few cases no rule can settle.
+// Green and Founders: the eave each footprint edge's windows hang from. A
+// wall-top sample on an edge is raised to it, so glass never clears the brick.
+// Edges 0, 1, 13, 26, 27, 28 and 55 take the surveyed eave: their roofs lie
+// metres below the heights first typed for them.
+export const greenEaves=[49,49.1,54.2,54.8,53.4,55.4,57.2,57.5,60.4,58,55.7,55.4,58.7,52,57,51.8,51.3,50.8,51.2,54,55,55,56.8,59.2,59.4,58.4,53.7,53.6,52.9,56,59.5,60,55.7,57.5,57,55.8,55,55.7,54.6,51.8,55.7,54.7,53,53,54.5,54.3,52,53.3,53.6,58.7,53.8,51.8,51.2,51.6,52,54.1];
+// Footprint index → {skip}, {outliers} (single stray samples only), {eaves}
+// and {set:[[x,z,radius,height],…]} for the few cases no rule can settle.
 const rules={
+  49:{eaves:greenEaves},
   51:{outliers:true}, // Tower Court's crenellated towers and turrets are narrower than a wall run.
   73:{skip:true},     // Whitin's domes and Global Flora's glass shell are curved, not eaved.
   76:{skip:true}
@@ -113,6 +119,14 @@ export function cleanSurvey(building,index,ground){
       if(v[3*i+1]/10-top>needle){put(i,top);cut++;}
     }
     if(!cut)break;
+  }
+  if(rule.eaves)for(const id of survey.edges[0]){
+    const [x,y,z]=point(id),p=building.poly;let top=y;
+    p.forEach((a,i)=>{
+      const b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));
+      if(Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<.15)top=Math.max(top,rule.eaves[i]);
+    });
+    if(top>y)put(id,top);
   }
   for(const [x,z,radius,y] of rule.set??[])for(let i=0;i<count;i++)if(Math.hypot(v[3*i]/10-x,v[3*i+2]/10-z)<radius)put(i,y);
   survey.cleaned=true;
