@@ -113,14 +113,14 @@ Typefaces: Baskervville for the wordmark and headings, DM Sans for labels and co
 
 The campus should look like Wellesley, measured and not invented.
 
-- The ground is the MassGIS spring 2025 aerial photograph laid over measured terrain.
+- The ground is painted from the map data (lawn, woodland, paths, water) over measured terrain. No aerial photograph ships.
 - Building roofs come from the 2021 USGS lidar survey. Façades follow the photographs and records listed in [DATA-SOURCES.md](DATA-SOURCES.md).
 - Trees stand where the survey found them, and 115 carry their botanical names.
 - The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. Distance fades into fog of the horizon colour.
 - Light is one sun and one sky light. By default both follow the hour in Wellesley. Fixed day, dusk and night are available.
 - There is no post-processing pass.
-- The interface follows the campus map page: a cream paper card over the map, the Baskervville wordmark with the blue shield, DM Sans labels, blue ink and a blue footer bar. The final layout of the first screen and the in-game controls is to be confirmed by the owner.
-- Character and bicycle design: to be confirmed by the owner.
+- The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
+- The explorer wears a long coat, scarf, bobble hat and backpack, and rides an upright bicycle with a basket. Coat, hat, hair and skin tone can be changed.
 
 ## Signature mechanic
 
@@ -128,13 +128,27 @@ Hoop rolling, the College's spring tradition, planned to replace the timed landm
 
 **Status: not yet built.** What ships today is the timed landmark circuit: 1.08 km through five landmarks, from Galen Stone Tower to the Davis Museum, Tower Court, Lake Waban, Clapp Library and back ([dist/circuit.js](dist/circuit.js)). The rules of the hoop roll are to be confirmed by the owner.
 
+## Performance
+
+Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera's view, High graphics:
+
+| View | Draw calls | Triangles |
+| --- | --- | --- |
+| Galen Stone Tower (where a visitor starts) | 94 | 383,467 |
+| Tower Court | 77 | 232,986 |
+| Lake Waban | 64 | 158,092 |
+| Davis Museum | 76 | 235,946 |
+| Science Center | 81 | 249,668 |
+
+The whole site is 1.9 MB to download with Brotli. Frame time on High at a device pixel ratio of 2 has not been measured on a real graphics card: the build machines draw in software, so their timings say nothing about a visitor's device. To be measured by the owner. Triangle and draw-call counts for single landmarks have not been taken.
+
 ## Devices
 
 | | |
 | --- | --- |
 | Desktop | keyboard and mouse, drawn with WebGL 2, or WebGL 1 where 2 is missing |
 | Touch phones | on-screen controls |
-| Without WebGL | a 2D map over the aerial photograph, for walking and cycling |
+| Without WebGL | a 2D map drawn from the map data, for walking and cycling |
 | Checked before every deploy | 1366 × 768 desktop, 390 × 844 touch phone, and that phone with WebGL refused ([tools/boot-check.mjs](tools/boot-check.mjs)) |
 | Supported browsers and a frame-rate target | to be confirmed by the owner |
 

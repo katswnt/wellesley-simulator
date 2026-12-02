@@ -4,6 +4,8 @@ Explore Wellesley College from Galen Stone Tower to Lake Waban, on foot or by bi
 
 [Play the public simulator](https://wellesleysimulator.katswint.com/) · [Design](DESIGN.md) · [Long-term roadmap](ROADMAP.md) · [Geography and accuracy](DATA-SOURCES.md) · [Credits and licenses](NOTICES.md)
 
+This is an unofficial fan project. It is not affiliated with or endorsed by Wellesley College. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License.
+
 **Exterior-only preview.** The public build shows the campus from outside for now, and interiors are coming soon. Doorways and room links start at the building’s door with an “Interiors coming soon” notice. The interiors return when `interiorsOpen` in `dist/release.js` is set to `true`. [Interior sources](ROOM-SOURCES.md)
 
 ## Run the project

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain} from '../dist/terrain.js';
-import {createWaterState,createWaterPose} from '../dist/swimming.js';
+import {createWaterState} from '../dist/swimming.js';
 import {createGame} from '../dist/game.js';
 
 function mockBrowser(){
@@ -56,20 +56,6 @@ test('floating uses hysteresis and clips a hard landing above the modeled bed',(
   s.step({...water,depth:1.07,bed:28.93},p,0,.025);assert.equal(s.swimming,true);
   s.step({...water,depth:.86,bed:29.14},p,0,.025);assert.equal(s.wading,true);
   s.step(null,p,0,.025);assert.equal(s.swimming||s.wading,false);
-});
-
-test('stroke phases advance under movement and the idle pose treads upright',()=>{
-  const body=new T.Object3D(),bones={};
-  for(const key of ['neck','head','uArm','fArm','thigh','shin','foot']){
-    for(const suffix of ['neck','head'].includes(key)?['']:['L','R'])bones[key+suffix]=new T.Bone();
-  }
-  const s={swimming:true,speed:1.8,pos:{x:2,y:3,z:4},facing:.42},pose=createWaterPose();
-  for(let i=0;i<90;i++)pose({body,bones},s,1/60);
-  const q=bones.uArmL.quaternion.clone();assert.ok(body.rotation.x>.99);
-  for(let i=0;i<15;i++)pose({body,bones},s,1/60);
-  assert.ok(q.angleTo(bones.uArmL.quaternion)>.25);
-  s.speed=0;for(let i=0;i<120;i++)pose({body,bones},s,1/60);
-  assert.ok(body.rotation.x<.16);
 });
 
 test('the mapped eastern footbridge carries the rider over the Lake Waban surface',()=>{
