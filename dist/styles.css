@@ -103,7 +103,7 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
 .hud-options-list button:hover{background:#ecebd9}
 .hud-options-list #light{min-height:32px;margin-left:8px;padding:3px 8px;background:#fcf9ef;border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
-#liveWeather{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+
 
 #mapCard{position:absolute;right:calc(14px + var(--pad-r));bottom:calc(14px + var(--pad-b));display:grid;gap:5px;width:198px;padding:6px}
 #currentPlace{display:block;padding:1px 3px 0;font:17px/1.2 var(--serif);letter-spacing:-.2px}

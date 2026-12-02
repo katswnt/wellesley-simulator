@@ -32,7 +32,7 @@ WASD or arrow keys move, Shift runs, Space jumps, and B toggles the bicycle. Dra
 
 The campus map drops a pin and travels to any walkable point. Its tree mode identifies 115 surveyed specimens by botanical name, finds the one nearest you and shows its inventory record. Each field-guide landmark links to a daytime walking view, the campus map and its sources. [Campus checklist](https://wellesleysimulator.katswint.com/field-guide/structures/#checklist) · [Campus walks](https://wellesleysimulator.katswint.com/field-guide/#campus-walks)
 
-The default clock and sun follow the time in Wellesley. The settings also offer fixed lighting and optional National Weather Service observations from nearby Norwood Memorial Airport. Enabling weather requests the same public station for every visitor.
+The default clock and sun follow the time in Wellesley. The Menu also offers fixed lighting and a choice of weather: clear, rain, snow, or the latest National Weather Service observation from nearby Norwood Memorial Airport. Rain darkens and snow whitens the lawns, paths, trees and roofs. Choosing the live observation requests the same public station for every visitor.
 
 ## Hosting
 
