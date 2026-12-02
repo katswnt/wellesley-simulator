@@ -1,4 +1,4 @@
-import {butlerDocks,butlerApproaches,butlerLandingHeight} from './butler-waterfront.js';
+import {butlerDocks,butlerApproaches,butlerBankAt,butlerBankHeight,butlerBankReach,butlerLandingHeight} from './butler-waterfront.js';
 
 // Clip the original planking to each actual platform boundary. The open cut
 // in the L and the water between North and South receive no mesh or footing.
@@ -32,6 +32,22 @@ export function addButlerDocks(batch,y,ground){
         batch.quad(point([left[1],z0]),point([left[2],z1]),point([right[2],z1]),point([right[1],z0]),
           wood[Math.abs(Math.floor(middle/.225))%wood.length]);
       }
+    }
+  }
+  // The bank made up to the boards along every landward edge, where the walker's footing rises to them.
+  const earth=['#b3ab8c','#aca485'],R=butlerBankReach;
+  const banked=(x,z)=>butlerBankAt(x,z)!==null,foot=(x,z)=>[x,butlerBankHeight(0,x,z,y,ground)-.013,z];
+  for(const {poly:ring} of butlerDocks){
+    const turn=Math.sign(ring.reduce((n,p,i)=>{const q=ring[(i+1)%ring.length];return n+p[0]*q[1]-q[0]*p[1];},0));
+    const out=ring.map((a,i)=>{const b=ring[(i+1)%ring.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);return [(b[1]-a[1])/len*turn*R,(a[0]-b[0])/len*turn*R,len];});
+    for(const [i,a] of ring.entries()){
+      const b=ring[(i+1)%ring.length],[nx,nz,len]=out[i],n=Math.ceil(len/.8),[mx,mz]=out.at(i-1);
+      for(let k=0;k<n;k++){
+        const [p,q]=[k,k+1].map(m=>[a[0]+(b[0]-a[0])*m/n,a[1]+(b[1]-a[1])*m/n]);
+        if(banked((p[0]+q[0]+nx)/2,(p[1]+q[1]+nz)/2))batch.quad([p[0],y-.004,p[1]],[q[0],y-.004,q[1]],foot(q[0]+nx,q[1]+nz),foot(p[0]+nx,p[1]+nz),earth[(i+k)%2]);
+      }
+      // Round each outward corner between the banks of its two edges.
+      if((mx*nz-mz*nx)*turn>0&&banked(a[0]+(mx+nx)/3,a[1]+(mz+nz)/3))batch.tri([a[0],y-.004,a[1]],foot(a[0]+mx,a[1]+mz),foot(a[0]+nx,a[1]+nz),earth[0]);
     }
   }
   for(const a of butlerApproaches){
