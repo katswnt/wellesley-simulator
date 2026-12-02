@@ -14,6 +14,8 @@ export const greenEaves=[49,49.1,54.2,54.8,53.4,55.4,57.2,57.5,60.4,58,55.7,55.4
 const rules={
   49:{eaves:greenEaves},
   51:{outliers:true}, // Tower Court's crenellated towers and turrets are narrower than a wall run.
+  66:{knots:[15,1]},  // Stone-Davis: three knots of points stand 2 m clear of a ridge at 61 to 62 m.
+  72:{steps:2.2},     // The East dorms are flat roofs a storey or more apart: slabs, stair heads and links.
   73:{skip:true},     // Whitin's domes and Global Flora's glass shell are curved, not eaved.
   76:{skip:true}
 };
@@ -86,6 +88,47 @@ function cleanRing(ring,point,put,outer,outliers){
   ring.forEach((id,i)=>{if(next[i]!==raw[i])put(id,next[i]);});
 }
 
+// Flat roofs at different levels meet at a wall, which the survey draws as a
+// slanted roof face. Every upper point of such a face gains a foot on the
+// lower roof beneath it, the face lies flat on the feet, and its upper edge
+// becomes a two-point wall ring, which the exteriors draw as wall.
+function terrace(survey,drop){
+  const v=survey.v,t=survey.t,y=i=>v[3*i+1]/10,feet=new Map(),walls=new Map(),walled=new Set();
+  const far=(a,b)=>Math.hypot(v[3*a]-v[3*b],v[3*a+2]-v[3*b+2]);
+  const foot=(id,h)=>{
+    const key=id+'/'+Math.round(h*10);
+    if(!feet.has(key)){feet.set(key,v.length/3);v.push(v[3*id],Math.round(h*10),v[3*id+2]);}
+    return feet.get(key);
+  };
+  for(const ring of survey.edges)ring.forEach((a,i)=>{const b=ring[(i+1)%ring.length];walled.add(Math.min(a,b)+'/'+Math.max(a,b));});
+  for(let i=0,end=t.length;i<end;i+=3){
+    const ids=[t[i],t[i+1],t[i+2]],floor=Math.min(...ids.map(y)),up=ids.filter(id=>y(id)-floor>drop);
+    if(!up.length)continue;
+    const down=ids.filter(id=>!up.includes(id));
+    if(up.length===2){
+      // Where two upper levels meet, the wall stands only as high as the lower of them.
+      const [a,b]=y(up[0])<=y(up[1])?up:[up[1],up[0]],top=y(b)-y(a)>drop?foot(b,y(a)):b,key=Math.min(a,top)+'/'+Math.max(a,top);
+      if(!walled.has(key)&&far(a,b)>.05)walls.set(key,[a,top]);
+    }
+    for(let k=0;k<3;k++)if(up.includes(ids[k]))t[i+k]=foot(ids[k],y(down.reduce((p,q)=>far(q,ids[k])<far(p,ids[k])?q:p)));
+  }
+  survey.edges.push(...walls.values());
+}
+
+// A knot of points clear of the roof around it is not a ridge: each point more
+// than `over` above nine tenths of the roof within `radius` comes down to that roof.
+function knots(survey,eave,[radius,over]){
+  const v=survey.v,n=v.length/3,cut=[];
+  for(let i=0;i<n;i++){
+    if(eave.has(i))continue;
+    const near=[];
+    for(let k=0;k<n;k++)if(Math.hypot(v[3*i]-v[3*k],v[3*i+2]-v[3*k+2])<radius*10)near.push(v[3*k+1]);
+    const roof=near.sort((a,b)=>a-b)[Math.floor(.9*(near.length-1))];
+    if(v[3*i+1]-roof>over*10)cut.push([i,roof]);
+  }
+  for(const [i,roof] of cut)v[3*i+1]=roof;
+}
+
 export function cleanSurvey(building,index,ground){
   const survey=building?.roofSurvey,rule=rules[index]??{};
   if(!survey||survey.cleaned||rule.skip)return survey;
@@ -129,6 +172,8 @@ export function cleanSurvey(building,index,ground){
     if(top>y)put(id,top);
   }
   for(const [x,z,radius,y] of rule.set??[])for(let i=0;i<count;i++)if(Math.hypot(v[3*i]/10-x,v[3*i+2]/10-z)<radius)put(i,y);
+  if(rule.knots)knots(survey,eave,rule.knots);
+  if(rule.steps)terrace(survey,rule.steps);
   survey.cleaned=true;
   return survey;
 }
