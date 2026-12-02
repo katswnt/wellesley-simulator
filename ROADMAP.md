@@ -6,14 +6,14 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 1. **Exterior first.** The exterior is finished to full fidelity before interior work starts.
 2. **College buildings are the scope.** Town buildings are context, not a fidelity target.
-3. **Size parity with Stanford is no longer a goal.** The build may grow, since interiors make this map larger than Stanford's.
+3. **No transfer-size cap.** The build may grow as interiors are added.
 
 ## Release 1: exterior preview
 
 A public, exterior-only build that looks convincing, with interiors marked as coming soon. This goes out before anything else.
 
 - [x] Interiors switched off behind one flag (`dist/release.js`), with "Interiors coming soon" wherever a visitor would have entered.
-- [x] Transfer-size cap tied to Stanford's build removed (`tools/build.mjs`), along with the README text that frames it as a release check.
+- [x] Transfer-size cap removed from the build (`tools/build.mjs`).
 - [x] Town buildings reduced to plain massing.
 - [x] Raw LiDAR roof heights cleaned before drawing (`dist/survey-clean.js`): wall-top spikes on College buildings 159 → 9, roof pits filled.
 - [x] Generic wall path (Pendleton and a few unnamed structures): one floor datum per face, a door at each mapped entrance.
@@ -116,7 +116,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Project
 
-- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is not the owner's to relicense; `NOTICES.md` credits it.
+- [ ] No licence file. Choose a licence for the original code. All code is now the project's own: the avatar, bicycle and touch controls were rewritten and multiplayer was removed in December 2026.
 - [ ] No automated checks. Tests, build and release checks run only by hand.
 
 ## Easter eggs
