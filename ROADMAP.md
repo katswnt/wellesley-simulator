@@ -31,27 +31,27 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 
 ### Correctness
 
-- [ ] Walkable arches and colonnades. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot.
+- [ ] Walkable arches and colonnades. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot from both ends, with keyboard and with touch. The trouble spots first reported were the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening.
 - [ ] Window and door placement on every College building, matched to references.
 - [ ] Clipping: no geometry intersecting or showing through where it should not.
 
 ### Buildings
 
-- [ ] French House, built accurately.
+- [ ] French House (La Maison Française), built accurately: from the paved forecourt, the asymmetric brown roof, chimney and projecting windows of the College's October 2017 photograph; then the carriage house against its own references. [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
 - [ ] Butler Boathouse docks.
-- [ ] College-owned buildings off the main campus get the same treatment as those on it.
+- [ ] College-owned buildings off the main campus get the same treatment as those on it. Review each at street level against a dated photograph: outline, roof, windows, entrance, paths and planting.
 
 ### Grounds
 
 - [ ] Finer terrain. Replace the 15 m elevation grid with one near 2 m, built from the ground returns of the 2021 LiDAR survey the project already uses. The rebuild needs network access to the USGS point cloud. Recheck the hand-coded height overrides (Jewett, Wang, Clapp, Munger, Keohane, Pendleton and three outdoor stairs) against the new surface.
-- [ ] Flowers and plants in many more spots across campus.
+- [ ] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
 
 ### Campus systems
 
-- [ ] Weather controls: let the player choose the weather, in addition to the live observation.
-- [ ] The carillon in Galen Stone Tower.
+- [ ] Weather controls: let the player switch between clear skies, rain and snow, in addition to the live observation. The change should show on paths, plants and rooftops.
+- [ ] The carillon in Galen Stone Tower: a playing console where a visitor can ring individual bells or choose a tune and hear it carry across campus.
 
 ## Phase 2: Interiors, high fidelity
 
@@ -59,15 +59,15 @@ Starts when Phase 1 is complete.
 
 ### Navigation
 
-- [ ] Hallways that make each building accurately navigable, replacing the invented connecting halls.
-- [ ] Professors' offices.
+- [ ] Hallways that make each building accurately navigable, replacing the invented connecting halls: corridor turns, room order and connections between floors from floor plans. The test is a continuous walk from a familiar entrance to a classroom and back.
+- [ ] Professors' offices, on the correct floor and side of the hall, with room numbers and door signs from College references.
 
 ### Places
 
-- [ ] Davis Museum, including the works on display.
-- [ ] The tunnel system.
+- [ ] Davis Museum, including the works on display: a documented gallery hang with the works at their relative sizes and positions, each labelled with artist, title and exhibition date, using images cleared for display.
+- [ ] The tunnel system, from College histories and archival photographs.
 - [ ] The gym (Keohane Sports Center).
-- [ ] Kat's dorm rooms in Beebe Hall. Room numbers and photographs to come from Kat.
+- [ ] Kat's dorm rooms in Beebe Hall, across the different years. Room numbers and photographs to come from Kat.
 - [ ] The rare books room and the archives in Clapp Library.
 
 ## Repository fixes
@@ -116,5 +116,4 @@ To add when the place each one belongs to is built.
 
 ## Open questions
 
-- Davis Museum works: public-domain works only, or everything on display?
 - Professors' offices: generic offices by department, or named individuals' offices?
