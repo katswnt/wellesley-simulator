@@ -24,7 +24,6 @@ const steep=({v,t})=>{
   }
   return over/all;
 };
-const middle=list=>[...list].sort((a,b)=>a-b)[list.length>>1];
 
 test('cleaning levels the wall tops of College buildings',()=>{
   const before=[...raw.values()].reduce((n,r)=>n+r.spikes,0),after=surveyed.reduce((n,[,s])=>n+spikes(s),0);
@@ -55,11 +54,4 @@ test('the East dorms are flat roofs joined by walls, not by slanted roof faces',
   // Every foot repeats a surveyed point in plan, so the roof still covers the same ground.
   const plan=new Set();for(let i=0;i<was.v.length;i+=3)plan.add(was.v[i]+'/'+was.v[i+2]);
   for(let i=was.v.length;i<s.v.length;i+=3)assert.ok(plan.has(s.v[i]+'/'+s.v[i+2]));
-});
-
-test('no knot of points stands clear of the Stone-Davis ridge',()=>{
-  const now=heights(geo.buildings[66].roofSurvey),was=raw.get(66).v.filter((_,i)=>i%3===1);
-  assert.ok(Math.max(...was)-middle(was)>75,'the raw survey peaks more than 7.5 m above the middle of the roof');
-  assert.ok(Math.max(...now)-middle(now)<=70,(Math.max(...now)-middle(now))/10+' m above the middle of the roof');
-  assert.ok(now.filter(y=>y>=600).length>=50,'the pitched roof keeps its ridge');
 });

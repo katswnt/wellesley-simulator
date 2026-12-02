@@ -22,8 +22,11 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] Openings still closed: the Wang Campus Center's recessed ground storey, the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
 - [ ] The 2D walking map and the minimap do not yet know the new passages or the Quad turret blocks.
 - [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
-- [ ] Green Hall and Founders: top-row windows sit above the levelled wall; put windows and wall on one height datum.
-- [ ] Roof peaks that are wider than one sample (Stone-Davis) and the dark link masses on Bates, Freeman and McAfee.
+- [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
+- [x] Bates, Freeman and McAfee: the slanted roof faces between flat roofs are now steps with brick walls (steep roof area 23.8% → 0.1%).
+- [ ] Founders: a tall brick peak at the south-east corner, left by the wall-top levelling.
+- [ ] East dorms: the new step walls have notched tops and no windows.
+- [ ] Stone-Davis: three roof masses stand above the ridge. They top out within a metre of each other and are probably chimney stacks or gable heads, so they were left alone. Model them deliberately once a photograph shows what they are.
 - [x] French House entrance corrected: the front door and its canopy are on the wall facing Dover Road, and the walk-in point stands at it. Full accuracy follows in Phase 1, once references are in hand.
 - [ ] Published from this repository on a host the owner controls.
 
