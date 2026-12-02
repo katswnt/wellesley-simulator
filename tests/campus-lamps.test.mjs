@@ -1,3 +1,5 @@
+import {daffodilHill,isPaintshopBoardwalk,spoonholderLayouts} from '../dist/lakeside-sites.js';
+import {foot} from '../dist/landscape-kit.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Scene} from '../dist/vendor/three.module.min.js';
@@ -50,6 +52,28 @@ test('all street-level views start outdoors and face the advertised campus featu
     if(gardenTargets[id]){
       const [x,z]=gardenTargets[id];
       assert.ok(Math.hypot(target[0]-x,target[1]-z)<7,id+' looks into the mapped garden');
+      continue;
+    }
+    if(id==='paintshop-pond-wetlands'){
+      const traces=geo.paths.filter(isPaintshopBoardwalk);
+      for(const point of [arrival,target])assert.ok(traces.some(p=>p.points.slice(1).some((b,i)=>{
+        const near=foot(...point,p.points[i],b);
+        return Math.hypot(point[0]-near[0],point[1]-near[1])<p.width/2;
+      })),id+' follows the mapped boardwalk');
+      continue;
+    }
+    if(id==='lake-waban-spoonholders'){
+      const decks=spoonholderLayouts(geo.paths);
+      assert.equal(decks.length,3);
+      assert.ok(decks.some(deck=>contains(deck.polygon,...target)),id+' faces a mapped overlook');
+      for(const deck of decks){
+        assert.ok(!deck.railAt(...deck.point(.15,0)));
+        assert.ok(deck.railAt(...deck.point(deck.length-.10,0)));
+      }
+      continue;
+    }
+    if(id==='daffodil-hill'){
+      assert.ok(contains(daffodilHill,...target),id+' faces the daffodils');
       continue;
     }
     if(kind==='garden'){

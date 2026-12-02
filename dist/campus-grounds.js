@@ -1,3 +1,5 @@
+import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
+import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addButlerDocks} from './butler-docks.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
@@ -18,6 +20,7 @@ import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
 
 const driveColor='#88847d';
+const boardwalkPlanks=['#a68e70','#9b8467','#ad9476','#9a8368','#a28b6e'];
 const apronLift=.118;
 const onDriveApron=(x,z)=>x>47&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
 const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
@@ -68,7 +71,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
   for(const p of [...geo.paths,...artsApproaches]) {
     if(p.points.length<2)continue;
-    const width=p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
+    const boardwalk=isPaintshopBoardwalk(p),spoonholder=isSpoonholder(p);
+    const width=spoonholder?spoonholderWidth:p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
     const collegeRoad=p.name==='College Road';
     const gardenWalk=harrisCourtyardWalk(p);
     const color=gardenWalk?'#c3bdb0':p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
@@ -83,6 +87,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
       const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
       const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
+      if(spoonholder){
+        addSpoonholder(walks,surface,p,hAt);
+        continue;
+      }
       const angle=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
       const cross=(t,offset,dy)=>{
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
@@ -93,7 +101,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
-      const n=Math.max(1,Math.ceil(len/(meetsStair?.4:gardenWalk?1.55:4)));
+      const n=Math.max(1,Math.ceil(len/(boardwalk?.235:meetsStair?.4:gardenWalk?1.55:4)));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n,dy=road?roadLift:walkLift;
         // A centerline keeps its navigation connectivity through a stair,
@@ -115,6 +123,15 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
             if(obj!==paint)surface.quad(a,b,c1,d,p.bridge);
           }
         };
+        if(boardwalk){
+          ribbon(batch,-width/2,width/2,dy,dy,boardwalkPlanks[j%boardwalkPlanks.length]);
+          const joint=t+(u-t)*.045;
+          paint.quad(cross(t,-width/2,dy+.004),cross(t,width/2,dy+.004),
+            cross(joint,width/2,dy+.004),cross(joint,-width/2,dy+.004),'#736550');
+          // The photographed boardwalk has low edging along the open deck.
+          for(const side of [-1,1])ribbon(paint,side*(width/2-.09),side*width/2,dy+.054,dy+.054,'#786a54');
+          continue;
+        }
         ribbon(batch,-width/2,width/2,dy,dy,color);
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
           ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
@@ -161,6 +178,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const q=foot(x,z,s.a,s.b);
     return Math.hypot(q[0]-x,q[1]-z)<s.width/2+margin;
   });
+  addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
   const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
   const matte=new T.MeshLambertMaterial({flatShading:true});
   const lampSites=lanternSites.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
