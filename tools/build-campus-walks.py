@@ -1,7 +1,7 @@
 """Rebuild campus walking updates from the two original OSM extracts and checked 2025 aerial traces.
 
 python tools/build-campus-walks.py /tmp/wellesley-core.osm /tmp/wellesley-south.osm
-Local horizontal coordinates in metres match tools/build-aerial.py. Widths of the
+Local horizontal coordinates in metres match the campus database. Widths of the
 new footways are approximate, measured across unobstructed portions of the image.
 """
 import argparse

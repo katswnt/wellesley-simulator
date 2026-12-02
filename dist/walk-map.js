@@ -3,7 +3,7 @@ import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridg
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {currentBuildingFootprint} from './kao-site.js';
-import {loadSurveyPhoto} from './aerial-photo.js';
+import {traceContours} from './drawn-map.js';
 import {mungerCourtBarrier} from './munger-court.js';
 import {longfellowBasinContains,longfellowBasinOutline,nearbyLongfellowFountain} from './longfellow-basin.js';
 import {keohaneCoveredTraces,keohanePassage} from './keohane-walk.js';
@@ -61,29 +61,10 @@ function inRing(x,z,poly){
   }
   return hit;
 }
-// Interpolate contour crossings at five-metre elevation intervals.
+// Five-metre contours, traced once into a reusable path.
 function contourPath(dem) {
   const path = new Path2D();
-  if (!dem) return path;
-  const {cols,rows,step,heights} = dem;
-  for (let j=0;j<rows-1;j++) for (let i=0;i<cols-1;i++) {
-    const k=j*cols+i;
-    const values=[heights[k],heights[k+1],heights[k+cols+1],heights[k+cols]];
-    const x=dem.x+i*step, z=dem.z+j*step;
-    const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
-    for (let level=5*Math.ceil(Math.min(...values)/5);level<=Math.max(...values);level+=5) {
-      let open=false;
-      for (let a=0;a<4;a++) {
-        const b=(a+1)%4;
-        if ((values[a]>level)===(values[b]>level)) continue;
-        const amount=(level-values[a])/(values[b]-values[a]);
-        const cx=corners[a][0]+amount*(corners[b][0]-corners[a][0]);
-        const cz=corners[a][1]+amount*(corners[b][1]-corners[a][1]);
-        if (open) path.lineTo(cx,cz); else path.moveTo(cx,cz);
-        open=!open;
-      }
-    }
-  }
+  if (dem) traceContours(path,dem);
   return path;
 }
 
@@ -119,27 +100,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   let dragId=null,lastX=0,camX=x,camZ=z;
   let rightPad=0, forwardPad=0, bikeSpeed=0;
   let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
-  let pictureRequested=false, aerial=null;
   let entrance=null,entryShapes=[],walkingTrail=null;
-  function loadAerial(){
-    if(pictureRequested||signal.aborted)return;
-    pictureRequested=true;
-    // Reuse the atlas image whenever it is already loading or decoded.
-    const atlas=document.getElementById?.('mapArt');
-    const reuse=atlas?.getAttribute('src')&&(!atlas.complete||atlas.naturalWidth>0);
-    if(!reuse&&typeof Image==='undefined')return;
-    const photo=reuse?atlas:new Image();
-    const height=zmax-zmin, atlasWidth=height*1.5, defaultLeft=(xmin+xmax-atlasWidth)/2;
-    const [left,top,right,bottom]=geo.atlasBounds??[defaultLeft,zmin,defaultLeft+atlasWidth,zmax];
-    function ready(){
-      if(signal.aborted||!photo.naturalWidth)return;
-      aerial={photo,left,top,width:right-left,height:bottom-top};
-      mapLabel('aerial (MassGIS, spring 2025)');dirty=true;
-    }
-    if(reuse&&photo.complete){ready();return;}
-    photo.addEventListener('load',ready,{once:true,signal});
-    if(!reuse){photo.decoding='async';loadSurveyPhoto(photo);}
-  }
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
   const touch=createTouchInput({
     canvas,signal,active:()=>screen==='play',
@@ -154,7 +115,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     return {x,y:elevation,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
-  function setScreen(next){screen=next;if(next==='play')loadAerial();resetInput();touch.sync();dirty=true;notify();}
+  function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz){
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!longfellowBasinContains(px,pz)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape)&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
@@ -308,24 +269,6 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     for(const r of roads)if(r.greenDrive&&r.tunnel)ctx.stroke(r.path);
     ctx.restore();
   }
-  function drawAerial(visible,roads,houses,scale){
-    const {photo,left,top,width,height}=aerial;
-    ctx.save();ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
-    ctx.drawImage(photo,left,top,width,height);
-    if(time!=='day'){
-      ctx.fillStyle=time==='night'?'rgba(12,28,53,.62)':'rgba(91,45,66,.28)';
-      ctx.fillRect(left,top,width,height);
-    }
-    // Hairline routes remain visible under leaf cover, with roof and shore
-    // edges for orientation. The photograph supplies the actual surfaces.
-    ctx.lineWidth=.8/scale;ctx.strokeStyle='rgba(243,238,220,.32)';
-    for(const b of houses)ctx.stroke(b.path);
-    ctx.lineWidth=1/scale;ctx.strokeStyle='rgba(182,232,234,.55)';
-    for(const w of water)if(visible(w))ctx.stroke(w.path);
-    ctx.lineWidth=1.25/scale;ctx.strokeStyle=time==='night'?'rgba(255,241,203,.65)':'rgba(255,245,215,.49)';
-    for(const r of roads)ctx.stroke(r.path);
-    ctx.restore();
-  }
   function render(){
     resize();if(!dirty||width<2||height<2)return;dirty=false;
     const p=palettes[time], scale=clamp(Math.min(width,height)/250,1.25,3.3)*zoomFactor;
@@ -338,22 +281,17 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     ctx.save();ctx.translate(midX,midY);ctx.rotate(angle);ctx.scale(scale,scale);ctx.translate(-camX,-camZ);
     ctx.lineJoin='round';ctx.lineCap='round';
     const roads=paths.filter(visible),houses=buildings.filter(b=>present(b)&&visible(b));
-    // At the survey edge, the vector map continues beyond the photograph.
-    if(!aerial||camX-clipRadius<aerial.left||camZ-clipRadius<aerial.top||
-      camX+clipRadius>aerial.left+aerial.width||camZ+clipRadius>aerial.top+aerial.height){
-      drawTopography(p,visible,roads,houses);
-    }
-    if(aerial)drawAerial(visible,roads,houses,scale);
+    drawTopography(p,visible,roads,houses);
     for(const dock of boatDocks)if(visible(dock)){
-      if(!aerial){ctx.fillStyle=time==='night'?'#928b78':'#c1b69b';ctx.fill(dock.path);}
-      ctx.strokeStyle=time==='night'?'#cbc4a8':'#837b67';ctx.lineWidth=aerial?.18:.35;ctx.stroke(dock.path);
+      ctx.fillStyle=time==='night'?'#928b78':'#c1b69b';ctx.fill(dock.path);
+      ctx.strokeStyle=time==='night'?'#cbc4a8':'#837b67';ctx.lineWidth=.35;ctx.stroke(dock.path);
     }
     if(historicalWhitinHouse&&historicFootprint&&visible(historicFootprint)){
       ctx.fillStyle='#b3aba0';ctx.fill(historicFootprint.path);
       ctx.strokeStyle='#625e54';ctx.lineWidth=.34;ctx.stroke(historicFootprint.path);
     }
     if(towerWays.some(visible)){
-      ctx.save();ctx.strokeStyle=aerial?'#f4e5c2':p.paper;ctx.lineWidth=1.1;ctx.setLineDash([.9,.68]);
+      ctx.save();ctx.strokeStyle=p.paper;ctx.lineWidth=1.1;ctx.setLineDash([.9,.68]);
       for(const route of towerWays)ctx.stroke(route.path);
       ctx.setLineDash([]);ctx.fillStyle='#aaa296';ctx.strokeStyle='#716a5d';ctx.lineWidth=.36;
       ctx.beginPath();ctx.ellipse(towerBasin[0],towerBasin[1],1.64,.71,.028,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -374,10 +312,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       }
     }
     if(camX+clipRadius>26&&camX-clipRadius<415&&camZ+clipRadius>-301&&camZ-clipRadius< -61)
-      gardenMap.draw(ctx,aerial?(time==='night'?.46:.93):.97);
+      gardenMap.draw(ctx,.97);
     if(visible(longfellowBasin)){
-      if(!aerial){ctx.fillStyle=p.water;ctx.fill(longfellowBasin.path);}
-      ctx.strokeStyle=aerial?'#b9d6ce':p.ink;ctx.lineWidth=Math.max(.55,1/scale);ctx.stroke(longfellowBasin.path);
+      ctx.fillStyle=p.water;ctx.fill(longfellowBasin.path);
+      ctx.strokeStyle=p.ink;ctx.lineWidth=Math.max(.55,1/scale);ctx.stroke(longfellowBasin.path);
     }
     if(walkingTrail)drawWalkingTrail(ctx,walkingTrail,(x,z)=>[x,z],3/scale);
     if(entryShapes.length){
@@ -466,15 +404,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle='rgba(30,56,41,.86)';ctx.fillRect(xx-labelWidth/2-5,yy-9,labelWidth+10,18);
       ctx.fillStyle='#fff9dc';ctx.fillText(label,xx,yy);ctx.restore();
     }
-    if(aerial){
-      const credit='MassGIS · Spring 2025';
-      ctx.font='10px system-ui,sans-serif';ctx.textAlign='right';
-      const length=ctx.measureText(credit).width;
-      ctx.fillStyle='rgba(14,24,25,.68)';ctx.fillRect(width-length-12,height-17,length+9,15);
-      ctx.fillStyle='#fff';ctx.fillText(credit,width-7,height-9);
-    }
   }
-  function dispose(){abort.abort();aerial=null;touch.dispose();canvas.remove();}
+  function dispose(){abort.abort();touch.dispose();canvas.remove();}
   touch.sync();resize();
   const game={update,teleport,toggleBike,jump,
     start(spawn){

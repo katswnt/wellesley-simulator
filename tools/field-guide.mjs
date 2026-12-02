@@ -4,7 +4,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {places} from '../dist/places.js';
 import {geo} from '../dist/map-data.js';
-import {photographs} from './landmark-photographs.mjs';
+import {references as landmarkReferences} from './landmark-references.mjs';
 import {drawings,collegeReport} from './college-floor-drawings.mjs';
 import {designByFootprint,designForBuilding} from './design-sources.mjs';
 import {buildings, roomsIn, roomEntrance} from '../dist/room-directory.js';
@@ -106,9 +106,8 @@ const landmarkRooms = {
   ]
 };
 const cards = places.map(place => {
-  const photo=photographs[place.id];
-  const credit=photo.file ? link(photo.source,photo.credit)+(photo.license?' · '+link(photo.license,photo.licenseLabel)+' · Resized and converted to WebP':'') : '';
-  const figure=photo.file ? `<figure class="guide-photo"><img loading="lazy" decoding="async" width="${photo.w}" height="${photo.h}" src="../assets/photo-${photo.file}.webp" alt="${escape(photo.alt)}"><figcaption>${credit}</figcaption></figure>` : `<p>${link(photo.source,'Architect’s photographs of the Science Center')} · ${link(photo.scanPage,'Surveyor’s laser scan and building model')}</p>`;
+  const photo=landmarkReferences[place.id];
+  const figure='<p>'+photo.links.map(([url,label])=>link(url,label)).join(' · ')+'</p>';
   const references = [];
   if (photo.panorama) {
     const {id, at, heading, pitch, date} = photo.panorama;
@@ -143,8 +142,8 @@ const exteriorNotes = [...exteriorGroups].sort((a,b) => a[1][0].localeCompare(b[
 ).join('');
 const exteriorIndex = `<section id="architecture"><h2>Campus architecture</h2><p>For design credits, restoration photographs and common-room references, select a building in the ${link('residences/#buildings','residence guide')}, ${link('learning-spaces/#buildings','academic guide')} or ${link('societies/#buildings','society guide')}.</p><details><summary>Other buildings in the campus atlas</summary>${exteriorNotes}</details></section>`;
 
-const satellite = `<details id="satellite" class="satellite-reference"><summary>Compare aerial views of Wellesley</summary>
-<figure class="guide-photo"><a href="../?place=galen-stone-tower" aria-label="Explore the interactive aerial atlas"><picture><source type="image/avif" srcset="../assets/campus-aerial.avif"><img loading="lazy" decoding="async" width="2400" height="1600" src="../assets/campus-aerial.webp" alt="Spring aerial photograph of Wellesley College, with the main campus along the north shore of Lake Waban."></picture></a><figcaption>${link('https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery','MassGIS · Spring 2025')}</figcaption></figure>
+const satellite = `<details id="satellite" class="satellite-reference"><summary>Compare satellite views of Wellesley</summary>
+<p>${link('../?place=galen-stone-tower','Open the drawn campus atlas')}</p>
 <p>${link('https://www.google.com/maps/@42.2932,-71.3055,17z/data=!3m1!1e3','Google Maps satellite view')} · ${link('https://earth.google.com/web/search/Wellesley+College,+MA','View in Google Earth')}</p></details>`;
 
 const roofComparison = `<section id="roof-survey"><h2>Tower Court in the laser survey</h2>

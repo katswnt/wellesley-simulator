@@ -1,5 +1,4 @@
 import {butlerShoreline} from './butler-waterfront.js';
-import {loadSurveyPhoto} from './aerial-photo.js';
 import * as T from './vendor/three.module.min.js';
 import { Grid, contains, extent, triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
@@ -79,6 +78,47 @@ function buildHorizon(scene,grid) {
   hills.name='Distant wooded hills'; scene.add(hills);
 }
 
+// Ground tones in map metres, north at the top of the canvas. Each texel is a
+// multiplier on the vertex-coloured meadow: mid grey leaves it unchanged.
+const tone=(r,g,b,a=1)=>'rgba('+[r,g,b].map(v=>Math.round(v*127.5)).join(',')+','+a+')';
+export function groundPaintKinds(geo) {
+  const greens=geo.greens??[],field=f=>f.kind==='pitch'||f.kind==='recreation_ground';
+  return {fields:greens.filter(field),lawns:greens.filter(f=>!field(f)&&f.kind!=='nature_reserve')};
+}
+export function paintGround(geo,size=2048) {
+  if(typeof document==='undefined')return null;
+  const [west,north,east,south]=geo.bounds,k=size/(east-west);
+  const cv=document.createElement('canvas');cv.width=size;cv.height=Math.round((south-north)*k);
+  const g=cv.getContext('2d');
+  if(!g)return null;
+  g.fillStyle=tone(1,1,1);g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(k,0,0,k,-west*k,-north*k);g.lineJoin='round';
+  const outline=f=>{g.beginPath();f.poly.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();};
+  // Faint margins of decreasing width under the full tone feather each edge.
+  const lay=(features,color,soft)=>{
+    for(const [alpha,width] of [[.22,soft*3],[.3,soft*2],[.42,soft],[1,0]]){
+      g.globalAlpha=alpha;g.fillStyle=g.strokeStyle=color;g.lineWidth=width;
+      for(const f of features){outline(f);g.fill();if(width)g.stroke();}
+    }
+    g.globalAlpha=1;
+  };
+  const {fields,lawns}=groundPaintKinds(geo);
+  lay(geo.woods,tone(.78,.83,.74,.8),12);
+  lay(lawns,tone(1.03,1.09,.88,.8),5);
+  lay(fields,tone(.93,1.12,.84,.92),3);
+  // Mowing bands follow the first edge of each playing field.
+  for(const f of fields){
+    const [a,b]=f.poly;
+    g.save();outline(f);g.clip();g.translate(a[0],a[1]);g.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+    g.fillStyle=tone(1.08,1.24,.94,.5);
+    for(let band=-400;band<400;band+=11)g.fillRect(-400,band,800,5.5);
+    g.restore();
+  }
+  const map=new T.CanvasTexture(cv);
+  map.colorSpace=T.NoColorSpace;map.flipY=false;map.anisotropy=4;
+  return map;
+}
+
 export function buildTerrain(scene,geo) {
   const source=geo.dem;
   const grid={x:source.x,z:source.z,cols:2*source.cols-1,rows:2*source.rows-1,step:source.step/2};
@@ -116,49 +156,26 @@ export function buildTerrain(scene,geo) {
   ground.setAttribute('color',new T.BufferAttribute(colors,3));
   ground.setIndex(indices); ground.computeVertexNormals();
   const lawnMaterial=new T.MeshLambertMaterial({vertexColors:true});
-  // The local photograph and simulated ground share the same metre bounds.
-  // Keep the vertex-colour fallback usable while the optional image decodes.
-  const neutral=new T.DataTexture(new Uint8Array([133,147,108,255]),1,1);
-  neutral.colorSpace=T.SRGBColorSpace;neutral.needsUpdate=true;
-  const aerial={value:neutral},aerialReady={value:0};
+  // Mown lawns, playing fields and the wood floor are painted once from the
+  // mapped polygons. The 7.5 m vertex grid is too coarse to carry their edges.
+  const paint={value:paintGround(geo)??new T.DataTexture(new Uint8Array([128,128,128,255]),1,1)};
+  paint.value.needsUpdate=true;
   let released=false;
-  if(typeof Image!=='undefined'){
-    const picture=new Image();
-    picture.onload=()=>{
-      if(released)return;
-      const map=new T.Texture(picture);
-      map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;
-      aerial.value=map;aerialReady.value=1;
-    };
-    loadSurveyPhoto(picture);
-  }
-  lawnMaterial.addEventListener('dispose',()=>{
-    if(released)return;
-    released=true;
-    if(aerial.value!==neutral)aerial.value.dispose();
-    neutral.dispose();
-  });
+  lawnMaterial.addEventListener('dispose',()=>{if(!released){released=true;paint.value.dispose();}});
   function shadeLawn(shader,stairCut) {
     positionVarying(shader);
-    const [left,top,right,bottom]=geo.atlasBounds??geo.bounds;
-    shader.uniforms.campusAerial=aerial;
-    shader.uniforms.aerialReady=aerialReady;
-    shader.uniforms.aerialBounds={value:new T.Vector4(left,top,right-left,bottom-top)};
-    shader.fragmentShader='uniform sampler2D campusAerial;\nuniform float aerialReady;\nuniform vec4 aerialBounds;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    const [left,top,right,bottom]=geo.bounds;
+    shader.uniforms.groundPaint=paint;
+    shader.uniforms.paintBounds={value:new T.Vector4(left,top,right-left,bottom-top)};
+    shader.fragmentShader='uniform sampler2D groundPaint;\nuniform vec4 paintBounds;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 p=vCampusPosition.xz;
       ${stairCut}
-      vec2 uv=(p-aerialBounds.xy)/aerialBounds.zw;
-      vec3 surveyed=texture2D(campusAerial,vec2(uv.x,1.-uv.y)).rgb;
-      float within=step(0.,min(uv.x,uv.y))*step(max(uv.x,uv.y),1.);
-      // Colour carries pavement, exposed rock and the pattern of the greens.
-      // Keep some local grass colour and soften shadows already in the photo.
-      diffuseColor.rgb=mix(diffuseColor.rgb,surveyed*1.08+vec3(.014),
-        (.56+.26*smoothstep(22.,135.,length(cameraPosition-vCampusPosition)))*within*aerialReady);
+      diffuseColor.rgb*=texture2D(groundPaint,(p-paintBounds.xy)/paintBounds.zw).rgb*2.;
       float mottling=sin(p.x*.66+p.y*.39+sin(p.y*.81))*sin(p.y*.59-p.x*.22);
       float grass=sin(p.x*4.1+p.y*3.8)*sin(p.x*2.9-p.y*4.8);
       float distanceFade=1.-smoothstep(15.,130.,length(cameraPosition-vCampusPosition));
-      diffuseColor.rgb *= 1.+.037*mottling+.018*grass*distanceFade;
+      diffuseColor.rgb *= 1.+.055*mottling+.028*grass*distanceFade;
     `);
   };
   const stairLawn=lawnMaterial.clone();

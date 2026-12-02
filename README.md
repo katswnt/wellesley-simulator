@@ -1,6 +1,6 @@
 # Wellesley College Simulator
 
-Explore Wellesley College from Galen Stone Tower to Lake Waban, on foot or by bicycle. From the first screen you can start walking, edit your character or open the campus map. The map and the sourced field guide offer eight named starting points. Browsers without WebGL walk and cycle over a spring 2025 aerial photograph of the campus instead. Everything runs in the browser from a static site, with no server and no account.
+Explore Wellesley College from Galen Stone Tower to Lake Waban, on foot or by bicycle. From the first screen you can start walking, edit your character or open the campus map. The map and the sourced field guide offer eight named starting points. Browsers without WebGL walk and cycle over a drawn map of the campus instead. Everything runs in the browser from a static site, with no server and no account.
 
 [Play the public simulator](https://wellesleysimulator.katswint.com/) · [Design](DESIGN.md) · [Long-term roadmap](ROADMAP.md) · [Geography and accuracy](DATA-SOURCES.md) · [Credits and licenses](NOTICES.md)
 
@@ -28,14 +28,14 @@ The editable browser modules live in `dist/`. The build generates the standalone
 
 WASD or arrow keys move, Shift runs, Space jumps, and B toggles the bicycle. Drag to look. Touch devices get on-screen controls. Walk into Lake Waban to wade and swim. Mapped footbridges remain walkable. Swinging, double jumps and gliding are optional movement abilities. Camera, character, graphics quality and movement settings are available in the game.
 
-The campus map drops a pin and travels to any walkable point. Its tree mode identifies 115 surveyed specimens by botanical name, finds the one nearest you and shows its inventory record. A timed landmark circuit runs 1.08 km through five campus landmarks. Each field-guide landmark links to a daytime walking view, the campus map and photographic references. [Campus checklist](https://wellesleysimulator.katswint.com/field-guide/structures/#checklist) · [Campus walks](https://wellesleysimulator.katswint.com/field-guide/#campus-walks)
+The campus map drops a pin and travels to any walkable point. Its tree mode identifies 115 surveyed specimens by botanical name, finds the one nearest you and shows its inventory record. A timed landmark circuit runs 1.08 km through five campus landmarks. Each field-guide landmark links to a daytime walking view, the campus map and its sources. [Campus checklist](https://wellesleysimulator.katswint.com/field-guide/structures/#checklist) · [Campus walks](https://wellesleysimulator.katswint.com/field-guide/#campus-walks)
 
 The default clock and sun follow the time in Wellesley. The settings also offer fixed lighting and optional National Weather Service observations from nearby Norwood Memorial Airport. Enabling weather requests the same public station for every visitor.
 
 ## Hosting
 
 - Vercel serves the static build from the `main` branch. [Deployment, rollback and the checks before every deploy](DEPLOYMENT.md)
-- The campus is an independent interpretation based on public map and survey data. The outdoor model combines aerial imagery, measured terrain and building models. [Data sources and limitations](DATA-SOURCES.md)
+- The campus is an independent interpretation based on public map and survey data. The outdoor model combines measured terrain, surveyed roofs and building models. [Data sources and limitations](DATA-SOURCES.md)
 
 ## Checks
 
