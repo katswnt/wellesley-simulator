@@ -10,7 +10,7 @@ import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 // Day & Klauder’s Green/Founders complex is a single mapped footprint on a
 // hillside. The quad elevation and entrances follow the College, the Society
 // of Architectural Historians and M&A Architectural Preservation photographs.
-const brick='#895b4c',slate='#6b7276',limestone='#c5baaa',shade='#9f9588',ashlar='#9a8c7b';
+const brick='#895b4c',slate='#84918b',limestone='#c5baaa',shade='#9f9588',ashlar='#9a8c7b';
 
 function glazing(){
   const cv=document.createElement('canvas');cv.width=512;cv.height=256;
