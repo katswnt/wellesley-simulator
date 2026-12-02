@@ -1,5 +1,5 @@
 // Spring 2025 MassGIS orthophotography locates the two dining roofs and the
-// low connecting volume. The archived dormitory footprint predates their addition.
+// low connecting volume. The mapped 2009 dormitory outline omits the 1964 addition.
 const circle=(x,z,r,n)=>Array.from({length:n},(_,i)=>{
   const a=i*2*Math.PI/n;
   return [x+r*Math.cos(a),z+r*Math.sin(a)];
@@ -17,7 +17,7 @@ export const stoneDavisDiningBlocks=[...diningRotundas.map(({x,z,radius,roofY})=
 // shows seven shallow treads, a deep top landing and a rail on either side.
 const portal=[203.87,216.704],length=Math.hypot(11.2,1.3);
 const ux=11.2/length,uz=1.3/length;
-const halfWidth=3.56,landing=1.24,run=.40,rise=.144,steps=7,front=landing+run*steps;
+const halfWidth=3.56,landing=1.24,run=.40,rise=.144,steps=7,front=landing+run*steps,apronEnd=front+10;
 export function stoneDavisEntryPoint(u,d){
   return [portal[0]+ux*u+uz*d,portal[1]+uz*u-ux*d];
 }
@@ -42,7 +42,19 @@ export const stoneDavisApronHalfWidth=d=>halfWidth+.15+(d-front)*.12;
 export function stoneDavisEntryPaving(x,z){
   const p=local(x,z);if(!p)return false;
   const [u,d]=p;
-  if(d<-.08||d>front+10)return false;
+  if(d<-.08||d>apronEnd)return false;
   return Math.abs(u)<=(d<front?halfWidth:stoneDavisApronHalfWidth(d));
 }
 export const stoneDavisSteps={halfWidth,landing,run,rise,steps,front};
+
+
+// The map surfaces use the same entry frame and stair dimensions as the 3D approach.
+const cross=(d,w)=>[stoneDavisEntryPoint(-w,d),stoneDavisEntryPoint(w,d)];
+export const stoneDavisEntryPavingPolys=[
+  [...cross(-.08,halfWidth),...cross(front,halfWidth).reverse()],
+  [...cross(front,stoneDavisApronHalfWidth(front)),...cross(apronEnd,stoneDavisApronHalfWidth(apronEnd)).reverse()]
+];
+export const stoneDavisTreadLines=Array.from({length:steps},(_,i)=>cross(landing+run*i,halfWidth));
+export const stoneDavisRailLines=[-halfWidth+.10,halfWidth-.10].map(u=>[
+  stoneDavisEntryPoint(u,.40),stoneDavisEntryPoint(u,front)
+]);

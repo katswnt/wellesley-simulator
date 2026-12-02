@@ -5,6 +5,7 @@ import {geo} from '../dist/map-data.js';
 import {atlasMarkers} from '../dist/atlas-markers.js';
 import {lanternSites} from '../dist/lantern-sites.js';
 import {campusSculptures} from '../dist/sculpture-sites.js';
+import {diningRotundas,stoneDavisDiningBlocks,stoneDavisEntryPoint} from '../dist/stone-davis-site.js';
 import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
@@ -30,7 +31,7 @@ function mapBrowser(t) {
     moveTo(x,y){if(this.fillStyle==='#284a49'&&x===0&&y===-5.4)sculptures.push(point(0,0));},
     fillText(label,x,y){labels.push({label,point:point(x,y)});},
     fill(path){
-      if(path instanceof Path2D){frame.map??=matrix.clone();fills.push({shape:true,color:this.fillStyle});}
+      if(path instanceof Path2D){frame.map??=matrix.clone();fills.push({shape:true,color:this.fillStyle,start:path.start});}
       if(path?.fountain)basin.push('fill');
     },
     stroke(path){if(path?.fountain)basin.push('outline');},
@@ -50,7 +51,7 @@ function mapBrowser(t) {
   doc.getElementById=()=>null;
   const win=new EventTarget();win.matchMedia=()=>new EventTarget();
   class RecordedPath{
-    moveTo(x,z){this.fountain??=x===longfellowBasinOutline[0][0]&&z===longfellowBasinOutline[0][1];}
+    moveTo(x,z){this.start??=[x,z];this.fountain??=x===longfellowBasinOutline[0][0]&&z===longfellowBasinOutline[0][1];}
     lineTo(){}
     closePath(){}
   }
@@ -162,4 +163,32 @@ test('the outdoor gallery marks every published sculpture with its mapped coordi
     const point=new Vector2(work.x,work.z).applyMatrix3(frame.map);
     assert.ok(sculptures.some(p=>p.distanceTo(point)<.01),work.name);
   }
+});
+
+
+
+test('Stone–Davis’s drawn dining walls stop the map walker and leave both outer paths open',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  const advance=(x,z,yaw,frames)=>{
+    game.start({x,z,yaw});game.setTouchMove(0,1);
+    for(let i=0;i<frames;i++)game.update(1/60);
+    return game.state;
+  };
+  game.start({x:224,z:201,yaw:Math.PI});render();
+  for(const {poly} of stoneDavisDiningBlocks)assert.ok(fills.some(f=>f.color==='#b18068'&&f.start?.every((v,i)=>v===poly[0][i])));
+  assert.equal(world.canWalk(234.5,222.2),false,'the dining link closes its footprint');
+
+  for(const [i,{x,z,radius}] of diningRotundas.entries()){
+    assert.ok(world.canWalk(x,z-radius-2));assert.equal(world.canWalk(x,z),false);
+    const stopped=advance(x,z-radius-2,0,150);
+    assert.ok(edgeDistance(stoneDavisDiningBlocks[i].poly,stopped.x,stopped.z)<.08);
+    const side=x+(i?1:-1)*(radius+.85);
+    const passed=advance(side,z-radius-2,0,180);
+    assert.ok(passed.z>z+1);
+  }
+
+  const [ax,az]=stoneDavisEntryPoint(0,6),[tx,tz]=stoneDavisEntryPoint(0,.45);
+  const landing=advance(ax,az,Math.atan2(tx-ax,tz-az),90);
+  assert.ok(Math.hypot(landing.x-tx,landing.z-tz)<.45);
+  assert.equal(world.canWalk(...stoneDavisEntryPoint(3.46,2)),false);
 });
