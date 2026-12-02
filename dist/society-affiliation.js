@@ -1,4 +1,4 @@
-// A local character role in the game, independent of online identity.
+// A local character role in the game, kept on this device.
 const key='wellesley.society';
 let sessionChoice;
 export function isTzeMember(){

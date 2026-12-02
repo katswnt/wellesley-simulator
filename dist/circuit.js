@@ -86,29 +86,6 @@ function saveBest(mode,ms) {
   try{localStorage.setItem(STORE+'.'+mode,JSON.stringify(best));}catch{}
   return best;
 }
-let memoryDevice;
-function deviceId(){
-  let id=memoryDevice;
-  try{id=localStorage.getItem(STORE+'.dev')||id;}catch{}
-  if(!/^[0-9a-f]{32}$/.test(id||'')){
-    id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-    try{localStorage.setItem(STORE+'.dev',id);}catch{}
-  }
-  memoryDevice=id;
-  return id;
-}
-async function boardRequest(mode,run,name) {
-  const options={credentials:'same-origin',headers:{Accept:'application/json'},signal:AbortSignal.timeout(5000)};
-  if(run) {
-    options.method='POST'; options.headers['Content-Type']='application/json';
-    options.body=JSON.stringify({name,ms:run.elapsed,dev:deviceId()});
-  }
-  const response=await fetch('/api/hop?mode='+mode,options);
-  if(!response.headers.get('content-type')?.includes('application/json')) throw Error('offline');
-  const data=await response.json();
-  if(!response.ok || !Array.isArray(data.times)) throw Error(data.error||'offline');
-  return data.times.filter(row=>typeof row.name==='string' && Number.isFinite(row.ms)).slice(0,10);
-}
 
 // Instantiate once per game. The caller opens the dialog and calls update(game.state) each frame.
 // cancel() on a destination change, atlas return or reset. dispose() removes the UI and scene marker.
@@ -123,7 +100,7 @@ export function createCircuit({container,geo,game,world}) {
   style.textContent=`
     .circuit-hud{position:absolute;z-index:4;left:50%;top:76px;transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 10px;padding:8px 12px;background:var(--paper,#f9f6e9);color:var(--ink,#263f33);border:1px solid #979e83;border-radius:4px;font:14px "DM Sans",sans-serif;box-shadow:0 2px 10px #172c1a21}
     .circuit-hud[hidden]{display:none}.circuit-hud .bearing{grid-row:1/3;color:#99492e;font-size:21px;text-align:center}.circuit-hud .lap{grid-column:2;font-size:12px}.circuit-hud time{grid-row:1/3;grid-column:3;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
-    .circuit-dialog ol{padding-left:23px}.circuit-dialog li{padding:3px 0}.circuit-dialog .board{border-top:1px solid #bfc4ae;margin-top:16px;padding-top:12px}.circuit-dialog .board p{margin:8px 0}.circuit-dialog .board ol{font-variant-numeric:tabular-nums}.circuit-dialog input,.circuit-dialog select{font:inherit;color:inherit;background:var(--paper);border:1px solid #8c9983;border-radius:3px;padding:7px}.circuit-dialog form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.circuit-dialog form input{max-width:100%}.circuit-dialog .dismiss{float:right;margin:0;padding:5px 10px}.circuit-dialog .panel-actions{display:flex;gap:8px;flex-wrap:wrap}.circuit-dialog .panel-actions .primary{width:auto;padding:0 16px;margin:0}
+    .circuit-dialog ol{padding-left:23px}.circuit-dialog li{padding:3px 0}.circuit-dialog .board{border-top:1px solid #bfc4ae;margin-top:16px;padding-top:12px}.circuit-dialog .board p{margin:8px 0}.circuit-dialog .board ol{font-variant-numeric:tabular-nums}.circuit-dialog select{font:inherit;color:inherit;background:var(--paper);border:1px solid #8c9983;border-radius:3px;padding:7px}.circuit-dialog .dismiss{float:right;margin:0;padding:5px 10px}.circuit-dialog .panel-actions{display:flex;gap:8px;flex-wrap:wrap}.circuit-dialog .panel-actions .primary{width:auto;padding:0 16px;margin:0}
     @media(max-width:700px){.circuit-hud{top:88px;min-width:215px;max-width:89vw}.circuit-dialog{padding:18px}}
   `;
   panel.className='circuit-hud';panel.hidden=true;panel.setAttribute('aria-label','Circuit progress');
@@ -134,7 +111,7 @@ export function createCircuit({container,geo,game,world}) {
   container.append(style,panel,dialog);
   const marker=world.createCircuitMarker?.();
   if(marker){marker.rotation.x=Math.PI/2;marker.visible=false;world.scene.add(marker);}
-  let resume=false,bestAfterFinish=null,lastStep=-1,version=0,disposed=false,lastDraw=-Infinity;
+  let resume=false,bestAfterFinish=null,lastStep=-1,disposed=false,lastDraw=-Infinity;
   function mark(){
     const checkpoint=course[race.state?.step]?.checkpoint;
     if(!marker)return;
@@ -145,9 +122,9 @@ export function createCircuit({container,geo,game,world}) {
   function cancel(){
     race.cancel();panel.hidden=true;if(marker)marker.visible=false;
     lastStep=-1;lastDraw=-Infinity;bestAfterFinish=null;
-    resume=false;close();version++;
+    resume=false;close();
   }
-  dialog.addEventListener('close',()=>{version++;if(resume&&!disposed){resume=false;game.resume();}});
+  dialog.addEventListener('close',()=>{if(resume&&!disposed){resume=false;game.resume();}});
   function begin(){
     const [x,z]=course[0].line[0],nextPoint=course[0].line[1];
     const yaw=Math.atan2(nextPoint[0]-x,nextPoint[1]-z);
@@ -165,7 +142,7 @@ export function createCircuit({container,geo,game,world}) {
       active?'Your clock is running. Next checkpoint: '+course[run.step].place.name+'.':
       'Start at Galen Stone Tower and return there after four landmarks. The mapped paths cover '+(length/1000).toFixed(2)+' km.';
     const nodes=[closeButton,heading,line('p',summary)];
-    if(!active&&!finished) nodes.push(line('p','Walk or run for a Regular time. Bicycling or using a traversal ability moves your run to the Abilities board.'));
+    if(!active&&!finished) nodes.push(line('p','Walk or run for a Regular time. Bicycling or using a traversal ability records an Abilities time instead.'));
     if(!active){
       const list=doc.createElement('ol');
       course.forEach((leg,i)=>list.append(line('li',leg.place.name+' · '+(finished?format(run.splits[i]):Math.round(leg.length)+' m'))));
@@ -178,56 +155,31 @@ export function createCircuit({container,geo,game,world}) {
       const start=button(finished?'Run again':'Start at Galen Stone Tower',begin);start.className='primary';actions.append(start);
     }
     nodes.push(actions);
-    if(!active)nodes.push(leaderboard(finished?run:null));
+    if(!active)nodes.push(bestTimes(finished?run:null));
     dialog.replaceChildren(...nodes);
   }
-  function leaderboard(result){
+  function bestTimes(result){
     const section=doc.createElement('section');section.className='board';
-    const modeSelect=doc.createElement('select');modeSelect.setAttribute('aria-label','Leaderboard category');
+    const modeSelect=doc.createElement('select');modeSelect.setAttribute('aria-label','Best times category');
     for(const [key,label] of [['regular','Regular'],['fun','Abilities']]){
       const o=line('option',label);o.value=key;modeSelect.append(o);
     }
     modeSelect.value=result?.mode||'regular';
-    const personal=line('p',''),scores=doc.createElement('ol'),status=line('p','');
+    const times=doc.createElement('ol'),status=line('p','');
     status.setAttribute('role','status');
-    const form=doc.createElement('form'),name=doc.createElement('input');
-    name.maxLength=24;name.placeholder='Leaderboard name';name.setAttribute('aria-label','Leaderboard name');name.required=true;
-    const post=doc.createElement('button');post.type='submit';post.className='paper-btn';post.textContent='Post time';form.append(name,post);form.hidden=true;
-    section.append(line('h3','Best times'),modeSelect,personal,scores,status,form);
-    let request=0;
-    function showRows(rows){scores.replaceChildren(...rows.map(r=>line('li',r.name+' · '+format(r.ms))));}
-    async function load(){
-      const token=++request,cv=version,mode=modeSelect.value,local=readBest(mode);
-      personal.textContent=local.length?'On this device · '+local.map(format).join('  ·  '):'No times on this device yet.';
-      form.hidden=true;scores.replaceChildren();
-      if(!doc.querySelector('meta[name=mp]')){status.textContent='';return;}
-      status.textContent='Loading campus times…';
-      try{
-        const rows=await boardRequest(mode);
-        if(token!==request||cv!==version)return;
-        showRows(rows);status.textContent=rows.length?'Campus leaderboard':'No campus times yet.';
-        form.hidden=!(result&&result.mode===mode);
-      }catch{if(token===request&&cv===version)status.textContent='Campus leaderboard is offline.';}
+    section.append(line('h3','Best times on this device'),modeSelect,times,status);
+    function show(){
+      const best=readBest(modeSelect.value);
+      times.replaceChildren(...best.map(ms=>line('li',format(ms))));
+      status.textContent=best.length?'':'No '+(modeSelect.value==='fun'?'Abilities':'Regular')+' times yet.';
     }
-    modeSelect.onchange=load;
-    form.onsubmit=async e=>{
-      e.preventDefault();const entered=name.value.trim();if(!entered||!result)return;
-      const token=++request,cv=version;post.disabled=true;status.textContent='Posting time…';
-      try{
-        const rows=await boardRequest(result.mode,result,entered);
-        if(token!==request||cv!==version)return;
-        showRows(rows);status.textContent='Time posted.';form.hidden=true;
-      }catch(err){
-        if(token!==request||cv!==version)return;
-        status.textContent=err.message==='name'?'Choose another leaderboard name.':'Posting failed. Your time is saved on this device.';
-      }finally{post.disabled=false;}
-    };
-    load();return section;
+    modeSelect.onchange=show;
+    show();return section;
   }
   function open(){
     if(disposed||dialog.open||container.hidden)return;
     resume=game.state.active;if(resume)game.pause();
-    version++;showMenu();dialog.showModal();
+    showMenu();dialog.showModal();
   }
   function update(state){
     const started=race.state;

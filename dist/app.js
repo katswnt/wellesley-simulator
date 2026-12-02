@@ -70,7 +70,7 @@ art.onpointermove=e=>{if(drag){panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clie
 art.onlostpointercapture=()=>drag=null;
 art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
-let world,game,geo,minimap,circuit,online,onlinePending,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
+let world,game,geo,minimap,circuit,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 const directory=$('buildingDirectory');
@@ -147,7 +147,6 @@ function paint(){
   if(!inGame)return;
   const state=game.state;
   if(state.active)circuit?.update(state);
-  online?.frame(dt,clock);
   world.update(dt,clock);world.render();
   frame=requestAnimationFrame(paint);
 }
@@ -305,12 +304,6 @@ async function enter(resume=false,building=null,view=null){
     $('settings').hidden=fallback;
     stateUpdate(game.state);
     if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
-    if(!fallback && !online && !onlinePending && document.querySelector('meta[name=mp]')){
-      onlinePending=import('./online/index.js').then(async ({startOnline})=>{
-        online=await startOnline({world,game,geo,active:()=>inGame});
-        $('onlineBtn').hidden=!online;
-      }).catch(e=>console.warn('Campus online features unavailable',e)).finally(()=>{onlinePending=null});
-    }
     $('viewport').tabIndex=-1;$('viewport').focus({preventScroll:true});
   }catch(err){
     console.error(err);inGame=false;game?.title();screen('atlas');loadAtlasPhoto();$('loadStatus').hidden=false;
@@ -466,7 +459,6 @@ $('sound').onclick=async()=>{
 sizeArt();
 
 $('challenge').onclick=()=>circuit?.open();
-$('onlineBtn').onclick=()=>online?.open();
 $('glide').onclick=()=>game?.toggleGlider();
 $('swing').onpointerdown=e=>{
   e.preventDefault();
@@ -501,20 +493,6 @@ $('settings').onclick=async()=>{
 };
 
 $('titlePlay').onclick=()=>enter(true);
-if(document.querySelector('meta[name=mp]')){
-  const accountButton=$('titleAccount');
-  accountButton.textContent='Account';accountButton.hidden=false;
-  accountButton.onclick=async()=>{
-    if(accountButton.disabled || visibleScreen()!=='title')return;
-    accountButton.disabled=true;$('titleStatus').textContent='';
-    try{
-      const {openTitleAccount}=await import('./online/index.js');
-      if(!await openTitleAccount() && visibleScreen()==='title')$('titleStatus').textContent='Account service unavailable. Try again.';
-    }catch{
-      if(visibleScreen()==='title')$('titleStatus').textContent='Account service unavailable. Try again.';
-    }finally{accountButton.disabled=false;}
-  };
-}
 
 $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;

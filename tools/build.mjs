@@ -32,7 +32,7 @@ for(const file of walkBundles){
     if(!dep.external && dep.kind==='import-statement')walkBundles.add(dep.path);
   }
 }
-for(const name of ['assets','robots.txt','sitemap.xml','field-guide','vendor/THREE-LICENSE.txt','online/online.css']){
+for(const name of ['assets','robots.txt','sitemap.xml','field-guide','vendor/THREE-LICENSE.txt']){
   await cp(path.join(src,name),path.join(out,name),{recursive:true});
 }
 await writeFile(path.join(out,'map-data.js'),mapSource);
