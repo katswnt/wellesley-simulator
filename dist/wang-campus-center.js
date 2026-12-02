@@ -300,9 +300,10 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     const face=(batch,s0,s1,h0,h1,color,d=0)=>batch.quad(at(s0,h0,d),at(s1,h0,d),at(s1,h1,d),at(s0,h1,d),color);
     const down=Math.min(ground(...north),ground(...south),ground(...jamb))-.42-sill;
     face(skin,lo,hi,down,0,oxide);
-    face(modernWall,lo,hi,0,H,'#72695d',2.3);
-    for(const [s0,s1,h0,h1,tint] of [[lo,-leaf,0,H,interior[0]],[leaf,hi,0,H,interior[1]],[-leaf,0,doorHead,H,interior[2]],[0,leaf,doorHead,H,interior[3]],
-      [-leaf,0,0,doorHead,'#7fa09c'],[0,leaf,0,doorHead,'#7fa09c']])face(panes,s0,s1,h0,h1,tint);
+    // The lobby wall close behind the glass. The leaves are tinted, as before.
+    face(modernWall,lo,hi,0,H,'#72695d',1.15);
+    for(const [s0,s1,h0,h1,tint] of [[lo,-leaf,0,H,interior[0]],[leaf,hi,0,H,interior[1]],[-leaf,0,doorHead,H,interior[2]],[0,leaf,doorHead,H,interior[3]]])face(panes,s0,s1,h0,h1,tint);
+    for(const s of [-leaf,0])face(trim,s,s+leaf,0,doorHead,'#65827d');
     // Frame, mullions and head; then each leaf's stiles, rails and push bar.
     for(const s of [lo,-leaf-.07,leaf,hi-.07])face(trim,s,s+.07,0,H,bronze,-.03);
     face(trim,-.03,.03,doorHead,H,bronze,-.03);

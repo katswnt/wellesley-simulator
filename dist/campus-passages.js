@@ -1,7 +1,7 @@
 // Foot and head clearances shared by the walking map and 3D world. Geometry
 // and walking queries use the same measured building coordinates in metres.
 import {geo} from './map-data.js';
-import {contains,edgeDistance} from './landscape-kit.js';
+import {contains} from './landscape-kit.js';
 
 // Jewett gallery bridge, on the axes of Paul Rudolph’s fifteen-foot bay grid.
 const x0=-134.5,z0=-2.9,ux=.94886,uz=.31570;
@@ -49,8 +49,9 @@ export const wangDeck=wangRamp.map((p,i)=>{
 // Wang's ground storey stands back under the upper floors, whose soffit is at
 // 42.52 m, 2.7 m or more above the ground on every side. wang-campus-center.js
 // draws each edge's wall this far inside the roof outline and returns it to
-// the outline at both ends. Under the south prow (edges 15 to 17) the walking
-// outline stays at the roof edge.
+// the outline at both ends, and a walker steps under the soffit as far as that
+// wall. Under the south prow (edges 15 to 17) the walking outline stays at the
+// roof edge.
 const wangRing=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center').poly,wangTurn=Math.sign(wangRing.reduce((s,p,i)=>{const q=wangRing[(i+1)%wangRing.length];return s+p[0]*q[1]-q[0]*p[1];},0));
 export const wangSoffit=42.52,wangProwSide=6.68;
 export const wangSetback=i=>i>=17&&i<=23?1.65:i>=5&&i<=8?1.56:i>=9&&i<=16?1.27:1.05;
@@ -78,6 +79,8 @@ export const wangPiers=[1,6,9,22].flatMap(i=>{
   const e=wangEdge(i),n=Math.max(2,Math.round(e.l/6.5));
   return Array.from({length:n},(_,k)=>e.at((k+.45)*e.l/n,-.35));
 });
+// The outline a walker meets: the drawn ground-storey walls and their returns.
+// The roof outline stays on the map; the piers are collision blocks.
 export const wangGroundStorey=wangRing.flatMap((_,i)=>{
   const e=wangEdge(i),d=-wangSetback(i);
   if(i===15||i===16)return [e.b];
@@ -86,17 +89,12 @@ export const wangGroundStorey=wangRing.flatMap((_,i)=>{
   if(i===17)return [e.at(wangProwSide),e.at(wangProwSide,d),e.at(e.l,d),e.b];
   return [e.at(0,d),e.at(e.l,d),e.b];
 });
-// A walker whose head clears the soffit steps under the upper floors as far as
-// the drawn ground-storey wall. Planting and map queries pass no feet and keep
-// to the roof outline.
-export function wangUndercroft(x,z,feet){
-  if(!(feet+1.45<=wangSoffit)||x< -316||x> -244||z< -179||z> -119)return false;
-  if(!contains(wangRing,x,z)&&edgeDistance(wangRing,x,z)>=.36)return false;
-  if(contains(wangGroundStorey,x,z)||edgeDistance(wangGroundStorey,x,z)<.35)return false;
-  return !wangPiers.some(p=>Math.hypot(x-p[0],z-p[1])<.5);
-}
-export function wangApproachPassage(x,z,feet){
-  return wangUndercroft(x,z,feet)||(x< -246.10&&(feet??-Infinity)<45.82&&wangApproachHeight(x,z)!==null);
+export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b;
+export const wangBlocks=wangPiers.map(([x,z])=>({hall:'Lulu Chow Wang Campus Center',poly:Array.from({length:8},(_,k)=>[x+Math.cos(k*Math.PI/4)*.23,z+Math.sin(k*Math.PI/4)*.23])}));
+// The covered strip under the upper floors, where nothing is planted.
+export const wangUndercroft=(x,z)=>x> -316&&x< -244&&z> -179&&z< -119&&contains(wangRing,x,z)&&!contains(wangGroundStorey,x,z);
+export function wangApproachPassage(x,z,feet=-Infinity){
+  return x< -246.10&&feet<45.82&&wangApproachHeight(x,z)!==null;
 }
 
 // Jewett art wing. The upper storey overhangs the ground floor on all four
