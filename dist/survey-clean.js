@@ -1,0 +1,124 @@
+// The 2021 LiDAR roof surveys carry tree returns, pits and eaves read off a
+// roof slope where the mapped outline is a metre or two out. Every exterior
+// reads the same survey object, so it is cleaned once, in place, before any
+// of them runs: pits are filled, each straight wall run is levelled, and a
+// gable survives only where an end wall plainly shows one.
+const band=2,step=2.5,pit=3,needle=2;
+// Footprint index → {skip}, {outliers} (single stray samples only) and
+// {set:[[x,z,radius,height],…]} for the few cases no rule can settle.
+const rules={
+  51:{outliers:true}, // Tower Court's crenellated towers and turrets are narrower than a wall run.
+  73:{skip:true},     // Whitin's domes and Global Flora's glass shell are curved, not eaved.
+  76:{skip:true}
+};
+const median=list=>{const s=[...list].sort((a,b)=>a-b),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+
+// Consecutive samples within one band form a level; a stray sample inside it does not break it.
+function levels(h){
+  const found=[];
+  for(let i=0;i<h.length;){
+    let lo=h[i],hi=h[i],last=i,stray=0,gap=0;const members=[h[i]];
+    for(let k=i+1;k<h.length;k++){
+      if(Math.max(hi,h[k])-Math.min(lo,h[k])<=band){lo=Math.min(lo,h[k]);hi=Math.max(hi,h[k]);members.push(h[k]);stray+=gap;gap=0;last=k;}
+      else if(++gap>1)break;
+    }
+    if(members.length>=3&&members.length>=2*stray){found.push({from:i,to:last,y:median(members)});i=last+1;}
+    else i++;
+  }
+  return found;
+}
+function gable(h,d,ends){
+  const n=h.length,length=d[n-1];
+  if(!ends||n<4||length<4.5||length>20)return -1;
+  const peak=h.indexOf(Math.max(...h));
+  if(peak<1||peak>n-2||d[peak]<length*.3||d[peak]>length*.7)return -1;
+  if(h[peak]-Math.max(h[0],h[n-1])<1.2||Math.abs(h[0]-h[n-1])>step)return -1;
+  for(let i=1;i<n;i++)if(i<=peak?h[i]<h[i-1]-.6:h[i]>h[i-1]+.6)return -1;
+  return peak;
+}
+function cleanRing(ring,point,put,outer,outliers){
+  const n=ring.length,p=ring.map(point),raw=p.map(q=>q[1]),next=raw.slice();
+  if(n<4)return;
+  const cross=i=>{const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];return (b[0]-a[0])*(c[2]-b[2])-(b[2]-a[2])*(c[0]-b[0]);};
+  const turn=i=>{const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n];let t=Math.abs(Math.atan2(c[2]-b[2],c[0]-b[0])-Math.atan2(b[2]-a[2],b[0]-a[0]));return t>Math.PI?2*Math.PI-t:t;};
+  const stray=i=>{
+    const a=next[(i+n-1)%n],b=next[(i+1)%n],y=next[i];
+    if(y-Math.max(a,b)>step||Math.min(a,b)-y>step)next[i]=(a+b)/2;
+  };
+  const corners=[];for(let i=0;i<n;i++)if(turn(i)>.4)corners.push(i);
+  if(outliers||corners.length<2){for(let i=0;i<n;i++)stray(i);}
+  else{
+    const winding=Math.sign(p.reduce((s,a,i)=>{const b=p[(i+1)%n];return s+a[0]*b[2]-b[0]*a[2];},0));
+    const want=new Map(),rough=[];
+    const offer=(i,y)=>{const list=want.get(i)??[];list.push(y);want.set(i,list);};
+    for(let c=0;c<corners.length;c++){
+      const run=[];for(let i=corners[c];;i=(i+1)%n){run.push(i);if(run.length>1&&i===corners[(c+1)%corners.length])break;}
+      const h=run.map(i=>raw[i]),d=[0];
+      for(let k=1;k<run.length;k++)d.push(d[k-1]+Math.hypot(p[run[k]][0]-p[run[k-1]][0],p[run[k]][2]-p[run[k-1]][2]));
+      const last=run.length-1,end=run[last];
+      const peak=gable(h,d,outer&&cross(run[0])*winding>0&&cross(end)*winding>0);
+      if(peak>0){
+        // An end wall keeps its measured apex; its slopes run straight from the neighbouring eaves.
+        rough.push(()=>{for(let k=1;k<last;k++){
+          const foot=k<peak?run[0]:end,t=k<peak?d[k]/d[peak]:(d[last]-d[k])/(d[last]-d[peak]);
+          if(k!==peak)next[run[k]]=next[foot]+(h[peak]-next[foot])*t;
+        }});
+        continue;
+      }
+      const found=levels(h);
+      if(!found.length){rough.push(()=>{for(let k=1;k<last;k++)stray(run[k]);});continue;}
+      for(let k=0;k<=last;k++){
+        let best=found[0],gap=Infinity;
+        for(const f of found){const g=k<f.from?f.from-k:k>f.to?k-f.to:0;if(g<gap||g===gap&&f.y<best.y){gap=g;best=f;}}
+        if(k===0||k===last)offer(run[k],best.y);else next[run[k]]=best.y;
+      }
+    }
+    // A corner joins two runs: it takes whichever run's level its own sample is nearer.
+    for(const [i,list] of want)next[i]=list.reduce((a,b)=>Math.abs(b-raw[i])<Math.abs(a-raw[i])?b:a);
+    for(const finish of rough)finish();
+  }
+  ring.forEach((id,i)=>{if(next[i]!==raw[i])put(id,next[i]);});
+}
+
+export function cleanSurvey(building,index,ground){
+  const survey=building?.roofSurvey,rule=rules[index]??{};
+  if(!survey||survey.cleaned||rule.skip)return survey;
+  const v=survey.v,count=v.length/3;
+  const point=i=>[v[3*i]/10,v[3*i+1]/10,v[3*i+2]/10],put=(i,y)=>{v[3*i+1]=Math.round(y*10);};
+  survey.edges.forEach((ring,i)=>cleanRing(ring,point,put,i===0,rule.outliers));
+  // A small patch of roof below every wall top, or within a storey of the
+  // ground, is a hole in the returns rather than a court: courts have rings.
+  const eave=new Set(survey.edges.flat()),near=Array.from({length:count},()=>[]);
+  for(let i=0;i<survey.t.length;i+=3)for(let k=0;k<3;k++)near[survey.t[i+k]].push(survey.t[i+(k+1)%3],survey.t[i+(k+2)%3]);
+  const floor=Math.min(...[...eave].map(i=>v[3*i+1]/10))-.5;
+  const low=i=>{const [x,y,z]=point(i);return !eave.has(i)&&(y<floor||ground&&y-ground(x,z)<4);};
+  const seen=new Set();
+  for(let i=0;i<count;i++){
+    if(seen.has(i)||!low(i))continue;
+    const patch=[i],rim=[];seen.add(i);
+    for(let k=0;k<patch.length;k++)for(const j of near[patch[k]]){
+      if(!low(j))rim.push(v[3*j+1]/10);
+      else if(!seen.has(j)){seen.add(j);patch.push(j);}
+    }
+    if(patch.length>12||!rim.length)continue;
+    const y=median(rim);
+    if(y-Math.max(...patch.map(j=>v[3*j+1]/10))>pit)for(const j of patch)put(j,y);
+  }
+  // A point standing clear of every neighbour is a branch above the roof, not a ridge: a ridge has neighbours along it.
+  if(!rule.outliers)for(let pass=0;pass<4;pass++){
+    let cut=0;
+    for(let i=0;i<count;i++){
+      if(eave.has(i)||!near[i].length)continue;
+      const top=Math.max(...near[i].map(j=>v[3*j+1]/10));
+      if(v[3*i+1]/10-top>needle){put(i,top);cut++;}
+    }
+    if(!cut)break;
+  }
+  for(const [x,z,radius,y] of rule.set??[])for(let i=0;i<count;i++)if(Math.hypot(v[3*i]/10-x,v[3*i+2]/10-z)<radius)put(i,y);
+  survey.cleaned=true;
+  return survey;
+}
+
+export function cleanSurveys(buildings,ground){
+  buildings.forEach((b,i)=>cleanSurvey(b,i,ground));
+}
