@@ -17,7 +17,7 @@ Two checks stand between a change and the public site.
 1. **Vercel's build command is `npm run check`.** It runs the unit tests, the production build and `node tools/check-release.mjs`, in that order. If any of them fails, the build fails, nothing is published and the previous deployment stays live.
 2. **The boot check runs in GitHub Actions** on every pull request and every push to `main` ([check.yml](.github/workflows/check.yml)). After the same three steps it installs Playwright's Chromium and runs `node tools/boot-check.mjs`. That script serves `build/` under the response headers in `vercel.json` and opens it in headless Chromium with software WebGL. On a 1366 × 768 desktop, a 390 × 844 touch phone and the same phone with WebGL refused, it loads the first screen, enters the campus at Galen Stone Tower through `?visit=galen-stone-tower`, takes a few steps and waits three seconds. A script error, console error, failed request, request to another origin, or a campus view that is not drawn fails the run.
 
-Vercel cannot run a browser during its build, so the boot check reports on the pull request and does not hold back a deploy on its own. Merge through a pull request and wait for **Check** to pass. A push straight to `main` publishes while the check is still running. Whether **Check** is a required status check for `main` under **Settings → Branches** in GitHub is to be confirmed by the owner.
+The Vercel build installs no browser, so the boot check reports on the pull request and does not hold back a deploy on its own. Merge through a pull request and wait for **Check** to pass. A push straight to `main` publishes while the check is still running. Whether **Check** is a required status check for `main` under **Settings → Branches** in GitHub is to be confirmed by the owner.
 
 To run both locally before pushing, with Playwright and Chromium installed as the [browser checks](tests/browser/README.md) describe:
 
@@ -32,7 +32,7 @@ Pass a URL to check a copy that is already being served instead of `build/`: `no
 
 Either route restores the previous version. The first is faster.
 
-- **In Vercel:** open the project’s **Deployments**, find the last good production deployment, and choose **Promote to Production** from its menu. The hostname points at that build within seconds and no rebuild is needed. Then fix `main`, since the next push publishes whatever is there.
+- **In Vercel:** open the project’s **Deployments**, find the last good production deployment, and choose **Promote to Production** from its menu. The hostname then serves that earlier build again. Then fix `main`, since the next push publishes whatever is there.
 - **In git:** revert the commit on `main` and push. Vercel builds and publishes the revert like any other push.
 
 ```sh
