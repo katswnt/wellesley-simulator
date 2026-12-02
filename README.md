@@ -4,6 +4,8 @@ Explore Wellesley College from Galen Stone Tower to Lake Waban, on foot or by bi
 
 [Play the public simulator](https://wellesleysimulator.katswint.com/) · [Geography and accuracy](DATA-SOURCES.md) · [Credits and licenses](NOTICES.md)
 
+**Exterior-only preview.** The public build shows the campus from outside for now, and interiors are coming soon. Doorways and room links start at the building’s door with an “Interiors coming soon” notice. The interior notes below describe what returns when `interiorsOpen` in `dist/release.js` is set to `true`.
+
 ## Run the project
 
 No install is needed for local exploration. From the repository root:
