@@ -65,10 +65,27 @@ export function buildWaterQuery(geo,groundHeight){
     }
     return {lake:best,distance:Math.sqrt(d2)};
   }
+  // A long mapped way can carry the bridge tag for one short crossing. Where no deck was
+  // measured, keep the stretch over water and a short approach at each end, so the rest
+  // of the way lies on the ground instead of on a straight line between its two ends.
+  function crossing(points,approach=4){
+    const along=[0];for(let i=1;i<points.length;i++)along.push(along[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+    const total=along.at(-1),at=d=>{
+      let i=1;while(i<points.length-1&&along[i]<d)i++;
+      const t=(d-along[i-1])/((along[i]-along[i-1])||1);
+      return [points[i-1][0]+(points[i][0]-points[i-1][0])*t,points[i-1][1]+(points[i][1]-points[i-1][1])*t];
+    };
+    let from=Infinity,to=-Infinity;
+    for(let d=0;d<=total;d+=.5)if(waterBody(...at(d))){from=Math.min(from,d);to=Math.max(to,d);}
+    from=Math.max(0,from-approach);to=Math.min(total,to+approach);
+    if(!(to>from)||total-(to-from)<15)return points;
+    return [at(from),...points.filter((_,i)=>along[i]>from&&along[i]<to),at(to)];
+  }
   for(const path of geo.paths??[]){
     if(!path.bridge)continue;
-    const segments=path.points.slice(1).map((p,i)=>segment(path.points[i],p));
-    const first=path.points[0],last=path.points.at(-1),length=segments.reduce((n,e)=>n+Math.sqrt(e.length2),0);
+    const points=path.deckElevation==null?crossing(path.points):path.points;
+    const segments=points.slice(1).map((p,i)=>segment(points[i],p));
+    const first=points[0],last=points.at(-1),length=segments.reduce((n,e)=>n+Math.sqrt(e.length2),0);
     if(!length)continue;
     let distance=0;
     for(const e of segments){
