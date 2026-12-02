@@ -1,4 +1,5 @@
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
+import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {createBotanicMap} from './botanic-map.js';
 import {pendletonBlocks,pendletonTerrace} from './pendleton-site.js';
 import {houghtonPaving} from './campus-stairs.js';
@@ -27,7 +28,9 @@ function drawCampus(geo) {
       g.fill('evenodd');if(outline)g.stroke();
     }
   };
-  area(geo.greens||[],'#b8cd9e');area(geo.woods,'#a5b995');area(geo.water.map(b=>({...b,poly:butlerShoreline(b)})),'#81a9ad','#779b95');
+  area(geo.greens||[],'#b8cd9e');area(geo.woods,'#a5b995');
+  area(valleyMeadows,'#c3bf88');area([valleyMarsh],'#9eae80');
+  area(geo.water.map(b=>({...b,poly:butlerShoreline(b)})),'#81a9ad','#779b95');
   g.lineJoin=g.lineCap='round';
   for(const p of geo.paths) {
     g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);

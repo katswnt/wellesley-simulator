@@ -1,4 +1,5 @@
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
+import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
@@ -93,6 +94,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const boatDocks=[...butlerDocks,...butlerApproaches].map(feature);
   const spoonholders=spoonholderLayouts(geo.paths),spoonholderDecks=spoonholders.map(site=>feature({poly:site.polygon}));
   const springPlanting=feature({poly:daffodilHill});
+  const valleyBeds=[...valleyMeadows,valleyMarsh].map(feature);
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
   const contour=contourPath(geo.dem), waterAt=buildWaterQuery(geo);
@@ -252,6 +254,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle=color;for(const f of features)if(visible(f))ctx.fill(f.path);
     }
     ctx.strokeStyle=p.contour;ctx.lineWidth=.32;ctx.globalAlpha=.54;ctx.stroke(contour);ctx.globalAlpha=1;
+    for(const bed of valleyBeds)if(visible(bed)){
+      ctx.fillStyle=bed.poly===valleyMarsh.poly?(time==='night'?'#485b49':'#9eae80'):(time==='night'?'#5c604e':'#c3bf88');
+      ctx.fill(bed.path);
+    }
     for(const w of water)if(visible(w)){
       ctx.fillStyle=p.water;ctx.fill(w.path);ctx.save();ctx.clip(w.path);ctx.strokeStyle=p.wave;
       for(const n of [11,5,1]){ctx.globalAlpha=.23;ctx.lineWidth=n;ctx.stroke(w.path);}ctx.restore();

@@ -1,5 +1,6 @@
 import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
+import {addValleyPlanting} from './valley-planting.js';
 import {addButlerDocks} from './butler-docks.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
@@ -180,6 +181,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     return Math.hypot(q[0]-x,q[1]-z)<s.width/2+margin;
   });
   addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
+  const updateValley=addValleyPlanting(scene,landHeight,nearPath,isWet);
   const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
   const matte=new T.MeshLambertMaterial({flatShading:true});
   const lampSites=lanternSites.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
@@ -286,7 +288,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   }
   let lastX=Infinity,lastZ=Infinity,lastCullRadius=0,lastTreeUpdate;
   function updateTrees(x,z,nearLeaves=245) {
-    updateGardens(x,z,nearLeaves<160?94:130);
+    const plantingDistance=nearLeaves<160?94:130;
+    updateValley(x,z,plantingDistance);
+    updateGardens(x,z,plantingDistance);
     const goal=Math.min(115,nearLeaves*.49),now=performance.now();
     const elapsed=lastTreeUpdate===undefined?Infinity:(now-lastTreeUpdate)/1000;
     lastTreeUpdate=now;

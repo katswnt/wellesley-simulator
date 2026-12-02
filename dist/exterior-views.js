@@ -1,6 +1,7 @@
 // Street-level views of the simulator, also used as the fallbacks on devices
 // that can run the walking map but cannot render the outdoor 3D world.
 export const exteriorViews={
+  'alumnae-valley-marsh':{name:'Alumnae Valley cattail marsh',mapZoom:1.55,arrival:[-323.4,-54.9],target:[-351,-56],pitch:-.035},
   'paintshop-pond-wetlands':{name:'Paintshop Pond Wetlands',mapZoom:1.45,arrival:[-637.0,67.07],target:[-658.9,73.4],pitch:.055},
   'lake-waban-spoonholders':{name:'Lake Waban Spoonholders',mapZoom:1.45,arrival:[-291.7,155.45],target:[-295.68,158.17],pitch:.12},
   'daffodil-hill':{name:'Daffodil Hill',mapZoom:1.45,arrival:[183.3,307.45],target:[185.8,282.4],pitch:.095},

@@ -57,11 +57,12 @@ Still open:
 
 ### Bug fixes
 
-- [ ] Carillon replay sometimes goes silent after the first ring (owner report). At the tower, desktop Chromium and emulated touch both produced audible output after a manual stop and after the tune ended naturally. Keep open until the device, browser and sequence from the original report are reproduced.
+- [ ] Carillon replay sometimes goes silent after the first ring (owner report). Chromium and macOS WebKit 26.5 produced an audio signal after a manual stop and after the tune finished, using clicks and emulated touch at the tower. The original device and sequence remain unverified.
 
 ### After the exterior preview
 
 - [ ] Add an in-game bug reporter. When the explorer opens it, capture their campus position and facing direction so a maintainer can return to the same spot and bearing. Let the explorer describe the problem, optionally attach screenshots, and confirm that the report was received.
+  - Both game modes expose position, body direction and camera bearing. A WebKit check captured the scene from each canvas. Capture these when the form opens and allow a player-supplied screenshot for menu bugs. Delivery still needs a private destination for reports and attachments.
 
 ## Phase 1: Exterior, to 100% fidelity
 
