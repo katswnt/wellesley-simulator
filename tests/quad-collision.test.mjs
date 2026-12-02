@@ -4,7 +4,7 @@ import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
-import {arcade,arcadeCeiling,arcadePiers,arcadePoint,arcadeRear,cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
+import {arcade,arcadeCeiling,arcadePiers,arcadePoint,cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
@@ -70,7 +70,7 @@ test('the whole plan of each Quad hall agrees with its collision outline',()=>{
   }
 });
 
-test('all eight Quad arches are open from lawn to lawn and along the gallery',()=>{
+test('all eight lawn arches enter the covered Quad gallery, with a clear walk along its length',()=>{
   const openLine=(a,b)=>{
     const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;
     assert.equal(drawn(...a,dx,dz,length),undefined,`wall between ${a} and ${b}`);
@@ -79,14 +79,14 @@ test('all eight Quad arches are open from lawn to lawn and along the gallery',()
   for(const front of [1,-1]){
     const {start,span,n}=arcade(front);
     for(let i=0;i<n;i++){
-      const t=start+(i+.5)*span,a=arcadePoint(t,2),b=arcadePoint(t,arcadeRear-2);
+      // The lawn openings and longitudinal gallery are verified. The rear
+      // opening layout facing the Central Street circle is still provisional.
+      const t=start+(i+.5)*span,a=arcadePoint(t,2),b=arcadePoint(t,-6);
       openLine(a,b);openLine(b,a);
-      assert.equal(quadFloor(...arcadePoint(t,-6),ground),49.315);
+      assert.equal(quadFloor(...b,ground),49.315);
       assert.equal(quadFloor(...a,ground),null);
-      for(const d of [-.25,arcadeRear+.25]){
-        const pier=arcadePoint(start+(i+.05)*span,d);
-        assert.ok(solid(...pier,.35),'the stone pier stops the walker');
-      }
+      const pier=arcadePoint(start+(i+.05)*span,-.25);
+      assert.ok(solid(...pier,.35),'the lawn-side stone pier stops the walker');
     }
   }
   for(const d of [-2,-7,-12]){

@@ -51,7 +51,8 @@ Still open:
 ### Exterior preview priorities
 
 - [x] Checked shoe contact on level ground, slopes, crossings and bridge decks. Across 32 directional walking and cycling checks, sampled walking soles dipped at most 6 mm into these surfaces after the Clapp and Weston fixes. The hoop race starts on Tupelo Lane on keyboard and touch. A separate check on all three Houghton approaches measured the same 6 mm walking tolerance.
-- [x] Corrected the three flagged roof regressions at Fiske House, Schneider Center and lakeside structure 35. Traversed all eight Cazenove–Pomeroy arches from both lawns and walked along the gallery. The photo comparison continues building by building.
+- [x] Corrected the three flagged roof regressions at Fiske House, Schneider Center and lakeside structure 35. Checked entry through the eight lawn-side Cazenove–Pomeroy arches and walking along the covered gallery.
+- [ ] Verify the Cazenove–Pomeroy elevation facing the Central Street drop-off circle. The paved loop, grassy island and tree setback are visible in the 2025 aerial. A ground-level photograph is needed to identify the walls, windows and doors along the rear of the gallery.
 - [x] Added a low coiled bun to the explorer designer and checked it during a walk and with a winter hat.
 
 ### Bug fixes
