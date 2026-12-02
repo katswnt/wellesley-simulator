@@ -21,6 +21,8 @@ const atlas=$('atlas'), art=$('artLayer'), select=$('destination'), dialog=$('pa
 for(const slot of document.querySelectorAll('[data-i]')) slot.innerHTML=icon(slot.dataset.i);
 let selected=places[0], zoom=1, panX=0, panY=0, drag=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// Times kept by an earlier release are no longer read, so they are cleared.
+try{for(const kind of ['regular','fun'])localStorage.removeItem('wellesley.landmark-circuit.v1.'+kind)}catch{}
 for (const p of places) {
   select.add(new Option(p.name,p.id));
   const pin=document.createElement('button');
@@ -77,7 +79,7 @@ art.onpointermove=e=>{if(drag){panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clie
 art.onlostpointercapture=()=>drag=null;
 art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
-let world,game,geo,minimap,circuit,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
+let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 const directory=$('buildingDirectory');
@@ -133,7 +135,7 @@ async function startTour(){
 }
 function home(){
   if(loading)return;
-  minimap?.clearTrail();circuit?.cancel();
+  minimap?.clearTrail();
   inGame=false;game?.title();cancelAnimationFrame(frame);
   $('osmCredit').hidden=true;
   screen('title');
@@ -154,14 +156,12 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   if(!inGame)return;
-  const state=game.state;
-  if(state.active)circuit?.update(state);
   world.update(dt,clock);world.render();
   frame=requestAnimationFrame(paint);
 }
 function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Hold R / Swing','Aim between the brackets. A diamond swings from an anchor, and a circle zips toward it. Release to let go.'],['Space twice','Double jump'],['X','Glide while airborne'],['Shift in midair','Wall run'],['Space / Z','Climb or drop from a ledge'],['Hold F','Charge a jump'],['H','Landmark circuit'],['Esc','Pause']];
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
@@ -188,7 +188,7 @@ $('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.
 function campusMap(){
   if(loading)return;
   loadBar.done();
-  minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
+  minimap?.clearTrail();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
   screen('atlas');
   loadAtlasPhoto();
   $('footerMode').textContent='Exploration mode';sizeArt();
@@ -198,19 +198,12 @@ $('exploreTab').onclick=campusMap;$('leave').onclick=campusMap;
 function stateUpdate(state){
   if(!geo||!inGame)return;
   const atHouseSite=Math.hypot(state.x-258,state.z+155)<32;
-  $('houseHistory').hidden=(!historicalWhitinHouse&&!atHouseSite)||Boolean(circuitInProgress());
+  $('houseHistory').hidden=!historicalWhitinHouse&&!atHouseSite;
   minimap?.update(state);
   updateEntrance(state);
-  const swing=$('swing'),glide=$('glide');
-  swing.hidden=!(state.touchInput && state.webEnabled);
-  glide.hidden=!(state.touchInput && state.glideEnabled);
-  swing.disabled=swing.hidden || state.riding || state.swimming || !state.active;
   $('bike').disabled=Boolean(state.swimming||state.wading);
   const jumpLabel=state.swimming?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
-  glide.disabled=glide.hidden || state.riding || !state.airborne || state.swinging || state.traversal!=='air' || !state.active;
-  swing.setAttribute('aria-pressed',String(Boolean(state.swinging)));
-  glide.setAttribute('aria-pressed',String(Boolean(state.gliding)));
   let nearest=null,dist=Infinity;
   for(const l of geo.landmarks){
     const d=Math.hypot(l.x-state.x,l.z-state.z);
@@ -251,7 +244,7 @@ async function prepareScene(){
 }
 async function enter(resume=false,building=null,view=null){
   if(loading)return;
-  minimap?.clearTrail();circuit?.cancel();cancelAnimationFrame(tourFrame);
+  minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
   loadBar.start();
   $('enter').textContent='Opening campus…';$('titleStatus').textContent='Opening campus…';$('loadStatus').hidden=true;
@@ -260,7 +253,7 @@ async function enter(resume=false,building=null,view=null){
       if(await prepareScene()){
         try{
           const control=await import('./game.js');
-          game=control.createGame(world,callbacks);game.bindTouchJump?.($('jump'));
+          game=control.createGame(world,callbacks);
         }catch(e){
           console.warn('Player graphics unavailable',e);
           game?.dispose();game=null;world?.dispose();world=null;$('viewport').replaceChildren();
@@ -273,11 +266,7 @@ async function enter(resume=false,building=null,view=null){
     }
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
-      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,locked:()=>Boolean(circuit?.state&&!circuit.state.done)});
-    }
-    if(!circuit){
-      const {createCircuit}=await import('./circuit.js');
-      circuit=createCircuit({container:$('play'),geo,game,world});
+      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     const l=geo.landmarks.find(l=>l.id===selected.id);
@@ -330,11 +319,8 @@ async function loadRoomDirectory(){
   roomDirectory??=await import('./room-directory.js');
   return roomDirectory;
 }
-function circuitInProgress(){return Boolean(circuit?.state&&!circuit.state.done);}
 function updateEntrance(state){
-  const locked=circuitInProgress();
-  $('browseBuildings').disabled=locked;
-  const canEnter=state.active&&state.move==='ground'&&!locked&&!directory.open&&!dialog.open;
+  const canEnter=state.active&&state.move==='ground'&&!directory.open&&!dialog.open;
   nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
   if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
   world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
@@ -359,7 +345,7 @@ function dismissDirectory(){
   if(directory.open)directory.close();
 }
 async function openDirectory(buildingId,roomId){
-  if(loading||directory.open||circuitInProgress())return;
+  if(loading||directory.open)return;
   directoryOrigin=visibleScreen();
   if(inGame)game.pause();
   cancelAnimationFrame(tourFrame);
@@ -397,7 +383,7 @@ async function startAtDoor(building,roomId){
   if(inGame)$('interiorsSoon').hidden=false;
 }
 async function visitInterior(building,roomId,approach=null,initialView=null){
-  if(loading||circuitInProgress()||visibleScreen()==='interior')return;
+  if(loading||visibleScreen()==='interior')return;
   if(!interiorsOpen)return startAtDoor(building,roomId);
   const visit=++indoorVisit;
   const controller=new AbortController();
@@ -469,14 +455,6 @@ $('sound').onclick=async()=>{
 };
 sizeArt();
 
-$('challenge').onclick=()=>circuit?.open();
-$('glide').onclick=()=>game?.toggleGlider();
-$('swing').onpointerdown=e=>{
-  e.preventDefault();
-  e.currentTarget.setPointerCapture(e.pointerId);
-  game?.setSwing(true);
-};
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('swing').addEventListener(type,()=>game?.setSwing(false));
 $('settings').onclick=async()=>{
   if(!game?.setAppearance)return;
   showPanel('Explorer settings','<div id="preferences"></div>');
@@ -525,7 +503,7 @@ $('titleCustomize').onclick=async()=>{
 const light=launchParams.get('light');
 if(['day','dusk','night'].includes(light))$('light').value=light;
 async function startDavisWalk(){
-  if(loading||circuitInProgress())return;
+  if(loading)return;
   try{
     const {davisToLulu}=await import('./davis-to-lulu.js');
     await enter(false,null,davisToLulu.departure);

@@ -23,7 +23,7 @@ const outputs=result.metafile.outputs;
 const entryFor=source=>Object.keys(outputs).find(file=>outputs[file].entryPoint===source);
 const entry=entryFor('dist/app.js');
 // Phones using the Canvas map must be able to walk before downloading any 3D code.
-const walkBundles=new Set([entry,entryFor('dist/walk-map.js'),entryFor('dist/minimap.js'),entryFor('dist/circuit.js')]);
+const walkBundles=new Set([entry,entryFor('dist/walk-map.js'),entryFor('dist/minimap.js')]);
 for(const file of walkBundles){
   const bundle=outputs[file];
   if(!bundle)throw new Error('Missing walking-map build entry');

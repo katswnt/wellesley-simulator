@@ -41,8 +41,6 @@
 <section id="play" hidden aria-label="3D campus">
   <button type="button" id="houseHistory" hidden>See Whitin House in 2023</button>
   <div id="viewport"></div>
-  <div id="webZone" hidden aria-hidden="true"><i></i></div>
-  <div id="webMark" hidden aria-hidden="true"></div>
   <div id="playHud">
     <aside id="mapCard" aria-label="Where you are">
       <span id="currentPlace" role="status"></span>
@@ -53,12 +51,11 @@
       <summary aria-label="Game menu" title="Game menu"><i data-i="menu"></i><span>Menu</span></summary>
       <div class="hud-options-list">
         <button id="settings" type="button">Explorer settings</button>
-        <button id="challenge" type="button">Landmark circuit</button>
         <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <label for="liveWeather">Local weather<input id="liveWeather" type="checkbox"></label>
         <button id="fullMap" type="button">Campus map</button>
         <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
-        <button id="leave" type="button">Campus map</button>
+        <button id="leave" type="button">Leave to atlas</button>
         <button id="menuHome" type="button">Main menu</button>
       </div>
     </details>
@@ -66,8 +63,6 @@
   <button id="nearbyDoor" type="button" hidden></button>
   <p id="interiorsSoon" role="status" hidden>Interiors coming soon</p>
   <div class="actions" aria-label="Movement actions">
-    <button id="swing" hidden class="hud-action" type="button">Swing</button>
-    <button id="glide" hidden class="hud-action" type="button">Glide</button>
     <button id="bike" class="hud-action" type="button"><i data-i="bike"></i><span>Bicycle</span></button>
     <button id="jump" class="hud-action" type="button">Jump</button>
   </div>

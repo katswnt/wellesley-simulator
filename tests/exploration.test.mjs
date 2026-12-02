@@ -69,53 +69,6 @@ test('walk, collide, mount, dismount and pause using the game controls', () => {
   game.dispose(); assert.equal(world.scene.children.length,0);
 });
 
-test('web attaches to mapped Wellesley rooftops and releases into a glide', () => {
-  const {Element,key}=browser();
-  const world=worldStub(Element),game=createGame(world);
-  const [x,z]=geo.landmarks.find(l=>l.id==='clapp-library').arrival;
-  world.canWalk=()=>true;
-  game.start({x,z,yaw:-.86,pitch:-.32});
-  key('keydown','KeyR'); assert.equal(game.state.webMode,'swing');
-  advance(game,12);
-  const web=world.scene.getObjectByName('Swinging web');
-  assert.ok(web.visible); assert.ok(game.state.y>0);
-  assert.ok(Math.hypot(game.state.x-x, game.state.z-z)>.5);
-  for(const value of web.geometry.attributes.position.array) assert.ok(Number.isFinite(value));
-  key('keyup','KeyR'); assert.equal(game.state.swinging,false); assert.equal(web.visible,false);
-  game.jump(); advance(game,6);
-  key('keydown','KeyX'); assert.ok(game.state.gliding);
-  advance(game,15); assert.ok(game.state.y>0);
-  game.teleport(0,0); assert.equal(game.state.gliding,false);
-  game.jump(); advance(game,8); const first=game.state.vy;
-  game.jump(); assert.ok(game.state.vy>first); advance(game,3);
-  const second=game.state.vy; game.jump(); assert.equal(game.state.vy,second);
-  game.dispose();
-});
-
-test('aiming at a low facade zips on a short tether, carries momentum and respects release',()=>{
-  const {Element,key}=browser(),world=worldStub(Element);
-  world.geo={bounds:[-90,-90,90,90],buildings:[
-    {name:'Low roof',height:4,poly:[[-6,0],[6,0],[6,8],[-6,8]]}
-  ]};
-  world.canWalk=(x,z)=>x < -6.35 || x > 6.35 || z < -.35 || z > 8.35;
-  const game=createGame(world);
-  game.start({x:0,z:-18,yaw:Math.PI,pitch:0});
-  key('keydown','KeyR');assert.equal(game.state.webMode,null);
-  key('keyup','KeyR');
-  game.teleport(0,-18,0,0);
-  key('keydown','KeyR');assert.equal(game.state.webMode,'zip');
-  advance(game,5);key('keyup','KeyR');
-  assert.equal(game.state.swinging,false);
-  advance(game,60);assert.ok(Math.abs(game.state.z+18)<.01);
-  key('keydown','KeyR');advance(game,11);
-  assert.equal(game.state.webMode,'launch');assert.ok(game.state.speed>25);
-  key('keyup','KeyR');advance(game,12);
-  assert.ok(game.state.z>-12);assert.ok(game.state.y>.25);
-  advance(game,50);assert.ok(game.state.z<.35); // Stop on the near side of the facade.
-  assert.equal(game.state.assistCount,2);
-  game.dispose();
-});
-
 test('appearance and camera lenses persist between games', () => {
   const {Element,key}=browser();
   const world=worldStub(Element),game=createGame(world);
@@ -140,7 +93,39 @@ test('appearance and camera lenses persist between games', () => {
   resumed.dispose();
 });
 
-test('remapped keys, switched abilities and charged jumps run through the player controller', () => {
+test('one ordinary jump: a second press in the air and a held key add nothing', () => {
+  const {Element,key}=browser();
+  const world=worldStub(Element),game=createGame(world);
+  game.start({x:125,z:30,yaw:Math.PI});
+  let peak=0;
+  const air=frames=>{for(let i=0;i<frames;i++){advance(game,1);peak=Math.max(peak,game.state.y);}};
+  key('keydown','Space');assert.ok(game.state.airborne);assert.equal(game.state.vy,6.6);
+  air(8);const rising=game.state.vy;
+  key('keyup','Space');key('keydown','Space');assert.equal(game.state.vy,rising,'no second jump');
+  game.jump();assert.equal(game.state.vy,rising);
+  air(120);assert.equal(game.state.airborne,false);assert.equal(game.state.y,0);
+  assert.ok(peak>1.1&&peak<1.3,'a jump clears about 1.2 m, got '+peak);
+  // Holding the key through a second and a half on the ground stores nothing.
+  key('keyup','Space');peak=0;
+  window.dispatchEvent(Object.assign(new Event('keydown'),{code:'Space'}));
+  for(let i=0;i<90;i++){
+    window.dispatchEvent(Object.assign(new Event('keydown'),{code:'Space',repeat:true}));air(1);
+  }
+  key('keyup','Space');air(60);
+  assert.ok(peak>1.1&&peak<1.3,'a held key is still one ordinary jump, got '+peak);
+  assert.equal(game.state.airborne,false);
+  // Keys that once swung, glided and charged are not bound to anything.
+  for(const code of ['KeyR','KeyX','KeyF','KeyH']){
+    key('keydown',code);advance(game,70);key('keyup',code);advance(game,2);
+    assert.equal(game.state.airborne,false,code);assert.equal(game.state.y,0,code);
+  }
+  for(const name of ['setSwing','toggleGlider','setCharging','bindTouchJump'])assert.equal(name in game,false,name);
+  for(const name of ['gliding','swinging','charging','charge','webMode','webEnabled','glideEnabled','assistCount'])
+    assert.equal(name in game.state,false,name);
+  game.dispose();
+});
+
+test('remapped keys and the ledge switch run through the player controller', () => {
   const {Element,key}=browser();
   const world=worldStub(Element),game=createGame(world);
   game.start({x:125,z:30,yaw:Math.PI});
@@ -150,51 +135,62 @@ test('remapped keys, switched abilities and charged jumps run through the player
   assert.equal(game.state.z,30);
   key('keydown','KeyI');advance(game,35);key('keyup','KeyI');
   assert.ok(game.state.z<29);
-  key('keydown','KeyF');advance(game,70);assert.equal(game.state.charge,1);
-  key('keyup','KeyF');assert.ok(game.state.airborne);assert.equal(game.state.vy,20);
-  assert.ok(game.state.assistCount>0);
-  advance(game,35);assert.ok(game.state.y>8);
   game.teleport(125,20);
-  game.setAbility('charge',false);
-  key('keydown','KeyF');advance(game,70);key('keyup','KeyF');
-  assert.equal(game.state.airborne,false);assert.equal(game.state.charge,0);
   assert.equal(game.setBinding('jump','KeyJ'),true);
   key('keydown','Space');advance(game,2);assert.equal(game.state.airborne,false);
   key('keydown','KeyJ');advance(game,4);assert.ok(game.state.airborne);
-  game.setAbility('doublejump',false);
-  const vy=game.state.vy;game.jump();assert.equal(game.state.vy,vy);
-  game.setAbility('glide',false);assert.equal(game.toggleGlider(),false);
-  game.setAbility('web',false);assert.equal(game.setSwing(true),false);
+  for(const gone of ['web','glide','doublejump','wallrun','charge'])assert.equal(game.setAbility(gone,false),false,gone);
+  assert.deepEqual(game.getMovementSettings().abilities,{ledge:true});
+  assert.equal(game.setAbility('ledge',false),true);
   game.dispose();
   const reloaded=createGame(world);
-  assert.equal(reloaded.getMovementSettings().abilities.charge,false);
+  assert.equal(reloaded.getMovementSettings().abilities.ledge,false);
   assert.equal(reloaded.getMovementSettings().bindings.jump,'KeyJ');
   reloaded.resetMovementSettings();
-  assert.equal(reloaded.getMovementSettings().abilities.charge,true);
+  assert.equal(reloaded.getMovementSettings().abilities.ledge,true);
   assert.equal(reloaded.getMovementSettings().bindings.jump,'Space');
   reloaded.dispose();
 });
 
-test('walkers stop at a facade, then wall-run, climb, cross the roof and fall from its edge', () => {
+test('walkers stop at a facade, cannot scale a tall wall, and catch, climb, cross and leave a low roof', () => {
   const {Element,key}=browser();
   const world=worldStub(Element);
+  // A 5 m hall and, 30 m east of it, a terrace whose coping is 2.6 m up.
   world.geo={bounds:[-80,-80,80,80],buildings:[
-    {name:'Science Center',height:5,poly:[[0,0],[12,0],[12,12],[0,12]]}
+    {name:'Science Center',height:5,poly:[[0,0],[12,0],[12,12],[0,12]]},
+    {name:'Science Center terrace',roofY:2.6,poly:[[30,0],[42,0],[42,12],[30,12]]}
   ]};
-  world.canWalk=(x,z)=>x < -.35 || z < -.35 || x > 12.35 || z > 12.35;
+  const inside=(x,z,w)=>x>w-.35&&x<w+12.35&&z>-.35&&z<12.35;
+  world.canWalk=(x,z)=>!inside(x,z,0)&&!inside(x,z,30);
   const game=createGame(world);
   game.start({x:6,z:-.6,yaw:0});
   key('keydown','KeyW');advance(game,60);
   assert.ok(game.state.z<0);assert.equal(game.state.y,0);
+  // Running and jumping at the tall wall finds no hold: the walker comes back down outside.
   key('keydown','ShiftLeft');game.jump();
-  let ran=false;
-  for(let i=0;i<150 && game.state.traversal!=='ledge';i++) {
-    advance(game,1);
-    ran ||= game.state.traversal==='wall-run';
+  let top=0;
+  for(let i=0;i<150;i++) {
+    advance(game,1);top=Math.max(top,game.state.y);
+    assert.equal(game.state.traversal,'air');assert.ok(game.state.z<0);
   }
-  assert.ok(ran);assert.equal(game.state.traversal,'ledge');
-  key('keyup','ShiftLeft');game.jump();assert.equal(game.state.traversal,'climb');
-  advance(game,36);assert.ok(game.state.y>=5 && game.state.z>0);
+  assert.ok(top<1.3);assert.equal(game.state.y,0);assert.equal(game.state.airborne,false);
+  key('keyup','ShiftLeft');key('keyup','KeyW');
+  game.teleport(36,-.6,0);
+  key('keydown','KeyW');advance(game,30);
+  assert.ok(game.state.z<0);assert.equal(game.state.y,0);
+  game.jump();
+  for(let i=0;i<60 && game.state.traversal!=='ledge';i++)advance(game,1);
+  assert.equal(game.state.traversal,'ledge');assert.ok(Math.abs(game.state.y-(2.6-1.56))<1e-9);
+  advance(game,40);assert.equal(game.state.traversal,'ledge','the walker hangs until told otherwise');
+  // Z lets go: the walker lands outside the wall and can catch the coping again.
+  key('keydown','KeyZ');key('keyup','KeyZ');assert.equal(game.state.traversal,'air');
+  key('keyup','KeyW');advance(game,60);
+  assert.equal(game.state.y,0);assert.ok(game.state.z<0);assert.equal(game.state.airborne,false);
+  key('keydown','KeyW');advance(game,30);game.jump();
+  for(let i=0;i<60 && game.state.traversal!=='ledge';i++)advance(game,1);
+  assert.equal(game.state.traversal,'ledge');
+  game.jump();assert.equal(game.state.traversal,'climb');
+  advance(game,36);assert.ok(Math.abs(game.state.y-2.6)<1e-9 && game.state.z>0);
   assert.equal(game.state.airborne,false);
   let leftRoof=false;
   for(let i=0;i<300 && game.state.z<17;i++) {

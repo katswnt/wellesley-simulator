@@ -7,7 +7,7 @@ const shell=[[0,0],[22,0],[22,18],[0,18]];
 const hole=[[6,6],[6,13],[13,13],[13,6]];
 const building={name:'Science Center',height:9,poly:shell,holes:[hole],volumes:[{poly:[[15,3],[19,3],[19,9],[15,9]],roofY:13}]};
 const data={bounds:[-120,-120,120,120],buildings:[building]};
-const opts={airborne:true,forwardX:0,forwardZ:1,run:true,wallrun:true,ledge:true};
+const opts={airborne:true,forwardX:0,forwardZ:1,ledge:true};
 function make(scene=new T.Scene()) {
   return createParkour({geo:data,scene,groundHeight:()=>0,canWalk:(x,z)=>z>-40});
 }
@@ -33,14 +33,20 @@ test('supports use rendered roof triangles instead of the approximate pitch',()=
   const p=make(scene);near(p.support(3,3,19),11);
   assert.equal(p.canOccupy(3,3,10),false);
 });
-test('jumping toward a wall with sprint held runs up its face and climbs over the coping',()=>{
+test('a coping within reach is caught from the air and climbed over; one out of reach is not',()=>{
   const p=make(),pos=new T.Vector3(3,.4,-.49),v=new T.Vector3(0,6.5,6);
-  for(let frame=0;frame<180 && p.mode!=='ledge';frame++) {
-    const prev=pos.clone();pos.z+=.07;
-    assert.ok(p.update(pos,prev,v,1/60,opts));
-    assert.ok(pos.z<0);
+  // The roof is 9.06 m up. Nothing carries the walker up the face of the wall.
+  for(const y of [.4,3,7.05]) {
+    pos.set(3,y,-.49);
+    assert.equal(p.update(pos,pos.clone(),v,1/60,opts),false,'no hold at '+y+' m');
+    assert.equal(p.mode,'air');assert.equal(p.normal,null);near(pos.y,y);
   }
-  assert.equal(p.mode,'ledge');near(p.normal.z,-1);near(pos.y,9.06-1.56);
+  assert.equal(p.jump(pos,v),false,'a jump in open air is not a climb');
+  pos.set(3,7.2,-.49);
+  assert.ok(p.update(pos,pos.clone(),v,1/60,opts));
+  assert.equal(p.mode,'ledge');near(p.normal.z,-1);near(pos.y,9.06-1.56);near(v.length(),0);
+  for(let frame=0;frame<30;frame++){assert.ok(p.update(pos,pos.clone(),v,1/60,opts));assert.equal(p.mode,'ledge');}
+  near(pos.y,9.06-1.56);
   assert.equal(p.jump(pos,v),true);
   for(let frame=0;frame<35&&p.mode==='climb';frame++) {
     const prev=pos.clone();assert.ok(p.update(pos,prev,v,1/60,opts));
@@ -49,24 +55,29 @@ test('jumping toward a wall with sprint held runs up its face and climbs over th
   assert.equal(p.mode,'air');assert.ok(pos.z>0);near(pos.y,9.06);
   assert.ok(p.canOccupy(pos.x,pos.z,pos.y));
 });
-test('wall launch and dropped ledge retain an outward clearance impulse',()=>{
-  const p=make(),pos=new T.Vector3(4,.9,-.49),v=new T.Vector3(0,4,6);
-  assert.ok(p.update(pos,pos.clone(),v,1/60,opts));assert.equal(p.mode,'wall-run');
-  assert.ok(p.jump(pos,v));assert.ok(v.z<0 && v.y>5);assert.equal(p.mode,'air');
-  assert.equal(p.update(pos,pos.clone(),v,1/60,opts),false);
-  p.reset();pos.set(4,8,-.49);v.set(0,-1,1);
+test('a dropped ledge keeps an outward clearance impulse and cannot be caught again at once',()=>{
+  const p=make(),pos=new T.Vector3(4,8,-.49),v=new T.Vector3(0,-1,1);
+  assert.equal(p.drop(v),false,'nothing to drop from in the air');
   assert.ok(p.update(pos,pos.clone(),v,1/60,opts));assert.equal(p.mode,'ledge');
-  assert.ok(p.drop(v));assert.ok(v.z<0);assert.equal(p.mode,'air');
+  assert.ok(p.drop(v));assert.ok(v.z<0);assert.ok(v.y<=0);assert.equal(p.mode,'air');
+  pos.set(4,8,-.49);v.set(0,-1,1);
+  assert.equal(p.update(pos,pos.clone(),v,1/60,opts),false);
+  for(let frame=0;frame<24;frame++)p.update(pos,pos.clone(),v,1/60,opts);
+  assert.equal(p.mode,'ledge','the hold returns after the cooldown');
 });
-test('per-ability switches, grounded state, and camera looking away do not start a wall action',()=>{
-  const pos=new T.Vector3(4,1.1,-.49);
-  for(const state of [{...opts,wallrun:false},{...opts,enabled:false},{...opts,airborne:false},{...opts,forwardZ:-1,run:false}]) {
+test('the ledge switch, a grounded walker, and heading away from the wall do not start a hold',()=>{
+  const pos=new T.Vector3(4,8,-.49);
+  for(const state of [{...opts,ledge:false},{...opts,airborne:false},{...opts,forwardZ:-1}]) {
     const p=make(),v=new T.Vector3(0,1,-1);
     assert.equal(p.update(pos,pos.clone(),v,1/60,state),false);
     assert.equal(p.mode,'air');
   }
-  const p=make(),v=new T.Vector3(0,1,1);
-  pos.y=8;assert.equal(p.update(pos,pos.clone(),v,1/60,{...opts,wallrun:false,ledge:false}),false);
+  // Switching the hold off, or landing, lets go of a ledge already held.
+  for(const state of [{...opts,ledge:false},{...opts,airborne:false}]) {
+    const p=make(),v=new T.Vector3(0,1,1),at=pos.clone();
+    assert.ok(p.update(at,at.clone(),v,1/60,opts));assert.equal(p.mode,'ledge');
+    p.update(at,at.clone(),v,1/60,state);assert.equal(p.mode,'air');
+  }
 });
 
 test('an offscreen roof retains its sloped support after the renderer culls its triangle',()=>{

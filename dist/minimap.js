@@ -39,7 +39,7 @@ function drawCampus(geo) {
   return map;
 }
 
-export function createMinimap(container,geo,{game,world,locked,onWalkRequest}={}) {
+export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
   const width=184,height=128,radius=142,[west,north]=geo.bounds,dpi=Math.min(window.devicePixelRatio||1,2);
   const outline=document.createElement('aside'),canvas=document.createElement('canvas'),button=document.createElement('button');
   outline.className='walking-minimap';outline.setAttribute('aria-label','Nearby campus map');
@@ -51,7 +51,7 @@ export function createMinimap(container,geo,{game,world,locked,onWalkRequest}={}
   let trail=null,directions=null;
   let state=null,marker=null,northUp=true,lastX=NaN,lastZ=NaN,lastYaw=NaN;
   try{northUp=localStorage.getItem('wellesley.minimap.north')!=='false';}catch{}
-  const full=createCampusMap({container,geo,image,game,world,locked,onWalkRequest,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
+  const full=createCampusMap({container,geo,image,game,world,onWalkRequest,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
     setMarker(value){marker=value;lastX=NaN;update(game?.state||state);}
   });
   function setTrail(value){
@@ -70,12 +70,9 @@ export function createMinimap(container,geo,{game,world,locked,onWalkRequest}={}
     if(!state||!Number.isFinite(state.x)||!Number.isFinite(state.z))return;
     const {x,z}=state,yaw=state.yaw||0;
     if(trail&&state.active){
-      if(locked?.()){setTrail(null);directions.hide();}
-      else{
-        const step=trail.next(state);
-        directions.show(step);
-        if(step.arrived)setTrail(null);
-      }
+      const step=trail.next(state);
+      directions.show(step);
+      if(step.arrived)setTrail(null);
     }
     if(marker&&state.active&&!full.isOpen&&Math.hypot(marker.x-x,marker.z-z)<15){marker=null;lastX=NaN;}
     if(Math.abs(lastX-x)<.3&&Math.abs(lastZ-z)<.3&&Math.abs(lastYaw-yaw)<.009)return;
