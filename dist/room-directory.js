@@ -41,7 +41,7 @@ export const entrancePortals=buildings.flatMap(building=>{
   for(const entry of modeledEntrances){
     if(entry.buildingId===building.id)doors.push({building,door:entry.door,arrival:entry.arrival,roomId:entry.roomId,view:entry.view,approachLabel:entry.approachLabel,cameraArrival:entry.cameraArrival,pitch:entry.pitch});
   }
-  if(building.id==='clapp-library')doors.push({building,door:[-34.43,189.91],arrival:[-31.41,190.98]});
+  if(building.id==='clapp-library')doors.push({building,door:[-72.35,156.7],arrival:[-71.28,153.67]});
   for(const view of Object.values(exteriorViews)){
     if(view.buildingId===building.id)doors.push({building,door:view.target,arrival:view.arrival});
   }

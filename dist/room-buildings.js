@@ -33,7 +33,7 @@ const residences = [
 const academicBuildings = [
   ["global-flora", "Global Flora Conservatory", 76, [283.02, -28.18], [311.65, -57.42], [312.51, -60.51], null, null],
   ["collins-cinema", "Collins Cinema", 46, [-160.99, -31.63], [-149.25, -35.32], [-146.19, -34.38], "collins", "Wheelchair access 7"],
-  ["clapp-library", "Clapp Library", 57, [-80.93, 185.85], [-38.20, 200.55], [-35.18, 201.62], "margaret-clapp-library", null],
+  ["clapp-library", "Clapp Library", 57, [-80.93, 185.85], [-61.70, 160.45], [-60.63, 157.43], "margaret-clapp-library", null],
   ["davis-museum", "Davis Museum", 46, [-147.43, -58.9], [-145.11, -50.57], [-142.06, -49.6], "davis-museum", "Wheelchair access 7"],
   ["founders-hall", "Founders Hall", 49, [-2.68, 59.49], [25.58, 55.31], [28.08, 57.31], "founders-hall", "Wheelchair access 17"],
   ["green-hall", "Green Hall", 49, [27.56, 5.08], [30.39, 1.85], [33.2, 3.37], "green-hall", "Wheelchair access 52"],

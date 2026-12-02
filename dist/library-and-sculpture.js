@@ -4,9 +4,12 @@ import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {campusSculptures} from './sculpture-sites.js';
 export {campusSculptures,museumMap} from './sculpture-sites.js';
 
-// East entrance centre and axes on the surveyed Clapp footprint. Positive u
-// moves towards the viewer's right and positive v moves out onto the forecourt.
-const cx=-38.2,cz=200.55,span=Math.hypot(11.8,33.3),ux=11.8/span,uz=-33.3/span;
+// The 1910 front faces north-north-east, up the walk to the Academic Quad. Its
+// centre and axes come from that wall of the surveyed footprint, the tenth of
+// its twelve. Positive u moves towards the viewer's right (west) and positive v
+// moves out onto the forecourt. Street View from the north-east in July 2017
+// shows the portico on this wall; the east wall, facing Billings, has none.
+const frontWall=9,frontTop=51.25,cx=-61.7,cz=160.45,span=Math.hypot(32.6,11.5),ux=-32.6/span,uz=-11.5/span;
 function front(u,y,v){return [cx+u*ux-v*uz,y,cz+u*uz+v*ux];}
 function grade(raw,u,v){const [x,,z]=front(u,0,v);return raw(x,z);}
 const stone='#e3d8c6',chalk='#f1e7d7',shade='#bcb2a0',seam='#d3c8b6',sill='#d8cdbb';
@@ -32,10 +35,10 @@ function rampHeight(raw,u,v,level){
   }
   return v<=2.34?bend+(level-bend)*(u-turnRight)/(-7.20-turnRight):null;
 }
-// An open forecourt flows into the mapped diagonal path on the right and
-// the service walk on the left. Each cross-section is [u, near v, far v].
-const southCourt=[[turnLeft,lowerEnd,11.8],[turnRight,lowerEnd,12.3],[-12.6,8.26,12.0],[-9.2,7.35,11.3],[-7.22,toe,10.55]];
-const northCourt=[[7.22,toe,10.55],[8.50,7.25,12.48],[9.73,9.70,12.87]];
+// An open forecourt flows into the mapped front walk on the right (west) and
+// the ramp's approach on the left (east). Each cross-section is [u, near v, far v].
+const eastCourt=[[turnLeft,lowerEnd,11.8],[turnRight,lowerEnd,12.3],[-12.6,8.26,12.0],[-9.2,7.35,11.3],[-7.22,toe,10.55]];
+const westCourt=[[7.22,toe,10.55],[8.50,7.25,12.48],[9.73,9.70,12.87]];
 function courtHeight(raw,u,v,level,curve){
   for(let j=1;j<curve.length;j++){
     const [l,ln,lf]=curve[j-1],[r,rn,rf]=curve[j];
@@ -43,9 +46,9 @@ function courtHeight(raw,u,v,level,curve){
     const t=(u-l)/(r-l),near=ln+(rn-ln)*t,far=lf+(rf-lf)*t;
     if(v<near-.001||v>far+.001)return null;
     const border=grade(raw,u,far)+.055;
-    const west=curve===southCourt;
-    const root=west?rampLevels(raw,level).low:grade(raw,9.73,9.70)+.055;
-    const f=west?Math.max(0,(u-turnRight)/(-7.22-turnRight)):(9.73-u)/(9.73-7.22);
+    const ramped=curve===eastCourt;
+    const root=ramped?rampLevels(raw,level).low:grade(raw,9.73,9.70)+.055;
+    const f=ramped?Math.max(0,(u-turnRight)/(-7.22-turnRight)):(9.73-u)/(9.73-7.22);
     const inner=root+(level-steps*stepRise-root)*f;
     return inner+(border-inner)*Math.max(0,Math.min(1,(v-near)/(far-near)));
   }
@@ -68,7 +71,7 @@ export function clappApproachHeight(raw,x,z){
   if(Math.abs(u)<=7.22&&v>toe&&v<=apronEnd(u))return apronHeight(raw,u,v,level);
   const ramp=rampHeight(raw,u,v,level);
   if(ramp!==null)return ramp;
-  return courtHeight(raw,u,v,level,u<0?southCourt:northCourt);
+  return courtHeight(raw,u,v,level,u<0?eastCourt:westCourt);
 }
 
 function builders(batch,point){
@@ -159,7 +162,7 @@ function glazed(g,x,w,y,h,door=false,n=3){
 
 function entrance(trim,raw,textBatch){
   const g=builders(trim,front),{block,panel,rings,beam,quad}=g;g.atlas=textBatch;
-  const y=entranceLevel(raw),top=51.25,width=7.5,mainCornice=y+(top-y)*.528,attic=top-(top-y)*.145;
+  const y=entranceLevel(raw),top=frontTop,width=7.5,mainCornice=y+(top-y)*.528,attic=top-(top-y)*.145;
   block(-width,width,y-.30,top,-.02,.115,stone);
   // Ashlar course joints are shallow and do not break the horizontal mouldings.
   for(let i=1;y+.87*i<top;i++)
@@ -263,7 +266,7 @@ function entrance(trim,raw,textBatch){
     const a=-7.22+i*14.44/9,c=-7.22+(i+1)*14.44/9;
     quad(paving(a,toe-.015),paving(c,toe-.015),paving(c,apronEnd(c)),paving(a,apronEnd(a)),i%3===0?'#a29f98':'#a5a29b');
   }
-  for(const curve of [southCourt,northCourt]){
+  for(const curve of [eastCourt,westCourt]){
     const section=([u,near,far],t)=>{
       const v=near+t*(far-near);
       return [u,courtHeight(raw,u,v,y,curve),v];
@@ -533,11 +536,12 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
   for(let i=0;i<b.poly.length;i++){
     const a=b.poly[i],c=b.poly[(i+1)%b.poly.length],dx=c[0]-a[0],dz=c[1]-a[1],n=Math.hypot(dx,dz),u=dx/n,w=dz/n;
     const local=(s,h,v)=>[a[0]+s*u-v*w,h,a[1]+s*w+v*u],g=builders(trim,local);
-    const high=Math.min(top(...a,51.2),top(...c,51.2));
+    // The front stands to its cornice; the laser surface dips at both of its corners.
+    const high=i===frontWall?frontTop:Math.min(top(...a,51.2),top(...c,51.2));
     g.atlas=words;
     // The laser surface descends inside the parapet in both original corner
     // bays. The exterior photograph shows continuous ashlar up to the cornice.
-    if(i===6){
+    if(i===frontWall){
       g.panel(0,n,floor,high,.014,stone);
       g.panel(0,n,floor,y+.16,.036,'#b0aca0');
       // Bonded limestone courses and the string courses continue into both
@@ -548,12 +552,14 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
         for(let x=.3+(row%2)*1.35;x<n;x+=2.70)
           g.panel(x,x+.018,rowY,Math.min(high,rowY+.80),.045,seam);
       }
-      const belt=y+(51.25-y)*.528,attic=51.25-(51.25-y)*.145;
+      const belt=y+(frontTop-y)*.528,attic=frontTop-(frontTop-y)*.145;
       for(const level of [belt,attic]){
         g.block(0,n,level-.13,level+.05,.025,.26,sill);
         g.block(0,n,level+.05,level+.16,.025,.35,chalk);
       }
     }
+    // The east wall, facing Billings, keeps a level parapet over the dip in the laser surface.
+    if(i===6)g.panel(0,n,floor,high,.014,stone);
     const modern=i<=2||i===11;
     if(i===0){westStackFront(g,n,floor,high);continue;}
     if(modern){
@@ -571,9 +577,9 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
         g.block(.42,n-.42,bottom+1.72,bottom+1.84,.01,.17,sill);
       }
     }else{
-      const positions=i===6?[2.75,6.02,9.25,n-9.25,n-6.02,n-2.75]:Array.from({length:Math.max(1,Math.round(n/4.05))},(_,j)=>(j+.5)*n/Math.max(1,Math.round(n/4.05)));
+      const positions=i===frontWall?[2.75,6.02,9.25,n-9.25,n-6.02,n-2.75]:Array.from({length:Math.max(1,Math.round(n/4.05))},(_,j)=>(j+.5)*n/Math.max(1,Math.round(n/4.05)));
       for(const x of positions){
-        if(i===6&&Math.abs(x-n/2)<7.71)continue;
+        if(i===frontWall&&Math.abs(x-n/2)<7.71)continue;
         const lowerTop=Math.min(y+5.1,high-3.4),upperTop=Math.min(high-.96,y+9.93);
         glazed(g,x,1.63,y+.81,lowerTop-y-.81,false,2);
         if(upperTop>lowerTop+1.12)glazed(g,x,1.53,Math.max(lowerTop+.0,upperTop-2.18),Math.min(upperTop-lowerTop,2.18),false,2);

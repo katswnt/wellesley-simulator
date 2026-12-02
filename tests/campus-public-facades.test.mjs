@@ -5,6 +5,7 @@ import {butlerRoof} from '../dist/butler-roof.js';
 import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusPublicExteriors} from '../dist/campus-public-facades.js';
+import {isWallFace} from '../dist/survey-roof.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
@@ -23,10 +24,15 @@ test('public architectural studies retain the complete surveyed roof in each bui
     const add=createCampusPublicExteriors(geo,ground,{bricks,trim,roofs});
     assert.equal(add(b),true,b.name);
     const survey=index===golfHouseIndex?golfRoof:index===56?butlerRoof:b.roofSurvey;
-    for(let j=0;j<survey.t.length;j++){
-      const k=3*survey.t[j];
-      assert.deepEqual(roofs.pos.slice(3*j,3*j+3),survey.v.slice(k,k+3).map(v=>v/10));
+    // Every measured slope is kept as surveyed and in order. An upright face between two roofs is a wall, drawn after them.
+    let drawn=0,upright=0;
+    for(let j=0;j<survey.t.length;j+=3){
+      const face=[0,1,2].map(k=>{const id=3*survey.t[j+k];return survey.v.slice(id,id+3).map(v=>v/10);});
+      if(isWallFace(...face)){upright++;continue;}
+      assert.deepEqual(roofs.pos.slice(drawn,drawn+9),face.flat());drawn+=9;
     }
+    assert.equal(roofs.pos.length>=drawn,true);
+    if(index===64)assert.ok(upright>100,'Billings Hall steps between its tower block, hall and low wings');
     for(const batch of [bricks,trim,roofs]){
       assert.ok(batch.pos.every(Number.isFinite));
       assert.equal(batch.pos.length,batch.col.length);assert.equal(batch.uv.length,batch.pos.length*2/3);
