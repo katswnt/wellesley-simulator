@@ -25,6 +25,81 @@ import { makeTower } from './tower.js';
 import { buildScienceHill } from './science-exteriors.js';
 import {addWestonTerrace} from './weston-terrace.js';
 import { addTowerCourt } from './tower-court.js';
+import {roomBuildings} from './room-buildings.js';
+import {modeledEntrances} from './modeled-entrances.js';
+
+// A footprint is the College's when a directory entry stands on it. Every other
+// mapped footprint is town.
+export function collegeFootprints(geo) {
+  const owned=new Set(roomBuildings.map(b=>b.footprint));
+  geo.buildings.forEach((b,i)=>{if(b.kind==='college')owned.add(i);});
+  return owned;
+}
+
+// Town is background: one closed prism per footprint in a muted neutral, with a
+// level top and no openings, trim or surveyed roof.
+const townWalls=['#b0a99c','#a7a297','#b6afa2','#9f9a90'],townRoofs=['#85867f','#8c8b84'];
+export function addTownMassing(batch,b,index,hAt) {
+  const poly=b.poly.filter((p,i)=>!i||p[0]!==b.poly[0][0]||p[1]!==b.poly[0][1]);
+  if(poly.length<3)return null;
+  const ground=poly.map(p=>hAt(...p)),[x0,z0,x1,z1]=extent(poly);
+  const h=Math.max(3.8,Number(b.height)||((x1-x0)*(z1-z0)<140?5:11));
+  const base=Math.min(...ground)-.3;
+  // The stated height is the roof's middle. Keep the top clear of rising ground,
+  // and no lower than the survey's lowest return, where climbers' footing begins.
+  let top=Math.max(ground.reduce((sum,y)=>sum+y,0)/ground.length+h,Math.max(...ground)+2.4),low=Infinity;
+  for(let i=1;i<(b.roofSurvey?.v.length??0);i+=3)low=Math.min(low,b.roofSurvey.v[i]/10);
+  if(low<Infinity)top=Math.max(top,low);
+  const wall=townWalls[index%townWalls.length],roof=townRoofs[index%townRoofs.length];
+  for(const ring of [poly,...b.holes??[]])for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
+    const p=ring[j],q=ring[i];
+    if(Math.hypot(q[0]-p[0],q[1]-p[1])>=.1)batch.quad([p[0],base,p[1]],[q[0],base,q[1]],[q[0],top,q[1]],[p[0],top,p[1]],wall);
+  }
+  for(const face of triangles(poly,b.holes||[]))batch.tri(...face.map(v=>[v[0],top,v[1]]),roof);
+  return {base,top};
+}
+
+// Door points of the directory's entrances on one footprint. The College also directs
+// visitors to Pendleton East's middle door on the Academic Quad, which the directory
+// omits (tools/academic-exterior-review.mjs).
+const recordedDoors={48:[[4.2,-67.65]]};
+export function entranceSites(index) {
+  const sites=[...recordedDoors[index]||[]];
+  for(const {id,footprint,door} of roomBuildings)if(footprint===index) {
+    sites.push(door,...modeledEntrances.filter(e=>e.buildingId===id).map(e=>e.door));
+  }
+  return sites;
+}
+function nearestFace(rings,x,z) {
+  let best={distance:Infinity};
+  for(const ring of rings)for(let i=0;i<ring.length;i++) {
+    const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+    if(len<.1)continue;
+    const t=Math.max(0,Math.min(len,((x-a[0])*dx+(z-a[1])*dz)/len));
+    const distance=Math.hypot(x-a[0]-dx/len*t,z-a[1]-dz/len*t);
+    if(distance<best.distance)best={ring,edge:i,t,distance};
+  }
+  return best;
+}
+
+// One storey grid per wall face. The floor datum clears the highest ground under the
+// face, a storey is kept only where it fits under the wall top at every bay, and a
+// bay stands on the first entrance. Faces on near-level ground share one datum.
+export const sillHeight=.87;
+export function planFace({len,count,width,rise,glazing,floors,ground,top,shared,doors=[]}) {
+  const pitch=len/Math.max(1,count),edge=width/2+.45,bays=[];
+  if(count) {
+    let t=doors.length?doors[0]%pitch:pitch/2;
+    while(t<edge)t+=pitch;
+    for(;t<=len-edge;t+=pitch)bays.push(t);
+  }
+  const jambs=bays.flatMap(t=>[t-width/2,t,t+width/2]);
+  const high=Math.max(...[0,len,...jambs].map(ground)),lintel=Math.min(...jambs.map(top));
+  const datum=shared>=high&&shared-high<=.75?shared:high;
+  let storeys=0;
+  while(storeys<floors&&datum+rise*storeys+sillHeight+glazing<=lintel-.16)storeys++;
+  return {datum,storeys,bays,band:datum+sillHeight<=Math.min(...[0,len/2,len,...jambs].map(top))-.3};
+}
 
 function pane(kind) {
   const canvas=document.createElement('canvas');
@@ -80,6 +155,7 @@ function roofMesh(poly,holes,height,amount,batch,color) {
 export function buildCampus(scene,geo,hAt) {
   const random=seeded(708),bricks=new Batch(),stone=new Batch(),modernWall=new Batch(),roofs=new Batch(),trim=new Batch();
   const gothicWindows=new Batch(),plainWindows=new Batch(),doors=new Batch(),glassRoof=new Batch();
+  const town=new Batch(),college=collegeFootprints(geo);
   const mat=new T.MeshLambertMaterial({flatShading:true});
   const chimney=new Instances(new T.BoxGeometry(1,1,1),mat);
   let greenWallAngle=0;
@@ -90,7 +166,7 @@ export function buildCampus(scene,geo,hAt) {
   const houseExterior=createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs});
   const residenceExterior=createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,plainWindows});
   addPendletonWest(scene,hAt,{trim,roofs,bricks});
-  for(const b of geo.buildings) {
+  for(const [index,b] of geo.buildings.entries()) {
     if(scienceHill.has(b))continue;
     const poly=b.poly.filter((p,i)=>!i||p[0]!==b.poly[0][0]||p[1]!==b.poly[0][1]);
     if(poly.length<3)continue;
@@ -134,11 +210,15 @@ export function buildCampus(scene,geo,hAt) {
     if(addClappLibrary(scene,b,hAt,{trim,roofs}))continue;
     if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors}))continue;
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
+    if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors});
     if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#c3b69a':wallColor,modern?'#a4a29a':'#aaa08f');
     let longest=0, longestSide=null;
     const floors=Math.max(1,Math.round((h-1.5)/(modern?4.2:3.65)));
-    for(const ring of [poly,...b.holes??[]]){
+    const rise=(h-1.1)/floors,glazing=Math.max(1.2,Math.min(3.2,rise-1.1)),width=modern?2.75:1.54;
+    const rings=[poly,...b.holes??[]],crest=Math.max(...poly.map(p=>hAt(...p)));
+    const entrances=entranceSites(index).map(p=>nearestFace(rings,...p)).filter(site=>site.distance<=3);
+    for(const ring of rings){
       const signed=ring.reduce((s,p,i)=>{const q=ring[(i+1)%ring.length];return s+p[0]*q[1]-q[0]*p[1];},0)*(ring===poly?1:-1);
       for(let i=0;i<ring.length;i++) {
         const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
@@ -150,24 +230,28 @@ export function buildCampus(scene,geo,hAt) {
           rect(wall,0,len,base,eaves,wallColor,0,[[0,0],[len/3.5,0],[len/3.5,(eaves-base)/3.5],[0,(eaves-base)/3.5]]);
           rect(trim,0,len,eaves-.32,eaves+.05,modern?'#b0a898':'#a99f8c',.05);
         }
-        if(ornate)rect(trim,0,len,eaves-h+1.02,eaves-h+1.22,'#b5aa93',.04);
         if(ring===poly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
-        const spacing=modern?3.9:4.65, count=Math.floor(len/spacing);
-        const placeDoor=len>11&&i%3===0;
-        for(let j=0;j<count;j++) {
-          const mid=(j+.5)*len/count;
-          const floorHeight=(h-1.1)/floors;
-          const [cx,,cz]=vert(mid,0),top=heightAtEave(cx,cz,eaves);
-          const floor=survey?Math.max(base,hAt(cx,cz)):eaves-h;
-          const stories=survey?Math.max(1,Math.ceil((top-floor)/floorHeight)):floors;
-          for(let f=0;f<stories;f++) {
-            const isDoor=placeDoor&&f===0&&j===Math.floor(count/2);
-            const y=isDoor?hAt(cx,cz)-.03:floor+floorHeight*f+.87;
-            const width=isDoor?2.1:modern?2.75:1.54;
-            const head=y+(isDoor?3.25:Math.max(1.2,Math.min(3.2,floorHeight-1.1)));
-            if(survey&&head>Math.min(top,heightAtEave(cx-ux*width*.5,cz-uz*width*.5,eaves),heightAtEave(cx+ux*width*.5,cz+uz*width*.5,eaves))-.16)continue;
-            rect(isDoor?doors:ornate?gothicWindows:plainWindows,mid-width/2,mid+width/2,y,head,0xffffff,.075);
-          }
+        const groundAt=t=>hAt(a[0]+ux*t,a[1]+uz*t),topAt=t=>heightAtEave(a[0]+ux*t,a[1]+uz*t,eaves);
+        const arrivals=entrances.filter(site=>site.ring===ring&&site.edge===i).map(site=>site.t);
+        const face=planFace({len,count:Math.floor(len/(modern?3.9:4.65)),width,rise,glazing,floors,ground:groundAt,top:topAt,shared:crest,doors:arrivals});
+        // A door stands at each mapped entrance, at grade, where the wall is tall enough.
+        const openings=[];
+        for(const t of arrivals) {
+          const y=groundAt(t)-.03,head=Math.min(y+3.25,Math.min(topAt(t-1.05),topAt(t),topAt(t+1.05))-.2);
+          if(t<1.25||t>len-1.25||head-y<2.3)continue;
+          rect(doors,t-1.05,t+1.05,y,head,0xffffff,.075);openings.push(t);
+        }
+        openings.sort((m,n)=>m-n);
+        if(ornate&&face.band) {
+          // The pale course runs under the ground-floor sills and stops at each door.
+          const y=face.datum+sillHeight;let from=0;
+          for(const t of openings){if(t-1.2>from)rect(trim,from,t-1.2,y-.2,y,'#b5aa93',.04);from=t+1.2;}
+          if(from<len)rect(trim,from,len,y-.2,y,'#b5aa93',.04);
+        }
+        for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
+          if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;
+          const y=face.datum+rise*f+sillHeight;
+          rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,y,y+glazing,0xffffff,.075);
         }
       }
     }
@@ -210,7 +294,8 @@ export function buildCampus(scene,geo,hAt) {
   for(const [batch,kind] of [[gothicWindows,'arched'],[plainWindows,'plain'],[doors,'door']]) {
     const mesh=batch.mesh(scene,pane(kind));if(mesh){mesh.material.alphaTest=.45;mesh.material.needsUpdate=true;}
   }
-  for(const mesh of [roofs.mesh(scene,texture('roof')),glassRoof.mesh(scene,texture('glass'))]) {
+  const massing=town.mesh(scene);if(massing)massing.name='Town massing';
+  for(const mesh of [roofs.mesh(scene,texture('roof')),glassRoof.mesh(scene,texture('glass')),massing]) {
     if(mesh)mesh.userData.walkableRoof=true;
   }
   chimney.mesh(scene);
