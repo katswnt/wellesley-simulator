@@ -13,25 +13,15 @@ node tools/render-test/bench-webgl.mjs /tmp/wellesley-frames
 
 The output directory contains PNGs of the opening flyover, Galen Stone Tower in daylight, Lake Waban at dusk, and Whitin Observatory at night. Omit the directory to run the checks without saving images.
 
-For a shorter benchmark of the default Galen Stone Tower spawn, run the paired mode.
+For a shorter benchmark of the default Galen Stone Tower spawn, pass `--paired`.
 
 ```sh
 node tools/render-test/bench-webgl.mjs --paired
 ```
 
-Paired mode sets High graphics at 720 × 405, warms one frame, and samples three frames including the wait for submitted commands to finish. It prints the draw count, submitted triangles, linked programs, colour count, and frame times. SwiftShader runs on the CPU, so the timings describe the test machine. To measure Stanford on the same renderer, follow the [upstream comparison instructions](UPSTREAM.md).
+This mode sets High graphics at 720 × 405, warms one frame, and samples three frames including the wait for submitted commands to finish. It prints the draw count, submitted triangles, linked programs, colour count, and frame times. SwiftShader runs on the CPU, so the timings describe the test machine.
 
-Add `--mobile` to either paired benchmark for a 390 × 690 portrait framebuffer. Use `node tools/render-test/bench-webgl.mjs --verify-views /tmp/wellesley-views` for fixed High day, dusk, night and flyover screenshots, each with one warm-up and one sampled frame.
-
-## Browser memory
-
-Serve Wellesley’s `build/` and the pinned Stanford `dist/` from two local HTTP servers. Pass the two URLs to the browser comparison. It opens a fresh Chromium process for each site with a 390 × 844 touch viewport, waits for the first live flyover, enters through Play and samples after three more animation frames. Requests to other origins are disabled.
-
-```sh
-node tools/render-test/browser-memory.mjs http://127.0.0.1:8000/ http://127.0.0.1:8001/
-```
-
-Use the Playwright and Chromium configuration described in the [browser checks](../../tests/browser/README.md). The figures are retained V8 heap and backing-store sizes after garbage collection at those two moments. GPU allocations, other processes and peak memory require separate measurements.
+Add `--mobile` for a 390 × 690 portrait framebuffer. Use `node tools/render-test/bench-webgl.mjs --verify-views /tmp/wellesley-views` for fixed High day, dusk, night and flyover screenshots, each with one warm-up and one sampled frame.
 
 ## Building comparison captures
 
