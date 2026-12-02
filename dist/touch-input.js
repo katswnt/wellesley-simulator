@@ -1,143 +1,135 @@
-// Touch and pen gestures adapted from Stanford Simulator's floating thumbstick.
-// Movements stay with their initiating finger, including when it crosses the midpoint.
-export function createTouchInput({canvas,move,sprint,look,zoom,active,signal}) {
+// Touch controls. A fixed movement pad and a Run toggle sit at bottom left, the
+// action keys stack on the right edge, and the canvas itself takes the look drag
+// (one finger) and the zoom drag (two fingers moved up or down together).
+const isFinger=e=>e.pointerType==='touch'||e.pointerType==='pen';
+const DEAD=.14,REACH=.62,ZOOM_PER_PX=.005;
+
+export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,actions=[]}) {
   const host=canvas.parentElement??document.body;
-  const pad=document.createElement('div'), knob=document.createElement('span');
-  const radius=43, own=new AbortController(), opts={signal:own.signal};
-  const coarse=window.matchMedia?.('(any-pointer: coarse)');
-  let detected=Boolean(coarse?.matches), stick=null, running=false, pinch=0, disposed=false;
+  const own=new AbortController(),on={signal:own.signal};
+  const coarse=globalThis.window?.matchMedia?.('(any-pointer:coarse)');
+  const make=(tag,name,label)=>{
+    const el=document.createElement(tag);el.className=name;
+    if(label)el.setAttribute('aria-label',label);
+    return el;
+  };
+  const layer=make('div','touch-layer');
+  const pad=make('div','touch-pad','Movement pad'),knob=make('i','touch-knob');
+  const runKey=make('button','touch-run','Run');
+  const stack=make('div','touch-actions');
+  runKey.type='button';runKey.textContent='Run';runKey.setAttribute('aria-pressed','false');
+  pad.append(knob);layer.append(pad,runKey,stack);layer.hidden=true;host.append(layer);
+
+  let seen=false,padId=null,running=false,poll=null;
   const fingers=new Map();
-  pad.setAttribute('aria-label','Movement joystick');
-  pad.style.cssText='position:absolute;z-index:3;width:86px;height:86px;box-sizing:border-box;border:1px solid #fff8;border-radius:50%;background:#112c3d65;touch-action:none;user-select:none;-webkit-user-select:none;backdrop-filter:blur(4px)';
-  knob.style.cssText='position:absolute;left:26px;top:26px;width:32px;height:32px;box-sizing:border-box;border:1px solid #fff9;border-radius:50%;background:#fbfcf2b3;pointer-events:none';
-  pad.append(knob);host.append(pad);
-  function idlePad() {
-    pad.style.left='max(16px, env(safe-area-inset-left))';
-    pad.style.bottom='max(16px, env(safe-area-inset-bottom))';
-    pad.style.top='auto';
-    pad.style.pointerEvents='auto';
-    knob.style.transform='';
+  const enabled=()=>Boolean(active?.()??true);
+  const ends=['pointerup','pointercancel','lostpointercapture'];
+  const letGo=(el,id)=>{if(el.hasPointerCapture?.(id))el.releasePointerCapture(id);};
+
+  // Movement pad: the knob follows the thumb inside the ring, and its offset from
+  // the ring's centre is the walking direction and pace.
+  function steer(e) {
+    const box=pad.getBoundingClientRect(),reach=box.width/2*REACH;
+    const dx=e.clientX-(box.left+box.width/2),dy=e.clientY-(box.top+box.height/2);
+    const far=Math.hypot(dx,dy)||1,pull=Math.min(far,reach);
+    knob.style.transform='translate('+(dx/far*pull).toFixed(1)+'px,'+(dy/far*pull).toFixed(1)+'px)';
+    const push=Math.max(0,pull/reach-DEAD)/(1-DEAD);
+    if(push)move?.(dx/far*push,(0-dy)/far*push);else move?.(0,0);
   }
-  function drawStick(dx,dy) {
-    if(!stick.fixed) {
-      const box=host.getBoundingClientRect();
-      pad.style.left=(stick.x-box.left-radius)+'px';
-      pad.style.top=(stick.y-box.top-radius)+'px';
-      pad.style.bottom='auto';
-      // A floating base follows the thumb but additional touches still hit the canvas.
-      pad.style.pointerEvents='none';
+  function centre() {knob.style.transform='';move?.(0,0);}
+  pad.addEventListener('pointerdown',e=>{
+    if(padId!==null||!enabled())return;
+    e.preventDefault();padId=e.pointerId;pad.setPointerCapture?.(padId);steer(e);
+  },on);
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)steer(e);},on);
+  for(const type of ends)pad.addEventListener(type,e=>{if(e.pointerId===padId){padId=null;centre();}},on);
+
+  function setRun(next) {
+    running=next;runKey.setAttribute('aria-pressed',String(running));sprint?.(running);
+  }
+  runKey.addEventListener('pointerdown',e=>{if(!enabled())return;e.preventDefault();setRun(!running);},on);
+  runKey.addEventListener('click',e=>{if(e.detail===0&&enabled())setRun(!running);},on);
+
+  // Action keys. A key reports the press, then either the release (with how long
+  // it was held, in milliseconds) or a cancellation, so a caller can time a hold.
+  const keys=actions.map(spec=>{
+    const el=make('button','touch-key');el.type='button';
+    const key={spec,el,pointer:null,since:0};
+    key.drop=()=>{key.pointer=null;el.className='touch-key';};
+    el.addEventListener('pointerdown',e=>{
+      if(key.pointer!==null||el.disabled||!enabled())return;
+      e.preventDefault();key.pointer=e.pointerId;key.since=performance.now();
+      el.setPointerCapture?.(key.pointer);el.className='touch-key is-down';spec.down?.();
+    },on);
+    el.addEventListener('pointerup',e=>{
+      if(e.pointerId!==key.pointer)return;
+      key.drop();spec.up?.(performance.now()-key.since);
+    },on);
+    for(const type of ['pointercancel','lostpointercapture'])el.addEventListener(type,e=>{
+      if(e.pointerId!==key.pointer)return;
+      key.drop();spec.cancel?.();
+    },on);
+    el.addEventListener('click',e=>{
+      if(e.detail!==0||el.disabled||!enabled())return;
+      spec.down?.();spec.up?.(0);
+    },on);
+    stack.append(el);return key;
+  });
+  const live=keys.some(k=>typeof k.spec.label==='function'||k.spec.disabled);
+  function relabel() {
+    for(const {spec,el} of keys) {
+      const text=typeof spec.label==='function'?spec.label():spec.label??spec.id;
+      if(el.textContent!==text)el.textContent=text;
+      const off=Boolean(spec.disabled?.());
+      if(el.disabled!==off)el.disabled=off;
     }
-    knob.style.transform='translate('+dx+'px,'+dy+'px)';
   }
-  function setSprint(value) {
-    if(running!==value){running=value;sprint(value);}
-  }
-  function endStick() {
-    if(!stick)return;
-    stick=null;move(0,0);setSprint(false);idlePad();
-  }
+
+  // Canvas: one finger looks around. A second finger turns the gesture into a
+  // zoom in which each finger adds half of its vertical travel, so fingers moving
+  // apart cancel out and only a shared drag up or down changes the distance.
+  canvas.addEventListener('pointerdown',e=>{
+    if(!isFinger(e))return;
+    if(!seen){seen=true;sync();}
+    if(!enabled()||fingers.size>=2)return;
+    e.preventDefault();fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);
+  },on);
+  canvas.addEventListener('pointermove',e=>{
+    const at=fingers.get(e.pointerId);
+    if(!at)return;
+    const dx=e.clientX-at.x,dy=e.clientY-at.y;
+    at.x=e.clientX;at.y=e.clientY;
+    if(fingers.size===1)look?.(dx,dy);
+    else if(dy)zoom?.(Math.exp(dy*.5*ZOOM_PER_PX));
+  },on);
+  for(const type of ends)canvas.addEventListener(type,e=>{fingers.delete(e.pointerId);},on);
+
   function reset() {
-    const held=[...fingers.entries()];fingers.clear();pinch=0;
-    if(stick)held.push([stick.id,stick]);
-    endStick();
-    for(const [id,p] of held) {
-      try {if(p.owner.hasPointerCapture?.(id))p.owner.releasePointerCapture(id);} catch {}
-    }
+    if(padId!==null){const id=padId;padId=null;letGo(pad,id);}
+    centre();
+    for(const id of [...fingers.keys()]){fingers.delete(id);letGo(canvas,id);}
+    for(const key of keys)if(key.pointer!==null){const id=key.pointer;key.drop();letGo(key.el,id);key.spec.cancel?.();}
+    // Run is a toggle, so it outlasts a pause: tell the caller it is still on.
+    sprint?.(running);
   }
   function sync() {
-    if(disposed)return;
-    if(!active())reset();
-    pad.hidden=!(active() && (detected||coarse?.matches));
+    const show=enabled()&&Boolean(seen||coarse?.matches);
+    const hiding=!show&&!layer.hidden;
+    layer.hidden=!show;
+    globalThis.document?.documentElement?.classList?.toggle('touch-controls',show&&keys.length>0);
+    relabel();
+    if(hiding)reset();
+    if(show&&live&&poll===null){poll=setInterval(relabel,300);poll.unref?.();}
+    else if(!show&&poll!==null){clearInterval(poll);poll=null;}
   }
-  function pairDistance() {
-    if(fingers.size<2)return 0;
-    const iter=fingers.values(),a=iter.next().value,b=iter.next().value;
-    return Math.hypot(b.x-a.x,b.y-a.y);
-  }
-  function deflect(x,y) {
-    let dx=x-stick.x,dy=y-stick.y,d=Math.hypot(dx,dy);
-    if(!stick.fixed && d>radius*1.6) {
-      const kept=radius*1.6/d;
-      stick.x+=dx*(1-kept);stick.y+=dy*(1-kept);
-      dx*=kept;dy*=kept;d=radius*1.6;
-    }
-    if(d>radius*.3)stick.moved=true;
-    const amount=Math.max(0,(Math.min(1,d/radius)-.14)/.86);
-    move(d?amount*dx/d:0,d?-amount*dy/d:0);
-    setSprint(running?d>radius*.92:d>radius*1.08);
-    const visual=d?Math.min(1,radius/d)*.7:0;
-    drawStick(dx*visual,dy*visual);
-  }
-  function down(e) {
-    if(!active() || !['pen','touch'].includes(e.pointerType) || (e.pointerType==='pen'&&e.button>0))return;
-    const owner=e.currentTarget,fixed=owner===pad, id=e.pointerId;
-    const box=canvas.getBoundingClientRect(),left=e.clientX<box.left+box.width*.5;
-    if(fingers.has(id)||stick?.id===id||fixed&&stick)return;
-    detected=true;sync();
-    e.preventDefault();
-    try{owner.setPointerCapture(id);}catch{}
-    const newLook = () => ({x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,t:e.timeStamp,owner,moved:false});
-    const nearby = (x,y) => Math.hypot(e.clientX-x,e.clientY-y)<120;
-    if(!fixed && stick && !stick.fixed && !stick.moved && !fingers.size && e.timeStamp-stick.t<260 && (left || nearby(stick.x,stick.y))) {
-      // Two close thumbs near the centre can span the dividing line. Convert
-      // them while the first is stationary; an active stick keeps ownership.
-      fingers.set(stick.id,{x:stick.x,y:stick.y,startX:stick.x,startY:stick.y,t:stick.t,owner:stick.owner,moved:false});
-      endStick();fingers.set(id,newLook());pinch=pairDistance();return;
-    }
-    if(!fixed && !stick && left && fingers.size===1) {
-      const first=fingers.values().next().value;
-      if(!first.moved && e.timeStamp-first.t<260 && nearby(first.x,first.y)) {
-        fingers.set(id,newLook());pinch=pairDistance();return;
-      }
-    }
-    if(!stick && (fixed || left && fingers.size<2)) {
-      const r=fixed?pad.getBoundingClientRect():null;
-      stick={id,owner,fixed,moved:false,t:e.timeStamp,
-        x:fixed?r.left+r.width/2:e.clientX, y:fixed?r.top+r.height/2:e.clientY};
-      deflect(e.clientX,e.clientY);return;
-    }
-    fingers.set(id,newLook());
-    pinch=pairDistance();
-  }
-  function motion(e) {
-    if(!active()){reset();return;}
-    if(stick?.id===e.pointerId){e.preventDefault();deflect(e.clientX,e.clientY);return;}
-    const finger=fingers.get(e.pointerId);
-    if(!finger)return;
-    e.preventDefault();
-    const dx=e.clientX-finger.x,dy=e.clientY-finger.y;
-    finger.x=e.clientX;finger.y=e.clientY;
-    if(Math.hypot(finger.x-finger.startX,finger.y-finger.startY)>8)finger.moved=true;
-    if(fingers.size>=2) {
-      const span=pairDistance();
-      if(pinch>1 && span>1 && span!==pinch)zoom(pinch/span);
-      pinch=span;return;
-    }
-    const box=canvas.getBoundingClientRect();
-    const gain=2.6*Math.min(1,Math.max(.6,430/Math.min(box.width,box.height)));
-    look(dx*gain,dy*gain);
-  }
-  function up(e) {
-    if(stick?.id===e.pointerId)endStick();
-    if(fingers.delete(e.pointerId))pinch=pairDistance();
-  }
-  for(const el of [canvas,pad]) {
-    el.addEventListener('pointerdown',down,opts);
-    el.addEventListener('pointermove',motion,opts);
-    for(const event of ['pointercancel','pointerup','lostpointercapture'])el.addEventListener(event,up,opts);
-    const preventGesture=e=>{if(active()&&e.cancelable)e.preventDefault();};
-    for(const event of ['gesturestart','gesturechange'])el.addEventListener(event,preventGesture,{...opts,passive:false});
-  }
-  const queryChanged=()=>sync();
-  coarse?.addEventListener?.('change',queryChanged,opts);
-  window.addEventListener('blur',reset,opts);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();},opts);
   function dispose() {
-    if(disposed)return;
-    disposed=true;reset();own.abort();signal?.removeEventListener('abort',dispose);pad.remove();
+    own.abort();
+    if(poll!==null){clearInterval(poll);poll=null;}
+    globalThis.document?.documentElement?.classList?.remove('touch-controls');
+    layer.remove();
   }
-  signal?.addEventListener('abort',dispose,{once:true});
-  idlePad();sync();
-  if(signal?.aborted)dispose();
-  return {sync,reset,dispose,get detected(){return Boolean(detected||coarse?.matches);}};
+  coarse?.addEventListener?.('change',sync,on);
+  signal?.addEventListener?.('abort',dispose,{once:true});
+  sync();
+  return {sync,reset,dispose,get detected(){return Boolean(seen||coarse?.matches);}};
 }

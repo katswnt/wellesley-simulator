@@ -439,3 +439,24 @@ body[data-screen="interior"] #atlasFooter {display:none}
 .reference-gaps li a {display:flex;align-items:center;min-height:44px}
 .title-made{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .guide-credit{margin:28px auto 22px;text-align:center;font:12px "DM Sans",sans-serif}.guide-credit a{color:var(--ink)}
+
+/* Touch controls, built by touch-input.js: a paper pad with a blue knob and a Run
+   toggle at bottom left, and the action keys stacked on the right edge. */
+.touch-layer {position:absolute;inset:0;z-index:4;pointer-events:none;font-family:"DM Sans",Arial,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch-layer > * {pointer-events:auto;touch-action:none}
+.touch-pad {
+  position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px));
+  width:128px;height:128px;border-radius:50%;background:rgb(248 245 233 / .9);border:1.5px solid var(--ink);
+  box-shadow:inset 0 0 0 7px rgb(248 245 233 / .9),inset 0 0 0 8px rgb(15 61 140 / .35),0 2px 8px rgb(12 49 114 / .25);
+}
+.touch-knob {position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:var(--ink);border:2px solid var(--paper);pointer-events:none}
+.touch-run,.touch-key {
+  display:grid;place-items:center;padding:0;border-radius:50%;background:rgb(248 245 233 / .92);border:1.5px solid var(--ink);color:var(--ink);
+  font:600 12px "DM Sans",Arial,sans-serif;letter-spacing:.02em;line-height:1.1;text-align:center;box-shadow:0 2px 8px rgb(12 49 114 / .25);
+}
+.touch-run {position:absolute;left:calc(154px + env(safe-area-inset-left,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:56px;height:56px}
+.touch-run[aria-pressed="true"],.touch-key.is-down {background:var(--ink);color:var(--paper);border-color:var(--paper)}
+.touch-actions {position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
+.touch-key {width:64px;height:64px}
+.touch-key:disabled {opacity:.45}
+.touch-controls #play .actions {display:none}

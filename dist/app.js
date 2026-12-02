@@ -155,7 +155,7 @@ function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
     [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Hold R / Swing','Aim between the brackets. A diamond swings from an anchor, and a circle zips toward it. Release to let go.'],['Space twice','Double jump'],['X','Glide while airborne'],['Shift in midair','Wall run'],['Space / Z','Climb or drop from a ledge'],['Hold F','Charge a jump'],['H','Landmark circuit'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
-  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, move on the left and drag on the right to look. Pinch to zoom. Push beyond the stick rim to run. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -490,7 +490,7 @@ $('settings').onclick=async()=>{
     row.append(input);form.append(row);
   }
   const look=game.appearance;
-  setting('Camera',[['explore','Explore'],['first-person','First person'],['cinematic','Cinematic'],['poster','Portrait'],['wide','Ultrawide']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
+  setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
   setting('Hairstyle',[['ponytail','Ponytail'],['short','Short']],look.style,v=>game.setAppearance({style:v}));
   setting('Hair color',null,look.hair,v=>game.setAppearance({hair:v}));
   setting('Top',[['hoodie','Hoodie'],['tee','T-shirt']],look.top,v=>game.setAppearance({top:v}));
