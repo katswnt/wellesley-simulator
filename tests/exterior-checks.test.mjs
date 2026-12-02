@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {exteriorChecks,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs';
+
+// The scripted exterior audit, pinned. Each College footprint may be no worse than
+// it is today, on every side: a measure that is zero stays zero, and one that is not
+// may only fall. Lower a ceiling when a fix lowers the measure.
+// Columns: wall-top spikes, steep roof %, invisible-wall rays, walk-through rays,
+// window heads above their wall, sills in the ground, worst entrance-to-door gap in metres.
+const ceilings={
+  'campus-center'                           :[0,   36, 416, 13,  2,  0,     0],
+  'claflin-hall+severance-hall+tower-court' :[0, 25.5,   9, 70,  0, 36,     0],
+  'global-flora'                            :[0,  6.6,  97, 31,  0,  0,     0],
+  'pomeroy-hall'                            :[0,   45,   6,  2, 10,  0, 31.13],
+  'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 35,  6, 51,     0],
+  'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  6,     0],
+  'cheever-house'                           :[0, 36.6,  35,  2,  9,  0,     0],
+  'cazenove-hall'                           :[0, 46.2,   7,  2, 17,  0, 10.48],
+  'shepard-house'                           :[0, 14.9,   0, 57,  2,  2,     0],
+  'shafer-hall'                             :[0, 47.1,   0,  2, 11,  0, 15.84],
+  'beebe-hall'                              :[0, 44.7,   0,  0,  9,  0, 17.87],
+  'weaver-house'                            :[0,   26,  10, 18,  0, 11,     0],
+  'founders-hall+green-hall'                :[2, 25.6,  15, 21,  0,  0,     0],
+  'collins-cinema+davis-museum'             :[0, 55.3,   2,  6,  0,  0,     0],
+  'science-center'                          :[0, 30.3,   4, 28,  0,  0,     0],
+  'zeta-alpha'                              :[0, 39.8,  17,  2,  0,  0,     0],
+  'waban-house'                             :[0, 43.6,   0, 13,  0,  0,     0],
+  'clapp-library'                           :[0, 15.2,   0, 39,  0,  0,     0],
+  'billings-hall+schneider-center'          :[0, 35.6,   0, 14,  3,  0,     0],
+  'stone-davis-hall'                        :[1, 37.6,   0,  0,  0, 13,     0],
+  'fiske-house'                             :[0, 50.2,   0,  0,  0,  0,     0],
+  'jewett-arts-center'                      :[0, 21.3,   7,  6,  0, 11,     0],
+  'stone-center+health-services'            :[0, 29.2,   2,  5,  3,  5,     0],
+  'alumnae-hall'                            :[0, 29.6,   0,  0,  6,  1,     0],
+  'pendleton-east+pendleton-west'           :[4, 19.4,   0,  1,  0,  0, 12.08],
+  'physical-plant'                          :[0, 29.9,   0,  1,  1,  3,     0],
+  'munger-hall'                             :[0,  5.6,   0, 15,  0,  9,     0],
+  'science-modulars'                        :[0,    0,   0, 28,  0,  0,     0],
+  'east-lodge'                              :[0, 27.2,   0,  0,  0,  0,  0.08],
+  'cedar-lodge'                             :[0, 25.2,   0,  0,  0,  0,     0],
+  'keohane-sports-center'                   :[0, 16.3,   4,  5,  0,  0,  0.08],
+  'presidents-house'                        :[0, 22.9,   0,  2,  0,  0,     0],
+  'hallowell-house'                         :[0, 20.9,   0,  2,  0,  0,     0],
+  'casa-cervantes'                          :[0, 10.6,   0,  3,  0,  6,     0],
+  'child-study-center'                      :[0,  3.7,  15,  0,  0,  1,     0],
+  'horton-house'                            :[0,   20,   0,  0,  0,  0,     0],
+  'ridgeway-apartments'                     :[0,  0.6,   0, 19,  0,  0,     0],
+  'structure-292'                           :[0, 19.4,   0,  0,  0,  0,     0],
+  'french-house'                            :[0, 18.2,   0,  0,  0,  0,     0],
+  'nehoiden-golf-house'                     :[0,    0,  18,  0,  0,  0,     0],
+  'structure-35'                            :[1, 16.7,   0,  0,  0,  0,  0.07],
+  'childrens-center'                        :[0,  6.8,   4,  3,  2,  0,     0],
+  'college-club'                            :[0, 14.8,   0,  0,  0,  0,     0],
+  'tau-zeta-epsilon'                        :[0, 11.3,   1,  2,  0,  0,     0],
+  'homestead-instead'                       :[0, 13.3,   0,  0,  0,  0,     0],
+  'whitin-observatory'                      :[0, 12.1,   0,  1,  0,  0,     0],
+  'distribution-center'                     :[0, 10.3,   0,  0,  0,  0,     0],
+  'services-building'                       :[0,  8.7,   0,  0,  0,  0,     0],
+  'harambee-house'                          :[0,  3.3,   2,  0,  2,  0,     0],
+  'west-lodge'                              :[0,    0,   0,  7,  0,  0,     0],
+  'lake-house'                              :[0,    0,   0,  0,  0,  6,     0],
+  'davis-garage'                            :[0,    5,   0,  0,  0,  0,     0],
+  'dower-orchard'                           :[0,  2.1,   0,  1,  0,  2,     0],
+  'slater-international-center'             :[0,    0,   0,  5,  0,  0,     0],
+  'houghton-chapel'                         :[1,  1.2,   0,  1,  0,  0,  0.07],
+  'structure-288'                           :[0,  3.1,   0,  0,  0,  0,  0.08],
+  'butler-boathouse'                        :[0,  0.4,   0,  0,  0,  2,     0],
+  'campus-police'                           :[0,  1.7,   0,  0,  0,  0,     0],
+  'acorns-house'                            :[0,    0,   0,  1,  0,  0,     0],
+  'continuing-education'                    :[0,    0,   0,  1,  0,  0,     0],
+  'nehoiden-house'                          :[0,    0,   0,  0,  0,  0,  0.07],
+  'structure-284'                           :[0,    0,   0,  0,  0,  0,  0.08],
+  'structure-285'                           :[0,    0,   0,  0,  0,  0,  0.07],
+  'structure-286'                           :[0,    0,   0,  0,  0,  0,  0.08],
+  'structure-304'                           :[0,    0,   0,  0,  0,  0,  0.07],
+  'structure-305'                           :[0,    0,   0,  0,  0,  0,  0.08],
+  'structure-307'                           :[0,    0,   0,  0,  0,  0,  0.07],
+  'structure-308'                           :[0,    0,   0,  0,  0,  0,  0.08],
+  'structure-309'                           :[0,    0,   0,  0,  0,  0,  0.08],
+};
+const measures=[['spikes','wall-top spikes'],['steepRoof','% of roof steeper than 60 degrees'],['invisible','rays stopped short of any drawn wall'],
+  ['through','rays reaching a drawn wall before the outline'],['headsAbove','window heads above their wall'],['sillsBelow','window sills in the ground'],['doorGap','m from a mapped entrance to a drawn door']];
+const {rows}=exteriorChecks();
+
+test('every College footprint is measured, on every side',()=>{
+  assert.equal(rows.length,72);
+  assert.equal(new Set(rows.flatMap(r=>r.ids)).size,81);
+  for(const key of Object.keys(ceilings))assert.ok(rows.some(r=>r.key===key),key+' is no longer a College footprint');
+  // A check that goes blind passes every ceiling, so the coverage is pinned as well.
+  const sum=key=>rows.reduce((n,r)=>n+r[key],0);
+  assert.ok(sum('rays')>=23000,sum('rays')+' collision rays');
+  assert.ok(sum('windows')>=5100,sum('windows')+' windows told from the geometry');
+  assert.ok(rows.filter(r=>r.windows).length>=60,'windows are found on 60 footprints');
+  assert.ok(rows.filter(r=>r.doors!==null).length>=19,'doors can be told on 19 footprints');
+  assert.ok(sum('passageRays')>=700,'registered passages are left open, not counted');
+  for(const r of rows)assert.ok(r.rays>0||r.key==='whitin-house',r.key+' has collision rays');
+});
+
+test('no College exterior is worse than its ceiling',()=>{
+  const worse=[];
+  for(const r of rows)measures.forEach(([key,label],k)=>{
+    const limit=(ceilings[r.key]||[])[k]||0,value=r[key]||0;
+    if(value>limit+(Number.isInteger(limit)&&key!=='steepRoof'&&key!=='doorGap'?0:.051))worse.push(`${r.key}: ${value} ${label}, ceiling ${limit}`);
+  });
+  assert.deepEqual(worse,[]);
+});
+
+test('the wall-top and roof measures read a survey as described',()=>{
+  // A level ring with one sample 3 m high, over a flat slab and one upright triangle of equal area.
+  const survey={v:[0,100,0, 100,100,0, 100,130,100, 0,100,100, 0,200,0],t:[0,1,2, 0,1,4],edges:[[0,1,2,3]]};
+  assert.equal(wallSpikes(survey),1);
+  assert.equal(wallSpikes({...survey,v:survey.v.map((n,i)=>i===7?100:n)}),0);
+  assert.equal(steepRoof({v:[0,0,0,100,0,0,0,0,100,0,100,0],t:[0,1,2,0,1,3]}),50);
+  assert.equal(steepRoof(null),null);
+});
