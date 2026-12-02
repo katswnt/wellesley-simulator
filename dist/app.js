@@ -333,7 +333,7 @@ function updateEntrance(state){
   const canEnter=state.active&&state.move==='ground'&&!locked&&!directory.open&&!dialog.open;
   nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
   if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
-  world?.setEntrancePortal?.(nearPortal);
+  world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
   const candidate=nearPortal?.building??null;
   const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
   priorWalk=canEnter?{x:state.x,z:state.z}:null;
