@@ -13,6 +13,7 @@ import {artsApproaches,davisPassagePoint,davisStairPassage} from './arts-campus-
 import {davisEntrancePassage} from './modeled-entrances.js';
 // A canvas campus walk for browsers without a working WebGL context.
 // Coordinates, elevations and collision geometry come from the same map as the 3D scene.
+import {drawLabyrinthMap,classroomStones} from './garden-classroom-plan.js';
 import {createBotanicMap,nearbyBotanicCollection} from './botanic-map.js';
 import {drawWalkingTrail} from './walking-trail.js';
 import {createGreenDrive,greenDriveAprons} from './green-drive.js';
@@ -80,9 +81,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
-  let historicalWhitinHouse=false;
+  let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
   const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,...houghtonPaving].map(poly=>feature({poly}));
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
@@ -315,6 +316,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     }
     if(camX+clipRadius>26&&camX-clipRadius<415&&camZ+clipRadius>-301&&camZ-clipRadius< -61)
       gardenMap.draw(ctx,.97);
+    if(historicalLabyrinth)drawLabyrinthMap(ctx);
     if(visible(longfellowBasin)){
       ctx.fillStyle=p.water;ctx.fill(longfellowBasin.path);
       ctx.strokeStyle=p.ink;ctx.lineWidth=Math.max(.55,1/scale);ctx.stroke(longfellowBasin.path);
@@ -420,6 +422,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   };
   const world={resize,render,update(){},dispose,
     get historicalWhitinHouse(){return historicalWhitinHouse;},
+    setHistoricalLabyrinth(value){historicalLabyrinth=Boolean(value);dirty=true;},
     setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);dirty=true;},
     setWalkingTrail(points){walkingTrail=points;dirty=true;},
     setEntrancePortal(portal){

@@ -1,3 +1,4 @@
+import {classroomStones,gardenClassroom,oldLabyrinth} from './garden-classroom-plan.js';
 import {botanicBeds,botanicCollections,mirrorPondCherry} from './botanic-beds.js';
 
 // North-up, metre-registered transparent garden layer shared by the walking
@@ -36,6 +37,8 @@ export function createBotanicMap(geo){
   ctx.beginPath();ctx.ellipse(cherry.x-.9,cherry.z-1.1,2.75,2.14,-.4,0,Math.PI*2);
   ctx.fillStyle='#abb96a';ctx.fill();
   ctx.beginPath();ctx.arc(cherry.x,cherry.z,.56,0,Math.PI*2);ctx.fillStyle='#324d2e';ctx.fill();
+  ctx.fillStyle='#9d988d';
+  for(const stone of classroomStones){trace(stone,true);ctx.fill();}
   ctx.globalCompositeOperation='destination-out';ctx.fillStyle=ctx.strokeStyle='#000';ctx.lineJoin=ctx.lineCap='round';
   for(const p of geo.paths){if(p.points.length<2)continue;trace(p.points,false);ctx.lineWidth=(p.width||2)+.4;ctx.stroke();}
   for(const item of [...geo.water,...geo.buildings]){trace(item.poly,true);ctx.fill();}
@@ -46,5 +49,9 @@ export function nearbyBotanicCollection(x,z){
   let nearest=null,min=36;
   for(const b of botanicCollections){const distance=Math.hypot(x-b.x,z-b.z);if(distance<min){nearest=b;min=distance;}}
   if(Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)<Math.min(min,21))return mirrorPondCherry;
+  for(const site of [gardenClassroom,oldLabyrinth]){
+    const d=Math.hypot(x-site.x,z-site.z);
+    if(d<9&&d<min){nearest=site;min=d;}
+  }
   return nearest;
 }

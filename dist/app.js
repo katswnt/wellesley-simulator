@@ -302,6 +302,7 @@ async function enter(resume=false,building=null,view=null,{hoopRequested=false}=
     if(!resume){
       historicalWhitinHouse=Boolean(view?.historicalWhitinHouse||building?.id==='whitin-house');
       world.setHistoricalWhitinHouse?.(historicalWhitinHouse);
+      world.setHistoricalLabyrinth?.(Boolean(view?.historicalLabyrinth));
       $('houseHistory').textContent=historicalWhitinHouse?'Whitin House · 2023 | Return to today':'See Whitin House in 2023';
     }
     screen('play');inGame=true;world.resize();campusClock.tick(true);

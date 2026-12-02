@@ -34,6 +34,8 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 
 ## Ship checklist
 
+- [ ] Review the named outdoor spaces around each signature building, starting with Harris Courtyard, Founders Terrace and Alumnae Valley. The [outdoor review](EXTERIOR-NOTES.md#named-outdoor-spaces) records coverage and the next viewpoints. Track each building entrance and the space reached through it.
+
 The published campus-simulator checklist, worked through in December 2026. Done: own first screen (a walking reel), HUD, typeface and touch controls; hoop rolling as the signature mechanic; no copied code, photographs or map tiles; original explorer and bicycle; multiplayer, swing, glide, wall run, double and charged jump and the landmark circuit removed; loading bar; reload notice for a lost graphics context; unofficial statement; `DESIGN.md`; boot check before every deploy; rollback path.
 
 Still open:

@@ -264,6 +264,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
       ['wins',r=>r.windows||'-',6],['above',r=>r.windows?r.headsAbove:'-',6],['inGrnd',r=>r.windows?r.sillsBelow:'-',7],['doors',r=>r.doors??'?',6],['doorGap',r=>r.doorGap??'?',8]];
     console.log(cols.map(([name,,w])=>name.padEnd(w)).join(''));
     for(const r of rows)console.log(cols.map(([,get,w])=>String(get(r)).padEnd(w)).join(''));
+    console.log('For named gardens, terraces and their approaches, see EXTERIOR-NOTES.md#named-outdoor-spaces.');
     console.log(`${rows.length} College footprints in ${Math.round(performance.now()-started)} ms. seen: looked at by the earlier visual audit. invis/thru: rays stopped more than ${limits.gap} m before, or reaching, a drawn wall. wins -: no window can be told from the geometry. doors ?: this exterior draws its doors where they cannot be told apart.`);
   }
 }

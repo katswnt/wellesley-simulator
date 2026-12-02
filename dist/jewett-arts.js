@@ -1,3 +1,4 @@
+import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
 import {campusStairHeight} from './campus-stairs.js';
 import {Batch,triangles} from './landscape-kit.js';
@@ -147,9 +148,15 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   for(const v of [passageLeft,passageRight])block(18.3,v,19.02,.19,50.12,50.39,precast);
   block(18.3,-29.26,18.89,10.25,50.27,50.37,shadow);
   for(let i=0;i<15;i++)block(9.0+i*1.32,-29.16,.16,10.28,50.10,50.38,precast);
-  facade(trim,27.79,-36.18,27.79,-21.95,50.5,53.12,glass);
-  for(let i=0;i<=8;i++)block(27.84,-36.18+i*1.775,.09,.072,50.46,53.19,precast);
-  block(27.84,-29.1,.25,14.58,50.41,50.54,precast);
+  // Seen from the upper court, the narrower glazed entrance is raised above
+  // the stair opening. A small incised stone is set into the brick below it.
+  const centerV=-29.16,doorWidth=6.25;
+  facade(trim,27.79,centerV-doorWidth/2,27.79,centerV+doorWidth/2,51.17,53.25,glass);
+  for(let i=0;i<=4;i++)block(27.84,centerV+(i/4-.5)*doorWidth,.09,.065,51.15,53.26,precast);
+  block(27.84,centerV,.25,doorWidth+.22,51.10,51.19,precast);
+  block(27.84,centerV,.24,3.45,50.75,50.99,precast);
+  const label=[[1.65,50.755],[-1.65,50.755],[-1.65,50.985],[1.65,50.985]];
+  addDoorwayLettering(scene,label.map(([dv,y])=>point(27.968,y,centerV+dv)),'JEWETT ARTS CENTER');
   if(!asBuilt){
     const s1=-41.5,s2=-17.0;
     lid([[8.84,s1],[27.75,s1],[27.75,s2],[8.84,s2]],53.34);

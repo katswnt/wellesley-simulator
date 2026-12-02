@@ -27,6 +27,20 @@ below are enough to find any of them again.
   View only exists where the camera went, so building backs and enclosed
   courtyards are often blank.
 
+## Named outdoor spaces
+
+The December 2 review of build `6574295` started with places named by the College. The building-footprint audit and the roof comparisons cover different questions. The same building can have a recognizable front and an incomplete garden behind it.
+
+For each precinct, list the neighboring courts, terraces, greens, stairs and entrances from the College map, landscape plans or a current visitor guide before opening the model. Check the location and date of the source, then record what a walker would recognize. Compare one eye-level view approaching the place and one from inside looking back. Follow the approach to the far end, including the landing or door. Record which features were visible in the source, which appear in the build, and anything obscured or unlocated. A roof comparison, an unobstructed route or a nearby landmark label can support its own finding. Leave the visual review open until the identifying features have been compared at the site.
+
+| Place | Evidence in the release candidate | Question for the next walk |
+| --- | --- | --- |
+| Jane Freund Harris Courtyard | The enclosed lawn, drives and arches have geometry and traversal tests. The garden's stone seating and planting did not have their own comparison. | Match the restored garden from an arch and from the seating area. The campus photo tour shows a separate narrow stair. Its precise location is still open. [College photograph, item 133](https://magazine.wellesley.edu/issues/fall-2025/129-136-woods-and-waters) · [Campus photo tour](https://storymaps.arcgis.com/stories/f68a522666724cf4ae3e6e9e23b5b7eb) |
+| Founders Terrace | The landscape plan identifies a separate terrace beside Founders and describes stone, bluestone and lawn. The previous check of the east retaining wall leaves the terrace itself unverified. | Compare its lawn panel, edge and grade with a current photo from the terrace. Use the historic drawing to identify the place. [College landscape plan, p. 15](https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=15) |
+| Alumnae Valley | The map identifies the valley and a modeled walk follows the lawn between Wang and Alumnae Hall. The separate Wang review covered the building and its entrance. | From the valley path, compare the wet meadows, shallow marshes and their relationship to the playing field. [College landscape photograph, item 134](https://magazine.wellesley.edu/issues/fall-2025/129-136-woods-and-waters) |
+| Davis–Jewett museum court | The court and upper landing have measured terrain profiles, a walk test and a check on the Collins café planting. | Keep the view into the court and the return climb in the same review as the buildings. [Davis Museum and Cultural Center](https://www.wellesley.edu/davismuseum/about/building) |
+| Edible Ecosystem Teaching Garden | Individually modeled beds, stone edging, planting and clear path centers have tests. | Check the visitor's view into the beds from the entrance when updating the plantings. [College garden photograph, item 135](https://magazine.wellesley.edu/issues/fall-2025/129-136-woods-and-waters) |
+
 ## Two things to know before reading
 
 - **Most Commons coverage is a single photographic run on 2 July 2011** (the

@@ -1,6 +1,7 @@
 import {collegeBuildingIndex,simpsonBuildings} from './college-building-index.mjs';
 import {makeChecklist,sculptureGuide} from './structure-checklist.mjs';
 import {mkdir, writeFile} from 'node:fs/promises';
+import {extraordinaryGems} from '../dist/extraordinary-gems.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {places} from '../dist/places.js';
 import {geo} from '../dist/map-data.js';
@@ -173,6 +174,7 @@ const societyHouse = `<section id="tze"><h2>Inside Tau Zeta Epsilon</h2>
 <figure><a href="../?visit=tze-stage"><img loading="lazy" decoding="async" src="../assets/inside-tze-stage.webp" width="560" height="379" alt="The raised timber stage, its burgundy curtains and the recessed gallery with diamond-pattern railing."></a><figcaption>${link('../?visit=tze-stage','Face the stage and gallery')}</figcaption></figure></div>
 <p>The ${link('../?visit=tze-dining','dining room')}, ${link('../?visit=tze-kitchen','industrial kitchen')} and ${link('../?visit=tze-storage','storage room')} illustrate spaces the alum remembers. Their layouts and fittings are estimates. ${link('https://www.tauzetaepsilon.org/','Tau Zeta Epsilon Society')}</p></section>`;
 
+const gemsGuide = `<section id="extraordinary-gems"><h2>Extraordinary Gems</h2><p>Walk the eight places in the Paulson Initiative’s ${link('https://storymaps.arcgis.com/stories/f68a522666724cf4ae3e6e9e23b5b7eb','campus photo tour')}. Each link opens the simulator at that stop.</p><ol>${extraordinaryGems.map(([id,name,description])=>`<li>${link('../?visit='+id+'&light=day',name)}. ${escape(description)}</li>`).join('')}</ol></section>`;
 const gardenGuide = '<section id="outdoor-planting"><h2>Outdoor Botanic Gardens</h2><p>'+link('../?visit=botanic-gardens&light=day','Walk into the Edible Ecosystem Teaching Garden')+' to see the stone-edged beds. '+link('../?outside=global-flora','Walk to the green visitor-center door')+' or compare its canopy and climbing plants in the '+link('structures/#visitor-center-planting','visitor-center checklist')+'. The outdoor model also includes the dwarf conifers at Creighton, the shrubs near Mirror Pond, Molly’s Garden, Rhododendron Dell and the Bog Garden. The beds follow the aerial and the College’s garden maps. Individual plant sizes and flowering stages are approximations.</p><p>'+link('../?visit=mirror-pond-cherry&light=day','Walk to the Shidare-Yoshino weeping cherry by Mirror Pond')+'. The College’s photographs show the long branches hanging down almost to the lawn. The model shows the tree in leaf. The stem position and diameter come from the 2022 garden inventory. '+link('https://storymaps.arcgis.com/stories/f68a522666724cf4ae3e6e9e23b5b7eb','College tree photographs')+' · '+link('https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/2/753','Garden inventory record')+'</p><p>'+link('https://wellesley.gardenexplorer.org/','College plant collections and map')+' · '+link('https://magazine.wellesley.edu/issues/fall-2025/gardens-without-borders','Teaching garden photographs')+'</p></section>';
 const modelViews = `<section id="campus-details"><h2>At street level</h2><div class="field-views">${Object.entries(exteriorViews).map(([id,view])=>
   `<figure><a href="../?visit=${id}&amp;light=${view.light??'day'}"><img loading="lazy" decoding="async" src="../assets/view-${id}.webp" width="768" height="432" alt="${escape(view.name)} in the simulator"></a><figcaption>${link('../?visit='+id+'&light='+(view.light??'day'),view.name)}</figcaption></figure>`
@@ -183,7 +185,7 @@ const overview = page({
   title:'Wellesley College rooms and campus landmarks · Wellesley Simulator field guide',
   description:'Find Wellesley College residence halls, classrooms, gardens and campus landmarks to visit in the independent 3D campus simulator.',
   route:'/field-guide/', fromRoot:'../',
-  content:'<h1>Wellesley College field guide</h1>'+comingSoon+'<p>Explore the rooms, gardens and landmarks of Wellesley College in Massachusetts. For photographic views on campus, visit the <a href="https://www.wellesley.edu/admission-aid/connect-with-wellesley/virtual-visits-and-sessions/virtual-tour">College’s virtual tour</a>.</p>'+walks+societyHouse+interiorComparisons+modelViews+gardenGuide+satellite+interiors+cards+sculptureGuide()+exteriorIndex+roofComparison
+  content:'<h1>Wellesley College field guide</h1>'+comingSoon+'<p>Explore the rooms, gardens and landmarks of Wellesley College in Massachusetts. For photographic views on campus, visit the <a href="https://www.wellesley.edu/admission-aid/connect-with-wellesley/virtual-visits-and-sessions/virtual-tour">College’s virtual tour</a>.</p>'+walks+societyHouse+interiorComparisons+gemsGuide+modelViews+gardenGuide+satellite+interiors+cards+sculptureGuide()+exteriorIndex+roofComparison
 });
 const guides = new Map([['', overview]]);
 const guideText = {

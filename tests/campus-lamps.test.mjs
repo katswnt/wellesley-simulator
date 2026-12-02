@@ -46,6 +46,12 @@ test('all street-level views start outdoors and face the advertised campus featu
       assert.ok(Math.hypot(target[0]-mirrorPondCherry.x,target[1]-mirrorPondCherry.z)<.1,'cherry view faces the inventory stem');
       continue;
     }
+    const gardenTargets={'betsys-garden-classroom':[208.13,-187.86],'mollys-garden':[45,-215],'woodland-labyrinth':[39.21,-237.3]};
+    if(gardenTargets[id]){
+      const [x,z]=gardenTargets[id];
+      assert.ok(Math.hypot(target[0]-x,target[1]-z)<7,id+' looks into the mapped garden');
+      continue;
+    }
     if(kind==='garden'){
       assert.ok(Math.hypot(target[0]-195.8,target[1]+200.9)<2,id+' teaching garden');
       continue;

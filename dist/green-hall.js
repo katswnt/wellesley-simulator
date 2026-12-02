@@ -1,3 +1,4 @@
+import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
 import {addFoundersClimbers} from './facade-climbers.js';
 import {foundersEntry} from './founders-entry.js';
@@ -124,12 +125,16 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     arch(f,t,base,w-.38,h-.30,.099,'#746b60');
     if(grand){
       window(f,t,base+h*.52,w*.42,1.46,2,.115);
+      const lintel=base+3.04;
+      block(f,t,lintel,w-.47,.37,.194,limestone,.060);
+      const corners=[[t-w*.42,lintel+.012],[t+w*.42,lintel+.012],[t+w*.42,lintel+.35],[t-w*.42,lintel+.35]];
+      addDoorwayLettering(scene,corners.map(([u,y])=>f.pt(u,y,.20)),'HETTY · H · R · GREEN · HALL');
       for(const sign of [-1,1]){
         const c=t+sign*w*.20;
         arch(f,c,base+.045,w*.365,2.82,.14,'#ab9f87');
-        arch(f,c,base+.085,w*.31,2.67,.16,'#3e342b');
+        arch(f,c,base+.085,w*.31,2.67,.16,'#36433b');
         for(let col=-1;col<=1;col++)for(let row=0;row<3;row++)
-          f.rect(trim,c+col*.31-.103,c+col*.31+.103,base+.24+row*.58,base+.65+row*.58,.172,'#574637');
+          f.rect(trim,c+col*.31-.103,c+col*.31+.103,base+.24+row*.58,base+.65+row*.58,.172,'#46544a');
         f.rect(trim,c-.035,c+.035,base+1.10,base+1.27,.18,'#a99b71');
       }
     }else{
