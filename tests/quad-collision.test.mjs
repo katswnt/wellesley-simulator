@@ -4,14 +4,14 @@ import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
-import {arcade,arcadeCeiling,arcadePiers,arcadePoint,cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
+import {arcade,arcadeBackings,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadePiers,arcadePoint,arcadeRear,cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
 
 // The same union world.js walks against: present outlines, less their holes, plus the Quad's turrets and flues.
 const halls=[40,41,39,42],ground=(x,z)=>sampleGrid(geo.dem,x,z);
-const solids=geo.buildings.map(currentBuildingFootprint).concat(quadBlocks,arcadePiers).filter(b=>b.poly.some(p=>p[0]>-262&&p[0]<-105&&p[1]>-320&&p[1]<-182));
+const solids=geo.buildings.map(currentBuildingFootprint).concat(quadBlocks,arcadePiers,arcadeBackings).filter(b=>b.poly.some(p=>p[0]>-262&&p[0]<-105&&p[1]>-320&&p[1]<-182));
 const solid=(x,z,margin=0)=>solids.some(b=>(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
 const scene=new Group(),batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(key=>[key,new Batch()]));
 for(const i of halls)addHazardQuad(geo.buildings[i],ground,batches);
@@ -79,21 +79,47 @@ test('all eight lawn arches enter the covered Quad gallery, with a clear walk al
   for(const front of [1,-1]){
     const {start,span,n}=arcade(front);
     for(let i=0;i<n;i++){
-      // The lawn openings and longitudinal gallery are verified. The rear
-      // opening layout facing the Central Street circle is still provisional.
-      const t=start+(i+.5)*span,a=arcadePoint(t,2),b=arcadePoint(t,-6);
+      const t=start+(i+.5)*span,a=arcadePoint(t,2),b=arcadePoint(t,-2.4);
       openLine(a,b);openLine(b,a);
       assert.equal(quadFloor(...b,ground),49.315);
       assert.equal(quadFloor(...a,ground),null);
+      const backing=arcadePoint(t,arcadeBackingDepth),dist=Math.hypot(backing[0]-a[0],backing[1]-a[1]);
+      const dx=(backing[0]-a[0])/dist,dz=(backing[1]-a[1])/dist;
+      const wall=drawn(...a,dx,dz,dist+.1),collision=stopped(...a,dx,dz,dist+.1);
+      assert.ok(wall&&Math.abs(wall.distance-dist)<.12,'the lawn opening ends at the inset wall');
+      assert.ok(collision!==null&&Math.abs(collision-dist)<.08,'the inset wall stops the walker at the drawn face');
       const pier=arcadePoint(start+(i+.05)*span,-.25);
       assert.ok(solid(...pier,.35),'the lawn-side stone pier stops the walker');
     }
   }
-  for(const d of [-2,-7,-12]){
+  for(const d of [-1.4,-2.4,-3.1]){
     const a=arcadePoint(-209,d),b=arcadePoint(-161,d);
     openLine(a,b);openLine(b,a);
   }
   assert.equal(geo.buildings.filter(b=>quadOutline(b)!==b).length,4);
+});
+
+test('the single Central Street gate admits a walker and has solid wings and a low head',async()=>{
+  const {campusCollision}=await import('../dist/world.js'),rules=campusCollision(ground);
+  const {passageCenter,passageHalf,head}=arcadeGate;
+  const south=arcadePoint(passageCenter,3),north=arcadePoint(passageCenter,-18);
+  const distance=Math.hypot(north[0]-south[0],north[1]-south[1]);
+  const dx=(north[0]-south[0])/distance,dz=(north[1]-south[1])/distance;
+  assert.equal(drawn(...south,dx,dz,distance),undefined);
+  assert.equal(drawn(...north,-dx,-dz,distance),undefined);
+  for(let d=3;d>=-18;d-=.1){
+    const p=arcadePoint(passageCenter,d);
+    assert.ok(rules.canTraverse(...p,rules.hAt(...p)),`gate passage clear at depth ${d}`);
+  }
+  for(const t of [passageCenter-passageHalf-.15,passageCenter+passageHalf+.15,-201,-167]){
+    const start=arcadePoint(t,arcadeRear-2),stop=arcadePoint(t,arcadeRear-.12);
+    const len=Math.hypot(stop[0]-start[0],stop[1]-start[1]);
+    const hit=drawn(...start,(stop[0]-start[0])/len,(stop[1]-start[1])/len,len+.2);
+    assert.ok(hit&&Math.abs(hit.distance-len)<.35,'the gate leaf and the rear wings are solid');
+    assert.ok(rules.solid(...arcadePoint(t,arcadeRear+.12)));
+  }
+  const p=arcadePoint(passageCenter,-8);
+  assert.ok(rules.solid(...p,.35,head-1.5),'the gate passage has a lintel');
 });
 
 test('the arcade deck supports a player above its open passage',async()=>{
@@ -156,7 +182,7 @@ test('no drawn wall covers a turret face: from open ground three metres off its 
   });
   // The outline may not swallow the faces instead: each shaft keeps the arc of ground it is seen from.
   assert.deepEqual(open,{'Beebe Hall 0':0,'Beebe Hall 1':23,'Beebe Hall 2':49,'Beebe Hall 3':28,'Shafer Hall 0':27,'Shafer Hall 1':17,'Shafer Hall 2':34,'Shafer Hall 3':52,
-    'Cazenove Hall 0':31,'Cazenove Hall 1':51,'Cazenove Hall 2':33,'Cazenove Hall 3':0,'Pomeroy Hall 0':52,'Pomeroy Hall 1':32,'Pomeroy Hall 2':12,'Pomeroy Hall 3':26});
+    'Cazenove Hall 0':31,'Cazenove Hall 1':51,'Cazenove Hall 2':14,'Cazenove Hall 3':0,'Pomeroy Hall 0':52,'Pomeroy Hall 1':32,'Pomeroy Hall 2':12,'Pomeroy Hall 3':23});
   // Standing before each Quad door, the whole canted face beside it is in view, quoin edge to quoin edge.
   for(const [name,side] of [['Beebe Hall',1],['Shafer Hall',-1]]){
     const {centers,door}=pavilions[name],[x,z]=centers[side>0?1:0],eye=[x+side*(1.74+8.98),door];

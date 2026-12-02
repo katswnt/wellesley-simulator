@@ -54,20 +54,35 @@ export function quadOutline(building){
 
 // Stations run east along the slightly angled courtyard facade. Negative depth is north.
 export const arcadeRear=-13.93,arcadePierDepth=.78,arcadeCeiling=53.42;
+export const arcadeBackingDepth=-3.85;
+export const arcadeGate={center:-183.65,half:2.35,passageCenter:-183.12,passageHalf:.68,head:51.19};
 export const arcadePoint=(t,d)=>[t+.019*d,outer(t)+d];
 const west=arcade(1).start,east=arcade(-1).end;
 const rectangle=(l,r,d0,d1)=>[arcadePoint(l,d0),arcadePoint(r,d0),arcadePoint(r,d1),arcadePoint(l,d1)];
 export const arcadePaving=rectangle(west,east,.12,arcadeRear-.12);
 export const arcadeDeck={name:'Hazard Quad arcade',poly:arcadePaving,soffit:arcadeCeiling,roofY:53.51};
+export const arcadeGateApproach=rectangle(arcadeGate.passageCenter-1.5,arcadeGate.passageCenter+1.5,arcadeRear-.12,-20.25);
+export const arcadeGateHeader={name:'Hazard Quad gate',roofY:59.13,soffit:arcadeGate.head,
+  poly:rectangle(arcadeGate.passageCenter-arcadeGate.passageHalf,arcadeGate.passageCenter+arcadeGate.passageHalf,arcadeBackingDepth,arcadeRear-.12)};
+// Keep just the single documented opening through the north link. The inset
+// pedestrian leaf is on the east side of the large gate as seen from the road.
+export function arcadeWallSpans(start,end,center,half){
+  return [[start,Math.min(end,center-half)],[Math.max(start,center+half),end]].filter(([l,r])=>r>l);
+}
+// The 1922 courtyard photograph shows an open gallery in front of this wall.
+// Its line follows the setback of the upper facade and shallow gallery roof.
+export const arcadeBackings=[1,-1].flatMap(front=>{
+  const {start,end}=arcade(front),hall=front>0?'Cazenove Hall':'Pomeroy Hall';
+  return arcadeWallSpans(start,end,arcadeGate.passageCenter,arcadeGate.passageHalf).map(([l,r])=>
+    ({name:'',hall,roofY:59.13,poly:rectangle(l,r,arcadeBackingDepth,arcadeRear-.12)}));
+});
 export const arcadePiers=[];
 for(const front of [1,-1]){
   const {start,n,span}=arcade(front);
   for(let i=0;i<n;i++){
     const edge=start+i*span,pier=span*.105,hall=front>0?'Cazenove Hall':'Pomeroy Hall';
     for(const [l,r] of [[edge,edge+pier],[edge+span-pier,edge+span]]){
-      for(const [d0,d1] of [[.12,.12-arcadePierDepth],[arcadeRear-.12,arcadeRear-.12+arcadePierDepth]]){
-        arcadePiers.push({name:'',hall,poly:rectangle(l,r,d0,d1),roofY:arcadeCeiling});
-      }
+      arcadePiers.push({name:'',hall,poly:rectangle(l,r,.12,.12-arcadePierDepth),roofY:arcadeCeiling});
     }
   }
 }

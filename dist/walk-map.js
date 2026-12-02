@@ -4,7 +4,7 @@ import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridg
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {houghtonPaving} from './campus-stairs.js';
-import {arcadePaving,arcadePiers} from './quad-plan.js';
+import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers} from './quad-plan.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {traceContours} from './drawn-map.js';
 import {mungerCourtBarrier} from './munger-court.js';
@@ -82,11 +82,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers,arcadeBackings,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
-  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,...houghtonPaving].map(poly=>feature({poly}));
+  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving].map(poly=>feature({poly}));
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
   const davisUnderpass=makePath([davisPassagePoint(1.55,0),davisPassagePoint(22.1,0)],false);
   const towerPassages=makeTowerPassages(),towerWays=towerPassageLines.map(points=>feature({points}));

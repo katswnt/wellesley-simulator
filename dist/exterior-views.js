@@ -22,6 +22,7 @@ export const exteriorViews={
   'clapp-library-front':{name:'Clapp Library’s portico',arrival:[-52.53,145.87],target:[-59.88,161.98],pitch:-.235},
   'global-flora-exterior':{name:'Global Flora from the courtyard',arrival:[294,-55],target:[289,-37],pitch:-.14},
   'whitin-exterior':{name:'Whitin Observatory from the northwest',arrival:[211.8,-217.5],target:[228.2,-210.2],pitch:-.10},
+  'hazard-quad-gate':{name:'Cazenove–Pomeroy gate from Central Street',arrival:[-183.964,-324.049],target:[-183.385,-293.579],pitch:-.066},
   'beebe-college-road':{name:'Beebe Hall from College Road',arrival:[-254.6,-180.5],target:[-222.5,-205.5],pitch:-.23},
   'founders-hall-entry':{name:'Founders Hall entrance',buildingId:'founders-hall',arrival:[-12.36,46.45],target:[-15.19,54.17],pitch:-.26},
   'shakespeare-house':{name:'Shakespeare Society House',arrival:[-186.90,-10.43],target:[-204.93,-19.04],pitch:-.09},
