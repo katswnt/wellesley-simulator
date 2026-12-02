@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {geo} from '../dist/map-data.js';
+import {pendletonChemistryArch} from '../dist/pendleton-site.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
@@ -44,7 +45,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -94,4 +95,19 @@ test('Davis preserves its map entrance while clearing the modeled overhang, not 
     assert.equal(walker.canOccupy(q.x,q.z,grounded(q.x,q.z)),false);
   }
   assert.equal(davisEntrancePassage(-136,-38,43),false);
+});
+
+test('the Pendleton East footway ends on the low wing and admits the walker at its shared wall vertex',()=>{
+  const walkway=geo.paths.find(p=>p.osmWay===543827737),p=modeledEntrances.find(e=>e.buildingId==='pendleton-east');
+  assert.deepEqual(p.door,walkway.points.at(-1));
+  const wing=geo.buildings[roomBuildingById.get(p.buildingId).footprint];
+  assert.ok(wing.poly.some(([x,z])=>Math.hypot(x-p.door[0],z-p.door[1])<.02));
+  for(let depth=.6;depth<=8;depth+=.2){
+    const {x,z}=along(p,depth);
+    assert.deepEqual(nearestPortal(x,z)?.door,p.door);
+    assert.ok(walker.canOccupy(x,z,grounded(x,z)));
+  }
+  assert.equal(nearestPortal(...pendletonChemistryArch),null,'the infilled Chemistry arch is not a walk-in');
+  const north=roomBuildingById.get(p.buildingId);
+  assert.deepEqual(nearestPortal(...north.arrival).door,north.door);
 });

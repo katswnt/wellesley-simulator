@@ -76,23 +76,29 @@ export const academicExteriorReview = [
     source: 'https://commons.wikimedia.org/wiki/File:Pendleton_Hall_-_Wellesley_College_-_DSC09683.JPG',
     references: [
       ['College directions to the Pendleton East atrium','https://www1.wellesley.edu/sites/default/files/assets/departments/studentlife/classdeans/orientationprogram_2013_final.pdf#page=11'],
+      ['College chemistry history, figure 6a: the small arch below the east dormer','https://www1.wellesley.edu/sites/default/files/assets/departments/chemistry/files/sciencecenterhistory.pdf#page=22'],
+      ['Mapped footway to the low east wing','https://www.openstreetmap.org/way/543827737'],
+      ['Historic CHEMISTRY door and carved laboratory emblem, 2011','https://commons.wikimedia.org/wiki/File:Pendleton_Hall_-_Wellesley_College_-_DSC09684.JPG'],
       ['Economics Department photograph of the Quad frontage','https://www1.wellesley.edu/sites/default/files/assets/departments/economics/files/newsletter_2022-2023_final.pdf#page=1']
     ],
     observed: 'The College directs visitors to the middle door from the Academic Quad for the East atrium. Daderot’s 2011 photograph of the shared Quad frontage shows a recessed pointed entrance flanked by wall lanterns, tall rectangular window groups divided by pale stone, and projecting brick gables.',
     flora: 'Mature deciduous trunks frame the frontage. Paths meet across the open grass and a lower mass of shrubs sits beside the steps. The Economics Department’s 2022–23 cover also shows the facade through the Quad canopy.',
-    comparison: 'The viewpoint stands on the Academic Quad lawn facing the gabled brick range and mature trees. The simulated facade repeats small arched windows along the wall. The large stone-divided windows and carved middle portal remain approximate.',
+    comparison: 'The viewpoint stands on the Academic Quad lawn facing the gabled brick range and mature trees. The footway to the low east wing reaches a green door in a pale stone arch, below the surveyed dormer. A small simulator plaque beside the door names Pendleton East. Its joinery and dimensions are approximate. The rest of the simulated facade repeats small arched windows. The large stone-divided windows and carved middle portal remain approximate.',
     nextComparison: 'Model the larger rectangular window groups and the recessed, stone-framed middle entrance.',
     status: 'checked'
   },
   {
     id: 'pendleton-west',
-    references: [['KieranTimberlake project gallery','https://kierantimberlake.com/work/pendleton-west/']],
+    references: [['KieranTimberlake project gallery','https://kierantimberlake.com/work/pendleton-west/'],
+      ['Original and renovated Quad-side door positions, Architectural Record, p. 106','https://margueriterodgers.com/wp-content/uploads/2023/11/2017.11-Architectural-Record-Pendleton-West-Addition-and-Renovation-at-Wellesley-College-by-.pdf#page=4'],
+      ['CHEMISTRY and laboratory emblem, photographed before renovation','https://commons.wikimedia.org/wiki/File:Pendleton_Hall_-_Wellesley_College_-_DSC09684.JPG'],
+      ['College photograph of the surviving stone arch, November 2021','https://www.wellesley.edu/news/wellesley-college-responds-to-supreme-court-decision-on-race-conscious-admissions-reiterates-commitment-to-inclusive-excellence']],
     viewLabel: 'View from the east terrace',
     walks: [['Walk in through the glazed terrace door','outside=pendleton-west&room=pendleton-west-rehearsal-hall']],
     source: 'https://margueriterodgers.com/wp-content/uploads/2023/11/2017.11-Architectural-Record-Pendleton-West-Addition-and-Renovation-at-Wellesley-College-by-.pdf#page=5',
     observed: 'The 2017 addition has a tall gridded glass face at the end of a stone-paved terrace, alongside the older masonry wing.',
     flora: 'Low planted beds interrupt the hard terrace surface, with tree crowns just beyond the outside edge.',
-    comparison: 'The east terrace view shows three glazed storeys, the taller rehearsal volume behind, the brick wing on the left and the wooded slope on the right. The 2021 USGS returns locate both roof planes. Paving, handrails and planting are approximated from the 2017 photographs.',
+    comparison: 'The east terrace view shows three glazed storeys, the taller rehearsal volume behind, the brick wing on the left and the wooded slope on the right. The 2021 USGS returns locate both roof planes. Paving, handrails and planting are approximated from the 2017 photographs. On the older Quad facade, the former Chemistry entrance retains its stone surround and carved name above pale infill. The lettering and laboratory emblem are drawn from the 2011 detail photo.',
     status: 'checked'
   },
   {

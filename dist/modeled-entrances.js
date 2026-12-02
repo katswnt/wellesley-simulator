@@ -1,3 +1,4 @@
+import {pendletonQuadDoor} from './pendleton-site.js';
 import {kaoUpperEntrance} from './kao-site.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
@@ -8,6 +9,7 @@ export const modeledEntrances=[
   {buildingId:'health-services',...kaoUpperEntrance,roomId:'health-services-kao-upper-seating',view:'terrace',approachLabel:'Walk in from the terrace'},
   // Beebe's recessed green arch faces east onto the Quad, south of the ramp.
   {buildingId:'beebe-hall',door:[-212.485,-211.70],arrival:[-209.285,-211.70],cameraArrival:[-206.6,-211.70],pitch:-.208,roomId:'beebe-hall-bedroom-and-hall',view:'hallway',approachLabel:'Walk in through the Quad door'},
+  {buildingId:'pendleton-east',...pendletonQuadDoor,approachLabel:'Walk in from the Academic Quad'},
   // The 2017 addition opens onto the east terrace. The game connects that
   // public entrance to the rehearsal-hall visit.
   {buildingId:'pendleton-west',door:[-72.95,-95.06],arrival:[-69.75,-95.06],roomId:'pendleton-west-rehearsal-hall',approachLabel:'Walk in from the east terrace'},

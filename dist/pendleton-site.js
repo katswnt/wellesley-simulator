@@ -40,3 +40,14 @@ export function pendletonGuard(x,z,feet=-Infinity){
   if(x< -73.2||x> -52.1||z< -103.92||z> -100.39||feet>pendletonTerraceLevel+1.05)return false;
   return (z< -103.58&&x< -55.8)||(Math.abs(z+100.63)<.13&&x> -66.12);
 }
+
+// The low east wing and its arched Quad door appear in the College history,
+// figure 6a. OSM footway 543827737 ends directly on the wall under the dormer.
+export const pendletonQuadDoor={door:[30.1,-53.2],arrival:[28.35,-50.52]};
+export function isPendletonQuadDoor(x,z){
+  return Math.hypot(x-pendletonQuadDoor.door[0],z-pendletonQuadDoor.door[1])<.1;
+}
+
+// Center of the former Quad door, fraction 0.53 along the south wall in the
+// pre-renovation plan relative to its west corner and the angled east wing.
+export const pendletonChemistryArch=[-38.5,-76.36];

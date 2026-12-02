@@ -20,6 +20,8 @@ import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
 import {addHazardQuad} from './quad-exteriors.js';
 import {addPendletonWest} from './pendleton-west.js';
+import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
+import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
 import * as T from './vendor/three.module.min.js';
 import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles } from './landscape-kit.js';
@@ -219,10 +221,15 @@ export function buildCampus(scene,geo,hAt) {
     let longest=0, longestSide=null;
     const floors=Math.max(1,Math.round((h-1.5)/(modern?4.2:3.65)));
     const rise=(h-1.1)/floors,glazing=Math.max(1.2,Math.min(3.2,rise-1.1)),width=modern?2.75:1.54;
-    const rings=[poly,...b.holes??[]],crest=Math.max(...poly.map(p=>hAt(...p)));
+    // A surveyed split in the straight east wing lands exactly on the footway
+    // endpoint. Treat the two collinear wall segments as a single facade so
+    // the doorway spans their seam and its window grid shares one floor datum.
+    const facadePoly=index===48?poly.filter(p=>!isPendletonQuadDoor(...p)):poly;
+    const rings=[facadePoly,...b.holes??[]],crest=Math.max(...poly.map(p=>hAt(...p)));
     const entrances=entranceSites(index).map(p=>nearestFace(rings,...p)).filter(site=>site.distance<=3);
+    const formerChemistryDoor=index===48?nearestFace(rings,...pendletonChemistryArch):null;
     for(const ring of rings){
-      const signed=ring.reduce((s,p,i)=>{const q=ring[(i+1)%ring.length];return s+p[0]*q[1]-q[0]*p[1];},0)*(ring===poly?1:-1);
+      const signed=ring.reduce((s,p,i)=>{const q=ring[(i+1)%ring.length];return s+p[0]*q[1]-q[0]*p[1];},0)*(ring===facadePoly?1:-1);
       for(let i=0;i<ring.length;i++) {
         const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
         const len=Math.hypot(dx,dz);if(len<.1)continue;
@@ -233,9 +240,9 @@ export function buildCampus(scene,geo,hAt) {
           rect(wall,0,len,base,eaves,wallColor,0,[[0,0],[len/3.5,0],[len/3.5,(eaves-base)/3.5],[0,(eaves-base)/3.5]]);
           rect(trim,0,len,eaves-.32,eaves+.05,modern?'#b0a898':'#a99f8c',.05);
         }
-        if(ring===poly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
+        if(ring===facadePoly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
         const groundAt=t=>hAt(a[0]+ux*t,a[1]+uz*t),topAt=t=>heightAtEave(a[0]+ux*t,a[1]+uz*t,eaves);
-        if(chapel&&ring===poly&&houghtonApproaches[i]){
+        if(chapel&&ring===facadePoly&&houghtonApproaches[i]){
           addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim,doors});
           continue;
         }
@@ -246,7 +253,13 @@ export function buildCampus(scene,geo,hAt) {
         for(const t of arrivals) {
           const y=groundAt(t)-.03,head=Math.min(y+3.25,Math.min(topAt(t-1.05),topAt(t),topAt(t+1.05))-.2);
           if(t<1.25||t>len-1.25||head-y<2.3)continue;
-          rect(doors,t-1.05,t+1.05,y,head,0xffffff,.075);openings.push(t);
+          if(index===48&&isPendletonQuadDoor(a[0]+ux*t,a[1]+uz*t))addPendletonQuadDoor(scene,{trim,doors},vert,t,groundAt(t));
+          else rect(doors,t-1.05,t+1.05,y,head,0xffffff,.075);
+          openings.push(t);
+        }
+        if(formerChemistryDoor?.ring===ring&&formerChemistryDoor.edge===i){
+          const t=formerChemistryDoor.t;
+          addPendletonChemistryArch(scene,trim,vert,t,groundAt(t));openings.push(t);
         }
         openings.sort((m,n)=>m-n);
         if(ornate&&face.band) {
