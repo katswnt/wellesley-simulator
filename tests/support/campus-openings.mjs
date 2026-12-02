@@ -19,8 +19,6 @@ export const openings=[
   ...geo.paths.filter(p=>p.greenDrive&&p.tunnel==='building_passage').map(p=>({
     name:'Green Hall '+(p.kind==='footway'?'foot passage':'drive arch')+', '+p.width+' m, from '+p.points[0].join(','),building:green,line:extended(p.points)})),
   {name:'Tower Court drive through the porte cochère',building:tower,line:extended(towerPassageLines[0])},
-  {name:'Tower Court porte cochère, north arch to the drive',building:tower,line:[towerPlan(0,-11),towerPlan(0,-4.21)]},
-  {name:'Tower Court porte cochère, north arch to the east arch',building:tower,line:[towerPlan(0,-11),towerPlan(0,-6.8),towerPlan(2,-6.8),towerPlan(2,-4.2),towerPlan(6,-4.2)]},
   {name:'Tower Court porte cochère, drive to the rear door step',building:tower,line:[towerPlan(5.5,-4.21),towerPlan(0,-4.21),towerPlan(0,-1.6)],oneWay:true},
   {name:'Claflin garden foot passage',building:tower,line:extended(towerPassageLines[1])},
   {name:'Keohane west link',building:'Keohane Sports Center',line:[keohane(-1),keohane(11.5)]},
@@ -45,8 +43,10 @@ export const openings=[
 
 // Lines that cross drawn masonry or glass beside an opening and stay closed.
 export const closed=[
+  // The north arch of the porte cochère holds the stone figure and its basin.
+  {name:'Tower Court north arch, filled by the figure and basin',line:[towerPlan(0,-11),towerPlan(0,-4.21)]},
   {name:'Tower Court north arch, east jamb',line:[towerPlan(2.4,-11),towerPlan(2.4,-4.21)]},
   {name:'Jewett south glazing behind the colonnade',line:[jewett(20,2),jewett(20,-3)]},
   {name:'Jewett column on the bay line',line:[jewett(jewettColumns[3][0],2),jewett(jewettColumns[3][0],-1.2)]},
-  {name:'Jewett gallery bridge pier behind the north colonnade',line:[jewett(18,-19),jewett(18,-16.2)]},
+  {name:'Jewett gallery bridge pier behind the north colonnade',line:[jewett(4,-19),jewett(4,-15.92),jewett(18,-15.92),jewett(18,-17.3)]},
 ];
