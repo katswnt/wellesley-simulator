@@ -184,3 +184,26 @@ test('the Beebe pirate flag flies from a pole above the name stone, clear of the
   for(const y of [4.1,4.6,5.2])assert.ok(first(y,-.3).x<wall+.2,'sash');
   assert.ok(first(5.3,.3).x<wall+.2,'sash above the cloth');
 });
+
+test('the four residential fronts carry paired fourth-storey sash in a pitched roof',async()=>{
+  const {pavilions,plan}=await import('../dist/quad-plan.js');
+  const height=(x,z)=>sampleGrid(geo.dem,x,z);
+  for(const b of geo.buildings.filter(b=>pavilions[b.name])){
+    const parts=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(k=>[k,new Batch()]));
+    addHazardQuad(b,height,parts);
+    const {facadeX}=plan(b),{front,gables,north}=pavilions[b.name];
+    const scene=new Group(),roof=parts.roofs.mesh(scene),glass=parts.plainWindows.mesh(scene),ray=new Raycaster();
+    const down=new Vector3(0,-1,0),eave=north?58.47:57.77;
+    const gap=(gables[0]+gables[1])/2;
+    for(const depth of [.3,2.3]){
+      ray.set(new Vector3(facadeX-depth*front,90,gap),down);
+      const hit=ray.intersectObject(roof)[0];
+      assert.ok(hit&&Math.abs(hit.point.y-eave-depth*.98)<.18,b.name+' exposed pitch');
+    }
+    for(const z of gables)for(const offset of [-.91,.91]){
+      ray.set(new Vector3(facadeX+front*2,eave+2,z+offset),new Vector3(-front,0,0));
+      const hit=ray.intersectObject(glass)[0];
+      assert.ok(hit&&Math.abs(hit.point.x-facadeX)<.19,b.name+' roof-storey window');
+    }
+  }
+});

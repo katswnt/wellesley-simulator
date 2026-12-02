@@ -71,3 +71,30 @@ test('the rear door opens the Great Hall only after the visitor steps out of the
   assert.equal(canPass(...towerPlan(0,-1.46)),true);
   assert.equal(canPass(...towerPlan(0,-1.24)),false);
 });
+
+test('Tower Court’s short links meet the lower eaves even where scan triangles reach the taller wings',()=>{
+  const previous=globalThis.document,paint=new Proxy({},{get:()=>()=>paint});
+  globalThis.document={createElement:()=>({getContext:()=>paint})};
+  try{
+    for(const roofSurvey of [tower.roofSurvey,null]){
+      const scene=new T.Scene(),parts=Object.fromEntries(['bricks','stone','trim','roofs'].map(k=>[k,new Batch()]));
+      addTowerCourt(scene,{...tower,roofSurvey},height,parts);
+      const roof=parts.roofs.mesh(scene),ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);
+      const top=(u,v)=>{
+        const [x,z]=towerPlan(u,v);
+        ray.set(new T.Vector3(x,90,z),down);
+        return ray.intersectObject(roof)[0]?.point.y;
+      };
+      // Samples clear the dormers on both sides of the tower and each tall wing.
+      for(const [u,v] of [[-5.6,14.9],[18.1,15.5],[22.9,15.5]]){
+        const eave=top(u,v),slope=top(u,v-2);
+        assert.ok(eave>57.3&&eave<58,'slate joins the link wall');
+        assert.ok(slope-eave>1.45&&slope-eave<1.6,'the link rises smoothly away from the court');
+      }
+      for(const [u,v,d] of [[23.98,22,2],[-6.56,27,-2]]){
+        const eave=top(u,v);
+        assert.ok(eave>59.95&&eave<60.5&&top(u+d,v)>eave+1.65,'slate joins the four-storey wing');
+      }
+    }
+  }finally{globalThis.document=previous;}
+});

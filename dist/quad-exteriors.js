@@ -17,6 +17,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
   const base=Math.min(...building.poly.map(p=>hAt(...p)))-.38;
   const grade=north?49.42:48.72;
+  const floorStep=3.22,courtEave=grade+9.05,courtPitch=.98,roofSill=grade+.65+3*floorStep;
   const heightAt=surveyEaves(survey);
   // Replace only the returns occupied by explicit cupolas, retaining the
   // underlying pitched surfaces and the independently surveyed wing elevations.
@@ -34,13 +35,14 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
-  for(let i=0;i<v.length;i+=3)if(onCourt(v[i]/10,v[i+2]/10)){court.add(i/3);v[i]=(facadeX-.20*front)*10;}
+  for(let i=0;i<v.length;i+=3)if(onCourt(v[i]/10,v[i+2]/10)){court.add(i/3);v[i]=facadeX*10;}
   const atFront=(x,z)=>Math.abs(x-courtX)<4.65&&z>Math.min(z0-.1,Math.min(...model.gables)-3.9)&&z<Math.max(z1+.1,Math.max(...model.gables)+8.4);
   for(let i=0;i<v.length;i+=3){
     const x=v[i]/10,z=v[i+2]/10;
     if(atFront(x,z)){
-      if((x-facadeX)*front>-.20)v[i]=(facadeX-.20*front)*10;
-      v[i+1]=Math.min(v[i+1],(59.25+Math.max(0,(facadeX-x)*front)*.78)*10);
+      if((x-facadeX)*front>0)v[i]=facadeX*10;
+      const depth=Math.max(0,(facadeX-x)*front);
+      v[i+1]=(courtEave+depth*courtPitch)*10;
     }
   }
   if(north)roofAroundGallery();
@@ -235,30 +237,44 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
 
   const main=face(facadeX,0,0,1,front,0),gEnd=Math.max(...model.gables)+3.55,gStart=Math.min(...model.gables)-3.55;
   const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=north?Math.max(z1,gEnd):end;
-  if(north)main.rect(bricks,first,last,base,59.25,brick);
+  if(north)main.rect(bricks,first,last,base,courtEave,brick);
   else{
     const t=model.door,stop=[facadeX,end],[g,l]=along(...(front>0?[stop,jamb]:[jamb,stop]));
-    g.rect(bricks,0,l,base,59.25,brick);
-    main.rect(bricks,first,t-1.11,base,59.25,brick);
-    main.rect(bricks,t+1.11,last,base,59.25,brick);
-    main.rect(bricks,t-1.11,t+1.11,beebe?beebeThreshold+3.29:hAt(facadeX,t)+3.30,59.25,brick);
+    g.rect(bricks,0,l,base,courtEave,brick);
+    main.rect(bricks,first,t-1.11,base,courtEave,brick);
+    main.rect(bricks,t+1.11,last,base,courtEave,brick);
+    main.rect(bricks,t-1.11,t+1.11,beebe?beebeThreshold+3.29:hAt(facadeX,t)+3.30,courtEave,brick);
   }
   if(beebe){
     for(const [l,r] of [[first,model.door-1.51],[model.door+1.51,last]])main.rect(trim,l,r,grade+3.11,grade+3.23,sand,.10);
   }else main.rect(trim,first,last,grade+3.11,grade+3.23,sand,.10);
-  // Flemish-curved upper gables punctuate a slate slope; each repeats two
-  // sash windows. Their centre lines coincide with separate LiDAR roof peaks.
+  // Paired fourth-storey sash rise through the eave. Beebe and Shafer
+  // have shaped shoulders, as do the residential wings at the north.
+  // The arcade facing the lawn has straight gables instead.
   for(const t of model.gables){
-    const peak=north?63.68:63.38;
-    const profile=[[-2.34,60.30],[-2.22,60.65],[-1.52,60.83],[-1.22,61.63],[-.62,61.98],[-.38,62.62],[0,peak],
-      [.38,62.62],[.62,61.98],[1.22,61.63],[1.52,60.83],[2.22,60.65],[2.34,60.30]];
+    const shoulder=roofSill+1.84,peak=shoulder+(north?1.35:1.5),half=2.35;
+    const profile=[
+      [-half,shoulder-.32],[-1.78,shoulder],[-1.52,shoulder+.32],
+      [-1.10,shoulder+.82],[-.74,shoulder+.82],[-.50,shoulder+1.07],
+      [0,peak],[.50,shoulder+1.07],
+      [.74,shoulder+.82],[1.10,shoulder+.82],[1.52,shoulder+.32],
+      [1.78,shoulder],[half,shoulder-.32]];
     for(let k=1;k<profile.length;k++){
       const [l,y]=profile[k-1],[r,hi]=profile[k];
-      bricks.quad(main.at(t+l,59.20,.06),main.at(t+r,59.20,.06),main.at(t+r,hi,.06),main.at(t+l,y,.06),brick,
-        [[l/3,0],[r/3,0],[r/3,(hi-59.2)/3],[l/3,(y-59.2)/3]]);
-      trim.quad(main.at(t+l,y,.08),main.at(t+r,hi,.08),main.at(t+r,hi,-.32),main.at(t+l,y,-.32),sand);
+      bricks.quad(main.at(t+l,courtEave,.06),main.at(t+r,courtEave,.06),main.at(t+r,hi,.06),main.at(t+l,y,.06),brick,
+        [[l/3,courtEave/3],[r/3,courtEave/3],[r/3,hi/3],[l/3,y/3]]);
+      trim.quad(main.at(t+l,y-.12,.12),main.at(t+r,hi-.12,.12),main.at(t+r,hi,-.20),main.at(t+l,y,-.20),sand);
     }
-    for(let y=grade+.65;y<60.5;y+=3.42)for(const k of [-.91,.91])main.sash(t+k,y,1.13,1.74,.12);
+    // The gable has two cheeks and a slate saddle meeting the main pitch.
+    const sideTop=profile[0][1]-.15,ridge=peak-.26;
+    const sideDepth=(courtEave-sideTop)/courtPitch,ridgeDepth=(courtEave-ridge)/courtPitch;
+    for(const side of [-1,1]){
+      const edge=t+side*half;
+      bricks.tri(main.at(edge,courtEave,0),main.at(edge,sideTop,0),main.at(edge,sideTop,sideDepth),brick);
+      roofs.quad(main.at(edge,sideTop,-.10),main.at(t,ridge,-.10),
+        main.at(t,ridge,ridgeDepth),main.at(edge,sideTop,sideDepth),slate);
+      for(let floor=0;floor<4;floor++)main.sash(t+side*.91,grade+.65+floor*floorStep,1.13,1.74,.12);
+    }
   }
   if(beebe)addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
   else if(!north){
@@ -276,6 +292,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const slope=-.019;
     const {start,end,n,span}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=-3.85;
+    const galleryEave=58.0,ridgeDepth=-7.55,ridgeHeight=63.1;
+    const depthAtHeight=y=>back+(ridgeDepth-back)*(y-galleryEave)/(ridgeHeight-galleryEave);
     const roofBand=(l,r,near,z0,far,z1)=>{
       if(r<=l)return;
       roofs.quad(f.at(l,z0,near),f.at(r,z0,near),f.at(r,z1,far),f.at(l,z1,far),slate,
@@ -283,7 +301,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     };
     roofBand(start,end,.05,ceiling+.03,back,ceiling+.08);
     const l=front>0?start:-179.3,r=front>0?-188.02:end;
-    roofBand(l,r,back,59.40,-6.55,63.1);roofBand(l,r,-6.55,63.1,-10.2,63.1);
+    roofBand(l,r,back,galleryEave,ridgeDepth,ridgeHeight);roofBand(l,r,ridgeDepth,ridgeHeight,-10.2,ridgeHeight);
     roofBand(l,r,-10.2,63.1,-13.92,59.13);
     f.rect(bricks,start,end,base,59.17,brick,-13.93);
     for(let i=0;i<n;i++){
@@ -303,16 +321,30 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       }
       trim.quad(f.at(t-r,lo+.015,0),f.at(t+r,lo+.015,0),f.at(t+r,lo+.015,back),f.at(t-r,lo+.015,back),'#a19781');
       const wl=front>0?edge:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):edge+span;
-      if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,59.42,brick,back);
+      if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,galleryEave,brick,back);
       if(t>wl+1.2&&t<wr-1.2){
         for(const k of [-.80,.80])f.sash(t+k,55.20,1.11,1.60,back+.075);
-        const wide=i%2===0,half=wide?1.95:1.45,high=wide?62.55:61.18;
-        f.rect(bricks,t-half,t+half,59.35,high-.90,brick,back+.10);
-        bricks.tri(f.at(t-half,high-.90,back+.10),f.at(t+half,high-.90,back+.10),f.at(t,high,back+.10),brick);
+        // The broad brick wall gables flank the tower. Smaller hipped
+        // dormers stand back on the slate, with one sash under each hip.
+        const wide=i%2===0,half=wide?2.05:1.16;
+        const depth=wide?back+.10:back-.75,baseY=wide?galleryEave:galleryEave+1.00;
+        const shoulder=wide?60.85:60.70,high=wide?62.55:61.42;
+        f.rect(bricks,t-half,t+half,baseY,shoulder,brick,depth);
+        const run=wide?0:.62,apex=f.at(t,high,depth-run);
+        if(wide)bricks.tri(f.at(t-half,shoulder,depth),f.at(t+half,shoulder,depth),apex,brick);
+        else roofs.tri(f.at(t-half,shoulder,depth),f.at(t+half,shoulder,depth),apex,slate);
         for(const side of [-1,1]){
-          roofs.tri(f.at(t+side*half,high-.90,back+.10),f.at(t,high,back+.10),f.at(t,high,-6.57),slate);
-          f.sash(t+side*.63,59.56,.91,1.38,back+.16);
+          const edge=t+side*half,foot=depthAtHeight(shoulder);
+          bricks.tri(f.at(edge,baseY,depth),f.at(edge,shoulder,depth),f.at(edge,shoulder,foot),brick);
+          roofs.quad(f.at(edge,shoulder,depth),apex,
+            f.at(t,high,depthAtHeight(high)),f.at(edge,shoulder,foot),slate);
+          if(wide){
+            trim.quad(f.at(edge,shoulder,depth+.03),f.at(t,high,depth+.03),
+              f.at(t,high+.13,depth+.03),f.at(edge,shoulder+.13,depth+.03),sand);
+            f.sash(t+side*.73,58.88,1.08,1.63,depth+.07);
+          }
         }
+        if(!wide)f.sash(t,baseY+.12,1.16,1.36,depth+.07);
       }
     }
     f.rect(trim,start,end,ceiling-.04,ceiling+.14,sand,.06);
