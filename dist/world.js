@@ -2,6 +2,7 @@ import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} f
 import {golfPorchPassage} from './golf-porch-site.js';
 import {addWhitinHouseSite} from './whitin-house.js';
 import {currentBuildingFootprint} from './kao-site.js';
+import {quadBlocks,quadFloor} from './quad-exteriors.js';
 import {whitinHouseIndex,inWhitinHouseClearing} from './whitin-house-site.js';
 import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
 import {keohanePassage,keohaneCourtPaving,keohaneStairHeight} from './keohane-walk.js';
@@ -92,7 +93,7 @@ export function createWorld(container, context) {
   const sky=atmosphere(scene);
   const terrain=buildTerrain(scene,geo);
   cleanSurveys(geo.buildings,terrain.groundHeight);
-  const hAt=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)??mungerCourtHeight(x,z,terrain.groundHeight)??keohaneStairHeight(terrain.groundHeight,x,z)??clappApproachHeight(terrain.groundHeight,x,z)??wangApproachHeight(x,z)??campusStairHeight(terrain.groundHeight,x,z);
+  const hAt=(x,z)=>quadFloor(x,z)??pendletonHeight(x,z,terrain.groundHeight)??mungerCourtHeight(x,z,terrain.groundHeight)??keohaneStairHeight(terrain.groundHeight,x,z)??clappApproachHeight(terrain.groundHeight,x,z)??wangApproachHeight(x,z)??campusStairHeight(terrain.groundHeight,x,z);
   const setEntrancePortal=addEntranceInlay(scene,hAt);
   const greenDrive=createGreenDrive(geo.paths,hAt);
   const towerPassages=makeTowerPassages(hAt);
@@ -103,7 +104,7 @@ export function createWorld(container, context) {
   const passageAt=(x,z,feet)=>(!historicalWhitinHouse&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet);
   const paving=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null;
   const buildings=new Grid(36),bounds=geo.bounds;
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks)};
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,quadBlocks)};
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }

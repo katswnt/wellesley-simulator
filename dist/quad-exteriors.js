@@ -1,18 +1,69 @@
 // Hazard Quadrangle. Turret centres and deck levels come from local class-6
 // USGS returns. The four college housing photographs identify the court faces.
 import {addBeebeQuadDoor,beebeThreshold} from './beebe-quad-door.js';
-import {addBeebeCourtBay} from './beebe-court-bay.js';
+import {addBeebeCourtBay,beebeBayFootprint} from './beebe-court-bay.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
 const pavilions={
-  'Beebe Hall':{centers:[[-226.13,-206.93],[-214.22,-207.31],[-213.72,-196.72],[-225.79,-196.05]],deck:66.16,cap:69.23,front:1,north:false,gables:[-238.3,-230.3,-223.2,-216.0],door:-211.7},
-  'Shafer Hall':{centers:[[-145.87,-210.18],[-133.88,-210.79],[-133.41,-199.98],[-145.45,-199.71]],deck:66.16,cap:69.32,front:-1,north:false,gables:[-240.8,-233.4,-226.1,-219.1],door:-214.4},
-  'Cazenove Hall':{centers:[[-224.20,-302.77],[-212.17,-303.39],[-211.74,-292.68],[-223.8,-292.13]],deck:66.44,cap:69.66,front:1,north:true,gables:[-275,-267.9,-260.5]},
-  'Pomeroy Hall':{centers:[[-156.04,-305.79],[-144.05,-306.21],[-143.52,-295.70],[-155.55,-295.16]],deck:66.36,cap:69.64,front:-1,north:true,gables:[-279.1,-272.1,-264.6]}
+  'Beebe Hall':{centers:[[-226.13,-206.93],[-214.22,-207.31],[-213.72,-196.72],[-225.79,-196.05]],deck:66.16,cap:69.23,front:1,north:false,gables:[-238.3,-230.3,-223.2,-216.0],door:-211.7,edge:1,zone:[-226.5,-210.77,-209.58,-193.98]},
+  'Shafer Hall':{centers:[[-145.87,-210.18],[-133.88,-210.79],[-133.41,-199.98],[-145.45,-199.71]],deck:66.16,cap:69.32,front:-1,north:false,gables:[-240.8,-233.4,-226.1,-219.1],door:-214.4,edge:1,zone:[-152,-131.6,-211.5,-197.37]},
+  'Cazenove Hall':{centers:[[-224.20,-302.77],[-212.17,-303.39],[-211.74,-292.68],[-223.8,-292.13]],deck:66.44,cap:69.66,front:1,north:true,gables:[-275,-267.9,-260.5],edge:1},
+  'Pomeroy Hall':{centers:[[-156.04,-305.79],[-144.05,-306.21],[-143.52,-295.70],[-155.55,-295.16]],deck:66.36,cap:69.64,front:-1,north:true,gables:[-279.1,-272.1,-264.6],edge:7,zone:[-160,-143.3,-308.52,-294]}
 };
+// The mapped outlines stand up to 3.8 m off the surveyed pavilions and the
+// court faces fitted to them. Walls, roof edge and collision share this plan:
+// the court edge of each wing lies on its facade plane, and the outline gives
+// way to the pavilion inside its zone (west, east, north, south limits).
+const outer=x=>-279.6+(x+185.7)*-.019;
+function plan(building){
+  const {centers,front,north,edge,zone}=pavilions[building.name],ring=building.poly;
+  const courtX=front>0?centers[1][0]:centers[0][0],facadeX=courtX+front*1.74;
+  const [px,pz]=centers.reduce(([x,z],[u,v])=>[x+u/4,z+v/4],[0,0]);
+  const [w,e,n,s]=zone||[px-9.2,px+9.2,pz-7.8,pz+7.8];
+  const a=ring[edge],b=ring[edge+1],z0=Math.min(a[1],b[1]),z1=north?Math.max(a[1],b[1]):centers[front>0?1:0][1];
+  const onCourt=(x,z)=>z>z0-.05&&z<z1+.05&&Math.abs(x-a[0]-(b[0]-a[0])*(z-a[1])/(b[1]-a[1]))<.3;
+  return {courtX,facadeX,px,pz,z0,z1,onCourt,inZone:(x,z)=>x>w&&x<e&&z>n&&z<s};
+}
+function arcade(front){
+  const start=front>0?-212.38:-185.70,end=front>0?-185.70:-157.37;
+  return {start,end,n:4,span:(end-start)/4};
+}
+// Mapped corners p, turret centres c (north-west, north-east, south-east,
+// south-west), facade plane f, and a point on a mapped edge at a given x.
+const outlines={
+  'Beebe Hall':(p,c,f,on)=>beebeBayFootprint([p[0],[f,p[1][1]],[f,c[1][1]],c[1],c[2],c[3],on(2,c[3][0]-2.12),p[3],p[4],p[5]]),
+  'Shafer Hall':(p,c,f,on)=>[p[0],on(0,c[2][0]),c[3],c[0],[f,c[0][1]],[f,p[2][1]],p[3],p[4],p[5]],
+  'Cazenove Hall':(p,c,f,on)=>[p[0],[f,p[1][1]],[f,p[2][1]],...p.slice(3,9),c[1],c[2],on(10,c[2][0]),p[11]],
+  'Pomeroy Hall':(p,c,f,on)=>[c[0],c[1],on(0,c[1][0]+2.12),...p.slice(1,7),[f,p[7][1]],[f,p[8][1]],p[9],p[10],on(10,c[3][0])]
+};
+// Collision follows the drawn walls. Each arcade bay stays open to the lawn as
+// far as its recessed rear wall, less the walker's own 0.35 m clearance.
+export function quadOutline(building){
+  const draw=outlines[building.name];
+  if(!draw)return building;
+  const {centers,front,north}=pavilions[building.name],p=building.poly,{facadeX}=plan(building);
+  const on=(i,x)=>{const a=p[i],b=p[(i+1)%p.length];return [x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])];};
+  const {start,n,span}=arcade(front),r=span*.395-.35,at=(t,d)=>[t+.019*d,outer(t)+d];
+  const bays=Array.from({length:n},(_,i)=>{const t=start+(i+.5)*span;return [at(t-r,.45),at(t+r,.45),at(t+r,-3.43),at(t-r,-3.43)];});
+  return {...building,poly:draw(p,centers,facadeX,on),...(north?{holes:bays}:{})};
+}
+// The paved arcade floor stands a step above the lawn.
+export function quadFloor(x,z){
+  if(z>-278||z<-284||x<-212.4||x>-157.3)return null;
+  const front=x<-185.7?1:-1,{start,span}=arcade(front),d=z-outer(x),t=((x-start)/span%1-.5)*span;
+  return d<.12&&d>-3.85&&Math.abs(t)<span*.395?49.315:null;
+}
+// Turret shafts and chimney flues stand outside that outline.
+export const quadBlocks=Object.entries(pavilions).flatMap(([hall,{centers,north}])=>{
+  const stacks=north?[centers[0],centers[1]]:[centers[2],centers[3]];
+  const x=(stacks[0][0]+stacks[1][0])/2,z=(stacks[0][1]+stacks[1][1])/2+(north?-1.10:1.03);
+  const blocks=centers.map(([u,w])=>Array.from({length:8},(_,i)=>[u+Math.cos((i+.5)*Math.PI/4)*2.12,w+Math.sin((i+.5)*Math.PI/4)*2.12]));
+  blocks.push([[x-.88,z-.46],[x+.88,z-.46],[x+.88,z+.46],[x-.88,z+.46]]);
+  return blocks.map(poly=>({name:'',hall,poly}));
+});
 
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
   const model=pavilions[building.name],survey=building.roofSurvey;
@@ -20,8 +71,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const {centers,deck,cap,front,north}=model;
   const beebe=building.name==='Beebe Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
-  const courtX=front>0?centers[1][0]:centers[0][0];
-  const [px,pz]=centers.reduce(([x,z],[u,v])=>[x+u/4,z+v/4],[0,0]);
+  const {courtX,facadeX,px,pz,z0,z1,onCourt,inZone}=plan(building);
   const base=Math.min(...building.poly.map(p=>hAt(...p)))-.38;
   const grade=north?49.42:48.72;
   const heightAt=surveyEaves(survey);
@@ -33,8 +83,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     if(Math.abs(x-px)<8.8&&Math.abs(z-pz)<7.9&&v[i+1]>deck*10)v[i+1]=deck*10;
     if(north&&Math.abs(x+183.65)<5.1&&Math.abs(z+288.85)<5.5&&v[i+1]>665)v[i+1]=665;
   }
-  const facadeX=courtX+front*1.74,outer=x=>-279.6+(x+185.7)*-.019;
-  const atFront=(x,z)=>Math.abs(x-courtX)<4.65&&z>Math.min(...model.gables)-3.9&&z<Math.max(...model.gables)+8.4;
+  // The roof edge runs to the facade for the whole length of the wing.
+  const court=new Set();
+  for(let i=0;i<v.length;i+=3)if(onCourt(v[i]/10,v[i+2]/10)){court.add(i/3);v[i]=(facadeX-.20*front)*10;}
+  const atFront=(x,z)=>Math.abs(x-courtX)<4.65&&z>Math.min(z0-.1,Math.min(...model.gables)-3.9)&&z<Math.max(z1+.1,Math.max(...model.gables)+8.4);
   for(let i=0;i<v.length;i+=3){
     const x=v[i]/10,z=v[i+2]/10;
     if(atFront(x,z)){
@@ -114,10 +166,14 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   function galleryEdge(x,z){return north&&x>-212.5&&x<-157.15&&z>-281.5&&z<-278;}
   const loops=survey.edges;
   function point(i){return [v[3*i]/10,v[3*i+1]/10,v[3*i+2]/10];}
+  // End walls meet the facade plane itself. The court edge is the facade.
+  function wall(i){const p=point(i);if(court.has(i))p[0]=facadeX;return p;}
   for(const loop of loops)for(let i=0;i<loop.length;i++){
-    const a=point(loop[i]),b=point(loop[(i+1)%loop.length]);
+    const m=loop[i],n=loop[(i+1)%loop.length],a=wall(m),b=wall(n);
     const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
-    if(galleryEdge(x,z)||atFront(x,z)||Math.abs(x-px)<9.2&&Math.abs(z-pz)<7.8||north&&Math.abs(x+185.8)<.24&&z>-294&&z<-279)continue;
+    if(galleryEdge(x,z)||court.has(m)&&court.has(n)||inZone(x,z)||north&&Math.abs(x+185.8)<.24&&z>-294&&z<-279)continue;
+    // Beebe's road wing runs on under its own eave as far as the south turret.
+    if(beebe&&z>-195&&x<-226)a[1]=b[1]=Math.min(a[1],b[1]);
     const l=Math.hypot(a[0]-b[0],a[2]-b[2]);
     bricks.quad([a[0],base,a[2]],[b[0],base,b[2]],b,a,brick,[[0,0],[l/3.3,0],[l/3.3,(b[1]-base)/3.3],[0,(a[1]-base)/3.3]]);
   }
@@ -136,7 +192,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
-      if(Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9)continue;
+      if(Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9||inZone(u,w)||onCourt(u,w))continue;
       if(Math.abs(u-courtX)<4.4&&w<Math.max(...model.gables)+5&&w>Math.min(...model.gables)-5)continue;
       const head=heightAt(u,w,60);
       for(let y=grade+.68;y+1.72<head-.25;y+=3.42)f.sash(t,y,1.10,1.65);
@@ -217,7 +273,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   }
 
   const main=face(facadeX,0,0,1,front,0),gEnd=Math.max(...model.gables)+3.55,gStart=Math.min(...model.gables)-3.55;
-  const first=north?gStart:Math.min(gStart,model.door-2),last=north?gEnd:Math.max(gEnd,model.door+2);
+  const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=Math.max(z1,north?gEnd:Math.max(gEnd,model.door+2));
   if(north)main.rect(bricks,first,last,base,59.25,brick);
   else{
     const t=model.door;
@@ -256,9 +312,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   function addLink(){
     // The 1916–19 link spans two named footprints. The seam is internal.
     const slope=-.019;
-    const start=front>0?-212.38:-185.70,end=front>0?-185.70:-157.37;
+    const {start,end,n,span}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=-3.85;
-    const n=4,span=(end-start)/n;
     const roofBand=(l,r,near,z0,far,z1)=>{
       if(r<=l)return;
       roofs.quad(f.at(l,z0,near),f.at(r,z0,near),f.at(r,z1,far),f.at(l,z1,far),slate,
