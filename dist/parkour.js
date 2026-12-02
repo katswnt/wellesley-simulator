@@ -60,7 +60,7 @@ function geometry(world,data) {
   for(const b of data.buildings) {
     const poly=b.poly.filter((p,i)=>!i||p[0]!==b.poly[0][0]||p[1]!==b.poly[0][1]);
     if(poly.length<3) continue;
-    const floor=poly.reduce((sum,p)=>sum+world.groundHeight(...p),0)/poly.length;
+    const floor=poly.reduce((sum,p)=>sum+(world.landHeight??world.groundHeight)(...p),0)/poly.length;
     const [l,n,r,s]=extent(poly),h=Math.max(3.8,Number(b.height)||((r-l)*(s-n)<140?5:11));
     const modern=/science center|davis museum|jewett|campus center|sport|global flora|greenhouses|physical plant|services|parking facility|distribution/i.test(b.name||'');
     add(poly,b.holes??[],b.roofY??floor+h+.06,b.roofY!=null||modern?0:.79,b.roofSurvey,b.soffit);

@@ -2,6 +2,8 @@
 // action keys stack on the right edge, and the canvas itself takes the look drag
 // (one finger) and the zoom drag (two fingers moved up or down together).
 const isFinger=e=>e.pointerType==='touch'||e.pointerType==='pen';
+// A touch can emit a native click with detail 0 after pointerup.
+const keyboardClick=e=>e.detail===0&&!e.pointerType;
 const DEAD=.14,REACH=.62,ZOOM_PER_PX=.005;
 
 export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,actions=[]}) {
@@ -48,7 +50,7 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
     running=next;runKey.setAttribute('aria-pressed',String(running));sprint?.(running);
   }
   runKey.addEventListener('pointerdown',e=>{if(!enabled())return;e.preventDefault();setRun(!running);},on);
-  runKey.addEventListener('click',e=>{if(e.detail===0&&enabled())setRun(!running);},on);
+  runKey.addEventListener('click',e=>{if(keyboardClick(e)&&enabled())setRun(!running);},on);
 
   // Action keys. A key reports the press, then either the release (with how long
   // it was held, in milliseconds) or a cancellation, so a caller can time a hold.
@@ -70,7 +72,7 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
       key.drop();spec.cancel?.();
     },on);
     el.addEventListener('click',e=>{
-      if(e.detail!==0||el.disabled||!enabled())return;
+      if(!keyboardClick(e)||el.disabled||!enabled())return;
       spec.down?.();spec.up?.(0);
     },on);
     stack.append(el);return key;

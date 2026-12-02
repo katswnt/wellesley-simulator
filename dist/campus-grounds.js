@@ -4,7 +4,7 @@ import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
 import {addCampusStairs,campusStairPaving} from './campus-stairs.js';
-import {kerb,pavementLift,roadLift,walkLift} from './path-surface.js';
+import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
@@ -32,7 +32,8 @@ function scatterShade() {
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
   const walks=new Batch(),highways=new Batch(),paint=new Batch();
-  const paths=[],props=[];
+  const paths=[],props=[],surface=createPavementSurface();
+  const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
   for(const p of [...geo.paths,...artsApproaches]) {
     if(p.points.length<2)continue;
     const width=p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
@@ -54,9 +55,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
-        return [x,(deck??hAt(x,z))+(pavedAt?.(x,z)||campusStairPaving(x,z)?-.30:dy),z];
+        return [x,(deck??hAt(x,z))+(hasPaving(x,z)?-.30:dy),z];
       };
-      const meetsStair=!road && (campusStairPaving(...a)||campusStairPaving(...b));
+      const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const n=Math.max(1,Math.ceil(len/(meetsStair?.4:4)));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n,dy=road?roadLift:walkLift;
@@ -64,13 +65,17 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         // while the surveyed treads replace the generic path pavement.
         const mid=(t+u)/2;
         if(!road&&campusStairPaving(a[0]+(b[0]-a[0])*mid,a[1]+(b[1]-a[1])*mid))continue;
-        const ribbon=(obj,l,r,height,c)=>obj.quad(cross(t,l,height),cross(t,r,height),cross(u,r,height),cross(u,l,height),c);
-        ribbon(batch,-width/2,width/2,dy,color);
+        const ribbon=(obj,l,r,left,right,c)=>{
+          const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r,right),d=cross(u,l,left);
+          obj.quad(a,b,c1,d,c);
+          if(obj!==paint)surface.quad(a,b,c1,d,p.bridge);
+        };
+        ribbon(batch,-width/2,width/2,dy,dy,color);
         const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
-        if(collegeRoad&&Math.hypot(a[0]+248,a[1]+190)<68)ribbon(paint,-.052,.052,dy+.023,'#aa9564');
-        if(['primary','secondary'].includes(p.kind)&&Math.floor((distance+len*t)/6)%2===0)ribbon(paint,-.08,.08,dy+.03,'#c9b885');
+          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+        if(collegeRoad&&Math.hypot(a[0]+248,a[1]+190)<68)ribbon(paint,-.052,.052,dy+.023,dy+.023,'#aa9564');
+        if(['primary','secondary'].includes(p.kind)&&Math.floor((distance+len*t)/6)%2===0)ribbon(paint,-.08,.08,dy+.03,dy+.03,'#c9b885');
       }
       while(nextProp<distance+len) {
         const side=rng()>.5?1:-1, t=(nextProp-distance)/len, pos=cross(t,side*(width/2+1.2),0);
@@ -93,10 +98,12 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       return;
     }
     const vertex=([x,z])=>[x,hAt(x,z)+apronLift,z];
-    highways.tri(vertex(a),vertex(b),vertex(c),driveColor);
+    const corners=[vertex(a),vertex(b),vertex(c)];
+    highways.tri(...corners,driveColor);
+    surface.triangle(...corners);
   }
   for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face);
-  addCampusFixtures(paint,highways,walks,hAt);
+  addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
@@ -221,8 +228,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  // The height of the pavement above the ground at a point: nothing where
-  // stairs or a paved court replace the ribbon.
-  const lift=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z)?0:Math.max(pavementLift(pathGrid.at(x,z),x,z),onDriveApron(x,z)?apronLift:0);
-  return {lift,paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
+  return {surface,paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
 }

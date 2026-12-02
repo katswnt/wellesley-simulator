@@ -8,6 +8,20 @@ const clamp=THREE.MathUtils.clamp;
 const ease=(rate,dt)=>dt>0?1-Math.exp(-rate*dt):1;
 const thigh=.43,shin=.47,upperArm=.27,foreArm=.3,hipHeight=.9,hipWide=.095,shoulderWide=.235,shoulderHigh=.49,chest=1.05;
 const tau=Math.PI*2;
+const shoeY=-.418,shoeZ=.04,shoeRadius=.052,shoeLength=.11;
+const shoeReach=Math.hypot(shoeY,shoeZ),shoeAngle=Math.atan2(-shoeZ,-shoeY);
+const solePoints=[
+  [0,0,shoeRadius],
+  ...[-1,1].flatMap(end=>[
+    // Probe the curved toe and heel as well as the ball of the shoe.
+    ...[0,Math.PI/8,Math.PI/4,3*Math.PI/8,Math.PI/2].map(angle=>
+      [0,end*(shoeLength/2+shoeRadius*Math.sin(angle)),shoeRadius*Math.cos(angle)]),
+    ...[-1,1].flatMap(side=>[
+      [side*shoeRadius,end*shoeLength/2,0],
+      [side*shoeRadius*Math.SQRT1_2,end*shoeLength/2,shoeRadius*Math.SQRT1_2]
+    ])
+  ])
+];
 
 function paint(colour){return new THREE.MeshLambertMaterial({color:colour});}
 // Rounded parts: a tapered tube, a ball, and a shape turned from [radius, height] points.
@@ -79,7 +93,7 @@ export function createFigure(initial){
   // build, the season's clothes or the hair style changes.
   const lean=joint(root,0,chest,0),frame=joint(lean,0,-chest,0),pelvis=joint(frame,0,hipHeight,0);
   const hem=joint(pelvis,0,.03,0),trunk=joint(pelvis,0,.02,0),pack=joint(trunk,0,.29,-.2),neck=joint(trunk,0,.58,0);
-  const limbs={};
+  const limbs={},shoes={};
   for(const [side,s] of [['L',1],['R',-1]]){
     const hip=joint(pelvis,s*hipWide,0,0),knee=joint(hip,0,-thigh,0);
     const arm=joint(trunk,s*shoulderWide,shoulderHigh,0),elbow=joint(arm,0,-upperArm,0);
@@ -129,7 +143,8 @@ export function createFigure(initial){
     }
     for(const side of ['L','R']){
       const hip=limbs['hip'+side],knee=limbs['knee'+side],arm=limbs['arm'+side],elbow=limbs['elbow'+side];
-      const foot=put(knee,new THREE.CapsuleGeometry(.052,.11,4,10),boot,0,-.418,.04);foot.rotation.x=Math.PI/2;foot.scale.x=1.12;
+      const shoe=put(knee,new THREE.CapsuleGeometry(shoeRadius,shoeLength,4,10),boot,0,shoeY,shoeZ);
+      shoe.rotation.x=Math.PI/2;shoe.scale.x=1.12;shoes[side]=shoe;
       put(arm,ball(.06,10,8),coat);
       if(cold){
         // Trousers, boots, sleeves and mittens.
@@ -175,6 +190,32 @@ export function createFigure(initial){
   function idle(){
     want.bend=.015*Math.sin(clock*1.7);want.look=.16*Math.sin(clock*.43);
     want.armL=.04+.02*Math.sin(clock*1.7);want.armR=.04-.02*Math.sin(clock*1.7);
+  }
+  const contact=new THREE.Vector3(),shoeTarget=new THREE.Vector3();
+  function plantShoes(footing){
+    for(const side of ['L','R']){
+      const shoe=shoes[side],hip=limbs['hip'+side],knee=limbs['knee'+side];
+      // Keep the stride’s horizontal reach. Bend the leg where its heel or
+      // toe would pass below the paving, including when it straddles a curb.
+      let remaining=.32;
+      for(let pass=0;pass<3&&remaining>.005;pass++){
+        let lift=0;
+        for(const point of solePoints){
+          contact.fromArray(point).applyMatrix4(shoe.matrixWorld);
+          const height=footing(contact.x,contact.z,root.position.y);
+          if(height<=root.position.y+.35)lift=Math.max(lift,height-contact.y);
+        }
+        if(lift<=.006)break;
+        const correction=Math.min(remaining,lift+.003);
+        remaining-=correction;
+        shoe.getWorldPosition(shoeTarget);
+        shoeTarget.y+=correction;
+        hip.parent.worldToLocal(shoeTarget).sub(hip.position);
+        const [upper,bend]=reach(thigh,shoeReach,shoeTarget.y,shoeTarget.z);
+        hip.rotation.x=upper;knee.rotation.x=bend-shoeAngle;
+        hip.updateWorldMatrix(false,true);
+      }
+    }
   }
   function pose(dt,s={}){
     clock+=dt;
@@ -242,6 +283,7 @@ export function createFigure(initial){
     pack.visible=outfit.pack&&!s.swimming;
     lean.rotation.set(now.pitch,0,now.bank);lean.position.y=chest+now.float;pelvis.position.set(0,hipHeight+now.drop,now.shift);
     root.updateMatrixWorld(true);
+    if(s.footing&&!s.airborne&&!s.wading&&!s.swimming&&!s.riding)plantShoes(s.footing);
   }
   return {
     root,wear,pose,
@@ -272,7 +314,7 @@ export function createExplorer({scene,ground=()=>0,spotFree=()=>true,outfit=load
     // Stand the walker at pos; the bicycle is put away until it is next asked for.
     place(pos,facing){
       riding=false;cycle.stow();figure.still();
-      figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);figure.pose(0,{});
+      figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);figure.pose(0,{footing:ground});
     },
     mount(pos,facing){
       if(riding)return false;
@@ -291,7 +333,7 @@ export function createExplorer({scene,ground=()=>0,spotFree=()=>true,outfit=load
         figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank});
       }else{
         figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);
-        figure.pose(dt,state);
+        figure.pose(dt,{...state,footing:ground});
       }
     },
     grip(out=at){return figure.grip(out);},

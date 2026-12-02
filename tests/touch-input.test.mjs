@@ -79,6 +79,8 @@ test('Run is its own toggle beside the pad and stays on through a reset',()=>{
   const {pad,run}=parts();
   assert.equal(run.textContent,'Run');assert.equal(run.getAttribute('aria-pressed'),'false');
   tap(run,1);assert.deepEqual(calls,[true]);assert.equal(run.getAttribute('aria-pressed'),'true');
+  run.dispatchEvent(Object.assign(new Event('click'),{detail:0,pointerType:'touch'}));
+  assert.deepEqual(calls,[true],'the native touch click does not flip Run twice');
   point(pad,'pointerdown',2,centre[0],centre[1]-60);point(pad,'pointerup',2,centre[0],centre[1]-60);
   assert.deepEqual(calls,[true],'the pad never changes the pace');
   controls.reset();assert.equal(calls.at(-1),true);assert.equal(run.getAttribute('aria-pressed'),'true');
@@ -198,7 +200,9 @@ test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and B
   point(jump,'pointerdown',9,350,400);tick(game,80);point(jump,'pointercancel',9,350,400);
   tick(game,2);assert.equal(game.state.airborne,false);
   game.pause();tap(jump,10);assert.equal(game.state.airborne,false,'no jump while paused');game.resume();
-  tap(bike,11);tick(game,40);assert.equal(game.state.riding,true);
+  tap(bike,11);
+  bike.dispatchEvent(Object.assign(new Event('click'),{detail:0,pointerType:'touch'}));
+  tick(game,40);assert.equal(game.state.riding,true);
   tap(bike,12);tick(game,40);assert.equal(game.state.riding,false);
   game.dispose();assert.equal(host.children.includes(layer),false);
 });

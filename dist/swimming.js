@@ -98,14 +98,17 @@ export function buildWaterQuery(geo,groundHeight){
     }
   }
   const dockGround=groundHeight??((x,z)=>sampleGrid(geo.dem,x,z));
+  function dockAt(x,z){
+    if(butlerLevel===null||x< -428||x> -405||z<35||z>98)return null;
+    if(butlerDockAt(x,z))return butlerLevel;
+    const landing=butlerLandingAt(x,z);
+    if(landing)return butlerLandingHeight(landing,x,z,butlerLevel,dockGround);
+    const up=butlerBankAt(x,z);
+    return up===null?null:butlerBankHeight(up,x,z,butlerLevel,dockGround);
+  }
   function deckAt(x,z,margin=0){
-    if(butlerLevel!==null&&x>=-428&&x<=-405&&z>=35&&z<=98){
-      if(butlerDockAt(x,z))return butlerLevel;
-      const landing=butlerLandingAt(x,z);
-      if(landing)return butlerLandingHeight(landing,x,z,butlerLevel,dockGround);
-      const up=butlerBankAt(x,z);
-      if(up!==null)return butlerBankHeight(up,x,z,butlerLevel,dockGround);
-    }
+    const dock=dockAt(x,z);
+    if(dock!==null)return dock;
     for(const e of spans){
       const t=fraction(e,x,z);
       if(distance2(e,x,z,t)>(e.half+margin)**2)continue;
@@ -118,15 +121,15 @@ export function buildWaterQuery(geo,groundHeight){
     }
     return null;
   }
-  function sample(x,z,feetY=Infinity){
+  function sample(x,z,feetY=Infinity,deckQuery=deckAt){
     const lake=waterBody(x,z);
     if(!lake)return null;
-    const deck=deckAt(x,z);if(deck!==null&&feetY>=deck-.55)return null;
+    const deck=deckQuery(x,z);if(deck!==null&&feetY>=deck-.55)return null;
     const bed=groundHeight?groundHeight(x,z):lake.surface-.30-Math.min(shoreAt(x,z,lake).distance,15)*.14;
     const depth=Math.max(0,lake.surface-bed);
     return {body:lake.body,surface:lake.surface,bed,depth,deep:depth>=floatDepth};
   }
-  return Object.assign(sample,{waterBody,shoreAt,deckAt,levels});
+  return Object.assign(sample,{waterBody,shoreAt,deckAt,dockAt,levels});
 }
 
 // A small hysteresis band prevents swimming and walking from alternating on

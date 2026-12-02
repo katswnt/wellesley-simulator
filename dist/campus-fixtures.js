@@ -22,7 +22,7 @@ function pavementHeight(x,z,pavements,ground) {
   };
 }
 
-function addCrossing(paint,row,pavements,ground) {
+function addCrossing(paint,row,pavements,ground,surface) {
   const [id,,,x,z,dx,dz,start,end,offset,width,first,last,count]=row;
   const apron=drivewayAprons[id];
   const height=pavementHeight(x,z,pavements,ground);
@@ -38,11 +38,13 @@ function addCrossing(paint,row,pavements,ground) {
     const px=x+u*dx-lateral*dz,pz=z+u*dz+lateral*dx;
     return [px,height(px,pz)+lift,pz];
   }
-  function strip(a,b,c,d,lift,color) {
+  function strip(a,b,c,d,lift,color,paved=false) {
     const n=Math.ceil((b-a)/1.2);
     for(let i=0;i<n;i++) {
       const left=a+(b-a)*i/n,right=a+(b-a)*(i+1)/n;
-      paint.quad(point(left,c,lift),point(left,d,lift),point(right,d,lift),point(right,c,lift),color);
+      const corners=[point(left,c,lift),point(left,d,lift),point(right,d,lift),point(right,c,lift)];
+      paint.quad(...corners,color);
+      if(paved)surface?.quad(...corners);
     }
   }
   const half=width/2,line='#e7e5d9';
@@ -56,10 +58,10 @@ function addCrossing(paint,row,pavements,ground) {
       const tints=i===apron.length-1?['#8b8c88','#969691','#a09f96','#aba999']:['#868785'];
       for(let j=0;j<tints.length;j++){
         const a=v0+(v1-v0)*j/tints.length,b=v0+(v1-v0)*(j+1)/tints.length;
-        strip(low,high,a-offset,b-offset,.05,tints[j]);
+        strip(low,high,a-offset,b-offset,.05,tints[j],true);
       }
     }
-  } else strip(start-.13,end+.13,-half-.24,half+.24,.05,'#868785');
+  } else strip(start-.13,end+.13,-half-.24,half+.24,.05,'#868785',true);
   strip(start,end,-half,-half+.16,.077,line);
   strip(start,end,half-.16,half,.077,line);
   for(let i=0;i<count;i++){
@@ -68,10 +70,12 @@ function addCrossing(paint,row,pavements,ground) {
   }
 }
 
-function addShaferRack(paint,ground) {
+function addShaferRack(paint,ground,surface) {
   const [x,z]=shaferRack;
   const pad=(u,v)=>[x+u,ground(x+u,z+v)+.15,z+v];
-  paint.quad(pad(-1.25,-2.05),pad(-1.25,2.05),pad(.8,2.05),pad(.8,-2.05),'#b7b1a2');
+  const padCorners=[pad(-1.25,-2.05),pad(-1.25,2.05),pad(.8,2.05),pad(.8,-2.05)];
+  paint.quad(...padCorners,'#b7b1a2');
+  surface?.quad(...padCorners);
   const y=ground(x,z)+.15;
   // Galvanized parking rail alongside Shafer's west wall. The photographic
   // record locates the stand; its tubing and usable capacity are approximate.
@@ -94,7 +98,7 @@ function addShaferRack(paint,ground) {
   }
 }
 
-export function addCampusFixtures(paint,roads,walks,ground) {
-  for(const row of crossings)addCrossing(paint,row,[roads,walks],ground);
-  addShaferRack(paint,ground);
+export function addCampusFixtures(paint,roads,walks,ground,surface) {
+  for(const row of crossings)addCrossing(paint,row,[roads,walks],ground,surface);
+  addShaferRack(paint,ground,surface);
 }

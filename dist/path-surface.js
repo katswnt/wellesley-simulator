@@ -1,19 +1,37 @@
-// How far the drawn pavement stands above the ground it is laid on. The path
-// ribbons are lifted clear of the coarser terrain mesh, so whatever stands on
-// a path (the walker, the bicycle, the hoop) stands on the ribbon, not on the
-// ground beneath it.
-export const walkLift=.145,roadLift=.105,kerb=.26;
-// Beyond the kerb the lift eases to nothing, so stepping on or off is not a jolt.
-const ease=.3;
+import {Grid} from './landscape-kit.js';
 
-// segments: [{a:[x,z],b:[x,z],width,road}] near the point.
-export function pavementLift(segments,x,z){
-  let lift=0;
-  for(const s of segments){
-    const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1];
-    const t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1)));
-    const beyond=Math.hypot(s.a[0]+dx*t-x,s.a[1]+dz*t-z)-s.width/2-kerb;
-    if(beyond<ease)lift=Math.max(lift,(s.road?roadLift:walkLift)*Math.min(1,1-beyond/ease));
+export const walkLift=.145,roadLift=.105,kerb=.26;
+
+// The same triangles make the visible pavement and its footing. A ribbon
+// across a terrain crease or bridge abutment need not follow the height
+// directly below it, nor does a bend have a round end.
+export function createPavementSurface(){
+  const ground=new Grid(8),decks=new Grid(8);
+  function triangle(a,b,c,bridge=false){
+    const [x,y,z]=a;
+    const ux=b[0]-x,uy=b[1]-y,uz=b[2]-z,vx=c[0]-x,vy=c[1]-y,vz=c[2]-z;
+    const det=ux*vz-uz*vx;
+    if(Math.abs(det)<1e-8)return;
+    const grid=bridge?decks:ground;
+    grid.add({x,y,z,ux,uy,uz,vx,vy,vz,inv:1/det},[
+      Math.min(x,b[0],c[0]),Math.min(z,b[2],c[2]),
+      Math.max(x,b[0],c[0]),Math.max(z,b[2],c[2])
+    ]);
   }
-  return lift;
+  function quad(a,b,c,d,bridge=false){
+    triangle(a,b,c,bridge);triangle(a,c,d,bridge);
+  }
+  function height(grid,x,z){
+    let top=null;
+    for(const t of grid.at(x,z)){
+      const dx=x-t.x,dz=z-t.z;
+      const u=(dx*t.vz-dz*t.vx)*t.inv,v=(t.ux*dz-t.uz*dx)*t.inv;
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6){
+        const y=t.y+u*t.uy+v*t.vy;
+        if(top===null||y>top)top=y;
+      }
+    }
+    return top;
+  }
+  return {triangle,quad,groundAt:(x,z)=>height(ground,x,z),deckAt:(x,z)=>height(decks,x,z)};
 }

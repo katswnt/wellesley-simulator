@@ -117,3 +117,27 @@ test('mounting seats the rider on the saddle with boots on the pedals and mitten
   explorer.place(pos,0);assert.equal(explorer.cycle.visible,false);
   explorer.dispose();assert.equal(scene.children.length,0);
 });
+
+test('walking soles follow a flat path, a slope, and the changes at each stair tread',()=>{
+  const figure=createFigure();
+  const point=new THREE.Vector3();
+  const shoes=figure.meshes.filter(mesh=>mesh.geometry.type==='CapsuleGeometry');
+  for(const footing of [()=>0,(x,z)=>.08*x+.2*z,(_x,z)=>Math.floor(z/.49)*.145]){
+    figure.still();
+    for(let i=0;i<210;i++){
+      const z=(i-100)*.05;
+      figure.root.position.set(0,footing(0,z),z);
+      figure.pose(1/60,{speed:3.8,footing});
+      let clearance=Infinity;
+      for(const shoe of shoes){
+        const vertices=shoe.geometry.attributes.position;
+        for(let j=0;j<vertices.count;j++){
+          point.fromBufferAttribute(vertices,j).applyMatrix4(shoe.matrixWorld);
+          clearance=Math.min(clearance,point.y-footing(point.x,point.z));
+        }
+      }
+      assert.ok(clearance>=-.03&&clearance<=.035,`foot clearance ${clearance} at z=${z}`);
+    }
+  }
+  figure.dispose();
+});

@@ -15,6 +15,19 @@ function grade(raw,u,v){const [x,,z]=front(u,0,v);return raw(x,z);}
 const stone='#e3d8c6',chalk='#f1e7d7',shade='#bcb2a0',seam='#d3c8b6',sill='#d8cdbb';
 const bronze='#343b35',glint='#555c50',metal='#3c4141';
 const stepRise=.142,landing=2.36,stepRun=.48,steps=7,toe=landing+steps*stepRun;
+// Cut the coarse ground only beneath the solid entrance stair. Without the
+// cut, the rising hillside pokes through the first treads along its edge.
+const stairCorners=[front(-7.2,0,0),front(7.2,0,0),front(-7.2,0,toe),front(7.2,0,toe)];
+export const clappTerrainBounds=[
+  Math.min(...stairCorners.map(p=>p[0])),Math.min(...stairCorners.map(p=>p[2])),
+  Math.max(...stairCorners.map(p=>p[0])),Math.max(...stairCorners.map(p=>p[2]))
+];
+export const clappTerrainCut=`{
+  vec2 d=p-vec2(${cx.toFixed(6)},${cz.toFixed(6)});
+  float u=dot(d,vec2(${ux.toFixed(8)},${uz.toFixed(8)}));
+  float v=dot(d,vec2(${(-uz).toFixed(8)},${ux.toFixed(8)}));
+  if(abs(u)<7.2&&v>0.&&v<${toe.toFixed(6)})discard;
+}`;
 function entranceLevel(raw){
   return Math.max(...[-7.2,0,7.2].map(u=>grade(raw,u,toe)))+stepRise*steps+.035;
 }
