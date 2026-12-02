@@ -6,7 +6,8 @@ import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
 import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
 
-const cream='#e9e8e1',lip='#f0eee9',shade='#bcbcb6',baseStone='#bfc0b8';
+// White Georgia marble. The daylight is warm, so the stone is drawn slightly blue to read as white, not cream.
+const cream='#e0e8fa',lip='#eaf0fd',shade='#b4bcc9',baseStone='#b9c0cb';
 const turn=Math.PI*2;
 function mirrorTexture(){
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
@@ -92,7 +93,8 @@ function dome(batch,{x,z,radius:r,equator,opening,bearing},baseY,modern){
   const divisions=14,levels=[0,.10,.28,.46,.64,.82,1,1.18,1.35,1.49,Math.PI/2];
   const gap=t=>Math.asin(Math.min(.86,opening/(r*Math.cos(Math.min(t,1.35)))));
   const bearingAt=(i,t,side)=>side*(gap(t)+(Math.PI-gap(t))*i/divisions);
-  const finish=['#dde2e3','#e3e7e7','#dbe1e3','#e4e8e7'];
+  // Silver-white painted metal in ribbed vertical segments.
+  const finish=['#dbe5f5','#e6eefb','#d5dff0','#e8f0fc'];
   for(let i=0;i<divisions*2;i++){
     const a=turn*i/(2*divisions),b=turn*(i+1)/(2*divisions);
     const courses=[[baseY,r*(modern?.92:.98)],[equator-.20,r*.98],[equator-.14,r*1.045],
@@ -109,8 +111,8 @@ function dome(batch,{x,z,radius:r,equator,opening,bearing},baseY,modern){
       const a=bearingAt(k,lo,side),b=bearingAt(k+1,lo,side),c=bearingAt(k+1,hi,side),d=bearingAt(k,hi,side);
       if(j===levels.length-1)batch.tri(skin(a,lo),skin(b,lo),skin(c,hi),finish[k%4]);
       else batch.quad(skin(a,lo),skin(b,lo),skin(c,hi),skin(d,hi),finish[k%4]);
-      if(k>0&&k%2===0&&j<levels.length-1)
-        batch.quad(skin(a,lo,.025),skin(a+.008,lo,.025),skin(d+.008,hi,.025),skin(d,hi,.025),'#afbbc0');
+      if(k>0&&j<levels.length-1)
+        batch.quad(skin(a,lo,.03),skin(a+.022*side,lo,.03),skin(d+.022*side,hi,.03),skin(d,hi,.03),'#8f9db2');
     }
     const near=(side,t,lift=0)=>skin(side*gap(t),t,lift);
     const left=near(-1,lo),right=near(1,lo),leftTop=near(-1,hi),rightTop=near(1,hi);
@@ -190,7 +192,7 @@ function stoneWall(batch,f,top,bottom,index,ground){
   }
   for(const [off,h,c,o] of [[-.32,.12,shade,.07],[-.21,.12,cream,.13],[-.08,.12,lip,.18]])f.rect(batch,-.03,len+.03,top+off,top+off+h,c,o);
   if(len<2.45)return;
-  for(const t of [.04,len-.35])f.rect(batch,t,t+.28,Math.min(ground+.34,top-.5),top-.2,'#d9d4c7',.062);
+  for(const t of [.04,len-.35])f.rect(batch,t,t+.28,Math.min(ground+.34,top-.5),top-.2,lip,.062);
   if(index===72){
     const y=top-.01,m=len/2;
     batch.tri(f.point(-.12,y,.085),f.point(len+.12,y,.085),f.point(m,y+.43,.085),cream);
