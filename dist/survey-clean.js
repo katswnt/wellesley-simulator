@@ -12,7 +12,9 @@ export const greenEaves=[49,49.1,54.2,54.8,53.4,55.4,57.2,57.5,60.4,58,55.7,55.4
 // Footprint index → {skip}, {outliers} (single stray samples only), {eaves}
 // and {set:[[x,z,radius,height],…]} for the few cases no rule can settle.
 const rules={
-  49:{eaves:greenEaves},
+  // Founders' south-east corner: edge 50 is levelled to the 58.9 m of the taller block at its west end, but its
+  // last four samples read 46.1 to 55.1 m and the roof behind them lies near 53 m. They take that edge's eave.
+  49:{eaves:greenEaves,set:[[9.4,77.2,.2,53.8],[12.1,78.1,.2,53.8],[14.8,79.1,.2,53.8],[17.5,80.1,.2,53.8],[18.7,77.6,.2,53.5]]},
   51:{outliers:true}, // Tower Court's crenellated towers and turrets are narrower than a wall run.
   72:{steps:2.2},     // The East dorms are flat roofs a storey or more apart: slabs, stair heads and links.
   73:{skip:true},     // Whitin's domes and Global Flora's glass shell are curved, not eaved.

@@ -50,7 +50,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] Cheever House (never reviewed): part of the footprint has no walls drawn, and nine windows have no wall behind them.
 - [ ] Shepard House (never reviewed): a drawn wing or porch stands about 4.4 m outside the collision outline.
 - [ ] Weaver House (never reviewed): trim drawn inside and outside the outline; 11 window sills in the ground.
-- [ ] Hazard Quad halls: 9 to 17 top-row window heads on each hall have no wall behind them.
+- [ ] Hazard Quad halls: 9 to 17 top-row window heads on each hall have no wall behind them. Pomeroy went from 10 to 13 when the walls beside the turrets were corrected.
 - [ ] The remaining 30 or so buildings with smaller counts, including the 34 footprints no earlier review covered.
 - [ ] Entrances: doors can be found by script on only 19 of the 72 footprints. Give every exterior one entrance table, read by both the walk-in points and the drawing code, so the rest can be checked.
 

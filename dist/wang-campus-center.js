@@ -2,7 +2,7 @@
 // georeferenced vertices; the tilted light collectors are part of that surface.
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
-import {wangRamp as eastRamp,wangRampHalfWidth as halfRamp} from './campus-passages.js';
+import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide} from './campus-passages.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
 const copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
@@ -135,8 +135,9 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
 
   for(const [i,e] of edges.entries()){
     const f=facade(e,i),l=f.l;
-    const west=i>=17&&i<=23,east=i>=5&&i<=8,valley=i>=9&&i<=16,north=i<=2||i===24;
-    const recess=west?-1.65:east?-1.56:valley?-1.27:-1.05;
+    const west=i>=17&&i<=23,valley=i>=9&&i<=16;
+    // Edge 7 is open over the ramp but for a flush shingled stub at its west end.
+    const recess=i===7?-.18:-wangSetback(i);
     const floor=Math.min(ground(...e.a),ground(...ring[(i+1)%ring.length]))-.42;
     const oxideEnd=i===9||i===16||i===23||i===0,side=i===3||i===4||i===10||i===12||i===13;
     if(i===16){
@@ -163,10 +164,10 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       continue;
     }
     const glassLow=west||i===6||i===8||i===14||i===1;
-    const glassMid=west||valley||i===6||i===7||i===1;
+    const glassMid=west||valley||i===6||i===1;
     // Under the prow the side elevation is cut back too. The curved east ramp
     // terminates in a recessed entrance; its doorway is modelled separately.
-    const firstLow=i===7||i===15?l:i===8?3.16:i===17?6.68:0;
+    const firstLow=i===15?l:i===8?entrance.jamb:i===17?wangProwSide:0,to=i===7?entrance.stub:l;
     if((i===15||i===17)&&firstLow>0){
       f.panel(skin,0,firstLow,floor,40.32,-3.85,oxide);
       f.glass(0,firstLow,40.32,45.36,-3.85,false,true);
@@ -180,18 +181,19 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     }
     if(glassLow){
       const lo=west?40.43:40.77;
-      f.panel(skin,firstLow,l,floor,lo,recess,oxideEnd?copper:oxide);
-      f.glass(firstLow,l,lo,42.52,recess,false);
-    }else f.panel(skin,firstLow,l,floor,42.52,recess,side?'#827d7b':oxide);
-    f.reveal(firstLow,l,42.52,recess,-.19,soffit);
-    f.panel(skin,firstLow,l,42.51,43.22,-.18,west?'#726968':copper);
-    if(glassMid)f.glass(firstLow,l,43.21,46.10,-.24,true,west);
+      f.panel(skin,firstLow,to,floor,lo,recess,oxideEnd?copper:oxide);
+      f.glass(firstLow,to,lo,42.52,recess,false);
+    }else f.panel(skin,firstLow,to,floor,42.52,recess,side?'#827d7b':oxide);
+    f.reveal(firstLow,to,42.52,recess,-.19,soffit);
+    f.panel(skin,firstLow,to,42.51,43.22,-.18,west?'#726968':copper);
+    if(glassMid)f.glass(firstLow,to,43.21,46.10,-.24,true,west);
     else if(i===0||i===2||i===24){
-      f.panel(skin,firstLow,l,43.21,46.1,-.21,slate);
+      f.panel(skin,firstLow,to,43.21,46.1,-.21,slate);
       if(l>8)f.glass(l*.22,l*.72,44.35,45.68,-.19,false);
-    }else f.panel(skin,firstLow,l,43.21,46.1,-.19,slate);
-    f.reveal(firstLow,l,46.1,-.24,.055,soffit);
-    f.panel(skin,firstLow,l,46.1,46.66,.042,oxide);
+    }else f.panel(skin,firstLow,to,43.21,46.1,-.19,slate);
+    f.reveal(firstLow,to,46.1,-.24,.055,soffit);
+    // The fascia carries across the entrance recess.
+    f.panel(skin,i===7||i===8?0:firstLow,l,46.1,46.66,.042,oxide);
     const upperGlazing=west||i===5||i===6||i===7||i===8||i===11||i===14||i===15||i===16||i===1;
     if(upperGlazing){
       f.glass(i===15||i===17?firstLow:0,l,46.65,49.87,-.42,true,true);
@@ -212,7 +214,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const A=f.top(left),B=f.top(right);
       trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
     }
-    f.endReturn(0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);
+    // Nothing returns across the ramp landing at the corner of edges 7 and 8.
+    if(i!==7){f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
     if((i===6||i===9||i===16||i===22||i===1)&&l>6){
       const n=Math.max(2,Math.round(l/6.5));
       for(let k=0;k<n;k++){
@@ -267,17 +270,17 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
   }
   // The College Road entrance ramp has a gently curved center line, glazed
   // balustrades and a bronze rail. Its mesh and walking surface share the path.
-  const deck=eastRamp.map((p,i)=>{
-    const a=eastRamp[Math.max(i-1,0)],b=eastRamp[Math.min(i+1,eastRamp.length-1)];
-    const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
-    return [-1,1].map(side=>[p[0]-side*dz/len*halfRamp,p[1],p[2]+side*dx/len*halfRamp]);
-  });
+  const [jamb,turn,south]=entrance.side,{north,sill,head}=entrance,n=wangDeck.length;
+  const deck=[...wangDeck,[[south[0],sill,south[1]],[north[0],sill,north[1]]]];
   for(let i=1;i<deck.length;i++){
     const [a,b]=deck[i-1],[c,d]=deck[i];
     trim.quad(a,c,d,b,'#b0aaa2');
-    for(const [u,v] of [[a,c],[b,d]]){
+    for(const [k,[u,end]] of [[a,c],[b,d]].entries()){
       const up=(p,h)=>[p[0],p[1]+h,p[2]];
-      trim.quad(up(u,-.23),up(v,-.23),v,u,oxide);
+      trim.quad(up(u,-.23),up(end,-.23),end,u,oxide);
+      // Inside the recess the south balustrade gives way to the return wall.
+      if(k===0&&i>=n-1)continue;
+      const v=k===0&&i===n-2?[jamb[0],u[1]+(end[1]-u[1])*(jamb[0]-u[0])/(end[0]-u[0]),jamb[1]]:end;
       panes.quad(up(u,.14),up(v,.14),up(v,.96),up(u,.96),'#b1c3b9');
       trim.quad(up(u,.96),up(v,.96),up(v,1.04),up(u,1.04),bronze);
       const len=Math.hypot(v[0]-u[0],v[2]-u[2]),count=Math.max(1,Math.ceil(len/2.25));
@@ -287,11 +290,38 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       }
     }
   }
-  const door=eastRamp.at(-1),doorAt=(w,h)=>[door[0]-.14,door[1]+h,door[2]+w];
-  for(const side of [-1,1]){
-    const l=side<0?-1.25:.035,r=side<0?-.035:1.25;
-    trim.quad(doorAt(l,0),doorAt(r,0),doorAt(r,2.48),doorAt(l,2.48),'#65827d');
-    trim.quad(doorAt(l,1.15),doorAt(r,1.15),doorAt(r,1.21),doorAt(l,1.21),bronze);
+  // The east entrance closes the recess at the head of the ramp: a bronze-framed
+  // glazed wall under the 46.1 m soffit with a pair of glazed leaves on the
+  // centreline, a transom over them, and shingled returns out to the outline.
+  // The 2.3 m leaves, 95 cm each, and the frame sections are estimates.
+  {
+    const {origin,along,inward,span:[lo,hi]}=entrance,H=head-sill,leaf=.95,doorHead=2.3;
+    const at=(s,h,d=0)=>[origin[0]+along[0]*s+inward[0]*d,sill+h,origin[1]+along[1]*s+inward[1]*d];
+    const face=(batch,s0,s1,h0,h1,color,d=0)=>batch.quad(at(s0,h0,d),at(s1,h0,d),at(s1,h1,d),at(s0,h1,d),color);
+    const down=Math.min(ground(...north),ground(...south),ground(...jamb))-.42-sill;
+    face(skin,lo,hi,down,0,oxide);
+    // The lobby wall close behind the glass. The leaves are tinted, as before.
+    face(modernWall,lo,hi,0,H,'#72695d',1.15);
+    for(const [s0,s1,h0,h1,tint] of [[lo,-leaf,0,H,interior[0]],[leaf,hi,0,H,interior[1]],[-leaf,0,doorHead,H,interior[2]],[0,leaf,doorHead,H,interior[3]]])face(panes,s0,s1,h0,h1,tint);
+    for(const s of [-leaf,0])face(trim,s,s+leaf,0,doorHead,'#65827d');
+    // Frame, mullions and head; then each leaf's stiles, rails and push bar.
+    for(const s of [lo,-leaf-.07,leaf,hi-.07])face(trim,s,s+.07,0,H,bronze,-.03);
+    face(trim,-.03,.03,doorHead,H,bronze,-.03);
+    for(const h of [doorHead,H-.11])face(trim,lo,hi,h,h+.09,bronze,-.035);
+    for(const [s0,s1] of [[lo,-leaf],[leaf,hi]])face(trim,s0,s1,0,.10,bronze,-.035);
+    for(const side of [-1,1]){
+      const a=Math.min(side*.012,side*leaf),b=Math.max(side*.012,side*leaf);
+      for(const s of [a,b-.065])face(trim,s,s+.065,0,doorHead,bronze,-.045);
+      for(const [h0,h1] of [[0,.20],[1.02,1.08],[doorHead-.08,doorHead]])face(trim,a,b,h0,h1,bronze,-.045);
+    }
+    // Shingled south return along the deck edge, and the soffit over the recess.
+    const wall=(p,q,color)=>{
+      const l=Math.hypot(q[0]-p[0],q[1]-p[1]);
+      skin.quad([p[0],sill+down,p[1]],[q[0],sill+down,q[1]],[q[0],head,q[1]],[p[0],head,p[1]],color,[[0,0],[l/3.8,0],[l/3.8,(H-down)/2.3],[0,(H-down)/2.3]]);
+    };
+    wall(jamb,turn,slate);wall(turn,south,slate);
+    const lid=[north,ring[8],jamb,turn,south].map(([x,z])=>[x,head,z]);
+    for(let k=1;k+1<lid.length;k++)trim.tri(lid[0],lid[k],lid[k+1],soffit);
   }
 
   // A low shingled projection covers the southwest entrance stairs. Its
