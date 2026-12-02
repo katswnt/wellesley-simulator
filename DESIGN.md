@@ -113,14 +113,14 @@ Typefaces: Baskervville for the wordmark and headings, DM Sans for labels and co
 
 The campus should look like Wellesley, measured and not invented.
 
-- The ground is the MassGIS spring 2025 aerial photograph laid over measured terrain.
+- The ground is painted from the map data (lawn, woodland, paths, water) over measured terrain. No aerial photograph ships.
 - Building roofs come from the 2021 USGS lidar survey. Façades follow the photographs and records listed in [DATA-SOURCES.md](DATA-SOURCES.md).
 - Trees stand where the survey found them, and 115 carry their botanical names.
 - The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. Distance fades into fog of the horizon colour.
 - Light is one sun and one sky light. By default both follow the hour in Wellesley. Fixed day, dusk and night are available.
 - There is no post-processing pass.
-- The interface follows the campus map page: a cream paper card over the map, the Baskervville wordmark with the blue shield, DM Sans labels, blue ink and a blue footer bar. The final layout of the first screen and the in-game controls is to be confirmed by the owner.
-- Character and bicycle design: to be confirmed by the owner.
+- The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
+- The explorer wears a long coat, scarf, bobble hat and backpack, and rides an upright bicycle with a basket. Coat, hat, hair and skin tone can be changed.
 
 ## Signature mechanic
 
@@ -134,7 +134,7 @@ Hoop rolling, the College's spring tradition, planned to replace the timed landm
 | --- | --- |
 | Desktop | keyboard and mouse, drawn with WebGL 2, or WebGL 1 where 2 is missing |
 | Touch phones | on-screen controls |
-| Without WebGL | a 2D map over the aerial photograph, for walking and cycling |
+| Without WebGL | a 2D map drawn from the map data, for walking and cycling |
 | Checked before every deploy | 1366 × 768 desktop, 390 × 844 touch phone, and that phone with WebGL refused ([tools/boot-check.mjs](tools/boot-check.mjs)) |
 | Supported browsers and a frame-rate target | to be confirmed by the owner |
 
