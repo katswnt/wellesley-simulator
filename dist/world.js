@@ -16,6 +16,7 @@ import * as T from './vendor/three.module.min.js';
 import { geo } from './map-data.js';
 import { Grid, contains, edgeDistance, extent, foot } from './landscape-kit.js';
 import { buildTerrain } from './terrain.js';
+import {cleanSurveys} from './survey-clean.js';
 import { buildCampus } from './campus-buildings.js';
 import { makeGrounds } from './campus-grounds.js';
 import {createCampusBatchCulling} from './campus-batch-culling.js';
@@ -90,6 +91,7 @@ export function createWorld(container, context) {
   scene.add(hemi,sun,sun.target);
   const sky=atmosphere(scene);
   const terrain=buildTerrain(scene,geo);
+  cleanSurveys(geo.buildings,terrain.groundHeight);
   const hAt=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)??mungerCourtHeight(x,z,terrain.groundHeight)??keohaneStairHeight(terrain.groundHeight,x,z)??clappApproachHeight(terrain.groundHeight,x,z)??wangApproachHeight(x,z)??campusStairHeight(terrain.groundHeight,x,z);
   const setEntrancePortal=addEntranceInlay(scene,hAt);
   const greenDrive=createGreenDrive(geo.paths,hAt);
