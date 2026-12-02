@@ -20,11 +20,11 @@ export function createCampusMap({container,geo,image,game,world,locked,state,mar
     </div>`;
   const style=document.createElement('style');
   style.textContent=`
-    dialog.full-campus-map{width:min(820px,calc(76dvh + 32px),calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 24px);padding:16px;overflow:auto;background:rgb(12 17 26 / .93);backdrop-filter:blur(18px);color:#fcf9f3;border:1px solid #ffffff40;border-radius:18px;box-shadow:0 12px 65px #0005;font:400 15px/1.3 var(--sim-font,system-ui)}
+    dialog.full-campus-map{width:min(820px,calc(76dvh + 32px),calc(100vw - 28px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 24px);padding:16px;overflow:auto;background:rgb(12 17 26 / .93);backdrop-filter:blur(18px);color:#fcf9f3;border:1px solid #ffffff40;border-radius:18px;box-shadow:0 12px 65px #0005;font:400 15px/1.3 var(--sans,system-ui)}
     dialog.full-campus-map::backdrop{background:rgb(5 10 21 / .44)}
     .full-campus-map .full-map-heading,.full-campus-map .full-map-controls{display:flex;align-items:center;gap:12px}
     .full-campus-map .full-map-heading{justify-content:space-between;padding:0 0 12px}
-    dialog.full-campus-map h2{margin:0;color:inherit;font:500 22px var(--sim-font,system-ui);letter-spacing:0}
+    dialog.full-campus-map h2{margin:0;color:inherit;font:500 22px var(--sans,system-ui);letter-spacing:0}
     .full-campus-map button,.full-campus-map select{min-height:36px;border-radius:8px;border:1px solid #fff5;background:#2a3238;color:#fff;padding:5px 10px;font:inherit}
     .full-campus-map .full-map-heading button{font-size:21px;line-height:1}
     .full-campus-map button:disabled{opacity:.47}

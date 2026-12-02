@@ -1,39 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d1c"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
 <meta name="description" content="Explore Wellesley College in 3D, on foot or by bicycle from Galen Stone Tower to Lake Waban. Building interiors are coming soon.">
 <link rel="canonical" href="https://wellesleysimulator.katswint.com/">
 <meta property="og:site_name" content="Wellesley Simulator">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wellesley Simulator","alternateName":"Wellesley College Simulator","url":"https://wellesleysimulator.katswint.com/","inLanguage":"en"}</script>
 <meta property="og:type" content="website"><meta property="og:title" content="Wellesley College Simulator">
 <meta property="og:description" content="Explore Wellesley College on foot or by bicycle in this independent virtual campus.">
-<meta property="og:url" content="https://wellesleysimulator.katswint.com/"><meta property="og:image" content="https://wellesleysimulator.katswint.com/assets/title-campus.webp"><link rel="preload" href="./assets/inter-light.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./assets/crest.svg"><link rel="stylesheet" href="./styles.css"></head>
+<meta property="og:url" content="https://wellesleysimulator.katswint.com/"><meta property="og:image" content="https://wellesleysimulator.katswint.com/assets/title-campus.webp"><link rel="preload" href="./assets/baskervville.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./assets/crest.svg"><link rel="stylesheet" href="./styles.css"></head>
 <body data-screen="title">
-<section id="title" class="sim-title" aria-labelledby="sim-name">
-  <img id="titleStill" src="./assets/title-campus.webp" fetchpriority="high" alt="" width="1680" height="945">
-  <div class="title-shade"></div>
-  <div class="title-mid">
-    <h1 id="sim-name"><span>Wellesley</span> <span>Simulator</span></h1>
-    <div class="title-slot">
-      <nav class="title-menu" aria-label="Main menu">
-        <button id="titlePlay" class="title-action primary-action" type="button">Play</button>
-        <button id="titleCustomize" class="title-action" type="button">Customize character</button>
-      </nav>
-      <p id="titleStatus" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-  <div class="title-foot">
-    <div class="title-location">
-      <span id="titlePlace">Galen Stone Tower</span>
-      <a class="title-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-      <a class="title-attribution title-made" href="https://x.com/katswint" target="_blank" rel="noopener">Made by Kat Swint</a>
-    </div>
-    <div class="title-resources">
-      <span id="titleSoon" hidden>Interiors coming soon</span>
+<section id="title" class="reel" aria-labelledby="sim-name">
+  <img id="titleStill" class="reel-still" src="./assets/title-campus.webp" fetchpriority="high" alt="" width="1680" height="945">
+  <p class="reel-caption"><span>On the walk</span><b id="titlePlace">Academic Quad, toward Galen Stone Tower</b></p>
+  <div class="reel-card">
+    <h1 id="sim-name" class="brand"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></h1>
+    <p class="reel-lede">Wellesley College at walking pace, from the Academic Quad to the Lake Waban shore.</p>
+    <button id="titlePlay" class="primary" type="button">Enter campus</button>
+    <button id="titleCustomize" class="reel-second" type="button">Customize explorer</button>
+    <p id="titleStatus" role="status" aria-live="polite"></p>
+    <nav class="reel-links" aria-label="Main menu">
       <button id="titleBuildings" type="button">Buildings &amp; rooms</button>
       <button id="titleAtlas" type="button">Campus map</button>
       <a href="./field-guide/">Field guide</a>
       <a href="./field-guide/structures/#checklist">Building comparisons</a>
-    </div>
+    </nav>
+    <p id="titleSoon" class="reel-soon" hidden>Interiors coming soon</p>
+    <p class="reel-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a href="https://x.com/katswint" target="_blank" rel="noopener">Made by Kat Swint</a></p>
   </div>
 </section>
 <header id="atlasHeader"><button id="atlasHome" class="brand" type="button" aria-label="Return to main menu"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></button><nav aria-label="Campus navigation"><button id="exploreTab" class="tab active"><i data-i="compass"></i>Explore</button><a href="./field-guide/" id="guideTab" class="tab"><i data-i="book"></i>Field guide</a></nav><div class="utility"><button id="sound" class="round" aria-label="Enable ambient sound" title="Enable ambient sound"><i data-i="mute"></i></button><button id="help" class="round" aria-label="Show controls" title="Controls"><i data-i="keys"></i></button></div></header>
@@ -49,12 +40,13 @@
   <div id="webZone" hidden aria-hidden="true"><i></i></div>
   <div id="webMark" hidden aria-hidden="true"></div>
   <div id="playHud">
-    <span id="currentPlace" role="status"></span>
-    <div class="campus-weather"><time id="campusClock" aria-label="Wellesley local time"></time><span id="weatherLine"></span></div>
+    <aside id="mapCard" aria-label="Where you are">
+      <span id="currentPlace" role="status"></span>
+      <div id="mapSlot"></div>
+      <div class="campus-weather"><time id="campusClock" aria-label="Wellesley local time"></time><span id="weatherLine"></span></div>
+    </aside>
     <details id="hudOptions">
-      <summary aria-label="Game menu" title="Game menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="m9 3 .7-1h4.6l.7 2 1.7 1 2.1-.3 2.3 4-1.5 1.7v2.2l1.5 1.7-2.3 4-2.1-.3-1.7 1-.7 2h-4.6l-.7-2-1.7-1-2.1.3-2.3-4L4.4 13v-2.2L2.9 9.1l2.3-4 2.1.3L9 4.4Z"/><circle cx="12" cy="11.85" r="3.5"/></svg>
-      </summary>
+      <summary aria-label="Game menu" title="Game menu"><i data-i="menu"></i><span>Menu</span></summary>
       <div class="hud-options-list">
         <button id="settings" type="button">Explorer settings</button>
         <button id="challenge" type="button">Landmark circuit</button>

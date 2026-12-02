@@ -98,15 +98,15 @@ function screen(name){
 
 function drawTour(now){
   if(visibleScreen()!=='title'||loading||directory.open||document.hidden||!world||fallback)return;
-  if(!previousTourFrame || now-previousTourFrame>=1000/24){
+  if(!previousTourFrame || now-previousTourFrame>=1000/30){
     const dt=previousTourFrame?Math.min(.2,(now-previousTourFrame)/1000):0;
     previousTourFrame=now;
     if(!reducedMotion.matches)tourTime+=dt;
-    const landmark=world.titleView(reducedMotion.matches?0:tourTime);
+    const walk=world.titleView(reducedMotion.matches?0:tourTime);
     world.update(0,tourTime);
     world.render();
     titleScreen.dataset.live='true';
-    if(landmark && $('titlePlace').textContent!==landmark)$('titlePlace').textContent=landmark;
+    if(walk && $('titlePlace').textContent!==walk)$('titlePlace').textContent=walk;
   }
   if(!reducedMotion.matches)tourFrame=requestAnimationFrame(drawTour);
 }
@@ -116,7 +116,8 @@ async function startTour(){
   try{
     if(!await prepareScene()||visibleScreen()!=='title'||loading||directory.open)return;
     $('play').hidden=false;
-    world.resize();
+    // The reel is filmed in daylight whatever the campus clock says.
+    world.setTime('day');world.resize();
     cancelAnimationFrame(tourFrame);
     previousTourFrame=0;drawTour(performance.now());
   }catch(e){console.warn('Campus tour unavailable',e)}
@@ -153,7 +154,7 @@ function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
     [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Hold R / Swing','Aim between the brackets. A diamond swings from an anchor, and a circle zips toward it. Release to let go.'],['Space twice','Double jump'],['X','Glide while airborne'],['Shift in midair','Wall run'],['Space / Z','Climb or drop from a ledge'],['Hold F','Charge a jump'],['H','Landmark circuit'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
-  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, move on the left and drag on the right to look. Pinch to zoom. Push beyond the stick rim to run. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -174,7 +175,7 @@ dialog.addEventListener('close',()=>{
 $('guideTab').onclick=e=>{e.preventDefault();guide()};$('close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 $('help').onclick=showControls;
-$('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.com/katswint" target="_blank" rel="noopener">Kat Swint</a>.</p><p>An independent exploration of Wellesley College, inspired by Matthew Yu’s <a href="https://github.com/matthewyuart/stanford-simulator" target="_blank" rel="noopener">Stanford Simulator</a>.</p><p>The campus atlas and the 2D walking map are drawn from the map data. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
+$('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.com/katswint" target="_blank" rel="noopener">Kat Swint</a>.</p><p>An independent exploration of Wellesley College. Built with techniques described by the <a href="https://stanfordsimulator.com/" target="_blank" rel="noopener">Stanford Simulator</a> project.</p><p>The campus atlas and the 2D walking map are drawn from the map data. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
 function campusMap(){
   if(loading)return;
   minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
@@ -481,7 +482,7 @@ $('settings').onclick=async()=>{
     row.append(input);form.append(row);
   }
   const look=game.appearance,{skinTones}=await import('./explorer-outfit.js');
-  setting('Camera',[['explore','Explore'],['first-person','First person'],['cinematic','Cinematic'],['poster','Portrait'],['wide','Ultrawide']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
+  setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
   setting('Coat colour',null,look.coat,v=>game.setAppearance({coat:v}));
   setting('Hat and scarf colour',null,look.hat,v=>game.setAppearance({hat:v}));
   setting('Hair colour',null,look.hair,v=>game.setAppearance({hair:v}));
