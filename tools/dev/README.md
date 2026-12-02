@@ -22,6 +22,8 @@ Give each reviewer a distinct list of buildings and use the same release commit 
 
 At each building, match a real exterior photograph to a standing view. Record the source, direction, recognizable features, approach, and any difference that would change a player's experience. Check a second side when there is a reference. If branches or a neighboring building hide the subject, move the camera or mark that elevation unresolved. Record aerial-only evidence separately. For a custom camera, the temporary lookout can inherit another building's HUD label. Identify the subject from the camera coordinates and architecture.
 
+Read the building’s field guide and room descriptions for features a walker could recognize from outside, such as a rotunda, entrance terrace, or glazed connector. Locate those features in the modeled approach. If an addition appears in a newer aerial or photograph, check whether the imported footprint includes it. A historical plan can predate the addition. Record the dates and any missing volume before marking the exterior compared.
+
 **The explorer.** `figure-sheet.mjs` renders the figure on its own, six to a sheet.
 
 ```sh

@@ -71,7 +71,37 @@ Three reviewers compared 15 buildings outside the original 15-site pilot against
 | Cheever House | The paired chimneys and arched window align. The front portico, cornice, small drive-side balustrade and curved paved approach remain simplified. [Reference](https://theswellesleyreport.com/2015/04/wellesley-trails-walk-on-may-2-cheever-house-sudbury-path/) |
 | Homestead and Instead | The 2017 College image shows a projecting central entrance and different porches on the two houses. The model repeats the same porch. A post-2018 photo is needed for present finishes. [Reference](https://www1.wellesley.edu/reslife/residencehalls/instead_ins_) |
 | Shepard House | Partial identification at 668 Washington Street. A hedge and the small, unnamed College photograph limit comparison to the broad gabled silhouette. [Reference](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities/apartment-buildings) |
-| Fiske House | Historical evidence only for this pass. Obtain a current ground-level reference for the mansard, entry and north wing. The old Fiske Cottage name does not establish the identity of this building. [Reference](https://wellesleyhistory.wordpress.com/2014/05/31/the-history-of-central-street/) |
+| Fiske House | The labeled January 2013 street photograph confirms the pale main block, darker mansard, shallow cap, brick chimney and projecting cornice. The entrance and north wing need a current ground reference. [Street photograph](https://wellesleyhistory.wordpress.com/2013/01/18/original-hunnewell-schools/) |
+
+The Weaver House follow-up restored the raised front landing, steps and side rails visible in the College Admission photograph. The public-map wheelchair-access point and the photographed steps have separate arrival positions. The height and tread dimensions are estimates. [Admission photograph](https://www.wellesley.edu/admission-aid/connect-with-wellesley/on-campus/directions-and-parking)
+
+The College’s 1998 building study dates both Stone–Davis dining rotundas to 1964. The 23-point OpenStreetMap outline entered the map in 2009, credits 2008 aerial imagery and gained its name in 2013. Both round roof centers also fall outside the state and College polygons, which share a 2011 imagery source and structure ID. The 2025 aerial locates both pavilions and their link. The follow-up restored them and the photographed north entrance, and removed the spurious slate fins. Individual dormers and the approach planting still need ground references. [OSM edit history](https://www.openstreetmap.org/way/43360047/history) · [College building study](https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=143) · [College GIS outline](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/Wellesley_College_Buildings/FeatureServer/0/13)
+
+### Campus footprint check
+
+Spring 2025 aerial overlays covered the 75 sites in the campus footprint and named-building inventory. Waban House’s rectangular survey envelope cuts across the east and south roof edges. At Freeman, Bates and McAfee, several parallel wings show a similar apparent westward shift. Register the taller buildings against ground control before tracing new walls. Whitin House demonstrates a date change already handled in the game. Its historic outline covers the current garden clearing. This review started at mapped structures. Detached buildings absent from the inventory require a separate sweep. [MassGIS aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) · [Town demolition permit](https://www.wellesleyma.gov/Archive/ViewFile/Item/663)
+
+## Third building photo pass
+
+The same shipped campus at `162d12f` supplied all game views. Ten buildings have an aligned ground-level photograph, including Slater’s historic view. Butler has a same-side aerial. The remaining four comparisons have limitations of distance, viewing direction or coverage.
+
+| Building | Finding from the photographed view |
+| --- | --- |
+| Billings Hall | The front’s paired turrets, projecting bays and stepped gables have considerably more relief than the game facade. [College front photograph](https://www.wellesley.edu/ajax/campus-map/drawer/billings) |
+| Schneider Center | The glazed entrance canopy and layered roof around it are the most visible differences on the approach. [College exterior](https://www.wellesley.edu/ajax/campus-map/drawer/schneider) |
+| Collins Cinema | Compare the corner café entrance, canopy and seating from the plaza before revising the upper brickwork. [College photograph](https://www.wellesley.edu/ajax/campus-map/drawer/collins) |
+| Kao Health and Counseling Center | The contemporary facility and neighboring cottage are present. The entrance canopy and paved terrace need another detail pass. [College project photograph](https://www.wellesley.edu/news/a-new-home-for-health-care-and-counseling) |
+| Physical Plant | The chimney and main mass read. Identify which elevation contains the photographed vestibule before changing its openings. [College photograph](https://www.wellesley.edu/ajax/campus-map/drawer/physical-plant-building) |
+| Casa Cervantes | The front cross-gable and recessed porch are more modest than the game’s tall, flat gable. [College front photograph](https://www.wellesley.edu/ajax/campus-map/drawer/casa-cervantes) |
+| President’s House | The yellow-white cornice, roof fittings and raised terrace differentiate the front from the rectangular model. [College lawn view](https://www.wellesley.edu/ajax/campus-map/drawer/presidents-house) |
+| Freeman Hall | The courtyard photo shows the relationship between the brick slab and lower glazed pavilion. Check their alignment on the shared footprint. [College courtyard photo](https://www.wellesley.edu/ajax/campus-map/drawer/freeman-hall) |
+| Nehoiden Golf House | The sixth-fairway photograph shows the hipped roof and open porch at a distance. It cannot confirm joinery or the entrance geometry. [Club course photograph](https://nehoidengolf.com/sites/default/files/nehoiden_web_tour6th_1300px.jpg) |
+| Child Study Center | Refine the front steps, columns and doorway of the Page Building from the photographed approach. [College entrance photograph](https://www.wellesley.edu/ajax/campus-map/drawer/child-study-center) |
+| Butler Boathouse | The lake-facing roof peaks read. Compare the proportions and arrangement of the two separate dock systems before changing the launch area. Boat locations in the reference are seasonal. [Athletics facility photographs](https://wellesleyblue.com/facilities) |
+| Keohane Sports Center | The current green-framed entrance and the existing lawn-side game view face different elevations. A camera on the same approach is needed. [College entrance photograph](https://www.wellesley.edu/ajax/campus-map/drawer/keohane-sports-center) |
+| Wellesley College Club | A venue photograph shows a furnished lakeside terrace. Match the terrace to an identifiable exterior wall before adding it. [Venue photographs](https://www.wedding-spot.com/venue/2272/wellesley-college-club/) |
+| Slater International Center | An Agora-era photograph shows full-width entrance steps and a roof balustrade. Verify which details survive today. [Agora Society archive](https://theagorasociety.net/about) |
+| Zeta Alpha House | The portico’s raised floor, broad steps, and glazed sidelights stand out in the society’s front photograph. [Society photograph](https://www.societyzetaalpha.org/alumnae) |
 
 ## Two things to know before reading
 
