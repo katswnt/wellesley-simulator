@@ -84,7 +84,8 @@ Still open:
 
 ### The explorer
 
-- [ ] Redesign the walker. The December 2026 replacement (long coat, scarf, bobble hat, backpack) was built plain and fast to be the project's own, and it looks rough. Give it a proper design pass: proportions, face and hair, a walk and run that read well from behind, the coat no longer clipping the saddle when riding, and the backpack sitting right when swimming. The bicycle gets the same pass.
+- [x] Redesign the walker, first pass: a rounded figure with a face, in a feminine or masculine build, dressed for cold weather (coat, scarf, bobble hat, mittens, boots) or warm (T-shirt, shorts, socks, shoes), with three hair styles. Skin, hair and every piece of clothing take any colour.
+- [ ] Walker, next pass: more hair styles and textures, more clothes (skirt, long trousers in warm weather, a cap), facial expression, clothes that follow the weather choice, and the same rounding for the bicycle.
 
 ### Places
 

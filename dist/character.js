@@ -1,6 +1,6 @@
 import {isTzeMember,setTzeMember} from './society-affiliation.js';
 import {interiorsOpen} from './release.js';
-import {cleanOutfit,loadOutfit,saveOutfit,defaultOutfit,skinTones,coatColours,hatColours,hairColours} from './explorer-outfit.js';
+import {cleanOutfit,loadOutfit,saveOutfit,defaultOutfit,skinTones,coatColours,hatColours,hairColours,legColours,shoeColours,bagColours,builds,seasons,hairStyles} from './explorer-outfit.js';
 
 // The outfitting desk: a paper card in the campus map's ink and type, with the
 // figure on the left and one labelled row of swatches per garment on the right.
@@ -62,7 +62,7 @@ export function openCharacter({game,onClose}={}){
   const dialog=el('dialog','outfit-desk'),style=el('style','',css),card=el('section','od-card');
   const head=el('div','od-head'),heading=el('h2','','Dress your explorer');
   heading.id='wellesley-outfit-title';dialog.setAttribute('aria-labelledby',heading.id);
-  head.append(heading,el('p','','Choose a coat, a hat and scarf, and whether to carry the backpack.'));
+  head.append(heading,el('p','','Choose a build, clothes for the weather, and any colour you like for each piece.'));
   const view=el('div','od-view'),stage=el('div','od-stage'),status=el('span','od-status','Fetching the coat…');
   stage.setAttribute('aria-label','Explorer preview');
   const turns=el('div','od-turn'),left=button('← Turn'),right=button('Turn →');
@@ -99,8 +99,18 @@ export function openCharacter({game,onClose}={}){
     }
     form.append(field);
   }
-  swatches('Coat','coat',coatColours);swatches('Hat and scarf','hat',hatColours);
-  swatches('Hair','hair',hairColours);swatches('Skin tone','skin',skinTones,false);
+  // One row of buttons for a choice that changes the figure's shape.
+  function options(label,key,list){
+    const field=el('fieldset'),row=el('div','od-pair');
+    for(const [value,name] of list)row.append(choice(button(name),key,value));
+    field.append(el('legend','',label),row);form.append(field);
+  }
+  options('Build','build',builds);options('Dressed for','season',seasons);
+  swatches('Skin tone','skin',skinTones);
+  options('Hair style','hairStyle',hairStyles);swatches('Hair','hair',hairColours);
+  swatches('Coat or top','coat',coatColours);swatches('Hat and scarf','hat',hatColours);
+  swatches('Trousers or shorts','legs',legColours);swatches('Boots or shoes','shoes',shoeColours);
+  swatches('Backpack colour','bag',bagColours);
   const carry=el('fieldset'),carried=el('div','od-pair');
   carried.append(choice(button('Carry it'),'pack',true),choice(button('Leave it behind'),'pack',false));
   carry.append(el('legend','','Backpack'),carried);form.append(carry);

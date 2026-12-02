@@ -9,8 +9,11 @@ const ease=(rate,dt)=>dt>0?1-Math.exp(-rate*dt):1;
 const thigh=.43,shin=.47,upperArm=.27,foreArm=.3,hipHeight=.9,hipWide=.095,shoulderWide=.235,shoulderHigh=.49,chest=1.05;
 const tau=Math.PI*2;
 
-function paint(colour){return new THREE.MeshLambertMaterial({color:colour,flatShading:true});}
-function prism(top,bottom,height,sides=6){return new THREE.CylinderGeometry(top,bottom,height,sides,1);}
+function paint(colour){return new THREE.MeshLambertMaterial({color:colour});}
+// Rounded parts: a tapered tube, a ball, and a shape turned from [radius, height] points.
+function tube(top,bottom,height){return new THREE.CylinderGeometry(top,bottom,height,12,1);}
+function ball(radius,around=14,up=10){return new THREE.SphereGeometry(radius,around,up);}
+function turned(points){return new THREE.LatheGeometry(points.map(([r,y])=>new THREE.Vector2(r,y)),16);}
 function block(w,h,d){return new THREE.BoxGeometry(w,h,d);}
 function joint(parent,x=0,y=0,z=0){const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;}
 function add(parent,geometry,material,x=0,y=0,z=0){
@@ -34,42 +37,90 @@ export function createFigure(initial){
   let outfit=cleanOutfit(initial);
   const root=new THREE.Group();root.name='Explorer';root.rotation.order='YXZ';
   const coat=paint(outfit.coat),knit=paint(outfit.hat),hair=paint(outfit.hair),skin=paint(outfit.skin);
-  const cloth=paint('#39404d'),boot=paint('#4a3327'),canvas=paint('#b78d4c'),strap=paint('#6d4a2a'),wool=paint('#f1e9d2');
-  const materials=[coat,knit,hair,skin,cloth,boot,canvas,strap,wool];
+  const cloth=paint(outfit.legs),boot=paint(outfit.shoes),canvas=paint(outfit.bag),strap=paint('#6d4a2a'),wool=paint('#f1e9d2'),ink=paint('#23272d');
+  const materials=[coat,knit,hair,skin,cloth,boot,canvas,strap,wool,ink];
+  // The coat is turned like a pot and seen from inside at the hem, so it is drawn on both faces.
+  coat.side=THREE.DoubleSide;
+  // The joints never change. What hangs on them is put on again by dress() whenever the
+  // build, the season's clothes or the hair style changes.
   const lean=joint(root,0,chest,0),frame=joint(lean,0,-chest,0),pelvis=joint(frame,0,hipHeight,0);
-  const hem=joint(pelvis,0,.03,0);
-  add(hem,prism(.205,.27,.36,8),coat,0,-.17,0).scale.z=.74;
-  const trunk=joint(pelvis,0,.02,0);
-  add(trunk,prism(.2,.21,.5,8),coat,0,.25,0).scale.z=.7;
-  add(trunk,prism(.105,.125,.09,8),knit,0,.535,0);
-  add(trunk,block(.075,.24,.03),knit,.07,.4,.15).rotation.z=-.06;
-  const pack=joint(trunk,0,.29,-.2);
-  add(pack,block(.27,.31,.13),canvas);add(pack,block(.28,.11,.14),strap,0,.1,-.004);
-  add(pack,block(.2,.02,.1),strap,0,.17,0);
-  for(const x of [-.115,.115])add(pack,block(.045,.37,.012),strap,x,.05,.35);
-  const neck=joint(trunk,0,.58,0);
-  add(neck,prism(.108,.096,.2,8),skin,0,.12,0);add(neck,block(.03,.045,.03),skin,0,.1,.108);
-  add(neck,block(.21,.2,.075),hair,0,.09,-.085);
-  for(const x of [-.108,.108])add(neck,block(.03,.15,.13),hair,x,.105,-.015);
-  add(neck,prism(.124,.124,.055,8),knit,0,.215,0);add(neck,prism(.08,.12,.13,8),knit,0,.3,0);
-  add(neck,new THREE.IcosahedronGeometry(.048,0),wool,0,.395,0);
+  const hem=joint(pelvis,0,.03,0),trunk=joint(pelvis,0,.02,0),pack=joint(trunk,0,.29,-.2),neck=joint(trunk,0,.58,0);
   const limbs={};
   for(const [side,s] of [['L',1],['R',-1]]){
     const hip=joint(pelvis,s*hipWide,0,0),knee=joint(hip,0,-thigh,0);
-    add(hip,prism(.078,.062,thigh,6),cloth,0,-thigh/2,0);
-    add(knee,prism(.06,.05,.37,6),cloth,0,-.185,0);add(knee,block(.105,.12,.23),boot,0,-.41,.04);
     const arm=joint(trunk,s*shoulderWide,shoulderHigh,0),elbow=joint(arm,0,-upperArm,0);
-    add(arm,prism(.06,.052,upperArm,6),coat,0,-upperArm/2,0);
-    add(elbow,prism(.052,.046,.23,6),coat,0,-.115,0);add(elbow,block(.078,.095,.088),knit,0,-.265,0);
     Object.assign(limbs,{['hip'+side]:hip,['knee'+side]:knee,['arm'+side]:arm,['elbow'+side]:elbow});
   }
+  let parts=[],longCoat=true;
+  const put=(...args)=>{const mesh=add(...args);parts.push(mesh);return mesh;};
+  function dress(){
+    for(const mesh of parts){mesh.removeFromParent();mesh.geometry.dispose();}
+    parts=[];
+    const cold=outfit.season==='cold',broad=outfit.build==='masculine';
+    longCoat=cold&&!broad;
+    // A broader build squares the shoulders and straightens the waist.
+    const wide=broad?.257:shoulderWide;
+    limbs.armL.position.x=wide;limbs.armR.position.x=-wide;
+    put(trunk,turned(broad?[[.206,-.02],[.2,.12],[.205,.28],[.226,.41],[.238,.475],[.216,.52],[.135,.565],[.075,.59]]
+      :[[.216,-.02],[.206,.12],[.196,.28],[.208,.4],[.216,.47],[.2,.515],[.13,.56],[.07,.59]]),coat).scale.z=.72;
+    // Seat of the trousers or shorts, then whatever the top does below the waist:
+    // a long coat's skirt, a short jacket's hem, or the edge of a T-shirt.
+    put(pelvis,turned([[0,-.1],[.16,-.095],[.198,-.01],[.2,.09]]),cloth).scale.z=.7;
+    put(hem,turned(longCoat?[[0,-.35],[.285,-.35],[.262,-.2],[.228,-.05],[.214,.06]]
+      :cold?[[.226,-.13],[.218,-.04],[.208,.06]]:[[broad?.212:.22,-.07],[broad?.207:.215,.06]]),coat).scale.z=.72;
+    if(cold){
+      for(const y of [.14,.25,.36])put(trunk,ball(.017,8,6),wool,0,y,broad?.15:.146);
+      const scarf=put(trunk,new THREE.TorusGeometry(.098,.046,8,16),knit,0,.565,0);scarf.rotation.x=Math.PI/2;scarf.scale.y=.86;
+      put(trunk,block(.08,.25,.036),knit,.072,.42,broad?.147:.14).rotation.z=-.07;
+    }
+    put(pack,block(.26,.28,.12),canvas);put(pack,tube(.06,.06,.26),canvas,0,.14,0).rotation.z=Math.PI/2;
+    put(pack,block(.27,.1,.13),strap,0,.1,-.004);put(pack,block(.16,.1,.03),strap,0,-.06,-.07);
+    for(const x of [-.115,.115])put(pack,block(.045,.37,.012),strap,x,.05,broad?.336:.327);
+    // Head, hair and hat turn together on the neck.
+    put(neck,tube(.05,.058,.08),skin,0,.02,0);
+    put(neck,ball(.135),skin,0,.14,0).scale.set(.96,1.05,1);
+    for(const x of [-.048,.048])put(neck,ball(.016,8,6),ink,x,.15,.121);
+    put(neck,ball(.146),hair,0,.165,-.02);
+    if(outfit.hairStyle!=='short')put(neck,ball(.125),hair,0,.06,-.055).scale.set(1.12,1,.8);
+    if(outfit.hairStyle==='long')put(neck,ball(.115),hair,0,-.1,-.085).scale.set(1.18,1.9,.55);
+    if(cold){
+      put(neck,new THREE.SphereGeometry(.158,14,8,0,tau,0,Math.PI/2),knit,0,.2,-.03);
+      put(neck,tube(.163,.163,.05),knit,0,.2,-.03);
+      put(neck,ball(.05,10,8),wool,0,.38,-.03);
+    }
+    for(const side of ['L','R']){
+      const hip=limbs['hip'+side],knee=limbs['knee'+side],arm=limbs['arm'+side],elbow=limbs['elbow'+side];
+      const foot=put(knee,new THREE.CapsuleGeometry(.052,.11,4,10),boot,0,-.418,.04);foot.rotation.x=Math.PI/2;foot.scale.x=1.12;
+      put(arm,ball(.06,10,8),coat);
+      if(cold){
+        // Trousers, boots, sleeves and mittens.
+        put(hip,tube(.078,.062,thigh),cloth,0,-thigh/2,0);
+        put(knee,ball(.062,10,8),cloth);put(knee,tube(.06,.05,.37),cloth,0,-.185,0);
+        put(knee,tube(.056,.062,.12),boot,0,-.36,0);
+        put(arm,tube(.06,.053,upperArm),coat,0,-upperArm/2,0);
+        put(elbow,ball(.053,10,8),coat);put(elbow,tube(.052,.046,.23),coat,0,-.115,0);
+        put(elbow,tube(.051,.051,.03),wool,0,-.225,0);put(elbow,ball(.056,10,8),knit,0,-.27,0).scale.set(1,1.2,1.05);
+      }else{
+        // Shorts, socks, bare arms and short sleeves.
+        put(hip,tube(.086,.08,.27),cloth,0,-.135,0);put(hip,tube(.07,.058,thigh),skin,0,-thigh/2,0);
+        put(knee,ball(.058,10,8),skin);put(knee,tube(.056,.046,.37),skin,0,-.185,0);
+        put(knee,tube(.05,.054,.07),wool,0,-.345,0);
+        put(arm,tube(.066,.062,.13),coat,0,-.065,0);put(arm,tube(.05,.046,upperArm),skin,0,-upperArm/2,0);
+        put(elbow,ball(.046,10,8),skin);put(elbow,tube(.045,.038,.23),skin,0,-.115,0);
+        put(elbow,ball(.046,10,8),skin,0,-.262,0).scale.set(1,1.25,.85);
+      }
+    }
+  }
+  dress();
 
   const now={...rest},want={...rest};
   let clock=0,stride=0,stroke=0,crawl=0;
   function wear(next){
+    const before=outfit;
     outfit=cleanOutfit(next,outfit);
-    coat.color.set(outfit.coat);knit.color.set(outfit.hat);
-    hair.color.set(outfit.hair);skin.color.set(outfit.skin);pack.visible=outfit.pack;
+    coat.color.set(outfit.coat);knit.color.set(outfit.hat);hair.color.set(outfit.hair);skin.color.set(outfit.skin);
+    cloth.color.set(outfit.legs);boot.color.set(outfit.shoes);canvas.color.set(outfit.bag);pack.visible=outfit.pack;
+    if(['build','season','hairStyle'].some(key=>before[key]!==outfit[key]))dress();
     return outfit;
   }
   wear(outfit);
@@ -147,6 +198,9 @@ export function createFigure(initial){
     trunk.rotation.set(now.bend,now.twist,0);neck.rotation.set(now.nod,now.look,0);
     // The coat's skirt follows whichever thigh is further forward.
     hem.rotation.x=Math.min(now.hipL,now.hipR)*.55+now.bend*.4;
+    // On the saddle the skirt gathers up clear of it, and a swimmer leaves the backpack on the bank.
+    hem.scale.y+=((s.riding&&longCoat?.42:1)-hem.scale.y)*k;
+    pack.visible=outfit.pack&&!s.swimming;
     lean.rotation.set(now.pitch,0,now.bank);lean.position.y=chest+now.float;pelvis.position.set(0,hipHeight+now.drop,now.shift);
     root.updateMatrixWorld(true);
   }

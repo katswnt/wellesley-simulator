@@ -32,9 +32,9 @@ function editorBrowser() {
   return {elements,values,saved,pick};
 }
 
-test('the outfit is a small validated object with ten skin tones from very light to very dark',()=>{
+test('the outfit is a small validated object: any colour for any piece, with ten suggested skin tones',()=>{
   editorBrowser();
-  assert.deepEqual(Object.keys(defaultOutfit).sort(),['coat','hair','hat','pack','skin']);
+  assert.deepEqual(Object.keys(defaultOutfit).sort(),['bag','build','coat','hair','hairStyle','hat','legs','pack','season','shoes','skin']);
   assert.equal(skinTones.length,10);
   const light=skinTones.map(([hex])=>parseInt(hex.slice(1,3),16)+parseInt(hex.slice(3,5),16)+parseInt(hex.slice(5),16));
   for(let i=1;i<light.length;i++)assert.ok(light[i]<light[i-1],'each tone is darker than the one before');
@@ -44,7 +44,9 @@ test('the outfit is a small validated object with ten skin tones from very light
   }
   assert.deepEqual(cleanOutfit(null),defaultOutfit);
   assert.deepEqual(cleanOutfit('fh2a201b285581'),defaultOutfit);
-  assert.deepEqual(cleanOutfit({coat:'#ABCDEF',hat:'red',skin:'#00ff00',pack:0,extra:1}),{...defaultOutfit,coat:'#abcdef'});
+  // Skin, hair and every garment take any colour; a shape has to be one of the listed choices.
+  assert.deepEqual(cleanOutfit({coat:'#ABCDEF',hat:'red',skin:'#00ff00',legs:'#112233',shoes:'#445566',bag:'#778899',build:'masculine',season:'summer',hairStyle:'long',pack:0,extra:1}),
+    {...defaultOutfit,coat:'#abcdef',skin:'#00ff00',legs:'#112233',shoes:'#445566',bag:'#778899',build:'masculine',hairStyle:'long'});
   assert.deepEqual(saveOutfit({pack:false,skin:skinTones[9][0]}),{...defaultOutfit,pack:false,skin:skinTones[9][0]});
   assert.deepEqual(loadOutfit(),{...defaultOutfit,pack:false,skin:skinTones[9][0]});
 });
@@ -69,7 +71,7 @@ test('the outfitting desk redraws and stores each choice on canvas without WebGL
   member.onclick();assert.equal(values.get('wellesley.society'),'tze');
   let before=canvas.frame;
   const brick=pick('coat','#7a2e2a');
-  assert.equal(brick.attrs['aria-label'],'Coat: Brick');
+  assert.equal(brick.attrs['aria-label'],'Coat or top: Brick');
   brick.onclick();
   assert.equal(brick.attrs['aria-pressed'],'true');assert.equal(pick('coat',defaultOutfit.coat).attrs['aria-pressed'],'false');
   assert.deepEqual(saved(),{...defaultOutfit,coat:'#7a2e2a'});
@@ -82,7 +84,14 @@ test('the outfitting desk redraws and stores each choice on canvas without WebGL
   const own=elements.find(n=>n.attrs['aria-label']==='Your own hat and scarf colour');
   own.value='#547832';own.oninput();
   assert.equal(saved().hat,'#547832');assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
-  assert.equal(elements.some(n=>n.attrs['aria-label']==='Your own skin tone colour'),false);
+  const ownSkin=elements.find(n=>n.attrs['aria-label']==='Your own skin tone colour');
+  ownSkin.value='#9a6b4f';ownSkin.oninput();
+  assert.equal(saved().skin,'#9a6b4f');assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
+  for(const [key,value] of [['build','masculine'],['season','warm'],['hairStyle','short']]){
+    pick(key,value).onclick();
+    assert.equal(saved()[key],value);assert.equal(pick(key,value).attrs['aria-pressed'],'true');
+    assert.notDeepEqual(canvas.frame,before,key+' redraws the figure');before=canvas.frame;
+  }
   elements.find(n=>n.attrs['aria-label']==='Turn the explorer to the right').onclick();
   assert.notDeepEqual(canvas.frame,before);
   assert.equal(values.has('wellesley.look'),false);

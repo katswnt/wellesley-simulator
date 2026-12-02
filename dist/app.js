@@ -491,13 +491,19 @@ $('settings').onclick=async()=>{
     input.onchange=()=>change(input.value);
     row.append(input);form.append(row);
   }
-  const look=game.appearance,{skinTones}=await import('./explorer-outfit.js');
+  const look=game.appearance,{builds,seasons,hairStyles}=await import('./explorer-outfit.js');
   setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
-  setting('Coat colour',null,look.coat,v=>game.setAppearance({coat:v}));
-  setting('Hat and scarf colour',null,look.hat,v=>game.setAppearance({hat:v}));
+  setting('Build',builds,look.build,v=>game.setAppearance({build:v}));
+  setting('Dressed for',seasons,look.season,v=>game.setAppearance({season:v}));
+  setting('Skin tone',null,look.skin,v=>game.setAppearance({skin:v}));
+  setting('Hair style',hairStyles,look.hairStyle,v=>game.setAppearance({hairStyle:v}));
   setting('Hair colour',null,look.hair,v=>game.setAppearance({hair:v}));
-  setting('Skin tone',skinTones,look.skin,v=>game.setAppearance({skin:v}));
+  setting('Coat or top colour',null,look.coat,v=>game.setAppearance({coat:v}));
+  setting('Hat and scarf colour',null,look.hat,v=>game.setAppearance({hat:v}));
+  setting('Trousers or shorts colour',null,look.legs,v=>game.setAppearance({legs:v}));
+  setting('Boots or shoes colour',null,look.shoes,v=>game.setAppearance({shoes:v}));
   setting('Backpack',[['on','Carried'],['off','Left behind']],look.pack?'on':'off',v=>game.setAppearance({pack:v==='on'}));
+  setting('Backpack colour',null,look.bag,v=>game.setAppearance({bag:v}));
   if(world.setQuality)setting('Graphics',[['auto','Automatic'],['low','Low'],['high','High']],world.quality||'auto',v=>world.setQuality(v));
   const {mountMovementSettings}=await import('./movement-settings.js');
   if(form.isConnected&&game.getMovementSettings)mountMovementSettings(form,game);

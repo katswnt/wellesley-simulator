@@ -16,18 +16,39 @@ export const hairColours=[
   ['#3a2a20','Dark brown'],['#15130f','Black'],['#6b4428','Brown'],['#a5673a','Auburn'],
   ['#caa25c','Blonde'],['#b9b6b0','Grey'],['#f2efe8','White'],['#8e3b2f','Red']
 ];
-export const defaultOutfit=Object.freeze({coat:coatColours[0][0],hat:hatColours[0][0],hair:hairColours[0][0],skin:skinTones[3][0],pack:true});
+export const legColours=[
+  ['#39404d','Slate'],['#1f2a44','Navy'],['#2b2b2b','Black'],['#6b5a45','Khaki brown'],
+  ['#c9b79a','Sand'],['#4a6a8a','Denim'],['#3f5a45','Moss'],['#7a2e2a','Brick']
+];
+export const shoeColours=[
+  ['#4a3327','Brown'],['#1e1e22','Black'],['#f1ede4','White'],['#8a6a45','Tan'],
+  ['#0f3d8c','Wellesley blue'],['#a64a31','Rust'],['#6f7a80','Grey'],['#2f5d46','Spruce']
+];
+export const bagColours=[
+  ['#b78d4c','Canvas'],['#3a3f4a','Charcoal'],['#0f3d8c','Wellesley blue'],['#7a2e2a','Brick'],
+  ['#2f5d46','Spruce'],['#5b4a7a','Plum'],['#d9a441','Goldenrod'],['#e9e2cf','Oatmeal']
+];
+// The choices that change the figure's shape, with the first of each as the default.
+export const builds=[['feminine','Feminine'],['masculine','Masculine']];
+export const seasons=[['cold','Cold weather'],['warm','Warm weather']];
+export const hairStyles=[['bob','Bob'],['short','Short'],['long','Long']];
+const shapes={build:builds,season:seasons,hairStyle:hairStyles};
+export const colourKeys=['coat','hat','hair','skin','legs','shoes','bag'];
+export const defaultOutfit=Object.freeze({build:'feminine',season:'cold',hairStyle:'bob',
+  coat:coatColours[0][0],hat:hatColours[0][0],hair:hairColours[0][0],skin:skinTones[3][0],
+  legs:legColours[0][0],shoes:shoeColours[0][0],bag:bagColours[0][0],pack:true});
 
 const hex=/^#[0-9a-f]{6}$/;
 // Unknown keys are dropped and anything malformed falls back to the value in base.
 export function cleanOutfit(value,base=defaultOutfit){
   const outfit={...base};
   if(!value||typeof value!=='object')return outfit;
-  for(const key of ['coat','hat','hair']){
+  // Every colour is the wearer's to choose, skin included; the palettes are only suggestions.
+  for(const key of colourKeys){
     const colour=typeof value[key]==='string'?value[key].toLowerCase():'';
     if(hex.test(colour))outfit[key]=colour;
   }
-  if(skinTones.some(([tone])=>tone===value.skin))outfit.skin=value.skin;
+  for(const [key,options] of Object.entries(shapes))if(options.some(([id])=>id===value[key]))outfit[key]=value[key];
   if(typeof value.pack==='boolean')outfit.pack=value.pack;
   return outfit;
 }

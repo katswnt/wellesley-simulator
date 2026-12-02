@@ -73,11 +73,13 @@ test('appearance and camera lenses persist between games', () => {
   const {Element,key}=browser();
   const world=worldStub(Element),game=createGame(world);
   game.start({x:15,z:10,yaw:Math.PI});
-  const desired={coat:'#993322',hat:'#f1e9d2',hair:'#403122',skin:'#70452c',pack:false};
+  const desired={build:'masculine',season:'warm',hairStyle:'short',coat:'#993322',hat:'#f1e9d2',hair:'#403122',skin:'#70452c',legs:'#223344',shoes:'#f1ede4',bag:'#3a3f4a',pack:false};
   assert.deepEqual(game.setAppearance(desired),desired);
   assert.deepEqual(game.state.outfit,desired);
   assert.deepEqual(JSON.parse(localStorage.getItem('wellesley.explorer')),desired);
-  assert.deepEqual(game.setAppearance({coat:'bad',skin:'#123456',pack:'yes'}),desired,'malformed values change nothing');
+  assert.deepEqual(game.setAppearance({coat:'bad',skin:'pale',build:'tall',pack:'yes'}),desired,'malformed values change nothing');
+  assert.equal(game.setAppearance({skin:'#123456'}).skin,'#123456','any skin colour is allowed');
+  game.setAppearance({skin:desired.skin});
   assert.equal(game.setAppearance({hat:'#0F3D8C'}).hat,'#0f3d8c');
   for(const mode of ['first-person','walk','lawn','tower']) {
     assert.ok(game.setCamera(mode)); advance(game,2);
