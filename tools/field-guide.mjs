@@ -83,7 +83,7 @@ function buildingSection(building) {
 
 function page({title, description, route, fromRoot, content, roomGuide = false}) {
   return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${site}${route}"><link rel="icon" href="${fromRoot}assets/crest.svg"><link rel="stylesheet" href="${fromRoot}styles.css">
 </head><body class="field-guide${roomGuide ? ' directory-guide' : ''}"><header><a class="brand" href="${fromRoot}"><img src="${fromRoot}assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></a>${roomGuide ? '<a class="guide-back" href="../">Field guide</a>' : '<a class="guide-back" href="../?place=galen-stone-tower">Campus atlas</a>'}</header><main>${content}</main><footer class="guide-credit"><a href="https://x.com/katswint">Made by Kat Swint</a></footer></body></html>\n`;

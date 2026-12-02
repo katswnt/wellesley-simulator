@@ -24,7 +24,6 @@ const sitemapLinks = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => 
 assert.deepEqual(sitemapLinks.sort(), routes.map(path => host+path).sort());
 
 function verifyRoomLinks(text,route,category) {
-  assert.doesNotMatch(text,/<script\b/i,route+' renders without scripts');
   const links=[...text.matchAll(/href="([^"]+)"/g)].map(match =>
     new URL(match[1].replaceAll('&amp;','&'),host+route)
   );
@@ -79,7 +78,7 @@ async function visit(file){
     assert.ok(sitemapLinks.includes(canonical));
     if(directories[route])verifyRoomLinks(text,route,directories[route]);
     if(route==='/field-guide/') {
-      assert.doesNotMatch(text,/<(?:script|iframe)\b/i,'The comparison works without third-party scripts or embeds');
+      assert.doesNotMatch(text,/<iframe\b/i,'The comparison uses no third-party embeds');
       for(const match of text.matchAll(/href="\.\.\/\?visit=([\w-]+)/g)){
         assert.ok(visitIds.has(match[1]),'Field-guide visit opens a registered destination: '+match[1]);
       }
@@ -105,6 +104,10 @@ async function visit(file){
       assert.equal(satelliteLinks.size,places.length,'Each landmark has its own coordinates');
       assert.ok(/src="\.\.\/assets-[0-9a-f]{10}\/tower-court-roof-survey\.webp"/.test(text));
     }
+    const scripts=[...text.matchAll(/<script\b[^>]*>/gi)].map(match=>match[0]);
+    const analytics=scripts.filter(tag=>/^<script type="module" src="(?:\.\.\/)*bundles\/analytics-[A-Z0-9]+\.js">$/.test(tag));
+    assert.equal(analytics.length,1,file+' loads Web Analytics once');
+    if(file.includes('/field-guide/'))assert.deepEqual(scripts,analytics,file+' guides need no application scripts');
     links=[...text.matchAll(/(?:href|src)="([^"]+)"/g)].map(m=>m[1]);
   }else if(file.endsWith('.js')){
     links=[...text.matchAll(/(?:from\s*|import\s*\()"(\.{1,2}\/[^"]+\.js(?:\?[^"]*)?)"/g)].map(m=>m[1]);
