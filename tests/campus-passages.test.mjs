@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {contains,edgeDistance} from '../dist/landscape-kit.js';
-import {jewettColonnade,jewettColumns,jewettPoint} from '../dist/campus-passages.js';
+import {jewettColonnade,jewettColumns,jewettPoint,porches,porchPoint} from '../dist/campus-passages.js';
 import {walk,reversed,rules} from './support/campus-walker.mjs';
 import {openings,closed} from './support/campus-openings.mjs';
 
@@ -48,4 +48,16 @@ test('the Jewett colonnades release only the ground under the overhang',()=>{
   assert.equal(at(30,-.6,60.5),false,'the roof stays solid');
   assert.equal(at(30,-8.5,44),false,'the ground storey stays solid');
   assert.equal(at(30,.6,44),false);assert.equal(at(-1,-8,44),false);
+});
+
+test('trees, props and grass stay out of the opened floors',()=>{
+  const spots=[jewettPoint(30,0,-.6),jewettPoint(30,0,-16.4),jewettPoint(.6,0,-8)].map(p=>[p[0],p[2]])
+    .concat(porches.map(p=>porchPoint(p,(p.l+p.r)/2,p.depth/2)));
+  assert.equal(spots.length,7);
+  for(const [x,z] of spots){
+    assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),true);
+    for(const margin of [.15,.35,.55,1])assert.equal(rules.rooted(x,z,margin),true);
+  }
+  // Open ground and the older passages plant as they did.
+  assert.equal(rules.rooted(...jewettPoint(30,0,3).filter((_,i)=>i!==1),.35),false);
 });

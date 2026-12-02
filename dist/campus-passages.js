@@ -49,7 +49,8 @@ export const jewettColumns=[-.53,.53-artDepth].flatMap(v=>Array.from({length:13}
 export function jewettColonnade(x,z,feet=-Infinity){
   if(x< -136||x> -73||z< -20||z>16.5||feet+1.45>artSoffit)return false;
   const [u,v]=station(x,z);
-  if(u< -.4||u>artLength+.4||v>.4||v< -artDepth-.4)return false;
+  // The surveyed north-west corner lies 8 cm beyond the modeled face.
+  if(u< -.36||u>artLength+.36||v>.36||v< -artDepth-.45)return false;
   // Keep the walker's normal radius at the set-back walls and at the brick
   // pier of the gallery bridge, which meets the north face.
   if(u>1.18&&u<artLength-1.18&&v< -1.27&&v>1.27-artDepth)return false;
@@ -81,7 +82,7 @@ export function porchPassage(x,z,feet=-Infinity){
   for(const p of porches){
     if(!nearPorch(p,x,z)||feet+1.45>p.soffit)continue;
     const [t,d]=porchStation(p,x,z);
-    if(t>p.l&&t<p.r&&d> -.45&&d<p.depth&&!p.posts?.some(c=>Math.abs(t-c)<p.post&&Math.abs(d)<p.post))return true;
+    if(t>p.l&&t<p.r&&d> -.36&&d<p.depth&&!p.posts?.some(c=>Math.abs(t-c)<p.post&&Math.abs(d)<p.post))return true;
   }
   return false;
 }

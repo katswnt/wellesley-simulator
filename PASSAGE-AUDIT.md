@@ -17,6 +17,37 @@ The December 2026 source snapshot contains 591 OpenStreetMap highway records wit
 
 In a Chromium run, the WebGL world and the Canvas map each allowed passage at 18 cm intervals along every positively tagged way plus the Davis, Jewett and Keohane continuation segments. The regular walking controller covered the full 45 m Keohane approach eastbound and westbound in both modes. A mesh regression checks sightlines, retained jambs and overhead roofs at both ends of the court and the visible elevation of the modeled steps. This is an audit of modeled public circulation. It does not establish vehicle clearance, accessibility, opening times or access to private rooms.
 
+## Openings drawn on the buildings
+
+The table above starts from mapped ways. A second inventory starts from the modeled exteriors: every arch, colonnade, portico, porch and covered way that is drawn open on a College building outside the Hazard Quad. `tests/support/campus-openings.mjs` lists each one as a line from open ground to open ground. `tests/campus-passages.test.mjs` walks every line in both directions with the game's own collision: the walking rules exported from `world.js` as `campusCollision`, the occupancy test in `parkour.js` and a 6 cm stride. Before December 2026, 16 of the 33 lines were open in both directions. All 33 are open now. The Hazard Quad halls are audited separately.
+
+| Structure | Openings walked | State |
+| --- | --- | --- |
+| Green Hall and Founders Hall | Three drive arches and the bent foot passage | Open before and after. |
+| Tower Court | The drive through the porte cochère, the step to its rear door and the Claflin garden foot passage | Open before and after. |
+| Keohane Sports Center | West and east links | Open before and after. |
+| Davis Museum | The covered stair beneath the Davis–Collins link | Open before and after. |
+| Jewett Arts Center | The passage beneath the gallery bridge | Open before and after. |
+| Jewett Arts Center, art wing | The overhang on all four sides: nine bays between the cross columns, both colonnades from end to end behind the columns, and both end overhangs | Closed by the footprint before. Open now. The columns, the set-back glazing and the bridge pier stay solid. |
+| Pendleton West | Two crossings beneath the Arts Passage bridge | Open before and after. |
+| Wang Campus Center | The east ramp to the door | Open before and after. |
+| Nehoiden Golf House | The porch, from the lawn and from end to end | Open before and after. |
+| Harambee House | The four-column portico, 1.28 m deep | Closed before. Open now, between the columns, to the rear wall. |
+| Weaver House | The entrance porch between its cheek walls | Closed before. Open now, on the drawn platform 17 cm above the ground. |
+| Shakespeare House | The west and east half-timbered porches | Closed before. Open now, on the drawn decks 21 cm above the ground. The bench bay of the west porch stays closed. |
+
+These are drawn but stay closed:
+
+| Structure | What is drawn | Reason |
+| --- | --- | --- |
+| Tower Court, north arch of the porte cochère | An open pointed arch facing College Road | The stone figure and its basin fill the arch from jamb to jamb. The test keeps it closed. |
+| Wang Campus Center | The ground storey is set back 1.05 to 1.65 m beneath the upper floors on every side, and 5.15 m beneath the south prow, with slender piers | Not registered. The prow meets the southwest entrance stair and landing, and that junction needs its own survey of walls and levels. |
+| Child Study Center | A two-column portico 0.61 m deep | Too shallow for a walker with the 35 cm clearance kept at walls. |
+| Alumnae Hall, the music building, Green Hall doors, Founders entry | Arches modeled as relief on a flat wall | No void is drawn behind them. |
+| Faculty houses, Acorns House, Continuing Education | Porches and canopies that project beyond the footprint | Already open ground. No record is needed. |
+
+The canvas walking map in `walk-map.js` has its own collision and does not read the Jewett colonnade or the porch records.
+
 ## Reproducing the audit
 
 Use a public OpenStreetMap XML map extract covering the campus, Node and Python with GDAL/OGR and GEOS. The script accepts overlapping extracts and merges ways by OSM ID. It combines the campus polygon with directory footprints, preserves courtyard holes, and reports independently for the OSM network and the simulator’s simplified network. Positive tunnel or covered tags are checked even when a line misses a roof. The pedestrian and service filter also considers tracks, steps, cycleways, residential and unclassified approaches. Explicit restrictions are respected unless a way explicitly allows pedestrians. All source-map coordinates and derived distances are approximate.

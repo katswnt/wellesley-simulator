@@ -85,7 +85,9 @@ export function campusCollision(ground,houseStanding=()=>false) {
   function canTraverse(x,z,feet) {
     return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(ground,x,z,feet);
   }
-  return {hAt,passageAt,walkingGeo,solid,canTraverse};
+  // Trees, props and grass keep out of covered floors as they do out of walls.
+  const rooted=(x,z,margin)=>solid(x,z,margin)||jewettColonnade(x,z)||porchPassage(x,z);
+  return {hAt,passageAt,walkingGeo,solid,rooted,canTraverse};
 }
 
 export function createWorld(container, context) {
@@ -116,13 +118,13 @@ export function createWorld(container, context) {
   const terrain=buildTerrain(scene,geo);
   cleanSurveys(geo.buildings,terrain.groundHeight);
   let historicalWhitinHouse=false;
-  const {hAt,passageAt,walkingGeo,solid,canTraverse}=campusCollision(terrain.groundHeight,()=>historicalWhitinHouse);
+  const {hAt,passageAt,walkingGeo,rooted,canTraverse}=campusCollision(terrain.groundHeight,()=>historicalWhitinHouse);
   const setEntrancePortal=addEntranceInlay(scene,hAt);
   const toggleHouse=addWhitinHouseSite(scene,geo.buildings[whitinHouseIndex],hAt);
   function setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);toggleHouse(historicalWhitinHouse);}
   const buildingPresent=b=>historicalWhitinHouse || b!==geo.buildings[whitinHouseIndex];
   const paving=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null;
-  const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,solid,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
+  const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,rooted,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
   addCampusSculptures(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
   function canWalk(x,z){return canTraverse(x,z)&&!terrain.waterSample(x,z);}
