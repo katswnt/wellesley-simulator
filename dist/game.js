@@ -23,9 +23,10 @@ const views = {
   'first-person': {degrees:76, trail:0}
 };
 const cameraModes = Object.keys(views);
-// Charged jump: seconds of crouch for a full charge, the least charge that
-// launches at all, and the launch speed in m/s at no charge and at full charge.
-const crouch = {seconds:.85, least:.15, launch:[8,20]};
+// Charged jump: seconds of crouch for a full charge, the least charge that counts
+// (a shorter press is an ordinary jump), and the launch speed in m/s at that
+// least charge and at full charge.
+const crouch = {seconds:.85, least:.25, launch:[8,20]};
 function readCameraMode() {
   try {
     const mode = localStorage.getItem('wellesley.camera');
@@ -259,7 +260,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     if (!charging) return false;
     charging = false;
     if (charge > crouch.least && !airborne && settings.abilities.charge) {
-      jumpVelocity = THREE.MathUtils.lerp(crouch.launch[0],crouch.launch[1],charge);
+      jumpVelocity = THREE.MathUtils.mapLinear(charge,crouch.least,1,crouch.launch[0],crouch.launch[1]);
       airborne = launched = true;
       jumps = 1; assistCount++;
       charge = 0; notify();

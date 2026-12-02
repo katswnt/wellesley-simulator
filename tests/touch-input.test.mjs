@@ -180,9 +180,12 @@ test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and B
   // A tap is an ordinary jump; a hold crouches and launches by how long it was held.
   tap(jump,6);assert.ok(game.state.airborne);assert.equal(game.state.vy,6.6);
   tick(game,80);assert.equal(game.state.airborne,false);
+  point(jump,'pointerdown',13,350,400);tick(game,10);point(jump,'pointerup',13,350,400);
+  assert.equal(game.state.vy,6.6,'a slow tap of a sixth of a second is still an ordinary jump');
+  tick(game,80);assert.equal(game.state.airborne,false);
   point(jump,'pointerdown',7,350,400);tick(game,26);
   const part=game.state.charge;assert.ok(part>.45&&part<.55);
-  point(jump,'pointerup',7,350,400);assert.ok(Math.abs(game.state.vy-(8+12*part))<1e-9);
+  point(jump,'pointerup',7,350,400);assert.ok(Math.abs(game.state.vy-(8+12*(part-.25)/.75))<1e-9);
   game.teleport(600,-70);
   point(jump,'pointerdown',8,350,400);tick(game,60);assert.equal(game.state.charge,1);
   point(jump,'pointerup',8,350,400);assert.equal(game.state.vy,20);
