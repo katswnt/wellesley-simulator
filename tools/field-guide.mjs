@@ -8,10 +8,13 @@ import {photographs} from './landmark-photographs.mjs';
 import {drawings,collegeReport} from './college-floor-drawings.mjs';
 import {designByFootprint,designForBuilding} from './design-sources.mjs';
 import {buildings, roomsIn, roomEntrance} from '../dist/room-directory.js';
+import {interiorsOpen} from '../dist/release.js';
 
 const site = 'https://wellesleysimulator.katswint.com';
 const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const guideSlugs = {residence:'residences', academic:'learning-spaces', society:'societies',campus:'structures'};
+// Every page lists rooms. Their links stay in place and start at the door while interiors are closed.
+const comingSoon = interiorsOpen ? '' : '<p class="guide-notice">Interiors are coming soon. For now, room links open the building from outside.</p>';
 
 function link(url, label) {
   return `<a href="${escape(url)}">${escape(label)}</a>`;
@@ -181,7 +184,7 @@ const overview = page({
   title:'Wellesley College rooms and campus landmarks · Wellesley Simulator field guide',
   description:'Find Wellesley College residence halls, classrooms, gardens and campus landmarks to visit in the independent 3D campus simulator.',
   route:'/field-guide/', fromRoot:'../',
-  content:'<h1>Wellesley College field guide</h1><p>Explore the rooms, gardens and landmarks of Wellesley College in Massachusetts. For photographic views on campus, visit the <a href="https://www.wellesley.edu/admission-aid/connect-with-wellesley/virtual-visits-and-sessions/virtual-tour">College’s virtual tour</a>.</p>'+walks+societyHouse+interiorComparisons+modelViews+gardenGuide+satellite+interiors+cards+sculptureGuide()+exteriorIndex+roofComparison
+  content:'<h1>Wellesley College field guide</h1>'+comingSoon+'<p>Explore the rooms, gardens and landmarks of Wellesley College in Massachusetts. For photographic views on campus, visit the <a href="https://www.wellesley.edu/admission-aid/connect-with-wellesley/virtual-visits-and-sessions/virtual-tour">College’s virtual tour</a>.</p>'+walks+societyHouse+interiorComparisons+modelViews+gardenGuide+satellite+interiors+cards+sculptureGuide()+exteriorIndex+roofComparison
 });
 const guides = new Map([['', overview]]);
 const guideText = {
@@ -215,7 +218,7 @@ for (const [category, slug] of Object.entries(guideSlugs)) {
   const selected = buildings.filter(building => building.category === category);
   const count = selected.reduce((total, building) => total + roomsIn(building.id).length, 0);
   const jumps = selected.map(building => `<li>${link('#'+building.id,building.name)}</li>`).join('');
-  const content = `<h1>${title}</h1><p>${category === 'society' ? 'Select a visitor room to open it in the simulator.' : count+' '+subject+' across '+selected.length+' building entries in the simulator. Select a room to open it in the simulator.'}</p>
+  const content = `<h1>${title}</h1>${comingSoon}<p>${category === 'society' ? 'Select a visitor room to open it in the simulator.' : count+' '+subject+' across '+selected.length+' building entries in the simulator. Select a room to open it in the simulator.'}</p>
 <p>${intro} ${source}.</p>
 
 ${category==='campus'?makeChecklist([...collegeBuildingIndex,...simpsonBuildings]):''}

@@ -8,6 +8,7 @@ import {academicRooms} from './room-catalog.js';
 import {residenceRooms} from './residence-rooms.js';
 import {gardenRooms} from './garden-rooms.js';
 import {societyRooms} from './society-rooms.js';
+import {interiorsOpen} from './release.js';
 
 const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const byName=(a,b)=>collator.compare(a.name,b.name);
@@ -108,7 +109,7 @@ export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside})
   function showReference(){
     const current=room(),reference=current?.source;
     get('roomFacts').textContent=current?[current.description,current.basis].filter(Boolean).join(' '):'';
-    source.hidden=!reference;
+    source.hidden=!reference||!interiorsOpen;
     if(reference)source.href=reference;
     else source.removeAttribute('href');
   }
@@ -131,20 +132,26 @@ export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside})
     if(matches.some(row=>row.building.id===preferBuilding))buildingSelect.value=preferBuilding;
     showRooms(preferRoom);
     for(const el of [roomSelect,buildingSelect,get('visitRoom'),get('visitDoor')])el.disabled=!matches.length;
-    status.textContent=matches.length?'Room names and features come from published references. Layouts are illustrative unless measured.':'No matching room. Try a building name or a shorter number.';
+    if(!interiorsOpen)status.textContent=matches.length?'Interiors coming soon.':'No matching building. Try a shorter name.';
+    else status.textContent=matches.length?'Room names and features come from published references. Layouts are illustrative unless measured.':'No matching room. Try a building name or a shorter number.';
   }
   search.value='';
   search.oninput=()=>filter(buildingSelect.value,roomSelect.value);
   buildingSelect.onchange=()=>showRooms();
   roomSelect.onchange=showReference;
+  const startOutside=()=>{
+    const choice=selection();if(choice)onOutside(choice.building,interiorsOpen?room()?.id:undefined);
+  };
   get('roomForm').onsubmit=e=>{
     e.preventDefault();
     const choice=selection(),r=room();
-    if(choice&&r)onVisit(choice.building,r.id);
+    if(!interiorsOpen)startOutside();
+    else if(choice&&r)onVisit(choice.building,r.id);
   };
-  get('visitDoor').onclick=()=>{
-    const choice=selection();if(choice)onOutside(choice.building,room()?.id);
-  };
+  get('visitDoor').onclick=startOutside;
+  // With interiors closed, the directory finds a building and starts at its door.
+  for(const el of [roomSelect,roomSelect.labels[0],get('roomFacts'),get('visitRoom')])el.hidden=!interiorsOpen;
+  if(!interiorsOpen){search.labels[0].textContent='Find a building';search.placeholder='Hall or building name';}
   get('roomForm').hidden=false;
   filter(buildingId,roomId);
 }

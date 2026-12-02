@@ -5,36 +5,37 @@ import {addBeebeCourtBay} from './beebe-court-bay.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
+import {arcade,outer,pavilions,plan} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
-const pavilions={
-  'Beebe Hall':{centers:[[-226.13,-206.93],[-214.22,-207.31],[-213.72,-196.72],[-225.79,-196.05]],deck:66.16,cap:69.23,front:1,north:false,gables:[-238.3,-230.3,-223.2,-216.0],door:-211.7},
-  'Shafer Hall':{centers:[[-145.87,-210.18],[-133.88,-210.79],[-133.41,-199.98],[-145.45,-199.71]],deck:66.16,cap:69.32,front:-1,north:false,gables:[-240.8,-233.4,-226.1,-219.1],door:-214.4},
-  'Cazenove Hall':{centers:[[-224.20,-302.77],[-212.17,-303.39],[-211.74,-292.68],[-223.8,-292.13]],deck:66.44,cap:69.66,front:1,north:true,gables:[-275,-267.9,-260.5]},
-  'Pomeroy Hall':{centers:[[-156.04,-305.79],[-144.05,-306.21],[-143.52,-295.70],[-155.55,-295.16]],deck:66.36,cap:69.64,front:-1,north:true,gables:[-279.1,-272.1,-264.6]}
-};
-
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
   const {centers,deck,cap,front,north}=model;
   const beebe=building.name==='Beebe Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
-  const courtX=front>0?centers[1][0]:centers[0][0];
-  const [px,pz]=centers.reduce(([x,z],[u,v])=>[x+u/4,z+v/4],[0,0]);
+  const {courtX,facadeX,px,pz,z0,z1,onCourt,inZone}=plan(building);
   const base=Math.min(...building.poly.map(p=>hAt(...p)))-.38;
   const grade=north?49.42:48.72;
   const heightAt=surveyEaves(survey);
   // Replace only the returns occupied by explicit cupolas, retaining the
   // underlying pitched surfaces and the independently surveyed wing elevations.
   const v=survey.v.slice();
+  // On its court side the flat roof stops just behind the pavilion wall, not at the mapped edge beyond it.
+  const [wallA,wallB]=front>0?[centers[1],centers[2]]:[centers[0],centers[3]];
+  for(let i=0;i<v.length;i+=3){
+    const x=v[i]/10,z=v[i+2]/10,wallX=wallA[0]+(wallB[0]-wallA[0])*(z-wallA[1])/(wallB[1]-wallA[1])-.05*front;
+    if(inZone(x,z)&&(x-wallX)*front>0){v[i]=wallX*10;v[i+1]=deck*10;}
+  }
   for(let i=0;i<v.length;i+=3){
     const x=v[i]/10,z=v[i+2]/10;
     if(Math.abs(x-px)<8.8&&Math.abs(z-pz)<7.9&&v[i+1]>deck*10)v[i+1]=deck*10;
     if(north&&Math.abs(x+183.65)<5.1&&Math.abs(z+288.85)<5.5&&v[i+1]>665)v[i+1]=665;
   }
-  const facadeX=courtX+front*1.74,outer=x=>-279.6+(x+185.7)*-.019;
-  const atFront=(x,z)=>Math.abs(x-courtX)<4.65&&z>Math.min(...model.gables)-3.9&&z<Math.max(...model.gables)+8.4;
+  // The roof edge runs to the facade for the whole length of the wing.
+  const court=new Set();
+  for(let i=0;i<v.length;i+=3)if(onCourt(v[i]/10,v[i+2]/10)){court.add(i/3);v[i]=(facadeX-.20*front)*10;}
+  const atFront=(x,z)=>Math.abs(x-courtX)<4.65&&z>Math.min(z0-.1,Math.min(...model.gables)-3.9)&&z<Math.max(z1+.1,Math.max(...model.gables)+8.4);
   for(let i=0;i<v.length;i+=3){
     const x=v[i]/10,z=v[i+2]/10;
     if(atFront(x,z)){
@@ -114,10 +115,14 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   function galleryEdge(x,z){return north&&x>-212.5&&x<-157.15&&z>-281.5&&z<-278;}
   const loops=survey.edges;
   function point(i){return [v[3*i]/10,v[3*i+1]/10,v[3*i+2]/10];}
+  // End walls meet the facade plane itself. The court edge is the facade.
+  function wall(i){const p=point(i);if(court.has(i))p[0]=facadeX;return p;}
   for(const loop of loops)for(let i=0;i<loop.length;i++){
-    const a=point(loop[i]),b=point(loop[(i+1)%loop.length]);
+    const m=loop[i],n=loop[(i+1)%loop.length],a=wall(m),b=wall(n);
     const x=(a[0]+b[0])/2,z=(a[2]+b[2])/2;
-    if(galleryEdge(x,z)||atFront(x,z)||Math.abs(x-px)<9.2&&Math.abs(z-pz)<7.8||north&&Math.abs(x+185.8)<.24&&z>-294&&z<-279)continue;
+    if(galleryEdge(x,z)||court.has(m)&&court.has(n)||inZone(x,z)||north&&Math.abs(x+185.8)<.24&&z>-294&&z<-279)continue;
+    // Beebe's road wing runs on under its own eave as far as the south turret.
+    if(beebe&&z>-195&&x<-226)a[1]=b[1]=Math.min(a[1],b[1]);
     const l=Math.hypot(a[0]-b[0],a[2]-b[2]);
     bricks.quad([a[0],base,a[2]],[b[0],base,b[2]],b,a,brick,[[0,0],[l/3.3,0],[l/3.3,(b[1]-base)/3.3],[0,(a[1]-base)/3.3]]);
   }
@@ -136,7 +141,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
-      if(Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9)continue;
+      if(Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9||inZone(u,w)||onCourt(u,w))continue;
       if(Math.abs(u-courtX)<4.4&&w<Math.max(...model.gables)+5&&w>Math.min(...model.gables)-5)continue;
       const head=heightAt(u,w,60);
       for(let y=grade+.68;y+1.72<head-.25;y+=3.42)f.sash(t,y,1.10,1.65);
@@ -217,7 +222,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   }
 
   const main=face(facadeX,0,0,1,front,0),gEnd=Math.max(...model.gables)+3.55,gStart=Math.min(...model.gables)-3.55;
-  const first=north?gStart:Math.min(gStart,model.door-2),last=north?gEnd:Math.max(gEnd,model.door+2);
+  const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=Math.max(z1,north?gEnd:Math.max(gEnd,model.door+2));
   if(north)main.rect(bricks,first,last,base,59.25,brick);
   else{
     const t=model.door;
@@ -256,9 +261,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   function addLink(){
     // The 1916–19 link spans two named footprints. The seam is internal.
     const slope=-.019;
-    const start=front>0?-212.38:-185.70,end=front>0?-185.70:-157.37;
+    const {start,end,n,span}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=-3.85;
-    const n=4,span=(end-start)/n;
     const roofBand=(l,r,near,z0,far,z1)=>{
       if(r<=l)return;
       roofs.quad(f.at(l,z0,near),f.at(r,z0,near),f.at(r,z1,far),f.at(l,z1,far),slate,

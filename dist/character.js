@@ -1,4 +1,5 @@
 import {isTzeMember,setTzeMember} from './society-affiliation.js';
+import {interiorsOpen} from './release.js';
 import {DEFAULT_LOOK,parseLook} from './player.js';
 
 const hairColours=[
@@ -122,7 +123,9 @@ export function openCharacter({game,onClose}={}){
   group('Hair colour','hair',hairColours,true);group('Clothing colour','color',topColours,true);
   const society=el('fieldset'),societyOptions=el('div','ce-options');
   const student=button('Unaffiliated'),member=button('TZE member');
-  societyOptions.append(student,member);society.append(el('legend','','In-game society'),societyOptions);panel.append(society);
+  societyOptions.append(student,member);society.append(el('legend','','In-game society'),societyOptions);
+  // Membership only changes the TZE interior.
+  if(interiorsOpen)panel.append(society);
   function showSociety(){
     const active=isTzeMember();student.setAttribute('aria-pressed',String(!active));member.setAttribute('aria-pressed',String(active));
   }

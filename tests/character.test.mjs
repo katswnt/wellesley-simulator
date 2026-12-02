@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {openCharacter} from '../dist/character.js';
 import {DEFAULT_LOOK} from '../dist/player.js';
+import {interiorsOpen} from '../dist/release.js';
 
 function editorBrowser() {
   const values=new Map(),elements=[];
@@ -70,4 +71,15 @@ test('closing during the lazy preview import releases the modal and restores foc
   editor.close();await editor.ready;
   assert.equal(document.activeElement,trigger);
   assert.equal(document.body.children.length,0);
+});
+
+test('the in-game society choice is offered only while interiors are open',async()=>{
+  const {elements}=editorBrowser();
+  const editor=openCharacter();
+  await editor.ready;
+  const society=elements.find(n=>n.textContent==='In-game society').parentElement;
+  assert.equal(society.tagName,'fieldset');
+  assert.equal(Boolean(society.parentElement),interiorsOpen);
+  assert.ok(elements.find(n=>n.textContent==='Hair style').parentElement.parentElement);
+  editor.close();
 });

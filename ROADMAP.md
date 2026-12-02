@@ -1,38 +1,122 @@
-# Long-term goals for the Wellesley Simulator
+# Roadmap
 
-## Off-campus buildings
+Goals for the Wellesley College Simulator, in the order they will be worked. This file records what is wanted and the rules for sequencing. Detailed task lists are added under each phase as it is planned.
 
-- [ ] **Rebuild French House (La Maison Française) first.** From the paved forecourt, match the main house’s asymmetric brown roof, chimney and projecting windows to the College’s October 2017 photograph. Check the cream walls, dark window frames, canopy over the recessed door and shrubs along the right wing from the same angle in the simulator. Continue through the entrance and compare the shared rooms with department and resident photographs. Review the separate carriage house against its own references. [French House exterior comparison](https://wellesleysimulator.katswint.com/field-guide/structures/#review-french-house) · [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
-- [ ] **Review every off-campus College building at street level.** Compare the walk up from the street with a dated photograph. Check the building’s outline, roof, windows, entrance, paths and planting. Record what still looks wrong in the structure checklist and repeat the same view after correcting the model.
+## Sequencing rules
 
-## Walking routes
+1. **Exterior first.** The exterior is finished to full fidelity before interior work starts.
+2. **College buildings are the scope.** Town buildings are context, not a fidelity target.
+3. **Size parity with Stanford is no longer a goal.** The build may grow, since interiors make this map larger than Stanford's.
 
-- [ ] **Fix walking under arches and along the colonnade.** Players report getting blocked in openings that look walkable. Start with the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening, then check each covered route from both ends at walking height. A player should be able to follow the path beneath the arch or along the colonnade, pass between the columns, and reach the far side without hitting an invisible wall or triggering a building entrance. Retest with keyboard and touch controls, and record each result in the [campus passage audit](PASSAGE-AUDIT.md).
-- [ ] **Represent Wellesley’s tunnel system.** Use College histories and archival photographs to recreate the character of the documented underground spaces.
+## Release 1: exterior preview
 
-## Campus Easter eggs
+A public, exterior-only build that looks convincing, with interiors marked as coming soon. This goes out before anything else.
 
-- [ ] **Give Lake Waban swimmers a warning from campus lore.** When a player first tries to swim, show a message along the lines of “Legend has it the lake is full of lead, snapping turtles, and first-years’ pennies.”
-- [ ] **Add the 9¾ passage with the trans pride flag.** Let players spot the flag as they approach and walk through the passage.
-- [ ] **Let players discover the rare books room and the archives in Clapp Library.** Make both spaces visitable from inside the library.
+- [x] Interiors switched off behind one flag (`dist/release.js`), with "Interiors coming soon" wherever a visitor would have entered.
+- [x] Transfer-size cap tied to Stanford's build removed (`tools/build.mjs`), along with the README text that frames it as a release check.
+- [x] Town buildings reduced to plain massing.
+- [x] Raw LiDAR roof heights cleaned before drawing (`dist/survey-clean.js`): wall-top spikes on College buildings 159 → 9, roof pits filled.
+- [x] Generic wall path (Pendleton and a few unnamed structures): one floor datum per face, a door at each mapped entrance.
+- [x] Hazard Quad: collision follows the drawn facades (`dist/quad-plan.js`), so Beebe's Quad front is solid; Shafer wall gaps closed; Pomeroy pavilion face unhidden; the Cazenove and Pomeroy arcade is walkable.
+- [x] Arches and colonnades walkable wherever the fix is mechanical: 33 drawn openings pass a both-ways walk test (`tests/campus-passages.test.mjs`), including the Jewett colonnades and the Harambee, Weaver and Shakespeare porches.
+- [ ] Openings still closed: the Wang Campus Center's recessed ground storey, the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
+- [ ] The 2D walking map and the minimap do not yet know the new passages or the Quad turret blocks.
+- [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
+- [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
+- [x] Bates, Freeman and McAfee: the slanted roof faces between flat roofs are now steps with brick walls (steep roof area 23.8% → 0.1%).
+- [ ] Founders: a tall brick peak at the south-east corner, left by the wall-top levelling.
+- [ ] East dorms: the new step walls have notched tops and no windows.
+- [ ] Stone-Davis: three roof masses stand above the ridge. They top out within a metre of each other and are probably chimney stacks or gable heads, so they were left alone. Model them deliberately once a photograph shows what they are.
+- [x] French House entrance corrected: the front door and its canopy are on the wall facing Dover Road, and the walk-in point stands at it. Full accuracy follows in Phase 1, once references are in hand.
+- [ ] Published from this repository on a host the owner controls.
 
-## Interiors
+## Phase 1: Exterior, to 100% fidelity
 
-- [ ] **Fix window and door placement and clipping.** Use photographs and floor plans to line up each opening on both sides of the wall. Check sill heights, frame depth and door swings at walking height. Open each modeled door and walk through from both directions on desktop and phone. The avatar and camera should clear the opening, and the frame, glass and door should stay visible without flickering or cutting through adjacent surfaces.
-- [ ] **Make buildings navigable through their real hallways.** Use floor plans to match corridor turns, room order and connections between floors. Test a continuous walk from a familiar entrance to a classroom and back using the hallways, stairs and signs a visitor would recognize.
-- [ ] **Add professors’ offices to academic buildings.** Place documented offices on the correct floor and side of the hall. Match room numbers and door signs to College references, use photographs for furnishings where available, and verify that a player can walk in from the hallway and return through the same door.
-- [ ] **Make campus interiors recognizable from the doorway.** Match room proportions, window views, materials, lighting and fixtures to plans and photographs. In the [room source notes](ROOM-SOURCES.md), distinguish measured features from estimates.
-- [ ] **Show the works in the Davis Museum.** Recreate a documented gallery hang with the works at their relative sizes and positions. Identify the artist, title and exhibition date, and use images cleared for display.
-- [ ] **Recreate the alum’s Beebe Hall dorm rooms across different years.** Match the doors, window surrounds, wood furniture and bed arrangements to each year’s photographs. Keep the two views of the string-lit double connected as one room.
-- [ ] **Bring the gym at Keohane Sports Center to the same level of detail.** Build on the existing court and pool studies. Check the workout spaces, equipment, flooring, mirrors and lighting against interior photographs.
+### Correctness
 
-## Gardens
+- [ ] Walkable arches and colonnades. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot from both ends, with keyboard and with touch. The trouble spots first reported were the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening.
+- [ ] Window and door placement on every College building, matched to references.
+- [ ] Clipping: no geometry intersecting or showing through where it should not.
 
-- [ ] **Recreate the Hunnewell Gardens.** Match the garden paths, views across the water and distinctive plant forms to dated garden references.
-- [ ] **Deepen the Wellesley College Botanic Gardens.** Match outdoor beds and greenhouse collections to planting maps and photographs. Make individual plants recognizable at walking height through their foliage, size and seasonal color.
-- [ ] **Plant flowers throughout campus.** Use walking-height photos to place flower beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
+### Buildings
 
-## Sound and weather
+- [ ] French House (La Maison Française), built accurately: from the paved forecourt, the asymmetric brown roof, chimney and projecting windows of the College's October 2017 photograph; then the carriage house against its own references. [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
+- [ ] Butler Boathouse docks.
+- [ ] College-owned buildings off the main campus get the same treatment as those on it. Review each at street level against a dated photograph: outline, roof, windows, entrance, paths and planting.
 
-- [ ] **Make the Galen Stone Tower carillon playable.** Model the playing console so visitors can ring individual bells, or choose “America the Beautiful” and hear the melody carry across campus.
-- [ ] **Add weather controls.** Let players switch between clear skies, rain and snow while walking. Make the change visible on paths, plants and rooftops, and check that the controls and effects run well on phones and desktops.
+### Grounds
+
+- [ ] Finer terrain. Replace the 15 m elevation grid with one near 2 m, built from the ground returns of the 2021 LiDAR survey the project already uses. The rebuild needs network access to the USGS point cloud. Recheck the hand-coded height overrides (Jewett, Wang, Clapp, Munger, Keohane, Pendleton and three outdoor stairs) against the new surface.
+- [ ] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
+- [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
+- [ ] The Hunnewell estate's topiary garden across Lake Waban.
+
+### Campus systems
+
+- [ ] Weather controls: let the player switch between clear skies, rain and snow, in addition to the live observation. The change should show on paths, plants and rooftops.
+- [ ] The carillon in Galen Stone Tower: a playing console where a visitor can ring individual bells or choose a tune and hear it carry across campus.
+
+## Phase 2: Interiors, high fidelity
+
+Starts when Phase 1 is complete.
+
+### Navigation
+
+- [ ] Hallways that make each building accurately navigable, replacing the invented connecting halls: corridor turns, room order and connections between floors from floor plans. The test is a continuous walk from a familiar entrance to a classroom and back.
+- [ ] Professors' offices, on the correct floor and side of the hall, with room numbers and door signs from College references.
+
+### Places
+
+- [ ] Davis Museum, including the works on display: a documented gallery hang with the works at their relative sizes and positions, each labelled with artist, title and exhibition date, using images cleared for display.
+- [ ] The tunnel system, from College histories and archival photographs.
+- [ ] The gym (Keohane Sports Center).
+- [ ] Kat's dorm rooms in Beebe Hall, across the different years. Room numbers and photographs to come from Kat.
+- [ ] The rare books room and the archives in Clapp Library.
+
+## Repository fixes
+
+Found in the December 2026 review. These are defects in what exists today, separate from new features.
+
+### Data pipeline
+
+- [ ] North–south scale mismatch. `tools/build-trees.py:87` and `tools/build-roofs.py:490` convert LiDAR points at about 111,319.5 m per degree of latitude; the map uses 111,132. LiDAR-derived trees and roofs are stretched 0.17% relative to footprints, paths and the aerial: about 0.5 m at 300 m from the origin and 2 m at the south edge. Fix the conversion and rebuild both layers. The rebuild needs network access to the USGS point cloud.
+- [ ] The base map cannot be rebuilt from the repository. No script regenerates the original footprints, paths, terrain grid or building heights, and no raw inputs are stored. Add the missing builders, or record the exact extraction steps and source dates.
+- [ ] Nine supplemental building heights that the docs call estimates are not flagged `heightEstimated`.
+
+### Documentation that has drifted
+
+- [ ] `ROOM-SOURCES.md` says 47 buildings have reference-based interior scenes. 29 have a room-specific scene; the other 18 use only templates or generated studies.
+- [ ] `DATA-SOURCES.md` gives 9 water polygons, 13 bridge-tagged paths, 3 measured decks and 12 arrival points. The data has 11, 17, 7 and 13 since the eastern extension.
+- [ ] `README.md` says 115 trees can be identified. The map lists 116.
+- [ ] `PASSAGE-AUDIT.md` omits three passages that exist in code: the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
+- [ ] A comment in `dist/online/net.js` says the chat, note and tag keys can be rebound. They are fixed.
+
+### Rough edges
+
+- [ ] The graphics quality choice is not saved between visits.
+- [ ] The sound button appears only on the atlas screen, and only above 700 px width.
+- [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
+- [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
+
+### Project
+
+- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is used by permission and cannot be relicensed; `NOTICES.md` already records that.
+- [ ] No automated checks. Tests, build and release checks run only by hand.
+
+## Easter eggs
+
+To add when the place each one belongs to is built.
+
+- [ ] A warning when you try to swim in Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
+- [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
+- [ ] The rare books room and the archives in Clapp Library.
+- [ ] The carillon plays "America the Beautiful".
+
+## Decisions
+
+- **Off-campus buildings:** town buildings become plain massing; College-owned ones are built properly.
+- **Hunnewell:** both gardens are wanted. The topiary garden across the lake is the one meant by "the Hunnewell garden".
+
+## Open questions
+
+- Professors' offices: generic offices by department, or named individuals' offices?

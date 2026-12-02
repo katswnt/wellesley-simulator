@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d1c"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
-<meta name="description" content="Explore Wellesley College in 3D. Step inside residence halls, classrooms and the Global Flora Conservatory, or bicycle from Galen Stone Tower to Lake Waban.">
+<meta name="description" content="Explore Wellesley College in 3D, on foot or by bicycle from Galen Stone Tower to Lake Waban. Building interiors are coming soon.">
 <link rel="canonical" href="https://wellesleysimulator.katswint.com/">
 <meta property="og:site_name" content="Wellesley Simulator">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Wellesley Simulator","alternateName":"Wellesley College Simulator","url":"https://wellesleysimulator.katswint.com/","inLanguage":"en"}</script>
@@ -28,6 +28,7 @@
       <a class="title-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
     </div>
     <div class="title-resources">
+      <span id="titleSoon" hidden>Interiors coming soon</span>
       <button id="titleBuildings" type="button">Buildings &amp; rooms</button>
       <button id="titleAtlas" type="button">Campus map</button>
       <a href="./field-guide/">Field guide</a>
@@ -68,6 +69,7 @@
     </details>
   </div>
   <button id="nearbyDoor" type="button" hidden></button>
+  <p id="interiorsSoon" role="status" hidden>Interiors coming soon</p>
   <div class="actions" aria-label="Movement actions">
     <button id="swing" hidden class="hud-action" type="button">Swing</button>
     <button id="glide" hidden class="hud-action" type="button">Glide</button>
