@@ -267,7 +267,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
     if(style==='simpson'){
       addCottageRoof(roofs,roof,'#666673');
       addKaoExterior({bricks,trim,roofs},hAt,makeFace,shrub);
-    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370');
+    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370',{wall:trim,color:style==='weaver'?'#d3d4c8':'#a3c5c6'});
     faces.forEach((f,i)=>{
       const p=f.p(f.len/2,0),y=hAt(p[0],p[2]);
       f.ground=(t,d)=>{const q=f.p(t,0,d);return hAt(q[0],q[2]);};

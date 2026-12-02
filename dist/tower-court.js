@@ -4,7 +4,6 @@
 // document the dressed-stone bays, slate gables, parapet and copper lanterns.
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
-import {addSurveyRoof} from './survey-roof.js';
 import {makeTowerPassages} from './tower-court-passages.js';
 import {addTowerCourtDrive} from './tower-court-drive.js';
 import {addTowerFigure} from './tower-court-figure.js';
@@ -158,18 +157,42 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     const sq=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[u+a*half,lo,v+b*half]);
     for(let i=0;i<4;i++)tri(trim,[sq[i],sq[(i+1)%4],[u,hi,v]],color);
   }
-  function ridge(u0,v0,u1,v1,eave,peak,alongZ,hips=0){
+  function ridge(u0,v0,u1,v1,eave,peak,alongZ,hips=0,farEave=eave){
     if(building.roofSurvey)return;
     const width=alongZ?u1-u0:v1-v0,run=alongZ?v1-v0:u1-u0;
     const point=(t,s,y)=>alongZ?[u0+s,y,v0+t]:[u0+t,y,v0+s];
-    for(const edge of [0,width]){
-      quad(roofs,[point(0,edge,eave),point(run,edge,eave),point(run-hips,width/2,peak),point(hips,width/2,peak)],slate,
+    for(const [edge,height] of [[0,eave],[width,farEave]]){
+      quad(roofs,[point(0,edge,height),point(run,edge,height),point(run-hips,width/2,peak),point(hips,width/2,peak)],slate,
         [[0,0],[run/3,0],[(run-hips)/3,width/5],[hips/3,width/5]]);
     }
     for(const [end,tip] of [[0,hips],[run,run-hips]]){
-      const a=point(end,0,eave),b=point(end,width,eave),p=point(tip,width/2,peak);
+      const a=point(end,0,eave),b=point(end,width,farEave),p=point(tip,width/2,peak);
       tri(hips?roofs:bricks,[a,b,p],hips?slate:masonry,[[0,0],[width/3,0],[width/6,(peak-eave)/3]]);
     }
+  }
+  // The court panorama shows four window rows on each long wing and three
+  // beside the tower. The next row breaks the eave in banded wall dormers.
+  // Indices follow the building outline from the east pavilion to the west.
+  const ranges=[
+    {first:76,last:77,bays:5,floors:4,eave:59.98,pitch:.96},
+    {first:77,last:79,bays:1,floors:3,eave:57.35,pitch:.76},
+    {first:82,last:84,bays:1,floors:3,eave:57.35,pitch:.76},
+    {first:84,last:85,bays:5,floors:4,eave:59.98,pitch:.96}
+  ].map(range=>{
+    const [u,v]=ring[range.first],[endU,endV]=ring[range.last];
+    const length=Math.hypot(endU-u,endV-v),du=(endU-u)/length,dv=(endV-v)/length;
+    return {...range,u,v,du,dv,length,frame:face(u,v,du,dv,dv,-du)};
+  });
+  // The laser edge includes the dormer heads. Bring the supporting roof
+  // down to the continuous eave, retaining the surveyed ridge behind it.
+  const longWings=ranges.filter(r=>r.floors===4),shortLinks=ranges.filter(r=>r.floors===3);
+  function courtRoof(u,v,height,faces=ranges){
+    for(const r of faces){
+      const along=(u-r.u)*r.du+(v-r.v)*r.dv,depth=(v-r.v)*r.du-(u-r.u)*r.dv;
+      if(along<-.16||along>r.length+.16||depth<-.16||depth>9)continue;
+      height=Math.min(height,r.eave+Math.max(0,depth)*r.pitch);
+    }
+    return height;
   }
   function eavesAt(u,v){
     if(u>-.1&&u<17.3&&v>-.5&&v<18)return 69.9;
@@ -196,8 +219,9 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       const orientation=Math.sign(signed)*(interior?-1:1);
       const f=face(...a,dx/len,dz/len,dz/len*orientation,-dx/len*orientation);
       if(u>-3.3&&u<3.3&&v<-.5)continue;
-      const e=eavesAt(u,v),base=Math.min(ground(...a),ground(...b))-1.5;
-      const main=e>60.6;
+      const court=interior?null:ranges.find(r=>i>=r.first&&i<r.last);
+      const e=court?.eave??eavesAt(u,v),base=Math.min(ground(...a),ground(...b))-1.5;
+      const main=!!court||e>60.6;
       const groundFloor=main?47.75:e-3.25*Math.max(2,Math.min(4,Math.round((e-ground(u,v))/3.25)));
       const skirts=Math.max(base+.25,groundFloor+.24);
       const cuts=interior?[0,len]:claflinArches.cuts(i,len).sort((a,b)=>a-b);
@@ -218,6 +242,7 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       if(e>68)continue;
       f.panel(trim,0,len,e-.18,e+.18,stone,.05);
       if(main || len>6)f.panel(trim,0,len,e-2.85,e-2.63,stone,.065);
+      if(court)continue; // One set of bays spans the short wall segments beside the tower.
       if(main&&v>43.9&&v<46.3&&Math.abs(dx)>12)continue; // modeled end bays
       if(len<2.15)continue;
       const bays=Math.max(1,Math.round(len/(main?6.85:4.45))),spacing=len/bays;
@@ -241,28 +266,70 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     // piers. Build their squared faces explicitly above the measured deck.
     const v=survey.v.slice();
     for(let i=0;i<v.length;i+=3){
-      if(v[i+1]<=700)continue;
       const [u,z]=local([v[i]/10,v[i+2]/10]);
-      if(u>=-.15&&u<=17.6&&z>=-.8&&z<=18.45)v[i+1]=700;
+      if(u>=-.15&&u<=17.6&&z>=-.8&&z<=18.45)v[i+1]=Math.min(v[i+1],700);
+      else v[i+1]=courtRoof(u,z,v[i+1]/10,longWings)*10;
     }
     const vertex=i=>v.slice(3*i,3*i+3).map(c=>c/10);
-    const slateFaces=[];
-    for(let i=0;i<survey.t.length;i+=3){
-      const ids=survey.t.slice(i,i+3),[a,b,c]=ids.map(vertex);
+    function drawFace(a,b,c){
       const ab=b.map((x,j)=>x-a[j]),ac=c.map((x,j)=>x-a[j]);
       const nx=ab[1]*ac[2]-ab[2]*ac[1],ny=ab[2]*ac[0]-ab[0]*ac[2],nz=ab[0]*ac[1]-ab[1]*ac[0];
       // Vertical faces beneath dormers and tall chimney stacks are masonry.
       if(Math.abs(ny)*2.5<Math.hypot(nx,nz)){
         const across=Math.abs(nx)>Math.abs(nz)?2:0;
         bricks.tri(a,b,c,masonry,[a,b,c].map(p=>[p[across]/3.1,p[1]/3.1]));
-      }else slateFaces.push(...ids);
+      }else roofs.tri(a,b,c,slate,[a,b,c].map(p=>[p[0]/3,p[2]/3]));
     }
-    addSurveyRoof(roofs,{...survey,v,t:slateFaces},slate);
+    // Triangles at a short link straddle the tower or a taller wing. Cut at
+    // those upright walls so a high vertex cannot lift the link's roof plane.
+    function split(poly,axis,cut){
+      const left=[],right=[];
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length],da=a[axis]-cut,db=b[axis]-cut;
+        if(da<=0)left.push(a);
+        if(da>=0)right.push(a);
+        if(da*db<0){
+          const cross=a.map((value,j)=>value+(b[j]-value)*da/(da-db));
+          left.push(cross);right.push(cross);
+        }
+      }
+      return [left,right];
+    }
+    function drawPoly(poly){
+      for(let i=2;i<poly.length;i++)drawFace(...points([poly[0],poly[i-1],poly[i]]));
+    }
+    function drawLink(poly,r,west,east){
+      const crest=(r.v+.5)/2,peak=r.eave+(r.v-crest)*r.pitch;
+      const roofPoint=([u,y,v])=>[u,Math.min(y,v>=crest?r.eave+(r.v-v)*r.pitch:
+        60.85+(peak-60.85)*(v-.5)/(crest-.5)),v];
+      for(const side of split(poly,2,crest))drawPoly(side.map(roofPoint));
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length];
+        if(![west,east].some(edge=>Math.abs(a[0]-edge)<.001&&Math.abs(b[0]-edge)<.001))continue;
+        const low=roofPoint(a),next=roofPoint(b);
+        if(a[1]-low[1]>.025||b[1]-next[1]>.025)quad(bricks,[low,next,b,a],masonry,
+          [low,next,b,a].map(p=>[p[2]/3.1,p[1]/3.1]));
+      }
+    }
+    for(let i=0;i<survey.t.length;i+=3){
+      const face=survey.t.slice(i,i+3).map(vertex);
+      const poly=face.map(([x,y,z])=>{const [u,v]=local([x,z]);return [u,y,v];});
+      const link=shortLinks.find(r=>poly.some(p=>p[0]>ring[r.last][0])&&poly.some(p=>p[0]<r.u));
+      // The only other roofs at these eastings are the low entrance porch
+      // and distant annexes. Their original geometry stays in its own batch.
+      if(!link||poly.every(p=>p[2]>18.5)||poly.every(p=>p[2]<0)||poly.every(p=>p[1]<55)){
+        drawFace(...face);continue;
+      }
+      const west=ring[link.last][0],east=link.u;
+      const [left,rest]=split(poly,0,west),[middle,right]=split(rest,0,east);
+      drawPoly(left);drawLink(middle,link,west,east);drawPoly(right);
+    }
     for(const edge of survey.edges){
       for(let i=0;i<edge.length;i++){
         const a=vertex(edge[i]),b=vertex(edge[(i+1)%edge.length]);
+        for(const p of [a,b])p[1]=courtRoof(...local([p[0],p[2]]),p[1]);
         const mid=local([(a[0]+b[0])/2,(a[2]+b[2])/2]);
-        const e=eavesAt(...mid);
+        const e=courtRoof(...mid,eavesAt(...mid));
         if(Math.max(a[1],b[1])<=e+.025)continue;
         const len=Math.hypot(a[0]-b[0],a[2]-b[2]);
         bricks.quad([a[0],Math.min(e,a[1]),a[2]],[b[0],Math.min(e,b[1]),b[2]],b,a,masonry,
@@ -271,10 +338,15 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     }
   }
 
-  // Gable ends meet a long slate roof. Four wider window groups line each court wing.
-  ridge(-20.2,.5,-6.1,44.9,60.85,66.55,true);
-  ridge(23.65,1.05,37.75,45.8,60.85,66.55,true);
-  ridge(-21.7,.45,37.75,15.75,60.85,66.55,false);
+  // With no survey the wings still meet the same north and south eaves.
+  // The short roofs between each wing and the tower have their own lower ridge.
+  const [eastWing,eastLink,westLink,westWing]=ranges;
+  ridge(-20.2,.5,-6.1,44.9,60.85,66.55,true,0,westWing.eave);
+  ridge(23.65,1.05,37.75,45.8,eastWing.eave,66.55,true,0,60.85);
+  for(const link of [eastLink,westLink]){
+    const front=link.v,rear=.5,peak=link.eave+(front-rear)*.5*link.pitch;
+    ridge(ring[link.last][0],rear,link.u,front,60.85,peak,false,0,link.eave);
+  }
   const outerStone='#c7bba5';
   function stripeGable(f,center,half,base,top,depth=.08,ridgeAt=center){
     const a=f.at(center-half,base,depth),b=f.at(center+half,base,depth),p=f.at(ridgeAt,top,depth);
@@ -329,23 +401,33 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     f.panel(trim,c-1.12,c+1.12,64.77,65.04,stone,.18);
   }
   endElevation(-21.55,44.88,15.45,-12.3);endElevation(23.68,45.81,14.0,31.7);
-  function roofDormer(f,t,e,w){
+  function roofDormer(f,t,e,w,pitch){
     const faceY=e-.08,shoulder=e+1.75,top=e+3.25;
     f.panel(bricks,t-w/2,t+w/2,faceY,shoulder,masonry,.09);
     stripeGable(f,t,w/2,shoulder,top,.10);
-    const ridgeBack=f.at(t,top,-4.2);
+    const ridgeDepth=pitch?(top-e)/pitch:4.2,sideDepth=pitch?(shoulder-e)/pitch:2;
+    const ridgeBack=f.at(t,top,-ridgeDepth);
     for(const side of [-1,1]){
-      quad(roofs,[f.at(t+side*w/2,shoulder,.1),f.at(t,top,.1),ridgeBack,f.at(t+side*w/2,shoulder,-2.0)],slate);
+      quad(roofs,[f.at(t+side*w/2,shoulder,.1),f.at(t,top,.1),ridgeBack,f.at(t+side*w/2,shoulder,-sideDepth)],slate);
+      if(pitch)tri(bricks,[f.at(t+side*w/2,e,.1),f.at(t+side*w/2,shoulder,.1),
+        f.at(t+side*w/2,shoulder,-sideDepth)],masonry);
     }
     f.window(t,e+.12,w*.74,1.48,'triple',.19);
     f.panel(trim,t-w/2-.12,t+w/2+.12,shoulder-.12,shoulder+.1,stone,.16);
   }
-  for(const [u,start,end,dir] of [[-6.12,15.45,44.8,1],[23.65,16.05,45.75,-1],[-20.16,13,32.8,-1],[37.75,17.2,41.5,1]]){
+  for(const r of ranges){
+    const spacing=r.length/r.bays;
+    for(let i=0;i<r.bays;i++){
+      const t=(i+.5)*spacing;
+      const [u,,v]=r.frame.at(t,0);
+      const sill=Math.max(48.50,ground(u,v)+.30);
+      for(let floor=0;floor<r.floors;floor++)r.frame.window(t,sill+3.08*floor,3.25,1.95,'triple');
+      roofDormer(r.frame,t,r.eave,Math.min(4.15,spacing*.72),r.pitch);
+    }
+  }
+  for(const [u,start,end,dir] of [[-20.16,13,32.8,-1],[37.75,17.2,41.5,1]]){
     const f=face(u,start,0,1,dir,0),len=end-start,n=Math.round(len/7.2);
     for(let i=0;i<n;i++)roofDormer(f,(i+.5)*len/n,60.85,4.45);
-  }
-  for(const [u,len] of [[-6.1,6.5],[17.05,6.6]]){
-    roofDormer(face(u,15.8,1,0,0,1),len/2,60.85,4.2);
   }
 
   // The Great Hall tower has a three-bay limestone front and open tracery

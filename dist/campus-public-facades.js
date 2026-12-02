@@ -247,7 +247,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const lowA=[a[0],ground(a[0],a[2])-.19,a[2]],lowB=[b[0],ground(b[0],b[2])-.19,b[2]],len=Math.hypot(a[0]-b[0],a[2]-b[2]);
       wall.quad(lowA,lowB,b,a,color,[[0,0],[len/3.5,0],[len/3.5,(b[1]-lowB[1])/3.5],[0,(a[1]-lowA[1])/3.5]]);
     }
-    addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975');
+    addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}

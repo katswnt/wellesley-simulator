@@ -255,7 +255,7 @@ export function buildCampus(scene,geo,hAt) {
         }
       }
     }
-    if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor);
+    if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor,greenhouse?null:{wall,color:chapel?'#c3b69a':wallColor});
     else if(greenhouse) roofMesh(poly,b.holes||[],eaves+.06,.7,glassRoof,'#adc5bd');
     else roofMesh(poly,b.holes||[],eaves+.06,modern?0:1,roofs,roofColor);
     // Measured upper roof footprints capture raised gallery volumes.

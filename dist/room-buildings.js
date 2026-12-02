@@ -14,7 +14,7 @@ const residences = [
   ["dower-orchard", "Dower Hall and Orchard Apartments (historic)", 70, [374.43, 223.25], [358.21, 237.01], [355.06, 237.61], null, null],
   ["homestead-instead", "Homestead and Instead (historic)", 68, [445.0, 338.62], [431.69, 334.46], [428.73, 335.68], null, null],
   ["beebe-hall", "Beebe Hall", 40, [-226.08, -215.78], [-212.48, -230.44], [-209.28, -230.46], "beebe-hall", "Wheelchair access 8"],
-  ["cazenove-hall", "Cazenove Hall", 39, [-217.1, -284.38], [-186.4, -293.49], [-186.47, -296.69], "cazenove-hall", "Wheelchair access 38"],
+  ["cazenove-hall", "Cazenove Hall", 39, [-217.1, -284.38], [-211.085, -286.012], [-207.899, -286.314], "cazenove-hall", null],
   ["munger-hall", "Munger Hall", 52, [-28.12, -281.25], [-46.08, -301.09], [-46.16, -304.29], "munger-hall", "Wheelchair access 25"],
   ["pomeroy-hall", "Pomeroy Hall", 42, [-153.87, -287.15], [-143.5, -257.59], [-143.43, -254.39], "pomeroy-hall", null],
   ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], [-147.61, -231.17], [-150.81, -231.15], "shafer-hall", "Wheelchair access 39"],
@@ -33,7 +33,7 @@ const residences = [
 const academicBuildings = [
   ["global-flora", "Global Flora Conservatory", 76, [283.02, -28.18], [311.65, -57.42], [312.51, -60.51], null, null],
   ["collins-cinema", "Collins Cinema", 46, [-160.99, -31.63], [-149.25, -35.32], [-146.19, -34.38], "collins", "Wheelchair access 7"],
-  ["clapp-library", "Clapp Library", 57, [-80.93, 185.85], [-38.20, 200.55], [-35.18, 201.62], "margaret-clapp-library", null],
+  ["clapp-library", "Clapp Library", 57, [-80.93, 185.85], [-61.70, 160.45], [-60.63, 157.43], "margaret-clapp-library", null],
   ["davis-museum", "Davis Museum", 46, [-147.43, -58.9], [-145.11, -50.57], [-142.06, -49.6], "davis-museum", "Wheelchair access 7"],
   ["founders-hall", "Founders Hall", 49, [-2.68, 59.49], [25.58, 55.31], [28.08, 57.31], "founders-hall", "Wheelchair access 17"],
   ["green-hall", "Green Hall", 49, [27.56, 5.08], [30.39, 1.85], [33.2, 3.37], "green-hall", "Wheelchair access 52"],

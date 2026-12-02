@@ -9,7 +9,7 @@ import {campusSculptures,museumMap} from '../dist/sculpture-sites.js';
 
 const raw=(x,z)=>sampleGrid(geo.dem,x,z);
 const building=geo.buildings.find(b=>b.name==='Clapp Library');
-const [a,c]=building.poly.slice(6,8);
+const [a,c]=building.poly.slice(9,11);
 const len=Math.hypot(c[0]-a[0],c[1]-a[1]);
 const ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
 const point=(u,y,v)=>new T.Vector3((a[0]+c[0])/2+u*ux-v*uz,y,(a[1]+c[1])/2+u*uz+v*ux);

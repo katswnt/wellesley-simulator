@@ -40,25 +40,46 @@ export function arcade(front){
 const outlines={
   'Beebe Hall':(p,c,f,on,e,j)=>beebeBayFootprint([p[0],[f,p[1][1]],[f,e],j,c[1],c[2],c[3],[c[3][0]-flat,c[3][1]+cant],on(2,c[3][0]-flat),p[3],p[4],p[5]]),
   'Shafer Hall':(p,c,f,on,e,j)=>[p[0],on(0,c[2][0]),c[3],c[0],j,[f,e],[f,p[2][1]],p[3],p[4],c[1],[c[1][0]+flat,c[1][1]-cant],on(4,c[1][0]+flat),p[5]],
-  'Cazenove Hall':(p,c,f,on)=>[p[0],[f,p[1][1]],[f,p[2][1]],...p.slice(3,9),c[1],c[2],on(10,c[2][0]),p[11]],
-  'Pomeroy Hall':(p,c,f,on)=>[c[0],c[1],on(0,c[1][0]+2.12),...p.slice(1,7),[f,p[7][1]],[f,p[8][1]],p[9],p[10],on(10,c[3][0])]
+  'Cazenove Hall':(p,c,f,on)=>[[f,p[1][1]],[f,p[2][1]],...p.slice(3,9),c[1],c[2],on(10,c[2][0])],
+  'Pomeroy Hall':(p,c,f,on,e,j,join)=>[c[0],c[1],on(0,c[1][0]+2.12),...p.slice(1,7),[f,p[7][1]],[f,join],on(10,c[3][0])]
 };
-// Collision follows the drawn walls. Each arcade bay stays open to the lawn as
-// far as its recessed rear wall, less the walker's own 0.35 m clearance.
 export function quadOutline(building){
   const draw=outlines[building.name];
   if(!draw)return building;
-  const {centers,front,north}=pavilions[building.name],p=building.poly,{facadeX,end,jamb}=plan(building);
+  const {centers,gables}=pavilions[building.name],p=building.poly,{facadeX,end,jamb,z0}=plan(building);
+  const join=Math.min(z0,Math.min(...gables)-3.55);
   const on=(i,x)=>{const a=p[i],b=p[(i+1)%p.length];return [x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])];};
-  const {start,n,span}=arcade(front),r=span*.395-.35,at=(t,d)=>[t+.019*d,outer(t)+d];
-  const bays=Array.from({length:n},(_,i)=>{const t=start+(i+.5)*span;return [at(t-r,.45),at(t+r,.45),at(t+r,-3.43),at(t-r,-3.43)];});
-  return {...building,poly:draw(p,centers,facadeX,on,end,jamb),...(north?{holes:bays}:{})};
+  return {...building,poly:draw(p,centers,facadeX,on,end,jamb,join)};
 }
-// The paved arcade floor stands a step above the lawn.
-export function quadFloor(x,z){
-  if(z>-278||z<-284||x<-212.4||x>-157.3)return null;
-  const front=x<-185.7?1:-1,{start,span}=arcade(front),d=z-outer(x),t=((x-start)/span%1-.5)*span;
-  return d<.12&&d>-3.85&&Math.abs(t)<span*.395?49.315:null;
+
+// Stations run east along the slightly angled courtyard facade. Negative depth is north.
+export const arcadeRear=-13.93,arcadePierDepth=.78,arcadeCeiling=53.42;
+export const arcadePoint=(t,d)=>[t+.019*d,outer(t)+d];
+const west=arcade(1).start,east=arcade(-1).end;
+const rectangle=(l,r,d0,d1)=>[arcadePoint(l,d0),arcadePoint(r,d0),arcadePoint(r,d1),arcadePoint(l,d1)];
+export const arcadePaving=rectangle(west,east,.12,arcadeRear-.12);
+export const arcadeDeck={name:'Hazard Quad arcade',poly:arcadePaving,soffit:arcadeCeiling,roofY:53.51};
+export const arcadePiers=[];
+for(const front of [1,-1]){
+  const {start,n,span}=arcade(front);
+  for(let i=0;i<n;i++){
+    const edge=start+i*span,pier=span*.105,hall=front>0?'Cazenove Hall':'Pomeroy Hall';
+    for(const [l,r] of [[edge,edge+pier],[edge+span-pier,edge+span]]){
+      for(const [d0,d1] of [[.12,.12-arcadePierDepth],[arcadeRear-.12,arcadeRear-.12+arcadePierDepth]]){
+        arcadePiers.push({name:'',hall,poly:rectangle(l,r,d0,d1),roofY:arcadeCeiling});
+      }
+    }
+  }
+}
+// A short slope at each opening brings the stone paving down to the surrounding lawn.
+export function arcadeLevel(x,z,d,ground){
+  const blend=Math.max(0,Math.min(1,(.12-d)/1.5,(d-arcadeRear+.12)/1.5));
+  return blend===1?49.315:blend*49.315+(1-blend)*(ground(x,z)+.025);
+}
+export function quadFloor(x,z,ground){
+  if(z> -278||z< -295||x<west-.3||x>east+.02)return null;
+  const d=(z-outer(x))/(1+.019**2),t=x-.019*d;
+  return t>=west&&t<=east&&d<=.12&&d>=arcadeRear-.12?arcadeLevel(x,z,d,ground):null;
 }
 // Turret shafts stand outside that outline, and so do the northern flues, which reach the ground.
 export const quadBlocks=Object.entries(pavilions).flatMap(([hall,{centers,north}])=>{

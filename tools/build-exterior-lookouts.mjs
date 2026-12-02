@@ -65,7 +65,7 @@ const stations={
   'whitin-observatory':[233.8,-168.2,240.4,-192.3,-.19],
   'collins-cinema':[-121.6,-30.2,-148.2,-37.5,-.23],
   // The comparison spans the full elevation. The portico visit stands closer to the stair.
-  'clapp-library':[-14.5,208.92,-38.24,200.54,-.17],
+  'clapp-library':[-53.36,136.74,-61.7,160.45,-.17],
   'french-carriage-house':[686.13,532.4,663.8,548.3,-.07],
   'fiske-house':[538,-253,509,-253,-.13],
   'west-lodge':[-607.01,-291.6,-618.32,-279.5,-.091],

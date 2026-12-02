@@ -4,6 +4,7 @@ import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
 import {addCampusStairs,campusStairPaving} from './campus-stairs.js';
+import {kerb,pavementLift,roadLift,walkLift} from './path-surface.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
@@ -16,6 +17,7 @@ import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
 
 const driveColor='#88847d';
+const apronLift=.118;
 const onDriveApron=(x,z)=>x>47&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
 const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
 function scatterShade() {
@@ -23,7 +25,7 @@ function scatterShade() {
   const ctx=cv.getContext('2d'),g=ctx.createRadialGradient(32,32,0,32,32,32);
   g.addColorStop(0,'rgba(30,46,34,.30)');g.addColorStop(.52,'rgba(30,46,34,.19)');g.addColorStop(1,'rgba(30,45,32,0)');
   ctx.fillStyle=g;ctx.fillRect(0,0,64,64);
-  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+  const mat=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});
   return new Instances(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat);
 }
 
@@ -57,7 +59,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const meetsStair=!road && (campusStairPaving(...a)||campusStairPaving(...b));
       const n=Math.max(1,Math.ceil(len/(meetsStair?.4:4)));
       for(let j=0;j<n;j++) {
-        const t=j/n,u=(j+1)/n,dy=road?.105:.145;
+        const t=j/n,u=(j+1)/n,dy=road?roadLift:walkLift;
         // A centerline keeps its navigation connectivity through a stair,
         // while the surveyed treads replace the generic path pavement.
         const mid=(t+u)/2;
@@ -66,7 +68,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         ribbon(batch,-width/2,width/2,dy,color);
         const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+.26),dy-.011,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
         if(collegeRoad&&Math.hypot(a[0]+248,a[1]+190)<68)ribbon(paint,-.052,.052,dy+.023,'#aa9564');
         if(['primary','secondary'].includes(p.kind)&&Math.floor((distance+len*t)/6)%2===0)ribbon(paint,-.08,.08,dy+.03,'#c9b885');
       }
@@ -90,7 +92,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       else{const m=middle(c,a);apronTriangle(c,m,b);apronTriangle(m,a,b);}
       return;
     }
-    const vertex=([x,z])=>[x,hAt(x,z)+.118,z];
+    const vertex=([x,z])=>[x,hAt(x,z)+apronLift,z];
     highways.tri(vertex(a),vertex(b),vertex(c),driveColor);
   }
   for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face);
@@ -219,5 +221,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
+  // The height of the pavement above the ground at a point: nothing where
+  // stairs or a paved court replace the ribbon.
+  const lift=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z)?0:Math.max(pavementLift(pathGrid.at(x,z),x,z),onDriveApron(x,z)?apronLift:0);
+  return {lift,paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
 }

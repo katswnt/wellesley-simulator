@@ -27,11 +27,11 @@ export const academicExteriorReview = [
   },
   {
     id: 'clapp-library',
-    nextComparison: 'The bronze figures at the east entrance and the carving around the portico are still schematic.',
+    nextComparison: 'The bronze figures at the north entrance and the carving around the portico are still schematic.',
     source: 'https://magazine.wellesley.edu/issues/summer-2026/reimagined',
-    observed: 'The east portico has paired stone columns, two bronze figures, a bronze transom, broad steps and a railed turning ramp. The west wing has projecting concrete fins and recessed glazing above Longfellow Fountain.',
-    flora: 'A staked young tree and low planting occupy the inside of the east ramp. Lawn meets the curved pool rim west of the library, with mature trees around the clearing.',
-    comparison: 'The forecourt connects the east walk to both the steps and ramp. The paired bronzes remain schematic. The west wing shows four concrete bands, recessed glazing and the pool. Stone carving, individual plants and the water jets are approximate.',
+    observed: 'The portico on the north-north-east front, facing the Academic Quad, has paired stone columns, two bronze figures, a bronze transom, broad steps and a railed turning ramp. The west wing has projecting concrete fins and recessed glazing above Longfellow Fountain.',
+    flora: 'A staked young tree and low planting occupy the inside of the ramp east of the steps. Lawn meets the curved pool rim west of the library, with mature trees around the clearing.',
+    comparison: 'The forecourt connects the front walk to both the steps and ramp. The paired bronzes remain schematic. The west wing shows four concrete bands, recessed glazing and the pool. Stone carving, individual plants and the water jets are approximate.',
     status: 'checked'
   },
   {

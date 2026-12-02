@@ -53,7 +53,7 @@ The exterior work list is `EXTERIOR-NOTES.md`, which compares each building with
 
 In order:
 
-- [ ] Tower Court and the Hazard Quad: decide from the photographs whether the top floor sits below the eaves or in the roof, then lower the eaves, steepen the roofs and add the dormers and the Quad's shaped gables. The surveyed roof edge follows the dormer tops, so walls drawn up to it are too tall and the roof looks thin.
+- [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
 - [ ] Check Alumnae Hall's gable width and height against the photograph and correct them.
 - [ ] Wang Campus Center: the cantilevered roof and the canted bays.
 - [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back.

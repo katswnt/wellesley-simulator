@@ -1,6 +1,7 @@
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
 import {createBotanicMap} from './botanic-map.js';
 import {pendletonBlocks,pendletonTerrace} from './pendleton-site.js';
+import {arcadePaving,arcadePiers} from './quad-plan.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {longfellowBasinOutline} from './longfellow-basin.js';
 import {createWalkDirections,drawWalkingTrail} from './walking-trail.js';
@@ -33,8 +34,8 @@ function drawCampus(geo) {
   }
   if(geo.paths.length)createBotanicMap(geo).draw(g);
   area([...butlerDocks,...butlerApproaches],'#c1b69b','#837b67');
-  area([{poly:pendletonTerrace}],'#d4d1be');
-  area(geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks),'#a09178','#7c786a');
+  area([{poly:pendletonTerrace},{poly:arcadePaving}],'#d4d1be');
+  area(geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers),'#a09178','#7c786a');
   area([{poly:longfellowBasinOutline}],'#81a9ad','#686c62');
   return map;
 }
