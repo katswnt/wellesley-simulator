@@ -1,53 +1,46 @@
 import {isTzeMember,setTzeMember} from './society-affiliation.js';
 import {interiorsOpen} from './release.js';
-import {DEFAULT_LOOK,parseLook} from './player.js';
+import {cleanOutfit,loadOutfit,saveOutfit,defaultOutfit,skinTones,coatColours,hatColours,hairColours} from './explorer-outfit.js';
 
-const hairColours=[
-  ['#2a201b','Espresso'],['#111317','Black'],['#513925','Chestnut'],['#916034','Copper'],
-  ['#bf9260','Honey'],['#e6cc92','Blond'],['#b9b4ae','Silver'],['#833e38','Auburn'],
-  ['#b87c91','Rose'],['#4a6f91','Blue']
-];
-const topColours=[
-  ['#285581','College blue'],['#f3efe6','Ivory'],['#232733','Ink'],['#777c83','Slate'],
-  ['#2f6b4f','Pine'],['#9a3b47','Burgundy'],['#d9a93a','Gold'],['#bc714d','Clay'],
-  ['#76588b','Violet'],['#87b3cd','Sky'],['#d69bb2','Rose']
-];
-
+// The outfitting desk: a paper card in the campus map's ink and type, with the
+// figure on the left and one labelled row of swatches per garment on the right.
 const css=`
-dialog.character-editor[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden;display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:clamp(18px,3vw,52px);align-items:center;padding:clamp(16px,3vw,40px);background:#1a2531;color:#f6eef2;font:300 15px/1.4 "Inter Light",Inter,Arial,sans-serif;box-shadow:none}
-.character-editor::backdrop{background:#10151c}
-.character-editor::before{content:"";position:absolute;inset:-4px;background:linear-gradient(90deg,#10142366,#10142300 65%),url(./assets/character-court.webp) center/cover no-repeat;filter:blur(2px);pointer-events:none}
-.character-editor .ce-panel{position:relative;display:grid;gap:17px;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:25px 24px 21px;background:rgb(6 8 20 / .56);backdrop-filter:blur(20px) saturate(1.15);border:1px solid rgb(246 238 242 / .2);border-radius:20px;color:#f6eef2}
-.character-editor .ce-panel h2,.character-editor legend{margin:0;color:#f6eef2;font:300 12px/1.2 "Inter Light",Inter,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
-.character-editor .ce-panel h2{font-size:15px;letter-spacing:.29em;margin-bottom:3px}
-.character-editor fieldset{border:0;margin:0;padding:0;min-width:0}
-.character-editor legend{opacity:.83;padding:0 0 9px}
-.character-editor .ce-options,.character-editor .ce-footer{display:flex;gap:7px}
-.character-editor .ce-options button,.character-editor .ce-footer button,.character-editor .ce-turn button{border:1px solid #f6eef254;border-radius:90px;min-height:38px;font:300 13px "Inter Light",Inter,Arial,sans-serif;color:#f6eef2;background:rgb(8 10 18 / .22);padding:0 14px;cursor:pointer}
-.character-editor .ce-options button,.character-editor .ce-footer button{flex:1}
-.character-editor .ce-options button[aria-pressed=true]{border-color:#f6eef2bc;background:#f6eef22a}
-.character-editor .ce-colours{display:grid;grid-template-columns:repeat(6,minmax(20px,1fr));align-items:center;justify-items:center;gap:8px}
-.character-editor .ce-chip,.character-editor .ce-custom{display:block;position:relative;width:min(100%,31px);height:auto;aspect-ratio:1;border:1px solid #f6eef26e;border-radius:50%;padding:0;margin:0;cursor:pointer}
-.character-editor .ce-chip[aria-pressed=true],.character-editor .ce-custom.selected{outline:2px solid #fff;outline-offset:2px}
-.character-editor .ce-custom{overflow:hidden;background:conic-gradient(#b19a91,#a698af,#84a4b1,#9baa8c,#b19a91);display:grid;place-items:center;color:#12202a;font:500 19px Arial,sans-serif}
-.character-editor .ce-custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.character-editor .ce-custom:focus-within,.character-editor button:focus-visible{outline:2px solid white;outline-offset:3px}
-.character-editor .ce-footer{padding-top:3px}.character-editor .ce-footer .ce-done{background:#f6eef2;color:#1b212c}
-.character-editor .ce-display{position:relative;display:flex;flex-direction:column;align-items:center;height:min(84dvh,780px);min-width:0;min-height:0}
-.character-editor .ce-stage{width:100%;height:100%;min-height:0;position:relative;isolation:isolate;touch-action:pan-y;cursor:grab}
-.character-editor .ce-stage:active{cursor:grabbing}.character-editor .ce-stage canvas{display:block;width:100%;height:100%}
-.character-editor .ce-turn{display:flex;gap:7px;align-items:center}
-.character-editor .ce-turn button{min-width:40px;padding:4px;font-size:19px;background:rgb(6 8 20 / .54);backdrop-filter:blur(12px)}
-.character-editor .ce-status{position:absolute;inset:50% 0 auto;text-align:center;color:white;text-shadow:0 1px 4px #13151d;font-size:14px}
-@media(max-width:650px) and (orientation:portrait){
- dialog.character-editor[open]{grid-template-columns:1fr;grid-template-rows:minmax(0,.9fr) auto;align-content:stretch;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}
- .character-editor .ce-display{grid-row:1;height:100%}.character-editor .ce-panel{grid-row:2;max-height:53dvh;gap:12px;padding:16px 18px}
- .character-editor .ce-colours{grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}.character-editor .ce-panel h2{margin:0;font-size:13px}
- .character-editor .ce-options button,.character-editor .ce-footer button{min-height:34px}.character-editor .ce-turn{position:absolute;right:8px;bottom:0}
+dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:clamp(8px,2.4vw,30px);display:grid;place-items:center;overflow:hidden;background:#e7e1cd url(./assets/paper.png);color:#0f3d8c;font:400 15px/1.4 "DM Sans",Arial,sans-serif}
+.outfit-desk::backdrop{background:#e7e1cd}
+.outfit-desk .od-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,390px);grid-template-rows:auto minmax(0,1fr) auto;width:min(100%,960px);height:min(100%,690px);background:#f8f5e9;border:2px solid #0f3d8c;box-shadow:7px 7px 0 #0f3d8c2e;overflow:hidden}
+.outfit-desk .od-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:13px 20px 9px;border-bottom:1px solid #cdc9b8}
+.outfit-desk h2{margin:0;font:400 28px/1.1 Baskervville,Georgia,serif;color:#0f3d8c}
+.outfit-desk .od-head p{margin:0;font-size:13px;font-weight:400;color:#4a5f8f}
+.outfit-desk .od-view{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #cdc9b8;background:linear-gradient(#f8f5e9,#efe9d6)}
+.outfit-desk .od-stage{flex:1;min-height:0;position:relative;touch-action:pan-y;cursor:grab}
+.outfit-desk .od-stage canvas{display:block;width:100%;height:100%}
+.outfit-desk .od-turn{display:flex;justify-content:center;gap:8px;padding:8px 10px 12px}
+.outfit-desk .od-status{position:absolute;inset:45% 0 auto;text-align:center;font-style:italic;font-family:Baskervville,Georgia,serif}
+.outfit-desk .od-form{display:grid;gap:15px;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 18px 18px}
+.outfit-desk fieldset{border:0;margin:0;padding:0;min-width:0}
+.outfit-desk legend{padding:0 0 7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.outfit-desk button{min-height:40px;padding:0 14px;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;color:#0f3d8c;font:500 14px "DM Sans",Arial,sans-serif;cursor:pointer}
+.outfit-desk button[aria-pressed=true]{background:#0f3d8c;color:#f8f5e9}
+.outfit-desk .od-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
+.outfit-desk .od-swatch{min-height:38px;padding:0;aspect-ratio:1}
+.outfit-desk .od-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #f8f5e9,0 0 0 4px #0f3d8c}
+.outfit-desk .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font:400 13px "DM Sans",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.outfit-desk .od-own input{width:46px;height:32px;padding:0;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;cursor:pointer}
+.outfit-desk .od-pair{display:flex;gap:7px}.outfit-desk .od-pair button{flex:1}
+.outfit-desk .od-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#0f3d8c}
+.outfit-desk .od-foot button{background:transparent;border-color:#f8f5e9;color:#f8f5e9}
+.outfit-desk .od-foot .od-done{min-width:128px;background:#f8f5e9;color:#0f3d8c}
+.outfit-desk button:focus-visible,.outfit-desk input:focus-visible{outline:3px solid #a64a31;outline-offset:2px}
+@media(max-width:700px){
+ dialog.outfit-desk[open]{padding:0}
+ .outfit-desk .od-card{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,33dvh) minmax(0,1fr) auto;width:100%;height:100%;border-width:0;box-shadow:none}
+ .outfit-desk .od-head{padding:max(10px,env(safe-area-inset-top)) 16px 8px}.outfit-desk h2{font-size:23px}
+ .outfit-desk .od-view{border-right:0;border-bottom:1px solid #cdc9b8}.outfit-desk .od-turn{position:absolute;right:8px;bottom:0;padding:8px 0}
+ .outfit-desk .od-form{padding:13px 16px 16px}.outfit-desk .od-foot{padding:10px 16px max(10px,env(safe-area-inset-bottom))}
 }
-@media(max-height:510px) and (orientation:landscape){
- dialog.character-editor[open]{grid-template-columns:minmax(245px,42%) minmax(0,1fr);padding:10px;gap:9px}
- .character-editor .ce-panel{gap:10px;padding:15px}.character-editor .ce-colours{grid-template-columns:repeat(12,1fr);gap:4px}.character-editor .ce-display{height:100%}
+@media(max-height:520px) and (orientation:landscape){
+ dialog.outfit-desk[open]{padding:0}.outfit-desk .od-card{width:100%;height:100%;border-width:0;box-shadow:none}
+ .outfit-desk .od-head{padding:7px 16px 5px}.outfit-desk h2{font-size:21px}.outfit-desk .od-foot{padding:7px 16px}
 }
 `;
 
@@ -60,95 +53,85 @@ function el(tag,className,text){
 function button(label,cls=''){
   const b=el('button',cls,label);b.type='button';return b;
 }
-function appearance(encoded){
-  const {sex,top,hair,color}=parseLook(encoded);
-  return {style:sex==='f'?'ponytail':'short',top:top==='h'?'hoodie':'tee',hair,color};
-}
-function encode(a){
-  return parseLook((a.style==='ponytail'?'f':'m')+(a.top==='hoodie'?'h':'t')+a.hair.slice(1)+a.color.slice(1)).str;
-}
-function stored(){
-  try{return localStorage.getItem('wellesley.look');}catch{return null;}
-}
 let current=null;
 
 export function openCharacter({game,onClose}={}){
   if(current?.dialog.open){current.dialog.focus();return current;}
   const previous=document.activeElement;
-  let look=appearance(game?.state?.look??stored()), preview=null,closed=false;
-  const dialog=el('dialog','character-editor'),style=el('style','',css);
-  const panel=el('section','ce-panel'),heading=el('h2','','Character');
-  heading.id='wellesley-character-title';dialog.setAttribute('aria-labelledby',heading.id);
-  panel.append(heading);
-  const display=el('section','ce-display'),stage=el('div','ce-stage'),status=el('span','ce-status','Loading character…');
-  stage.setAttribute('aria-label','Student appearance preview');
-  const turns=el('div','ce-turn'),left=button('↶'),right=button('↷');
-  left.setAttribute('aria-label','Rotate character left');right.setAttribute('aria-label','Rotate character right');
-  turns.append(left,right);display.append(stage,turns,status);
-  const controls=[],pickers=[];
+  let outfit=cleanOutfit(game?.state?.outfit??loadOutfit()),preview=null,closed=false;
+  const dialog=el('dialog','outfit-desk'),style=el('style','',css),card=el('section','od-card');
+  const head=el('div','od-head'),heading=el('h2','','Dress your explorer');
+  heading.id='wellesley-outfit-title';dialog.setAttribute('aria-labelledby',heading.id);
+  head.append(heading,el('p','','Choose a coat, a hat and scarf, and whether to carry the backpack.'));
+  const view=el('div','od-view'),stage=el('div','od-stage'),status=el('span','od-status','Fetching the coat…');
+  stage.setAttribute('aria-label','Explorer preview');
+  const turns=el('div','od-turn'),left=button('← Turn'),right=button('Turn →');
+  left.setAttribute('aria-label','Turn the explorer to the left');right.setAttribute('aria-label','Turn the explorer to the right');
+  turns.append(left,right);view.append(stage,turns,status);
+  const form=el('div','od-form'),controls=[],pickers=[];
   function sync(){
-    for(const control of controls)control.setAttribute('aria-pressed',String(look[control.dataset.key]===control.dataset.value));
-    for(const {input,key,palette} of pickers){
-      input.value=look[key];
-      input.parentElement.classList.toggle('selected',!palette.some(([hex])=>hex===look[key]));
-    }
+    for(const control of controls)control.setAttribute('aria-pressed',String(String(outfit[control.dataset.key])===control.dataset.value));
+    for(const {input,key} of pickers)input.value=outfit[key];
   }
-  function apply(next){
+  function apply(changes){
     if(closed)return;
-    const encoded=encode(next);
-    look=appearance(encoded);
-    try{localStorage.setItem('wellesley.look',encoded);}catch{}
-    game?.setAppearance?.({...look});
-    preview?.setLook(encoded);sync();
+    outfit=saveOutfit(changes,outfit);
+    game?.setAppearance?.({...outfit});
+    preview?.setOutfit(outfit);sync();
   }
-  function group(label,key,options,colours=false){
-    const field=el('fieldset'),legend=el('legend','',label),items=el('div',colours?'ce-colours':'ce-options');
-    for(const [value,name] of options){
-      const b=button(colours?'':name,colours?'ce-chip':'');
-      b.dataset.key=key;b.dataset.value=value;
-      if(colours){b.style.backgroundColor=value;b.setAttribute('aria-label',label+' '+name);b.title=name;}
-      b.onclick=()=>apply({...look,[key]:value});
-      items.append(b);controls.push(b);
-    }
-    if(colours){
-      const swatch=el('label','ce-custom','+'),input=el('input');
-      input.type='color';input.setAttribute('aria-label','Custom '+label.toLowerCase());swatch.title='Custom '+label.toLowerCase();
-      input.oninput=()=>apply({...look,[key]:input.value.toLowerCase()});
-      swatch.append(input);items.append(swatch);pickers.push({input,key,palette:options});
-    }
-    field.append(legend,items);panel.append(field);
+  function choice(b,key,value){
+    b.dataset.key=key;b.dataset.value=String(value);
+    b.onclick=()=>apply({[key]:value});controls.push(b);return b;
   }
-  group('Hair style','style',[['short','Short'],['ponytail','Ponytail']]);
-  group('Top','top',[['hoodie','Hoodie'],['tee','T-shirt']]);
-  group('Hair colour','hair',hairColours,true);group('Clothing colour','color',topColours,true);
-  const society=el('fieldset'),societyOptions=el('div','ce-options');
+  function swatches(label,key,palette,own=true){
+    const field=el('fieldset'),items=el('div','od-swatches');
+    for(const [colour,name] of palette){
+      const b=choice(button('','od-swatch'),key,colour);
+      b.style.backgroundColor=colour;b.setAttribute('aria-label',label+': '+name);b.title=name;
+      items.append(b);
+    }
+    field.append(el('legend','',label),items);
+    if(own){
+      const row=el('label','od-own','Or mix your own'),input=el('input');
+      input.type='color';input.setAttribute('aria-label','Your own '+label.toLowerCase()+' colour');
+      input.oninput=()=>apply({[key]:input.value});
+      row.append(input);field.append(row);pickers.push({input,key});
+    }
+    form.append(field);
+  }
+  swatches('Coat','coat',coatColours);swatches('Hat and scarf','hat',hatColours);
+  swatches('Hair','hair',hairColours);swatches('Skin tone','skin',skinTones,false);
+  const carry=el('fieldset'),carried=el('div','od-pair');
+  carried.append(choice(button('Carry it'),'pack',true),choice(button('Leave it behind'),'pack',false));
+  carry.append(el('legend','','Backpack'),carried);form.append(carry);
+  const society=el('fieldset'),societyOptions=el('div','od-pair');
   const student=button('Unaffiliated'),member=button('TZE member');
   societyOptions.append(student,member);society.append(el('legend','','In-game society'),societyOptions);
   // Membership only changes the TZE interior.
-  if(interiorsOpen)panel.append(society);
+  if(interiorsOpen)form.append(society);
   function showSociety(){
     const active=isTzeMember();student.setAttribute('aria-pressed',String(!active));member.setAttribute('aria-pressed',String(active));
   }
   student.onclick=()=>{setTzeMember(false);showSociety();};
   member.onclick=()=>{setTzeMember(true);showSociety();};showSociety();
-  const footer=el('div','ce-footer'),reset=button('Reset'),done=button('Done','ce-done');
-  footer.append(reset,done);panel.append(footer);dialog.append(style,panel,display);document.body.append(dialog);
+  const foot=el('div','od-foot'),reset=button('Start over'),done=button('Done','od-done');
+  foot.append(reset,done);card.append(head,view,form,foot);dialog.append(style,card);document.body.append(dialog);
   function close(){
     if(closed)return;
     closed=true;current=null;preview?.dispose();
     if(dialog.open)dialog.close();dialog.remove();
     previous?.focus?.({preventScroll:true});onClose?.();
   }
-  reset.onclick=()=>{setTzeMember(false);showSociety();apply(appearance(DEFAULT_LOOK));};done.onclick=close;
+  reset.onclick=()=>{setTzeMember(false);showSociety();apply({...defaultOutfit});};done.onclick=close;
   left.onclick=()=>preview?.rotate(-Math.PI/5);right.onclick=()=>preview?.rotate(Math.PI/5);
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   dialog.addEventListener('close',close);
   sync();dialog.showModal();done.focus({preventScroll:true});
   const ready=import('./character-preview.js').then(async({createCharacterPreview})=>{
     if(closed)return;
-    const view=await createCharacterPreview(stage,encode(look));
-    if(closed){view.dispose();return;}
-    preview=view;preview.setLook(encode(look));status.hidden=true;
+    const made=await createCharacterPreview(stage,outfit);
+    if(closed){made.dispose();return;}
+    preview=made;preview.setOutfit(outfit);status.hidden=true;
   }).catch(()=>{if(!closed){status.textContent='Preview unavailable';turns.hidden=true;}});
   current={dialog,close,ready};return current;
 }

@@ -481,12 +481,13 @@ $('settings').onclick=async()=>{
     input.onchange=()=>change(input.value);
     row.append(input);form.append(row);
   }
-  const look=game.appearance;
+  const look=game.appearance,{skinTones}=await import('./explorer-outfit.js');
   setting('Camera',[['explore','Explore'],['first-person','First person'],['cinematic','Cinematic'],['poster','Portrait'],['wide','Ultrawide']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
-  setting('Hairstyle',[['ponytail','Ponytail'],['short','Short']],look.style,v=>game.setAppearance({style:v}));
-  setting('Hair color',null,look.hair,v=>game.setAppearance({hair:v}));
-  setting('Top',[['hoodie','Hoodie'],['tee','T-shirt']],look.top,v=>game.setAppearance({top:v}));
-  setting('Top color',null,look.color,v=>game.setAppearance({color:v}));
+  setting('Coat colour',null,look.coat,v=>game.setAppearance({coat:v}));
+  setting('Hat and scarf colour',null,look.hat,v=>game.setAppearance({hat:v}));
+  setting('Hair colour',null,look.hair,v=>game.setAppearance({hair:v}));
+  setting('Skin tone',skinTones,look.skin,v=>game.setAppearance({skin:v}));
+  setting('Backpack',[['on','Carried'],['off','Left behind']],look.pack?'on':'off',v=>game.setAppearance({pack:v==='on'}));
   if(world.setQuality)setting('Graphics',[['auto','Automatic'],['low','Low'],['high','High']],world.quality||'auto',v=>world.setQuality(v));
   const {mountMovementSettings}=await import('./movement-settings.js');
   if(form.isConnected&&game.getMovementSettings)mountMovementSettings(form,game);
