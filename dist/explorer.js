@@ -75,7 +75,6 @@ export function createFigure(initial){
     }
     put(pack,block(.26,.28,.12),canvas);put(pack,tube(.06,.06,.26),canvas,0,.14,0).rotation.z=Math.PI/2;
     put(pack,block(.27,.1,.13),strap,0,.1,-.004);put(pack,block(.16,.1,.03),strap,0,-.06,-.07);
-    for(const x of [-.115,.115])put(pack,block(.045,.37,.012),strap,x,.05,broad?.336:.327);
     // Head, hair and hat turn together on the neck.
     put(neck,tube(.05,.058,.08),skin,0,.02,0);
     put(neck,ball(.135),skin,0,.14,0).scale.set(.96,1.05,1);
