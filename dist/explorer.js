@@ -63,18 +63,12 @@ export function createFigure(initial){
     add(elbow,prism(.052,.046,.23,6),coat,0,-.115,0);add(elbow,block(.078,.095,.088),knit,0,-.265,0);
     Object.assign(limbs,{['hip'+side]:hip,['knee'+side]:knee,['arm'+side]:arm,['elbow'+side]:elbow});
   }
-  // Gliding is done under an open umbrella held overhead in the right hand.
-  const brolly=joint(limbs.elbowR,0,-.27,0);brolly.visible=false;
-  add(brolly,prism(.011,.011,.95,5),strap,0,-.4,0);
-  const canopy=add(brolly,new THREE.ConeGeometry(.82,.3,10,1,true),knit,0,-.76,0);
-  canopy.rotation.x=Math.PI;canopy.material=knit.clone();canopy.material.side=THREE.DoubleSide;materials.push(canopy.material);
-  add(brolly,prism(.004,.02,.09,5),strap,0,-.93,0).rotation.x=Math.PI;
 
   const now={...rest},want={...rest};
   let clock=0,stride=0,stroke=0,crawl=0;
   function wear(next){
     outfit=cleanOutfit(next,outfit);
-    coat.color.set(outfit.coat);knit.color.set(outfit.hat);canopy.material.color.set(outfit.hat);
+    coat.color.set(outfit.coat);knit.color.set(outfit.hat);
     hair.color.set(outfit.hair);skin.color.set(outfit.skin);pack.visible=outfit.pack;
     return outfit;
   }
@@ -96,7 +90,7 @@ export function createFigure(initial){
     clock+=dt;
     const speed=s.speed||0;
     Object.assign(want,rest);
-    let glide=false,quick=14;
+    let quick=14;
     if(s.riding){
       // Feet follow the pedals and mittens stay on the grips.
       const {seat,bracket,crank,grip}=cycleFit,turn=s.crank||0,tip=.2+clamp(speed,0,10)*.012;
@@ -129,31 +123,12 @@ export function createFigure(initial){
       want.armL=want.armR=-3+2.4*over;want.elbowL=want.elbowR=-.12-1.25*heave;want.outL=want.outR=.1;
       want.hipL=sway-1.35*heave;want.kneeL=.3+1.4*heave;want.hipR=-sway+.12*heave;want.kneeR=.3+.35*heave;
       want.bend=.3*heave;want.nod=-.38*(1-over);
-    }else if(s.hold==='wall-run'){
-      stride+=dt*14;step(8);want.bend=.3;want.armL-=.5;want.armR-=.5;
-    }else if(s.swinging||s.flying){
-      // One mitten on the line, legs trailing; a zip or launch stretches out flat.
-      const flat=s.flying?1:0,sway=.12*Math.sin(clock*2.4);
-      want.armR=-2.95;want.elbowR=-.08;want.armL=flat?-2.7:-2.5;want.elbowL=flat?-.1:-.5;
-      want.pitch=flat?.95:clamp(speed*.035,0,.55);
-      want.hipL=flat?.15:-.55+sway;want.kneeL=flat?.15:1.05;want.hipR=flat?.2:.3-sway;want.kneeR=flat?.2:.65;
-      want.nod=flat?-.7:-.2;
-    }else if(s.gliding){
-      glide=true;
-      const sway=Math.sin(clock*2.1);
-      want.armR=-3.02;want.elbowR=-.06;want.outR=.02;want.armL=-.25;want.outL=.8;want.elbowL=-.35;
-      want.hipL=-.14+.1*sway;want.hipR=.06-.1*sway;want.kneeL=.3;want.kneeR=.45;
-      want.pitch=.07;want.bank=.05*Math.sin(clock*1.5);want.nod=.1;
     }else if(s.airborne){
       const up=clamp((s.vy||0)/6,-1,1),rising=Math.max(0,up),falling=Math.max(0,-up);
       want.hipL=-.75*rising-.3*falling;want.kneeL=1.2*rising+.55*falling;
       want.hipR=.2*rising-.05*falling;want.kneeR=.45*rising+.3*falling;
       want.armL=want.armR=-.45-1.5*falling;want.outL=want.outR=.5+.35*falling;
       want.elbowL=want.elbowR=-.45;want.bend=.1*rising;
-    }else if(s.hold==='charge'){
-      const low=clamp(s.amount||0,0,1);
-      want.drop=-.33*low;want.hipL=want.hipR=-1.05*low;want.kneeL=want.kneeR=1.75*low;
-      want.bend=.5*low;want.nod=-.3*low;want.armL=want.armR=.9*low;want.elbowL=want.elbowR=-.1-.3*low;
     }else{
       const deep=s.wading?clamp((s.depth??.5)/1.1,0,1):0;
       stride=(stride+dt*speed/(2.2+clamp((speed-3.8)/3.4,0,1))*tau)%tau;
@@ -164,14 +139,13 @@ export function createFigure(initial){
     if(!s.swimming)crawl=0;
     const k=ease(quick,dt);
     for(const key of poseKeys)now[key]+=(want[key]-now[key])*k;
-    brolly.visible=glide;
     const {hipL,hipR,kneeL,kneeR,armL,armR,elbowL,elbowR}=limbs;
     hipL.rotation.set(now.hipL,0,now.splayL);hipR.rotation.set(now.hipR,0,-now.splayR);
     kneeL.rotation.x=now.kneeL;kneeR.rotation.x=now.kneeR;
     armL.rotation.set(now.armL,0,now.outL);armR.rotation.set(now.armR,0,-now.outR);
     elbowL.rotation.x=now.elbowL;elbowR.rotation.x=now.elbowR;
     trunk.rotation.set(now.bend,now.twist,0);neck.rotation.set(now.nod,now.look,0);
-    // The coat's skirt swings with whichever thigh is further forward.
+    // The coat's skirt follows whichever thigh is further forward.
     hem.rotation.x=Math.min(now.hipL,now.hipR)*.55+now.bend*.4;
     lean.rotation.set(now.pitch,0,now.bank);lean.position.y=chest+now.float;pelvis.position.set(0,hipHeight+now.drop,now.shift);
     root.updateMatrixWorld(true);
@@ -180,7 +154,7 @@ export function createFigure(initial){
     root,wear,pose,
     get outfit(){return {...outfit};},
     get meshes(){const list=[];root.traverse(node=>{if(node.isMesh&&node.visible&&node.parent.visible)list.push(node);});return list;},
-    // World position of the right mitten, where a line or handle is held.
+    // World position of the right mitten.
     grip(out){return limbs.elbowR.localToWorld(out.set(0,-.27,0));},
     still(){Object.assign(now,rest);clock=stride=stroke=crawl=0;},
     dispose(){

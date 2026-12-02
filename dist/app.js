@@ -152,7 +152,7 @@ function paint(){
 }
 function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Hold R / Swing','Aim between the brackets. A diamond swings from an anchor, and a circle zips toward it. Release to let go.'],['Space twice','Double jump'],['X','Glide while airborne'],['Shift in midair','Wall run'],['Space / Z','Climb or drop from a ledge'],['Hold F','Charge a jump'],['H','Landmark circuit'],['Esc','Pause']];
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['H','Landmark circuit'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
@@ -191,16 +191,9 @@ function stateUpdate(state){
   $('houseHistory').hidden=(!historicalWhitinHouse&&!atHouseSite)||Boolean(circuitInProgress());
   minimap?.update(state);
   updateEntrance(state);
-  const swing=$('swing'),glide=$('glide');
-  swing.hidden=!(state.touchInput && state.webEnabled);
-  glide.hidden=!(state.touchInput && state.glideEnabled);
-  swing.disabled=swing.hidden || state.riding || state.swimming || !state.active;
   $('bike').disabled=Boolean(state.swimming||state.wading);
   const jumpLabel=state.swimming?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
-  glide.disabled=glide.hidden || state.riding || !state.airborne || state.swinging || state.traversal!=='air' || !state.active;
-  swing.setAttribute('aria-pressed',String(Boolean(state.swinging)));
-  glide.setAttribute('aria-pressed',String(Boolean(state.gliding)));
   let nearest=null,dist=Infinity;
   for(const l of geo.landmarks){
     const d=Math.hypot(l.x-state.x,l.z-state.z);
@@ -249,7 +242,7 @@ async function enter(resume=false,building=null,view=null){
       if(await prepareScene()){
         try{
           const control=await import('./game.js');
-          game=control.createGame(world,callbacks);game.bindTouchJump?.($('jump'));
+          game=control.createGame(world,callbacks);
         }catch(e){
           console.warn('Player graphics unavailable',e);
           game?.dispose();game=null;world?.dispose();world=null;$('viewport').replaceChildren();
@@ -459,13 +452,6 @@ $('sound').onclick=async()=>{
 sizeArt();
 
 $('challenge').onclick=()=>circuit?.open();
-$('glide').onclick=()=>game?.toggleGlider();
-$('swing').onpointerdown=e=>{
-  e.preventDefault();
-  e.currentTarget.setPointerCapture(e.pointerId);
-  game?.setSwing(true);
-};
-for(const type of ['pointerup','pointercancel','lostpointercapture'])$('swing').addEventListener(type,()=>game?.setSwing(false));
 $('settings').onclick=async()=>{
   if(!game?.setAppearance)return;
   showPanel('Explorer settings','<div id="preferences"></div>');

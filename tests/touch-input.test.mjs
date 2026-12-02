@@ -178,23 +178,20 @@ test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and B
   point(canvas,'pointerdown',5,250,300);point(canvas,'pointermove',5,290,300);point(canvas,'pointerup',5,290,300);
   assert.ok(Math.abs(game.state.yaw+.2)<1e-9);
   point(pad,'pointerup',3,centre[0],centre[1]-reach);tick(game,40);assert.ok(game.state.speed<.1);
-  // A tap is an ordinary jump; a hold crouches and launches by how long it was held.
+  // Jump is a plain tap: it leaves the ground on the press, once, however long the key is held.
   tap(jump,6);assert.ok(game.state.airborne);assert.equal(game.state.vy,6.6);
+  tap(jump,14);assert.equal(game.state.vy,6.6,'a second tap in the air adds nothing');
   tick(game,80);assert.equal(game.state.airborne,false);
-  point(jump,'pointerdown',13,350,400);tick(game,10);point(jump,'pointerup',13,350,400);
-  assert.equal(game.state.vy,6.6,'a slow tap of a sixth of a second is still an ordinary jump');
-  tick(game,80);assert.equal(game.state.airborne,false);
-  point(jump,'pointerdown',7,350,400);tick(game,26);
-  const part=game.state.charge;assert.ok(part>.45&&part<.55);
-  point(jump,'pointerup',7,350,400);assert.ok(Math.abs(game.state.vy-(8+12*(part-.25)/.75))<1e-9);
-  game.teleport(600,-70);
-  point(jump,'pointerdown',8,350,400);tick(game,60);assert.equal(game.state.charge,1);
-  point(jump,'pointerup',8,350,400);assert.equal(game.state.vy,20);
-  game.teleport(600,-70);
-  point(jump,'pointerdown',9,350,400);tick(game,25);point(jump,'pointercancel',9,350,400);
-  assert.equal(game.state.charging,false);assert.equal(game.state.airborne,false);
-  point(jump,'pointerdown',10,350,400);tick(game,25);game.pause();game.resume();
-  point(jump,'pointerup',10,350,400);assert.equal(game.state.airborne,false);
+  let peak=0;
+  point(jump,'pointerdown',7,350,400);assert.equal(game.state.vy,6.6,'the press itself jumps');
+  for(let i=0;i<120;i++){tick(game,1);peak=Math.max(peak,game.state.y);}
+  assert.equal(game.state.airborne,false,'a key held for two seconds has landed again');
+  point(jump,'pointerup',7,350,400);assert.equal(game.state.airborne,false,'the release does nothing');
+  for(let i=0;i<60;i++){tick(game,1);peak=Math.max(peak,game.state.y);}
+  assert.ok(peak>1.1&&peak<1.3,'a held key is one ordinary jump, got '+peak);
+  point(jump,'pointerdown',9,350,400);tick(game,80);point(jump,'pointercancel',9,350,400);
+  tick(game,2);assert.equal(game.state.airborne,false);
+  game.pause();tap(jump,10);assert.equal(game.state.airborne,false,'no jump while paused');game.resume();
   tap(bike,11);tick(game,40);assert.equal(game.state.riding,true);
   tap(bike,12);tick(game,40);assert.equal(game.state.riding,false);
   game.dispose();assert.equal(host.children.includes(layer),false);
@@ -222,36 +219,6 @@ test('3D bike pedals straight, steers progressively and brakes on the pad while 
   point(pad,'pointermove',2,centre[0],centre[1]+52);tick(game,22);
   assert.ok(game.state.speed<curve.speed-1);
   point(pad,'pointerup',2,centre[0],centre[1]+52);
-  game.dispose();
-});
-
-test('touch jump can tap, charge and cancel without firing again after pause or lost capture',()=>{
-  const {canvas,point,Element}=phone(),game=createGame(scene(canvas)),button=new Element();
-  game.bindTouchJump(button);game.start({x:600,z:-70,yaw:0});
-  point(button,'pointerdown',3,280,645);point(button,'pointerup',3,280,645);
-  assert.ok(game.state.airborne);assert.ok(game.state.vy<8);
-  tick(game,80);assert.equal(game.state.airborne,false);
-  point(button,'pointerdown',4,280,645);tick(game,72);assert.equal(game.state.charge,1);
-  point(button,'pointerup',4,280,645);assert.equal(game.state.vy,20);
-  game.teleport(600,-70);
-  point(button,'pointerdown',5,280,645);tick(game,25);point(button,'pointercancel',5,280,645);
-  assert.equal(game.state.charging,false);assert.equal(game.state.airborne,false);
-  point(button,'pointerdown',6,280,645);tick(game,25);game.pause();game.resume();
-  point(button,'pointerup',6,280,645);assert.equal(game.state.airborne,false);
-  game.dispose();
-});
-
-test('mobile flight availability follows persisted ability settings, riding and airborne state',()=>{
-  const {canvas}=phone(),game=createGame(scene(canvas));
-  game.start({x:600,z:-70,yaw:0});
-  assert.ok(game.state.touchInput);
-  assert.ok(game.state.webEnabled && game.state.glideEnabled);
-  game.setAbility('web',false);game.setAbility('glide',false);
-  assert.equal(game.state.webEnabled,false);assert.equal(game.state.glideEnabled,false);
-  game.setAbility('glide',true);assert.equal(game.state.glideEnabled,true);
-  assert.equal(game.state.airborne,false);game.jump();assert.ok(game.state.airborne);
-  assert.ok(game.toggleGlider());assert.ok(game.state.gliding);
-  game.setAbility('glide',false);assert.equal(game.state.gliding,false);
   game.dispose();
 });
 

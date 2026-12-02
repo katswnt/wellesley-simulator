@@ -52,9 +52,8 @@ test('every way of moving poses the joints differently and stays finite',()=>{
   const hipL=part(figure,.095,.9),kneeL=part(figure,.095,.47),armR=part(figure,-.235,1.41);
   const states={
     idle:{},walk:{speed:3.8},run:{speed:7.2},rise:{airborne:true,vy:6},fall:{airborne:true,vy:-9},
-    glide:{airborne:true,gliding:true,speed:8},swing:{airborne:true,swinging:true,speed:12},launch:{airborne:true,flying:true,speed:26},
-    ledge:{airborne:true,hold:'ledge'},climb:{airborne:true,hold:'climb',amount:.5},wallRun:{airborne:true,hold:'wall-run',speed:7},
-    charge:{hold:'charge',amount:1},wade:{wading:true,depth:.8,speed:2.4},tread:{swimming:true,speed:0},crawl:{swimming:true,speed:2}
+    ledge:{airborne:true,hold:'ledge'},climb:{airborne:true,hold:'climb',amount:.5},
+    wade:{wading:true,depth:.8,speed:2.4},tread:{swimming:true,speed:0},crawl:{swimming:true,speed:2}
   };
   const seen=new Map();
   for(const [name,state] of Object.entries(states)){
@@ -62,10 +61,6 @@ test('every way of moving poses the joints differently and stays finite',()=>{
     const key=[hipL.rotation.x,kneeL.rotation.x,armR.rotation.x,armR.rotation.z,figure.root.children[0].rotation.x].map(v=>v.toFixed(2)).join();
     assert.equal(seen.has(key),false,name+' repeats '+seen.get(key));seen.set(key,name);
   }
-  figure.still();settle(figure,states.glide);
-  const open=figure.meshes.length;
-  figure.still();settle(figure,states.fall);
-  assert.ok(figure.meshes.length<open,'the umbrella is only out while gliding');
   figure.still();settle(figure,states.ledge);
   assert.ok(figure.grip(new THREE.Vector3()).y>1.8,'mittens reach above the hat on a ledge');
   figure.still();settle(figure,states.crawl,240);
