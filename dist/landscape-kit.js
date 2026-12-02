@@ -150,14 +150,14 @@ export function texture(type) {
 
 export class Instances {
   constructor(geometry,material) {this.geometry=geometry; this.material=material; this.items=[];}
-  add(x,y,z,sx,sy,sz,color,rotation=0,tilt=0) {
-    this.items.push([x,y,z,sx,sy,sz,color,rotation,tilt]);
+  add(x,y,z,sx,sy,sz,color,rotation=0,tilt=0,pitch=0) {
+    this.items.push([x,y,z,sx,sy,sz,color,rotation,tilt,pitch]);
   }
   mesh(scene) {
     if(!this.items.length)return;
     const mesh=new T.InstancedMesh(this.geometry,this.material,this.items.length),obj=new T.Object3D(),tint=new T.Color();
-    this.items.forEach(([x,y,z,sx,sy,sz,color,rotation,tilt],i)=>{
-      obj.position.set(x,y,z);obj.scale.set(sx,sy,sz);obj.rotation.set(0,rotation,tilt,'YXZ');obj.updateMatrix();
+    this.items.forEach(([x,y,z,sx,sy,sz,color,rotation,tilt,pitch],i)=>{
+      obj.position.set(x,y,z);obj.scale.set(sx,sy,sz);obj.rotation.set(pitch,rotation,tilt,'YXZ');obj.updateMatrix();
       mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,tint.set(color));
     });
     mesh.receiveShadow=true;mesh.computeBoundingSphere();scene.add(mesh);return mesh;

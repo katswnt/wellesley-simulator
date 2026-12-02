@@ -20,6 +20,20 @@ export function treeAppearance(taxon='',taper=.8) {
   return {form:taper<.58?'tapered':'spreading',colors:['#648851','#7d9a59','#6c915f','#7f9c59','#7e9c57','#6a924d','#648659']};
 }
 
+// A tree's shade lies on the ground under its crown, tilted to the slope there
+// and just clear of the paving. A level disc at the trunk's height hovers
+// knee-high on the downhill side of any tree that stands on a slope.
+export const shadeLift=.16;
+export function shadeOnGround(hAt,x,z,length,width,angle){
+  const c=Math.cos(angle),s=Math.sin(angle),reach=.3,steepest=.3;
+  // Heights at both ends of each axis of the disc, at three fifths of its radius.
+  const ends=(dx,dz,size)=>[hAt(x+dx*size*reach,z+dz*size*reach),hAt(x-dx*size*reach,z-dz*size*reach)];
+  const along=ends(c,-s,length),across=ends(s,c,width);
+  const slope=([far,near],size)=>Math.max(-steepest,Math.min(steepest,Math.atan2(far-near,size*reach*2)));
+  const y=(along[0]+along[1]+across[0]+across[1])/4+shadeLift;
+  return [x,y,z,length,1,width,0xffffff,angle,slope(along,length),-slope(across,width)];
+}
+
 export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrowns,fineWood},treeTops) {
   const [x,z,height,major,minor,degrees,base,taper,offsetX,offsetZ]=row;
   const y=hAt(x,z),cx=x+offsetX,cz=z+offsetZ,angle=degrees*Math.PI/180;
@@ -53,7 +67,7 @@ export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrow
     const flareHeight=Math.min(forkY*.4,radius*2.6);
     rod(fineWood,[x,y,z],[x+offsetX*.04,y+flareHeight,z+offsetZ*.04],radius*1.37);
   }
-  shadows.add(cx+.4,y+.11,cz+.35,major*1.98,1,minor*1.94,0xffffff,angle);
+  shadows.add(...shadeOnGround(hAt,cx+.4,cz+.35,major*1.98,minor*1.94,angle));
   function lobe(u,v,at,halfHeight,width,length,color=tint) {
     const [dx,dz]=direction(u,v);
     clusters.add(cx+dx,y+base+depth*at,cz+dz,major*width,depth*halfHeight,minor*length,color,angle);

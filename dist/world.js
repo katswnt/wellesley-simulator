@@ -127,6 +127,9 @@ export function createWorld(container, context) {
   const buildingPresent=b=>historicalWhitinHouse || b!==geo.buildings[whitinHouseIndex];
   const paving=(x,z)=>pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null;
   const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,rooted,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
+  // What a visitor stands on: the pavement where there is one, the ground elsewhere.
+  const groundHeight=(x,z)=>hAt(x,z)+grounds.lift(x,z);
+  const bridgeHeight=(x,z,...rest)=>{const deck=terrain.bridgeHeight?.(x,z,...rest);return deck==null?deck:deck+grounds.lift(x,z);};
   addCampusSculptures(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
   function canWalk(x,z){return canTraverse(x,z)&&!terrain.waterSample(x,z);}
@@ -258,5 +261,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight:hAt,passageAt,waterSample:terrain.waterSample,bridgeHeight:terrain.bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,passageAt,waterSample:terrain.waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
 }
