@@ -179,7 +179,8 @@ export function makeTower(){
     pier(x,4.34,0,42.1,.60,.59,brickEdge);
     pier(x,4.39,42.1,49.0,.53,.52,brickEdge);
     const z=4.64;
-    profile(x,z,[[44.2,.25],[44.55,.33],[48.8,.31],[49.12,.36],[51.23,.25],[51.58,.12],[51.73,.04]],stone,6);
+    // Each pin ends in a short spire under a bulb finial.
+    profile(x,z,[[44.2,.25],[44.55,.33],[48.8,.31],[49.12,.36],[50.7,.27],[50.86,.33],[52.25,.07],[52.38,.14],[52.52,.12],[52.7,0]],stone,6);
     blindGable(x,48.91,z+.25,.32,1.67);
     for(let i=0;i<4;i++)for(const s of [-1,1]){
       const h=45+i*.8;
@@ -189,14 +190,24 @@ export function makeTower(){
   function corner(){
     const x=4.22,z=4.22;
     profile(x,z,[[0,1.02],[30.85,1.02],[31.40,.95],[38.9,.95],[39.4,.86]],brickEdge);
-    // The corner rises as a bundled, almost flat-capped stone lantern.
-    // Each shorter shaft has its own gabled head beside the principal one.
-    profile(x,z,[[31.05,.97],[31.55,.94],[48.05,.92],[48.44,.97],[52.35,.80],
-      [54.62,.65],[55.16,.56],[55.44,.34],[55.49,.13],[55.49,0]],stone);
+    // The corner rises as a bundle of stone shafts. The principal one ends in a
+    // crocketed spire under a finial, 55.5 m above the ground (the College gives the
+    // tower's height as 182 feet); the shorter shafts cluster round its foot.
+    const spire=[[51.3,.74],[52.6,.5],[53.9,.27],[54.62,.14]];
+    profile(x,z,[[31.05,.97],[31.55,.94],[48.05,.92],[48.44,.97],[50.75,.84],[50.98,.93],[51.3,.9],
+      ...spire,[54.74,.25],[54.96,.27],[55.1,.12],[55.3,.19],[55.49,0]],stone);
+    // Crockets step up the eight edges of the spire.
+    for(let k=0;k<8;k++){
+      const a=(k+.5)*Math.PI/4;
+      for(let y=51.75;y<54.4;y+=.5){
+        const t=(y-51.3)/(54.62-51.3),r=.74+(.14-.74)*t+.04;
+        profile(x+Math.sin(a)*r,z+Math.cos(a)*r,[[y,.02],[y+.1,.085],[y+.24,.012]],light,5);
+      }
+    }
     for(let i=0;i<8;i++){
       const a=(i+.5)*Math.PI/4,s=Math.sin(a),c=Math.cos(a),px=x+s*.84,pz=z+c*.84;
       const y0=i%2?34.1:31.7;
-      const summit=i%2?52.17:54.26;
+      const summit=i%2?51.55:52.75;
       profile(px,pz,[[y0,.25],[y0+.51,.29],[48.8,.27],[49.0,.32],[summit-.82,.23],[summit-.29,.15],[summit,.036]],i%3?light:weathered,6);
       // Recessed dark lancets and gabled stone edges on the radial plane.
       const radial=(u,y,d)=>[x+s*d+c*u,y,z+c*d-s*u];
@@ -214,8 +225,16 @@ export function makeTower(){
       }
     }
   }
+  // A slender pinnacle stands on the parapet at the middle of each face.
+  function centrePin(){
+    const z=4.52;
+    profile(0,z,[[49.6,.31],[49.92,.36],[51.2,.31],[51.38,.38],[53.05,.08],[53.18,.15],[53.32,.13],[53.5,0]],stone,6);
+    blindGable(0,50.05,z+.3,.3,1.25);
+    for(let y=51.6;y<52.9;y+=.42)for(const s of [-1,1])profile(s*(.33-(y-51.38)*.17),z,[[y,.018],[y+.09,.07],[y+.2,.01]],light,5);
+  }
   for(side=0;side<4;side++){
     belfry();
+    centrePin();
     for(const s of [-1,1]){
       flankingPin(s*2.38);
       for(const x of [s*3.65,s*4.26]){
