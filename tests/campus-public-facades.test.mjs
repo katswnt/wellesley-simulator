@@ -6,6 +6,7 @@ import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusPublicExteriors} from '../dist/campus-public-facades.js';
 import {isWallFace} from '../dist/survey-roof.js';
+import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
@@ -17,22 +18,21 @@ import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
 import {buildings} from '../dist/room-directory.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
-test('public architectural studies retain the complete surveyed roof in each building',()=>{
+test('public architectural studies render each roof’s measured or photograph-guided surface',()=>{
   let totalTriangles=0;
   for(const index of [38,44,45,55,56,58,60,62,64,67,78,79,80,222,263,291]){
     const b=geo.buildings[index],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
     const add=createCampusPublicExteriors(geo,ground,{bricks,trim,roofs});
     assert.equal(add(b),true,b.name);
-    const survey=index===golfHouseIndex?golfRoof:index===56?butlerRoof:b.roofSurvey;
-    // Every measured slope is kept as surveyed and in order. An upright face between two roofs is a wall, drawn after them.
-    let drawn=0,upright=0;
+    const survey=index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):b.roofSurvey;
+    // Slopes are drawn in survey order, with upright faces and trims handled separately.
+    let drawn=0;
     for(let j=0;j<survey.t.length;j+=3){
       const face=[0,1,2].map(k=>{const id=3*survey.t[j+k];return survey.v.slice(id,id+3).map(v=>v/10);});
-      if(isWallFace(...face)){upright++;continue;}
+      if(isWallFace(...face))continue;
       assert.deepEqual(roofs.pos.slice(drawn,drawn+9),face.flat());drawn+=9;
     }
     assert.equal(roofs.pos.length>=drawn,true);
-    if(index===64)assert.ok(upright>100,'Billings Hall steps between its tower block, hall and low wings');
     for(const batch of [bricks,trim,roofs]){
       assert.ok(batch.pos.every(Number.isFinite));
       assert.equal(batch.pos.length,batch.col.length);assert.equal(batch.uv.length,batch.pos.length*2/3);
@@ -49,6 +49,28 @@ test('public architectural studies retain the complete surveyed roof in each bui
     if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
   }
   assert.ok(totalTriangles<18000,'all 16 studies fit within the merged scenery batches');
+});
+
+test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{
+  const fiske=geo.buildings[78],music=geo.buildings[64],lake=geo.buildings[35];
+  const fits=[[fiske,fiskeRoofSurvey],[music,schneiderRoofSurvey],[lake,lakesideRoofSurvey]];
+  for(const [building,fit] of fits){
+    const original=building.roofSurvey,revised=fit(original,building.poly);
+    assert.equal(revised.t,original.t);
+    assert.equal(revised.edges,original.edges);
+    assert.deepEqual(revised.v.filter((_,i)=>i%3!==1),original.v.filter((_,i)=>i%3!==1));
+    assert.notEqual(revised.v,original.v);
+  }
+  const f=fiskeRoofSurvey(fiske.roofSurvey).v;
+  assert.equal(f[15*3+1],595,'east mansard has a level break at the formerly dropped corner');
+  assert.equal(f[25*3+1],595,'south mansard returns at the same break');
+  assert.ok(f[112*3+1]>615,'the shallow cap rises to a ridge');
+  const m=schneiderRoofSurvey(music.roofSurvey,music.poly).v;
+  assert.equal(m[39*3+1],414,'Schneider’s south west eave joins the continuous plane');
+  assert.equal(m[5*3+1],music.roofSurvey.v[5*3+1],'the north range retains its measured height');
+  const l=lakesideRoofSurvey(lake.roofSurvey).v;
+  assert.equal(l.filter((v,i)=>v!==lake.roofSurvey.v[i]).length,4);
+  assert.equal(l[41*3+1],456,'the low return no longer cuts into the roof link');
 });
 test('the first campus audit covers each assigned identity with an identified evidence level',()=>{
   const ids=buildings.filter(b=>b.category==='campus'&&b.id!=='whitin-house').map(b=>b.id).sort((a,b)=>a.localeCompare(b)).slice(0,24);

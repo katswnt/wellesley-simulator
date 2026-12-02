@@ -2,10 +2,11 @@ import {addButlerExterior} from './butler-exterior.js';
 import {addGolfPorch} from './golf-porch.js';
 // Original exterior studies. Source photographs and remaining uncertainties
 // appear alongside each building in tools/campus-exterior-review-a.mjs.
-// Coordinates and eaves refer to the unchanged campus survey roof mesh.
+// Measured eaves are used wherever a reference does not resolve the roof.
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
+import {fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -97,6 +98,53 @@ function musicHall(f,trim,roofs,ground){
   }
   arch(f,trim,mid,y+.08,2.14,3.23,'#a07665',.21);
 }
+function schneiderWestRoof(f,bricks,trim,roofs,ground){
+  const {eave,ridge,halfWidth}=schneiderRoof;
+  const pitch=(ridge-eave)/halfWidth,slate='#73777a';
+  const roof=(u,y,inset)=>f.p(u,y,-inset);
+  // The approach photograph shows the brick gables interrupting this eave.
+  // Each roof returns into the main slope at the height of its crest.
+  for(const [center,half,rise] of [[6.15,2.7,4.1],[15.1,2.2,3.25],[24.1,2.25,3.25]]){
+    const peak=eave+rise,left=center-half,right=center+half;
+    bricks.tri(f.p(left,eave-.03),f.p(right,eave-.03),f.p(center,peak),'#ad6f59',[[0,0],[2*half/3.5,0],[half/3.5,rise/3.5]]);
+    for(const side of [left,right]){
+      f.beam(side,eave,center,peak,.15,'#7d8e80',.11);
+      roofs.tri(f.p(side,eave,.10),f.p(center,peak,.10),roof(center,peak,rise/pitch+.18),slate);
+    }
+    const q=f.p(center,0),base=ground(q[0],q[2])+1.11;
+    arch(f,trim,center,base,2.9,eave+rise*.53-base,'#aa7c68');
+  }
+  // One long glazed dormer sits above the approach. Its flared end cheeks
+  // close against the measured roof rather than extending down to the wall.
+  const start=17.9,end=30.1,front=4.25,back=7.4;
+  const bottom=eave+front*pitch-.20,head=bottom+1.5,backY=ridge+.09;
+  const at=(u,y)=>roof(u,y,front);
+  trim.quad(at(start,bottom),at(end,bottom),at(end,head),at(start,head),'#687875');
+  for(let i=0;i<7;i++){
+    const left=start+i*(end-start)/7+.08,right=start+(i+1)*(end-start)/7-.08;
+    const pane=(u,y)=>roof(u,y,front-.035);
+    trim.quad(pane(left,bottom+.15),pane(right,bottom+.15),pane(right,head-.11),pane(left,head-.11),'#546769');
+  }
+  for(const [u,outer] of [[start,start-.96],[end,end+.96]]){
+    trim.tri(at(u,bottom),at(u,head),at(outer,bottom),'#74736a');
+    roofs.tri(at(outer,bottom),at(u,head+.10),roof(u,backY,back),slate);
+  }
+  roofs.quad(at(start,head+.10),at(end,head+.10),roof(end,backY,back),roof(start,backY,back),slate);
+
+  // The small louvered cupola sits along the ridge south of the dormer.
+  const cupola=[13.8,7.7],base=ridge-.42,top=ridge+.98;
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  const corner=(i,y,width)=>{
+    const [u,v]=corners[i%4];return roof(cupola[0]+u*width,y,cupola[1]+v*width);
+  };
+  for(let i=0;i<4;i++){
+    trim.quad(corner(i,base,.65),corner(i+1,base,.65),corner(i+1,top,.65),corner(i,top,.65),'#4e5652');
+    for(let h=base+.12;h<top-.10;h+=.17){
+      trim.quad(corner(i,h,.68),corner(i+1,h,.68),corner(i+1,h+.056,.68),corner(i,h+.056,.68),'#9bafa5');
+    }
+    roofs.tri(corner(i,top,.79),corner(i+1,top,.79),roof(cupola[0],top+.78,cupola[1]),'#698679');
+  }
+}
 // Wellesley Historical Commission inventory WEL.97 identifies this roof
 // as the relocated Hunnewell School. Dorin's Winter 2013 Fiske House image
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
@@ -118,6 +166,7 @@ function fiskeWing(f,edge,ground,topAt,trim){
       f.rect(l,r,h,h+.023,'#bebfa9',.023);
     if(!mansard||Math.min(hl,hr)<cornice+.20)continue;
     trim.quad(f.p(l,cornice,.34),f.p(r,cornice,.34),f.p(r,hr,.035),f.p(l,hl,.035),'#b5a596');
+    f.beam(l,hl,r,hr,.14,'#555a59',.082);
     f.rect(l,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
     f.rect(l,r,cornice-.055,cornice+.07,'#eff0df',.40);
     // Offset alternating shingle courses along the slope, following the
@@ -226,7 +275,9 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
   const keyed=new Map([...studies].filter(([i])=>geo.buildings[i]).map(([i,v])=>[geo.buildings[i],v]));
   return building=>{
     const style=keyed.get(building);if(!style||!building.roofSurvey)return false;
-    const [kind,color]=style,poly=building.poly,survey=building.roofSurvey;
+    const [kind,color]=style,poly=building.poly;
+    const measured=building.roofSurvey;
+    const survey=kind==='fiske'?fiskeRoofSurvey(measured):kind==='music'?schneiderRoofSurvey(measured,poly):measured;
     if(kind==='boat'){addButlerExterior(ground,trim,roofs,scene);return true;}
     if(kind==='golf'){addGolfPorch(ground,trim,roofs);return true;}
     const sign=Math.sign(poly.reduce((sum,[x,z],i)=>{const q=poly[(i+1)%poly.length];return sum+x*q[1]-z*q[0];},0));
@@ -268,8 +319,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){
       musicHall(faces[0],trim,roofs,ground);
-      const west=faces[7],q=west.p(west.len/2,0),y=ground(q[0],q[2]);
-      for(const u of [.2,.49,.79])arch(west,trim,west.len*u,y+1.11,2.9,4.05,'#a6745e');
+      schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
     }
     if(kind==='acorns'||kind==='continuing'){
       const f=faces[kind==='acorns'?11:6],q=f.p(f.len/2,0),base=ground(q[0],q[2]),h=base+2.62;

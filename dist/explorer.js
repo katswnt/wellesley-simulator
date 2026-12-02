@@ -15,6 +15,40 @@ function tube(top,bottom,height){return new THREE.CylinderGeometry(top,bottom,he
 function ball(radius,around=14,up=10){return new THREE.SphereGeometry(radius,around,up);}
 function turned(points){return new THREE.LatheGeometry(points.map(([r,y])=>new THREE.Vector2(r,y)),16);}
 function block(w,h,d){return new THREE.BoxGeometry(w,h,d);}
+// Swept hair tapers from a high forehead to the nape. Fold the last row into
+// the head so the hairline has an edge from both profile views.
+function sweptHair(){
+  const around=48,rows=10,vertices=[0,.292,0],indices=[];
+  for(let row=1;row<=rows+1;row++){
+    const t=Math.min(row/rows,1);
+    for(let column=0;column<around;column++){
+      const angle=column*tau/around,front=Math.cos(angle),side=Math.sin(angle);
+      const hairline=1.79-.78*front+.13*Math.sin(2*angle)-.09*Math.cos(3*angle);
+      const down=t*hairline,span=Math.sin(down);
+      const wave=.004*span*Math.cos(8*angle+3.4*t+.55*front);
+      const rim=row>rows?-.016:0;
+      vertices.push((.140+wave+rim)*span*side,.14+(.152+wave+rim)*Math.cos(down),(.145+wave+rim)*span*front);
+      const here=1+(row-1)*around+column,next=1+(row-1)*around+(column+1)%around;
+      if(row===1)indices.push(0,here,next);
+      else indices.push(here-around,here,next,next,next-around,here-around);
+    }
+  }
+  const shape=new THREE.BufferGeometry();
+  shape.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  shape.setIndex(indices);shape.computeVertexNormals();
+  return shape;
+}
+// A single lock wraps over the oval knot, with both tips tucked inside it.
+function bunCoil(){
+  const points=[];
+  for(let i=0;i<=40;i++){
+    const t=i/40,down=.05+2.08*t,turn=-.35+tau*1.55*t;
+    const tuck=Math.min(1,.78+t*3,.78+(1-t)*3);
+    points.push(new THREE.Vector3(.085*tuck*Math.sin(down)*Math.cos(turn),
+      .064*tuck*Math.sin(down)*Math.sin(turn),-.070*tuck*Math.cos(down)));
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),42,.012,7,false);
+}
 function joint(parent,x=0,y=0,z=0){const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;}
 function add(parent,geometry,material,x=0,y=0,z=0){
   const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;
@@ -79,9 +113,15 @@ export function createFigure(initial){
     put(neck,tube(.05,.058,.08),skin,0,.02,0);
     put(neck,ball(.135),skin,0,.14,0).scale.set(.96,1.05,1);
     for(const x of [-.048,.048])put(neck,ball(.016,8,6),ink,x,.15,.121);
-    put(neck,ball(.146),hair,0,.165,-.02);
-    if(outfit.hairStyle!=='short')put(neck,ball(.125),hair,0,.06,-.055).scale.set(1.12,1,.8);
-    if(outfit.hairStyle==='long')put(neck,ball(.115),hair,0,-.1,-.085).scale.set(1.18,1.9,.55);
+    if(outfit.hairStyle==='bun'){
+      put(neck,sweptHair(),hair);
+      put(neck,ball(1,20,14),hair,0,.096,-.157).scale.set(.085,.064,.070);
+      put(neck,bunCoil(),hair,0,.096,-.157);
+    }else{
+      put(neck,ball(.146),hair,0,.165,-.02);
+      if(outfit.hairStyle!=='short')put(neck,ball(.125),hair,0,.06,-.055).scale.set(1.12,1,.8);
+      if(outfit.hairStyle==='long')put(neck,ball(.115),hair,0,-.1,-.085).scale.set(1.18,1.9,.55);
+    }
     if(cold){
       put(neck,new THREE.SphereGeometry(.158,14,8,0,tau,0,Math.PI/2),knit,0,.2,-.03);
       put(neck,tube(.163,.163,.05),knit,0,.2,-.03);

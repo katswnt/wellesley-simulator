@@ -90,7 +90,7 @@ test('the outfitting desk redraws and stores each choice on canvas without WebGL
   const ownSkin=elements.find(n=>n.attrs['aria-label']==='Your own skin tone colour');
   ownSkin.value='#9a6b4f';ownSkin.oninput();
   assert.equal(saved().skin,'#9a6b4f');assert.notDeepEqual(canvas.frame,before);before=canvas.frame;
-  for(const [key,value] of [['build','masculine'],['season','warm'],['hairStyle','short']]){
+  for(const [key,value] of [['build','masculine'],['season','warm'],['hairStyle','short'],['hairStyle','bun']]){
     pick(key,value).onclick();
     assert.equal(saved()[key],value);assert.equal(pick(key,value).attrs['aria-pressed'],'true');
     assert.notDeepEqual(canvas.frame,before,key+' redraws the figure');before=canvas.frame;
@@ -102,6 +102,7 @@ test('the outfitting desk redraws and stores each choice on canvas without WebGL
   let nextAppearance,closed=0;
   const next=openCharacter({game:{setAppearance:outfit=>{nextAppearance=outfit;}},onClose:()=>closed++});
   await next.ready;
+  assert.equal(pick('hairStyle','bun').attrs['aria-pressed'],'true');
   assert.equal(pick('coat','#7a2e2a').attrs['aria-pressed'],'true');
   assert.equal(pick('pack',false).attrs['aria-pressed'],'true');
   elements.filter(n=>n.textContent==='Start over').at(-1).onclick();
