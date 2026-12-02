@@ -142,7 +142,7 @@ export function waterSpeed(state,sprint){
 }
 
 // Pose the existing student rig after its walking clip. Each avatar owns one
-// stroke clock, so remote and local swimmers can tread or crawl independently.
+// stroke clock.
 export function createWaterPose(){
   let phase=0,tread=0,crawl=0,wet=0;
   function pose(avatar,state,dt){
