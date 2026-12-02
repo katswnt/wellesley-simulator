@@ -93,7 +93,7 @@ Still open:
 
 ### Campus systems
 
-- [ ] Weather controls: let the player switch between clear skies, rain and snow, in addition to the live observation. The change should show on paths, plants and rooftops.
+- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles, no snow depth, no sound, and nothing changes on the 2D map.
 - [ ] The carillon in Galen Stone Tower: a playing console where a visitor can ring individual bells or choose a tune and hear it carry across campus.
 
 ## Phase 2: Interiors, high fidelity

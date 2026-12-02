@@ -23,6 +23,7 @@ import { makeGrounds } from './campus-grounds.js';
 import {createCampusBatchCulling} from './campus-batch-culling.js';
 import {addEntranceInlay} from './entrance-inlay-3d.js';
 import {buildWalks,createCampusReel} from './campus-reel.js';
+import {createWeather} from './weather.js';
 import {campusStairHeight,stairBarrier} from './campus-stairs.js';
 import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWalkingFootprint,wangBlocks,wangUndercroft,jewettColonnade,porchPassage,porchHeight} from './campus-passages.js';
 
@@ -162,6 +163,13 @@ export function createWorld(container, context) {
       sky.uniforms.solar.value.copy(sun.position).normalize();
     }
     const weather=conditions.weather;
+    precipitation.set(weather?.kind??null);
+    if(weather?.kind){
+      // Rain and snow fall from a grey sky, darker after dusk.
+      const dim=time==='night'?.22:time==='dusk'?.6:1,grey=new T.Color(weather.kind==='snow'?0xc8ced5:0x8a949e).multiplyScalar(dim);
+      sky.uniforms.zenith.value.lerp(grey,.85);sky.uniforms.horizon.value.lerp(grey,.75);
+      scene.fog.color.lerp(grey,.75);scene.background.lerp(grey,.75);sun.intensity*=.75;
+    }
     if(weather){
       const clouds=weather.clouds;
       sun.intensity*=1-.62*clouds;
@@ -216,10 +224,12 @@ export function createWorld(container, context) {
   }
   function update(dt,t) {
     sampleFrame(dt);sky.uniforms.clock.value=t||0;terrain.update?.(t||0);
+    precipitation.update(dt,t||0,camera);
     const nearLeaves=quality==='low'||(quality==='auto'&&(software||automaticScale<.76))?125:245;
     grounds.updateTrees(camera.position.x,camera.position.z,nearLeaves);
   }
   const cullBatches=createCampusBatchCulling(scene);
+  const precipitation=createWeather(scene);
   let cachedShot=-1;
   function render() {
     sky.dome.position.copy(camera.position);

@@ -94,7 +94,7 @@ let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
 let historicalWhitinHouse=false,comparisonStation=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const titleScreen=$('title');
-const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherSwitch:$('liveWeather'),active:()=>inGame});
+const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),active:()=>inGame});
 const visibleScreen=()=>document.body.dataset.screen;
 
 function screen(name){

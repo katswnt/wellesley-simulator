@@ -40,6 +40,18 @@ export function campusTime(date=new Date()){
   return {label:eastern.format(date),phase:dayPhase(altitude),direction:[flat*sin(azimuth),sin(altitude),-flat*cos(azimuth)]};
 }
 
+// What each kind of weather does to the sky, and what it lays on the ground.
+export const weatherKinds=Object.freeze({
+  rain:{label:'Rain',clouds:1,visibility:2600,snow:0,wet:1},
+  snow:{label:'Snow',clouds:.9,visibility:1500,snow:1,wet:0}
+});
+// A reported observation ("Light Snow", "Rain Showers") names its own kind.
+export function weatherKindOf(text='') {
+  if(/snow|sleet|ice pellets|flurr/i.test(text))return 'snow';
+  if(/rain|drizzle|shower|thunder/i.test(text))return 'rain';
+  return null;
+}
+
 export function readObservation(data, now=Date.now()){
   const p=data?.properties;
   const age=now-Date.parse(p?.timestamp);
@@ -47,20 +59,26 @@ export function readObservation(data, now=Date.now()){
   const coverage={CLR:0,SKC:0,FEW:.2,SCT:.45,BKN:.77,OVC:1,VV:1};
   const clouds=Math.max(0,...(p.cloudLayers??[]).map(layer=>coverage[layer.amount]??0));
   const temp=p.temperature?.unitCode==='wmoUnit:degC'&&Number.isFinite(p.temperature.value)?Math.round(p.temperature.value*9/5+32):null;
-  return {label:[p.textDescription?.trim(),temp===null?'':temp+'°F'].filter(Boolean).join(' · '),
+  return {label:[p.textDescription?.trim(),temp===null?'':temp+'°F'].filter(Boolean).join(' · '),kind:weatherKindOf(p.textDescription),
     clouds,visibility:p.visibility?.unitCode==='wmoUnit:m'&&Number.isFinite(p.visibility.value)?p.visibility.value:null};
 }
-export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherSwitch,active}){
-  let enabled=false,pending=false,nextRefresh=0,nextTick=0,observation=null;
-  try{enabled=localStorage.getItem('wellesley.liveWeather')==='1'}catch{}
-  weatherSwitch.checked=enabled;
+// The weather shown is the visitor's choice: clear, rain, snow, or the latest observation near Wellesley.
+export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherChoice,active}){
+  let choice='clear',pending=false,nextRefresh=0,nextTick=0,observation=null;
+  try{
+    const saved=localStorage.getItem('wellesley.weather');
+    // Before the choice existed, one switch turned the live observation on.
+    choice=['clear','rain','snow','live'].includes(saved)?saved:localStorage.getItem('wellesley.liveWeather')==='1'?'live':'clear';
+  }catch{}
+  weatherChoice.value=choice;
+  let enabled=choice==='live';
   function draw(date){
     const local=campusTime(date),live=mode.value==='local',phase=live?local.phase:mode.value;
     clockLabel.textContent=live?local.label:({day:'3:30 PM',dusk:'6:45 PM',night:'10:00 PM'}[phase]||local.label);
     clockLabel.title=live?'Time in Wellesley, Massachusetts':'Simulated time';
-    const wx=enabled?observation:null;
+    const wx=enabled?observation:weatherKinds[choice]?{...weatherKinds[choice],kind:choice}:null;
     world()?.setTime(phase,{direction:live&&phase!=='night'?local.direction:null,weather:wx});
-    weatherLabel.textContent=enabled?(wx?.label|| (pending?'Updating weather…':'Weather unavailable')):'';
+    weatherLabel.textContent=enabled?(wx?.label|| (pending?'Updating weather…':'Weather unavailable')):wx?.label??'';
     weatherLabel.title=enabled?'National Weather Service observation at nearby Norwood Memorial Airport':'';
   }
   async function refreshWeather(){
@@ -81,9 +99,9 @@ export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherSwi
     }
     if(active())draw(new Date());
   }
-  weatherSwitch.onchange=()=>{
-    enabled=weatherSwitch.checked;
-    try{localStorage.setItem('wellesley.liveWeather',enabled?'1':'0')}catch{}
+  weatherChoice.onchange=()=>{
+    choice=weatherChoice.value;enabled=choice==='live';
+    try{localStorage.setItem('wellesley.weather',choice)}catch{}
     tick(true);
   };
   mode.onchange=()=>tick(true);
