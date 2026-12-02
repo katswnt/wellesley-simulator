@@ -12,7 +12,7 @@ const sampled=line=>line.slice(1).flatMap((b,i)=>{
 });
 
 test('every opening drawn on a College building outside the Quad is walkable both ways',()=>{
-  assert.equal(openings.length,29);
+  assert.equal(openings.length,33);
   for(const {name,building,line,oneWay} of openings){
     // The line is only an opening if the building's footprint would close it.
     const b=footprint(building);assert.ok(b,name);
@@ -30,7 +30,7 @@ test('masonry, glass and columns beside the openings stay solid',()=>{
   for(const {name,line} of closed){
     const out=walk(line);
     assert.equal(out.open,false,name);
-    assert.match(out.by,/^(Tower Court|Jewett)/,name);
+    assert.match(out.by,/^(Tower Court|Jewett|Harambee|Weaver|Shakespeare)/,name);
   }
 });
 

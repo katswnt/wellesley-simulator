@@ -56,3 +56,40 @@ export function jewettColonnade(x,z,feet=-Infinity){
   if(u>8.51&&u<28.09&&v<.39-artDepth)return false;
   return !jewettColumns.some(([cu,cv])=>Math.abs(u-cu)<.40&&Math.abs(v-cv)<.40);
 }
+
+// Porches and porticos drawn inside a footprint edge. a→b is the open front
+// with the building on the left hand. l and r bound the clear width along it,
+// depth is the clear floor behind it, less the walker's radius at the rear
+// wall, and soffit the drawn ceiling. A drawn deck is [l,r,front,back,rise]
+// above the ground at the middle of the front. posts are centres along a→b.
+// The west Shakespeare porch stops short of its bench.
+// campus-public-facades.js, campus-house-exteriors.js, society-exteriors.js.
+export const porches=[
+  {name:'Harambee House portico',a:[-95.1,263.4],b:[-101.8,260.8],l:.35,r:6.84,depth:.93,soffit:39.9,posts:[.50,2.57,4.63,6.69],post:.30},
+  {name:'Weaver House porch',a:[260.2,281.4],b:[267.1,281.5],l:2.08,r:4.68,depth:1.27,soffit:45.8,deck:[1.65,5.11,-.22,2.92,.17]},
+  {name:'Shakespeare House west porch',a:[-205.84,-16.32],b:[-209.52,-13.80],l:.45,r:2.45,depth:1.20,soffit:42.98,deck:[-.07,4.53,-.15,1.63,.21]},
+  {name:'Shakespeare House east porch',a:[-196.37,-22.75],b:[-199.60,-20.54],l:.45,r:3.46,depth:1.25,soffit:43.01,deck:[-.07,3.98,-.15,1.68,.21]}
+].map(p=>{
+  const dx=p.b[0]-p.a[0],dz=p.b[1]-p.a[1],len=Math.hypot(dx,dz);
+  return {...p,ux:dx/len,uz:dz/len,mid:[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2],reach:len/2+3.5};
+});
+// Metres along the front, and in from it.
+const porchStation=(p,x,z)=>[(x-p.a[0])*p.ux+(z-p.a[1])*p.uz,-(x-p.a[0])*p.uz+(z-p.a[1])*p.ux];
+export const porchPoint=(p,t,d)=>[p.a[0]+t*p.ux-d*p.uz,p.a[1]+t*p.uz+d*p.ux];
+const nearPorch=(p,x,z)=>Math.abs(x-p.mid[0])<p.reach&&Math.abs(z-p.mid[1])<p.reach;
+export function porchPassage(x,z,feet=-Infinity){
+  for(const p of porches){
+    if(!nearPorch(p,x,z)||feet+1.45>p.soffit)continue;
+    const [t,d]=porchStation(p,x,z);
+    if(t>p.l&&t<p.r&&d> -.45&&d<p.depth&&!p.posts?.some(c=>Math.abs(t-c)<p.post&&Math.abs(d)<p.post))return true;
+  }
+  return false;
+}
+export function porchHeight(x,z,ground){
+  for(const p of porches){
+    if(!p.deck||!nearPorch(p,x,z))continue;
+    const [t,d]=porchStation(p,x,z),[l,r,front,back,rise]=p.deck;
+    if(t>=l&&t<=r&&d>=front&&d<=back)return ground(...p.mid)+rise;
+  }
+  return null;
+}

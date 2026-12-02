@@ -5,7 +5,7 @@ import {geo} from '../../dist/map-data.js';
 import {towerPassageLines,towerPlan} from '../../dist/tower-court-passages.js';
 import {keohanePoint} from '../../dist/keohane-walk.js';
 import {davisPassagePoint} from '../../dist/arts-campus-walk.js';
-import {jewettPoint,jewettColumns,wangRamp} from '../../dist/campus-passages.js';
+import {jewettPoint,jewettColumns,wangRamp,porches,porchPoint} from '../../dist/campus-passages.js';
 import {golfPoint} from '../../dist/golf-porch-site.js';
 import {extended} from './campus-walker.mjs';
 
@@ -14,6 +14,8 @@ const jewett=(u,v)=>{const p=jewettPoint(u,0,v);return [p[0],p[2]];};
 const green='Green Hall and Founders Hall',tower='Tower Court / Claflin Hall / Severance Hall',art='Jewett Arts Center';
 // A bay midway between two neighbouring columns of the Jewett art wing.
 const bays=[0,2,6,9,11].map(k=>(jewettColumns[k][0]+jewettColumns[k+1][0])/2);
+const porchBuildings={'Harambee House portico':'Harambee House','Weaver House porch':'Weaver House',
+  'Shakespeare House west porch':'Shakespeare','Shakespeare House east porch':'Shakespeare'};
 
 export const openings=[
   ...geo.paths.filter(p=>p.greenDrive&&p.tunnel==='building_passage').map(p=>({
@@ -38,11 +40,18 @@ export const openings=[
   {name:'Pendleton West bridge, west leg',building:'Pendleton West Arts Passage bridge',line:[[-84.5,-81],[-75,-79.5]]},
   {name:'Wang Campus Center east ramp to the door',building:'Lulu Chow Wang Campus Center',line:wangRamp.map(p=>[p[0],p[2]])},
   {name:'Nehoiden Golf House porch, lawn to door',building:'Nehoiden Golf House',line:[golfPoint(11.75,-3.2),golfPoint(11.75,1.2)],oneWay:true},
+  // Each porch is entered at the middle of its clear width, up to its rear wall.
+  ...porches.map(p=>({name:p.name,building:porchBuildings[p.name],
+    line:[porchPoint(p,(p.l+p.r)/2,-3),porchPoint(p,(p.l+p.r)/2,p.depth-.05)],oneWay:true})),
   {name:'Nehoiden Golf House porch, end to end',building:'Nehoiden Golf House',line:[golfPoint(1.6,1.1),golfPoint(12.6,1.1)]},
 ];
 
 // Lines that cross drawn masonry or glass beside an opening and stay closed.
 export const closed=[
+  {name:'Harambee House portico, second column',line:[porchPoint(porches[0],porches[0].posts[1],-3),porchPoint(porches[0],porches[0].posts[1],.6)]},
+  {name:'Harambee House portico, rear wall',line:[porchPoint(porches[0],1.5,-3),porchPoint(porches[0],1.5,1.6)]},
+  {name:'Weaver House porch, east cheek wall',line:[porchPoint(porches[1],5.6,-3),porchPoint(porches[1],5.6,1)]},
+  {name:'Shakespeare House west porch, bench bay',line:[porchPoint(porches[2],3.3,-3),porchPoint(porches[2],3.3,1)]},
   // The north arch of the porte cochère holds the stone figure and its basin.
   {name:'Tower Court north arch, filled by the figure and basin',line:[towerPlan(0,-11),towerPlan(0,-4.21)]},
   {name:'Tower Court north arch, east jamb',line:[towerPlan(2.4,-11),towerPlan(2.4,-4.21)]},
