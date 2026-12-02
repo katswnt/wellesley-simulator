@@ -24,7 +24,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
 - [ ] Green Hall and Founders: top-row windows sit above the levelled wall; put windows and wall on one height datum.
 - [ ] Roof peaks that are wider than one sample (Stone-Davis) and the dark link masses on Bates, Freeman and McAfee.
-- [ ] French House entrance corrected. Needs the owner to say which wall the front door is on. Full accuracy follows in Phase 1, once references are in hand.
+- [x] French House entrance corrected: the front door and its canopy are on the wall facing Dover Road, and the walk-in point stands at it. Full accuracy follows in Phase 1, once references are in hand.
 - [ ] Published from this repository on a host the owner controls.
 
 ## Phase 1: Exterior, to 100% fidelity

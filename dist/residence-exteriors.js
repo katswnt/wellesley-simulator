@@ -8,6 +8,8 @@ const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'
 const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60',
   homestead:'#c3bdb0',dower:'#d9d9cf',casa:'#d6ddc9',french:'#e4dac1',cedar:'#946e53'};
 const cottage=new Set(['homestead','dower','casa','french','cedar']);
+// The French House front door faces Dover Road: on the long north-east wall, this far from the corner where the wing projects.
+export const frenchDoor=2.3;
 
 function face(poly,i,sign){
   const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
@@ -70,6 +72,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       for(let k=0;k<levels;k++){
         const y=base+.78+k*step,h=isFrench?1.31:1.51,w=isFrench?1.28:.92;
         if(y+h>f.wallTop(t,w+.5)-.17||y+.45<floor)continue;
+        if(isFrench&&i===4&&!k&&Math.abs(t-(f.len-frenchDoor))<2.1)continue;
         if(cover)for(const side of [-1,1]){
           const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,kind==='casa'?'#435b4a':'#384f46');
         }
@@ -83,8 +86,8 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       for(const a of [-1,1])box(f,t+a*(w*.5-.15),1.36,.13,.16,floor+.23,floor+2.46,'#d7d9c5');
       door(f,t,floor+.22,1.22,'#677b65');
     }
-    if(kind==='french'&&i===5){
-      const t=f.len*.60;
+    if(kind==='french'&&i===4){
+      const t=f.len-frenchDoor;
       box(f,t,.78,3.9,1.69,floor+2.36,floor+2.64,'#655740');
       for(const a of [-1,1])box(f,t+a*1.72,1.5,.15,.15,floor-.04,floor+2.42,'#77705d');
       door(f,t,floor+.05,1.37,'#897154');

@@ -27,7 +27,7 @@ const residences = [
   ["mcafee-hall", "McAfee Hall", 72, [467.74, 133.69], [458.7, 125.41], [457.94, 122.31], "mcafee-hall", "Wheelchair access 43"],
   ["stone-davis-hall", "Stone-Davis Hall", 66, [165.39, 239.77], [203.87, 216.7], [204.24, 213.53], "stonedavis-hall", "Wheelchair access 2"],
   ["casa-cervantes", "Casa Cervantes", 81, [-357.47, 9.2], [-365.24, 1.17], [-367.93, -0.56], "casa-cervantes", null],
-  ["french-house", "French House", 215, [674.73, 561.23], [692.6, 570.55], [694.93, 568.36], "french-house", null],
+  ["french-house", "French House", 215, [674.73, 561.23], [686.75, 568.21], [689.11, 566.05], "french-house", null],
 ];
 
 const academicBuildings = [
