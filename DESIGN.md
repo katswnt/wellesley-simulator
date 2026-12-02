@@ -139,13 +139,13 @@ Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera'
 
 | View | Draw calls | Triangles |
 | --- | --- | --- |
-| Galen Stone Tower (where a visitor starts) | 94 | 383,467 |
-| Tower Court | 77 | 232,986 |
-| Lake Waban | 64 | 158,092 |
-| Davis Museum | 76 | 235,946 |
-| Science Center | 81 | 249,668 |
+| Galen Stone Tower (where a visitor starts) | 94 | 391,853 |
+| Tower Court | 77 | 237,067 |
+| Lake Waban | 64 | 158,084 |
+| Davis Museum | 76 | 239,894 |
+| Science Center | 81 | 249,874 |
 
-The whole site is 2.0 MB to download with Brotli. Script bundles, images and fonts have content-hashed addresses and are cached for a year. Frame time on High at a device pixel ratio of 2 has not been measured on a real graphics card: the build machines draw in software, so their timings say nothing about a visitor's device. To be measured by the owner. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 240,533 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
+The whole site is 2.0 MB to download with Brotli. Script bundles, images and fonts have content-hashed addresses and are cached for a year. At the Galen Stone Tower start on High, a 1024 × 720 CSS viewport at DPR 2 drew a 2048 × 1440 buffer on an Apple M1 Pro. Both 240-frame stationary samples measured 16.7 ms median and 16.8 ms at the 95th percentile between animation frames. The check used Chromium 141 with a Metal renderer on 2 December 2026. These results cover this desktop and view. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 253,171 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
 
 ## Devices
 

@@ -16,7 +16,8 @@ import {addDavisMuseum} from './davis-museum.js';
 import {addCollinsTerrace} from './collins-terrace.js';
 import {addWhitinObservatory} from './whitin-exterior.js';
 import {addSocietyExterior} from './society-exteriors.js';
-import {addHoughtonSteeple} from './houghton-steeple.js';
+import {houghtonApproaches} from './campus-stairs.js';
+import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
 import {addHazardQuad} from './quad-exteriors.js';
 import {addPendletonWest} from './pendleton-west.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
@@ -234,6 +235,10 @@ export function buildCampus(scene,geo,hAt) {
         }
         if(ring===poly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
         const groundAt=t=>hAt(a[0]+ux*t,a[1]+uz*t),topAt=t=>heightAtEave(a[0]+ux*t,a[1]+uz*t,eaves);
+        if(chapel&&ring===poly&&houghtonApproaches[i]){
+          addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim,doors});
+          continue;
+        }
         const arrivals=entrances.filter(site=>site.ring===ring&&site.edge===i).map(site=>site.t);
         const face=planFace({len,count:Math.floor(len/(modern?3.9:4.65)),width,rise,glazing,floors,ground:groundAt,top:topAt,shared:crest,doors:arrivals});
         // A door stands at each mapped entrance, at grade, where the wall is tall enough.

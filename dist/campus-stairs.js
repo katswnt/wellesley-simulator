@@ -41,7 +41,28 @@ campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
   [-.1,47.25,0],[.55,47.25,0],[1.55,46.80,3],[1.90,null,0]
 ],{surface:'#c6bba7',sides:'#a39784'}));
 
+// The broad north landing joins the two ends of the mapped chapel walk.
+// The 2025 state aerial locates the paving. Riser count and levels are estimated
+// from the street photographs and DEM. Outer ends meet the existing paths.
+export const houghtonApproaches={
+  2:flight('Houghton west entrance',60,187.45,-14.7,-5,4.8,[[-.1,38.84,0],[1.7,38.84,0],[3.4,38.55,2],[4.6,null,0]]),
+  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.42,0],[2.8,39.42,0],[13.5,null,0]]),
+  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.66,0],[2.9,39.66,0],[5.5,38.94,5],[6.6,null,0]])
+};
+const houghtonFlights=Object.values(houghtonApproaches);
+campusStairs.push(...houghtonFlights);
 const point=(p,s,v)=>[p.x+p.dx*s-p.dz*v,p.z+p.dz*s+p.dx*v];
+export function onHoughtonPaving(x,z,margin=0){
+  if(x<50-margin||x>110+margin||z<163-margin||z>206+margin)return false;
+  return houghtonFlights.some(p=>{
+    const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
+    return s>=p.rows[0][0]-margin&&s<=p.rows.at(-1)[0]+margin&&Math.abs(v)<=p.width/2+margin;
+  });
+}
+export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
+  const near=p.rows[0][0],far=p.rows.at(-1)[0],w=p.width/2;
+  return [point(p,near,-w),point(p,far,-w),point(p,far,w),point(p,near,w)];
+});
 function at(x,z) {
   for(const p of campusStairs){
     const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
@@ -62,6 +83,11 @@ export function stairBarrier(ground,x,z,feet=-Infinity) {
   return false;
 }
 const elevation=(p,row,v,ground)=>row[1]??ground(...point(p,row[0],v));
+const sectionCount=(a,b)=>b[2]||Math.max(1,Math.ceil((b[0]-a[0])/2));
+function surfaceLevel(p,a,b,v,t,ground){
+  const lo=elevation(p,a,v,ground);
+  return lo+(elevation(p,b,v,ground)-lo)*t+.025;
+}
 
 export function campusStairHeight(ground,x,z) {
   const hit=at(x,z);
@@ -69,6 +95,19 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
+  if(houghtonFlights.includes(p)){
+    // Use the precise section emitted by addCampusStairs, including the
+    // diagonal on the apron triangles and the rise at each tread edge.
+    const n=sectionCount(lo,hi);
+    const section=Math.min(n-1,Math.floor(fraction*n)),f=fraction*n-section;
+    const g=(v+p.width/2)/p.width;
+    const near=hi[2]?(section+.5)/n:section/n;
+    const far=hi[2]?near:(section+1)/n;
+    const level=(side,t)=>surfaceLevel(p,lo,hi,side,t,ground);
+    const a=level(-p.width/2,near),b=level(p.width/2,near);
+    const c=level(p.width/2,far),d=level(-p.width/2,far);
+    return g>=f?a*(1-g)+b*(g-f)+c*f:a*(1-f)+c*g+d*(f-g);
+  }
   return h+(elevation(p,hi,v,ground)-h)*fraction;
 }
 
@@ -104,10 +143,10 @@ export function addCampusStairs(batch,ground) {
     }
     for(let i=1;i<p.rows.length;i++){
       const a=p.rows[i-1],b=p.rows[i],steps=b[2];
-      const n=steps||Math.max(1,Math.ceil((b[0]-a[0])/2));
+      const n=sectionCount(a,b);
       const vertex=(s,v,t)=>{
-        const [x,z]=point(p,s,v),lo=elevation(p,a,v,ground),hi=elevation(p,b,v,ground);
-        return [x,lo+(hi-lo)*t+.025,z];
+        const [x,z]=point(p,s,v);
+        return [x,surfaceLevel(p,a,b,v,t,ground),z];
       };
       if(p===wang && i<=2){
         for(const side of [-1,1]){

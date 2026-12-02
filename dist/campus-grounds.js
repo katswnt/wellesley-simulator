@@ -3,7 +3,7 @@ import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
-import {addCampusStairs,campusStairPaving} from './campus-stairs.js';
+import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
@@ -20,6 +20,37 @@ const driveColor='#88847d';
 const apronLift=.118;
 const onDriveApron=(x,z)=>x>47&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
 const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
+// Keep the existing mapped ribbon wherever it projects outside the stone
+// aprons, including when its centerline runs inside an apron.
+function outsideHoughton(points) {
+  let pieces=[points];
+  for(const ring of houghtonPaving){
+    const visible=[];
+    for(const piece of pieces){
+      let inside=piece;
+      for(let k=0;k<ring.length&&inside.length>=3;k++){
+        const [x,z]=ring[k],[xx,zz]=ring[(k+1)%ring.length];
+        const side=p=>(xx-x)*(p[2]-z)-(zz-z)*(p[0]-x);
+        const inner=[],outer=[];
+        let a=inside.at(-1),da=side(a);
+        for(const b of inside){
+          const db=side(b);
+          if((da>=0)!==(db>=0)){
+            const t=da/(da-db);
+            const edge=a.map((value,i)=>value+(b[i]-value)*t);
+            inner.push(edge);outer.push(edge);
+          }
+          (db>=0?inner:outer).push(b);
+          a=b;da=db;
+        }
+        if(outer.length>=3)visible.push(outer);
+        inside=inner;
+      }
+    }
+    pieces=visible;
+  }
+  return pieces;
+}
 function scatterShade() {
   const cv=document.createElement('canvas');cv.width=cv.height=64;
   const ctx=cv.getContext('2d'),g=ctx.createRadialGradient(32,32,0,32,32,32);
@@ -55,7 +86,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
-        return [x,(deck??hAt(x,z))+(hasPaving(x,z)?-.30:dy),z];
+        const onChapel=onHoughtonPaving(x,z);
+        const base=onChapel?landHeight(x,z):hAt(x,z);
+        return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const n=Math.max(1,Math.ceil(len/(meetsStair?.4:4)));
@@ -64,14 +97,23 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         // A centerline keeps its navigation connectivity through a stair,
         // while the surveyed treads replace the generic path pavement.
         const mid=(t+u)/2;
-        if(!road&&campusStairPaving(a[0]+(b[0]-a[0])*mid,a[1]+(b[1]-a[1])*mid))continue;
+        const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
+        const chapelJunction=onHoughtonPaving(midX,midZ,width/2+kerb+(u-t)*len/2);
+        if(!road&&!chapelJunction&&campusStairPaving(midX,midZ))continue;
         const ribbon=(obj,l,r,left,right,c)=>{
           const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r,right),d=cross(u,l,left);
-          obj.quad(a,b,c1,d,c);
-          if(obj!==paint)surface.quad(a,b,c1,d,p.bridge);
+          if(chapelJunction){
+            for(const tri of [[a,b,c1],[a,c1,d]])for(const piece of outsideHoughton(tri))
+              for(let k=1;k<piece.length-1;k++){
+                obj.tri(piece[0],piece[k],piece[k+1],c);
+                if(obj!==paint)surface.triangle(piece[0],piece[k],piece[k+1],p.bridge);
+              }
+          }else{
+            obj.quad(a,b,c1,d,c);
+            if(obj!==paint)surface.quad(a,b,c1,d,p.bridge);
+          }
         };
         ribbon(batch,-width/2,width/2,dy,dy,color);
-        const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
           ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
         if(collegeRoad&&Math.hypot(a[0]+248,a[1]+190)<68)ribbon(paint,-.052,.052,dy+.023,dy+.023,'#aa9564');
@@ -171,7 +213,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const blades=new Batch(),leafTints=['#9eab68','#9eac70','#bbc183','#8a9d66','#b4a46a'];
   for(let i=0;i<9000;i++) {
     const x=-660+rng()*1300,z=-390+rng()*900;
-    if(isSolid(x,z)||isWet(x,z)||nearPath(x,z,.6))continue;
+    if(isSolid(x,z)||isWet(x,z)||nearPath(x,z,.6)||onHoughtonPaving(x,z,.45))continue;
     const y=hAt(x,z),rad=.018+rng()*.047,tint=leafTints[Math.floor(rng()*leafTints.length)];
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;

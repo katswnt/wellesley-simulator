@@ -26,6 +26,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
 - [x] Bates, Freeman and McAfee: the slanted roof faces between flat roofs are now steps with brick walls (steep roof area 23.8% → 0.1%).
 - [ ] Founders: a tall brick peak at the south-east corner, left by the wall-top levelling.
+- [ ] Founders east terrace. The September 2012 northeast photograph and July 2017 east detail show a capped retaining wall beside a small arched aperture over a stone sill. Vegetation hides the wall end and upper terrace grade. The March 2025 east photograph shows the dark masonry base. Establish the wall extent on site before changing the two walkable approaches.
 - [ ] East dorms: the new step walls have notched tops and no windows.
 - [ ] Stone-Davis: three roof masses stand above the ridge. They top out within a metre of each other and are probably chimney stacks or gable heads, so they were left alone. Model them deliberately once a photograph shows what they are.
 - [x] French House entrance corrected: the front door and its canopy are on the wall facing Dover Road, and the walk-in point stands at it. Full accuracy follows in Phase 1, once references are in hand.
@@ -37,13 +38,27 @@ The published campus-simulator checklist, worked through in December 2026. Done:
 
 Still open:
 
-- [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. Needs the owner's photographs.
-- [ ] Frame time at the starting view on High at a device pixel ratio of 2, measured on a real graphics card and written into `DESIGN.md`.
+- [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. The pilot supplies 96 camera positions across 15 sites. Some point indoors, at another building or behind dense foliage. Use an exterior view with a visible facade before recording a correction.
+- [x] Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro. Median frame interval 16.7 ms, p95 16.8 ms over two 240-frame samples. See `DESIGN.md`.
 - [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
 - [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
-- [ ] Lighting checked by eye at morning, noon, golden hour and night.
+- [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on.
 - [ ] Hoop rolling: difficulty judged by a person, graduation robes during the race, a walk to the start instead of being set down there, and a version for the 2D map.
+
+### Exterior preview priorities
+
+- [x] Checked shoe contact on level ground, slopes, crossings and bridge decks. Across 32 directional walking and cycling checks, sampled walking soles dipped at most 6 mm into these surfaces after the Clapp and Weston fixes. The hoop race starts on Tupelo Lane on keyboard and touch. A separate check on all three Houghton approaches measured the same 6 mm walking tolerance.
+- [x] Corrected the three flagged roof regressions at Fiske House, Schneider Center and lakeside structure 35. Traversed all eight Cazenove–Pomeroy arches from both lawns and walked along the gallery. The photo comparison continues building by building.
+- [x] Added a low coiled bun to the explorer designer and checked it during a walk and with a winter hat.
+
+### Bug fixes
+
+- [ ] Carillon replay sometimes goes silent after the first ring (owner report). At the tower, desktop Chromium and emulated touch both produced audible output after a manual stop and after the tune ended naturally. Keep open until the device, browser and sequence from the original report are reproduced.
+
+### After the exterior preview
+
+- [ ] Add an in-game bug reporter. When the explorer opens it, capture their campus position and facing direction so a maintainer can return to the same spot and bearing. Let the explorer describe the problem, optionally attach screenshots, and confirm that the report was received.
 
 ## Phase 1: Exterior, to 100% fidelity
 

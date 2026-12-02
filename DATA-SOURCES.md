@@ -132,7 +132,9 @@ To regenerate the tree layer, install NumPy, SciPy, Matplotlib and laspy with it
 python tools/build-trees.py --cache /tmp/wellesley-tree-survey
 ```
 
-## Houghton Chapel steeple
+## Houghton Chapel
+
+The west, east and north approaches show a wide arched doorway below a tall pointed window, five vertical lights, stone buttresses and a cross at the peak. The eaves and ridge follow the survey. The stone walks join the mapped paths at the three gables. The aerial and street views establish their positions. Step heights, carving, glass and moulding depths are approximate. [Daderot’s entrance photograph](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09617.JPG)
 
 The square lantern, corner turrets and red spire follow two photographs taken by Daderot on 2 July 2011 and released into the public domain. The federal point cloud places the tip at 69.6 metres elevation, centred around local east/south coordinates (77.7, 193.5). The survey labels the narrow steeple returns as high vegetation. The model adds this feature to the measured main roof. Its fine mouldings and apertures are approximate. [Chapel exterior](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) · [Steeple detail](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09620.JPG)
 

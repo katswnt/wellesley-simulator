@@ -4,7 +4,8 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
-import {addCampusStairs,campusStairs,campusStairHeight,stairBarrier} from '../dist/campus-stairs.js';
+import {createPavementSurface} from '../dist/path-surface.js';
+import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,stairBarrier} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
 import {createGame} from '../dist/game.js';
 
@@ -39,7 +40,34 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,raw);
-  assert.ok(batch.pos.length/9<1500 && batch.pos.every(Number.isFinite));
+  // The three chapel approaches add 162 triangles to the original 1,370.
+  assert.ok(batch.pos.length/9<1550 && batch.pos.every(Number.isFinite));
+});
+
+test('the three chapel landings line up with the photographed gable ends and reach the terrain',()=>{
+  const chapel=geo.buildings.find(b=>b.name==='Houghton Chapel');
+  for(const [index,route] of Object.entries(houghtonApproaches)){
+    const a=chapel.poly[Number(index)],b=chapel.poly[(Number(index)+1)%chapel.poly.length];
+    assert.ok(Math.hypot(route.x-(a[0]+b[0])/2,route.z-(a[1]+b[1])/2)<.5,route.name+' misses the door');
+    const landing=at(route,.5);
+    assert.ok(Math.abs(surface(...landing)-route.rows[0][1]-.025)<.001);
+    assert.ok(houghtonPaving.some(poly=>contains(poly,...landing)));
+    const end=at(route,route.rows.at(-1)[0]-.001);
+    assert.ok(Math.abs(surface(...end)-raw(...end))<.04);
+  }
+});
+
+test('Houghton thresholds, treads, and aprons use the rendered triangle heights',()=>{
+  const batch=new Batch(),drawn=createPavementSurface();
+  addCampusStairs(batch,raw);
+  for(let i=0;i<batch.pos.length;i+=9)
+    drawn.triangle(batch.pos.slice(i,i+3),batch.pos.slice(i+3,i+6),batch.pos.slice(i+6,i+9));
+  for(const route of Object.values(houghtonApproaches))
+    for(let s=.42;s<route.rows.at(-1)[0]-.05;s+=.067)
+      for(const v of [-.44*route.width,0,.44*route.width]){
+        const point=at(route,s,v);
+        assert.ok(Math.abs(surface(...point)-drawn.groundAt(...point))<.001,route.name+' at '+s);
+      }
 });
 
 test('a touch walk climbs and descends the measured flights continuously at 30 Hz',()=>{
