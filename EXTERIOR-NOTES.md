@@ -9,6 +9,68 @@ under `~/Documents/wellesley-refs/<building id>/`, each folder with a
 `sources.txt` giving every image's address, date and licence. The addresses
 below are enough to find any of them again.
 
+## Corrections — read this before anything below
+
+This file was written from one viewpoint per building, the shipped `?facade=`
+or `?visit=` view. That was the wrong method and it put wrong claims in here.
+A second pass has since re-photographed the simulator **from the exact position
+and heading of every reference photograph**, and the sections below have not yet
+been rewritten against it.
+
+- **Distrust every claim of the form "not visible in this view", "the lookout
+  does not show X", or "X is missing".** Where a photograph showed something the
+  simulator did not, the first pass could not tell whether the model lacked it or
+  the camera was simply pointing elsewhere. Specifically re-check: Green Hall's
+  tower and quad front, the Tower Court sundial, the Hazard Quadrangle turrets
+  and gables, the Davis Museum oriel, and the Wang Campus Center roof.
+- **Field-of-view was not matched.** The simulator renders 56° vertically, which
+  at 1600 × 1000 is 80.8° horizontally. Street View shots were taken at 45°, 60°
+  or 80°. Comparing them uncropped makes the model look undersized everywhere.
+  The second pass crops each render by `tan(fov_photo/2) / tan(40.4°)`.
+- **`green-hall` below is not Green Hall.** `dist/map-data.js` carries Green Hall
+  and Founders Hall as a single 56-point outline, `geo.buildings[49]`, named
+  "Green Hall and Founders Hall", and `dist/room-directory.js` points *both* ids
+  at it. The green-hall survey therefore ringed the whole 79 m range. Read that
+  section as covering the range, not the building.
+
+### Where the second pass put its evidence
+
+Outside the repository, on the reference machine:
+
+- `~/Documents/wellesley-refs/sheets/<id>.jpg` — one comparison sheet per
+  building, 1600 px wide, one row per compass side, photograph left and
+  simulator right at matched field of view. Fifteen sheets.
+- `~/Documents/wellesley-refs/<id>/` — the photographs and `sources.txt`.
+- `~/Documents/wellesley-refs/_public-domain/<id>/` — 53 public-domain and
+  openly-licensed historical images with `manifest.json`.
+- `~/Documents/wellesley-refs/_details/` — close reference for two campus
+  details: the Galen Stone Tower carriage arch, and the arch off College Road
+  that students marked "9¾".
+
+### Where the shipped field-guide views actually point
+
+Measured from `exteriorLookouts`, not estimated. Several are aimed at a side no
+reference photograph shows, which is worth fixing on its own account because
+this is the view the public field guide presents.
+
+| id | camera stands | distance | aims | pitch |
+|---|---|---|---|---|
+| green-hall | SE side | 32 m | NW | −4° |
+| founders-hall | N side | 16 m | SSW | −15° |
+| tower-court | N side | 52 m | SE | −8° |
+| davis-museum | SE side | 41 m | NW | −4° |
+| houghton-chapel | W side | 42 m | SE | −3° |
+| whitin-observatory | SW side | 21 m | N | −11° |
+| clapp-library | E side | 65 m | W | −10° |
+| campus-center | N side | 75 m | S | −5° |
+| science-center | NE side | 50 m | SW | −8° |
+| alumnae-hall | E side | 60 m | W | −4° |
+
+`galen-stone-tower`, `lake-waban`, `severance-green`, `botanic-gardens` and
+`hazard-quadrangle` have no `?facade=` view at all: they are in `geo.landmarks`
+but in neither `exteriorLookouts` nor the room directory, so `?facade=` falls
+through to the directory dialog at [dist/app.js:578](dist/app.js:578).
+
 ## How the comparison was made
 
 - The simulator was served from `dist/` and photographed with Playwright and
@@ -559,3 +621,81 @@ Two buildings need better references before anyone models them: **Global
 Flora**, where no current photograph could be found at all, and the **Science
 Center**, where only the architect's own photographs of two elevations exist.
 And the **column count at Clapp Library** remains unsettled.
+
+---
+
+## Founders Hall
+
+Added as a fifteenth building. This section *was* written with matched
+viewpoints, so unlike the fourteen above it needs no re-checking.
+
+**References.** Street View on four sides, in
+`~/Documents/wellesley-refs/founders-hall/`: NE 2012-07 at 66 m, E 2025-03 at
+80 m, S 2017-07 at 45 m, W 2017-07 at 57 m. Public domain in
+`_public-domain/founders-hall/`: Day & Klauder's drawn **north elevation of
+1918 at 7690 × 2739**, and two Daderot photographs of 2011 at 4320 × 3240.
+
+**Viewpoint compared.** Each render taken from the panorama's own position and
+heading and cropped to its field of view. Sheet:
+`~/Documents/wellesley-refs/sheets/founders-hall.jpg`.
+
+**Differences, biggest first.**
+
+1. **The stone retaining wall along College Road is absent entirely.** From the
+   NE panorama at `x=54.0, z=33.2` heading 245.3°, the photograph shows a
+   rough-faced coursed-ashlar wall roughly 4–5 m high running north–south along
+   the west side of College Road, with an arched opening at its near end on a
+   small columned surround. The simulator shows brick meeting flat grass. This
+   is the wall the "9¾" passage is cut into.
+2. **No stone base storey on the east end.** The photograph has a dark masonry
+   base pierced by narrow slit windows under heavy ivy; the model is red brick
+   full height.
+3. **No steps on the south approach.** The photograph has a flight of stone
+   steps with iron handrails climbing between trees, with an accessible-route
+   sign at the foot. The model has unbroken lawn.
+
+**What matches.** Brick colour, storey count and window rhythm on the south and
+west elevations read correctly, and the ivy on the south bay is present.
+
+**Confidence: high** for items 1–3, each seen in a photograph and its matched
+render side by side. The 1918 elevation is a design drawing, not a survey, so
+check anything taken from it against a photograph.
+
+**Coverage gap.** North and north-west return HTTP 403 from the Street View
+Static API on every attempt — the metadata endpoint reports panoramas, but they
+are user-contributed photospheres the static endpoint will not serve. South-east
+and south-west have no panorama at all. The quad-facing elevation is covered
+from the south, so the important face is not lost.
+
+### The "9¾" passage
+
+Not a modelling difference so much as a thing that is missing. Students painted
+"9¾" inside this arch from about 2006; in spring 2022 students painted a trans
+flag over it, it was repainted, and the College power-washed both off. Sources:
+The Wellesley News, 4 May 2022,
+<https://thewellesleynews.com/15458/opinions/editorial-board-calls-for-keeping-up-trans-flag-murals/>,
+which places it on "the staircase between the Science Center and Founders
+Hall"; and the College's own news item of 19 November 2014, which calls it "a
+mysterious-looking passageway near Green Hall".
+
+It is a real passage, not a recess: in, turn right, up a staircase. The owner
+knows the building and confirms a run of similar passages cut through walls.
+Location roughly `x 55–65, z 25–40`, opening facing about 58° ENE onto College
+Road, ±10 m — derived from one panorama's bearing and corroborated by a second.
+Reference shots in `~/Documents/wellesley-refs/_details/platform-nine-three-quarters/`.
+
+### Tupelo Point
+
+Not a building, recorded here because it is missing from the model's furniture
+rather than its geometry. The tip of the wooded peninsula running SSE into Lake
+Waban at the end of Tupelo Lane, about **123 m from the TZE house on a bearing
+of 142°**, at `x = −13, z = 445`. The simulator already has the landform: the
+Lake Waban polygon tapers from about 60 m wide at `z=380` to a single 10 m
+finger at `z=440`, ending at that vertex, with six trees mapped within 70 m. It
+has no name, no landmark entry, and **no path reaches it** — the nearest mapped
+way is 128 m off. A path certainly exists in reality: the Library of Congress
+holds Detroit Publishing Company negatives titled *Path to Tupelo Point* c.1908
+(<https://www.loc.gov/item/2016814680>) and *Tupelo Point*
+(<https://www.loc.gov/item/2016795945>), both public domain, both showing a
+broad path through woodland ending at the water. OSM maps neither the point nor
+Tupelo Lane, which is why OSM-derived path data will never produce it.
