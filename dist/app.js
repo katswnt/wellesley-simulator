@@ -72,6 +72,7 @@ window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
 let world,game,geo,minimap,circuit,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 let resumeOnClose=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
+let hoop=null;
 const directory=$('buildingDirectory');
 if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
@@ -144,6 +145,7 @@ function paint(){
   last=now;clock+=dt;
   campusClock.tick();
   game.update(dt,clock);
+  hoop?.update(dt);
   if(!inGame)return;
   const state=game.state;
   if(state.active)circuit?.update(state);
@@ -154,6 +156,7 @@ function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
     [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Hold R / Swing','Aim between the brackets. A diamond swings from an anchor, and a circle zips toward it. Release to let go.'],['Space twice','Double jump'],['X','Glide while airborne'],['Shift in midair','Wall run'],['Space / Z','Climb or drop from a ledge'],['Hold F','Charge a jump'],['H','Landmark circuit'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
+  if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
   showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
@@ -219,6 +222,7 @@ function pauseMenu(){
 }
 let nearbyGarden,preWalkCamera;
 const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
+callbacks.hoopKey={label:()=>hoop?.keyLabel()??null,press:()=>hoop?.press()};
 async function prepareScene(){
   if(scenePromise)return scenePromise;
   scenePromise=(async()=>{
@@ -269,6 +273,11 @@ async function enter(resume=false,building=null,view=null){
       circuit=createCircuit({container:$('play'),geo,game,world});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
+    if(!hoop&&!fallback){
+      const {createHoopRolling}=await import('./hoop-rolling.js');
+      hoop=createHoopRolling({container:$('play'),geo,game,world});
+    }
+    $('hoopMenu').hidden=!hoop;
     const l=geo.landmarks.find(l=>l.id===selected.id);
     if(!l)throw new Error('Missing destination');
     const [x,z]=l.arrival||[l.x,l.z];
@@ -500,6 +509,8 @@ $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
 $('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
+$('hoopMenu').onclick=()=>hoop?.goToStart();
+$('titleHoop').onclick=async()=>{await enter(true);if(inGame)hoop?.goToStart()};
 $('titleCustomize').onclick=async()=>{
   if(loading||visibleScreen()!=='title')return;
   screen('character');

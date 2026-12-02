@@ -164,14 +164,20 @@ test('controls stay hidden for a mouse and appear at the first touch; leaving pl
 });
 
 test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and Bicycle act',()=>{
-  const {host,canvas,point,tap,parts}=phone(),game=createGame(scene(canvas));
+  let hoopOffer=null,hoopsTaken=0;
+  const {host,canvas,point,tap,parts}=phone(),game=createGame(scene(canvas),{hoopKey:{label:()=>hoopOffer,press:()=>hoopsTaken++}});
   game.start({x:600,z:-70,yaw:0});
-  const {layer,pad,run,keys}=parts(),[jump,bike]=keys;
-  assert.equal(layer.hidden,false);assert.deepEqual(keys.map(k=>k.textContent),['Jump','Bicycle']);
+  const {layer,pad,run,keys}=parts(),[jump,bike,hoop]=keys;
+  assert.equal(layer.hidden,false);assert.deepEqual(keys.map(k=>k.textContent),['Jump','Bicycle','Hoop']);
+  assert.equal(hoop.disabled,true,'no hoop is on offer away from the start ribbon');
   point(pad,'pointerdown',1,centre[0],centre[1]-reach);tick(game,60);
   const walked=game.state.z+70;assert.ok(walked>3&&walked<4,'a full push walks at 3.8 m/s');
   tap(run,2);tick(game,60);assert.ok(game.state.speed>7);
+  // The hoop key takes its label from the hoop-rolling prompt and presses it.
+  tap(hoop,20);assert.equal(hoopsTaken,0);hoopOffer='Take hoop';
   game.pause();assert.equal(layer.hidden,true);game.resume();assert.equal(layer.hidden,false);
+  assert.equal(hoop.textContent,'Take hoop');assert.equal(hoop.disabled,false);
+  tap(hoop,21);assert.equal(hoopsTaken,1);
   point(pad,'pointerdown',3,centre[0],centre[1]-reach);tick(game,60);
   assert.ok(game.state.speed>7,'Run is still on after a pause');
   tap(run,4);tick(game,60);assert.ok(game.state.speed>3.5&&game.state.speed<4);

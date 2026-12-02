@@ -38,7 +38,7 @@ function remember(key, value) {
   try { localStorage.setItem(key,value); } catch {}
 }
 
-export function createGame(world, {onState, onBikeChange, onPause} = {}) {
+export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}) {
   const {camera, renderer, groundHeight} = world;
   const canvas = renderer.domElement;
   const parkour = createParkour(world);
@@ -85,6 +85,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
         up(){if(!setCharging(false))jump();},
         cancel(){charging=false;charge=0;}},
       {id:'bike',label:()=>avatar.riding?'Dismount':'Bicycle',disabled:()=>waterState.swimming||waterState.wading,up(){toggleBike();}}
+      ,{id:'hoop',label:()=>hoopKey?.label()??'Hoop',disabled:()=>!hoopKey?.label(),up(){hoopKey?.press();}}
     ]
   });
   function refreshVisibility() {
