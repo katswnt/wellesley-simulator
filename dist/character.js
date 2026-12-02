@@ -10,7 +10,7 @@ dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:n
 .outfit-desk .od-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,390px);grid-template-rows:auto minmax(0,1fr) auto;width:min(100%,960px);height:min(100%,690px);background:#f8f5e9;border:2px solid #0f3d8c;box-shadow:7px 7px 0 #0f3d8c2e;overflow:hidden}
 .outfit-desk .od-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:13px 20px 9px;border-bottom:1px solid #cdc9b8}
 .outfit-desk h2{margin:0;font:400 28px/1.1 Baskervville,Georgia,serif;color:#0f3d8c}
-.outfit-desk .od-head p{margin:0;font-size:13px;color:#4a5f8f}
+.outfit-desk .od-head p{margin:0;font-size:13px;font-weight:400;color:#4a5f8f}
 .outfit-desk .od-view{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid #cdc9b8;background:linear-gradient(#f8f5e9,#efe9d6)}
 .outfit-desk .od-stage{flex:1;min-height:0;position:relative;touch-action:pan-y;cursor:grab}
 .outfit-desk .od-stage canvas{display:block;width:100%;height:100%}
@@ -24,10 +24,10 @@ dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:n
 .outfit-desk .od-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
 .outfit-desk .od-swatch{min-height:38px;padding:0;aspect-ratio:1}
 .outfit-desk .od-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #f8f5e9,0 0 0 4px #0f3d8c}
-.outfit-desk .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:13px}
+.outfit-desk .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font:400 13px "DM Sans",Arial,sans-serif;letter-spacing:0;text-transform:none}
 .outfit-desk .od-own input{width:46px;height:32px;padding:0;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;cursor:pointer}
 .outfit-desk .od-pair{display:flex;gap:7px}.outfit-desk .od-pair button{flex:1}
-.outfit-desk .od-foot{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;padding:10px 18px;background:#0f3d8c}
+.outfit-desk .od-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#0f3d8c}
 .outfit-desk .od-foot button{background:transparent;border-color:#f8f5e9;color:#f8f5e9}
 .outfit-desk .od-foot .od-done{min-width:128px;background:#f8f5e9;color:#0f3d8c}
 .outfit-desk button:focus-visible,.outfit-desk input:focus-visible{outline:3px solid #a64a31;outline-offset:2px}
@@ -60,7 +60,7 @@ export function openCharacter({game,onClose}={}){
   const previous=document.activeElement;
   let outfit=cleanOutfit(game?.state?.outfit??loadOutfit()),preview=null,closed=false;
   const dialog=el('dialog','outfit-desk'),style=el('style','',css),card=el('section','od-card');
-  const head=el('header','od-head'),heading=el('h2','','Dress your explorer');
+  const head=el('div','od-head'),heading=el('h2','','Dress your explorer');
   heading.id='wellesley-outfit-title';dialog.setAttribute('aria-labelledby',heading.id);
   head.append(heading,el('p','','Choose a coat, a hat and scarf, and whether to carry the backpack.'));
   const view=el('div','od-view'),stage=el('div','od-stage'),status=el('span','od-status','Fetching the coat…');
@@ -114,7 +114,7 @@ export function openCharacter({game,onClose}={}){
   }
   student.onclick=()=>{setTzeMember(false);showSociety();};
   member.onclick=()=>{setTzeMember(true);showSociety();};showSociety();
-  const foot=el('footer','od-foot'),reset=button('Start over'),done=button('Done','od-done');
+  const foot=el('div','od-foot'),reset=button('Start over'),done=button('Done','od-done');
   foot.append(reset,done);card.append(head,view,form,foot);dialog.append(style,card);document.body.append(dialog);
   function close(){
     if(closed)return;
