@@ -127,9 +127,9 @@ for(const route of routes)assert.ok(visited.has(resolve(root,'.'+route,'index.ht
 for(const name of await readdir(resolve(root,'bundles')))await visit(resolve(root,'bundles',name));
 assert.ok(mapImported,'The world references the downloadable campus database');
 await access(resolve(root,'online/online.css'));
-await access(resolve(root,'assets/campus-aerial.avif'));
-await access(resolve(root,'assets/tower-court-stonework.webp'));
-await access(resolve(root,'assets/campus-aerial.webp'));
+// No third-party photograph ships: the atlas, the ground and Tower Court's stonework are drawn.
+for(const name of await readdir(resolve(root,'assets')))
+  assert.ok(!/^(?:photo-|campus-aerial|tower-court-stonework|tower-court-west-spandrels)/.test(name),name+' is an imported photograph');
 await access(resolve(root,'vendor/THREE-LICENSE.txt'));
 assert.ok(![...visited].some(f=>/\/worker\/|\/tests\/|node_modules/.test(f)));
 console.log('Release link, bundle, canonical, sitemap, asset and license checks passed.');

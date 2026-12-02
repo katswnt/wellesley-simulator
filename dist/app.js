@@ -23,18 +23,17 @@ for (const p of places) {
   pin.onclick=()=>choose(p.id);
   $('pins').append(pin);
 }
+let atlasDrawn=null;
 function loadAtlasPhoto(){
-  const image=$('mapArt');
-  if(!image.getAttribute('src')){
-    $('atlasAvif').srcset=$('atlasAvif').dataset.srcset;
-    image.src=image.dataset.src;
-  }
+  // The atlas sheet is drawn once from the map database.
+  atlasDrawn??=Promise.all([import('./map-data.js'),import('./drawn-map.js')])
+    .then(([source,chart])=>chart.paintAtlas($('mapArt'),source.geo)).catch(e=>{atlasDrawn=null;console.warn('Atlas unavailable',e);});
 }
 function choose(id) {
   selected=places.find(p=>p.id===id)||places[0];select.value=selected.id;
   const [,,lat,lon]=atlasMarkers[selected.id];
   $('photoCompare').href='./field-guide/#'+selected.id;
-  $('photoCompare').setAttribute('aria-label','See photographs of '+selected.name);
+  $('photoCompare').setAttribute('aria-label','Read about '+selected.name+' in the field guide');
   $('earthCompare').href='https://earth.google.com/web/search/'+lat+','+lon;
   $('earthCompare').setAttribute('aria-label','View '+selected.name+' in Google Earth');
   for(const pin of $('pins').children) {
@@ -176,7 +175,7 @@ dialog.addEventListener('close',()=>{
 $('guideTab').onclick=e=>{e.preventDefault();guide()};$('close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 $('help').onclick=showControls;
-$('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.com/katswint" target="_blank" rel="noopener">Kat Swint</a>.</p><p>An independent exploration of Wellesley College, inspired by Matthew Yu’s <a href="https://github.com/matthewyuart/stanford-simulator" target="_blank" rel="noopener">Stanford Simulator</a>.</p><p>The campus atlas, the 2D walking map and the 3D terrain use spring 2025 aerial photography from MassGIS. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
+$('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.com/katswint" target="_blank" rel="noopener">Kat Swint</a>.</p><p>An independent exploration of Wellesley College, inspired by Matthew Yu’s <a href="https://github.com/matthewyuart/stanford-simulator" target="_blank" rel="noopener">Stanford Simulator</a>.</p><p>The campus atlas and the 2D walking map are drawn from the map data. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
 function campusMap(){
   if(loading)return;
   minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
