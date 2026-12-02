@@ -15,9 +15,10 @@ export const hoopRadius=.45;
 // of turning at a run, `down` is wobble per metre descended beyond `free` m/s,
 // `air` is wobble per second off the ground and `ease` is what a steady roll
 // sheds each second. `rush` is wobble per second at a flat-out run, fading to none at
-// `steady` m/s, so a sprint has to be broken up. A fallen hoop takes `pickup` seconds within `reach` metres.
-export const hoopRules=Object.freeze({limit:1,turn:.65,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
-  pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5});
+// `steady` m/s, so a sprint has to be broken up. For `grace` seconds after a pick-up
+// the hoop cannot wobble, so turning back down the lane does not drop it again. A fallen hoop takes `pickup` seconds within `reach` metres.
+export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
+  pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5,grace:2});
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ease=(rate,dt)=>1-Math.exp(-rate*dt);
@@ -81,7 +82,7 @@ export function wobbleRate({turnRate=0,speed=0,descent=0,airborne=false},rules=h
 export function createHoopRun(course,rules=hoopRules) {
   const hoop={x:0,z:0,heading:0,spin:0,lean:0};
   const run={phase:'idle',time:0,wobble:0,falls:0,pickup:0,left:course.length,hoop};
-  let last=null,descent=0,sway=0;
+  let last=null,descent=0,sway=0,grace=0;
   const past=(gate,p)=>(p.x-gate.x)*gate.dx+(p.z-gate.z)*gate.dz;
   const through=(gate,a,b)=>past(gate,a)<0&&past(gate,b)>=0&&Math.abs((b.x-gate.x)*gate.dz-(b.z-gate.z)*gate.dx)<gate.half+1.5;
   const fit=s=>!s.riding&&!s.swimming&&!s.wading;
@@ -101,7 +102,7 @@ export function createHoopRun(course,rules=hoopRules) {
   }
   function reset() {
     run.phase='idle';run.time=run.wobble=run.falls=run.pickup=0;run.left=course.length;
-    last=null;descent=0;
+    last=null;descent=0;grace=0;
   }
   run.reset=reset;
   run.canTake=s=>run.phase==='idle'&&fit(s)&&!s.airborne&&Math.hypot(s.x-course.start.x,s.z-course.start.z)<rules.near;
@@ -123,7 +124,7 @@ export function createHoopRun(course,rules=hoopRules) {
       if(Math.hypot(s.x-hoop.x,s.z-hoop.z)>rules.reach)return null;
       run.pickup+=dt/rules.pickup;
       if(run.pickup<1)return null;
-      run.phase='rolling';run.pickup=0;run.wobble=rules.recovered;follow(s,null);
+      run.phase='rolling';run.pickup=0;run.wobble=rules.recovered;grace=rules.grace;follow(s,null);
       return 'up';
     }
     follow(s,dt);
@@ -136,7 +137,8 @@ export function createHoopRun(course,rules=hoopRules) {
     run.time+=dt;
     descent+=((before.y-s.y)/dt-descent)*ease(4,dt);
     const rate=wobbleRate({turnRate:turnTo(before.facing,s.facing)/dt,speed:s.speed,descent,airborne:s.airborne},rules);
-    run.wobble=Math.max(0,run.wobble+rate*dt);
+    grace=Math.max(0,grace-dt);
+    run.wobble=Math.max(0,run.wobble+(grace>0?Math.min(0,rate):rate)*dt);
     if(run.wobble>=rules.limit) {
       run.phase='down';run.falls++;run.pickup=0;run.wobble=rules.limit;hoop.lean=Math.PI/2;
       return 'fall';

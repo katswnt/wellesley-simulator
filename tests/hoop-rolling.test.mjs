@@ -200,6 +200,11 @@ test('a fallen hoop costs the seconds it takes to pick up, on a running clock',(
   assert.equal(run.phase,'rolling');
   assert.ok(run.wobble<hoopRules.limit/2,'the hoop is steadied');
   assert.ok(Math.hypot(run.hoop.x-by.x,run.hoop.z-by.z)<1.2);
+  // Turning right round at a run just after the pick-up does not drop it again.
+  const back={...by,speed:runPace};
+  for(let t=0;t<hoopRules.grace-.2;t+=frame){back.facing+=4*frame;assert.equal(run.step(frame,back),null,'the hoop fell during the grace');}
+  for(let t=0;t<3&&run.phase==='rolling';t+=frame){back.facing+=4*frame;run.step(frame,back);}
+  assert.equal(run.phase,'down','after the grace the same turn drops it');
 });
 
 test('a snatched turn or a jump drops the hoop',()=>{
