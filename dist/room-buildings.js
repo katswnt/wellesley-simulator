@@ -14,7 +14,7 @@ const residences = [
   ["dower-orchard", "Dower Hall and Orchard Apartments (historic)", 70, [374.43, 223.25], [358.21, 237.01], [355.06, 237.61], null, null],
   ["homestead-instead", "Homestead and Instead (historic)", 68, [445.0, 338.62], [431.69, 334.46], [428.73, 335.68], null, null],
   ["beebe-hall", "Beebe Hall", 40, [-226.08, -215.78], [-212.48, -230.44], [-209.28, -230.46], "beebe-hall", "Wheelchair access 8"],
-  ["cazenove-hall", "Cazenove Hall", 39, [-217.1, -284.38], [-186.4, -293.49], [-186.47, -296.69], "cazenove-hall", "Wheelchair access 38"],
+  ["cazenove-hall", "Cazenove Hall", 39, [-217.1, -284.38], [-210.638, -281.296], [-207.462, -281.597], "cazenove-hall", null],
   ["munger-hall", "Munger Hall", 52, [-28.12, -281.25], [-46.08, -301.09], [-46.16, -304.29], "munger-hall", "Wheelchair access 25"],
   ["pomeroy-hall", "Pomeroy Hall", 42, [-153.87, -287.15], [-143.5, -257.59], [-143.43, -254.39], "pomeroy-hall", null],
   ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], [-147.61, -231.17], [-150.81, -231.15], "shafer-hall", "Wheelchair access 39"],

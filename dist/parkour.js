@@ -40,11 +40,11 @@ function roofTriangles(scene) {
 function geometry(world,data) {
   const areas=new Grid(24), walls=new Grid(14);
   let roofAt;
-  function add(poly,holes,top,slope=0,survey=null) {
+  function add(poly,holes,top,slope=0,survey=null,soffit=null) {
     if(poly.length<3) return;
     let low=top,high=top;
     if(survey)for(let i=1;i<survey.v.length;i+=3){const y=survey.v[i]/10;low=Math.min(low,y);high=Math.max(high,y);}
-    const area={poly,holes,top,slope,surveyed:Boolean(survey),low,high},[x0,z0,x1,z1]=extent(poly);
+    const area={poly,holes,top,slope,surveyed:Boolean(survey),low,high,soffit},[x0,z0,x1,z1]=extent(poly);
     areas.add(area,[x0-1,z0-1,x1+1,z1+1]);
     for(const [r,ring] of [poly,...holes].entries()) {
       const signed=ring.reduce((sum,a,i)=>{const b=ring[(i+1)%ring.length];return sum+a[0]*b[1]-b[0]*a[1];},0);
@@ -63,7 +63,7 @@ function geometry(world,data) {
     const floor=poly.reduce((sum,p)=>sum+world.groundHeight(...p),0)/poly.length;
     const [l,n,r,s]=extent(poly),h=Math.max(3.8,Number(b.height)||((r-l)*(s-n)<140?5:11));
     const modern=/science center|davis museum|jewett|campus center|sport|global flora|greenhouses|physical plant|services|parking facility|distribution/i.test(b.name||'');
-    add(poly,b.holes??[],b.roofY??floor+h+.06,b.roofY!=null||modern?0:.79,b.roofSurvey);
+    add(poly,b.holes??[],b.roofY??floor+h+.06,b.roofY!=null||modern?0:.79,b.roofSurvey,b.soffit);
     for(const v of b.volumes??[]) {
       const top=v.roofY??(floor+v.height);
       if(top>floor+h+.1) add(v.poly,[],top);
@@ -89,7 +89,7 @@ function geometry(world,data) {
   function footprint(x,z,feetY) {
     if(world.passageAt?.(x,z,feetY))return null;
     let solid=false,top=-Infinity;
-    for(const a of areas.at(x,z)) if(within(a,x,z)) {
+    for(const a of areas.at(x,z)) if((a.soffit==null||feetY+1.6>a.soffit)&&within(a,x,z)) {
       // Far below the eaves, the footprint alone resolves the facade.
       // Defer the roof-triangle index until the player actually reaches a roof.
       if(feetY+.60<a.low) return a.low;
@@ -122,7 +122,7 @@ function geometry(world,data) {
     if(world.passageAt?.(x,z,y))return null;
     let best=null,dMin=withinRange;
     for(const w of walls.at(x,z)) {
-      if(w.area.high<y+.24 || (preferred && w.area!==preferred)) continue;
+      if(w.area.soffit!=null&&y+1.6<=w.area.soffit || w.area.high<y+.24 || (preferred && w.area!==preferred)) continue;
       const [a,b]=foot(x,z,w.a,w.b), dx=x-a,dz=z-b;
       const distance=Math.hypot(dx,dz);
       if(distance>dMin || dx*w.nx+dz*w.nz<-.18) continue;
