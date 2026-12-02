@@ -2,7 +2,7 @@
 
 The avatar, bicycle and multiplayer implementation derive from the [Stanford Simulator](https://stanfordsimulator.com/). That code remains its author’s, and this notice grants no rights over it.
 
-Three.js r160 and its geometry utility are distributed under the [MIT license](dist/vendor/THREE-LICENSE.txt). The simulator title, menu and HUD use Inter Light by the Inter Project Authors. The atlas and field guide use Baskervville and DM Sans. All three typefaces are distributed under the SIL Open Font License 1.1. [Inter license](dist/assets/inter-license.txt) · [Baskervville license](dist/assets/baskervville-license.txt) · [DM Sans license](dist/assets/dm-sans-license.txt)
+Three.js r160 and its geometry utility are distributed under the [MIT license](dist/vendor/THREE-LICENSE.txt). The first screen, HUD, atlas and field guide use Baskervville and DM Sans. Both typefaces are distributed under the SIL Open Font License 1.1. [Baskervville license](dist/assets/baskervville-license.txt) · [DM Sans license](dist/assets/dm-sans-license.txt)
 
 The campus database is available in full in [map-data.js](dist/map-data.js). OpenStreetMap contributors are credited under ODbL 1.0. Survey sources, processing, uncertainties and attribution are documented in [DATA-SOURCES.md](DATA-SOURCES.md).
 

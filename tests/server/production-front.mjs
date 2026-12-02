@@ -40,7 +40,7 @@ assert.ok(bundle,'entry uses a production bundle');
 const chunk=await get(bundle,/javascript/);
 assert.match(chunk.headers.get('cache-control')||'',/immutable/);
 await chunk.arrayBuffer();
-for(const [path,type] of [['/assets/title-campus.webp',/^image\/webp/],['/assets/inter-light.woff2',/woff2/],['/online/online.css',/^text\/css/]]){
+for(const [path,type] of [['/assets/title-campus.webp',/^image\/webp/],['/assets/baskervville.woff2',/woff2/],['/online/online.css',/^text\/css/]]){
   const response=await get(path,type);
   const etag=response.headers.get('etag');
   assert.ok(etag,path+' supports revalidation');

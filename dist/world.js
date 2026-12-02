@@ -22,7 +22,7 @@ import { buildCampus } from './campus-buildings.js';
 import { makeGrounds } from './campus-grounds.js';
 import {createCampusBatchCulling} from './campus-batch-culling.js';
 import {addEntranceInlay} from './entrance-inlay-3d.js';
-import { createTitleTour } from './title-tour.js';
+import {buildWalks,createCampusReel} from './campus-reel.js';
 import {campusStairHeight,stairBarrier} from './campus-stairs.js';
 import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,jewettColonnade,porchPassage,porchHeight} from './campus-passages.js';
 
@@ -186,13 +186,18 @@ export function createWorld(container, context) {
     if(next!==automaticScale) {automaticScale=next;resize();}
     frameCount=0;sampleTime=0;
   }
-  const tour=createTitleTour(camera,geo.landmarks,hAt,tower.position);
+  // The reel keeps a stride clear of walls and out of the water.
+  const tour=createCampusReel(camera,buildWalks(geo,(x,z)=>canWalk(x,z)&&!rooted(x,z,1.5)),hAt);
+  let shotSeconds=20,fadeSeconds=1.6;
   let tourFrame=false,renderedShot=-1,pendingShot=-1,secondsIntoShot=0;
   let still=null,stillContext=null;
   function titleView(elapsed=0) {
-    if(camera.fov!==60){camera.fov=60;camera.updateProjectionMatrix();}
+    // A phone held upright sees a narrow slice, so widen its lens.
+    const fov=camera.aspect<1?70:56;
+    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
     const shot=tour(elapsed);
-    tourFrame=true;pendingShot=shot.sequence;secondsIntoShot=shot.phase;
+    if(!shot)return '';
+    tourFrame=true;pendingShot=shot.sequence;secondsIntoShot=shot.phase;shotSeconds=shot.seconds;fadeSeconds=shot.fade;
     return shot.name;
   }
   function cacheOutgoingFrame() {
@@ -224,13 +229,13 @@ export function createWorld(container, context) {
     cullBatches(camera);renderer.render(scene,camera);
     // Capture immediately after WebGL draws, before its back buffer is discarded.
     // Once per cut keeps the transfer off the normal animation path.
-    if(tourFrame&&secondsIntoShot>11.65&&cachedShot!==pendingShot) {
+    if(tourFrame&&secondsIntoShot>shotSeconds-.35&&cachedShot!==pendingShot) {
       cacheOutgoingFrame();cachedShot=pendingShot;
     }
     if(still) {
-      const fade=tourFrame&&cachedShot>=0&&cachedShot===pendingShot-1&&secondsIntoShot<.72&&renderedShot>=0;
+      const fade=tourFrame&&cachedShot>=0&&cachedShot===pendingShot-1&&secondsIntoShot<fadeSeconds&&renderedShot>=0;
       still.style.display=fade?'block':'none';
-      if(fade)still.style.opacity=String(1-secondsIntoShot/.72);
+      if(fade)still.style.opacity=String(1-secondsIntoShot/fadeSeconds);
     }
     renderedShot=tourFrame?pendingShot:-1;
     if(!tourFrame)cachedShot=-1;
