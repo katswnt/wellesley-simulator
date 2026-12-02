@@ -53,14 +53,20 @@ export function paintAtlas(canvas,geo,pixels=3000) {
   fill((geo.greens??[]).filter(f=>!field(f)),sheet.lawn);fill((geo.greens??[]).filter(field),sheet.field);
   const dem=geo.dem;
   if(dem){
-    // Relief: each survey cell is lit from the north-west.
-    const {cols,rows,step,heights}=dem;
-    for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
-      const n=j*cols+i,rise=(heights[n+1]-heights[n]+heights[n+cols]-heights[n])/step;
-      const lit=Math.max(-1,Math.min(1,rise*2.4));
-      if(Math.abs(lit)<.04)continue;
-      g.fillStyle=lit>0?'rgba(255,253,240,'+(lit*.34).toFixed(3)+')':'rgba(52,62,84,'+(-lit*.20).toFixed(3)+')';
-      g.fillRect(dem.x+i*step,dem.z+j*step,step+.4,step+.4);
+    // Relief: one texel per survey cell, lit from the north-west and smoothed as it is scaled up.
+    const {cols,rows,step,heights}=dem,relief=canvas.ownerDocument?.createElement('canvas');
+    const pen=relief?.getContext('2d');
+    if(pen){
+      relief.width=cols-1;relief.height=rows-1;
+      const shade=pen.createImageData(cols-1,rows-1);
+      for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
+        const n=j*cols+i,rise=(heights[n+1]-heights[n]+heights[n+cols]-heights[n])/step;
+        const lit=Math.max(-1,Math.min(1,rise*2.4));
+        shade.data.set(lit>0?[255,253,240,lit*107]:[52,62,84,-lit*66],(j*(cols-1)+i)*4);
+      }
+      pen.putImageData(shade,0,0);
+      g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+      g.drawImage(relief,dem.x,dem.z,(cols-1)*step,(rows-1)*step);
     }
     g.beginPath();traceContours(g,dem);
     g.strokeStyle=sheet.contour;g.globalAlpha=.3;g.lineWidth=.75;g.stroke();g.globalAlpha=1;

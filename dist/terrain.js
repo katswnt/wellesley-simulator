@@ -94,17 +94,17 @@ export function paintGround(geo,size=2048) {
   g.fillStyle=tone(1,1,1);g.fillRect(0,0,cv.width,cv.height);
   g.setTransform(k,0,0,k,-west*k,-north*k);g.lineJoin='round';
   const outline=f=>{g.beginPath();f.poly.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();};
-  // A wide faint margin under the full tone feathers each edge.
+  // Faint margins of decreasing width under the full tone feather each edge.
   const lay=(features,color,soft)=>{
-    for(const [alpha,width] of [[.42,soft],[1,0]]){
+    for(const [alpha,width] of [[.22,soft*3],[.3,soft*2],[.42,soft],[1,0]]){
       g.globalAlpha=alpha;g.fillStyle=g.strokeStyle=color;g.lineWidth=width;
       for(const f of features){outline(f);g.fill();if(width)g.stroke();}
     }
     g.globalAlpha=1;
   };
   const {fields,lawns}=groundPaintKinds(geo);
-  lay(geo.woods,tone(.74,.80,.72,.82),11);
-  lay(lawns,tone(1.10,1.13,.90,.80),6);
+  lay(geo.woods,tone(.78,.83,.74,.8),12);
+  lay(lawns,tone(1.03,1.09,.88,.8),5);
   lay(fields,tone(.93,1.12,.84,.92),3);
   // Mowing bands follow the first edge of each playing field.
   for(const f of fields){
@@ -175,7 +175,7 @@ export function buildTerrain(scene,geo) {
       float mottling=sin(p.x*.66+p.y*.39+sin(p.y*.81))*sin(p.y*.59-p.x*.22);
       float grass=sin(p.x*4.1+p.y*3.8)*sin(p.x*2.9-p.y*4.8);
       float distanceFade=1.-smoothstep(15.,130.,length(cameraPosition-vCampusPosition));
-      diffuseColor.rgb *= 1.+.037*mottling+.018*grass*distanceFade;
+      diffuseColor.rgb *= 1.+.055*mottling+.028*grass*distanceFade;
     `);
   };
   const stairLawn=lawnMaterial.clone();

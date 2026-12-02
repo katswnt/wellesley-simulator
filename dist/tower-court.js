@@ -50,8 +50,84 @@ function fenestration() {
   return map;
 }
 
+// Carved limestone is drawn, not photographed. Each sunk shape is filled
+// twice, the second pass slipped down, so its upper lip stays in shadow.
+const carvedTiles={frieze:[0,0,512,128],arcade:[0,128,512,128],shield:[0,256,256,128],pair:[256,256,256,128]};
+function stonework() {
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=384;
+  const g=canvas.getContext('2d'),rng=seeded(1915),TAU=Math.PI*2;
+  g.fillStyle=stone;g.fillRect(0,0,512,384);
+  for(let i=0;i<700;i++){
+    g.fillStyle=rng()>.5?'#e7ddc9':'#d1c5af';g.globalAlpha=.4;g.fillRect(rng()*512,rng()*384,2+rng()*6,1+rng()*2);
+  }
+  g.globalAlpha=1;
+  const sink=path=>{
+    g.save();g.beginPath();path();g.clip();g.fillStyle='#8d8170';g.fill();
+    g.translate(0,3.2);g.beginPath();path();g.fillStyle='#b3a792';g.fill();g.restore();
+  };
+  const frame=(x,y,w,h)=>{
+    g.lineWidth=3;g.strokeStyle='#a79b87';g.strokeRect(x+3.5,y+3.5,w-7,h-7);
+    g.lineWidth=1.2;g.strokeStyle='#f1e8d5';g.strokeRect(x+6.5,y+6.5,w-13,h-13);
+  };
+  const disc=(x,y,r)=>{g.moveTo(x+r,y);g.arc(x,y,r,0,TAU);};
+  const lozenge=(x,y,r)=>{g.moveTo(x,y-r);g.lineTo(x+r*.72,y);g.lineTo(x,y+r);g.lineTo(x-r*.72,y);g.closePath();};
+  const boss=(x,y,r)=>{g.beginPath();disc(x,y,r);g.fillStyle='#e9e0cc';g.fill();g.lineWidth=1;g.strokeStyle='#978b78';g.stroke();};
+  const quatrefoil=(x,y,r)=>{
+    g.beginPath();disc(x,y,r*2.05);g.lineWidth=2.5;g.strokeStyle='#a79b87';g.stroke();
+    sink(()=>{for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])disc(x+a*r*.9,y+b*r*.9,r);});
+    boss(x,y,r*.34);
+  };
+  // Frieze of four quatrefoils between small sunk lozenges.
+  frame(0,0,512,128);
+  for(let i=0;i<4;i++)quatrefoil(64+i*128,64,19);
+  for(let i=1;i<4;i++)sink(()=>lozenge(i*128,64,11));
+  // Blind arcade: eight cusped lancets under the parapet.
+  frame(0,128,512,128);
+  for(let i=0;i<8;i++){
+    const x0=i*64+11,x1=i*64+53,mid=i*64+32;
+    sink(()=>{
+      g.moveTo(x0,244);g.lineTo(x0,186);g.quadraticCurveTo(x0+2,154,mid,143);
+      g.quadraticCurveTo(x1-2,154,x1,186);g.lineTo(x1,244);g.closePath();
+    });
+    g.fillStyle=stone;g.beginPath();disc(x0-1,184,8.5);disc(x1+1,184,8.5);g.fill();
+    g.fillRect(mid-1.5,196,3,48);
+  }
+  // Shield between lozenges, for the spandrel under a paired window.
+  frame(0,256,256,128);
+  for(const x of [46,210]){sink(()=>lozenge(x,320,30));g.beginPath();lozenge(x,321,13);g.fillStyle='#e4dac5';g.fill();}
+  sink(()=>{g.moveTo(98,276);g.lineTo(158,276);g.lineTo(158,318);g.quadraticCurveTo(158,352,128,366);g.quadraticCurveTo(98,352,98,318);g.closePath();});
+  g.beginPath();g.moveTo(104,282);g.lineTo(152,282);g.lineTo(152,317);g.quadraticCurveTo(152,346,128,358);g.quadraticCurveTo(104,346,104,317);g.closePath();
+  g.fillStyle='#e9e0cc';g.fill();g.lineWidth=1.5;g.strokeStyle='#8d8170';g.stroke();
+  g.beginPath();g.moveTo(106,306);g.lineTo(128,322);g.lineTo(150,306);g.lineWidth=5;g.strokeStyle='#b3a792';g.stroke();
+  // Two quatrefoils for the narrower side spandrels.
+  frame(256,256,256,128);
+  for(const x of [322,446])quatrefoil(x,320,20);
+  sink(()=>lozenge(384,320,13));
+  const carving=new T.CanvasTexture(canvas);carving.colorSpace=T.SRGBColorSpace;carving.anisotropy=4;
+  // Ashlar courses repeat every 1.8 m: four 45 cm courses of 90 cm blocks.
+  const blocks=document.createElement('canvas');blocks.width=blocks.height=128;
+  const a=blocks.getContext('2d');
+  for(let row=0;row<4;row++)for(let col=-1;col<2;col++){
+    const x=col*64+(row%2)*32,y=row*32;
+    a.fillStyle=['#d9ceb8','#e2d8c4','#d5c9b3','#ded3be'][(row*3+col+4)%4];a.fillRect(x,y,64,32);
+    a.fillStyle='#b9ad98';a.fillRect(x,y,1.5,32);a.fillRect(x,y,64,1.5);
+    a.fillStyle='#ece3cf';a.fillRect(x+1.5,y+1.5,62.5,1);
+  }
+  const coursing=new T.CanvasTexture(blocks);coursing.colorSpace=T.SRGBColorSpace;coursing.anisotropy=4;
+  coursing.wrapS=coursing.wrapT=T.RepeatWrapping;
+  return {carving,coursing};
+}
+
 export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs}) {
-  const windows=new Batch();
+  const windows=new Batch(),carved=new Batch(),coursed=new Batch();
+  // A carved tile set on a facade frame, and coursed ashlar laid over a plain stone panel.
+  function carve(f,kind,a,b,lo,hi,d){
+    const [x,y,w,h]=carvedTiles[kind],l=(x+1)/512,r=(x+w-1)/512,t=1-(y+1)/384,u=1-(y+h-1)/384;
+    f.panel(carved,a,b,lo,hi,'#ffffff',d,[[l,u],[r,u],[r,t],[l,t]]);
+  }
+  function course(f,a,b,lo,hi,d){
+    f.panel(coursed,a,b,lo,hi,'#ffffff',d,[[a/1.8,lo/1.8],[b/1.8,lo/1.8],[b/1.8,hi/1.8],[a/1.8,hi/1.8]]);
+  }
   function points(a){return a.map(([u,y,v])=>pt(u,y,v));}
   function quad(batch,a,color,uv){batch.quad(...points(a),color,uv);}
   function tri(batch,a,color,uv){batch.tri(...points(a),color,uv);}
@@ -81,14 +157,6 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   function cap(u,v,half,lo,hi,color){
     const sq=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[u+a*half,lo,v+b*half]);
     for(let i=0;i<4;i++)tri(trim,[sq[i],sq[(i+1)%4],[u,hi,v]],color);
-  }
-  function placePhotograph(batch,name,file){
-    const map=new T.Texture();map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
-    const mesh=batch.mesh(scene,map);mesh.name=name;mesh.visible=false;
-    const picture=new Image();
-    picture.onload=()=>{map.image=picture;map.needsUpdate=true;mesh.visible=true;};
-    map.addEventListener('dispose',()=>{picture.onload=null;});
-    picture.src='./assets/'+file;
   }
   function ridge(u0,v0,u1,v1,eave,peak,alongZ,hips=0){
     if(building.roofSurvey)return;
@@ -217,9 +285,8 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     }
     f.panel(trim,center-half*.58,center+half*.58,base+(top-base)*.43,base+(top-base)*.43+.15,stone,depth+.04);
   }
-  // Coped steps rise from both corners to a narrower triangular gable. The
-  // south-facing panorama exposes the whole west face and the east silhouette.
-  function endElevation(u,v,w,ridgeAt,photographed=false){
+  // Coped steps rise from both corners to a narrower triangular gable.
+  function endElevation(u,v,w,ridgeAt){
     const f=face(u,v,1,0,0,1),c=ridgeAt-u,base=60.68,top=66.55;
     f.panel(bricks,0,w,47.65,base,masonry,.08,[[0,0],[w/3,0],[w/3,4.5],[0,4.5]]);
     for(const end of [0,w]){
@@ -245,27 +312,23 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       for(const y of [57.72,59.81,60.77])f.panel(trim,l,r,y,y+.27,stone,.41);
       for(const y of [48.28,51.68,55.10])f.window(win,y,1.03,2.10,'single',.42);
     }
-    // Build the paired windows and carved stone spandrels on both facades. The
-    // unoccluded central part of the western facade also has its own photograph.
+    // Paired windows on both facades, each under a carved limestone spandrel:
+    // a shield at the centre and quatrefoils to either side.
     for(const y of [48.25,51.68,55.10]){
-      for(const t of [left+.70,c,right-.70])f.window(t,y,1.48,2.05,'pair',.17);
-      f.panel(trim,c-.84,c+.84,y+2.11,y+3.00,stone,.20);
-      for(const t of [-.43,0,.43]){
-        const h=y+2.54;
-        quad(trim,[f.at(c+t-.16,h,.23),f.at(c+t,h+.20,.23),f.at(c+t+.16,h,.23),f.at(c+t,h-.20,.23)],outerStone);
+      for(const t of [left+.70,c,right-.70]){
+        const half=t===c?.84:.74;
+        f.window(t,y,1.48,2.05,'pair',.17);
+        f.panel(trim,t-half,t+half,y+2.11,y+3.00,stone,.20);
+        carve(f,t===c?'shield':'pair',t-half+.03,t+half-.03,y+2.14,y+2.97,.215);
       }
     }
     f.panel(trim,left,right,58.36,60.94,stone,.15);
+    course(f,left,right,58.36,60.94,.162);
     for(const t of [left+.75,c,right-.75])f.window(t,58.58,1.48,2.08,'pair',.22);
     f.window(c,62.02,w*.23,1.92,'four',.20);
     f.panel(trim,c-1.12,c+1.12,64.77,65.04,stone,.18);
-    if(photographed&&typeof Image!=='undefined'){
-      const panel=new Batch();
-      f.panel(panel,left,right,48.14,64.36,'#ffffff',.27,[[0,0],[1,0],[1,1],[0,1]]);
-      placePhotograph(panel,'Tower Court west gable carved spandrels','tower-court-west-spandrels.webp');
-    }
   }
-  endElevation(-21.55,44.88,15.45,-12.3,true);endElevation(23.68,45.81,14.0,31.7);
+  endElevation(-21.55,44.88,15.45,-12.3);endElevation(23.68,45.81,14.0,31.7);
   function roofDormer(f,t,e,w){
     const faceY=e-.08,shoulder=e+1.75,top=e+3.25;
     f.panel(bricks,t-w/2,t+w/2,faceY,shoulder,masonry,.09);
@@ -299,8 +362,13 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     }
     for(const t of [4.65,8.2,11.8]){
       f.panel(trim,t-1.70,t+1.70,47.65,69.6,stone,.12);
+      course(f,t-1.70,t+1.70,54.08,69.6,.132);
       const [x,,z]=f.at(t,0,.41);
       box(x,z,3.10,.7,47.6,54.08,stone);
+      course(f,t-1.55,t+1.55,47.6,54.08,.772);
+      // Quatrefoil friezes fill the spandrels between the window tiers.
+      for(const [lo,hi] of [[57.07,57.75],[60.42,61.09],[63.76,64.60]])carve(f,'frieze',t-1.36,t+1.36,lo,hi,.262);
+      carve(f,'arcade',t-1.52,t+1.52,68.55,69.52,.262);
       for(const y of [48.45,53.64])box(x,z,3.30,.90,y,y+.29,shadow);
       f.window(t,48.75,2.79,4.65,'long',.81);
       for(const y of [54.65,58.0,61.34]){
@@ -323,21 +391,6 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     }
   }
   towerFace(17.42,1);towerFace(-.34,-1);
-  // The three south-facing bays are visible head-on in Daderot's public-domain panorama.
-  // Split the rectified stonework around the projecting piers and lower oriels.
-  if(typeof Image!=='undefined'){
-    const south=face(.5,17.42,1,0,0,1),panels=new Batch();
-    const bayEdges=[2.76,6.41,10.02,13.58];
-    const u=t=>(t-bayEdges[0])/(bayEdges[3]-bayEdges[0]);
-    for(let bay=0;bay<3;bay++){
-      const l=bayEdges[bay]+.065,r=bayEdges[bay+1]-.065;
-      for(const [bottom,top,v0,v1,depth] of [[48.56,54.28,0,.285,.85],[54.43,69.60,.285,1,.37]]){
-        south.panel(panels,l,r,bottom,top,'#ffffff',depth,[[u(l),v0],[u(r),v0],[u(r),v1],[u(l),v1]]);
-      }
-    }
-    placePhotograph(panels,'Tower Court photographed limestone bays','tower-court-stonework.webp');
-  }
-
   for(const [u,dir] of [[.5,-1],[16.9,1]]){
     const f=face(u,-.34,0,1,dir,0);
     f.panel(bricks,0,17.76,60.8,70.03,masonry,.015,[[0,0],[5.73,0],[5.73,2.97],[0,2.97]]);
@@ -432,6 +485,9 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   addTowerFigure(trim,ground);
   const windowMesh=windows.mesh(scene,fenestration());
   if(windowMesh)windowMesh.name='Tower Court stone-mullioned windows';
+  const {carving,coursing}=stonework();
+  const carvedMesh=carved.mesh(scene,carving),coursedMesh=coursed.mesh(scene,coursing);
+  carvedMesh.name='Tower Court carved limestone spandrels';coursedMesh.name='Tower Court coursed limestone bays';
 
   // The restoration contractor's courtyard photographs show low shrubs at the
   // bases of the western range and central tower. These share the trim batch.
