@@ -1,6 +1,6 @@
 # Credits and reuse
 
-The avatar, bicycle and multiplayer implementation derive from Matthew Yu’s [Stanford Simulator](https://github.com/matthewyuart/stanford-simulator/tree/25970309eb785515170f3c34854df623cf026978). The project owner reports obtaining Matthew’s permission to reuse his code for this Wellesley adaptation. No general open-source license for that repository was present in the reference checkout. This notice records the stated permission and does not grant additional rights over his code.
+The avatar, bicycle and multiplayer implementation derive from the [Stanford Simulator](https://stanfordsimulator.com/). That code remains its author’s, and this notice grants no rights over it.
 
 Three.js r160 and its geometry utility are distributed under the [MIT license](dist/vendor/THREE-LICENSE.txt). The simulator title, menu and HUD use Inter Light by the Inter Project Authors. The atlas and field guide use Baskervville and DM Sans. All three typefaces are distributed under the SIL Open Font License 1.1. [Inter license](dist/assets/inter-license.txt) · [Baskervville license](dist/assets/baskervville-license.txt) · [DM Sans license](dist/assets/dm-sans-license.txt)
 

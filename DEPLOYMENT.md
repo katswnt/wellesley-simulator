@@ -2,23 +2,13 @@
 
 The production hostname is `wellesleysimulator.katswint.com`. The homepage, field guide, residence directory, learning-space directory, society-house directory and campus structure checklist each declare a canonical URL on this hostname. The homepage supplies Google with the preferred site name “Wellesley Simulator” through `WebSite` structured data and `og:site_name`. The sitemap lists all six pages. The five guides work without JavaScript and link to the corresponding simulator destinations.
 
-## Current Sites deployment
+## Current deployment
 
-Sites serves the simulator at its custom hostname over HTTPS. The domain and its certificate are active. Squarespace Domains manages the DNS zone. The table records the DNS values supplied for setup, with names relative to `katswint.com`. [Play Wellesley Simulator](https://wellesleysimulator.katswint.com/) · [Sites address](https://wellesley-campus-simulator.kathryn-swint.chatgpt.site/)
+Vercel serves the simulator at its custom hostname over HTTPS, from the `main` branch of this repository. Each push to `main` publishes, and every other branch gets its own preview address. Squarespace Domains manages the DNS zone. The `wellesleysimulator` CNAME record points to the target shown for this project under **Settings → Domains** in Vercel. Only one CNAME target can be active for the hostname. [Play Wellesley Simulator](https://wellesleysimulator.katswint.com/)
 
-| Type | Host | Value |
-| --- | --- | --- |
-| CNAME | `wellesleysimulator` | `custom-domains.chatgpt.site.` |
-| TXT | `_openai-site-verification.wellesleysimulator` | `openai-site-verification=ciinMkszXrtPtMgRxxa-uIY-B4rTYwb9hI9miMvGwjI` |
-| TXT | `_cf-custom-hostname.wellesleysimulator` | `b6983dfd-6ab3-4a0d-bcf1-d37db63b138c` |
+The repository's `vercel.json` sets `npm run build`, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. Multiplayer uses a separate Cloudflare deployment target described in [worker/README.md](worker/README.md).
 
-To view the records in Squarespace, open **katswint.com → DNS → DNS Settings → Custom records**. The CNAME points the subdomain to Sites. Sites supplies the TXT challenges used for verification.
-
-The static Sites deployment applies the content security and referrer policies embedded in the HTML. Response-header rules in `vercel.json` apply when Vercel serves the build.
-
-## Vercel hosting
-
-The repository includes a `vercel.json` with `npm run build`, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. Import the repository in Vercel or deploy the checkout from an authenticated Vercel CLI. Select the project root. Add `wellesleysimulator.katswint.com` in the project's Domains settings and use the DNS records returned by Vercel for that project. Only one CNAME target can be active for the hostname. Multiplayer uses a separate Cloudflare deployment target described in [worker/README.md](worker/README.md).
+The site moved from Sites to Vercel on December 2, 2026. The two TXT records created for Sites, `_openai-site-verification.wellesleysimulator` and `_cf-custom-hostname.wellesleysimulator`, are no longer used and can be deleted.
 
 ## Search Console
 

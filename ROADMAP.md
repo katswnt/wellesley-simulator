@@ -38,6 +38,22 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] Window and door placement on every College building, matched to references.
 - [ ] Clipping: no geometry intersecting or showing through where it should not.
 
+### Work list from the scripted audit
+
+`node tools/exterior-checks.mjs` measures every College footprint on five counts and prints the table worst first. `tests/exterior-checks.test.mjs` pins today's numbers as ceilings, so a fix lowers a ceiling and nothing can get worse unnoticed. The readings below are inferred from the numbers and have not been confirmed by eye.
+
+- [ ] Wang Campus Center: the cladding is drawn about 1.3 m inside the collision outline on almost every side.
+- [ ] Shakespeare House: drawn about 1.5 m inside its collision outline on most sides.
+- [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
+- [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 36 window sills dip below the ground.
+- [ ] Bates, Freeman and McAfee: 51 window sills below the ground on the sloping site; drawn links or canopies without collision.
+- [ ] Cheever House (never reviewed): part of the footprint has no walls drawn, and nine windows have no wall behind them.
+- [ ] Shepard House (never reviewed): a drawn wing or porch stands about 4.4 m outside the collision outline.
+- [ ] Weaver House (never reviewed): trim drawn inside and outside the outline; 11 window sills in the ground.
+- [ ] Hazard Quad halls: 9 to 17 top-row window heads on each hall have no wall behind them.
+- [ ] The remaining 30 or so buildings with smaller counts, including the 34 footprints no earlier review covered.
+- [ ] Entrances: doors can be found by script on only 19 of the 72 footprints. Give every exterior one entrance table, read by both the walk-in points and the drawing code, so the rest can be checked.
+
 ### Buildings
 
 - [ ] French House (La Maison Française), built accurately: from the paved forecourt, the asymmetric brown roof, chimney and projecting windows of the College's October 2017 photograph; then the carriage house against its own references. [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
@@ -100,7 +116,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Project
 
-- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is used by permission and cannot be relicensed; `NOTICES.md` already records that.
+- [ ] No licence file. Choose a licence for the original code. The avatar, bicycle and multiplayer code derived from Stanford Simulator is not the owner's to relicense; `NOTICES.md` credits it.
 - [ ] No automated checks. Tests, build and release checks run only by hand.
 
 ## Easter eggs
