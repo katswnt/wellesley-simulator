@@ -12,6 +12,7 @@ import {modeledEntrances,davisEntrancePassage} from '../dist/modeled-entrances.j
 import {nearestPortal,roomEntrance,walkInRoom,roomsIn} from '../dist/room-directory.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {crossesThreshold} from '../dist/walk-in.js';
+import {parkour as campusWalker,rules as campusRules,walk as campusWalk} from './support/campus-walker.mjs';
 
 function along(p,depth){
   const dx=p.arrival[0]-p.door[0],dz=p.arrival[1]-p.door[1],l=Math.hypot(dx,dz);
@@ -45,18 +46,35 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
       const {x,z}=along(p,depth),nearest=nearestPortal(x,z);
       assert.equal(nearest?.building.id,p.buildingId,JSON.stringify(p.door)+' resolves to wrong building');
       assert.deepEqual(nearest.door,p.door,'another door intercepted '+p.door+' at depth '+depth);
-      assert.ok(walker.canOccupy(x,z,grounded(x,z)),JSON.stringify(p.door)+' has a blocked approach at '+depth);
+      const onWeaverSteps=p.buildingId==='weaver-house';
+      assert.ok(onWeaverSteps?campusWalker.canOccupy(x,z,campusRules.hAt(x,z)):walker.canOccupy(x,z,grounded(x,z)),JSON.stringify(p.door)+' has a blocked approach at '+depth);
     }
     assert.equal(crossesThreshold(p,along(p,1.52),along(p,1.32)),true);
     assert.equal(crossesThreshold(p,along(p,1.32),along(p,1.52)),false);
   }
+});
+
+test('Weaver keeps its mapped accessibility pin separate from the photographed front steps',()=>{
+  const mapped=roomBuildingById.get('weaver-house');
+  const steps=modeledEntrances.find(p=>p.buildingId==='weaver-house');
+  assert.deepEqual(mapped.door,[265.38,281.48]);
+  assert.deepEqual(mapped.arrival,[265.42,278.28]);
+  assert.equal(mapped.mapRamp,'Wheelchair access 1');
+  assert.equal(steps.approachLabel,'Walk in by the front steps');
+  assert.equal(steps.mapRamp,undefined);
+  assert.deepEqual(nearestPortal(...steps.arrival).door,steps.door);
+  assert.deepEqual(nearestPortal(...mapped.arrival).door,mapped.door);
+  assert.deepEqual(nearestPortal(263.6,280.3).door,steps.door);
+  const landing=[263.56,282.60];
+  assert.ok(campusWalk([steps.arrival,landing]).open);
+  assert.ok(campusWalk([landing,steps.arrival]).open);
 });
 
 test('the visible green Beebe arch and the mapped ramp both admit walkers to the hallway',()=>{

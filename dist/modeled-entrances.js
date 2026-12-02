@@ -1,11 +1,15 @@
 import {pendletonQuadDoor} from './pendleton-site.js';
 import {kaoUpperEntrance} from './kao-site.js';
+import {weaverEntry,onWeaverFrontSteps} from './weaver-entry-site.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
 // science-exteriors.js, wang-campus-center.js and davis-museum.js. Door and
 // arrival are [east,south] metres in the shared map reference frame. College
 // ramp pins remain separate entrances; one building can be entered from either.
 export const modeledEntrances=[
+  // The photographed north porch has steps. Keep the College's separate
+  // "Wheelchair access 1" map pin and its coordinates in additional-buildings.js.
+  {buildingId:'weaver-house',door:weaverEntry.door,arrival:weaverEntry.arrival,approachLabel:'Walk in by the front steps',approachOwns:onWeaverFrontSteps},
   {buildingId:'health-services',...kaoUpperEntrance,roomId:'health-services-kao-upper-seating',view:'terrace',approachLabel:'Walk in from the terrace'},
   // Beebe's recessed green arch faces east onto the Quad, south of the ramp.
   {buildingId:'beebe-hall',door:[-212.485,-211.70],arrival:[-209.285,-211.70],cameraArrival:[-206.6,-211.70],pitch:-.208,roomId:'beebe-hall-bedroom-and-hall',view:'hallway',approachLabel:'Walk in through the Quad door'},

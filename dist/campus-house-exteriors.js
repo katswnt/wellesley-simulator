@@ -5,6 +5,7 @@
 // shared survey predates the replacement health center completed in 2025.
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
+import {weaverEntry} from './weaver-entry-site.js';
 
 const cream='#e4ded0', warmWhite='#d9d9c9', slate='#797c80', timber='#715746', brick='#ad7566';
 const active=new Map([[63,'slater'],[69,'weaver'],[77,'simpson']]);
@@ -119,7 +120,7 @@ function slater(f,i,y,top){
 }
 
 function weaverEntrance(f,y){
-  const x=f.len*.51,w=f.len+.12,base=y+.21,eave=y+2.76,back=-2.92;
+  const x=f.len*.51,w=f.len+.12,base=weaverEntry.sill,eave=y+2.76,back=-2.92;
   // The survey marks the roof perimeter of this open porch. Recess its door
   // behind the column line, and leave the existing visitor trigger at the step.
   const sideL=-2.50,sideR=f.len+2.21,facade=-1.70,head=y+8.80;
@@ -137,8 +138,8 @@ function weaverEntrance(f,y){
   f.rect(0,f.len,y-.45,eave+.14,facade+.025,'#c7c9bc');
   for(const a of [-1,1]){
     entranceDoor(f,x+a*.57,base,1.05,2.08,facade+.08,'#b1b3a5','#544c3c',true);
-    f.box(x+a*2.21-.56,x+a*2.21+.56,y-.06,base+.97,back+.19,-.10,'#c1c2b3');
-    for(const v of [-.29,.29])column(f,x+a*2.21+v,-.18,base+.98,eave-.08,.17,cream);
+    f.box(x+a*2.21-.56,x+a*2.21+.56,y-.06,base+.72,back+.19,-.10,'#c1c2b3');
+    for(const v of [-.29,.29])column(f,x+a*2.21+v,-.18,base+.73,eave-.08,.17,cream);
   }
   f.box(-.12,f.len+.12,eave-.19,eave+.06,back,.17,cream);
   gable(f,x,w+.15,eave+.07,1.27,.19,back,'#cbd0c3','#bfc3b5');
@@ -149,7 +150,27 @@ function weaverEntrance(f,y){
     f.tri([x,eave+.16,.24],[x+.87*Math.cos(a),eave+.16+.50*Math.sin(a),.24],[x+.87*Math.cos(b),eave+.16+.50*Math.sin(b),.24],'#dedecf');
   }
   f.rect(x-.92,x+.92,eave+.06,eave+.24,.28,'#d3d4c6');
-  for(let j=0;j<3;j++)f.box(x-1.73,x+1.73,y-.14,y-.01+j*.09,back,.64-j*.21,'#9a9b8b');
+  // Stone platform and five broad steps, with the walking height taken from
+  // the same dimensions in weaver-entry-site.js.
+  f.box(x-2.05,x+2.05,y-.45,base,back,weaverEntry.landingFront,'#8d8d81');
+  for(let j=0;j<weaverEntry.count;j++){
+    const front=weaverEntry.front-j*weaverEntry.tread;
+    f.box(x-1.73,x+1.73,y-.45,base-(weaverEntry.count-j)*weaverEntry.rise,weaverEntry.landingFront,front,'#9a9b8b');
+  }
+  // Open black iron handrails leave the centre of every tread clear.
+  for(const side of [-1,1]){
+    const t=x+side*1.82,front=weaverEntry.front,land=weaverEntry.landingFront;
+    const low=base-weaverEntry.count*weaverEntry.rise;
+    for(const d of [front,front-1.0,front-2.0,land]){
+      const tread=Math.min(weaverEntry.count-1,Math.floor((front-d)/weaverEntry.tread));
+      const foot=d===land?base:base-(weaverEntry.count-tread)*weaverEntry.rise;
+      f.box(t-.027,t+.027,foot,foot+.85,d-.027,d+.027,'#303735');
+    }
+    f.quad([[t-.035,low+.85,front],[t+.035,low+.85,front],
+      [t+.035,base+.85,land],[t-.035,base+.85,land]],'#303735');
+    f.box(t-.035,t+.035,base+.82,base+.89,-.12,land,'#303735');
+  }
+  approach(f,x,1.73,weaverEntry.front,5.0,'#85877e');
   for(const t of [-.75,f.len+1.38])shrub(f,t,.80,y-.10,1.16,.79,Math.round(t+24));
 }
 function weaver(f,i,y,eTop){
