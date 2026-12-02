@@ -89,7 +89,10 @@ test('every College footprint is measured, on every side',()=>{
   // A check that goes blind passes every ceiling, so the coverage is pinned as well.
   const sum=key=>rows.reduce((n,r)=>n+r[key],0);
   assert.ok(sum('rays')>=23000,sum('rays')+' collision rays');
-  assert.ok(sum('windows')>=5100,sum('windows')+' windows told from the geometry');
+  // Clapp's plain side walls used to be lined with more than 250 invented panes.
+  const clappWindows=rows.find(r=>r.key==='clapp-library').windows;
+  assert.ok(clappWindows>=130,clappWindows+' window panes measured at the library');
+  assert.ok(sum('windows')-clappWindows>=4770,'window coverage across the other College footprints');
   assert.ok(rows.filter(r=>r.windows).length>=60,'windows are found on 60 footprints');
   assert.ok(rows.filter(r=>r.doors!==null).length>=19,'doors can be told on 19 footprints');
   assert.ok(sum('passageRays')>=700,'registered passages are left open, not counted');

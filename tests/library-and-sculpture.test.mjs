@@ -36,6 +36,20 @@ test('Clapp keeps the LiDAR roof and resolves columns, two bronze figures and co
   assert.ok(depth(13.6,50.62)>-.04,'side bay is solid up to the cornice');
 });
 
+test('both library end wings carry concrete blades while the long side walls stay nearly flush',()=>{
+  const {trim}=model();
+  function depthAt(edge,fraction,y){
+    const a=building.poly[edge],b=building.poly[(edge+1)%building.poly.length];
+    const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+    const origin=new T.Vector3(a[0]+fraction*dx+3*nx,y,a[1]+fraction*dz+3*nz);
+    const hit=new T.Raycaster(origin,new T.Vector3(-nx,0,-nz)).intersectObject(trim)[0];
+    assert.ok(hit,'drawn wall on edge '+edge);
+    return 3-hit.distance;
+  }
+  for(const i of [0,6])assert.ok(depthAt(i,.5,45.88)>1.6,'continuous concrete blade on edge '+i);
+  for(const i of [1,5,7,11])assert.ok(depthAt(i,.5,45.88)<.18,'limestone return on edge '+i);
+});
+
 test('seven entrance treads and the side ramp share collision heights with the visible construction',()=>{
   const {trim}=model(),level=at(0,1.91);
   const down=new T.Vector3(0,-1,0);
