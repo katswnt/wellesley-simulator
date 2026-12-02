@@ -128,6 +128,20 @@ Hoop rolling, the College's spring tradition, planned to replace the timed landm
 
 **Status: not yet built.** What ships today is the timed landmark circuit: 1.08 km through five landmarks, from Galen Stone Tower to the Davis Museum, Tower Court, Lake Waban, Clapp Library and back ([dist/circuit.js](dist/circuit.js)). The rules of the hoop roll are to be confirmed by the owner.
 
+## Performance
+
+Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera's view, High graphics:
+
+| View | Draw calls | Triangles |
+| --- | --- | --- |
+| Galen Stone Tower (where a visitor starts) | 94 | 383,467 |
+| Tower Court | 77 | 232,986 |
+| Lake Waban | 64 | 158,092 |
+| Davis Museum | 76 | 235,946 |
+| Science Center | 81 | 249,668 |
+
+The whole site is 1.9 MB to download with Brotli. Frame time on High at a device pixel ratio of 2 has not been measured on a real graphics card: the build machines draw in software, so their timings say nothing about a visitor's device. To be measured by the owner. Triangle and draw-call counts for single landmarks have not been taken.
+
 ## Devices
 
 | | |

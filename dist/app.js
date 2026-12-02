@@ -9,6 +9,14 @@ import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 
 const $ = id => document.getElementById(id);
+// The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
+const loadBar={el:$('loadBar'),
+  start(){const fill=this.el.firstElementChild;this.el.classList.remove('done');fill.style.transform='';fill.style.animation='none';fill.offsetWidth;fill.style.animation='';},
+  done(){const fill=this.el.firstElementChild;if(this.el.classList.contains('done'))return;fill.style.transform=getComputedStyle(fill).transform;fill.style.animation='none';fill.offsetWidth;fill.style.transform='scaleX(1)';this.el.classList.add('done');}};
+function trouble(text){$('troubleText').textContent=text;$('trouble').hidden=false;loadBar.done();}
+$('troubleReload').onclick=()=>location.reload();
+// A lost graphics context cannot be drawn to again. Capture is needed: the event does not bubble from the canvas.
+$('viewport').addEventListener('webglcontextlost',e=>{if(e.target.isConnected)trouble('The browser stopped drawing the campus, usually to free graphics memory. Reload to carry on.');},true);
 const atlas=$('atlas'), art=$('artLayer'), select=$('destination'), dialog=$('panel');
 for(const slot of document.querySelectorAll('[data-i]')) slot.innerHTML=icon(slot.dataset.i);
 let selected=places[0], zoom=1, panX=0, panY=0, drag=null;
@@ -106,21 +114,22 @@ function drawTour(now){
     world.update(0,tourTime);
     world.render();
     titleScreen.dataset.live='true';
+    loadBar.done();
     if(walk && $('titlePlace').textContent!==walk)$('titlePlace').textContent=walk;
   }
   if(!reducedMotion.matches)tourFrame=requestAnimationFrame(drawTour);
 }
 
 async function startTour(){
-  if(document.hidden||visibleScreen()!=='title'||loading||directory.open||fallback||navigator.connection?.saveData)return;
+  if(document.hidden||visibleScreen()!=='title'||loading||directory.open||fallback||navigator.connection?.saveData){if(!loading)loadBar.done();return;}
   try{
-    if(!await prepareScene()||visibleScreen()!=='title'||loading||directory.open)return;
+    if(!await prepareScene()||visibleScreen()!=='title'||loading||directory.open){if(!loading)loadBar.done();return;}
     $('play').hidden=false;
     // The reel is filmed in daylight whatever the campus clock says.
     world.setTime('day');world.resize();
     cancelAnimationFrame(tourFrame);
     previousTourFrame=0;drawTour(performance.now());
-  }catch(e){console.warn('Campus tour unavailable',e)}
+  }catch(e){console.warn('Campus tour unavailable',e);loadBar.done()}
 }
 function home(){
   if(loading)return;
@@ -178,6 +187,7 @@ $('help').onclick=showControls;
 $('about').onclick=()=>showPanel('About the map','<p>Made by <a href="https://x.com/katswint" target="_blank" rel="noopener">Kat Swint</a>.</p><p>An independent exploration of Wellesley College. Built with techniques described by the <a href="https://stanfordsimulator.com/" target="_blank" rel="noopener">Stanford Simulator</a> project.</p><p>The campus atlas and the 2D walking map are drawn from the map data. The walkable campus uses building footprints, paths, and shoreline from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> and elevations from USGS 3DEP. Campus geometry also incorporates MassGIS building data. Tree crowns follow a 2021 LiDAR survey, with selected trees identified by College and town inventories. '+(interiorsOpen?'In Buildings &amp; rooms, each interior links to its references and describes which details are known.':'Interiors are coming soon.')+'</p><p><a href="./map-data.js" download>Download the map data</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> · <a href="./field-guide/">Read the sourced field guide</a></p>');
 function campusMap(){
   if(loading)return;
+  loadBar.done();
   minimap?.clearTrail();circuit?.cancel();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
   screen('atlas');
   loadAtlasPhoto();
@@ -243,6 +253,7 @@ async function enter(resume=false,building=null,view=null){
   if(loading)return;
   minimap?.clearTrail();circuit?.cancel();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
+  loadBar.start();
   $('enter').textContent='Opening campus…';$('titleStatus').textContent='Opening campus…';$('loadStatus').hidden=true;
   try{
     if(!game){
@@ -308,7 +319,7 @@ async function enter(resume=false,building=null,view=null){
   }catch(err){
     console.error(err);inGame=false;game?.title();screen('atlas');loadAtlasPhoto();$('loadStatus').hidden=false;
     $('loadStatus').textContent='The campus could not load. Please try again.';sizeArt();
-  }finally{loading=false;$('enter').disabled=$('titlePlay').disabled=false;$('titleStatus').textContent='';$('enter').innerHTML=icon('walk')+'Enter campus'}
+  }finally{loading=false;loadBar.done();$('enter').disabled=$('titlePlay').disabled=false;$('titleStatus').textContent='';$('enter').innerHTML=icon('walk')+'Enter campus'}
 }
 $('enter').onclick=()=>enter();
 $('houseHistory').onclick=()=>{
@@ -588,7 +599,7 @@ else if(exteriorView){openExteriorView(viewId);
 else if(places.some(place=>place.id===launchParams.get('place')))campusMap();
 else{
   screen('title');
-  if(launchParams.has('building'))openDirectory(launchParams.get('building'),launchParams.get('room'));
+  if(launchParams.has('building')){loadBar.done();openDirectory(launchParams.get('building'),launchParams.get('room'));}
   else if('requestIdleCallback' in window)window.requestIdleCallback(startTour,{timeout:1200});
   else setTimeout(startTour,100);
 }

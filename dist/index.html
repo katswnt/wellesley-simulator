@@ -8,6 +8,9 @@
 <meta property="og:description" content="Explore Wellesley College on foot or by bicycle in this independent virtual campus.">
 <meta property="og:url" content="https://wellesleysimulator.katswint.com/"><meta property="og:image" content="https://wellesleysimulator.katswint.com/assets/title-campus.webp"><link rel="preload" href="./assets/baskervville.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./assets/crest.svg"><link rel="stylesheet" href="./styles.css"></head>
 <body data-screen="title">
+<div id="loadBar" role="progressbar" aria-label="Loading the campus"><i></i></div>
+<p id="loadHint">The campus is taking a long time to load. Check your connection, then reload the page.</p>
+<div id="trouble" role="alert" hidden><p id="troubleText"></p><button id="troubleReload" type="button">Reload</button></div>
 <section id="title" class="reel" aria-labelledby="sim-name">
   <img id="titleStill" class="reel-still" src="./assets/title-campus.webp" fetchpriority="high" alt="" width="1680" height="945">
   <p class="reel-caption"><span>On the walk</span><b id="titlePlace">Academic Quad, toward Galen Stone Tower</b></p>
@@ -24,6 +27,7 @@
       <a href="./field-guide/structures/#checklist">Building comparisons</a>
     </nav>
     <p id="titleSoon" class="reel-soon" hidden>Interiors coming soon</p>
+    <p class="reel-unofficial">An unofficial fan project. Not affiliated with or endorsed by Wellesley College.</p>
     <p class="reel-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a href="https://x.com/katswint" target="_blank" rel="noopener">Made by Kat Swint</a></p>
   </div>
 </section>
