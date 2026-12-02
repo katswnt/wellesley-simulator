@@ -38,8 +38,8 @@ try{
     });await transitions;
     const touchId=mobile?await context.newCDPSession(page):null;
     async function paddle(sign){
-      const box=await page.getByLabel('Movement joystick',{exact:true}).boundingBox();
-      assert.ok(box,'visible mobile joystick');
+      const box=await page.getByLabel('Movement pad',{exact:true}).boundingBox();
+      assert.ok(box,'visible mobile movement pad');
       const x=box.x+box.width/2,y=box.y+box.height/2;
       await touchId.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
       await touchId.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y+sign*61}]});

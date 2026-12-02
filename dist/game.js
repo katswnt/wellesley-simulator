@@ -15,21 +15,24 @@ const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const arrowKeys = {forward:'ArrowUp', back:'ArrowDown', left:'ArrowLeft', right:'ArrowRight'};
 const normalKey = code => code === 'ShiftRight' ? 'ShiftLeft' : code;
 
-// Lens and follow distances from Stanford Simulator, plus its eye-level view.
-const lenses = {
-  explore: {fov:55, distance:4.6},
-  'first-person': {fov:72, distance:0},
-  cinematic: {fov:30, distance:9},
-  poster: {fov:13, distance:21},
-  wide: {horizontalFov:100, distance:5.2}
+// Camera views: vertical field of view in degrees, and metres the camera trails the walker.
+const views = {
+  walk: {degrees:62, trail:3.4},
+  lawn: {degrees:45, trail:7.5},
+  tower: {degrees:24, trail:16},
+  'first-person': {degrees:76, trail:0}
 };
-const cameraModes = Object.keys(lenses);
+const cameraModes = Object.keys(views);
+// Charged jump: seconds of crouch for a full charge, the least charge that counts
+// (a shorter press is an ordinary jump), and the launch speed in m/s at that
+// least charge and at full charge.
+const crouch = {seconds:.85, least:.25, launch:[8,20]};
 function readCameraMode() {
   try {
     const mode = localStorage.getItem('wellesley.camera');
     if (cameraModes.includes(mode)) return mode;
   } catch {}
-  return 'explore';
+  return cameraModes[0];
 }
 function remember(key, value) {
   try { localStorage.setItem(key,value); } catch {}
@@ -75,7 +78,14 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     canvas,signal,active:()=>screen==='play',
     move(right,forward){touchRight=right;touchForward=forward;},
     sprint(on){touchRun=on;},look,
-    zoom(factor){zoom=clamp(zoom*factor,.48,2.1);}
+    zoom(factor){zoom=clamp(zoom*factor,.48,2.1);},
+    actions:[
+      {id:'jump',label:()=>waterState.swimming?'Climb out':'Jump',
+        down(){if(!airborne&&!avatar.riding)setCharging(true);},
+        up(){if(!setCharging(false))jump();},
+        cancel(){charging=false;charge=0;}},
+      {id:'bike',label:()=>avatar.riding?'Dismount':'Bicycle',disabled:()=>waterState.swimming||waterState.wading,up(){toggleBike();}}
+    ]
   });
   function refreshVisibility() {
     const hide = screen === 'title';
@@ -115,12 +125,9 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     notify();
   }
   function moveCamera(snap, dt) {
-    const lens = lenses[cameraMode];
-    const fov = lens.horizontalFov ?
-      2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(lens.horizontalFov/2))/camera.aspect)) :
-      lens.fov;
-    if (Math.abs(camera.fov-fov)>0.02) {
-      camera.fov = fov;
+    const view = views[cameraMode];
+    if (Math.abs(camera.fov-view.degrees)>0.02) {
+      camera.fov = view.degrees;
       camera.updateProjectionMatrix();
     }
     if (cameraMode === 'first-person') {
@@ -129,7 +136,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
       camera.lookAt(target.set(pos.x + Math.sin(yaw)*Math.cos(pitch), camera.position.y-Math.sin(pitch), pos.z+Math.cos(yaw)*Math.cos(pitch)));
       return;
     }
-    const back = lens.distance * zoom + (avatar.riding ? 0.9 : 0);
+    const back = view.trail * zoom + (avatar.riding ? 0.9 : 0);
     const dx = -Math.sin(yaw) * Math.cos(pitch);
     const dz = -Math.cos(yaw) * Math.cos(pitch);
     target.set(pos.x, pos.y + 1.3, pos.z);
@@ -235,9 +242,8 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     }
     if (!charging) return false;
     charging = false;
-    if (charge > .12 && !airborne && settings.abilities.charge) {
-      // From the original charged jump: a fully crouched launch takes 1.1 seconds.
-      jumpVelocity = 9 + charge*19;
+    if (charge > crouch.least && !airborne && settings.abilities.charge) {
+      jumpVelocity = THREE.MathUtils.mapLinear(charge,crouch.least,1,crouch.launch[0],crouch.launch[1]);
       airborne = launched = true;
       jumps = 1; assistCount++;
       charge = 0; notify();
@@ -401,7 +407,7 @@ export function createGame(world, {onState, onBikeChange, onPause} = {}) {
     swing.advance(dt);
     if(webHeld&&!swing.active&&!swing.cooling)setSwing(true);
     let justZipped=false;
-    if(charging && !airborne) charge=Math.min(1,charge+dt/1.1);
+    if(charging && !airborne) charge=Math.min(1,charge+dt/crouch.seconds);
     const forward = touchForward + Number(pressed('forward')) - Number(pressed('back'));
     const right = touchRight + Number(pressed('right')) - Number(pressed('left'));
     if (parkour.mode==='ledge' && touchForward<-.65) dropLedge();

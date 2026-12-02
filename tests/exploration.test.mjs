@@ -126,7 +126,7 @@ test('appearance and camera lenses persist between games', () => {
   assert.deepEqual(JSON.parse(localStorage.getItem('wellesley.explorer')),desired);
   assert.deepEqual(game.setAppearance({coat:'bad',skin:'#123456',pack:'yes'}),desired,'malformed values change nothing');
   assert.equal(game.setAppearance({hat:'#0F3D8C'}).hat,'#0f3d8c');
-  for(const mode of ['first-person','cinematic','poster','wide','explore']) {
+  for(const mode of ['first-person','walk','lawn','tower']) {
     assert.ok(game.setCamera(mode)); advance(game,2);
     assert.equal(game.state.cameraMode,mode);
     assert.ok(world.camera.fov>10 && world.camera.fov<120);
@@ -151,9 +151,9 @@ test('remapped keys, switched abilities and charged jumps run through the player
   key('keydown','KeyI');advance(game,35);key('keyup','KeyI');
   assert.ok(game.state.z<29);
   key('keydown','KeyF');advance(game,70);assert.equal(game.state.charge,1);
-  key('keyup','KeyF');assert.ok(game.state.airborne);assert.equal(game.state.vy,28);
+  key('keyup','KeyF');assert.ok(game.state.airborne);assert.equal(game.state.vy,20);
   assert.ok(game.state.assistCount>0);
-  advance(game,35);assert.ok(game.state.y>10);
+  advance(game,35);assert.ok(game.state.y>8);
   game.teleport(125,20);
   game.setAbility('charge',false);
   key('keydown','KeyF');advance(game,70);key('keyup','KeyF');
