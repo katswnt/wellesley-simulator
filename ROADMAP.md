@@ -21,6 +21,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [x] Arches and colonnades walkable wherever the fix is mechanical: 33 drawn openings pass a both-ways walk test (`tests/campus-passages.test.mjs`), including the Jewett colonnades and the Harambee, Weaver and Shakespeare porches.
 - [ ] Openings still closed: the Wang Campus Center's recessed ground storey, the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
 - [ ] The 2D walking map and the minimap do not yet know the new passages or the Quad turret blocks.
+- [x] The lakeside walk west of Lake Waban no longer stands 2 m above the ground: an unmeasured bridge deck now covers only its water crossing.
 - [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
 - [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
 - [x] Bates, Freeman and McAfee: the slanted roof faces between flat roofs are now steps with brick walls (steep roof area 23.8% → 0.1%).
@@ -28,7 +29,20 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] East dorms: the new step walls have notched tops and no windows.
 - [ ] Stone-Davis: three roof masses stand above the ridge. They top out within a metre of each other and are probably chimney stacks or gable heads, so they were left alone. Model them deliberately once a photograph shows what they are.
 - [x] French House entrance corrected: the front door and its canopy are on the wall facing Dover Road, and the walk-in point stands at it. Full accuracy follows in Phase 1, once references are in hand.
-- [ ] Published from this repository on a host the owner controls.
+- [x] Published from this repository on a host the owner controls: Vercel, from `main`, at wellesleysimulator.katswint.com.
+
+## Ship checklist
+
+The published campus-simulator checklist, worked through in December 2026. Done: own first screen (a walking reel), HUD, typeface and touch controls; no copied code, photographs or map tiles; original explorer and bicycle; multiplayer, swing, glide, wall run, double and charged jump and the landmark circuit removed; loading bar; reload notice for a lost graphics context; unofficial statement; `DESIGN.md`; boot check before every deploy; rollback path.
+
+Still open:
+
+- [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. Needs the owner's photographs.
+- [ ] Frame time at the starting view on High at a device pixel ratio of 2, measured on a real graphics card and written into `DESIGN.md`.
+- [ ] Triangle and draw-call counts for single landmarks.
+- [ ] Images, fonts and the stylesheet get content-hashed names and long cache headers, as the script bundles already have. Some image names are built at run time, so this needs a manifest.
+- [ ] The live site played after each deploy on a real desktop and a real phone.
+- [ ] Lighting checked by eye at morning, noon, golden hour and night.
 
 ## Phase 1: Exterior, to 100% fidelity
 
@@ -95,7 +109,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Data pipeline
 
-- [ ] North–south scale mismatch. `tools/build-trees.py:87` and `tools/build-roofs.py:490` convert LiDAR points at about 111,319.5 m per degree of latitude; the map uses 111,132. LiDAR-derived trees and roofs are stretched 0.17% relative to footprints, paths and the aerial: about 0.5 m at 300 m from the origin and 2 m at the south edge. Fix the conversion and rebuild both layers. The rebuild needs network access to the USGS point cloud.
+- [ ] North–south scale mismatch. `tools/build-trees.py:87` and `tools/build-roofs.py:490` convert LiDAR points at about 111,319.5 m per degree of latitude; the map uses 111,132. LiDAR-derived trees and roofs are stretched 0.17% relative to footprints and paths: about 0.5 m at 300 m from the origin and 2 m at the south edge. Fix the conversion and rebuild both layers. The rebuild needs network access to the USGS point cloud.
 - [ ] The base map cannot be rebuilt from the repository. No script regenerates the original footprints, paths, terrain grid or building heights, and no raw inputs are stored. Add the missing builders, or record the exact extraction steps and source dates.
 - [ ] Nine supplemental building heights that the docs call estimates are not flagged `heightEstimated`.
 
@@ -105,7 +119,6 @@ Found in the December 2026 review. These are defects in what exists today, separ
 - [ ] `DATA-SOURCES.md` gives 9 water polygons, 13 bridge-tagged paths, 3 measured decks and 12 arrival points. The data has 11, 17, 7 and 13 since the eastern extension.
 - [ ] `README.md` says 115 trees can be identified. The map lists 116.
 - [ ] `PASSAGE-AUDIT.md` omits three passages that exist in code: the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
-- [ ] A comment in `dist/online/net.js` says the chat, note and tag keys can be rebound. They are fixed.
 
 ### Rough edges
 
@@ -117,7 +130,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Project
 
 - [ ] No licence file. Choose a licence for the original code. All code is now the project's own: the avatar, bicycle and touch controls were rewritten and multiplayer was removed in December 2026.
-- [ ] No automated checks. Tests, build and release checks run only by hand.
+- [x] Automated checks: tests, build, release check and a headless boot check run on every pull request, every push to `main` and before every deploy.
 
 ## Easter eggs
 
