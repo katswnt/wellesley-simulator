@@ -10,7 +10,7 @@ function finite(root){
   root.updateMatrixWorld(true);
   root.traverse(node=>{for(const value of node.matrixWorld.elements)assert.ok(Number.isFinite(value),node.name||node.type);});
 }
-// Bounds of what is drawn: the folded umbrella and a removed backpack are skipped.
+// Bounds of what is drawn: a removed backpack is skipped.
 function bounds(root){
   const all=new THREE.Box3();
   root.updateMatrixWorld(true);

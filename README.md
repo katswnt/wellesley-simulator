@@ -28,7 +28,7 @@ The editable browser modules live in `dist/`. The build generates the standalone
 
 ## Explore
 
-WASD or arrow keys move, Shift runs, Space jumps, and B toggles the bicycle. Drag to look. Touch devices get on-screen controls. Walk into Lake Waban to wade and swim. Mapped footbridges remain walkable. Jump at a low wall to catch its edge, then Space climbs up and Z lets go. Camera, character, graphics quality and movement settings are available in the game.
+WASD or arrow keys move, Shift runs, Space jumps, and B toggles the bicycle. Drag to look. Touch devices get on-screen controls. Walk into Lake Waban to wade and swim. Mapped footbridges remain walkable. Jump at a low wall to catch its edge, then Space climbs up and Z lets go. Hoop rolling, the College's spring tradition, starts from the first screen or the in-game Menu: roll a wooden hoop down Tupelo Lane against the clock without letting it fall. Camera, character, graphics quality and movement settings are available in the game.
 
 The campus map drops a pin and travels to any walkable point. Its tree mode identifies 115 surveyed specimens by botanical name, finds the one nearest you and shows its inventory record. Each field-guide landmark links to a daytime walking view, the campus map and its sources. [Campus checklist](https://wellesleysimulator.katswint.com/field-guide/structures/#checklist) · [Campus walks](https://wellesleysimulator.katswint.com/field-guide/#campus-walks)
 
