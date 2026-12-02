@@ -1,6 +1,8 @@
 // Exterior studies from the College's October 2017 housing photographs. The
 // survey roof and outline remain the architectural reference for each model.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
+import {addStoneDavisSteps} from './stone-davis-exterior.js';
+import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
 import {seeded} from './landscape-kit.js';
 
@@ -185,21 +187,36 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       for(let t=2;t<f.len-1;t+=4.1+2*r())shrub(f,t,floor,.91,1.20,.68+r()*.44,r);
     }
   }
+  function stoneDavisWindow(f,t,y,width,height,lights){
+    const left=t-width/2,right=t+width/2,pitch=width/lights;
+    f.rect(trim,left-.11,right+.11,y-.12,y+height+.11,.093,'#bfb5a1');
+    for(let i=0;i<lights;i++){
+      const from=left+pitch*i+.051,to=from+pitch-.102;
+      f.rect(trim,from,to,y,y+height,.118,i%2?'#677975':'#70837e');
+      for(const bar of [.34,.68])f.rect(trim,from,to,y+height*bar-.015,y+height*bar+.015,.128,'#9d9c8b');
+    }
+    f.rect(trim,left-.17,right+.17,y-.115,y-.025,.151,'#d1c7b0');
+    f.rect(trim,left-.12,right+.12,y+height+.04,y+height+.13,.139,'#d1c7b0');
+  }
   function hall(f,i,kind,floor,top){
     if(f.len<1.6)return;
     const lake=kind==='lake',munger=kind==='munger';
     const step=lake?2.98:munger?3.28:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?4.45:4.72)));
-    const base=lake?40.35:munger?44.05:44.05;
+    const base=lake?40.35:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
     for(let j=0;j<n;j++){
       const t=(j+.5)*f.len/n;
       for(let k=0;k<5;k++){
-        const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.68:1.93;
-        if(y+h>f.wallTop(t,lake||munger?1.3:3.27)-.34||y+.55<floor)continue;
-        if(!lake&&!munger&&i===2&&Math.abs(t-f.len*.41)<3.2&&y<floor+2.95)continue;
+        const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.68:2.06;
+        if(y+h>f.wallTop(t,lake||munger?1.3:2.24)-.34||y+.55<floor)continue;
+        if(portal&&Math.abs(t-tDoor)<3.85)continue;
+        if(kind==='stoneDavis'){
+          const [x,,z]=f.pt(t,0);
+          if(y<hAt(x,z)+.15)continue;
+        }
         if(lake&&(i===1||i===3)&&Math.abs(t-f.len*.51)<2.05&&y<floor+3.0)continue;
         if(lake&&k===0){const w=1.52;f.rect(gothicWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
         else if(munger||lake){const w=munger?1.25:1.08;f.rect(plainWindows,t-w/2,t+w/2,y,y+h,.072,'#ffffff');}
-        else glass(f,t,y,Math.min(f.len/n-.26,3.27),h,4,{frame:'#c7bca6',pane:'#80939a',divider:true});
+        else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }
     }
     const frieze=lake?'#615c50':munger?'#dad3bf':'#b5a18d';
@@ -210,14 +227,28 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       door(f,t,floor+.04,1.75,'#625e4c');
       f.rect(trim,0,f.len,base+.19,base+.38,.095,'#c9bca0');
     }
-    if(!munger&&!lake&&i===2){
-      const t=f.len*.41;
-      box(f,t,-.090,3.32,.25,floor-.02,floor+3.03,'#d4caba');
-      door(f,t,floor+.07,1.97,'#4e564a');
+    if(portal){
+      const y=stoneDavisThreshold;
+      box(f,tDoor,.045,2.72,.30,y,y+2.76,'#cfc5ae');
+      box(f,tDoor,.15,2.82,.24,y+2.62,y+2.82,'#c3b79c');
+      f.rect(trim,tDoor-1.10,tDoor+1.10,y+.035,y+2.48,.202,'#57574b');
+      f.rect(trim,tDoor-1.01,tDoor+1.01,y+.04,y+2.33,.214,'#343e35');
       for(const a of [-1,1]){
-        glass(f,t+a*1.69,floor+.55,.44,1.65,1,{divider:true});
-        box(f,t+a*2.11,.13,.22,.25,floor+2.29,floor+2.70,'#606253');
+        const t=tDoor+a*.50;
+        for(const b of [-1,1]){
+          const c=t+b*.19;
+          f.rect(trim,c-.16,c+.16,y+.96,y+1.96,.230,'#6c7771');
+          f.rect(trim,c-.16,c+.16,y+1.42,y+1.46,.239,'#454c42');
+        }
+        const side=tDoor+a*1.98;
+        stoneDavisWindow(f,side,y+.46,.54,1.71,1);
+        box(f,tDoor+a*2.65,.19,.16,.18,y+2.13,y+2.60,'#5e6357');
       }
+      for(let j=-3;j<=3;j++){
+        const c=tDoor+j*.275;
+        f.rect(trim,c-.11,c+.11,y+2.08,y+2.25,.229,'#8b9589');
+      }
+      for(const y of [46.97,49.38,51.79])stoneDavisWindow(f,tDoor,y,5.16,1.50,5);
     }
     if(munger&&(i===5||i===15)){
       const r=seeded(47+i);
@@ -229,6 +260,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const kind=records.get(b);
     if(!kind||!b.roofSurvey)return false;
     if(kind==='munger')addMungerCourt(trim,hAt);
+    if(kind==='stoneDavis')addStoneDavisSteps(trim,hAt);
     const poly=b.poly,survey=b.roofSurvey,ground=Math.min(...poly.map(p=>hAt(...p)))-.46;
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
     addSurveyWalls(isCottage?trim:bricks,trim,survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88');

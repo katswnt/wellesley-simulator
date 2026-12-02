@@ -44,3 +44,24 @@ const lakesideCorrections=new Map([
 export function lakesideRoofSurvey(survey){
   return revisedHeights(survey,(x,z,y)=>lakesideCorrections.get(`${x},${z}`)??y);
 }
+
+// Stone-Davis's two end walls are gabled. The spring 2025 orthophoto shows
+// the central ridge bending with the residence wings; the raw height field
+// draws nearly vertical fins where it bridges dormers and the eaves. Keep the
+// surveyed roof's plan and mesh, and restore the linked pitches from its eaves.
+const stoneDavisEaves=[53.7,53.7,53.7,53.7,53.7,53.7,54.1,54.1,51.1,51.1,51.1,51.1,53.8,53.8,53.8,53.8,53.8,50.3,50.3,50.3,50.3,53.7,54.3];
+export function stoneDavisRoofSurvey(survey,poly){
+  const eaves=poly.flatMap((a,i)=>{
+    if(i===9||i===18)return [];
+    const k=(i+1)%poly.length,b=poly[k],dx=b[0]-a[0],dz=b[1]-a[1];
+    return [{a,dx,dz,length2:dx*dx+dz*dz,y:stoneDavisEaves[i],dy:stoneDavisEaves[k]-stoneDavisEaves[i]}];
+  });
+  return revisedHeights(survey,(x,z)=>{
+    const endWeight=Math.max(0,1-(x-151)/14,1-(248-x)/14);
+    const pitch=1.17-.31*endWeight;
+    return Math.min(61.7,...eaves.map(({a,dx,dz,length2,y,dy})=>{
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/length2));
+      return y+t*dy+pitch*Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
+    }));
+  });
+}
