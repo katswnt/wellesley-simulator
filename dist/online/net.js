@@ -1,5 +1,7 @@
 // Room protocol, interpolated remote students, nearby speech and place notes.
-import { createRemoteStudent, DEFAULT_LOOK } from '../player.js';
+// player.js is gone and remote figures went with it: until the multiplayer client is removed,
+// other visitors are shown by their name tags alone. This stand-in draws nothing.
+const DEFAULT_LOOK = 'fh2a201b285581', noFigure = { mesh: { visible: false, position: { set() {} } }, resetPose() {}, update() {} }, createRemoteStudent = () => noFigure;
 import { campusChat } from './chat.js';
 import { tagGame } from './tag.js';
 
