@@ -5,6 +5,8 @@ import {Batch} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addWangCampusCenter,wangApproachHeight,wangApproachPassage} from '../dist/wang-campus-center.js';
+import {campusCollision} from '../dist/world.js';
+import {wangEdge,wangEntrance,wangSetback,wangUndercroft,wangPiers,wangRamp} from '../dist/campus-passages.js';
 
 test('Wang retains the survey topology, corrects two undercroft returns and builds separate glazed curtain walls',()=>{
   const building=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center');
@@ -48,4 +50,78 @@ test('the Wang ramp joins College Road to the east doorway and remains solid abo
   assert.equal(wangApproachPassage(-249,-145.44,46),false);
   assert.equal(wangApproachPassage(-225,-131),false);
   assert.equal(wangApproachHeight(-239,-147),null);
+});
+
+// Everything the module draws, and the nearest of it a level ray meets.
+function drawnWang(){
+  const building=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center'),ground=(x,z)=>sampleGrid(geo.dem,x,z);
+  const scene=new THREE.Scene(),batches={trim:new Batch(),roofs:new Batch(),modernWall:new Batch()},original=globalThis.document;
+  try{
+    globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+    addWangCampusCenter(scene,building,ground,batches);
+  }finally{
+    if(original===undefined)delete globalThis.document;else globalThis.document=original;
+  }
+  const p=[...batches.trim.pos,...batches.modernWall.pos];
+  scene.traverse(o=>{if(o.isMesh)p.push(...o.geometry.attributes.position.array);});
+  return (ox,oy,oz,dx,dz,far)=>{
+    let best=far;
+    for(let o=0;o<p.length;o+=9){
+      const ax=p[o],ay=p[o+1],az=p[o+2],e1x=p[o+3]-ax,e1y=p[o+4]-ay,e1z=p[o+5]-az,e2x=p[o+6]-ax,e2y=p[o+7]-ay,e2z=p[o+8]-az;
+      const hx=-dz*e2y,hy=dz*e2x-dx*e2z,hz=dx*e2y,det=e1x*hx+e1y*hy+e1z*hz;
+      if(Math.abs(det)<1e-9)continue;
+      const f=1/det,sx=ox-ax,sy=oy-ay,sz=oz-az,u=f*(sx*hx+sy*hy+sz*hz);
+      if(u<0||u>1)continue;
+      const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,v=f*(dx*qx+dz*qz);
+      if(v<0||u+v>1)continue;
+      const d=f*(e2x*qx+e2y*qy+e2z*qz);
+      if(d>=0&&d<best)best=d;
+    }
+    return best;
+  };
+}
+
+test('a walker steps under the Wang overhang and stops at the drawn ground-storey wall',()=>{
+  const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z)),cast=drawnWang();
+  // Square at the wall from 3 m outside the roof outline, in 5 cm steps.
+  const walk=(e,t)=>{
+    let s=0;
+    for(;s<9;s+=.05){const [x,z]=e.at(t,3-s-.05);if(!rules.canTraverse(x,z,rules.hAt(x,z)))break;}
+    const [x,z]=e.at(t,3);
+    return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,.5))+1.2,z,-e.nx,-e.nz,12)};
+  };
+  for(const [i,part] of [[0,.5],[1,.62],[2,.4],[3,.5],[5,.5],[6,.6],[8,.6],[9,.6],[11,.5],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[22,.6],[24,.5]]){
+    const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part);
+    assert.ok(Math.abs(wall-3-wangSetback(i))<.03,`edge ${i} is drawn ${wall-3} m inside the outline`);
+    assert.ok(wall-stopped>.25&&wall-stopped<.45,`edge ${i}: stopped ${wall-stopped} m short of the drawn wall`);
+  }
+  // Under the south prow the walking outline is still the roof edge.
+  const prow=wangEdge(16);
+  assert.ok(Math.abs(walk(prow,prow.l*.5).stopped-2.65)<.06);
+  // The covered strip is walked, not planted, and the piers in it are solid.
+  const [x,z]=wangEdge(1).at(11.3,-.5);
+  assert.equal(wangUndercroft(x,z),true);
+  assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),true);
+  assert.equal(rules.rooted(x,z,0),true);
+  assert.equal(wangPiers.length,9);
+  for(const [px,pz] of wangPiers)assert.equal(rules.canTraverse(px,pz,rules.hAt(px,pz)),false);
+  // The map keeps the roof outline.
+  assert.equal(geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center').poly.length,25);
+});
+
+test('the east doors stand in a wall across the head of the ramp with a clear landing',()=>{
+  const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z)),cast=drawnWang(),{origin,along,inward,sill,head,span}=wangEntrance;
+  const end=wangRamp.at(-1),back=2.5,start=[end[0]-inward[0]*back,end[2]-inward[1]*back];
+  // Nothing is drawn across the landing before the door wall, at ankle, knee or head height.
+  for(const h of [.12,.5,1.6])for(const s of [-1.2,0,1.2]){
+    assert.ok(Math.abs(cast(start[0]+along[0]*s,sill+h,start[1]+along[1]*s,...inward,12)-back-.30)<.06,`${h} m up, ${s} m off the centreline`);
+  }
+  // The wall spans the deck and stands from the deck to the soffit, with no gap beside it.
+  assert.ok(span[0]<=-1.68&&span[1]>1.6&&head-sill>3.8);
+  for(const s of [span[0]+.03,span[1]-.03])for(const h of [.05,head-sill-.05])assert.ok(cast(start[0]+along[0]*s,sill+h,start[1]+along[1]*s,...inward,12)<back+.4,`open at ${s}, ${h}`);
+  // The walker reaches the threshold and no further.
+  let reach=0;
+  while(reach<8&&rules.canTraverse(start[0]+inward[0]*(reach+.05),start[1]+inward[1]*(reach+.05),sill))reach+=.05;
+  assert.ok(Math.abs(reach-back)<.08,`walked ${reach} m`);
+  assert.ok(Math.hypot(origin[0]+249.88,origin[1]+145.47)<.25);
 });

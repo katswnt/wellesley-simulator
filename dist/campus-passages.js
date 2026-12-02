@@ -1,5 +1,7 @@
 // Foot and head clearances shared by the walking map and 3D world. Geometry
 // and walking queries use the same measured building coordinates in metres.
+import {geo} from './map-data.js';
+import {contains} from './landscape-kit.js';
 
 // Jewett gallery bridge, on the axes of Paul Rudolph’s fifteen-foot bay grid.
 const x0=-134.5,z0=-2.9,ux=.94886,uz=.31570;
@@ -37,6 +39,60 @@ export function wangApproachHeight(x,z){
   }
   return height;
 }
+// The deck as drawn: its [south,north] edge at each station of the centreline.
+export const wangDeck=wangRamp.map((p,i)=>{
+  const a=wangRamp[Math.max(i-1,0)],b=wangRamp[Math.min(i+1,wangRamp.length-1)];
+  const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+  return [-1,1].map(side=>[p[0]-side*dz/len*wangRampHalfWidth,p[1],p[2]+side*dx/len*wangRampHalfWidth]);
+});
+
+// Wang's ground storey stands back under the upper floors, whose soffit is at
+// 42.52 m, 2.7 m or more above the ground on every side. wang-campus-center.js
+// draws each edge's wall this far inside the roof outline and returns it to
+// the outline at both ends, and a walker steps under the soffit as far as that
+// wall. Under the south prow (edges 15 to 17) the walking outline stays at the
+// roof edge.
+const wangRing=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center').poly,wangTurn=Math.sign(wangRing.reduce((s,p,i)=>{const q=wangRing[(i+1)%wangRing.length];return s+p[0]*q[1]-q[0]*p[1];},0));
+export const wangSoffit=42.52,wangProwSide=6.68;
+export const wangSetback=i=>i>=17&&i<=23?1.65:i>=5&&i<=8?1.56:i>=9&&i<=16?1.27:1.05;
+// Metres along edge i from its first corner, and out from the roof outline.
+export function wangEdge(i){
+  const a=wangRing[i],b=wangRing[(i+1)%wangRing.length],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,nx=uz*wangTurn,nz=-ux*wangTurn;
+  return {a,b,l,ux,uz,nx,nz,at:(t,d=0)=>[a[0]+t*ux+d*nx,a[1]+t*uz+d*nz],
+    station:(x,z)=>[(x-a[0])*ux+(z-a[1])*uz,(x-a[0])*nx+(z-a[1])*nz],
+    // Where the line from p along (dx,dz) meets this edge's line.
+    meet:(p,dx,dz)=>{const s=((a[0]-p[0])*nx+(a[1]-p[1])*nz)/(dx*nx+dz*nz);return [p[0]+s*dx,p[1]+s*dz];}};
+}
+// The east entrance stands across the head of the ramp, 30 cm past the last
+// walked station. The ramp enters through the first metres of edge 8 and under
+// the open end of edge 7. s runs north along the door wall from the centreline.
+export const wangEntrance=(()=>{
+  const e7=wangEdge(7),e8=wangEdge(8),n=wangRamp.length,end=wangRamp[n-1],prev=wangRamp[n-2],len=Math.hypot(end[0]-prev[0],end[2]-prev[2]);
+  const rx=(end[0]-prev[0])/len,rz=(end[2]-prev[2])/len,origin=[end[0]+rx*.30,end[2]+rz*.30],along=[-rz,rx];
+  const north=e7.meet(origin,...along),south=[origin[0]-along[0]*wangRampHalfWidth,origin[1]-along[1]*wangRampHalfWidth];
+  const [a,b]=[wangDeck[n-3][0],wangDeck[n-2][0]].map(p=>[p[0],p[2]]),jamb=e8.meet(a,b[0]-a[0],b[1]-a[1]);
+  return {origin,along,inward:[rx,rz],sill:end[1],head:46.1,north,south,span:[-wangRampHalfWidth,Math.hypot(north[0]-origin[0],north[1]-origin[1])],
+    stub:e7.station(...north)[0],jamb:e8.station(...jamb)[0],side:[jamb,b,south]};
+})();
+// Slender piers stand 35 cm inside the outline of the longer glazed sides.
+export const wangPiers=[1,6,9,22].flatMap(i=>{
+  const e=wangEdge(i),n=Math.max(2,Math.round(e.l/6.5));
+  return Array.from({length:n},(_,k)=>e.at((k+.45)*e.l/n,-.35));
+});
+// The outline a walker meets: the drawn ground-storey walls and their returns.
+// The roof outline stays on the map; the piers are collision blocks.
+export const wangGroundStorey=wangRing.flatMap((_,i)=>{
+  const e=wangEdge(i),d=-wangSetback(i);
+  if(i===15||i===16)return [e.b];
+  if(i===7)return [wangEntrance.north,wangEntrance.south,wangEntrance.side[1],wangEntrance.side[0]];
+  if(i===8)return [e.at(wangEntrance.jamb,d),e.at(e.l,d),e.b];
+  if(i===17)return [e.at(wangProwSide),e.at(wangProwSide,d),e.at(e.l,d),e.b];
+  return [e.at(0,d),e.at(e.l,d),e.b];
+});
+export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b;
+export const wangBlocks=wangPiers.map(([x,z])=>({hall:'Lulu Chow Wang Campus Center',poly:Array.from({length:8},(_,k)=>[x+Math.cos(k*Math.PI/4)*.23,z+Math.sin(k*Math.PI/4)*.23])}));
+// The covered strip under the upper floors, where nothing is planted.
+export const wangUndercroft=(x,z)=>x> -316&&x< -244&&z> -179&&z< -119&&contains(wangRing,x,z)&&!contains(wangGroundStorey,x,z);
 export function wangApproachPassage(x,z,feet=-Infinity){
   return x< -246.10&&feet<45.82&&wangApproachHeight(x,z)!==null;
 }
