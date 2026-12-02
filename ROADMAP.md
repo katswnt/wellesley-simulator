@@ -17,8 +17,11 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [x] Town buildings reduced to plain massing.
 - [x] Raw LiDAR roof heights cleaned before drawing (`dist/survey-clean.js`): wall-top spikes on College buildings 159 → 9, roof pits filled.
 - [x] Generic wall path (Pendleton and a few unnamed structures): one floor datum per face, a door at each mapped entrance.
-- [ ] Hazard Quad: collision matches the drawn facades (Beebe's Quad front can be walked through), Shafer wall gaps closed, Pomeroy pavilion face unhidden.
-- [ ] Arches and colonnades walkable wherever the fix is mechanical.
+- [x] Hazard Quad: collision follows the drawn facades (`dist/quad-plan.js`), so Beebe's Quad front is solid; Shafer wall gaps closed; Pomeroy pavilion face unhidden; the Cazenove and Pomeroy arcade is walkable.
+- [x] Arches and colonnades walkable wherever the fix is mechanical: 33 drawn openings pass a both-ways walk test (`tests/campus-passages.test.mjs`), including the Jewett colonnades and the Harambee, Weaver and Shakespeare porches.
+- [ ] Openings still closed: the Wang Campus Center's recessed ground storey, the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
+- [ ] The 2D walking map and the minimap do not yet know the new passages or the Quad turret blocks.
+- [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
 - [ ] Green Hall and Founders: top-row windows sit above the levelled wall; put windows and wall on one height datum.
 - [ ] Roof peaks that are wider than one sample (Stone-Davis) and the dark link masses on Bates, Freeman and McAfee.
 - [ ] French House entrance corrected. Needs the owner to say which wall the front door is on. Full accuracy follows in Phase 1, once references are in hand.
