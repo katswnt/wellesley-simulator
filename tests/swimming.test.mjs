@@ -83,3 +83,18 @@ test('the mapped eastern footbridge carries the rider over the Lake Waban surfac
     assert.ok(onDeck&&end.riding&&!end.wading&&((end.x-a[0])*dx+(end.z-a[1])*dz)/length>length);
   }finally{game.dispose();}
 });
+
+test('a long way tagged as a bridge is a deck only where it crosses water',()=>{
+  const terrain=buildTerrain(new T.Scene(),geo),deck=terrain.bridgeHeight,ground=terrain.groundHeight;
+  // The lakeside walk west of Lake Waban: 149 m long, with one short crossing near its east end.
+  const walk=geo.paths.find(p=>p.osmWay===43840572);
+  assert.ok(walk?.bridge&&walk.deckElevation==null);
+  assert.equal(deck(...walk.points.at(-2)),null,'the far end of the walk lies on the ground');
+  for(const path of geo.paths.filter(p=>p.bridge&&p.deckElevation==null))for(let i=1;i<path.points.length;i++){
+    const a=path.points[i-1],b=path.points[i],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));
+    for(let s=0;s<=steps;s++){
+      const x=a[0]+(b[0]-a[0])*s/steps,z=a[1]+(b[1]-a[1])*s/steps,top=deck(x,z);
+      if(top!==null&&!terrain.waterSample.waterBody(x,z))assert.ok(top-ground(x,z)<1.3,`way ${path.osmWay} stands ${(top-ground(x,z)).toFixed(2)} m above dry ground at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+    }
+  }
+});
