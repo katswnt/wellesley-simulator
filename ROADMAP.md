@@ -94,7 +94,8 @@ Still open:
 ### Campus systems
 
 - [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles, no snow depth, no sound, and nothing changes on the 2D map.
-- [ ] The carillon in Galen Stone Tower: a playing console where a visitor can ring individual bells or choose a tune and hear it carry across campus.
+- [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
+- [ ] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck.
 
 ## Phase 2: Interiors, high fidelity
 
@@ -149,7 +150,7 @@ To add when the place each one belongs to is built.
 - [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
 - [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
 - [ ] The rare books room and the archives in Clapp Library.
-- [ ] The carillon plays "America the Beautiful".
+- [x] The carillon plays "America the Beautiful" (words by Katharine Lee Bates, class of 1880). The melody was written out from memory and has not been checked by ear.
 
 ## Decisions
 
