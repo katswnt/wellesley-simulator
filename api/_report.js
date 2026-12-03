@@ -1,6 +1,7 @@
 // Validation and storage for one bug report. The Vercel Function in bug-report.js supplies
 // `put` from @vercel/blob; tests supply a stand-in. Files starting with "_" are not routes.
 import {createHash,randomBytes} from 'node:crypto';
+import {isJson,readBounded,reply,sameSite} from './_http.js';
 import {REPORT_LIMITS,REPORT_BODY_MAX,SCREENSHOT_BASE64_MAX,cleanPosition,formatReportLink} from '../dist/bug-report-shared.js';
 
 const ALPHABET='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -56,33 +57,10 @@ export function validateReport(body){
   return {ok:true,value:{submissionId:body.submissionId,description,mode:body.mode,position,screenshot}};
 }
 
-const reply=(status,body,headers={})=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...headers}});
-
-// Reads at most `max` bytes. Returns null as soon as the body is known to be longer.
-async function readBounded(request,max){
-  const reader=request.body?.getReader();
-  if(!reader)return '';
-  const chunks=[];let size=0;
-  for(;;){
-    const {done,value}=await reader.read();
-    if(done)break;
-    size+=value.byteLength;
-    if(size>max){await reader.cancel().catch(()=>{});return null;}
-    chunks.push(value);
-  }
-  return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
-}
-
 export async function handleReport(request,{put,get,now=()=>new Date()}={}){
   if(request.method!=='POST')return reply(405,{error:'method_not_allowed'},{allow:'POST'});
-  // Browsers always send Origin on a cross-site POST; refuse any that is not this site.
-  const origin=request.headers.get('origin');
-  if(origin!==null){
-    let sameSite=false;
-    try{sameSite=new URL(origin).host===(request.headers.get('host')??new URL(request.url).host);}catch{}
-    if(!sameSite)return reply(403,{error:'forbidden_origin'});
-  }
-  if(!/^application\/json\s*(?:;|$)/i.test(request.headers.get('content-type')??''))return reply(415,{error:'unsupported_media_type'});
+  if(!sameSite(request))return reply(403,{error:'forbidden_origin'});
+  if(!isJson(request))return reply(415,{error:'unsupported_media_type'});
   const declared=request.headers.get('content-length');
   if(declared!==null&&Number(declared)>REPORT_BODY_MAX)return reply(413,{error:'report_too_large'});
   let parsed;

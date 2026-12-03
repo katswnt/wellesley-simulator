@@ -64,6 +64,8 @@ const html=stamp(await readFile(path.join(src,'index.html'),'utf8')).replace('./
 const home=path.join(out,'index.html');
 await writeFile(home,withAnalytics(html,home));
 const css=await transform(stamp(await readFile(path.join(src,'styles.css'),'utf8')),{loader:'css',minify:true});
+// A stray brace does not stop a browser or esbuild: both skip the rule after it and carry on. The build stops instead.
+if(css.warnings.length)throw new Error('styles.css: '+css.warnings.map(w=>w.text+' at line '+w.location?.line).join('; '));
 await writeFile(path.join(out,'styles.css'),css.code);
 const {headers}=JSON.parse(await readFile(path.join(root,'vercel.json'),'utf8'));
 const policies=headers[0].headers.map(({key,value})=>'  '+key+': '+value).join('\n');

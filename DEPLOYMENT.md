@@ -6,9 +6,27 @@ The production hostname is `wellesleysimulator.katswint.com`. The homepage, fiel
 
 Vercel serves the simulator at its custom hostname over HTTPS, from the `main` branch of this repository. Each push to `main` publishes. Other branches are not built unless their name starts with `preview/` ([Which branches Vercel builds](#which-branches-vercel-builds)). Squarespace Domains manages the DNS zone. The `wellesleysimulator` CNAME record points to the target shown for this project under **Settings → Domains** in Vercel. Only one CNAME target can be active for the hostname. [Play Wellesley Simulator](https://wellesleysimulator.katswint.com/)
 
-The repository's `vercel.json` sets `npm run check` as the build command, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. The site is static apart from one Vercel Function, `api/bug-report.js`, which stores bug reports in a private Vercel Blob store. There is no database or account system. [Bug reports: setup and private review](BUG-REPORTS.md)
+The repository's `vercel.json` sets `npm run check` as the build command, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. The site is static apart from two Vercel Functions. `api/bug-report.js` stores bug reports in a private Vercel Blob store ([Bug reports: setup and private review](BUG-REPORTS.md)). `api/visitors.js` keeps the [live visitor count](#live-visitor-count) in a small Redis database. There is no account system.
 
 The site moved from Sites to Vercel on December 2, 2026. The two TXT records created for Sites, `_openai-site-verification.wellesleysimulator` and `_cf-custom-hostname.wellesleysimulator`, are no longer used and can be deleted.
+
+## Live visitor count
+
+The title card and the map card show how many people have the simulator open and in view: “12 on campus now”, or “Just you on campus”.
+
+- **How it counts.** Each visible tab makes a random id when the page loads and posts it to `api/visitors.js` once a minute. The Function keeps the ids in one Redis sorted set, scored by the time each was last heard from, drops any that have been quiet for two and a half minutes, and answers with the size of the set. A tab that is hidden or closed says so and leaves the count at once.
+- **What is stored.** The random id and a time, and nothing else. The id lives only in the page's memory: it is not a cookie, is not kept between visits, and a reload makes a new one. The Function reads no address, user agent or header into the record. Platform request logs are Vercel's and are outside this feature.
+- **Where.** An Upstash Redis database on the free plan, `wellesley-simulator-visitors`, in US East, installed from the Vercel Marketplace and connected to this project. Vercel supplies `KV_REST_API_URL` and `KV_REST_API_TOKEN` to the Function; neither is in the repository. Production and preview deployments count separately, under `visitors:production` and `visitors:preview`.
+- **When it fails.** If the database is unreachable, or the free plan's allowance is used up, the Function answers 503 and both labels stay empty. Nothing else on the site depends on it. After three failed tries in a row a tab stops asking until it is reloaded.
+- **What it cannot stop.** The count is as honest as its visitors. Anybody who writes a script to post made-up ids can raise the number until those ids expire. There is no rate limit yet.
+
+To make the database again from nothing, with the project linked:
+
+```sh
+vercel install upstash/upstash-kv --name wellesley-simulator-visitors --billing-plan free --meta primaryRegion=iad1
+```
+
+The local preview server has no Functions, so the count never appears on `localhost`. The tests in [visitor-count.test.mjs](tests/visitor-count.test.mjs) cover the Function and the page against a stand-in for Redis.
 
 ## Before every deploy
 

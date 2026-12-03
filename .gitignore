@@ -4,3 +4,4 @@ node_modules/
 build/
 test-results/
 .claude/worktrees/
+.vercel
