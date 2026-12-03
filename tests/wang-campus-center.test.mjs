@@ -95,7 +95,8 @@ test('a walker steps under the Wang overhang and stops at the drawn ground-store
     let s=0;
     for(;s<9;s+=.05){const [x,z]=e.at(t,3-s-.05);if(!rules.canTraverse(x,z,rules.hAt(x,z)))break;}
     const [x,z]=e.at(t,3);
-    return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,.5))+1.2,z,-e.nx,-e.nz,12)};
+    // Waist height where the walker stops: the surveyed ground climbs under the overhang.
+    return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,3-s))+1.2,z,-e.nx,-e.nz,12)};
   };
   for(const [i,part] of [[0,.5],[1,.62],[2,.4],[3,.5],[4,.5],[5,.5],[6,.6],[8,.6],[9,.6],[10,.5],[11,.5],[12,.5],[13,.32],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[21,.8],[22,.6],[23,.7],[24,.5]]){
     const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part);

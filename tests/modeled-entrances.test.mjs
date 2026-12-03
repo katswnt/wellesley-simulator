@@ -231,7 +231,8 @@ test('Pendleton’s middle footway reaches the carved portal and the side stairs
   for(const points of [route,route.toReversed()]){
     const walk=campusWalk(points);assert.ok(walk.open);assert.ok(walk.rise<.19);
   }
-  assert.ok(campusRules.hAt(...landing)-campusRules.hAt(...bottom)>2.5);
+  // Sixteen risers from the foot of the flight; the surveyed lawn already climbs a little towards it.
+  assert.ok(campusRules.hAt(...landing)-campusRules.hAt(...eastRange.point(frontSteps.start-.05,1.4))>2.5);
   assert.deepEqual(nearestPortal(...landing).door,upperEntrance.door);
   assert.deepEqual(nearestPortal(...middleEntrance.arrival).door,middleEntrance.door);
   assert.equal(campusWalker.canOccupy(...middleBay.point(2,1.2),campusRules.hAt(...middleEntrance.arrival)),false);
