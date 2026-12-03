@@ -51,7 +51,7 @@ export function addGolfCourse(scene,height,course=golfCourse) {
   const batch=new Batch(),flags=[],signs=[];
   const raised=[...course.greens,...course.tees,...course.bunkers].map(f=>f.poly);
   const covered=(x,z)=>raised.some(poly=>contains(poly,x,z));
-  const fairway=turf('#8fae5a','#a3bb68'),teeTone=turf('#9cb964','#acc572'),green=turf('#b1c97a','#bfd387');
+  const fairway=turf('#93b25c','#a6bf6a'),teeTone=turf('#9cb964','#acc572'),green=turf('#b1c97a','#bfd387');
   const sand=turf('#d9c493','#e4d2a6');
   for(const f of course.fairways)drape(batch,f.poly,height,golfLifts.fairway,fairway,f.holes,covered);
   for(const bunker of course.bunkers) {
