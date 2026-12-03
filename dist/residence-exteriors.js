@@ -22,7 +22,7 @@ function face(poly,i,sign){
   return {len,pt,rect};
 }
 
-export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,plainWindows}){
+export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,roundWindows,plainWindows}){
   const records=new Map([...types].filter(([i])=>geo.buildings[i]).map(([i,kind])=>[geo.buildings[i],kind]));
   const topAt=(fn,p)=>fn(p[0],p[2],-Infinity);
   function glass(f,t,y,w,h,cols,{frame='#d5d1bc',pane='#70878a',divider=false}={}){
@@ -236,7 +236,10 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
           if(y<hAt(x,z)+.15)continue;
         }
         if(lake&&(i===1||i===3)&&Math.abs(t-f.len*.51)<2.05&&y<floor+3.0)continue;
+        // On the rising drive, the east facade's first visible row is k=1.
+        // The College's road photograph shows round-headed sash on this row.
         if(lake&&k===0){const w=1.52;f.rect(gothicWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
+        else if(lake&&i===1&&k===1){const w=1.18;f.rect(roundWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
         else if(munger||lake){const w=munger?1.25:1.08;f.rect(plainWindows,t-w/2,t+w/2,y,y+h,.072,'#ffffff');}
         else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }

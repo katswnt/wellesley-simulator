@@ -110,10 +110,13 @@ export function planFace({len,count,width,rise,glazing,floors,ground,top,shared,
 function pane(kind) {
   const canvas=document.createElement('canvas');
   canvas.width=96; canvas.height=160;
-  const ctx=canvas.getContext('2d'), arch=kind==='arched', door=kind==='door';
+  const ctx=canvas.getContext('2d'), arch=kind==='arched', round=kind==='round', door=kind==='door';
   function opening(x,y,w,h) {
     ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+h*.25);
-    if(arch || door) {
+    if(round) {
+      ctx.bezierCurveTo(x,y+h*.12,x+w*.22,y,x+w/2,y);
+      ctx.bezierCurveTo(x+w*.78,y,x+w,y+h*.12,x+w,y+h*.25);
+    } else if(arch || door) {
       ctx.quadraticCurveTo(x,y+h*.12,x+w/2,y);ctx.quadraticCurveTo(x+w,y+h*.12,x+w,y+h*.25);
     } else {ctx.lineTo(x,y);ctx.lineTo(x+w,y);}
     ctx.lineTo(x+w,y+h);ctx.closePath();
@@ -160,7 +163,7 @@ function roofMesh(poly,holes,height,amount,batch,color) {
 
 export function buildCampus(scene,geo,hAt) {
   const random=seeded(708),bricks=new Batch(),stone=new Batch(),modernWall=new Batch(),roofs=new Batch(),trim=new Batch();
-  const gothicWindows=new Batch(),plainWindows=new Batch(),doors=new Batch(),glassRoof=new Batch();
+  const gothicWindows=new Batch(),roundWindows=new Batch(),plainWindows=new Batch(),doors=new Batch(),glassRoof=new Batch();
   const town=new Batch(),college=collegeFootprints(geo);
   const mat=new T.MeshLambertMaterial({flatShading:true});
   const chimney=new Instances(new T.BoxGeometry(1,1,1),mat);
@@ -170,7 +173,7 @@ export function buildCampus(scene,geo,hAt) {
   const facultyEastExterior=createFacultyEastExteriors(geo,hAt,{trim,roofs});
   const facultyHouseExterior=createFacultyHouseExteriors(geo,hAt,{bricks,trim,roofs,stone});
   const houseExterior=createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs});
-  const residenceExterior=createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,plainWindows});
+  const residenceExterior=createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,roundWindows,plainWindows});
   addPendletonWest(scene,hAt,{trim,roofs,bricks});
   for(const [index,b] of geo.buildings.entries()) {
     if(scienceHill.has(b))continue;
@@ -315,7 +318,7 @@ export function buildCampus(scene,geo,hAt) {
     finishKeohane?.();
   }
   bricks.mesh(scene,texture('brick'));stone.mesh(scene,texture('stone'));modernWall.mesh(scene);trim.mesh(scene);
-  for(const [batch,kind] of [[gothicWindows,'arched'],[plainWindows,'plain'],[doors,'door']]) {
+  for(const [batch,kind] of [[gothicWindows,'arched'],[roundWindows,'round'],[plainWindows,'plain'],[doors,'door']]) {
     const mesh=batch.mesh(scene,pane(kind));if(mesh){mesh.material.alphaTest=.45;mesh.material.needsUpdate=true;}
   }
   const massing=town.mesh(scene);if(massing)massing.name='Town massing';
