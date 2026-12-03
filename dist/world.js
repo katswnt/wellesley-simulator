@@ -30,6 +30,8 @@ import {eastLodgeBlocks} from './east-lodge-site.js';
 import {mcafeeCourtPassage,mcafeeCourtPiers,mcafeePierBarrier} from './mcafee-court-site.js';
 import {acornsTerraceHeight,acornsTerracePaving,acornsTerraceBarrier} from './acorns-lakeside-site.js';
 import {longfellowBasinContains} from './longfellow-basin.js';
+import {addGolfCourse} from './golf-course-3d.js';
+import {addSportGrounds} from './sport-courts.js';
 import * as T from './vendor/three.module.min.js';
 import { geo } from './map-data.js';
 import { Grid, contains, edgeDistance, extent, foot } from './landscape-kit.js';
@@ -184,6 +186,8 @@ export function createWorld(container, context) {
   addBatesPersephone(scene,terrain.groundHeight);
   addBatesCourtyard(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
+  addGolfCourse(scene,hAt);
+  addSportGrounds(scene,hAt);
   function canWalk(x,z){return canTraverse(x,z)&&!waterSample(x,z);}
   function findSpawn(x,z) {
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
