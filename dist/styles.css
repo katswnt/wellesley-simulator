@@ -321,7 +321,8 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .touch-key {width:64px;height:64px}
 .touch-key:disabled {opacity:.45}
 /* The page's own Jump and Bicycle buttons give way to the touch keys. */
-.touch-controls #play :is(#jump,#bike) {display:none}
+.touch-controls #play #jump {display:none}
+.touch-controls #play:has(.touch-key[data-key="bike"]) #bike {display:none}
 /* Bug report dialog */
 #bugReport{box-sizing:border-box;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;padding:24px;font:400 15px/1.45 var(--sans)}
 #bugReport h2{margin:0;font:30px/1.15 var(--serif);letter-spacing:-.8px}

@@ -1,4 +1,4 @@
-import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts,jewettStairBarrier} from './jewett-stair-site.js';
+import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
@@ -6,7 +6,7 @@ import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
-import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,foundersTerraceRailAt,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeBarrier} from './campus-stairs.js';
+import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairHeight,foundersTerrainHeight,stairGuardTop} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,shaferQuadWalk} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
@@ -41,7 +41,8 @@ import {persephoneBlocks} from './bates-persephone-site.js';
 import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorchOutline} from './east-lodge-site.js';
 import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha-site.js';
 import {continuingEducationColumns} from './continuing-education-site.js';
-import {buildWaterQuery,waterSpeed} from './swimming.js';
+import {buildWaterQuery,sampleGrid,waterSpeed} from './swimming.js';
+import {jumpSpeed,jumpGravity} from './jump-physics.js';
 import {jewettPassage,porchPassage,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -150,12 +151,15 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
   const contour=contourPath(geo.dem), waterAt=buildWaterQuery(geo);
+  const rawGround=(x,z)=>sampleGrid(geo.dem,x,z);
+  const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
+  const stairFloor=(x,z)=>campusStairHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
   const [xmin,zmin,xmax,zmax]=geo.bounds;
   let x=0,z=0,yaw=Math.PI,facing=yaw,riding=false,screen='title',phase=0;
-  let elevation=0,vY=0,time='day',elapsed=0,lastReport=-1,zoomFactor=1;
+  let elevation=0,vY=0,walkingJump=false,airborne=false,time='day',elapsed=0,lastReport=-1,zoomFactor=1;
   let width=1,height=1,dpr=1,dirty=true,frameScale=1,touchRun=false;
   let dragId=null,lastX=0,camX=x,camZ=z;
   let rightPad=0, forwardPad=0, bikeSpeed=0;
@@ -167,19 +171,20 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     canvas,signal,active:()=>screen==='play',
     move(right,forward){rightPad=right;forwardPad=forward;},
     sprint(on){touchRun=on;},look:rotate,
-    zoom(factor){zoomFactor=clamp(zoomFactor/factor,.55,2.4);dirty=true;}
+    zoom(factor){zoomFactor=clamp(zoomFactor/factor,.55,2.4);dirty=true;},
+    actions:[{id:'jump',label:()=>waterHere?.deep?'Climb out':'Jump',down(){jump();}}]
   });
   function resetInput(){held.clear();touch.reset();rightPad=forwardPad=0;touchRun=false;dragId=null;}
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
-    const move=swimming?'swim':wading?'wade':riding?'ride':elevation?'air':'ground';
-    return {x,y:elevation,airborne:elevation>0,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
+    const move=swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
+    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
-  function openAt(px,pz){
-    if(wangPierAt(px,pz))return false;
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!jewettStairBarrier(px,pz)&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+  function openAt(px,pz,feet=-Infinity){
+    if(wangPierAt(px,pz)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
@@ -207,7 +212,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     const p=findSpawn(px,pz);
     if(!p)return false;
     x=camX=p.x;z=camZ=p.z;yaw=bearing??Math.PI;facing=avatarFacing??yaw;
-    elevation=vY=bikeSpeed=speed=0;waterHere=null;ripples.length=0;resetInput();
+    elevation=vY=bikeSpeed=speed=0;walkingJump=airborne=false;waterHere=null;ripples.length=0;resetInput();
     if(riding){riding=false;onBikeChange?.(false);}
     dirty=true;notify();return true;
   }
@@ -218,7 +223,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     onBikeChange?.(riding);dirty=true;notify();
   }
   function jump(){
-    if(screen!=='play'||elevation||vY)return;
+    if(screen!=='play'||airborne||vY)return;
     if(waterHere){
       const dx=Math.sin(facing),dz=Math.cos(facing);
       for(let d=.2;d<=1.61;d+=.2){
@@ -228,11 +233,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
         const deck=waterAt.deckAt(sx,sz);
         if(deck!==null&&deck>waterHere.surface+1.0)break;
         ripples.push({x,z,start:elapsed,splash:true});
-        x=sx;z=sz;waterHere=null;speed=0;elevation=.12;vY=2.3;dirty=true;notify();return;
+        x=sx;z=sz;waterHere=null;speed=0;elevation=.12;vY=2.3;airborne=true;dirty=true;notify();return;
       }
       return;
     }
-    vY=riding?3.8:5;dirty=true;
+    walkingJump=!riding;
+    vY=riding?3.8:jumpSpeed;airborne=true;dirty=true;
   }
   const arrows={forward:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
   const actions=['forward','back','left','right','run','bike','jump','lookLeft','lookRight'];
@@ -257,6 +263,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     if(screen!=='play')return;
     const dt=clamp(delta,0,.07);
     const oldX=x,oldZ=z;
+    const feet=walkingJump?stairFloor(x,z)+elevation:-Infinity;
     elapsed+=dt;
     const forward=forwardPad+Number(pressed('forward'))-Number(pressed('back'));
     const right=rightPad+Number(pressed('right'))-Number(pressed('left'));
@@ -278,7 +285,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       const stride=pace*dt/Math.max(1,Math.hypot(forward,right));
       const dx=(forward*Math.sin(yaw)-right*Math.cos(yaw))*stride;
       const dz=(forward*Math.cos(yaw)+right*Math.sin(yaw))*stride;
-      if(openAt(x+dx,z))x+=dx;if(openAt(x,z+dz))z+=dz;
+      if(openAt(x+dx,z,feet))x+=dx;if(openAt(x,z+dz,feet))z+=dz;
       facing=Math.atan2(dx,dz);phase+=Math.hypot(x-oldX,z-oldZ);dirty=true;
     }
     speed=dt?Math.hypot(x-oldX,z-oldZ)/dt:0;
@@ -286,14 +293,27 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     if(x!==oldX||z!==oldZ)waterHere=riding?null:waterAt(x,z);
     const crossed=before?.body!==waterHere?.body;
     const transition=crossed||Boolean(before?.deep)!==Boolean(waterHere?.deep);
-    if(waterHere?.deep)elevation=vY=0;
+    if(waterHere?.deep){elevation=vY=0;walkingJump=airborne=false;}
     if(crossed||waterHere&&(Math.hypot(x-strokeX,z-strokeZ)>.8||elapsed-lastStroke>1.65)){
       ripples.push({x,z,start:elapsed,splash:crossed});
       strokeX=x;strokeZ=z;lastStroke=elapsed;
     }
     while(ripples.length&&elapsed-ripples[0].start>1.85){ripples.shift();dirty=true;}
     if((waterHere||ripples.length)&&elapsed-lastWaveDraw>.055){lastWaveDraw=elapsed;dirty=true;}
-    if(elevation||vY){vY-=13*dt;elevation=Math.max(0,elevation+vY*dt);if(!elevation)vY=0;dirty=true;}
+    if(walkingJump){
+      const ground=stairFloor(x,z),guard=stairGuardTop(terrain,x,z);
+      const floor=guard<=feet?Math.max(ground,guard):ground;
+      const nextFeet=feet+(vY-.5*jumpGravity*dt)*dt;
+      vY-=jumpGravity*dt;
+      airborne=nextFeet>floor;
+      elevation=Math.max(floor,nextFeet)-ground;
+      if(!airborne){vY=0;walkingJump=elevation>0;}
+      dirty=true;
+    }else if(airborne){
+      vY-=13*dt;elevation=Math.max(0,elevation+vY*dt);
+      if(!elevation){vY=0;airborne=false;}
+      dirty=true;
+    }
     if(Math.hypot(x-camX,z-camZ)>.015){
       const ease=1-Math.exp(-7*dt);camX+=(x-camX)*ease;camZ+=(z-camZ)*ease;dirty=true;
     }
