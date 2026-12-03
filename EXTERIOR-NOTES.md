@@ -11,6 +11,8 @@ below are enough to find any of them again.
 
 ## How the comparison was made
 
+The original 15-site pilot used the method below. For current passes, follow the [exterior review instructions](tools/dev/README.md#exterior-review-batches).
+
 - The simulator was served from `dist/` and photographed with Playwright and
   Chromium at 1600 × 1000, ten seconds after load, at `?facade=<id>&light=day`
   or `?visit=<id>&light=day`. Headless Chromium on this machine renders through
@@ -26,6 +28,8 @@ below are enough to find any of them again.
   the building centre. Sides with no panorama are named in each entry; Street
   View only exists where the camera went, so building backs and enclosed
   courtyards are often blank.
+
+**Source note example.** Pendleton Hall’s middle Academic Quad entrance, from the public path at 42.2938591, −71.305713, facing northeast (47°). Google Street View, July 2017, shows the diamond-glazed doors recessed behind a pointed stone arch and a flush paved landing. The steps farther east serve a separate door. The recess conceals the interior floor beyond the threshold. [Verified panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95)
 
 ## Named outdoor spaces
 

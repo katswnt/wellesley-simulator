@@ -105,7 +105,7 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 
 ### Next up
 
-The exterior work list is `EXTERIOR-NOTES.md`, which compares each building with photographs. Done from it so far: Alumnae Hall's lawn front and three-bay arcade (compared with the College photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
+The exterior work list is [EXTERIOR-NOTES.md](EXTERIOR-NOTES.md). Use [the Street View workflow](tools/dev/README.md#exterior-review-batches) on each exterior fidelity pass. Done from it so far: Alumnae Hall's lawn front and three-bay arcade (compared with the College photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
 
 In order:
 
