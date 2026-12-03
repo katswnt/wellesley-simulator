@@ -279,8 +279,7 @@ export function createWorld(container, context) {
     scene.userData.season=season;
     grounds.setSeason(season.progress);
     wildlife.setSeason(season.season);
-    // The ground and the lake take the season once terrain.js offers setSeason.
-    terrain.setSeason?.(groundSeason(season.progress));
+    terrain.setSeason(groundSeason(season.progress));
     grounds.setLampTime(time);
     scene.userData.setBoathouseTime?.(time);
     scene.fog=new T.FogExp2(p.fog,time==='night'?.0017:.00113);
@@ -428,5 +427,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

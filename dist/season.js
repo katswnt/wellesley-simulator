@@ -71,21 +71,22 @@ export function blossomAt(progress,[first,last]){
 }
 
 // The ground through the year, as multipliers on its summer colours, and the
-// lake. lawn is mown turf, which greens early and sleeps olive in winter.
-// meadow is everything unmown, the wood floor included: it bleaches to straw
-// and takes the fallen leaves. The lake carries ice only in deep winter.
+// lake. lawn is mown turf: it greens early and lies dormant and tawny from
+// late autumn, never grey. meadow is everything unmown, the wood floor
+// included: it bleaches to straw and takes the fallen leaves. Snow is weather,
+// not season, so none is painted here. The lake carries ice only in deep winter.
 const groundYear=[
   // day, lawn, meadow
-  [dayOf(1,1),[1.14,.95,1.15],[1.26,.88,1.20]],
-  [dayOf(3,15),[1.13,.95,1.14],[1.25,.89,1.18]],
+  [dayOf(1,1),[1.34,.93,1.55],[1.44,.87,1.62]],
+  [dayOf(3,5),[1.31,.94,1.50],[1.42,.88,1.58]],
   [dayOf(4,25),[.98,1.06,.88],[1.08,1.00,.98]],
   [dayOf(5,20),[.95,1.08,.86],[.97,1.07,.88]],
   [dayOf(6,20),[1,1,1],[1,1,1]],
   [dayOf(8,10),[1,1,1],[1,1,1]],
   [dayOf(9,10),[1.02,1.00,1.00],[1.08,.99,.98]],
-  [dayOf(10,18),[1.03,.99,1.00],[1.22,.95,.95]],
-  [dayOf(11,18),[1.09,.96,1.08],[1.27,.88,1.14]],
-  [dayOf(12,31),[1.14,.95,1.15],[1.26,.88,1.20]]
+  [dayOf(10,18),[1.05,.99,1.00],[1.24,.95,.98]],
+  [dayOf(11,18),[1.24,.95,1.34],[1.40,.88,1.36]],
+  [dayOf(12,31),[1.34,.93,1.55],[1.44,.87,1.62]]
 ];
 const iceSeason=[dayOf(1,5),dayOf(2,27)];
 export function groundSeason(progress){
