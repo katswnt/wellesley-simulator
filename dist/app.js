@@ -10,7 +10,7 @@ import {createVisitorCount} from './visitor-count.js';
 import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
-import {mountMovementSettings} from './movement-settings.js';
+import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {nearbyTupeloLane} from './tupelo-lane.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
 
@@ -220,6 +220,22 @@ function campusMap(){
   select.focus({preventScroll:true});
 }
 $('exploreTab').onclick=campusMap;$('leave').onclick=campusMap;
+// The depth of water under a swimmer, and how far down a diver is. It is not a live
+// region: the figures change with every stroke.
+const metres=new Intl.NumberFormat(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+function showWaterDepth(state){
+  const readout=$('waterDepth');
+  let text='';
+  if(state.swimming&&state.waterDepth>0){
+    const deep=metres.format(state.waterDepth)+'\u00a0m',keys=game?.getMovementSettings().bindings;
+    text=state.underwater?metres.format(state.diveDepth)+'\u00a0m down · water '+deep+' deep':'Water '+deep+' deep';
+    if(keys&&!state.touchInput)text+=state.diveDepth>.25
+      ?'\nHold '+movementKeyLabel(keys.jump)+' to rise, '+movementKeyLabel(keys.drop)+' to dive'
+      :'\nHold '+movementKeyLabel(keys.drop)+' to dive';
+  }
+  if(readout.textContent!==text)readout.textContent=text;
+  readout.hidden=!text;
+}
 function stateUpdate(state){
   if(!geo||!inGame)return;
   const atHouseSite=Math.hypot(state.x-258,state.z+155)<32;
@@ -235,7 +251,8 @@ function stateUpdate(state){
     const d=Math.hypot(l.x-state.x,l.z-state.z);
     if(d<dist){nearest=l;dist=d}
   }
-  const waterAction=state.swimming?'Swimming':state.wading?'Wading':'';
+  const waterAction=state.underwater?'Diving':state.swimming?'Swimming':state.wading?'Wading':'';
+  showWaterDepth(state);
   // Easter egg: each time the explorer steps into Lake Waban, a warning shows for a few seconds.
   const inLake=Boolean(waterAction&&state.waterName==='Lake Waban');
   if(inLake&&!wasInLake){$('lakeWarning').hidden=false;clearTimeout(lakeTimer);lakeTimer=setTimeout(()=>{$('lakeWarning').hidden=true},8000);}

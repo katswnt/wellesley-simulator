@@ -22,12 +22,14 @@ You are welcome to build on this project. What you may do depends on which part 
 | The train times, [train-times.js](dist/train-times.js) | Not MIT: the times are MBTA schedule data for the Framingham/Worcester Line at Wellesley Square, offered under the [MassDOT Developers License Agreement](https://www.mbta.com/developers). This project is not affiliated with or endorsed by the MBTA. [Commuter rail timetable](DATA-SOURCES.md#commuter-rail-timetable) |
 | The golf course and the courts, pitches and track, [golf-course.js](dist/golf-course.js) and [sport-grounds.js](dist/sport-grounds.js) | Not MIT: they are extracts of OpenStreetMap, under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) on the same terms as the campus database. Credit OpenStreetMap contributors. [Golf course](DATA-SOURCES.md#nehoiden-golf-course) |
 | The building history facts, [building-history.mjs](tools/building-history.mjs) | Not MIT: they are records of the Massachusetts Historical Commission inventory, taken from the copy MassGIS publishes. Credit the Massachusetts Historical Commission and MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS. [Building history](DATA-SOURCES.md#building-history-from-the-state-inventory) |
+| The Lake Waban depth grid, [lake-bed.js](dist/lake-bed.js) | Not MIT: it is derived from other people’s data. The depths are read from the map of the 2012 GEOS-304 echo-sounder survey that Wellesley College published; credit that survey and link the [College’s story](https://www1.wellesley.edu/news/stories/node/32231). The grid is fitted to the OpenStreetMap shoreline, so keep it under the Open Database License 1.0 on the same terms as the campus database. [Water and bridges](DATA-SOURCES.md#water-and-bridges) |
 | Three.js and the two typefaces | Their own licences, linked at the top of this file |
 
-Three things are not ours to license, or are kept back:
+Four things are not ours to license, or are kept back:
 
 - Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
 - The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
+- The published depth map of Lake Waban is the College’s picture. It is not in this repository, and neither is any image made from it.
 - The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
 
 ## Thanks
