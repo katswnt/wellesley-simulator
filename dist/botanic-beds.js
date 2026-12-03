@@ -1,3 +1,6 @@
+import {continuingEducationPoint} from './continuing-education-site.js';
+import {ridgewayEntry,ridgewayPoint} from './ridgeway-entry-site.js';
+
 // Original planting masses in local metres. The state aerial locates the
 // teaching garden islands and paths. The College's guides identify each
 // collection. Individual plants and flowering dates are illustrative.
@@ -60,12 +63,41 @@ const beds={
   ],
   bog:[['wetland',75.7,-179.0,2.05,1.96,-28]]
 };
-export const botanicBeds=Object.entries(beds).flatMap(([collection,rows])=>rows.map(([kind,x,z,rx,rz,angle],i)=>{
-  const a=angle*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),phase=i*.8;
-  const poly=Array.from({length:18},(_,j)=>{
-    const b=j*Math.PI/9,r=1+.08*Math.sin(3*b+phase)+.035*Math.cos(5*b-phase);
-    const u=rx*r*Math.cos(b),v=rz*r*Math.sin(b);
-    return [x+u*cos-v*sin,z+u*sin+v*cos];
-  });
-  return {collection,kind,x,z,rx,rz,angle:a,poly};
-}));
+function plantingBeds(groups){
+  return Object.entries(groups).flatMap(([collection,rows])=>rows.map(([kind,x,z,rx,rz,angle],i)=>{
+    const a=angle*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),phase=i*.8;
+    const poly=Array.from({length:18},(_,j)=>{
+      const b=j*Math.PI/9,r=1+.08*Math.sin(3*b+phase)+.035*Math.cos(5*b-phase);
+      const u=rx*r*Math.cos(b),v=rz*r*Math.sin(b);
+      return [x+u*cos-v*sin,z+u*sin+v*cos];
+    });
+    return {collection,kind,x,z,rx,rz,angle:a,poly};
+  }));
+}
+
+export const botanicBeds=plantingBeds(beds);
+
+// Beds follow the visible masses in the approach photographs. Their individual
+// stems and the spread behind the photographed bank are approximate.
+export const approachBeds=plantingBeds({
+  'Founders Dell':[
+    ['rhododendron',-51,71.1,5.2,2.0,22],['rhododendron',-42,74.3,6,2.1,24],
+    ['rhododendron',-33,78.0,5.7,2.4,22],['rhododendron',-24,82.2,5.5,2,22],
+    ['rhododendron',-16,86.5,5.4,2.15,25],['rhododendron',-42.3,79.2,3.8,1.7,20],
+    ['rhododendron',-27.5,84.6,4.9,1.6,19]
+  ],
+  'Continuing Education':[
+    ['leafyShrub',...continuingEducationPoint(.18,3.85),1.16,1.60,-28],
+    ['leafyShrub',...continuingEducationPoint(4.53,3.67),1.17,1.61,-28],
+    ['floweringShrub',...continuingEducationPoint(-2.14,3.75),1.95,1.25,-28],
+    ['floweringShrub',...continuingEducationPoint(6.76,3.82),1.92,1.26,-28]
+  ],
+  // July 2022 Norfolk Terrace view: low foundation planting and shrubs
+  // beside the recessed porch. The stair, rails and approach stay open.
+  'Ridgeway Apartments':[
+    ['leafyShrub',737.75,-19.12,5.0,.85,-48],
+    ['leafyShrub',751.0,-33.57,5.0,.85,-48],
+    ['leafyShrub',...ridgewayPoint(.65,5.7),.75,1.0,-48],
+    ['leafyShrub',...ridgewayPoint(ridgewayEntry.width-.65,5.7),.75,1.0,-48]
+  ]
+});

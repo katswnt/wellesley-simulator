@@ -1,3 +1,4 @@
+import {lakeHousePaving} from '../dist/lake-house-entry-site.js';
 import {stoneDavisDiningBlocks} from '../dist/stone-davis-site.js';
 import {persephoneBlocks} from '../dist/bates-persephone-site.js';
 import {daffodilHill,isPaintshopBoardwalk,spoonholderLayouts} from '../dist/lakeside-sites.js';
@@ -78,6 +79,10 @@ test('all street-level views start outdoors and face the advertised campus featu
         const near=foot(...point,p.points[i],b);
         return Math.hypot(point[0]-near[0],point[1]-near[1])<p.width/2;
       })),id+' follows the mapped boardwalk');
+      continue;
+    }
+    if(id==='lake-house-lakeside'){
+      assert.ok(lakeHousePaving(...target)&&!lakeHousePaving(...arrival),'look along the lakeside walk toward the landing');
       continue;
     }
     if(id==='lake-waban-spoonholders'){
