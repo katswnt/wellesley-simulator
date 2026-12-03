@@ -1,4 +1,7 @@
+import * as T from './vendor/three.module.min.js';
 import {Batch,contains,seeded} from './landscape-kit.js';
+import {plantingSeason} from './season.js';
+import {tintTurf} from './season-tint.js';
 import {daffodilHill,isPaintshopBoardwalk,spoonholderLayout} from './lakeside-sites.js';
 
 const timber=['#97846a','#8a7860','#9f8a70','#a69178','#938067'];
@@ -42,7 +45,7 @@ export function addSpoonholder(batch,surface,path,ground){
 }
 
 export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
-  const reeds=new Batch(),flowers=new Batch(),rng=seeded(710913);
+  const reeds=new Batch(),flowers=new Batch(),blades=new Batch(),rng=seeded(710913);
   const reedGreens=['#607740','#728649','#82934e','#4e653b'];
   const parts=geo.paths.filter(isPaintshopBoardwalk).flatMap(path=>path.points.slice(1).map((b,i)=>[path.points[i],b]));
   for(const [a,b] of parts){
@@ -77,7 +80,7 @@ export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
     const cx=x+facing[0]*.035,cz=z+facing[1]*.035,cy=y+h;
     for(const direction of [-1,1]){
       const ox=side[0]*direction,oz=side[1]*direction;
-      flowers.tri([x-oz*.020,y,z+ox*.020],[x+ox*.084,y+h*.80,z+oz*.084],[x+oz*.020,y,z-ox*.020],'#678b45');
+      blades.tri([x-oz*.020,y,z+ox*.020],[x+ox*.084,y+h*.80,z+oz*.084],[x+oz*.020,y,z-ox*.020],'#678b45');
     }
     flowers.tri([x-side[0]*.014,y,z-side[1]*.014],[cx,cy,cz],
       [x+side[0]*.014,y,z+side[1]*.014],'#739649');
@@ -96,7 +99,22 @@ export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
     }
   }
   const wetland=reeds.mesh(scene);
-  if(wetland)wetland.name='Paintshop Pond cattails';
-  const hill=flowers.mesh(scene);
+  // Cattail blades are green in summer and dry to tan. The seed heads are brown all year.
+  const reedTint={value:new T.Vector3(1,1,1)},dry=[2.5,1.3,1.7];
+  if(wetland){wetland.name='Paintshop Pond cattails';tintTurf(wetland.material,reedTint,.01,.04);}
+  // The leaves and the flowers each stand in a group of their own, which the season shows
+  // and hides. The frustum culler goes on switching the meshes inside them as it likes.
+  const leafGroup=new T.Group(),bloomGroup=new T.Group();
+  leafGroup.name='Weaver Hill daffodil leaves';bloomGroup.name='Weaver Hill daffodils';
+  scene.add(leafGroup,bloomGroup);
+  const leaves=blades.mesh(leafGroup),hill=flowers.mesh(bloomGroup);
+  if(leaves)leaves.name='Weaver Hill daffodil leaf blades';
   if(hill)hill.name='Weaver Hill daffodils in spring bloom';
+  // progress is how far the year has run, 0 to 1, as in season.js.
+  function setSeason(progress){
+    const year=plantingSeason(progress);
+    leafGroup.visible=year.daffodilLeaves>.5;bloomGroup.visible=year.daffodilBloom>.5;
+    reedTint.value.set(...dry.map(v=>1+(v-1)*year.reedBrown));
+  }
+  return {setSeason,leafGroup,bloomGroup,reedTint};
 }

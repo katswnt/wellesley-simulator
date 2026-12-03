@@ -167,9 +167,14 @@ function coverage(material,near,radius,leaves=false,season=null) {
         vec4 leafTexel=texture2D(map,vMapUv),twigTexel=texture2D(twigMap,vMapUv);
         float twigCover=1.;
         float patchOfLeaves=fract(sin(dot(floor(vMapUv*22.),vec2(12.9898,78.233)))*43758.5453);
-        bool inLeaf=patchOfLeaves<vLeaf*1.02-.01&&leafTexel.a>=${material.alphaTest.toFixed(2)};
+        bool leafPatch=patchOfLeaves<vLeaf*1.02-.01;
+        bool inLeaf=leafPatch&&leafTexel.a>=${material.alphaTest.toFixed(2)};
       `).replace('#include <color_fragment>',`
         if(inLeaf){diffuseColor*=leafTexel;diffuseColor.rgb*=vColor;}
+        // A patch in leaf shows its leaves and the sky between them, as it always did.
+        // The bare twigs are drawn only where a patch has lost its leaves, so a crown in
+        // full leaf has no twig showing through it or standing out beyond its outline.
+        else if(leafPatch){twigCover=0.;diffuseColor.a=0.;}
         else {
           // Far twigs blur into a haze. Each pixel is covered by as much as the
           // twigs fill it, with a little grain where the screen cannot do that.

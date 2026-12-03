@@ -11,18 +11,21 @@ export function setGroundTint(ground){
 
 // The shader line that picks out turf among vertex colours: only a colour whose
 // green leads its red and blue is grass, so sand, chalk, cloth and paint keep theirs.
-export const turfTint='diffuseColor.rgb*=mix(vec3(1.),seasonLawn,smoothstep(.03,.1,vColor.g-max(vColor.r,vColor.b)));';
+// from and to are how far green must lead, in linear light, for none and all of the tint.
+const greenTint=(from,to)=>'diffuseColor.rgb*=mix(vec3(1.),seasonLawn,smoothstep('+from+','+to+',vColor.g-max(vColor.r,vColor.b)));';
+export const turfTint=greenTint(.03,.1);
 
 // Mown turf drawn as vertex-coloured sheets (fairways, greens, tees) follows the lawn.
-export function tintTurf(material){
-  const earlier=material.onBeforeCompile;
+// Other greenery drawn the same way can pass a tint of its own, and a lower lead for dark greens.
+export function tintTurf(material,tint=groundTint.lawn,from=.03,to=.1){
+  const earlier=material.onBeforeCompile,line=greenTint(from,to);
   material.onBeforeCompile=(shader,renderer)=>{
     earlier?.call(material,shader,renderer);
-    shader.uniforms.seasonLawn=groundTint.lawn;
-    shader.fragmentShader='uniform vec3 seasonLawn;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+turfTint);
+    shader.uniforms.seasonLawn=tint;
+    shader.fragmentShader='uniform vec3 seasonLawn;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+line);
   };
   const key=material.customProgramCacheKey?.()??'';
-  material.customProgramCacheKey=()=>key+'|season-turf';
+  material.customProgramCacheKey=()=>key+'|season-turf'+from+to;
   material.needsUpdate=true;
   return material;
 }

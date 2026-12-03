@@ -48,6 +48,7 @@ import {buildWalks,createCampusReel} from './campus-reel.js';
 import {createWeather} from './weather.js';
 import {windSway} from './campus-time.js';
 import {groundSeason,seasonLook} from './season.js';
+import {moonSunDirection} from './night-sky.js';
 import {skyBrightnessAt,starShare} from './night-sky.js';
 import {addWildlife} from './wildlife.js';
 import {addCommuterTrain} from './commuter-train.js';
@@ -307,9 +308,9 @@ export function createWorld(container, context) {
     else sky.uniforms.sunDisc.value.copy(sky.uniforms.solar.value);
     if(moon){
       sky.uniforms.moonDir.value.set(...moon.direction);sky.uniforms.moonLit.value=moon.fraction;
-      // Without the true sun (a fixed hour by day or dusk) the drawn one lights the moon.
-      if(conditions.sun)sky.uniforms.moonSun.value.set(...conditions.sun.direction);
-      else sky.uniforms.moonSun.value.copy(sky.uniforms.solar.value);
+      // The moon is lit from where the sun truly is at that moment, so its phase follows
+      // the date under every light. A fixed day, dusk or night only sets the sky around it.
+      sky.uniforms.moonSun.value.set(...moonSunDirection(moon,conditions.sun));
       if(time==='night'){
         const rise=T.MathUtils.smoothstep(moon.altitude,1,24),shine=moon.fraction**1.5*rise;
         if(rise>0){

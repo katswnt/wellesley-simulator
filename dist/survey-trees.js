@@ -22,7 +22,7 @@ const mixedWood=[[.30,'maple',0],[.55,'oak',9],[.80,'yellow',-3],[.90,'bronze',6
 const blossoms=[
   [/^prunus .*okame/,[dayOf(3,30),dayOf(4,16)],['#e9a2bd','#e3b0c6'],.9],
   [/^prunus/,[dayOf(4,17),dayOf(5,7)],['#f3cedb','#f7dfe7','#eebccd'],.9],
-  [/^malus/,[dayOf(4,26),dayOf(5,14)],['#efbfcd','#f7e5ea','#e79cb2'],.9],
+  [/^malus/,[dayOf(4,22),dayOf(5,12)],['#efbfcd','#f7e5ea','#e79cb2'],.9],
   [/^magnolia acuminata/,[dayOf(5,20),dayOf(6,4)],['#c9d184'],.3],
   [/^magnolia/,[dayOf(4,12),dayOf(5,3)],['#f2dce2','#e9c2d1','#f6ecec'],.9],
   [/^(pyrus|amelanchier)/,[dayOf(4,14),dayOf(4,30)],['#f4f1e8'],.85],
@@ -97,9 +97,12 @@ export function seasonalFoliage(appearance,progress,seed=0,lobe=0) {
   let color=blend(blend(base,fresh,state.fresh*.74),turned,turn),leaf=state.leaf;
   const flower=appearance.blossom;
   if(flower){
-    const bloom=blossomAt(progress,flower.days)*flower.cover;
+    const bloom=blossomAt(progress,flower.days);
+    // Each part of the crown opens and drops its petals in turn, so a tree coming into
+    // flower is part pink and part green, never the khaki of the two colours stirred together.
+    const order=part(seed*17.9+lobe*.53),open=bloom>.12+order*.76?flower.cover:0;
     // Petals come before the leaves, so a tree in flower is never bare.
-    color=blend(color,flower.colors[lobe%flower.colors.length],bloom);leaf=Math.max(leaf,bloom);
+    color=blend(color,flower.colors[lobe%flower.colors.length],open);leaf=Math.max(leaf,bloom*flower.cover);
   }
   if(leaf<.004)return {color:appearance.twig??bareTwig,leaf:0};
   return {color,leaf};

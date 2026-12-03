@@ -23,6 +23,17 @@ export function skyBrightnessAt(x,z){
   return weight?sum/weight:typical;
 }
 // The faintest star a dark-adapted eye picks out of a sky that bright.
+// Where the sun is for the purpose of lighting the moon's disc: the true sun that came with
+// the moon, else the true sun given beside it. Without either the disc is drawn at the phase
+// the moon reports, lit from the side: never from a preset's drawn sun.
+export function moonSunDirection(moon,sun=null){
+  if(moon.sunDirection)return moon.sunDirection;
+  if(sun?.direction)return sun.direction;
+  const [x,y,z]=moon.direction,c=1-2*(moon.fraction??1),s=Math.sqrt(Math.max(0,1-c*c)),flat=Math.hypot(x,z)||1;
+  // A unit vector at the right angle from the moon, swung round the horizon from it.
+  return [x*c-z/flat*s,y*c,z*c+x/flat*s];
+}
+
 export const limitingMagnitude=brightness=>7.93-5*Math.log10(10**(4.316-brightness/5)+1);
 const light=brightness=>10**(-.4*brightness);
 // The sky as the eye finds it once the moon and the twilight add their light.

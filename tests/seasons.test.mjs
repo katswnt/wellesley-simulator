@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {blossomAt,dayOf,foliageAt,groundSeason,seasonChoice,seasonChoices,seasonLook,seasonNames,seasonOf,yearProgress} from '../dist/season.js';
+import {blossomAt,dayOf,foliageAt,groundSeason,plantingSeason,seasonChoice,seasonChoices,seasonLook,seasonNames,seasonOf,yearProgress} from '../dist/season.js';
 import {createCampusClock,readObservation,windSway} from '../dist/campus-time.js';
 import {seasonalFoliage,treeAppearance} from '../dist/survey-trees.js';
 import {evergreenAt,evergreenMask} from '../dist/evergreen-mask.js';
@@ -12,6 +12,8 @@ import {buildTerrain,iceMargin} from '../dist/terrain.js';
 import {groundTint,tintTurf,turfTint} from '../dist/season-tint.js';
 import {addGolfCourse} from '../dist/golf-course-3d.js';
 import {createUnderwater} from '../dist/underwater.js';
+import {addLakesidePlanting} from '../dist/lakeside-scenery.js';
+import {addBotanicPlanting,herbaceousTiles} from '../dist/botanic-planting.js';
 
 const near=(value,expected,slack)=>assert.ok(Math.abs(value-expected)<=slack,value+' is not within '+slack+' of '+expected);
 const progressOn=(month,day)=>(dayOf(month,day)-.5)/365;
@@ -383,4 +385,120 @@ test('ground tiles built or redrawn later, at any level of detail, share the sea
   assert.deepEqual(groundTint.meadow.value.toArray(),winter.meadow);
   terrain.setSeason(groundSeason(progressOn(7,16)));
   assert.deepEqual(hills.material.color.toArray(),[1,1,1]);
+});
+
+test('a crown in full leaf draws no bare twigs: they show only where a patch has lost its leaves',()=>{
+  const source=readFileSync(new URL('../dist/tree-foliage.js',import.meta.url),'utf8');
+  // Three cases in the leaf shader, in this order: a leaf texel of a patch in leaf is drawn;
+  // any other texel of that patch is cut away (sky shows between the leaves, as before the
+  // seasons came); only a patch out of leaf draws the twig texture.
+  const cases=source.match(/if\(inLeaf\)\{[^}]*\}\s*(?:\/\/[^\n]*\s*)*else if\(leafPatch\)\{twigCover=0\.;diffuseColor\.a=0\.;\}\s*else \{[\s\S]*?twigTexel/);
+  assert.ok(cases,'the twig branch is reached only by a patch out of leaf');
+  assert.match(source,/bool leafPatch=patchOfLeaves<vLeaf\*1\.02-\.01;\s*bool inLeaf=leafPatch&&leafTexel\.a>=/);
+  // In full leaf (leaf = 1) every patch is in leaf: the patch number is below 1 and the bar is 1.01.
+  assert.ok(1*1.02-.01>1);
+  // In summer every broadleaf instance is in full leaf, so none reaches the twig branch.
+  for(const taxon of ['Acer rubrum','Quercus alba','Malus sp.',''])for(const seed of [.1,.5,.9])
+    assert.equal(seasonalFoliage(treeAppearance(taxon,.6,false),progressOn(7,16),seed,0).leaf,1,taxon);
+  // And in winter every one is bare, so the twigs show.
+  for(const taxon of ['Acer rubrum','Malus sp.',''])assert.equal(seasonalFoliage(treeAppearance(taxon,.6,false),progressOn(1,24),.4,0).leaf,0);
+});
+
+test('crabapples are pink on the spring day shown, and a crown coming into flower is never khaki',()=>{
+  const malus=treeAppearance('Malus sp.',.6,false),rgb=({color})=>channels(color);
+  // 28 April, the day the Spring choice shows: every part of every crown is petal pink.
+  for(const seed of [.05,.3,.55,.8])for(const lobe of [0,1,2,3]){
+    const [r,g,b]=rgb(seasonalFoliage(malus,progressOn(4,28),seed,lobe));
+    // From blush white to rose: red leads, and blue stays level with green.
+    assert.ok(r>g+10&&b>g-14&&r>205,'pink, not khaki: '+[r,g,b]);
+  }
+  // While the flowers open, each part is mostly leaf or mostly petal: khaki is red and green
+  // level with blue well under both, and no part of any crown is that on any day of the bloom.
+  for(let day=dayOf(4,18);day<=dayOf(5,16);day++)for(const seed of [.05,.3,.55,.8])for(const lobe of [0,1,2,3]){
+    const [r,g,b]=rgb(seasonalFoliage(malus,(day-.5)/365,seed,lobe));
+    const khaki=Math.abs(r-g)<14&&b<g-36&&r>170;
+    assert.ok(!khaki,'day '+day+' seed '+seed+' lobe '+lobe+': '+[r,g,b]);
+  }
+  // By June the crown is green again.
+  const [r,g]=rgb(seasonalFoliage(malus,progressOn(6,10),.3,0));assert.ok(g>r);
+});
+
+test('daffodils, bed flowers and cattails keep to their months',()=>{
+  const on=(month,day)=>plantingSeason(progressOn(month,day));
+  // The four days the named seasons show, and today's early December.
+  const spring=on(4,28),summer=on(7,16),autumn=on(10,16),winter=on(1,24),december=on(12,3);
+  assert.equal(spring.daffodilBloom,1);assert.equal(spring.daffodilLeaves,1);
+  for(const other of [summer,autumn,winter,december]){assert.equal(other.daffodilBloom,0);assert.equal(other.daffodilLeaves,0);}
+  // Leaves come before the flowers and outlast them.
+  assert.ok(on(4,1).daffodilLeaves>.9&&on(4,1).daffodilBloom===0);
+  assert.ok(on(5,20).daffodilLeaves===1&&on(5,20).daffodilBloom===0);
+  assert.equal(on(6,20).daffodilLeaves,0);
+  // Beds: no flowers in early spring, in flower from June to mid-September, dry stalks in winter.
+  assert.equal(spring.bedBloom,0);assert.ok(spring.bedDormant<.3);
+  assert.equal(summer.bedBloom,1);assert.equal(summer.bedDormant,0);
+  assert.ok(on(6,5).bedBloom===1&&on(9,15).bedBloom===1);
+  assert.ok(autumn.bedBloom<.02);
+  for(const cold of [winter,december,on(2,20),on(3,20)]){assert.equal(cold.bedBloom,0);assert.equal(cold.bedDormant,1);}
+  // Cattails: green in summer, brown in autumn and winter and until the new shoots of May.
+  assert.equal(summer.reedBrown,0);
+  for(const brown of [autumn,winter,december,spring])assert.ok(brown.reedBrown>.9);
+  // Nothing jumps from one day to the next.
+  let before=plantingSeason(0);
+  for(let day=1;day<=366;day++){
+    const now=plantingSeason(((day-1)%365+.5)/365);
+    for(const key of Object.keys(now)){assert.ok(now[key]>=0&&now[key]<=1);assert.ok(Math.abs(now[key]-before[key])<.2,key+' on day '+day);}
+    before=now;
+  }
+});
+
+test('Daffodil Hill, the cattails and the garden beds take the season from the grounds',()=>{
+  const scene=new T.Scene(),flat=()=>0,no=()=>false;
+  const lakeside=addLakesidePlanting(scene,geo,flat,no,no,no);
+  const blooms=scene.getObjectByName('Weaver Hill daffodils'),leaves=scene.getObjectByName('Weaver Hill daffodil leaves');
+  const flowers=scene.getObjectByName('Weaver Hill daffodils in spring bloom'),cattails=scene.getObjectByName('Paintshop Pond cattails');
+  assert.ok(flowers.parent===blooms&&leaves.children.length===1,'leaves and flowers are separate meshes in their own groups');
+  assert.ok(flowers.geometry.getAttribute('position').count>10000);
+  const shown=(month,day)=>{lakeside.setSeason(progressOn(month,day));return [leaves.visible,blooms.visible];};
+  assert.deepEqual(shown(4,28),[true,true]);
+  assert.deepEqual(shown(4,1),[true,false],'leaves before flowers');
+  assert.deepEqual(shown(5,20),[true,false],'leaves after flowers');
+  for(const [month,day] of [[7,16],[10,16],[1,24],[12,3]])assert.deepEqual(shown(month,day),[false,false],'no daffodils on '+month+'/'+day);
+  // Cattail blades dry to tan through a tint only green takes; the brown seed heads keep theirs.
+  const shader={uniforms:{},fragmentShader:'#include <color_fragment>'};
+  cattails.material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.seasonLawn,lakeside.reedTint);
+  const share=hex=>{const c=new T.Color(hex);return T.MathUtils.smoothstep(c.g-Math.max(c.r,c.b),.01,.04);};
+  for(const blade of ['#607740','#728649','#82934e','#4e653b'])assert.equal(share(blade),1);
+  assert.equal(share('#60402b'),0);
+  lakeside.setSeason(progressOn(7,16));assert.deepEqual(lakeside.reedTint.value.toArray(),[1,1,1]);
+  lakeside.setSeason(progressOn(1,24));
+  const dry=new T.Color('#728649');dry.r*=lakeside.reedTint.value.x;dry.g*=lakeside.reedTint.value.y;dry.b*=lakeside.reedTint.value.z;
+  assert.ok(dry.r>dry.g&&dry.g>dry.b,'a winter blade is tan');
+
+  // The beds: herbaceous tiles are marked on every vertex and two numbers drive their year.
+  const update=addBotanicPlanting(scene,geo,flat,no,no,no);
+  const beds=scene.children.filter(o=>o.name.startsWith('Garden planting'));
+  assert.ok(beds.length>3);
+  let herbs=0,woody=0;
+  for(const bed of beds){
+    const herb=bed.geometry.getAttribute('herb'),uv=bed.geometry.getAttribute('uv');
+    assert.equal(herb.count,uv.count);
+    for(let i=0;i<herb.count;i+=6){
+      // The first vertex of each spray is its lower left corner, just inside its tile.
+      const tile=Math.floor(uv.getX(i)*4)+4*(3-Math.floor(uv.getY(i)*4));
+      assert.equal(herb.getX(i),herbaceousTiles.includes(tile)?1:0,'tile '+tile);
+      herb.getX(i)?herbs++:woody++;
+    }
+  }
+  assert.ok(herbs>500&&woody>500);
+  const garden={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'};
+  beds[0].material.onBeforeCompile(garden);
+  assert.equal(garden.uniforms.gardenBloom,update.season.bloom);assert.equal(garden.uniforms.gardenDormant,update.season.dormant);
+  assert.match(garden.fragmentShader,/petal\*\(1\.-gardenBloom\)\*vHerb/);assert.match(garden.fragmentShader,/gardenDormant\*vHerb/);
+  update.setSeason(progressOn(7,16));assert.deepEqual([update.season.bloom.value,update.season.dormant.value],[1,0]);
+  update.setSeason(progressOn(1,24));assert.deepEqual([update.season.bloom.value,update.season.dormant.value],[0,1]);
+  update.setSeason(progressOn(4,28));assert.equal(update.season.bloom.value,0);
+  // The grounds pass the season on to both.
+  const grounds=readFileSync(new URL('../dist/campus-grounds.js',import.meta.url),'utf8');
+  assert.match(grounds,/updateGardens\.setSeason\?\.\(progress\);\s*lakeside\.setSeason\(progress\);/);
 });

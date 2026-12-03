@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {botanicBeds,mirrorPondCherry} from './botanic-beds.js';
 import {makeMirrorPondCherry} from './mirror-pond-cherry.js';
 import {Batch,contains,seeded} from './landscape-kit.js';
+import {plantingSeason} from './season.js';
 
 // A tile contains a hand-coded spray of branching stems and leaves, flower
 // spikes or needles. Crossing, offset sprays give each clump a volume at eye
@@ -13,6 +14,9 @@ const palettes={
   hydrangea:[2,2,2,0],deutzia:[0,0,0,13],smoke:[3,3,3,0],holly:[0,0,0,1],
   perennial:[10,10,11,12,13,8],rhododendron:[0,0,0,0,13],azalea:[0,0,0,3,13],wetland:[15,15,11,13]
 };
+// The tiles that die back each winter: the flower spikes, the herbs and ferns, and the reeds.
+// The shrubs and conifers keep their look all year.
+export const herbaceousTiles=[8,9,10,11,12,13,15];
 const plantSize=[
   [1.18,1.48],[1.04,1.13],[1.32,1.29],[1.55,1.82],[1.1,1.66],[.91,1.28],[1.76,.63],[1.36,.91],
   [.58,1.06],[.54,1.03],[.58,.72],[.55,.81],[.69,.59],[.72,.66],[1.12,1.27],[.36,.45]
@@ -30,22 +34,41 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
   atlas.colorSpace=T.SRGBColorSpace;atlas.anisotropy=4;
   const material=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide,alphaTest:.37,vertexColors:true});
   material.alphaToCoverage=true;
+  // Herbaceous plants follow the year. Out of flower, whatever in the photograph is not green
+  // (the petals) is redrawn in leaf green; dormant, the whole plant dries to straw.
+  const bloom={value:1},dormant={value:0};
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.gardenBloom=bloom;shader.uniforms.gardenDormant=dormant;
+    shader.vertexShader='attribute float herb;\nvarying float vHerb;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHerb=herb;');
+    shader.fragmentShader='uniform float gardenBloom,gardenDormant;\nvarying float vHerb;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      {
+        vec3 plant=diffuseColor.rgb;
+        float light=dot(plant,vec3(.3,.59,.11));
+        float petal=1.-smoothstep(0.,.05,plant.g-max(plant.r,plant.b));
+        plant=mix(plant,vec3(.40,.60,.20)*light*2.1,petal*(1.-gardenBloom)*vHerb);
+        plant=mix(plant,vec3(.76,.60,.34)*light*2.3,gardenDormant*vHerb);
+        diffuseColor.rgb=plant;
+      }
+    `);
+  };
+  material.customProgramCacheKey=()=>'garden-season';
   const tint=new T.Color();
-  function vertex(batch,p,uv,color){batch.pos.push(...p);batch.uv.push(...uv);batch.col.push(color.r,color.g,color.b);}
+  function vertex(batch,p,uv,color,herb){batch.pos.push(...p);batch.uv.push(...uv);batch.col.push(color.r,color.g,color.b);batch.herb.push(herb);}
   function spray(batch,x,y,z,w,h,angle,tile,brightness){
     const dx=Math.cos(angle)*w/2,dz=Math.sin(angle)*w/2,lean=(rng()-.5)*w*.11;
     if(!batch)return;
     const a=[x-dx,y,z-dz],b=[x+dx,y,z+dz],c=[x+dx+lean,y+h,z+dz],d=[x-dx+lean,y+h,z-dz];
     const u=(tile%4)/4,v=1-(Math.floor(tile/4)+1)/4,margin=.0011;
     const left=u+margin,right=u+.25-margin,lo=v+margin,hi=v+.25-margin;
-    const color=tint.setRGB(brightness,brightness,brightness);
-    for(const [p,uv] of [[a,[left,lo]],[b,[right,lo]],[d,[left,hi]],[b,[right,lo]],[c,[right,hi]],[d,[left,hi]]])vertex(batch,p,uv,color);
+    const color=tint.setRGB(brightness,brightness,brightness),herb=herbaceousTiles.includes(tile)?1:0;
+    for(const [p,uv] of [[a,[left,lo]],[b,[right,lo]],[d,[left,hi]],[b,[right,lo]],[c,[right,hi]],[d,[left,hi]]])vertex(batch,p,uv,color,herb);
   }
   const safe=(x,z,r)=>!isSolid(x,z,r)&&!isWet(x,z)&&!nearPath(x,z,r);
   const ground=(x,z,dy)=>[x,hAt(x,z)+dy,z];
   for(const bed of botanicBeds){
     const {collection,kind,poly,rx,rz}=bed,area=Math.PI*rx*rz;
-    if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],plants:0,soil:new Batch(),stones:new Batch()});
+    if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],herb:[],plants:0,soil:new Batch(),stones:new Batch()});
     const batch=groups.get(collection),{soil,stones}=batch,species=palettes[kind];
     const conifer=kind==='conifers'||kind==='juniper';
     // Each bed is sampled in square metres, independently of the camera.
@@ -104,7 +127,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
   for(const [name,b] of groups){
     if(!b.plants)continue;
     const geom=new T.BufferGeometry();
-    for(const [key,data,n] of [['position',b.pos,3],['color',b.col,3],['uv',b.uv,2]])geom.setAttribute(key,new T.Float32BufferAttribute(data,n));
+    for(const [key,data,n] of [['position',b.pos,3],['color',b.col,3],['uv',b.uv,2],['herb',b.herb,1]])geom.setAttribute(key,new T.Float32BufferAttribute(data,n));
     // Leaf cards represent foliage lit from above and both sides instead of
     // a flat, dark sheet when the camera walks around a flower head.
     const normals=new Float32Array(b.pos.length);
@@ -132,7 +155,13 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       if(shown)loadAtlas();
     }
   };
-  // The weeping cherry flowers, turns and goes bare with the year (0 to 1).
-  update.setSeason=progress=>{season=progress;cherry?.userData.setSeason(progress);};
+  // The weeping cherry flowers, turns and goes bare with the year (0 to 1), and the beds
+  // flower from late spring to early autumn and stand dry through the winter.
+  update.setSeason=progress=>{
+    season=progress;cherry?.userData.setSeason(progress);
+    const year=plantingSeason(progress);
+    bloom.value=year.bedBloom;dormant.value=year.bedDormant;
+  };
+  update.season={bloom,dormant};
   return update;
 }
