@@ -1,6 +1,6 @@
 # Exterior fidelity patrols
 
-Each reviewer owns one column and takes the next unfinished building. Shared footprints get one review covering every named wing. Both reviewers check the front, sides, rear and routes on foot, including stairs, landings and passages. Nearby gardens, terraces and service courts belong with the approach a walker uses to reach them.
+Each reviewer owns one column. Claim a footprint in its review cell before starting. When another reviewer or modeler already owns it, skip to an unclaimed footprint and use the existing owner’s result to close the row. Shared footprints get one review covering every named wing. Both reviewers check the front, sides, rear and routes on foot, including stairs, landings and passages. Nearby gardens, terraces and service courts belong with the approach a walker uses to reach them.
 
 Start with the public Street View route in the [exterior review instructions](tools/dev/README.md). Match the camera in the simulator, record the panorama and date, and note the build checked. If production trails main, identify whether the discrepancy still exists on main. Keep a short verdict for each approach in [EXTERIOR-NOTES.md](EXTERIOR-NOTES.md), including one source and a repair or an explicit coverage gap. Check newer College and owner photos when the panorama predates a renovation. A blocked view can move to the [photo request list](#photo-requests) while the patrol continues.
 
@@ -12,15 +12,15 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 | 2 | Houghton Memorial Chapel (65) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Physical Plant (45) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
 | 3 | Jewett Arts Center (47) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Child Study Center (79) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
 | 4 | Claflin Hall / Severance Hall / Tower Court (51) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Wellesley Community Children’s Center (80) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
-| 5 | Bates Hall / Freeman Hall / McAfee Hall (72) | In review | East Lodge (71) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 5 | Bates Hall / Freeman Hall / McAfee Hall (72) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | East Lodge (71) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
 | 6 | Pendleton East / Pendleton West (48) | Queued | Weaver House (69) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
-| 7 | Billings Hall / Schneider Center (64) | Queued | French House (215) | In review |
-| 8 | Collins Cinema / Davis Museum (46) | Queued | French House Carriage House (222) | Queued |
-| 9 | Diana Chapman Walsh Alumnae Hall (44) | Queued | Butler Boathouse (56) | Queued |
+| 7 | Billings Hall / Schneider Center (64) | Queued | French House (215) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 8 | Collins Cinema / Davis Museum (46) | Queued | French House Carriage House (222) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 9 | Diana Chapman Walsh Alumnae Hall (44) | Queued | Butler Boathouse (56) | Claimed by existing boathouse reviewer |
 | 10 | Lulu Chow Wang Campus Center (43) | Queued | Davis Parking Facility (38) | Queued |
 | 11 | Clapp Library (57) | Queued | Harambee House (62) | Queued |
 | 12 | Science Center (75) | Queued | Acorns House (58) | Queued |
-| 13 | Whitin Observatory (73) | Queued | Distribution Center (55) | Queued |
+| 13 | Whitin Observatory (73) | In review by Patrol A | Distribution Center (55) | Queued |
 | 14 | Stone-Davis Hall (66) | Queued | Services Building (54) | Queued |
 | 15 | Munger Hall (52) | Queued | Continuing Education (60) | Queued |
 | 16 | Lake House (50) | Queued | Dower Hall and Orchard Apartments (historic) (70) | Queued |
@@ -31,7 +31,7 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 | 21 | Slater International Center (63) | Queued | Shepard House (206) | Queued |
 | 22 | Tau Zeta Epsilon House (59) | Queued | Cheever House (16) | Queued |
 | 23 | Zeta Alpha House (61) | Queued | Fiske House (78) | Queued |
-| 24 | Academic Quad · mapped structure 286 (286) | Queued | Cedar Lodge (229) | Queued |
+| 24 | Academic Quad · mapped structure 286 (286) | Queued | Cedar Lodge (229) | In review by Patrol B |
 | 25 | Shakespeare Society House (287) | Queued | West Lodge (295) | Queued |
 | 26 | Global Flora Conservatory (76) | Queued | Ridgeway Apartments (159) | Queued |
 | 27 | Keohane Sports Center (53) | Queued | Hallowell House (181) | Queued |
