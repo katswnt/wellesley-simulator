@@ -22,7 +22,8 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] Openings still closed: the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
 - [ ] Check the remaining 2D passage and turret collisions against 3D. Both maps already draw the Hazard Quad arcade piers and gate approach. The 2D walk also admits the Jewett colonnades and Wang entrance ramp.
 - [x] The lakeside walk west of Lake Waban no longer stands 2 m above the ground: an unmeasured bridge deck now covers only its water crossing.
-- [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
+- [x] Shafer’s Quad walk-in follows the paved approach to the green doorway beside its turret.
+- [ ] Confirm the exact secondary accessible thresholds at Beebe and Shafer. Add windows to the newly drawn wing-end walls.
 - [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
 - [x] Bates, Freeman and McAfee: the slanted roof faces between flat roofs are now steps with brick walls (steep roof area 23.8% → 0.1%).
 - [ ] Founders: a tall brick peak at the south-east corner, left by the wall-top levelling.
@@ -81,7 +82,7 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 - [x] Rebuilt the south stair to the green second-floor Founders door. A keyboard-and-mouse walk from the lower path reaches the door, triggers the exterior-preview notice, and returns to the path. The exact threshold height and tread counts are estimates.
 - [x] Closed the extra opening under the window beside Green Hall’s pointed arch and filled the gap in the paving at the driveway junction. Checked the wall from the approach and walked the passage in both directions.
 
-- [ ] Carillon replay sometimes goes silent after the first ring (owner report). Chromium and macOS WebKit 26.5 produced an audio signal after a manual stop and after the tune finished, using clicks and emulated touch at the tower. The original device and sequence remain unverified.
+- [x] Carillon replay works after the first ring. The owner confirmed the repair.
 
 ### After the exterior preview
 

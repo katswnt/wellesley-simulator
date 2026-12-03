@@ -2,6 +2,7 @@ import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-si
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
 import {addButlerDocks} from './butler-docks.js';
+import {shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
@@ -71,7 +72,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const walks=new Batch(),highways=new Batch(),paint=new Batch();
   const paths=[],props=[],surface=createPavementSurface();
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
-  for(const p of [...geo.paths,...artsApproaches]) {
+  for(const p of [...geo.paths,...artsApproaches,shaferQuadWalk]) {
     if(p.points.length<2)continue;
     const boardwalk=isPaintshopBoardwalk(p),spoonholder=isSpoonholder(p);
     const width=spoonholder?spoonholderWidth:p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;

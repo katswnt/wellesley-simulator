@@ -11,6 +11,7 @@ import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
+import {addAcornsLakeside} from './acorns-lakeside.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -464,6 +465,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         const x=(n+.5)*len/count;
         if(kind==='alumnae'&&i===3&&Math.abs(x-len/2)<6.4)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
+        if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:1.13;
         const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
@@ -481,13 +483,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
     }
-    if(kind==='acorns'){
-      const f=faces[11],q=f.p(f.len/2,0),base=ground(q[0],q[2]),h=base+2.62;
-      trim.quad(f.p(-.2,h,0),f.p(f.len+.2,h,0),f.p(f.len+.2,h-.14,1.5),f.p(-.2,h-.14,1.5),'#77766c');
-      f.rect(-.24,f.len+.24,h-.23,h-.12,pale,1.5);
-      for(const s of [.13,f.len-.13])ring(trim,f,s,1.30,base,h-.16,.10,.10,pale,8);
-      plants(f,trim,ground,[[-1.18,.91,.89,.88],[f.len+1.35,.85,1.0,.84]]);
-    }
+    if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;
   };
 }
