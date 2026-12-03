@@ -16,7 +16,7 @@ import {wangApproachPassage,jewettPassage,wangApproachHeight} from '../dist/camp
 import {modeledEntrances,davisEntrancePassage} from '../dist/modeled-entrances.js';
 import {nearestPortal,roomEntrance,walkInRoom,roomsIn} from '../dist/room-directory.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
-import {crossesThreshold} from '../dist/walk-in.js';
+import {crossesThreshold,thresholdDepth} from '../dist/walk-in.js';
 import {parkour as campusWalker,rules as campusRules,terrain as campusTerrain,walk as campusWalk} from './support/campus-walker.mjs';
 
 function along(p,depth){
@@ -51,7 +51,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1,'lake-house':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -61,8 +61,9 @@ test('modeled doors resolve to their own visible threshold from the walkable app
       const onWeaverSteps=p.buildingId==='weaver-house'||p.buildingId==='dower-orchard';
       assert.ok(onWeaverSteps?campusWalker.canOccupy(x,z,campusRules.hAt(x,z)):walker.canOccupy(x,z,grounded(x,z)),JSON.stringify(p.door)+' has a blocked approach at '+depth);
     }
-    assert.equal(crossesThreshold(p,along(p,1.52),along(p,1.32)),true);
-    assert.equal(crossesThreshold(p,along(p,1.32),along(p,1.52)),false);
+    const threshold=thresholdDepth(p);
+    assert.equal(crossesThreshold(p,along(p,threshold+.1),along(p,threshold-.1)),true);
+    assert.equal(crossesThreshold(p,along(p,threshold-.1),along(p,threshold+.1)),false);
   }
 });
 

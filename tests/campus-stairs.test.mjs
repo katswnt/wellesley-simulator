@@ -5,7 +5,7 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {createPavementSurface} from '../dist/path-surface.js';
-import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
+import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceWalks,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
 import {jewettLandingHeight} from '../dist/jewett-stair-site.js';
 import {createGame} from '../dist/game.js';
@@ -14,6 +14,14 @@ const raw=(x,z)=>sampleGrid(geo.dem,x,z),ground=(x,z)=>foundersTerrainHeight(raw
 const surface=(x,z)=>campusStairHeight(ground,x,z);
 const at=(p,s,v=0)=>[p.x+s*p.dx-v*p.dz,p.z+s*p.dz+v*p.dx];
 const [jewett,east,wang]=campusStairs;
+
+test('western terrace walk meets existing ground at its end',()=>{
+  const p=foundersTerraceWalks.at(-1),end=p.rows.at(-1)[0];
+  for(const v of [-1,0,1]){
+    const before=at(p,end-.001,v),after=at(p,end+.001,v);
+    assert.ok(Math.abs(surface(...before)-ground(...after))<.01);
+  }
+});
 
 test('walking-map passages keep the head and side clearances of the building models',()=>{
   const [x,,z]=jewettPoint(18,0,-29);
