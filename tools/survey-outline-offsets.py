@@ -3,10 +3,12 @@
 python tools/survey-outline-offsets.py --cache /tmp/wellesley-survey
 Requires numpy, scipy, shapely and laspy[lazrs]. Distances are metres.
 
-For each outline of at least 120 m², slide the building-class returns around it east
-and south in 0.2 m steps and keep the slide that puts the most of them inside. A
-frame error shows as a slide that grows with distance from the origin; an offset
-between two sources shows as the same slide everywhere. Reads the map, writes nothing.
+For each outline of at least 120 m², try the building-class returns moved back west
+and north in 0.2 m steps and keep the move that puts the most of them inside. The
+figure reported is where the returns sit: +1.2 m east means the survey's roof is
+1.2 m east of the outline, and would have to move 1.2 m west to fit it. A frame
+error shows as a figure that grows with distance from the origin; an offset between
+two sources shows as the same figure everywhere. Reads the map, writes nothing.
 """
 
 import argparse
@@ -74,7 +76,7 @@ def main():
     x, z, east, south, already, height, state = np.array(rows).T
     state = state.astype(bool)
     print(
-        f"{len(rows)} outlines: the returns fit best slid {np.median(east):+.2f} m east and {np.median(south):+.2f} m south;",
+        f"{len(rows)} outlines: the returns sit {np.median(east):+.2f} m east and {np.median(south):+.2f} m south of them;",
         f"{np.median(already):.0%} of the best count is inside without any slide",
     )
     print(
@@ -86,7 +88,7 @@ def main():
     for lo, hi in BANDS:
         band = (z >= lo) & (z < hi)
         if band.sum():
-            print(f"   z {lo:5d}..{hi:5d}: {band.sum():3d} outlines, south slide {np.median(south[band]):+.2f}")
+            print(f"   z {lo:5d}..{hi:5d}: {band.sum():3d} outlines, returns sit {np.median(south[band]):+.2f} south")
 
 
 if __name__ == "__main__":

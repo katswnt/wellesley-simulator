@@ -101,7 +101,13 @@ def compare_roofs(published, unfixed, rebuilt):
             continue
         points = inside(building)
         z = float(np.array(building["poly"])[:, 1].mean())
-        entry = dict(index=index, name=building["name"], poly=building["poly"], predictedShift=round(-STRETCH * z, 2))
+        entry = dict(
+            index=index,
+            name=building["name"],
+            poly=building["poly"],
+            holes=building.get("holes", []),
+            predictedShift=round(-STRETCH * z, 2),
+        )
         old = unfixed and unfixed["buildings"][index].get("roofSurvey")
         if old and len(points) >= 6:
             same = now == old or (lambda d: d and d[0] < 0.03 and d[2] < 0.03)(
@@ -196,9 +202,10 @@ def main():
         compare_trees("unfixed → rebuilt", unfixed["trees"], rebuilt["trees"])
     compare_trees("published → rebuilt", published["trees"], rebuilt["trees"])
     stems = np.array(rebuilt["trees"])
-    for source in ("town", "garden", "class"):
-        rows = [int(k) for k, v in rebuilt["treeInventory"].items() if v[0] == source]
-        print(f"   {len(rows)} {source} records: crown centre minus recorded stem, median east and south", np.median(stems[rows][:, 8:10], 0))
+    # Only a town record moves the tree to its recorded stem. For the garden and class
+    # inventories the row keeps the canopy peak, so its crown offset says nothing here.
+    rows = [int(k) for k, v in rebuilt["treeInventory"].items() if v[0] == "town"]
+    print(f"   {len(rows)} town records: crown centre minus recorded stem, median east and south", np.median(stems[rows][:, 8:10], 0))
     roofs = compare_roofs(published, unfixed, rebuilt)
     hand_set = args.out / "hand-set-heights.json"
     compare_terrain(published, rebuilt, json.loads(hand_set.read_text()) if hand_set.exists() else None)

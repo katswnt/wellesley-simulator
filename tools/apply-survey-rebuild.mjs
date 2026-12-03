@@ -26,7 +26,7 @@ export function terrainGrid({terrain},bytes){
 }
 
 // Returns a new map and what was left alone. A roof is swapped only where the outline it was
-// fitted to is still the outline in the map; an edited outline needs a fresh fit.
+// fitted to, courtyards included, is still the outline in the map; an edited one needs a fresh fit.
 export function applyLayers(geo,{layers,bytes},{terrain=true,trees=true,roofs=true}={}){
   const next=structuredClone(geo),stale=[];
   let swapped=0;
@@ -34,7 +34,7 @@ export function applyLayers(geo,{layers,bytes},{terrain=true,trees=true,roofs=tr
   if(trees)Object.assign(next,{trees:layers.trees,treeInventory:layers.treeInventory,treeTaxa:layers.treeTaxa});
   if(roofs)for(const roof of layers.roofs){
     const building=next.buildings[roof.index];
-    if(!building?.roofSurvey||!same(building.poly,roof.poly)){stale.push(roof.index);continue;}
+    if(!building?.roofSurvey||!same(building.poly,roof.poly)||!same(building.holes??[],roof.holes??[])){stale.push(roof.index);continue;}
     building.roofSurvey=roof.roofSurvey;swapped++;
   }
   return {geo:next,swapped,stale};

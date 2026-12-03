@@ -4,7 +4,7 @@ December 2, 2026. Measured against `main` at `644ec4c`.
 
 This is stage one of two. It fixes the north–south conversion in the survey tools, adds a builder for a 2 m height grid, and stages the rebuilt trees, roofs and terrain in [`survey/`](survey/) without changing anything the simulator loads. Stage two would swap those layers into `dist/map-data.js`. This report says what that swap would change and what it would break, so the decision can be made before any of it lands.
 
-**Recommendation.** Do not start the swap yet. The fix is right and the new terrain is far better than the old one, but the dry run found a second mismatch that nobody had listed: the survey sits about 1.2 m east of the mapped building outlines, everywhere on the map. That needs a decision first (see [The outline offset](#the-outline-offset)), because it decides how the roofs should be rebuilt.
+**Recommendation.** Do not start the swap yet. The fix is right and the new terrain is far better than the old one, but the dry run found a second mismatch that nobody had listed: the survey sits about 1.2 m east of the mapped building outlines, everywhere on the map. Three independent sources now agree that the survey is the one in the right place (see [The outline offset](#the-outline-offset)). What is left is a decision on how the roofs should be rebuilt on outlines that are 1–2 m west of true.
 
 ## What was wrong
 
@@ -100,22 +100,47 @@ Stairs and patches that were positioned by hand from survey points were position
 
 | | East | South |
 |---|---|---|
-| All outlines, median slide of the survey needed to fit | +1.20 m | +0.40 m |
-| OpenStreetMap outlines (159) | +1.00 m | +0.40 m |
-| State roofprints (52) | +2.05 m | +0.32 m |
+| Where the survey's roofs sit relative to the outlines, median | 1.20 m east | 0.40 m south |
+| Relative to OpenStreetMap outlines (159) | 1.00 m east | 0.40 m south |
+| Relative to state roofprints (52) | 2.05 m east | 0.32 m south |
+
+To lay the survey on the outlines it would have to move the other way: 1.2 m west and 0.4 m north. These are medians, and the gap varies from building to building, so one shift for the whole map would leave individual roofs up to a metre out.
 
 - It is the same everywhere: no trend with distance from the origin (the measured north–south trend fell from +0.117% before the fix to −0.038% after), and no relation to building height, so it is not roofs leaning in an aerial photograph.
 - It is in the published map today. Of 274 pitched roofs, 72% have their high side east of the middle of their outline, by a median of 0.65 m. `build-roofs.py` registers two courtyard outlines to the survey before fitting, and it moved the Keohane outline 2.0 m east and 0.5 m south to do it.
 - It is not a datum change applied by a server: the state service returns the same coordinates in WGS84 and in NAD83.
-- Three tree inventories located independently of the survey agree with it: the median crown sits 0.0 to 0.5 m east and between 0.3 m north and 0.8 m south of the recorded stem (81 town, 35 garden, 17 class records).
 
-So the likeliest reading is that the survey is where things are and the outlines are 1–2 m west of it. That is not proved. No geodetic control point with a surveyed position lies within a mile (the four nearby marks are vertical-only), and shorelines gave no consistent answer. A 0.5 m state elevation model and the town's planimetric layers, found by the data search running alongside this work, should settle it.
+### Which one is in the right place
+
+The survey is. `tools/survey-referee.py` checks it against two sources that owe it nothing, and a third check was made privately:
+
+| Referee | Where it sits relative to the 2021 survey |
+|---|---|
+| The 2010 FEMA survey: another flight, another vendor, converted through its own chain (671,897 returns near roofs) | 0.16 m east, 0.00 m south |
+| The same, by quarter of the map | between 0.12 and 0.29 m east, between 0.15 m north and 0.10 m south |
+| The Town of Wellesley's building outlines, drawn from the Town's own aerial photography (281 outlines) | 0.20 m west, 0.00 m south |
+| Instrument-surveyed ground points held by the College (448 points across the core) | no shift at 0.25 m resolution |
+
+- Against those ground points the rebuilt 2 m grid is 0.03 m low at the median, with 95% of points within 0.28 m. The published 15 m grid has 95% within 1.27 m. The points are the College's own data and are not in this repository, nor is the script that read them.
+- The mapped outlines are the odd ones out. The Town's outlines sit 1.30 m east and 0.30 m south of the mapped ones (1.53 m east of the state roofprints, 1.10 m east of the OpenStreetMap outlines), the same gap the survey shows.
+- The state layer records why: most campus roofprints carry the method `ROOFPRINT_SHIFTED` from 2011 satellite imagery at 30 cm, so they were placed by hand on a satellite picture. That provenance was read by the data search, not re-checked here.
+- No source here is a geodetic control point (the four nearby marks are vertical-only). The claim is that three independent sources agree with the survey to 0.2 m and none agrees with the outlines.
+
+### A second trap: servers that shift the datum
+
+The Town's server returns coordinates 0.96 m further north when asked for WGS84 (`outSR=4326`) than when asked for NAD83 (`outSR=4269`). The survey is in NAD83 and the map treats the two as the same, so a Town layer fetched as WGS84 lands about a metre north of where the survey puts the same object. The state roofprint service does not do this; it was tested and returns identical coordinates either way.
+
+- `tools/build-trees.py` fetches the Town's street-tree inventory as WGS84. That is why the 81 trees moved to a Town record sit with their crowns 0.8 m south of the recorded stem: the stems are about a metre too far north. The fix is one parameter and a rebuild of the trees, and belongs with the tree swap.
+- The earlier draft of this report offered the tree inventories as evidence for the survey. They are not: only Town records move a tree to its recorded stem, and those carry this shift. The garden and class inventories keep the canopy peak, so their figures compared the survey with itself.
+- Any other layer taken from an ArcGIS Online service in State Plane coordinates should be re-fetched in NAD83 before it is trusted to a metre. The College's own services, which supply the garden and class tree inventories, were not tested.
 
 Why it matters more than the fix in the academic core: there the north–south error is under 0.7 m, and this offset is 1–2 m. Fixing the scale alone leaves every roof sitting off-centre on its outline. The choices for stage two:
 
-1. **Fit each roof in its outline's frame.** Slide the returns to each outline before fitting, the mirror of what the tool does for two courtyards. No outline moves, nothing Codex edits is touched, roofs sit centred. Positions stay 1–2 m off true, which a walker cannot see.
+1. **Fit each roof in its outline's frame.** Slide the returns to each outline before fitting, the mirror of what the tool does for two courtyards. No outline moves, nothing Codex edits is touched, roofs sit centred. Positions stay 1–2 m off true, which a walker cannot see. The slide has to be found per building, since the gap is not uniform.
 2. **Move the outlines to the survey.** Truest, and far larger: about 400 outlines, the paths traced beside them and every hand-placed feature.
 3. **Leave it.** Swap only the terrain and trees.
+
+Codex, which places the hand-built features, was asked and recommends keeping the current roofs for the first rollout and then piloting option 1 building by building. Its reasons: moving outlines would move the reference for doors, stairs and paths, and several roofs carry hand corrections that a refit would have to respect (the Green and Founders eaves, the Bates, Freeman and McAfee connectors, the Tower Court, Claflin and Severance dormers and chimneys, the Hazard Quad turrets and gables, Billings and Schneider, Stone-Davis, Fiske). It would hold Davis Museum out of any swap. Its suggested order is terrain, then trees, then roofs, so a regression can be traced to one layer.
 
 ## Tests that would fail
 
@@ -146,15 +171,15 @@ These are the tests that fail, not the full cost: a passing test does not show t
 
 ## Stage two, when it happens
 
-1. Decide the outline offset. Check it against the 0.5 m state elevation model and the town planimetrics first.
-2. Terrain: store the grid compactly, draw a coarser mesh than the sampled grid, then swap. Recheck the 22 buried literals, retire the overrides the new ground makes redundant, and fix the ten tests.
-3. Trees: swap, carry the Mirror Pond stem across, and expect about a quarter of crowns to be different trees.
-4. Roofs: refit according to the decision in step 1. Refit only where it earns its keep; in the core a refit changes more through re-triangulation than through the fix.
-5. Rebuild the staged layers first if `dist/map-data.js` has changed: a staged roof is skipped when its outline has been edited, and the trees and terrain take two minutes to redo.
+1. Terrain: store the grid compactly, separate the height a walker stands on from the mesh that is drawn, draw a coarser mesh than the sampled grid, then swap. Recheck the 22 buried literals, retire the overrides the new ground makes redundant, and fix the ten tests. Then walk Beebe, Houghton, Founders and Jewett in both directions.
+2. Trees: fetch the Town inventory in NAD83, rebuild, swap, carry the Mirror Pond stem across, and expect about a quarter of crowns to be different trees.
+3. Roofs: keep the published ones at first. Then refit building by building in each outline's frame, only where it earns its keep; in the core a refit changes more through re-triangulation than through the fix.
+4. Rebuild the staged layers first if `dist/map-data.js` has changed: a staged roof is skipped when its outline or a courtyard in it has been edited, and the trees and terrain take two minutes to redo.
 
 ## Not checked
 
 - Nothing was viewed in the browser or on a phone; frame rate with a finer ground mesh is unmeasured.
 - `tools/measure-stairs.py` and `tools/roof-comparison.py` call the fixed function, and `tools/build-nehoiden-extension.py` takes a point file made by it. None of the three was re-run.
-- The 150 hand-set heights were located by reading code, not by running it.
+- The 150 hand-set heights were located by reading code, not by running it. Codex checked five of them against the code and found them right, and found one omission: Shafer's west stair foot (46.28 m) and threshold (46.77 m, `dist/shafer-quad-door.js`) are not in the list, and the 48.72 m listed for Shafer is the façade grade, a different feature. Of the 22 buried literals, Codex has Houghton's west stair queued, Beebe's approach needs a walk-through, and Founders and Jewett are recent stair work worth retesting.
+- The Town's outlines were compared with the survey and the map, not with the Town's own 2022 photographs.
 - Whether the paths share the outlines' offset.

@@ -78,6 +78,15 @@ test('a staged roof replaces a published roof only on the outline it was fitted 
   assert.deepEqual(result.stale.toSorted((a,b)=>a-b),[...before.stale,moved].toSorted((a,b)=>a-b));
   assert.equal(result.swapped,before.swapped-1);
   assert.deepEqual(result.geo.buildings[moved].roofSurvey,copy.buildings[moved].roofSurvey);
+  // A courtyard is part of the outline: the fit leaves it open, so an edited one is stale too.
+  const fresh=roof=>!before.stale.includes(roof.index);
+  const court=layers.roofs.find(roof=>fresh(roof)&&roof.holes.length).index;
+  const plain=layers.roofs.find(roof=>fresh(roof)&&!roof.holes.length).index;
+  const courts=structuredClone(geo);
+  courts.buildings[court].holes[0][0][0]+=.1;
+  courts.buildings[plain].holes=[[[0,0],[1,0],[1,1]]];
+  assert.deepEqual(applyLayers(courts,staged,{terrain:false,trees:false}).stale.toSorted((a,b)=>a-b),
+    [...before.stale,court,plain].toSorted((a,b)=>a-b));
   for(const [index,building] of result.geo.buildings.entries())
     assert.equal('roofSurvey' in building,'roofSurvey' in copy.buildings[index],'no roof is added or removed');
   assert.deepEqual(result.geo.trees,copy.trees,'layers not asked for are left alone');
