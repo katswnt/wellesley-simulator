@@ -53,6 +53,13 @@ test('Dower’s front stairs lead onto a raised porch while its side rail stops 
   for(const d of [3.08,2.60,2.20,1]){
     const [x,z]=point(d);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);
   }
+  const parts=Object.fromEntries(['bricks','trim','roofs','gothicWindows','roundWindows','plainWindows'].map(k=>[k,new Batch()]));
+  createResidenceExteriors(geo,ground,parts)(geo.buildings[70]);
+  const color=parts.trim.tint('#aa4e3b'),ys=[];
+  for(let i=0;i<parts.trim.pos.length;i+=3){
+    if(Math.abs(parts.trim.col[i]-color.r)<1e-8&&Math.abs(parts.trim.col[i+1]-color.g)<1e-8&&Math.abs(parts.trim.col[i+2]-color.b)<1e-8)ys.push(parts.trim.pos[i+1]);
+  }
+  assert.ok(ys.length&&Math.abs(Math.min(...ys)-(dowerPorchBase(ground)+dowerPorch.rise+.035))<1e-6,'door leaf meets the drawn landing');
   const side=dowerPorchPoint(t+dowerPorch.width/2,1.4);
   assert.equal(dowerPorchBarrier(...side,walk.hAt(...side),ground),true);
   assert.equal(walk.canTraverse(...side,walk.hAt(...side)),false);

@@ -1,6 +1,7 @@
 import {pendletonQuadDoor} from './pendleton-site.js';
 import {kaoUpperEntrance} from './kao-site.js';
 import {weaverEntry,onWeaverFrontSteps} from './weaver-entry-site.js';
+import {dowerPorch,dowerPorchPoint,dowerPorchPaving} from './dower-porch-site.js';
 import {foundersTerraceEntrance} from './campus-stairs.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
@@ -8,6 +9,7 @@ import {foundersTerraceEntrance} from './campus-stairs.js';
 // arrival are [east,south] metres in the shared map reference frame. College
 // ramp pins remain separate entrances; one building can be entered from either.
 export const modeledEntrances=[
+  {buildingId:'dower-orchard',door:dowerPorchPoint(dowerPorch.center,0),arrival:dowerPorchPoint(dowerPorch.center,3.6),approachLabel:'Walk in by the front porch',approachOwns:dowerPorchPaving},
   // The photographed north porch has steps. Keep the College's separate
   // "Wheelchair access 1" map pin and its coordinates in additional-buildings.js.
   {buildingId:'weaver-house',door:weaverEntry.door,arrival:weaverEntry.arrival,approachLabel:'Walk in by the front steps',approachOwns:onWeaverFrontSteps},

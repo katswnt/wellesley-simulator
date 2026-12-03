@@ -12,7 +12,9 @@ export function dowerPorchPoint(t,d){return [a[0]+t*ux+d*nx,a[1]+t*uz+d*nz];}
 export function dowerPorchLocal(x,z){
   const dx=x-a[0],dz=z-a[1];return [dx*ux+dz*uz,dx*nx+dz*nz];
 }
-export function dowerPorchBase(ground){return ground(...dowerPorchPoint(dowerPorch.center,0));}
+// Anchor the lowest tread to the approach, where the coarse terrain rises
+// slightly toward the walk; otherwise the terrain hides the lower step.
+export function dowerPorchBase(ground){return ground(...dowerPorchPoint(dowerPorch.center,dowerPorch.stairFront))+.01;}
 function band(t,d){
   const {center,width,depth,stairWidth,stairFront,rise}=dowerPorch;
   if(t>=center-width/2&&t<=center+width/2&&d>=0&&d<=depth)return rise;
