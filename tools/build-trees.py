@@ -3,6 +3,7 @@
 python tools/build-trees.py --cache /tmp/wellesley-trees
 Requires numpy, scipy, matplotlib and laspy[lazrs]. An existing 4×N EPT array of
 local x, z, absolute elevation and classification may be supplied via --points.
+--map names the map module to read and rewrite, so a rebuild can be staged on a copy.
 """
 
 import argparse
@@ -27,7 +28,24 @@ COLLEGE = "https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services"
 GARDEN = COLLEGE + "/WCBG_Map_26Oct2022_WFL1/FeatureServer/13"
 CLASS = COLLEGE + "/PaulsonClassTreeSpring2023Update/FeatureServer/0"
 EXPORT = "export const geo = "
-COS = math.cos(math.radians(42.2932))
+ORIGIN = (-71.3055, 42.2932)
+COS = math.cos(math.radians(ORIGIN[1]))
+# The map's own frame, as DATA-SOURCES.md states it: metres per degree east and south.
+EAST, SOUTH = 111320 * COS, 111132
+EARTH = 6378137
+
+
+def local_metres(mx, my):
+    """Web Mercator metres (EPSG:3857, the survey's frame) to the map's x east, z south.
+
+    Mercator stretches north–south distance by 1 / cos(latitude), and that factor
+    changes with latitude. Multiplying a Mercator offset by cos(42.2932°) undoes it
+    only at the origin and assumes 111,319.5 m per degree of latitude where the map
+    uses 111,132: 0.17% too long, about 2 m at the south edge. Recover the latitude.
+    """
+    lon = np.degrees(np.asarray(mx, dtype="f8") / EARTH)
+    lat = np.degrees(2 * np.arctan(np.exp(np.asarray(my, dtype="f8") / EARTH)) - np.pi / 2)
+    return (lon - ORIGIN[0]) * EAST, (ORIGIN[1] - lat) * SOUTH
 
 
 def read_map():
@@ -53,20 +71,21 @@ def ept_points(folder, bounds, max_depth=9, classification=None, omit_withheld=F
         return cache_file(folder, key.replace("/", "_"), f"{EPT}/{key}")
 
     box = json.loads(get("ept.json").read_text())["bounds"]
-    mx = math.radians(-71.3055) * 6378137
-    my = 6378137 * math.log(math.tan(math.pi / 4 + math.radians(42.2932) / 2))
     west, north, east, south = bounds
+    classes = None if classification is None else np.atleast_1d(classification)
 
     def intersects(key):
         depth, x, y, z = map(int, key.split("-"))
         side = (box[3] - box[0]) * 2**-depth
         x0, y0, z0 = box[0] + x * side, box[1] + y * side, box[2] + z * side
+        left, bottom = local_metres(x0, y0)
+        right, top = local_metres(x0 + side, y0 + side)
         return (
             depth <= max_depth
-            and (x0 - mx) * COS < east
-            and (x0 + side - mx) * COS > west
-            and (my - y0) * COS > north
-            and (my - y0 - side) * COS < south
+            and left < east
+            and right > west
+            and bottom > north
+            and top < south
             and z0 < 130
             and z0 + side > 29
         )
@@ -84,12 +103,12 @@ def ept_points(folder, bounds, max_depth=9, classification=None, omit_withheld=F
 
     def read(tile):
         cloud = laspy.read(get(f"ept-data/{tile}.laz"))
-        x, z = (np.asarray(cloud.x) - mx) * COS, (my - np.asarray(cloud.y)) * COS
+        x, z = local_metres(cloud.x, cloud.y)
         mask = (x > west) & (x < east) & (z > north) & (z < south)
         if omit_withheld:
             mask &= ~np.asarray(cloud.withheld, dtype=bool)
-        if classification is not None:
-            mask &= np.asarray(cloud.classification) == classification
+        if classes is not None:
+            mask &= np.isin(np.asarray(cloud.classification), classes)
         return np.array(
             [x[mask], z[mask], np.asarray(cloud.z)[mask], cloud.classification[mask]], dtype="f4"
         )
@@ -147,7 +166,7 @@ def records(facts, source, geo):
         if not feature.get("geometry"):
             continue
         lon, lat = feature["geometry"]["coordinates"][:2]
-        x, z = (lon + 71.3055) * 111320 * COS, (42.2932 - lat) * 111132
+        x, z = (lon - ORIGIN[0]) * EAST, (ORIGIN[1] - lat) * SOUTH
         if not west + 0.1 < x < east - 0.1 or not north + 0.1 < z < south - 0.1:
             continue
         if source == "town":
@@ -331,11 +350,14 @@ def fit_trees(geo, cloud, surveys):
 
 
 def main():
+    global MODULE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--points", type=Path)
+    parser.add_argument("--map", type=Path, default=MODULE)
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
+    MODULE = args.map
     _, geo = read_map()
     surveys = {
         "town": inventory(args.cache, "town", TOWN, "OBJECTID,Status,ScientificName"),

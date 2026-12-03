@@ -17,6 +17,7 @@ You are welcome to build on this project. What you may do depends on which part 
 | Views rendered from the simulator, in `dist/assets/` | Creative Commons Attribution 4.0, with the same credit |
 | The campus database, [map-data.js](dist/map-data.js) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), as OpenStreetMap requires. Credit OpenStreetMap contributors and keep any database you derive from it under the same licence. |
 | The public building outlines kept for the outdoor-space audit, [outlines.json](tests/fixtures/outdoor-spaces/outlines.json) | Not MIT: it is other people’s data. The OpenStreetMap outlines are under the Open Database License 1.0, on the same terms as the campus database. The state roofprints are MassGIS Building Structures data; credit MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts. [Outdoor-space audit](OUTDOOR-AUDIT.md) |
+| The staged survey rebuild in [survey/](survey/), described in [SURVEY-REBUILD.md](SURVEY-REBUILD.md) | Not MIT: it is derived from other people’s data. The height grid and trees come from public-domain USGS 3DEP observations. Each staged roof carries the outline it was fitted to, so `rebuilt-layers.json` is under the Open Database License 1.0 on the same terms as the campus database, with MassGIS credited for the state roofprints. |
 | Three.js and the two typefaces | Their own licences, linked at the top of this file |
 
 Three things are not ours to license, or are kept back:

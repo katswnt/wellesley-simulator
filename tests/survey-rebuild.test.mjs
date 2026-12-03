@@ -1,0 +1,85 @@
+// The staged survey rebuild in survey/: corrected trees and roofs and a 2 m height grid, kept
+// beside the map until the renderer and the pinned tests are ready for them. SURVEY-REBUILD.md.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+import {geo} from '../dist/map-data.js';
+import {sampleGrid} from '../dist/swimming.js';
+import {applyLayers,readStaged,terrainGrid} from '../tools/apply-survey-rebuild.mjs';
+
+const staged=readStaged(),{layers}=staged;
+const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
+
+test('both survey builders convert through the one shared function',()=>{
+  const trees=read('../tools/build-trees.py'),roofs=read('../tools/build-roofs.py');
+  assert.match(trees,/def local_metres\(mx, my\):/);
+  assert.match(trees,/x, z = local_metres\(cloud\.x, cloud\.y\)/);
+  assert.match(roofs,/x, z = survey\.local_metres\(/);
+  // The old shortcut scaled a Mercator offset by cos(latitude): 0.17% too long north to south.
+  for(const source of [trees,roofs,read('../tools/build-terrain.py')])
+    assert.doesNotMatch(source,/\(my - [^)]*\) \* (COS|scale)/,'no Mercator offset is scaled by a cosine');
+});
+
+test('the map frame in the tools is the one DATA-SOURCES.md documents',()=>{
+  const trees=read('../tools/build-trees.py');
+  assert.match(trees,/ORIGIN = \(-71\.3055, 42\.2932\)/);
+  assert.match(trees,/EAST, SOUTH = 111320 \* COS, 111132/);
+  assert.match(read('../DATA-SOURCES.md'),/x = \(longitude \+ 71\.3055\) × 111320 × cos\(42\.2932°\)` and `z = \(42\.2932 − latitude\) × 111132/);
+  assert.deepEqual(geo.origin,[-71.3055,42.2932]);
+});
+
+test('the staged height grid covers the map at two metres and decodes to its recorded hash',()=>{
+  const grid=terrainGrid(layers,staged.bytes),[west,north,east,south]=geo.bounds;
+  assert.deepEqual([grid.x,grid.z,grid.step],[west,north,2]);
+  assert.equal(grid.x+(grid.cols-1)*grid.step,east);
+  assert.equal(grid.z+(grid.rows-1)*grid.step,south);
+  assert.equal(grid.heights.length,grid.cols*grid.rows);
+  assert.ok(grid.heights.every(h=>h>25&&h<95),'every node is a campus elevation');
+  assert.throws(()=>terrainGrid(layers,Buffer.concat([staged.bytes.subarray(2),Buffer.alloc(2)])),/hash/);
+});
+
+test('the staged grid is the same ground as the published one, seen more closely',()=>{
+  const grid=terrainGrid(layers,staged.bytes),old=geo.dem,gaps=[];
+  for(let row=0;row<old.rows;row++)for(let col=0;col<old.cols;col++){
+    const x=old.x+col*old.step,z=old.z+row*old.step;
+    gaps.push(Math.abs(sampleGrid(grid,x,z)-old.heights[row*old.cols+col]));
+  }
+  gaps.sort((a,b)=>a-b);
+  assert.ok(gaps[gaps.length>>1]<.3,`median change ${gaps[gaps.length>>1].toFixed(2)} m`);
+  assert.ok(gaps[Math.floor(gaps.length*.95)]<1.6,'95th-percentile change');
+  // Lake Waban stays flat at its measured level.
+  const lake=geo.water.find(w=>w.name==='Lake Waban');
+  const middle=[0,1].map(axis=>lake.poly.reduce((sum,p)=>sum+p[axis],0)/lake.poly.length);
+  assert.equal(sampleGrid(old,...middle),lake.surfaceElevation);
+  assert.equal(sampleGrid(grid,...middle),lake.surfaceElevation);
+});
+
+test('staged trees keep the published row shape and stand inside the map',()=>{
+  const [west,north,east,south]=geo.bounds;
+  assert.ok(Math.abs(layers.trees.length-geo.trees.length)<geo.trees.length*.02,'about as many trees');
+  for(const row of layers.trees){
+    assert.equal(row.length,10);
+    assert.ok(row[0]>west&&row[0]<east&&row[1]>north&&row[1]<south&&row[2]>=4&&row[2]<48);
+  }
+  for(const [index,[source,,taxon]] of Object.entries(layers.treeInventory)){
+    assert.ok(layers.trees[index]&&['town','garden','class'].includes(source)&&layers.treeTaxa[taxon]);
+  }
+});
+
+test('a staged roof replaces a published roof only on the outline it was fitted to',()=>{
+  assert.ok(layers.roofs.length>250);
+  for(const roof of layers.roofs)assert.ok(geo.buildings[roof.index].roofSurvey,'no roof is added where the map has none');
+  const copy=structuredClone(geo),moved=layers.roofs[0].index;
+  copy.buildings[moved].poly[0][0]+=.1;
+  const result=applyLayers(copy,staged,{terrain:false,trees:false});
+  assert.deepEqual(result.stale,[moved]);
+  assert.equal(result.swapped,layers.roofs.length-1);
+  assert.deepEqual(result.geo.buildings[moved].roofSurvey,copy.buildings[moved].roofSurvey);
+  assert.deepEqual(result.geo.trees,copy.trees,'layers not asked for are left alone');
+  assert.equal(result.geo.dem.step,copy.dem.step);
+});
+
+test('nothing the simulator ships reads the staged layers',()=>{
+  for(const name of readdirSync(new URL('../dist/',import.meta.url)))if(/\.(js|html)$/.test(name))
+    assert.doesNotMatch(read('../dist/'+name),/rebuilt-layers|terrain-2m|survey\//,name);
+});

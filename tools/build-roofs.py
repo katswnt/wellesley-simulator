@@ -2,6 +2,7 @@
 
 Run with --cache PATH, optionally --points FILE (the core's class-6 point cloud)
 and --structures FILE (MassGIS GeoJSON). Distances and elevations are metres.
+--map names the map module to read and rewrite, so a rebuild can be staged on a copy.
 """
 
 import argparse
@@ -454,19 +455,14 @@ def full_density_roofs(geo, folder):
 
     bounds = json.loads(source("ept.json").read_text())["bounds"]
     span = bounds[3] - bounds[0]
-    lon, lat = map(math.radians, geo["origin"])
-    scale = math.cos(lat)
-    mx = 6378137 * lon
-    my = 6378137 * math.log(math.tan(math.pi / 4 + lat / 2))
 
     def intersects(node):
         depth, x, y, _ = map(int, node.split("-"))
         side = span / 2**depth
-        west = (bounds[0] + x * side - mx) * scale
-        south = (my - bounds[1] - y * side) * scale
-        return search.intersects(
-            shapely.box(west, south - side * scale, west + side * scale, south)
-        )
+        x0, y0 = bounds[0] + x * side, bounds[1] + y * side
+        west, south = survey.local_metres(x0, y0)
+        east, north = survey.local_metres(x0 + side, y0 + side)
+        return search.intersects(shapely.box(west, north, east, south))
 
     pending = ["0-0-0-0"]
     nodes = set()
@@ -487,8 +483,7 @@ def full_density_roofs(geo, folder):
         roof = (np.asarray(tile.classification) == 6) & ~np.asarray(
             tile.withheld, dtype=bool
         )
-        x = (np.asarray(tile.x)[roof] - mx) * scale
-        z = (my - np.asarray(tile.y)[roof]) * scale
+        x, z = survey.local_metres(np.asarray(tile.x)[roof], np.asarray(tile.y)[roof])
         h = np.asarray(tile.z)[roof]
         inside = shapely.contains_xy(search, x, z)
         return np.c_[x[inside], z[inside], h[inside]].astype("f4")
@@ -553,9 +548,12 @@ def main():
         action="store_true",
         help="Rebuild only the complete-coverage EPT additions",
     )
-    parser.add_argument("--output", type=Path, default=survey.MODULE)
+    parser.add_argument("--map", type=Path, default=survey.MODULE)
+    parser.add_argument("--output", type=Path, help="Defaults to --map")
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
+    survey.MODULE = args.map
+    args.output = args.output or args.map
     if args.full_density_only:
         _, geo = survey.read_map()
         original_polygons = [b["poly"] for b in geo["buildings"]]
