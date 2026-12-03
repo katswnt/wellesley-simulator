@@ -24,15 +24,15 @@ Remove this file before the branch is merged. It is a handover note, not documen
 - `lakeDepth` on the mapped shoreline: median 0, 90% under 0.15 m, worst 1.6 m on the steep south-east bank. `waterBed` also caps depth at 0.30 + 0.6 x shore distance.
 - Screenshots: playwright lives at `~/wellesley-sim-shots/node_modules/playwright`. Use `…/scratchpad/lake2/lake-shoot.mjs` (teleports the swimmer into the water; see its header). Server: `python3 -m http.server 4312 --bind 127.0.0.1 --directory dist` (stop it at the end).
 
-## Half-done
+## Since the first notes
 
-- First screenshots are in `…/scratchpad/lake2/shots/` but NOT yet looked at. Underwater look (colours, surface from below, bed visibility, phone viewport) is unverified and probably needs tuning in `dist/underwater.js`.
-- Dive rate felt slow in the first run: 3.5 s of Z gave 1.1 m, 9.5 s gave 3.0 m. Expected 1.5 m/s. Find out why (probably key repeat or the spring clamp) before writing the diving test.
+- Underwater view fixed and looked at in screenshots (desktop, phone portrait and landscape, dusk, 2 m and both basins): murk, surface from below, silt bed patch, sky hidden under water. `world.waterSample` is a plain function in world.js (no `.waterBody`), so `underwater.js` calls it.
+- The slow dive in screenshots was the headless frame rate (game time is capped at 0.06 s a frame), not a bug. The rate is 1.5 m/s down, 1.9 m/s up.
+- `tests/lake-bed.test.mjs` written, 10 tests, all pass.
+- Short screens: the Dive touch key sits beside the top key (one media rule at the end of `dist/styles.css`).
 
 ## Left to do
 
-1. Look at the screenshots, tune the underwater view, check a phone-sized viewport and reduced motion.
-2. Tests in a new `tests/lake-bed.test.mjs`: deepest point 11 to 13.5 m; two separate basins deeper than 11 m (one region at 9 m); mean depth of surveyed area (about 5.4 m); bed never above the surface; unsurveyed coves fall back to the formula (try x 120, z 420 in the north-east cove); diving reaches the bed.
-3. Docs: rewrite the lake paragraph of `DATA-SOURCES.md` (line 47, "The underwater terrain is illustrative…"), add a `NOTICES.md` row for the derived depth grid. Do NOT edit `ROADMAP.md`.
-4. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`. Never commit that file, the PDF, or any picture.
-5. Stop the server on port 4312. Delete this file. Report to the integrator (under 500 words).
+1. Docs: rewrite the lake paragraph of `DATA-SOURCES.md` (line 47, "The underwater terrain is illustrative…"), add a `NOTICES.md` row for the derived depth grid. Do NOT edit `ROADMAP.md`.
+2. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`. Never commit that file, the PDF, or any picture.
+3. Stop the server on port 4312. Delete this file. Report to the integrator (under 500 words).

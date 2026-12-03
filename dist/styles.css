@@ -353,3 +353,5 @@ body[data-screen="interior"] #atlasFooter{display:none}
 /* Water depth under a swimmer, shown in the map card. The Dive touch key appears only in swimming water. */
 #waterDepth{display:block;padding:0 3px;font:500 12px/1.35 var(--sans);font-variant-numeric:tabular-nums;color:#445145;white-space:pre-line}
 #waterDepth[hidden],.touch-key[data-key="dive"]:disabled{display:none}
+/* On a short screen the map card covers the lower keys, so Dive sits beside the top key instead. */
+@media(max-height:460px){.touch-key[data-key="dive"]{position:absolute;right:76px;top:0}}

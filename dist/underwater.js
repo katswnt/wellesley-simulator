@@ -58,10 +58,10 @@ export function createUnderwater(world,{reducedMotion=()=>false}={}){
       vec3 ray=at-cameraPosition;float far=length(ray);
       vec2 p=at.xz;
       float drift=noise(p*.55)*.6+noise(p*1.9)*.4;
-      vec3 col=mix(vec3(.105,.085,.045),vec3(.30,.26,.15),smoothstep(.25,.75,drift));
+      vec3 col=mix(vec3(.075,.062,.032),vec3(.34,.30,.17),smoothstep(.28,.72,drift));
       vec2 cell=floor(p*2.6),within=fract(p*2.6)-.5;
       float stone=step(.86,hash(cell))*(1.-smoothstep(.12,.34,length(within+(hash(cell+7.)-.5)*.4)));
-      col=mix(col,vec3(.36,.35,.30),stone*.8);
+      col=mix(col,vec3(.21,.20,.17),stone*.75);
       col*=light;
       ${haze}
       float rim=1.-smoothstep(.72,1.,length(p-cameraPosition.xz)/${bedReach.toFixed(1)});
