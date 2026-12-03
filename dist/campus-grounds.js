@@ -1,3 +1,5 @@
+import {joinPaving,outsidePaving} from './paving-junction.js';
+import {clappApronFaces} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
 import {clubBridgeWay} from './college-club-site.js';
@@ -34,31 +36,7 @@ const roads=new Set(['primary','secondary','tertiary','secondary_link','resident
 // aprons, including when its centerline runs inside an apron.
 function outsideHoughton(points) {
   let pieces=[points];
-  for(const ring of houghtonPaving){
-    const visible=[];
-    for(const piece of pieces){
-      let inside=piece;
-      for(let k=0;k<ring.length&&inside.length>=3;k++){
-        const [x,z]=ring[k],[xx,zz]=ring[(k+1)%ring.length];
-        const side=p=>(xx-x)*(p[2]-z)-(zz-z)*(p[0]-x);
-        const inner=[],outer=[];
-        let a=inside.at(-1),da=side(a);
-        for(const b of inside){
-          const db=side(b);
-          if((da>=0)!==(db>=0)){
-            const t=da/(da-db);
-            const edge=a.map((value,i)=>value+(b[i]-value)*t);
-            inner.push(edge);outer.push(edge);
-          }
-          (db>=0?inner:outer).push(b);
-          a=b;da=db;
-        }
-        if(outer.length>=3)visible.push(outer);
-        inside=inner;
-      }
-    }
-    pieces=visible;
-  }
+  for(const ring of houghtonPaving)pieces=pieces.flatMap(piece=>outsidePaving(piece,ring));
   return pieces;
 }
 function scatterShade() {
@@ -74,6 +52,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const rng=seeded(16237),pathGrid=new Grid();
   const clubMasonry=new Batch(),walks=new Batch(),highways=new Batch(),paint=new Batch();
   const paths=[],props=[],surface=createPavementSurface();
+  const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
   for(const p of [...geo.paths,...artsApproaches,shaferQuadWalk]) {
     if(p.points.length<2)continue;
@@ -122,9 +101,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
         const chapelJunction=onHoughtonPaving(midX,midZ,width/2+kerb+(u-t)*len/2);
         if(!road&&!chapelJunction&&campusStairPaving(midX,midZ))continue;
-        const ribbon=(obj,l,r,left,right,c)=>{
+        // Fit the Clapp forecourt and the adjacent service-road junction to the mapped paths.
+        const atClapp=!p.bridge&&midX>-80&&midX<5&&midZ>137&&midZ<183;
+        const ribbon=(obj,l,r,left,right,c,edge=false)=>{
           const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r,right),d=cross(u,l,left);
-          if(chapelJunction){
+          if(atClapp&&obj!==paint){
+            const priority=edge?0:road?2:1;
+            forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
+          }else if(chapelJunction){
             for(const tri of [[a,b,c1],[a,c1,d]])for(const piece of outsideHoughton(tri))
               for(let k=1;k<piece.length-1;k++){
                 obj.tri(piece[0],piece[k],piece[k+1],c);
@@ -146,7 +130,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         }
         ribbon(batch,-width/2,width/2,dy,dy,color);
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,quadWalk?'#908f87':gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,quadWalk?'#908f87':gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93',true);
         if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){
           const jointHeight=dy+.005,half=.014/len;
           paint.quad(cross(t-half,-width/2,jointHeight),cross(t-half,width/2,jointHeight),
@@ -164,6 +148,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       distance+=len;
     }
   }
+  joinPaving(forecourt,landHeight,({batch,color},a,b,c)=>{
+    batch.tri(a,b,c,color);
+    surface.triangle(a,b,c);
+  });
   // Subdivide the survey traces to follow the same terrain as the road.
   function apronTriangle(a,b,c,level,color){
     const ab=Math.hypot(a[0]-b[0],a[1]-b[1]),bc=Math.hypot(b[0]-c[0],b[1]-c[1]);

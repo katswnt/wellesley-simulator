@@ -235,7 +235,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Rough edges
 
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
-- [ ] Paving drawn over paving. Where walks, roads and a forecourt meet, each is drawn as its own strip, so wedges of one colour lie across another and the kerb of one path cuts through the next. Seen on the forecourt east of Clapp Library. Join the surfaces where they meet.
+- [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. Other campus junctions still use the original mapped ribbons.
 - [x] The in-game Menu has sound controls on desktop and phones. It shares the ambient wind setting with the atlas and can mute both the wind and carillon.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
