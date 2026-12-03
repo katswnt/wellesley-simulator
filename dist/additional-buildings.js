@@ -39,7 +39,7 @@ export const additionalBuildings=[
   ["whitin-house","Whitin House",74,[260.11,-155.42],[253.0,-155.35],[249.8,-155.35],null,null],
   ["west-lodge","West Lodge",295,[-620.06,-277.67],[-618.23,-282.52],[-618.97,-285.64],null,null],
   ["horton-house","Horton House",218,[671.61,246.08],[692.75,234.35],[695.15,232.24],null,null],
-  ["shepard-house","Shepard House",206,[708.92,262.14],[711.7,256.9],[714.18,254.87],null,null],
+  ["shepard-house","Shepard House",206,[708.92,262.14],[712.49,256.25],[714.18,254.87],null,null],
   ["hallowell-house","Hallowell House",181,[721.04,306.23],[708.02,320.28],[705.6,322.37],null,null],
   ["ridgeway-apartments","Ridgeway Apartments",159,[751.35,-20.16],[740.45,-20.62],[738.07,-22.76],null,null],
   ["structure-35","Lakeside · mapped structure 35",35,[-692.37,905.03],[-694.35,900.57],[-695.74,897.69],null,null],
