@@ -410,7 +410,9 @@ This is water, not a building, so there is no facade to compare. Three things a 
 
 **Viewpoint compared:** `?visit=campus-center`, with `?facade=campus-center` from the valley.
 
-**Differences, biggest first**
+**December 2026 repair.** The revised comparison station faces the west elevation from Alumnae Valley. The page 3 exterior photograph in the [architects’ reprint](https://msmearch.com/wp-content/uploads/2006/07/2006-July-Architectural-Record.pdf#page=3) shows the folded projecting eave, glazed bays and deep south overhang. The model follows those features and retains the surveyed roof and existing light collector. Both walks now allow the east ramp and the covered floor beneath the prow, with solid piers and a recessed glazed wall. Bay projections, eave depth and the side walls beneath the prow are estimated. Trees partly screen the lowest glazing in the simulator.
+
+**Differences recorded before the repair**
 
 1. **The cantilevered roof is missing.** The building's dominant feature from
    Alumnae Valley is a thin folded roof plane that sweeps out two or three
@@ -642,8 +644,7 @@ simulator's likeness, I would start here:
 2. **Dormers and roof pitch across the Collegiate Gothic halls** — Tower Court,
    Hazard Quadrangle and Green Hall all share the same two faults: no dormers in
    the long roof slopes, and roofs too shallow. One fix likely serves all three.
-3. **Wang Campus Center** — the cantilevered roof and the canted bays are the
-   whole character of the building and neither is drawn.
+3. **Wang Campus Center** — the December 2026 repair added the projecting west eave and canted bays. Their depths remain estimates.
 4. **Galen Stone Tower** — the pinnacle tops. A small amount of geometry at the
    most-looked-at point on campus.
 5. **Houghton Chapel** — the steeple lantern, and buttresses along the flanks.

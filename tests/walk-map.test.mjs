@@ -12,6 +12,7 @@ import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
+import {wangEdge,wangPiers,wangRamp} from '../dist/campus-passages.js';
 import {garageEntryPoint} from '../dist/davis-garage-entry.js';
 
 // Record canvas operations in screen coordinates, including the canvas transform
@@ -269,4 +270,23 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
   const landing=advance(ax,az,Math.atan2(tx-ax,tz-az),90);
   assert.ok(Math.hypot(landing.x-tx,landing.z-tz)<.45);
   assert.equal(world.canWalk(...stoneDavisEntryPoint(3.46,2)),false);
+});
+
+test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the south prow',t=>{
+  const {world,game}=mapBrowser(t),edge=wangEdge(16);
+  const routes=[wangRamp.map(([x,,z])=>[x,z]),[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
+  for(const route of routes)for(const points of [route,route.slice().reverse()]){
+    game.start({x:points[0][0],z:points[0][1],yaw:0});
+    for(const [tx,tz] of points.slice(1)){
+      let frames=0;
+      for(;frames<400;frames++){
+        const {x,z}=game.state,dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);
+        if(d<.23)break;
+        game.setTouchMove(-dx/d,dz/d);game.update(1/30);
+      }
+      assert.ok(frames<400,'blocked before '+[tx,tz]);
+    }
+  }
+  assert.equal(world.canWalk(...edge.at(12,-5.4)),false);
+  for(const [x,z] of wangPiers)assert.equal(world.canWalk(x,z),false);
 });
