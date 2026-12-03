@@ -89,6 +89,30 @@ test('the drawn Founders Terrace stair connects the south path and blocks its ra
   assert.ok(!world.canWalk(...at(9,p.width/2)),'side handrail stops crossing');
 });
 
+test('Tower Court drawn stairs turn across the landing and continue below it',t=>{
+  const {world,game}=mapBrowser(t);
+  const routes=[
+    [[-265.7,120],[-265.7,139],[-265.7,140.8],[-252,140.8]],
+    [[-265.7,120],[-265.7,139],[-269,140.8],[-269,149]]
+  ];
+  for(const route of routes)for(const points of [route,route.slice().reverse()]){
+    game.start({x:points[0][0],z:points[0][1],yaw:0});
+    for(const [tx,tz] of points.slice(1)){
+      let frames=0;
+      for(;frames<400;frames++){
+        const {x,z}=game.state,dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);
+        if(d<.24)break;
+        game.setTouchMove(-dx/d,dz/d);game.update(1/30);
+        assert.ok(world.canWalk(game.state.x,game.state.z));
+      }
+      assert.ok(frames<400,'drawn route blocked before '+tx+','+tz);
+    }
+  }
+  assert.equal(world.canWalk(-264,132),false,'center handrail');
+  assert.equal(world.canWalk(-260,143),false,'lake parapet');
+  assert.equal(world.canWalk(-269,143),true,'lower opening');
+});
+
 test('the 2D walker reaches the second-floor door and west terrace from the lower path, then returns',t=>{
   const {game,world}=mapBrowser(t);
   const lower=[[-1.55,105.5],[-1.55,101],[-1.55,94],[-1.55,87],[-1.55,84]];
