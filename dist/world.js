@@ -20,6 +20,7 @@ import {addCampusSculptures,clappApproachHeight} from './library-and-sculpture.j
 import {addLongfellowFountain} from './longfellow-fountain.js';
 import {addBatesPersephone} from './bates-persephone.js';
 import {zetaStepHeight,zetaPorticoPassage} from './zeta-alpha-site.js';
+import {continuingEducationColumns} from './continuing-education-site.js';
 import {persephoneBlocks,persephoneCourtContains} from './bates-persephone-site.js';
 import {eastLodgeBlocks} from './east-lodge-site.js';
 import {longfellowBasinContains} from './longfellow-basin.js';
@@ -87,7 +88,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>zetaPorticoPassage(x,z)||(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||wabanPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||garageEntryPocket(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds,spoonholders=spoonholderLayouts(geo.paths);
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,wangBlocks,stoneDavisDiningBlocks,classroomObstacles(hAt))};
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,wangBlocks,stoneDavisDiningBlocks,continuingEducationColumns,classroomObstacles(hAt))};
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }

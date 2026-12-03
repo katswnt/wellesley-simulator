@@ -10,6 +10,7 @@ import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
+import {continuingEducationFront} from './continuing-education-exterior.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -417,6 +418,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
+      if(kind==='continuing'){
+        const rect=(_batch,l,r,lo,hi,tone,d)=>f.rect(l,r,lo,hi,tone,d);
+        const groundAt=t=>{const [x,,z]=f.p(t,0);return ground(x,z);};
+        if(continuingEducationFront(i,f.p,rect,len,groundAt,trim))continue;
+      }
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
@@ -443,8 +449,8 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
     }
-    if(kind==='acorns'||kind==='continuing'){
-      const f=faces[kind==='acorns'?11:6],q=f.p(f.len/2,0),base=ground(q[0],q[2]),h=base+2.62;
+    if(kind==='acorns'){
+      const f=faces[11],q=f.p(f.len/2,0),base=ground(q[0],q[2]),h=base+2.62;
       trim.quad(f.p(-.2,h,0),f.p(f.len+.2,h,0),f.p(f.len+.2,h-.14,1.5),f.p(-.2,h-.14,1.5),'#77766c');
       f.rect(-.24,f.len+.24,h-.23,h-.12,pale,1.5);
       for(const s of [.13,f.len-.13])ring(trim,f,s,1.30,base,h-.16,.10,.10,pale,8);
