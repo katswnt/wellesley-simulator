@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSoundEngine} from '../dist/sound-engine.js';
+import {createSoundEngine,shelters} from '../dist/sound-engine.js';
 import {createSoundscape,maxVoices,bedLevel,callLevel} from '../dist/soundscape.js';
 import {seeded} from '../dist/sound-voices.js';
 import {stepsPerSecond} from '../dist/sound-plan.js';
@@ -8,21 +8,25 @@ import {trainTimes} from '../dist/train-times.js';
 
 // A stand-in audio context that records every source started and what it played through.
 function fakeContext(){
-  const param=value=>({value,set:[],setTargetAtTime(v){this.set.push(v);this.value=v;}});
+  const param=value=>({value,set:[],setTargetAtTime(v){this.set.push(v);this.value=v;},setValueAtTime(){},cancelScheduledValues(){}});
   const node=(kind,more={})=>Object.assign({kind,to:[],connect(next){this.to.push(next);return next;},disconnect(){this.off=true;}},more);
   const context={currentTime:0,sampleRate:8000,state:'running',destination:node('out'),sources:[],filters:[],
     resume(){return Promise.resolve();},suspend(){},
     createGain(){return node('gain',{gain:param(1)});},
-    createBiquadFilter(){const f=node('filter',{frequency:{value:0}});this.filters.push(f);return f;},
+    createBiquadFilter(){const f=node('filter',{frequency:param(0),Q:param(1)});this.filters.push(f);return f;},
     createStereoPanner(){return node('pan',{pan:{value:0}});},
     createBuffer(channels,length,rate){const data=Array.from({length:channels},()=>new Float32Array(length));return {numberOfChannels:channels,length,sampleRate:rate,duration:length/rate,getChannelData:c=>data[c]};},
     createBufferSource(){const s=node('source',{loop:false,playbackRate:{value:1},start(when=0){this.at=when;},stop(when){this.stopped=when??true;}});this.sources.push(s);return s;}};
   return context;
 }
-// The chain a source plays through, as far as the engine's master gain.
+// The chain a source plays through, as far as the engine: its own gain, a far-off filter and
+// a pan, then either the master gain or the gain that leads the open air through the shelter filter.
 function chain(source,master){
-  const found={};
-  for(let n=source.to[0];n&&n!==master;n=n.to[0])found[n.kind]=n;
+  const found={sheltered:false};
+  for(let n=source.to[0];n&&n!==master;n=n.to[0]){
+    if(n.kind==='gain'&&found.gain){found.sheltered=true;break;}
+    found[n.kind]=n;
+  }
   return found;
 }
 const lawn={shore:400,water:400,lake:400,road:600,woods:.2,loud:null};
@@ -176,7 +180,8 @@ test('footsteps crunch in snow, stop on a bicycle or in the water, and mark a la
   assert.equal(kinds().length,before,'no footfalls while riding, swimming or paused');
   s.stand({speed:0,move:'air'});s.stand({speed:0,move:'ground'});
   assert.equal(kinds().length,before+1,'one footfall on landing from a jump');
-  s.scape.setIndoors(true);s.stand({speed:3.8});s.run(1);
+  s.scape.setIndoors(true);
+  for(let i=0;i<60;i++){s.scape.walkIndoors(3.8);s.run(1/60);}
   assert.equal(kinds().at(-1),'indoors');
   s.scape.dispose();
 });
@@ -233,5 +238,115 @@ test('turning sound off or leaving the walk fades every bed',()=>{
   assert.notEqual(again,rain,'it starts afresh when sound comes back');
   s.scape.rest();
   assert.ok(again.stopped);
+  s.scape.dispose();
+});
+
+// The deep bed is eight seconds at 16 kHz and the rain bed six at 32 kHz.
+const isDeep=source=>source.loop&&source.buffer.length===128000,isRain=source=>source.loop&&source.buffer.length===192000;
+
+test('sounds of the open air go through the shelter filter and footsteps do not',()=>{
+  const s=scene();
+  s.engine.setEnabled(true);s.scape.setTime('day',{weather:{kind:'rain'},hour:10});
+  s.stand({speed:3.8});s.run(2);
+  s.scape.voice('goose',10,0);
+  const steps=s.played().filter(source=>source.buffer.length in stepLength),rest=s.played().filter(source=>!(source.buffer.length in stepLength));
+  assert.ok(steps.length>3&&rest.length>1);
+  for(const source of steps)assert.equal(chain(source,s.engine.input).sheltered,false,'a footfall is close by');
+  for(const source of rest)assert.equal(chain(source,s.engine.input).sheltered,true,'rain, traffic and a goose are out in the air');
+  assert.equal(s.engine.shelter,null,'and in the open the filter is out of the way');
+  s.scape.dispose();
+});
+
+test('indoors the open air is muffled, nothing calls and the rain is faint',()=>{
+  const s=scene({place:{...lawn,shore:2,water:2,lake:2,woods:1}});
+  s.engine.setEnabled(true);s.scape.setTime('dusk',{weather:{kind:'rain'},hour:5.5});
+  s.stand({speed:3.8});s.run(1);
+  const rain=chain(s.played().find(isRain),s.engine.input).gain;
+  assert.equal(rain.gain.set.at(-1),bedLevel.rain);
+  s.scape.setIndoors(true);
+  assert.equal(s.engine.shelter,'indoors','muffled at once, not at the next footstep');
+  const before=s.played().length;
+  s.run(60);
+  assert.equal(s.scape.plan.beds.rain,.3);
+  assert.ok(Math.abs(rain.gain.set.at(-1)-.3*bedLevel.rain)<1e-9,'the rain on the roof is fainter');
+  for(const kind of ['leaves','water','peepers','crickets'])assert.equal(s.scape.plan.beds[kind],0,kind+' does not come through the wall');
+  assert.equal(s.played().length,before,'in a minute at dawn no bird calls, and standing still makes no footfall');
+  assert.ok(s.played().some(isRain)&&!s.played().find(isRain).stopped,'the rain bed keeps playing while the building’s loop steps the soundscape');
+  s.scape.setIndoors(false);
+  assert.equal(s.engine.shelter,null);
+  s.stand();s.run(30);
+  assert.ok(s.played().length>before,'outside again, the birds are back');
+  s.scape.dispose();
+});
+
+test('indoor footsteps follow the visitor’s reported pace and stop when the reports stop',()=>{
+  const s=scene({surface:'grass'});
+  s.engine.setEnabled(true);s.scape.setTime('night',{weather:{kind:'snow'},hour:3});s.scape.setSeason('winter',false);
+  // The visitor was running when they reached the door; that pace must not carry on inside.
+  s.stand({speed:7.2});
+  s.scape.setIndoors(true);
+  const steps=()=>s.played().filter(source=>source.buffer.length in stepLength).map(source=>stepLength[source.buffer.length]);
+  s.run(3);
+  assert.equal(steps().length,0,'no footfalls until the building says the visitor is walking');
+  // The building reports the pace on each of its frames, sixty a second, for five seconds.
+  for(let i=0;i<300;i++){s.scape.walkIndoors(2.1);s.run(1/60);}
+  const walked=steps().length;
+  assert.ok(Math.abs(walked-5*stepsPerSecond(2.1))<=1,'about 1.9 steps a second at an indoor walk: '+walked);
+  assert.ok(steps().every(kind=>kind==='indoors'),'on a hard floor, whatever the weather outside');
+  for(const source of s.played().filter(source=>source.buffer.length in stepLength))assert.equal(chain(source,s.engine.input).sheltered,false);
+  s.run(3);
+  assert.ok(steps().length-walked<=1,'the reports stopped (a pause, or a wall), so the footfalls stop');
+  for(let i=0;i<120;i++){s.scape.walkIndoors(0);s.run(1/60);}
+  assert.ok(steps().length-walked<=1,'turning on the spot makes no footfall');
+  for(let i=0;i<120;i++){s.scape.walkIndoors(3.8);s.run(1/60);}
+  assert.ok(steps().length-walked>=6,'running indoors is quicker');
+  s.scape.setIndoors(false);
+  const outside=steps().length;
+  s.scape.walkIndoors(3.8);s.run(2);
+  assert.equal(steps().length,outside,'a report after leaving is ignored');
+  s.scape.dispose();
+});
+
+test('under water the open air is muffled, a low rumble plays close by and nothing calls',()=>{
+  const s=scene({place:{...lawn,shore:1,water:0,lake:0}});
+  s.engine.setEnabled(true);s.scape.setTime('dusk',{hour:5.5});
+  s.stand({move:'swim',speed:1});s.run(2);
+  assert.equal(s.engine.shelter,null);
+  assert.ok(!s.played().some(isDeep));
+  const lapping=s.played().find(source=>source.loop&&source.buffer.length===288000);
+  assert.ok(lapping,'lapping while swimming at the surface');
+  s.stand({move:'swim',speed:1,underwater:true});
+  assert.equal(s.engine.shelter,'underwater','muffled as the head goes under');
+  s.run(1);
+  const deep=s.played().find(isDeep),heard=chain(deep,s.engine.input);
+  assert.ok(deep,'the rumble starts');
+  assert.equal(heard.sheltered,false,'and is not itself muffled');
+  assert.equal(heard.gain.gain.set.at(-1),bedLevel.deep);
+  assert.equal(chain(lapping,s.engine.input).gain.gain.set.at(-1),0,'the lapping fades');
+  const calls=()=>s.played().filter(source=>!source.loop).length,before=calls();
+  s.run(60);
+  assert.equal(calls(),before,'a minute under water at dawn and no bird is heard');
+  assert.ok(s.scape.sounding<=maxVoices);
+  assert.equal(s.scape.voice('goose',5,0),true,'an animal can still be asked to call');
+  assert.equal(chain(s.played().at(-1),s.engine.input).sheltered,true,'and is heard through the water');
+  s.stand({move:'swim',speed:1,underwater:false});
+  assert.equal(s.engine.shelter,null,'surfacing opens the air again');
+  s.run(6);
+  assert.equal(heard.gain.gain.set.at(-1),0);
+  assert.ok(deep.stopped,'the rumble stops');
+  assert.ok(shelters.underwater.hertz<500);
+  s.scape.dispose();
+});
+
+test('leaving the walk under water or indoors does not leave the air muffled',()=>{
+  const s=scene();
+  s.engine.setEnabled(true);s.scape.setTime('day',{weather:{kind:'rain'},hour:13});
+  s.stand({move:'swim',underwater:true});s.run(1);
+  assert.equal(s.engine.shelter,'underwater');
+  s.scape.rest();
+  assert.equal(s.engine.shelter,null,'the wind and the carillon are heard plainly from the atlas');
+  s.stand({move:'swim',underwater:true});s.run(1);
+  s.engine.setEnabled(false);s.run(.1);
+  assert.equal(s.engine.shelter,null);
   s.scape.dispose();
 });

@@ -102,6 +102,13 @@ test('the train horn sounds its chord twice',()=>{
   assert.ok(centre(horn,16000)<1200,'dulled by distance');
 });
 
+test('the rumble under the lake is far lower than the lapping at its edge',()=>{
+  const deep=first('deep'),[lapping]=render('water');
+  assert.ok(centre(deep,16000)<420,'a low rumble: '+centre(deep,16000));
+  assert.ok(centre(deep,16000)<centre(lapping,32000)/3);
+  assert.equal(deep.length,8*16000);
+});
+
 test('each surface gives a different footstep',()=>{
   const step=kind=>first('step-'+kind);
   const middle=Object.fromEntries(['path','grass','boards','snow','indoors'].map(kind=>[kind,centre(step(kind),32000)]));
@@ -120,5 +127,5 @@ test('the beds join up where they repeat',()=>{
     for(let i=1;i<channel.length;i++)most=Math.max(most,Math.abs(channel[i]-channel[i-1]));
     assert.ok(Math.abs(channel[0]-channel.at(-1))<=most,kind+' has no click at the join');
   }
-  assert.deepEqual(voiceKinds.filter(k=>voices[k].loop).sort(),['crickets','leaves','peepers','rain','traffic','water']);
+  assert.deepEqual(voiceKinds.filter(k=>voices[k].loop).sort(),['crickets','deep','leaves','peepers','rain','traffic','water']);
 });

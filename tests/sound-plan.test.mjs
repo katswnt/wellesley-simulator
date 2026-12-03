@@ -130,6 +130,17 @@ test('indoors the birds and the lake are shut out and the rain is faint',()=>{
   assert.ok(inside.beds.rain>0&&inside.beds.rain<.5);
 });
 
+test('under the water no bird is heard and the lapping gives way to a low rumble',()=>{
+  const shore={...shoreOf(1),woods:.5};
+  const swimming=plan({place:shore,afloat:true,phase:'dusk',hour:19.5}),under=plan({place:shore,afloat:true,underwater:true,phase:'dusk',hour:19.5});
+  assert.equal(swimming.beds.deep,0);assert.equal(swimming.beds.water,1);
+  assert.ok(swimming.calls.robin>0&&swimming.calls.bullfrog>0);
+  assert.equal(under.beds.deep,1);assert.equal(under.beds.water,0);
+  for(const kind of callers)assert.equal(under.calls[kind],0,kind);
+  assert.equal(under.beds.peepers,swimming.beds.peepers,'the frogs’ chorus carries on above, to be muffled');
+  assert.equal(plan({weather:'rain',underwater:true}).beds.rain,1);
+});
+
 test('a fixed light stands for the hour its clock label shows',()=>{
   const fixed=plan({phase:'dusk',hour:undefined,place:shoreOf(15)});
   assert.ok(fixed.beds.peepers>.8,'the dusk setting is an evening, not a dawn');
