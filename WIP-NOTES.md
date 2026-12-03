@@ -9,19 +9,24 @@ Working notes for whoever continues this branch. Delete before merging.
 - `dist/path-look.js` (hand-written): `pathFactsFor`, `pathLook` (width, tone, edge, soft, lift; the special cases keep priority), `clearHalfWidth`, `postInWalk`, `surfaceLooks`.
 - `dist/parking.js` (hand-written): `parkingAt`, `parkingFaces(height, covered)` drapes each lot over the ground by halving the longest side wherever an edge midpoint leaves the straight line by more than 3 cm (no grid step assumed).
 - `dist/campus-grounds.js`: the path loop uses `pathLook`; soft (unpaved) walks get a wandering verge with no lip; a widened walk narrows to its mapped width where its extra band meets a stair, doorstep or wall, and keeps the mapped width wholly if a lamp post would stand in it; lots are drawn into `highways` and added to the walking surface; `nearPath` is also true inside a lot (keeps tufts, planting and unmapped trees out); `narrowedPaths` is returned from `makeGrounds`.
-- `npm test` passed (431) after these changes. Bench before → after: calls unchanged (97/81/64/81/81); triangles galen 402,914 → 409,940, tower-court 241,058 → 243,227, lake 158,670 → 158,580, davis 243,675 → 248,577, science 250,386 → 255,277; trees 5,002 → 4,967 (35 unmapped trees stood inside lots).
 
-## Half-done
+## State: finished
 
-- Visual checks. First six shots are in the scratch folder `…/scratchpad/paths2/shots/` (lot-founders, asphalt-246, unpaved-273, quad-junction, grass-356, lake-319) but NOT yet looked at. Still to shoot: dusk, a lot from above, Clapp forecourt (about x −40, z 160), the lakeside walk (paths 231 and 273, near x −290, z 146).
+`npm run check` passes (441 tests, build, release check). Nothing is half-done. The server on port 4316 is stopped.
 
-## Left
+- Tests: `tests/path-facts.test.mjs` (10 tests).
+- Docs: `DATA-SOURCES.md` sections "Path widths and surfaces" and "Parking areas"; two entries in `NOTICES.md`.
+- Final bench, before → after: calls unchanged (97/81/64/81/81); triangles galen 402,914 → 411,678, tower-court 241,058 → 243,176, lake 158,670 → 158,580, davis 243,675 → 249,507, science 250,386 → 256,199; trees 5,002 → 4,967.
+- Kept at the mapped width because a lamp post stands in the added pavement: path 187 (2.2 → 4.9 m, at 527.5, −275) and path 254 (Quad walk, 2.2 → 3.8 m, at 8.5, −45.5). Narrow locally at a wall or doorstep: 47, 257, 263, 264, 336, 426, 430, 573. Listed by `…/scratchpad/paths2/scripts/narrowed.mjs`, which runs `makeGrounds` with the world's own collision and prints `narrowedPaths`.
+- Screenshots looked at (scratch `paths2/shots/`): Founders Lot on foot by day and dusk and from above; a town lot from above; asphalt walk 246; unpaved lakeside walk 273 by day and dusk and its junction with 231 from above and on foot; lake trail 319; grass path 356; the Academic Quad junction on foot and from above; Clapp forecourt on foot and from above; walk 336 from above.
 
-1. Look at the shots; tune tones in `surfaceLooks` if needed (grass `#a9ae72` and the soft edge colours are untested guesses).
-2. Tests in `tests/` (new file, e.g. `tests/path-facts.test.mjs`): widths in 0.9–6 m; every fact's index and first point agree with `geo.paths`; surface decides tone; special cases (Quad walk, College Road, garden walk, Paintshop boardwalk, Spoonholder, aerial walks) keep priority; parking polygons outside buildings and water and walkable (faces reach `createPavementSurface`); no Town coordinates in shipped modules (path-facts holds exactly four numbers per row and the two coordinates equal the map's own first point; parking-sites names an OSM way per site).
-3. List the paths left at the old width (see "How to list" below).
-4. `DATA-SOURCES.md` paragraphs (path widths and surfaces; parking) and `NOTICES.md` rows. Do not edit ROADMAP.md or SURVEY-REBUILD.md.
-5. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`; `npm run bench` once more; stop the server on port 4316.
+## For the integrator
+
+- The 2D maps (`minimap.js`, `drawn-map.js`, `walk-map.js`) and `tools/build-lamp-sites.mjs` still read `path.width` from the map, not the measured width. Rerunning the lamp builder with measured widths would free paths 187 and 254.
+- `nearPath` in `campus-grounds.js` is now also true inside a car park. That drops 35 unmapped survey trees.
+- Not checked: the two OSM lots the Town does not confirm against an aerial; the look under the 2 m terrain (the lot draping samples the height function and assumes no grid step, but was only run on the 15 m grid); night; phones.
+- A torn edge where a walk crosses a road near (−174, −9) is there with and without these changes.
+- The overhead shots came from a scratch script (`paths2/scripts/above.mjs`) that swaps the camera in the page. It is not in the repo.
 
 ## Facts a successor could not re-derive
 
