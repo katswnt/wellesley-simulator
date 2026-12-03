@@ -50,7 +50,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1,'founders-hall':1,'dower-orchard':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -204,4 +204,20 @@ test('the Pendleton East footway ends on the low wing and admits the walker at i
   assert.equal(nearestPortal(...pendletonChemistryArch),null,'the infilled Chemistry arch is not a walk-in');
   const north=roomBuildingById.get(p.buildingId);
   assert.deepEqual(nearestPortal(...north.arrival).door,north.door);
+});
+
+test('Pendleton’s middle footway reaches the carved portal and the side stairs reach their elevated door',async()=>{
+  const {middleBay,middleEntrance,eastRange,upperEntrance,frontSteps,upperDoorPosition}=await import('../dist/pendleton-front-site.js');
+  const path=geo.paths.find(p=>p.osmWay===543827741);
+  assert.deepEqual(path.points.at(-1),middleBay.point(0,0));
+  assert.ok(campusWalk([path.points[0],middleEntrance.arrival,middleBay.point(0,1.4)]).open);
+  const bottom=eastRange.point(frontSteps.start-.65,1.4),landing=eastRange.point(upperDoorPosition,1.4);
+  const route=[bottom,landing,eastRange.point(upperDoorPosition,.75)];
+  for(const points of [route,route.toReversed()]){
+    const walk=campusWalk(points);assert.ok(walk.open);assert.ok(walk.rise<.19);
+  }
+  assert.ok(campusRules.hAt(...landing)-campusRules.hAt(...bottom)>2.5);
+  assert.deepEqual(nearestPortal(...landing).door,upperEntrance.door);
+  assert.deepEqual(nearestPortal(...middleEntrance.arrival).door,middleEntrance.door);
+  assert.equal(campusWalker.canOccupy(...middleBay.point(2,1.2),campusRules.hAt(...middleEntrance.arrival)),false);
 });

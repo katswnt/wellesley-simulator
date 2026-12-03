@@ -1,0 +1,161 @@
+import {addMiddleLeaf,addCornerTracery,addPortalLamp} from './pendleton-middle-door.js';
+import {westRange,eastRange,middleBay,upperDoorPosition,frontSteps,upperStepLevel} from './pendleton-front-site.js';
+
+const stone='#c6beaa',cut='#ded5c1',shade='#918b7b',plinth='#a9a290';
+const doorUV=Array.from({length:4},()=>[.5,.03]);
+function frame(range){
+  return (t,y,d)=>{const [x,z]=range.point(t,d);return [x,y,z];};
+}
+function panel(batch,v,l,r,base,top,d,color,texture){
+  batch.quad(v(l,base,d),v(r,base,d),v(r,top,d),v(l,top,d),color,texture);
+}
+function stoneWindow(parts,v,t,w,bottom,top,lights){
+  const left=t-w/2,right=t+w/2;
+  panel(parts.trim,v,left-.13,right+.13,bottom-.12,top+.16,.245,stone);
+  const span=w/lights;
+  for(let i=0;i<lights;i++){
+    const x=left+i*span;
+    panel(parts.plainWindows,v,x+.045,x+span-.045,bottom,top,.255,'#cfcec1');
+  }
+  panel(parts.trim,v,left-.18,right+.18,bottom-.16,bottom-.06,.30,cut);
+}
+function brickPanel(parts,v,l,r,lo,hi,depth){
+  panel(parts.bricks,v,l,r,lo,hi,depth,parts.wallColor,[[l/3.5,lo/3.5],[r/3.5,lo/3.5],[r/3.5,hi/3.5],[l/3.5,hi/3.5]]);
+}
+function gable(parts,v,t,half,shoulder,peak,d=.16){
+  const left=v(t-half,shoulder,d),ridge=v(t,peak,d),right=v(t+half,shoulder,d);
+  parts.bricks.tri(left,right,ridge,parts.wallColor,[[0,0],[2*half/3.5,0],[half/3.5,(peak-shoulder)/3.5]]);
+  const back=d-4.1;
+  for(const [sign,edge] of [[-1,left],[1,right]]){
+    parts.roofs.quad(edge,ridge,v(t,peak,back),v(t+sign*half,shoulder,back),parts.roofColor,[[0,0],[half/3,0],[half/3,1.4],[0,1.4]]);
+    parts.trim.quad(edge,ridge,v(t,peak-.11,d+.016),v(t+sign*half,shoulder-.11,d+.016),'#aca494');
+  }
+}
+function greenLeaf(parts,v,t,y,depth,half,head){
+  const points=[];
+  for(let i=-12;i<=12;i++){
+    const u=i/12;points.push([half*u,head-.55+.55*Math.sqrt((1-Math.abs(u))*(1+.28*Math.abs(u)))]);
+  }
+  for(let i=0;i<points.length-1;i++){
+    const [x,a]=points[i],[z,b]=points[i+1];
+    parts.trim.quad(v(t+x,y,depth),v(t+z,y,depth),v(t+z,y+b,depth),v(t+x,y+a,depth),'#294739');
+  }
+  panel(parts.doors,v,t-half,t+half,y+.015,y+head-.59,depth+.015,'#385f4f',doorUV);
+  for(const side of [-1,1]){
+    const x=t+side*half*.5;
+    panel(parts.trim,v,x-half*.32,x+half*.32,y+.97,y+head-.77,depth+.025,'#456263');
+    panel(parts.trim,v,x-.025,x+.025,y+.97,y+head-.77,depth+.031,'#899389');
+    panel(parts.trim,v,x-half*.32,x+half*.32,y+.17,y+.82,depth+.026,'#2c493b');
+  }
+  panel(parts.trim,v,t-.022,t+.022,y+.02,y+head-.59,depth+.03,'#243d32');
+  panel(parts.trim,v,t+.12,t+.17,y+.86,y+1.04,depth+.032,'#ac986e');
+}
+function middlePortal(parts,ground){
+  const v=frame(middleBay),y=ground(...middleBay.point(0,.44));
+  const front=1.81,back=.83,half=4.29,shoulder=57.15,peak=63.62;
+  for(const side of [-1,1]){
+    const a=side<0?-half:1.14,b=side<0?-1.14:half;
+    brickPanel(parts,v,a,b,y-.5,shoulder,front);
+    parts.trim.quad(v(side*1.14,y,front),v(side*1.14,y,back),v(side*1.14,y+3.6,back),v(side*1.14,y+3.6,front),shade);
+    parts.bricks.quad(v(side*half,y-.5,-1.28),v(side*half,y-.5,front),v(side*half,shoulder,front),v(side*half,shoulder,-1.28),parts.wallColor,[[0,0],[.9,0],[.9,3],[0,3]]);
+    panel(parts.trim,v,a,b,y-.25,y+.64,front+.025,plinth);
+    panel(parts.trim,v,a,b,y+.62,y+.76,front+.06,stone);
+  }
+  brickPanel(parts,v,-1.15,1.15,y+3.60,shoulder,front);
+  gable(parts,v,0,half,shoulder,peak,front);
+  // Square carved hood around the pointed recess. Each stone course follows
+  // both jambs up to the crown and turns back towards the glazed door.
+  function outline(w,spring,top,d){
+    const pts=[v(-w,y,d)];
+    for(let i=-12;i<=12;i++){const u=i/12,a=Math.abs(u);pts.push(v(w*u,y+spring+(top-spring)*Math.sqrt((1-a)*(1+.18*a)),d));}
+    pts.push(v(w,y,d));return pts;
+  }
+  function band(a,b,c){for(let i=0;i<a.length-1;i++)parts.trim.quad(a[i],a[i+1],b[i+1],b[i],c);}
+  const outer=outline(1.52,2.15,3.65,front+.12),lip=outline(1.26,2.10,3.38,front+.15),inner=outline(1.01,1.98,3.01,back+.02);
+  band(outer,lip,cut);band(lip,outline(1.19,2.05,3.28,front+.04),shade);
+  let rim=outline(1.19,2.05,3.28,front+.04);
+  for(const [half,spring,head,d,color] of [[1.15,2.03,3.23,front-.08,stone],[1.13,2.03,3.20,front-.11,cut],[1.105,2.02,3.16,front-.17,shade],[1.08,2.01,3.13,front-.28,cut],[1.05,2.0,3.09,front-.37,stone]]){
+    const next=outline(half,spring,head,d);band(rim,next,color);rim=next;
+  }
+  band(rim,inner,stone);
+  for(let i=1;i<outer.length-2;i++){
+    const a=outer[i],b=outer[i+1];parts.trim.quad(a,b,[b[0],y+3.85,b[2]],[a[0],y+3.85,a[2]],stone);
+  }
+  panel(parts.trim,v,-1.56,1.56,y+3.82,y+3.96,front+.16,cut);
+  // Paving actually follows the footway into the recess. Use its local grade
+  // at each corner so the path cannot cover the landing on the Quad slope.
+  const paver=(t,d)=>v(t,ground(...middleBay.point(t,d))+.09,d);
+  for(let row=0;row<4;row++)for(let col=0;col<3;col++){
+    const l=-1.13+col*.755,d=back+row*.54;
+    parts.trim.quad(paver(l,d),paver(l+.754,d),paver(l+.754,d+.539),paver(l,d+.539),['#a6a49b','#b0afa4','#a9a89e'][(row+col)%3]);
+  }
+  const pt=(u,h,d)=>v(u,y+h,d);
+  addMiddleLeaf(parts,(u,h,d)=>pt(u,h,back+d));
+  addCornerTracery(parts.trim,pt,front+.163);
+  for(const sign of [-1,1])addPortalLamp(parts.trim,pt,sign*2.04,2.82,front+.06);
+  // Shallow stepped buttresses frame the tower bay. Their pale shoulders
+  // interrupt the brick uprights in the ground photograph.
+  for(const sign of [-1,1]){
+    const center=sign*(half-.34);
+    for(const [base,top,width,depth] of [[y-.16,y+4.75,.76,.28],[y+4.75,y+8.9,.61,.20],[y+8.9,y+11.65,.44,.14]]){
+      brickPanel(parts,v,center-width/2,center+width/2,base,top,front+depth);
+      const left=center-width/2,right=center+width/2;
+      for(const edge of [left,right])parts.bricks.quad(v(edge,base,front),v(edge,base,front+depth),v(edge,top,front+depth),v(edge,top,front),parts.wallColor);
+      parts.trim.quad(v(left,top,front+depth+.025),v(right,top,front+depth+.025),v(right,top+.24,front-.05),v(left,top+.24,front-.05),cut);
+    }
+  }
+  // An inset shallow plane lets the upper windows share the portal's forward face.
+  const upper=(t,h,d)=>v(t,h,front+d);
+  for(const t of [-1.82,1.82])stoneWindow(parts,upper,t,1.42,y+4.15,y+5.62,2);
+  stoneWindow(parts,upper,0,4.75,y+6.75,y+9.55,6);
+  stoneWindow(parts,upper,0,1.84,y+11.18,y+13.12,2);
+
+}
+function sideSteps(parts,v,ground){
+  const s=frontSteps,door=upperDoorPosition;
+  const level=t=>upperStepLevel(t,ground);
+  let previous=level(s.start)-.166;
+  for(let i=0;i<=s.count;i++){
+    const a=s.start+i*s.tread,b=i===s.count?s.end:a+s.tread,h=level(a+.001);
+    parts.trim.quad(v(a,h,s.inner),v(b,h,s.inner),v(b,h,s.outer),v(a,h,s.outer),stone);
+    parts.trim.quad(v(a,previous,s.outer),v(a,h,s.outer),v(a,h,s.inner),v(a,previous,s.inner),shade);
+    const base=ground(...eastRange.point(b,s.outer))-.12,highLeft=previous+.54,highRight=h+.54;
+    parts.bricks.quad(v(a,base,s.outer),v(b,base,s.outer),v(b,highRight,s.outer),v(a,highLeft,s.outer),parts.wallColor,[[a/3.5,0],[b/3.5,0],[b/3.5,(highRight-base)/3.5],[a/3.5,(highLeft-base)/3.5]]);
+    parts.trim.quad(v(a,highLeft,s.outer+.015),v(b,highRight,s.outer+.015),v(b,highRight+.07,s.outer+.015),v(a,highLeft+.07,s.outer+.015),cut);
+    parts.trim.quad(v(a,highLeft+.07,s.outer),v(b,highRight+.07,s.outer),v(b,highRight+.07,s.outer-.19),v(a,highLeft+.07,s.outer-.19),stone);
+    previous=h;
+  }
+  parts.bricks.quad(v(s.end,previous+.54,s.inner),v(s.end,previous+.54,s.outer),v(s.end,previous-3,s.outer),v(s.end,previous-3,s.inner),parts.wallColor);
+  panel(parts.trim,v,door-1.04,door+1.04,previous-.03,previous+2.89,.115,stone);
+  greenLeaf(parts,v,door,previous,.15,.83,2.7);
+}
+export function addPendletonQuadFront(parts,ground){
+  const west=frame(westRange),east=frame(eastRange);
+  // Six matched gables on the straight wing in the College's figure 6a and
+  // the owner's winter photograph. The canopy in the ortho is displaced by
+  // parallax, so register the row between the surveyed wall corners.
+  const span=34.4/6,datum=47.37;
+  for(let i=0;i<6;i++){
+    const t=(i+.5)*span,lo=ground(...westRange.point(t,.24));
+    brickPanel(parts,west,t-span/2,t+span/2,lo-.4,55.9,.16);
+    panel(parts.trim,west,t-span/2,t+span/2,lo-.4,datum+.46,.18,plinth);
+    gable(parts,west,t,span/2-.045,55.9,59.05);
+    // The former Chemistry door occupies the lower central portion of this bay.
+    if(Math.abs(t-12.10)>3.45)stoneWindow(parts,west,t,3.62,datum+.61,datum+3.53,4);
+    stoneWindow(parts,west,t,3.62,datum+4.56,datum+7.24,4);
+  }
+  middlePortal(parts,ground);
+  // Two gables on the east range rise above the tall, transomed hall windows.
+  for(const t of [13.05,34.1]){
+    brickPanel(parts,east,t-3.46,t+3.46,45.1,55.92,.16);
+    gable(parts,east,t,3.46,55.92,59.12);
+    stoneWindow(parts,east,t,3.76,53.35,55.94,4);
+  }
+  for(const t of [7.25,13.05])stoneWindow(parts,east,t,3.72,46.91,52.88,4);
+  for(const t of [27.0,34.1,40.0]){
+    const grade=ground(...eastRange.point(t,.25));
+    stoneWindow(parts,east,t,4.03,grade+.59,48.36,4);
+    stoneWindow(parts,east,t,4.03,49.61,52.49,4);
+  }
+  sideSteps(parts,east,ground);
+}

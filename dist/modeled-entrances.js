@@ -1,3 +1,4 @@
+import {middleEntrance,upperEntrance} from './pendleton-front-site.js';
 import {pendletonQuadDoor} from './pendleton-site.js';
 import {kaoUpperEntrance} from './kao-site.js';
 import {weaverEntry,onWeaverFrontSteps} from './weaver-entry-site.js';
@@ -17,6 +18,8 @@ export const modeledEntrances=[
   // Beebe's recessed green arch faces east onto the Quad, south of the ramp.
   {buildingId:'beebe-hall',door:[-212.485,-211.70],arrival:[-209.285,-211.70],cameraArrival:[-206.6,-211.70],pitch:-.208,roomId:'beebe-hall-bedroom-and-hall',view:'hallway',approachLabel:'Walk in through the Quad door'},
   {buildingId:'pendleton-east',...pendletonQuadDoor,approachLabel:'Walk in from the Academic Quad'},
+  {buildingId:'pendleton-east',...middleEntrance,approachLabel:'Walk in through the middle Quad door'},
+  {buildingId:'pendleton-east',...upperEntrance,approachLabel:'Walk in from the raised green door'},
   {buildingId:'founders-hall',...foundersTerraceEntrance,approachLabel:'Founders Hall second-floor entrance'},
   // The 2017 addition opens onto the east terrace. The game connects that
   // public entrance to the rehearsal-hall visit.
