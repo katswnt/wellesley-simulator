@@ -303,12 +303,13 @@ This is water, not a building, so there is no facade to compare. Three things a 
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) — the north-east flank with the steeple.
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09617.JPG) — the entrance front, the gable and its porch.
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09620.JPG) — the steeple close up.
+- Owner-supplied night photograph (date unspecified): the entrance gable has a Gothic window above the doors; the dark steeple rises to the viewer’s right, and the lower right-hand entrance and stepped flank sit in pools of lamplight.
 - Street View, seven sides (September 2012 to August 2020). **No coverage NW.**
 - The College campus map has no drawer page for the chapel; several likely slugs all return HTTP 500.
 
-**Viewpoint compared:** `?facade=houghton-chapel`, looking across the northwest approach toward the west gable and crossing. The previous station aligned the gable with the steeple and concealed its lantern.
+**Viewpoint compared:** `?facade=houghton-chapel`, looking across the west approach toward the west gable and crossing. The previous station aligned the gable with the steeple and concealed its lantern.
 
-**Comparison:** The simulator includes the square lantern, red spire and four small corner pinnacles. The north, west and east gables have a large traceried window above an arched entrance, framed by stepped masonry. The 2011 photographs show more intricate tracery, ornamental pinnacles and a weathervane than the simplified model. The photographed entrance has multiple glazed doors and finer stone carving. The visible flank windows remain simplified; foliage and perspective limit confidence in their detailed treatment. The entrance threshold and gable geometry were retained during the viewpoint correction.
+**Comparison:** The simulator includes the square lantern, red spire and four small corner pinnacles. The north, west and east gables have a large traceried window above an arched entrance, framed by stepped masonry. The 2011 photographs show more intricate tracery, ornamental pinnacles and a weathervane than the simplified model. The photographed entrance has multiple glazed doors and finer stone carving. The owner’s night view also shows a lower entrance to the right, below the raised gable door; the simulator’s opening and approach remain simplified. The visible flank windows remain simplified; foliage and perspective limit confidence in their detailed treatment. The entrance threshold and gable geometry were retained during the viewpoint correction.
 
 **Confidence:** high for the crossing lantern and entrance composition from the 2011 photographs; lower for details obscured by foliage on the flanks.
 
