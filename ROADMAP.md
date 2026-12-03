@@ -47,7 +47,7 @@ Still open:
 - [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
-- [ ] Review the warmer WebGL day, dusk and night palette in PR #46 before shipping it; this lighting change is in review, not in production.
+- [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons. Public-domain deployment verification is pending.
 - [ ] Hoop rolling still needs a human difficulty check, graduation robes and a playable race on the 2D map. In 3D the explorer can take a hoop on foot at the Tupelo start ribbon.
 
 ### Exterior preview priorities
