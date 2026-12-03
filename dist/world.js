@@ -36,27 +36,31 @@ import {createCampusBatchCulling} from './campus-batch-culling.js';
 import {addEntranceInlay} from './entrance-inlay-3d.js';
 import {buildWalks,createCampusReel} from './campus-reel.js';
 import {createWeather} from './weather.js';
+import {addWindowLights} from './window-lights.js';
+import {roomBuildings} from './room-buildings.js';
 import {classroomObstacles} from './garden-classroom-plan.js';
 import {addGardenClassroom,addWoodlandLabyrinth} from './garden-classroom.js';
 import {campusStairHeight,stairBarrier} from './campus-stairs.js';
 import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWalkingFootprint,wangBlocks,wangUndercroft,jewettColonnade,porchPassage,porchHeight} from './campus-passages.js';
 
+const white=new T.Color(1,1,1);
+// cloud tints the clouds: the side away from the sun, then the side towards it.
 const palettes={
-  day:{top:0x79b0da,horizon:0xd6e4e0,fog:0xd0deda,sky:0xfff4dc,shade:0xafbcb3,light:0xffedcd,intensity:1.64,ambient:1.38,sun:[-.50,.70,.45]},
-  dusk:{top:0x787eab,horizon:0xffc7a3,fog:0xe7bdac,sky:0xf1dbd0,shade:0x918aa5,light:0xffb075,intensity:1.55,ambient:1.04,sun:[-.80,.17,.35]},
-  night:{top:0x17233e,horizon:0x56657b,fog:0x576678,sky:0xbdd7ff,shade:0x6d7795,light:0xe4efff,intensity:.54,ambient:.57,sun:[.4,.62,-.62]}
+  day:{top:0x79b0da,horizon:0xd6e4e0,fog:0xd0deda,sky:0xfff4dc,shade:0xafbcb3,light:0xffedcd,intensity:1.64,ambient:1.38,sun:[-.50,.70,.45],cloud:[0xffffff,0xffffff]},
+  dusk:{top:0x6d73a8,horizon:0xffc39a,fog:0xe6b8a5,sky:0xf1dbd0,shade:0x8a83a3,light:0xffae72,intensity:1.57,ambient:1.02,sun:[-.80,.17,.35],cloud:[0xd9b8cf,0xffd6a3]},
+  night:{top:0x121c3a,horizon:0x47577a,fog:0x485878,sky:0xb0c8ff,shade:0x5c6890,light:0xdfeaff,intensity:.5,ambient:.5,sun:[.4,.62,-.62],cloud:[0xffffff,0xffffff]}
 };
 
 function atmosphere(scene) {
   const uniforms={
     zenith:{value:new T.Color()},horizon:{value:new T.Color()},solar:{value:new T.Vector3()},
-    moon:{value:0},clock:{value:0}
+    moon:{value:0},clock:{value:0},cloud:{value:new T.Color()},cloudSun:{value:new T.Color()}
   };
   const mat=new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,fog:false,
     vertexShader:`varying vec3 ray;
     void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`precision highp float;
-    varying vec3 ray;uniform vec3 zenith,horizon,solar;uniform float clock,moon;
+    varying vec3 ray;uniform vec3 zenith,horizon,solar,cloud,cloudSun;uniform float clock,moon;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float noise(vec2 p){vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);}
     void main(){
@@ -68,7 +72,7 @@ function atmosphere(scene) {
         vec2 uv=v.xz/(h+.08)*vec2(1.7,3.)+vec2(clock*.006,0.);
         float f=noise(uv)*.6+noise(uv*2.03)*.27+noise(uv*4.19)*.13;
         float vapor=smoothstep(.57,.76,f)*smoothstep(.015,.16,h);
-        col=mix(col,mix(vec3(.99,.978,.92),vec3(.32,.35,.45),moon),vapor*.83);
+        col=mix(col,mix(vec3(.99,.978,.92),vec3(.32,.35,.45),moon)*mix(cloud,cloudSun,s*s),vapor*.83);
         vec2 stars=vec2(atan(v.x,v.z),asin(v.y))*430.;float star=step(.994,hash(floor(stars)))*(1.-smoothstep(.05,.45,length(fract(stars)-.5)));
         col+=vec3(star*moon*.63);
       }
@@ -143,6 +147,9 @@ export function createWorld(container, context) {
   const buildingPresent=b=>historicalWhitinHouse || b!==geo.buildings[whitinHouseIndex];
   const paving=(x,z)=>harambeeEntryPaving(x,z)||dowerPorchPaving(x,z)||garageEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||quadFloor(x,z,terrain.groundHeight)!==null||pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null||clappApproachHeight(terrain.groundHeight,x,z)!==null;
   const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,rooted,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
+  // Rooms in the residence halls light up after dusk. This reads the windows already drawn.
+  const hallLots=new Set(roomBuildings.filter(b=>b.category==='residence').map(b=>b.footprint));
+  const windowLights=addWindowLights(scene,geo.buildings.filter((_,i)=>hallLots.has(i)).map(b=>b.poly),geo.buildings.filter((_,i)=>!hallLots.has(i)).map(b=>b.poly));
   // What a visitor stands on: the pavement where there is one, the ground elsewhere.
   const groundHeight=(x,z)=>Math.max(hAt(x,z),grounds.surface.groundAt(x,z)??-Infinity);
   addGardenClassroom(scene,groundHeight);
@@ -186,6 +193,7 @@ export function createWorld(container, context) {
     hemi.color.setHex(p.sky);hemi.groundColor.setHex(p.shade);hemi.intensity=p.ambient;
     sun.color.setHex(p.light);sun.intensity=p.intensity;sun.position.set(...p.sun).multiplyScalar(450);
     sky.uniforms.zenith.value.setHex(p.top);sky.uniforms.horizon.value.setHex(p.horizon);sky.uniforms.solar.value.copy(sun.position).normalize();sky.uniforms.moon.value=time==='night'?1:0;
+    sky.uniforms.cloud.value.setHex(p.cloud[0]);sky.uniforms.cloudSun.value.setHex(p.cloud[1]);
     if(conditions.direction){
       sun.position.set(...conditions.direction);
       sun.position.y=Math.max(.025,sun.position.y);
@@ -199,6 +207,8 @@ export function createWorld(container, context) {
       const dim=time==='night'?.22:time==='dusk'?.6:1,grey=new T.Color(weather.kind==='snow'?0xc8ced5:0x8a949e).multiplyScalar(dim);
       sky.uniforms.zenith.value.lerp(grey,.85);sky.uniforms.horizon.value.lerp(grey,.75);
       scene.fog.color.lerp(grey,.75);scene.background.lerp(grey,.75);sun.intensity*=.75;
+      // Rain cloud has no sunset in it.
+      for(const tint of [sky.uniforms.cloud.value,sky.uniforms.cloudSun.value])tint.lerp(white,.75);
     }
     if(weather){
       const clouds=weather.clouds;
@@ -206,6 +216,7 @@ export function createWorld(container, context) {
       sky.uniforms.zenith.value.lerp(sky.uniforms.horizon.value,clouds*.7);
       if(weather.visibility!==null)scene.fog.density=Math.max(scene.fog.density,2/Math.max(200,weather.visibility));
     }
+    windowLights.setTime(time,conditions.hour,scene.fog);
   }
   function resize(){
     const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
@@ -254,7 +265,7 @@ export function createWorld(container, context) {
   }
   function update(dt,t) {
     sampleFrame(dt);sky.uniforms.clock.value=t||0;terrain.update?.(t||0);
-    precipitation.update(dt,t||0,camera);
+    precipitation.update(dt,t||0,camera);windowLights.update(t||0);
     const nearLeaves=quality==='low'||(quality==='auto'&&(software||automaticScale<.76))?125:245;
     grounds.updateTrees(camera.position.x,camera.position.z,nearLeaves);
   }
@@ -283,7 +294,7 @@ export function createWorld(container, context) {
   }
   const observer=new ResizeObserver(resize);observer.observe(container);
   function dispose(){
-    observer.disconnect();still?.remove();
+    observer.disconnect();still?.remove();windowLights.dispose();
     scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of [].concat(o.material)){m.map?.dispose();m.dispose();}}});
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
