@@ -508,11 +508,11 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     }
   }
   // Court-facing crown: three open panels with tall rectangular lights below
-  // a continuous transom and pointed tracery, framed by narrow stone piers.
+  // a continuous transom and pointed tracery, joined into the end piers.
   // Heights are fitted to the owner photograph; the back and side rails retain
   // their independent roof geometry and the taller rear stair-house remains.
   {
-    const f=face(.5,17.42,1,0,0,1),base=69.97,posts=[2.75,6.49,9.9,13.61];
+    const f=face(.5,17.42,1,0,0,1),base=69.97,posts=[1.44,5.94,10.46,14.96];
     f.panel(trim,posts[0],posts.at(-1),base-.40,base+.20,stone,.10);
     f.panel(trim,posts[0],posts.at(-1),base+1.62,base+1.80,stone,.10);
     f.panel(trim,posts[0],posts.at(-1),base+2.26,base+2.44,stone,.10);
