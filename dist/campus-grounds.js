@@ -1,3 +1,4 @@
+import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
@@ -77,8 +78,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const boardwalk=isPaintshopBoardwalk(p),spoonholder=isSpoonholder(p);
     const width=spoonholder?spoonholderWidth:p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
     const collegeRoad=p.name==='College Road';
+    const quadWalk=p.osmWay===543827734||p.points.some(([x,z])=>x===-62.6&&z===-5.7);
     const gardenWalk=harrisCourtyardWalk(p);
-    const color=gardenWalk?'#c3bdb0':p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
+    const color=quadWalk?'#898782':gardenWalk?'#c3bdb0':p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
     const batch=road?highways:walks;
     // Join successive sides with a bisector to keep the pavement continuous at bends.
     const normals=p.points.map(([x,z],i)=>{
@@ -100,7 +102,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
         const onChapel=onHoughtonPaving(x,z);
-        const base=onChapel?landHeight(x,z):hAt(x,z);
+        const onJewett=onJewettLanding(x,z);
+        const base=onChapel?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
@@ -137,7 +140,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         }
         ribbon(batch,-width/2,width/2,dy,dy,color);
         if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
+          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,quadWalk?'#908f87':gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93');
         if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){
           const jointHeight=dy+.005,half=.014/len;
           paint.quad(cross(t-half,-width/2,jointHeight),cross(t-half,width/2,jointHeight),
@@ -156,22 +159,25 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     }
   }
   // Subdivide the survey traces to follow the same terrain as the road.
-  function apronTriangle(a,b,c){
+  function apronTriangle(a,b,c,level,color){
     const ab=Math.hypot(a[0]-b[0],a[1]-b[1]),bc=Math.hypot(b[0]-c[0],b[1]-c[1]);
     const ca=Math.hypot(c[0]-a[0],c[1]-a[1]);
     if(Math.max(ab,bc,ca)>4){
       const middle=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
-      if(ab>=bc&&ab>=ca){const m=middle(a,b);apronTriangle(a,m,c);apronTriangle(m,b,c);}
-      else if(bc>=ca){const m=middle(b,c);apronTriangle(b,m,a);apronTriangle(m,c,a);}
-      else{const m=middle(c,a);apronTriangle(c,m,b);apronTriangle(m,a,b);}
+      if(ab>=bc&&ab>=ca){const m=middle(a,b);apronTriangle(a,m,c,level,color);apronTriangle(m,b,c,level,color);}
+      else if(bc>=ca){const m=middle(b,c);apronTriangle(b,m,a,level,color);apronTriangle(m,c,a,level,color);}
+      else{const m=middle(c,a);apronTriangle(c,m,b,level,color);apronTriangle(m,a,b,level,color);}
       return;
     }
-    const vertex=([x,z])=>[x,hAt(x,z)+apronLift,z];
+    const vertex=([x,z])=>[x,level(x,z),z];
     const corners=[vertex(a),vertex(b),vertex(c)];
-    highways.tri(...corners,driveColor);
+    highways.tri(...corners,color);
     surface.triangle(...corners);
   }
-  for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face);
+  const driveLevel=(x,z)=>hAt(x,z)+apronLift;
+  for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face,driveLevel,driveColor);
+  const landingLevel=(x,z)=>jewettLandingHeight(landHeight,x,z);
+  for(const face of triangles(jewettUpperPaving))apronTriangle(...face,landingLevel,'#888780');
   addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
   const dockLevel=bridgeHeight?.(-422,95.2);

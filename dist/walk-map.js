@@ -1,3 +1,4 @@
+import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts,jewettStairBarrier} from './jewett-stair-site.js';
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
@@ -114,6 +115,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const foundersUpper=foundersTerraceUpperPlans.map(poly=>feature({poly}));
   const foundersTreads=foundersTerraceTreads.map(points=>makePath(points,false));
   const foundersRails=foundersTerraceRails.map(points=>makePath(points,false));
+  const jewettPaving=[jewettUpperPaving,jewettUpperFlight].map(poly=>feature({poly}));
+  const jewettSteps=jewettTreads.map(line=>makePath(line,false)),jewettWalls=jewettCheeks.map(line=>makePath(line,false));
   const towerLakePaving=towerLakePlans.map(poly=>feature({poly}));
   const towerLakeStepLines=towerLakeTreads.map(points=>makePath(points,false));
   const towerLakeRailLines=towerLakeRails.map(points=>makePath(points,false));
@@ -159,7 +162,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz){
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!jewettStairBarrier(px,pz)&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
@@ -325,6 +328,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of foundersTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.14;
       for(const line of foundersRails)ctx.stroke(line);
+    }
+    if(jewettPaving.some(visible)){
+      ctx.fillStyle=p.road;for(const f of jewettPaving)ctx.fill(f.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.16;for(const line of jewettSteps)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.29;for(const line of jewettWalls)ctx.stroke(line);
+      ctx.fillStyle=p.rim;for(const [x,z] of jewettPosts)ctx.fillRect(x-.15,z-.15,.30,.30);
     }
     if(towerLakePaving.some(visible)){
       ctx.fillStyle=p.road;for(const shape of towerLakePaving)if(visible(shape))ctx.fill(shape.path);
