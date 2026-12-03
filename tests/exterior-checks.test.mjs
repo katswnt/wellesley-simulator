@@ -14,7 +14,7 @@ const ceilings={
   'pomeroy-hall'                            :[0,   45,   0,  1, 13,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 35,  6, 51,     0],
   'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  6,     0],
-  'cheever-house'                           :[0, 36.6,  35,  2,  9,  0,     0],
+  'cheever-house'                           :[0, 36.6,  35,  2,  0,  0,     0],
   'cazenove-hall'                           :[0, 46.2,   0,  2, 17,  0,  0.05],
   'shepard-house'                           :[0, 14.9,   0, 57,  2,  2,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2, 11,  0, 15.84],
@@ -115,4 +115,12 @@ test('the wall-top and roof measures read a survey as described',()=>{
   assert.equal(wallSpikes({...survey,v:survey.v.map((n,i)=>i===7?100:n)}),0);
   assert.equal(steepRoof({v:[0,0,0,100,0,0,0,0,100,0,100,0],t:[0,1,2,0,1,3]}),50);
   assert.equal(steepRoof(null),null);
+});
+
+// The 2013 assessor photo shows an open veranda in front of the enclosed house.
+test('Cheever veranda stays open while its rear-wall windows have backing',()=>{
+  const row=rows.find(r=>r.key==='cheever-house');
+  assert.equal(row.headsAbove,0);
+  assert.equal(row.bareHeads.length,0);
+  assert.equal(row.rayNotes.filter(([x,z,,note])=>z>1062&&z<1067&&note==='nothing drawn').length,27);
 });

@@ -11,7 +11,7 @@ export const facultyExteriorReview=[
   reference('cheever-house',16,'http://wellesley.jfryan.net/Wellesley/Images/MAP%20152%20PHOTOS/152-001%20frnt2013.jpg','2013 Town assessor photograph',
     'The Pines has a pale three-story main block, shuttered windows, a tall round-headed opening over the columned porch, and brick chimneys. A low white balustrade borders the approach.',
     'Clipped shrubs flank the steps. The drive crosses an open lawn with small ornamental and mature trees.',
-    'The simulator places the principal portico on the west frontage and the veranda around the curved south end. The chimney tops, shutters and balustrade are visible from the lawn. Porch details are approximate.',
+    'The simulator places the principal portico on the west frontage and the veranda around the curved south end. The 2013 photograph shows the veranda open in front of the enclosed main block. The rear wall reaches the eaves and the steep survey curtains over it are omitted; its windows project ahead of the wall. Their exact arrangement remains approximate.',
     town(6551),'The assessor names The Pines and Cheever House on parcel 152-1. The state point for 828 Washington Street falls inside this footprint. The rounded south-end porch corresponds to the 2025 aerial.'),
   reference('hallowell-house',181,roster,'College housing photograph at 670 Washington Street',
     'Red-brown gables flank a narrow half-timbered bay with pale infill. A long shed dormer breaks the roof beside it.',
