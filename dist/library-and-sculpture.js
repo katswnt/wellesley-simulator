@@ -72,6 +72,30 @@ function apronHeight(raw,u,v,level){
   return (level-steps*stepRise)*(1-t)+(grade(raw,u,far)+.055)*t;
 }
 
+function forEachClappApronFace(raw,y,emit){
+  const paving=(u,v)=>[u,apronHeight(raw,u,v,y),v];
+  for(let i=0;i<9;i++){
+    const a=-7.22+i*14.44/9,c=-7.22+(i+1)*14.44/9;
+    emit(paving(a,toe-.015),paving(c,toe-.015),paving(c,apronEnd(c)),paving(a,apronEnd(a)),i%3===0?'#a29f98':'#a5a29b');
+  }
+  for(const curve of [eastCourt,westCourt]){
+    const section=([u,near,far],t)=>{
+      const v=near+t*(far-near);
+      return [u,courtHeight(raw,u,v,y,curve),v];
+    };
+    for(let i=1;i<curve.length;i++){
+      const a=curve[i-1],c=curve[i];
+      for(let j=0;j<3;j++)emit(section(a,j/3),section(c,j/3),section(c,(j+1)/3),section(a,(j+1)/3),'#a5a29b');
+    }
+  }
+}
+
+export function clappApronFaces(raw){
+  const faces=[];
+  forEachClappApronFace(raw,entranceLevel(raw),(a,b,c,d)=>faces.push([a,b,c,d].map(p=>front(...p))));
+  return faces;
+}
+
 // Use only on the marked approach. The terrain outside the construction stays
 // in control of the caller. Widths are inferred from the 2025 entrance view.
 export function clappApproachHeight(raw,x,z){
@@ -274,21 +298,7 @@ function entrance(trim,raw,textBatch){
   }
   // A paved apron widens out to the curved entrance walk seen on the
   // 2025 orthophotograph. Follow the hillside, including at the step toe.
-  const paving=(u,v)=>[u,apronHeight(raw,u,v,y),v];
-  for(let i=0;i<9;i++){
-    const a=-7.22+i*14.44/9,c=-7.22+(i+1)*14.44/9;
-    quad(paving(a,toe-.015),paving(c,toe-.015),paving(c,apronEnd(c)),paving(a,apronEnd(a)),i%3===0?'#a29f98':'#a5a29b');
-  }
-  for(const curve of [eastCourt,westCourt]){
-    const section=([u,near,far],t)=>{
-      const v=near+t*(far-near);
-      return [u,courtHeight(raw,u,v,y,curve),v];
-    };
-    for(let i=1;i<curve.length;i++){
-      const a=curve[i-1],c=curve[i];
-      for(let j=0;j<3;j++)quad(section(a,j/3),section(c,j/3),section(c,(j+1)/3),section(a,(j+1)/3),'#a5a29b');
-    }
-  }
+  forEachClappApronFace(raw,y,quad);
   for(const delta of [0,1.95]){
     for(let i=0;i<18;i++){
       const u=-7.2+i*.80,next=u+.80;
