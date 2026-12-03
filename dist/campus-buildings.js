@@ -1,3 +1,4 @@
+import {addPendletonQuadFront} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -67,12 +68,8 @@ export function addTownMassing(batch,b,index,hAt) {
   return {base,top};
 }
 
-// Door points of the directory's entrances on one footprint. The College also directs
-// visitors to Pendleton East's middle door on the Academic Quad, which the directory
-// omits (tools/academic-exterior-review.mjs).
-const recordedDoors={48:[[4.2,-67.65]]};
 export function entranceSites(index) {
-  const sites=[...recordedDoors[index]||[]];
+  const sites=[];
   for(const {id,footprint,door} of roomBuildings)if(footprint===index) {
     sites.push(door,...modeledEntrances.filter(e=>e.buildingId===id).map(e=>e.door));
   }
@@ -226,6 +223,7 @@ export function buildCampus(scene,geo,hAt) {
     if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors}))continue;
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
+    if(index===48)addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);
     const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors});
     if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#c3b69a':wallColor,modern?'#a4a29a':'#aaa08f');
     let longest=0, longestSide=null;
@@ -256,6 +254,16 @@ export function buildCampus(scene,geo,hAt) {
           addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim,doors});
           continue;
         }
+        // The original straight and angled Quad facades have a photographed
+        // window and entrance layout. The low east wing keeps its own doorway.
+        const quadFront=index===48&&ring===facadePoly&&i>=8&&i<=10;
+        if(quadFront&&i<10){
+          if(formerChemistryDoor?.edge===i){
+            const t=formerChemistryDoor.t;
+            addPendletonChemistryArch(scene,trim,(u,y,d)=>vert(u,y,d+.19),t,groundAt(t));
+          }
+          continue;
+        }
         const arrivals=entrances.filter(site=>site.ring===ring&&site.edge===i).map(site=>site.t);
         const face=planFace({len,count:Math.floor(len/(modern?3.9:4.65)),width,rise,glazing,floors,ground:groundAt,top:topAt,shared:crest,doors:arrivals});
         // A door stands at each mapped entrance, at grade, where the wall is tall enough.
@@ -279,6 +287,7 @@ export function buildCampus(scene,geo,hAt) {
           if(from<len)rect(trim,from,len,y-.2,y,'#b5aa93',.04);
         }
         for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
+          if(quadFront&&i===10&&t<7.6)continue;
           if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;
           const y=face.datum+rise*f+sillHeight;
           rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,y,y+glazing,0xffffff,.075);

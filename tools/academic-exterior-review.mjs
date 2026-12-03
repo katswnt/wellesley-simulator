@@ -77,14 +77,15 @@ export const academicExteriorReview = [
     references: [
       ['College directions to the Pendleton East atrium','https://www1.wellesley.edu/sites/default/files/assets/departments/studentlife/classdeans/orientationprogram_2013_final.pdf#page=11'],
       ['College chemistry history, figure 6a: the small arch below the east dormer','https://www1.wellesley.edu/sites/default/files/assets/departments/chemistry/files/sciencecenterhistory.pdf#page=22'],
+      ['Google Street View, July 2017, facing northeast at the middle door','https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95'],
+      ['Footway to the middle Quad entrance','https://www.openstreetmap.org/way/543827741'],
       ['Mapped footway to the low east wing','https://www.openstreetmap.org/way/543827737'],
       ['Historic CHEMISTRY door and carved laboratory emblem, 2011','https://commons.wikimedia.org/wiki/File:Pendleton_Hall_-_Wellesley_College_-_DSC09684.JPG'],
       ['Economics Department photograph of the Quad frontage','https://www1.wellesley.edu/sites/default/files/assets/departments/economics/files/newsletter_2022-2023_final.pdf#page=1']
     ],
     observed: 'The College directs visitors to the middle door from the Academic Quad for the East atrium. Daderot’s 2011 photograph of the shared Quad frontage shows a recessed pointed entrance flanked by wall lanterns, tall rectangular window groups divided by pale stone, and projecting brick gables.',
     flora: 'Mature deciduous trunks frame the frontage. Paths meet across the open grass and a lower mass of shrubs sits beside the steps. The Economics Department’s 2022–23 cover also shows the facade through the Quad canopy.',
-    comparison: 'The viewpoint stands on the Academic Quad lawn facing the gabled brick range and mature trees. The footway to the low east wing reaches a green door in a pale stone arch, below the surveyed dormer. A small simulator plaque beside the door names Pendleton East. Its joinery and dimensions are approximate. The rest of the simulated facade repeats small arched windows. The large stone-divided windows and carved middle portal remain approximate.',
-    nextComparison: 'Model the larger rectangular window groups and the recessed, stone-framed middle entrance.',
+    comparison: 'Six brick front gables face the Quad, with two tiers of stone-divided windows. The middle path meets the green diamond-glazed door and narrow sidelight inside a deep stone arch with carved circular spandrels and bracketed lanterns. On the angled wing a side stair climbs to a second green door. The far low-wing arch and the former Chemistry doorway retain their own locations. The stair dimensions, sash divisions, stone profiles and lanterns are estimated from photographs.',
     status: 'checked'
   },
   {

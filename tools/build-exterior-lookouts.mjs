@@ -63,7 +63,7 @@ const stations={
   // Existing reviewed stations retained when regenerating the full lookout table.
   'french-house':[698.7,564.9,686.88,567.57,-.09],
   'green-hall':[-52,-8,16.6,22,-.2],
-  'pendleton-east':[-7,-36,11,-65,-.14],
+  'pendleton-east':[-3,-41,-12,-76,-.12],
   'shafer-hall':[-171.97,-212.54,-146.53,-227.39,-.11],
   // East terrace from its south paved margin, looking west at the three glazed storeys.
   'pendleton-west':[-62,-95.85,-73.08,-96.95,-.3],
