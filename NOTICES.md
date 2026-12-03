@@ -6,6 +6,24 @@ The campus database is available in full in [map-data.js](dist/map-data.js). Ope
 
 This is an independent simulator. Wellesley College names identify the campus and its landmarks. The campus map, the ground and all stonework are drawn from the map data; no photograph ships with the site. The W shield is a custom simulator mark. College source links in the field guide support the historical descriptions. The interior geometry and furnishings are original models informed by public records and reference photographs. [Interior sources](ROOM-SOURCES.md)
 
+## Reuse
+
+You are welcome to build on this project. What you may do depends on which part you take.
+
+| Part | Licence |
+| --- | --- |
+| The simulator’s code: everything in `dist/`, `tools/` and `tests/` not listed below, including the building, interior and figure models, which are code | [MIT License](LICENSE). Keep the copyright notice. |
+| The writing: this file, the README, the design, roadmap, source and exterior notes, and the field guide’s text | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Credit “Wellesley College Simulator by Kat Swint” with a link to this repository. |
+| Views rendered from the simulator, in `dist/assets/` | Creative Commons Attribution 4.0, with the same credit |
+| The campus database, [map-data.js](dist/map-data.js) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), as OpenStreetMap requires. Credit OpenStreetMap contributors and keep any database you derive from it under the same licence. |
+| Three.js and the two typefaces | Their own licences, linked at the top of this file |
+
+Three things are not ours to license, or are kept back:
+
+- Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
+- The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
+- The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
+
 ## Thanks
 
 Building a campus from OpenStreetMap data and open elevation data follows techniques described by the [Stanford Simulator](https://stanfordsimulator.com/) project.
