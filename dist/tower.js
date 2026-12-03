@@ -157,12 +157,24 @@ export function makeTower(){
     box(0,y-.27,z+.29,4.49,.17,.89,light);
     for(let i=-2;i<=2;i++)box(i*.82,y-.69,z+.18,.32,.24,.52,weathered);
     screen(0,y-.13,z+.67,4.12,1.03,4);
-    // Narrow blind brick arcade immediately below the parapet's stone cope.
-    for(let i=-4;i<=4;i++){
-      const x=i*.45;
-      pointed(x,46.75,z+.012,.30,1.88,brickShade);
-      pointed(x,46.87,z+.025,.17,1.56,brick);
-      box(x,46.78,z+.036,.108,.14,.09,weathered);
+    // The crown has dark diaper brick between the slender blind stone lights.
+    // Keep this relief within the parapet, above the belfry hood and below
+    // the coping. It is repeated on each face without changing the skyline.
+    const low=46.80,high=49.36,zp=z+.025;
+    for(const [left,right] of [[-4.0,-2.68],[-2.05,-.39],[.39,2.05],[2.68,4.0]]){
+      // Clip each diagonal to its panel so the diamonds stop at the piers.
+      for(const slope of [-1,1])for(let offset=-8;offset<=8;offset++){
+        const intercept=47.93+offset*.43;
+        const xa=Math.max(left,Math.min((low-intercept)/slope,(high-intercept)/slope));
+        const xb=Math.min(right,Math.max((low-intercept)/slope,(high-intercept)/slope));
+        if(xb>xa)chevronBar(xa,intercept+slope*xa,xb,intercept+slope*xb,zp,.065,brickShade);
+      }
+      const count=3,step=(right-left)/count;
+      for(let i=0;i<count;i++){
+        const x=left+(i+.5)*step;
+        pointed(x,47.10,zp+.013,.17,1.82,inset);
+        trimArch(x,47.10,zp+.027,.24,48.67,49.00,.045,.018,weathered);
+      }
     }
     box(0,49.40,z,9.32,.18,.30,weathered);
     box(0,49.55,z,9.42,.10,.37,stone);

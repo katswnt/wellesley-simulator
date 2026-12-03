@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../dist/vendor/three.module.min.js';
 import {createGame} from '../dist/game.js';
+import {clockText} from '../dist/hoop-activity.js';
+import {createHoopRolling} from '../dist/hoop-map.js';
+import {geo} from '../dist/map-data.js';
 import {createMapGame} from '../dist/walk-map.js';
 import {createTouchInput} from '../dist/touch-input.js';
 
@@ -12,6 +15,8 @@ function phone({coarse=true}={}) {
   const box={left:0,top:0,width:390,height:844};
   const context=new Proxy({}, {get(_,k){return k==='measureText'?v=>({width:v.length*7}):()=>{};}});
   class Element extends EventTarget {
+    dataset={};focus(){}
+    querySelector(){return null;}
     style={};children=[];capture=new Set();attrs={};className='';hidden=false;clientWidth=box.width;clientHeight=box.height;
     setAttribute(name,value){this.attrs[name]=String(value);}
     getAttribute(name){return this.attrs[name]??null;}
@@ -249,3 +254,47 @@ test('2D map: the pad rides the bike along its heading while a drag pans and two
   const facing=game.state.facing;tick(game,12);assert.equal(game.state.facing,facing);
   world.render();game.dispose();
 });
+
+for(const input of ['keyboard','touch']){
+  test('Canvas hoop race finishes and replays with '+input,()=>{
+    const {host,parts,point}=phone({coarse:input==='touch'});
+    const {game,world}=createMapGame(host,geo);
+    const race=createHoopRolling({container:host,geo,game,world});
+    const prompt=host.children.find(el=>el.className==='hoop-prompt');
+    const result=host.children.find(el=>el.className==='hoop-result');
+    const key=(type,code)=>window.dispatchEvent(Object.assign(new Event(type),{code}));
+    const take=()=>input==='touch'?prompt.onclick():key('keydown','Enter');
+    const {course,run}=race;
+    game.start(course.approach);race.goToStart();take();
+    assert.equal(run.phase,'ready');
+    const pad=parts().pad;
+    const frame=1/30;
+    let previousTurn=null;
+    if(input==='touch')point(pad,'pointerdown',7,...centre);
+    else key('keydown','ArrowUp');
+    for(let i=0;i<120/frame&&run.phase!=='done';i++){
+      const {x,z,yaw}=game.state;
+      const aim=course.at(course.locate(x,z).s+3);
+      const direction=Math.atan2(aim.x-x,aim.z-z)-yaw;
+      if(input==='touch'){
+        point(pad,'pointermove',7,centre[0]-50*Math.sin(direction),centre[1]-50*Math.cos(direction));
+      }else{
+        const error=Math.atan2(Math.sin(direction),Math.cos(direction));
+        const turn=Math.abs(error)<.03?null:error>0?'KeyQ':'KeyE';
+        if(turn!==previousTurn){
+          if(previousTurn)key('keyup',previousTurn);
+          if(turn)key('keydown',turn);
+          previousTurn=turn;
+        }
+      }
+      game.update(frame);race.update(frame);
+    }
+    assert.equal(run.phase,'done');
+    assert.equal(result.hidden,false);
+    assert.ok(run.time>0);assert.equal(result.children[1].textContent,clockText(run.time));
+    result.children.find(el=>el.textContent==='Roll again').onclick();
+    assert.equal(result.hidden,true);assert.equal(run.phase,'idle');
+    take();assert.equal(run.phase,'ready');assert.equal(run.time,0);
+    race.dispose();game.dispose();
+  });
+}

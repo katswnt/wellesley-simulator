@@ -138,28 +138,14 @@ The Billings production screenshot confirmed the paired conical caps already exi
 
 **Viewpoint compared:** `?visit=galen-stone-tower` (the landmark has no `?facade=` lookout). `?facade=green-hall` does **not** show the tower at all.
 
-**Differences, biggest first**
+**Crown pass:** The pinnacles and finials have been rebuilt, and the parapet
+now has dark diamond brickwork and narrow blind stone lights between the piers.
+The 2011 photograph places these in the band immediately above the belfry arch;
+the pattern is repeated around all four faces. The belfry head also has modeled
+stone tracery. The relief is an approximation of the carving at this scale.
 
-1. **The eight stone pinnacles have no tops.** The real tower is crowned by a
-   cluster of openwork stone pinnacles at each of the four corners and a
-   further pinnacle at the centre of each face. Each one is a crocketed shaft
-   with small gablets and a finial, and the corner ones rise roughly the height
-   of a belfry opening again above the parapet — about a fifth of the tower's
-   visible height. In the simulator every one of them ends in a plain
-   flat-topped stone shaft that clears the parapet by a metre or two, with no
-   crockets, gablets or finials.
-2. **The parapet between the pinnacles is plain brick.** In the photograph the
-   parapet panels carry diamond-pattern (diaper) brickwork with stone blind
-   tracery panels set into it, running right round the tower. The simulator
-   draws flat brick with a single stone string course.
-3. **The belfry openings have no traceried head.** Each real opening is a tall
-   two-light window whose pointed head is filled with perpendicular stone
-   tracery and cusping. The simulator draws the opening and its vertical
-   mullions but leaves the head as a plain arch.
-
-**What matches:** the square brick shaft with limestone vertical strips, the proportions of the belfry stage, the openwork balustrade band below the belfry sills, and the narrow slit windows lower down — the tower is well modelled apart from its crown.
-
-**Confidence:** high. The 2011 photograph is square on to the crown in good light, and nothing about the tower has changed since.
+**Confidence:** high for placement and silhouette; moderate for the fine carved
+detail. Compare the close photograph and the Jewett stairs view when revisiting.
 
 ---
 

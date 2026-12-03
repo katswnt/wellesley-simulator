@@ -262,7 +262,7 @@ async function prepareScene(){
   })();
   return scenePromise;
 }
-async function enter(resume=false,building=null,view=null,{hoopRequested=false}={}){
+async function enter(resume=false,building=null,view=null){
   if(loading)return;
   minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
@@ -280,19 +280,18 @@ async function enter(resume=false,building=null,view=null,{hoopRequested=false}=
           scenePromise=Promise.resolve(false);
         }
       }
-      if(!game&&!hoopRequested){
+      if(!game){
         const [source,map]=await Promise.all([import('./map-data.js'),import('./walk-map.js')]);
         geo=source.geo;({game,world}=map.createMapGame($('viewport'),geo,callbacks));fallback=true;delete titleScreen.dataset.live;
       }
     }
-    if(hoopRequested&&(!game||fallback))return false;
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
-    if(!hoop&&!fallback){
-      const {createHoopRolling}=await import('./hoop-rolling.js');
+    if(!hoop){
+      const {createHoopRolling}=fallback?await import('./hoop-map.js'):await import('./hoop-rolling.js');
       hoop=createHoopRolling({container:$('play'),geo,game,world});
     }
     $('hoopMenu').hidden=!hoop;
@@ -464,8 +463,15 @@ leaveButton.addEventListener('touchend',event=>{
   leaveInterior();
 },{passive:false});
 $('bike').onclick=()=>game?.toggleBike();$('jump').onclick=()=>game?.jump();
-let audioContext=null,wind=null;
-$('sound').onclick=async()=>{
+let audioContext=null,wind=null,windEnabled=false,soundMuted=false;
+function updateWind(){
+  if(wind)wind.gain.setTargetAtTime(windEnabled&&!soundMuted?.28:0,audioContext.currentTime,.02);
+  for(const id of ['sound','soundMenu'])$(id).setAttribute('aria-pressed',String(windEnabled));
+  $('sound').title=windEnabled?'Disable ambient wind':'Enable ambient wind';
+  $('sound').innerHTML=icon(windEnabled?'audio':'mute');
+  $('windStatus').textContent=windEnabled?'On':'Off';
+}
+async function toggleWind(){
   try{
     if(!audioContext){
       audioContext=new AudioContext();
@@ -475,12 +481,19 @@ $('sound').onclick=async()=>{
       const source=audioContext.createBufferSource();source.buffer=buffer;source.loop=true;
       wind=audioContext.createGain();wind.gain.value=0;source.connect(wind);wind.connect(audioContext.destination);source.start();
     }
-    const enable=$('sound').getAttribute('aria-pressed')!=='true';
-    if(enable)await audioContext.resume();
-    wind.gain.setTargetAtTime(enable?.28:0,audioContext.currentTime,.2);
-    $('sound').setAttribute('aria-pressed',String(enable));$('sound').setAttribute('aria-label',enable?'Mute ambient sound':'Enable ambient sound');
-    $('sound').title=$('sound').getAttribute('aria-label');$('sound').innerHTML=icon(enable?'audio':'mute');
-  }catch{$('sound').title='Ambient sound unavailable'}
+    if(!windEnabled)await audioContext.resume();
+    windEnabled=!windEnabled;
+    updateWind();
+  }catch{
+    for(const id of ['sound','soundMenu'])$(id).title='Ambient wind unavailable';
+  }
+}
+$('sound').onclick=$('soundMenu').onclick=toggleWind;
+$('muteMenu').onclick=()=>{
+  soundMuted=!soundMuted;
+  $('muteMenu').textContent=soundMuted?'Unmute all sound':'Mute all sound';
+  updateWind();
+  carillon?.setMuted(soundMuted);
 };
 sizeArt();
 
@@ -522,8 +535,8 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
-$('hoopMenu').onclick=()=>hoop?.goToStart();
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu)'))$('hudOptions').open=false});
+$('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
 $('reportBug').onclick=async()=>{
@@ -547,25 +560,20 @@ $('carillonMenu').onclick=async()=>{
   try{
     if(!carillon){
       const {createCarillon}=await import('./carillon.js');
-      carillon=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:()=>new AudioContext()});
+      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:()=>new AudioContext()});
+      carillon.setMuted(soundMuted);
     }
     if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
     if(!carillon.play())return;
     $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
   }catch(e){console.warn('Carillon unavailable',e)}
 };
-$('titleHoop').onclick=async()=>{
+async function startHoop(){
   if(loading)return;
-  const entered=await enter(true,null,null,{hoopRequested:true});
-  if(entered===false){
-    showPanel('Hoop rolling unavailable',`
-      <p>Hoop rolling needs the 3D campus, which this browser couldn’t open. You can still explore on the 2D walking map.</p>
-      <button class="primary" id="chooseHoopWalk" type="button">Open 2D walking map</button>
-      <button class="paper-btn" id="backFromHoop" type="button" style="width:100%;min-height:44px;justify-content:center;margin-top:8px">Back to main menu</button>`);
-    $('chooseHoopWalk').onclick=()=>{dialog.close();enter(true)};
-    $('backFromHoop').onclick=()=>dialog.close();
-  }else if(inGame)hoop?.goToStart();
-};
+  await enter(true);
+  if(inGame)hoop?.goToStart();
+}
+$('titleHoop').onclick=startHoop;
 $('titleCustomize').onclick=async()=>{
   if(loading||visibleScreen()!=='title')return;
   screen('character');
@@ -605,7 +613,8 @@ const reportedSpot=launchParams.has('at')
 if(reportedSpot){
   const {x,z,yaw,facing,pitch}=reportedSpot;
   enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
-}else if(viewId===davisWalkId)startDavisWalk();
+}else if(viewId==='hoop-rolling')startHoop();
+else if(viewId===davisWalkId)startDavisWalk();
 else if(exteriorView){openExteriorView(viewId);
 }else if(Object.hasOwn(featuredRooms,viewId)){
   const [buildingId,roomId,initialView]=featuredRooms[viewId];

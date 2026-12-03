@@ -48,7 +48,7 @@ Still open:
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
 - [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
-- [ ] Hoop rolling still needs a human difficulty check, graduation robes and a playable race on the 2D map. In 3D the explorer can take a hoop on foot at the Tupelo start ribbon.
+- [ ] Hoop rolling still needs a human difficulty check and graduation robes. The Tupelo Lane race is playable on the 2D map and in 3D.
 
 ### Exterior preview priorities
 
@@ -107,7 +107,7 @@ In order:
 - [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
 - [x] Wang Campus Center: the valley approach now shows the projecting folded eave and three angled glazed bays. The field-guide viewpoint faces the photographed elevation (#52).
 - [ ] Houghton Chapel: refine the simplified flank windows and entrance carving against photographs. The comparison viewpoint now shows the existing crossing lantern; the north, west and east gables already have traceried windows, doors and stepped buttresses.
-- [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.
+- [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
 - [ ] Hoop rolling: move the start and finish to what the College's page says, once read.
 - [ ] Then the rest of the main-campus buildings in the notes' order, and the field guide thumbnails, which still show old views.
@@ -236,7 +236,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
 - [ ] Paving drawn over paving. Where walks, roads and a forecourt meet, each is drawn as its own strip, so wedges of one colour lie across another and the kerb of one path cuts through the next. Seen on the forecourt east of Clapp Library. Join the surfaces where they meet.
-- [ ] The sound button appears only on the atlas screen, and only above 700 px width.
+- [x] The in-game Menu has sound controls on desktop and phones. It shares the ambient wind setting with the atlas and can mute both the wind and carillon.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
 
