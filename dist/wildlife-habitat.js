@@ -214,7 +214,7 @@ export function placeWildlife(env){
     for(const s of habitat.stems)if(contains(g.poly,s.x,s.z))trees++;
     return {x,z,density:trees/((r-l)*(b-t)),size:(r-l)*(b-t)};
   }).filter(g=>g.size>9000&&habitat.inBounds(g.x,g.z)).sort((a,b)=>a.density-b.density).slice(0,2);
-  openGreens.forEach((g,i)=>group('hawk',g.x,g.z,[{x:g.x,z:g.z,turn:i*2.4}],{radius:52+i*16,height:ground(g.x,g.z)+82+i*22}));
+  openGreens.forEach((g,i)=>group('hawk',g.x,g.z,[{x:g.x,z:g.z,turn:i*2.4}],{radius:60+i*14,height:ground(g.x,g.z)+52+i*16}));
 
   // Frogs call from the still, shallow margins of the ponds; they are heard, not drawn.
   for(const body of geo.water){

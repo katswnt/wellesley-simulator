@@ -51,10 +51,20 @@ function stump(batch,x,y,z,seed){
     batch.tri([cx-.04,y+.02,cz],[cx+.04,y+.02,cz+.02],[cx,y+.02,cz-.05],chips);
   }
 }
-function gnawedTree(batch,x,y,z,seed){
-  const r=.09+seed*.07;
-  // Still standing, with an hourglass bitten out near the foot.
-  lathe(batch,x,y-.05,z,[[0,r*1.2,bark],[.32,r,wood],[.47,r*.45,wood],[.62,r,bark],[3.4+seed*1.6,r*.55,bark],[3.5+seed*1.6,0]],6,seed*TAU);
+// A tree still standing, bitten part of the way through near its foot. Where the tree
+// survey has a trunk at the spot the bite goes round that trunk; elsewhere it is a sapling.
+function gnawedTree(batch,x,y,z,seed,trunk){
+  if(trunk){
+    const r=trunk.radius;
+    lathe(batch,trunk.x,y,trunk.z,[[.24,r*1.02,wood],[.34,r*1.05,wood],[.52,r*1.05,wood],[.62,r*1.01,wood]],8,seed*TAU);
+    for(let i=0;i<4;i++){
+      const t=seed*TAU+i*1.7,d=r+.12+i*.04,cx=trunk.x+Math.cos(t)*d,cz=trunk.z+Math.sin(t)*d;
+      batch.tri([cx-.05,y+.03,cz],[cx+.05,y+.03,cz+.03],[cx,y+.03,cz-.06],chips);
+    }
+    return;
+  }
+  const r=.05+seed*.04;
+  lathe(batch,x,y-.05,z,[[0,r*1.2,bark],[.3,r,wood],[.43,r*.45,wood],[.56,r,bark],[1.7+seed*.8,r*.5,bark],[1.75+seed*.8,0]],6,seed*TAU);
 }
 function birdHouse(batch,x,y,z,angle){
   const post='#7b6b56',board='#a08a6c',roof='#5a4a3b',c=Math.cos(angle),s=Math.sin(angle);
@@ -112,7 +122,10 @@ export function addWildlifeSites(scene,env,habitat){
     if(!spot)continue;
     const {x,z}=spot,y=ground(x,z),seed=chance(site.x,site.z,placed.beaver.length);
     placed.beaver.push({...spot,kind:site.kind});
-    if(site.kind==='gnawed-tree')gnawedTree(works,x,y,z,seed);
+    if(site.kind==='gnawed-tree'){
+      const trunk=habitat.nearestTrunk(site.x,site.z,5);
+      gnawedTree(works,x,trunk?ground(trunk.x,trunk.z):y,z,seed,trunk);
+    }
     else{
       stump(works,x,y,z,seed);
       if(site.kind==='felled-tree'){
