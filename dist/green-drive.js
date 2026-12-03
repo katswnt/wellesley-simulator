@@ -35,6 +35,11 @@ export function createGreenDrive(paths,groundHeight=()=>0) {
 // North is a modest pull-off including the occupied pavement visible in the
 // photograph. No stalls are inferred. The centre of Harris Court stays lawn.
 export const greenDriveAprons=[
+  // The service drive and diagonal footway meet immediately south of the
+  // western Green passage. Their separate ribbons leave a triangular grass
+  // slit at the shared OSM node; one paved landing joins their mapped edges.
+  [[23.4,29.2],[23.6,26.1],[25.2,24.4],[27.7,25.5],
+   [28.3,28.2],[30.1,29.2],[29.0,31.0],[25.8,31.1]],
   [[54.2,-39.4],[58.7,-35.5],[62.4,-30.4],[59.7,-29.5],
    [55.9,-27.8],[51.2,-30.5],[48.1,-33.0],[49.8,-35.7],[53.5,-34.1],[55.6,-33.2]],
   [[51.3,47.7],[54.6,50.1],[56.7,53.0],[60.9,55.8],[64.8,57.1],[67.5,57.2],

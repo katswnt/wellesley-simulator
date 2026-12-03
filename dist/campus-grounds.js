@@ -24,7 +24,7 @@ import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './lan
 const driveColor='#88847d';
 const boardwalkPlanks=['#a68e70','#9b8467','#ad9476','#9a8368','#a28b6e'];
 const apronLift=.118;
-const onDriveApron=(x,z)=>x>47&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
+const onDriveApron=(x,z)=>x>22&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
 const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
 // Keep the existing mapped ribbon wherever it projects outside the stone
 // aprons, including when its centerline runs inside an apron.
