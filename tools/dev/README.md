@@ -38,7 +38,7 @@ BASE=http://127.0.0.1:3000/ SET=c node tools/dev/figure-sheet.mjs out/figures.pn
 
 Both scripts use the machine's graphics card. On a machine without one, set `SOFTWARE_GL=1`.
 
-**The sounds.** Nobody working by script can listen, so `sound-check.mjs` measures instead. It plays each synthesised voice through the real sound engine in headless Chromium, checks its pitch, length and rhythm against the facts written beside it in `dist/sound-voices.js`, and renders three half-minute scenes with the real soundscape choosing what plays. It also saves each one as a WAV file for a person to hear. Give it a folder outside the repository: no audio file is ever committed.
+**The sounds.** Nobody working by script can listen, so `sound-check.mjs` measures instead. It plays each synthesised voice through the real sound engine in headless Chromium, checks its pitch, length and rhythm against the facts written beside it in `dist/sound-voices.js`, and renders five half-minute scenes with the real soundscape choosing what plays: three in the open, one indoors and one under the lake. It also checks that the indoor and underwater muffling leaves the open air untouched. It also saves each one as a WAV file for a person to hear. Give it a folder outside the repository: no audio file is ever committed.
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/playwright/index.js node tools/dev/sound-check.mjs /tmp/campus-sounds

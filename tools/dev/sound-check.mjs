@@ -4,7 +4,7 @@
 //
 // Every voice is played through the real sound engine into an OfflineAudioContext and judged
 // against the facts beside it in dist/sound-voices.js: pitch, length, rhythm, no clipping. Then
-// three half-minute scenes are rendered with the real soundscape choosing what plays. Each
+// five half-minute scenes (three in the open, one indoors, one under the lake) are rendered with the real soundscape choosing what plays. Each
 // render is saved as a WAV file in the folder, for a person to listen to: voice-<name>.wav,
 // scene-<name>.wav at the level the site plays it, and scene-<name>-loud.wav raised to full
 // scale. The source modules are served straight from dist/, so no server needs to run.
