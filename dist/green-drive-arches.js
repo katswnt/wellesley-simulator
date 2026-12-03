@@ -17,7 +17,10 @@ export function buildDriveArches(poly,drive,trim){
       for(let k=0;k<3;k++){
         const next=(vertex+sign+poly.length)%poly.length,a=poly[vertex],b=poly[next];
         const side=(b[0]-x)*dz-(b[1]-z)*dx;
-        if(Math.abs(side-previous)<1e-6)break;
+        // A corner can turn back toward the passage axis. That next facade
+        // is beside the mouth, not a continuation of it: following it would
+        // cut a broad false opening under its windows.
+        if(Math.abs(side)<=Math.abs(previous)+1e-6)break;
         const index=sign===1?vertex:next;
         const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
         const mouth={route,base:station.base,t0:sign===1?0:length,t1:sign===1?length:0,
