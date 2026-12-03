@@ -41,6 +41,9 @@ test('the canvas walking map shares the open span and solid piers',t=>{
 test('McAfee wall omission is limited to the mapped low court edge',()=>{
   const point=(u,d=0)=>{const [x,z]=mcafeeCourtPoint(u,d);return [x,50.1,z];};
   assert.equal(mcafeeCanopyWall(point(1),point(4)),true);
+  // The east end is one measured survey segment: its full length must be
+  // omitted where the walking passage crosses it.
+  assert.equal(mcafeeCanopyWall([469.5,49.9,122.8],[466.7,50.1,123.5]),true);
   assert.equal(mcafeeCanopyWall(point(1,1),point(4,1)),false);
   assert.equal(mcafeeCanopyWall([458.8,52.7,147],[473.7,52.7,143.4]),false);
 });
