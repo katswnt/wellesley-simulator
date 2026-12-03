@@ -28,8 +28,8 @@ function fireflyCloud(scene,sites){
       float away=-mv.z;
       // A flash every few seconds: quick to light, slower to fade.
       float beat=fract(clock*(.16+.1*phase)+phase*7.);
-      glow=smoothstep(0.,.05,beat)*(1.-smoothstep(.08,.3,beat))*(1.-smoothstep(95.,150.,away));
-      gl_PointSize=clamp(.2*scale/away,1.6,9.);
+      glow=smoothstep(0.,.05,beat)*(1.-smoothstep(.1,.38,beat))*(1.-smoothstep(95.,150.,away));
+      gl_PointSize=clamp(.26*scale/away,2.2,11.);
       gl_Position=projectionMatrix*mv;
     }`,
     fragmentShader:`varying float glow;
@@ -37,7 +37,7 @@ function fireflyCloud(scene,sites){
       float d=length(gl_PointCoord-.5);
       float a=glow*(1.-smoothstep(.12,.5,d));
       if(a<.01)discard;
-      gl_FragColor=vec4(vec3(.82,1.,.34)*a,a);
+      gl_FragColor=vec4(vec3(.9,1.,.4)*a*1.5,a);
     }`});
   const points=new T.Points(geometry,material);
   points.name='Fireflies';points.frustumCulled=false;points.visible=false;
@@ -105,7 +105,11 @@ export function addWildlife(scene,env){
     out=new Set(Object.keys(wildlifeKinds).filter(api.active));stale=true;
     if(fireflies)fireflies.points.visible=out.has('firefly');
   }
-  function setTime(time='day',next={}){phase=time;conditions={hour:next.hour,weather:next.weather??null};refresh();}
+  function setTime(time='day',next={}){
+    phase=time;conditions={hour:next.hour,weather:next.weather??null};
+    material.userData.lift.value=time==='day'?.2:time==='dusk'?.12:.04;
+    refresh();
+  }
   function setSeason(next){if(seasons.includes(next)&&next!==season){season=next;refresh();}}
   refresh();
 

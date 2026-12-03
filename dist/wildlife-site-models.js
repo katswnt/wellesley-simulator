@@ -64,7 +64,14 @@ function gnawedTree(batch,x,y,z,seed,trunk){
     return;
   }
   const r=.05+seed*.04;
-  lathe(batch,x,y-.05,z,[[0,r*1.2,bark],[.3,r,wood],[.43,r*.45,wood],[.56,r,bark],[1.7+seed*.8,r*.5,bark],[1.75+seed*.8,0]],6,seed*TAU);
+  const top=1.7+seed*.8;
+  lathe(batch,x,y-.05,z,[[0,r*1.2,bark],[.3,r,wood],[.43,r*.45,wood],[.56,r,bark],[top,r*.4,bark],[top+.3,0]],6,seed*TAU);
+  // A few bare twigs, so that it reads as a young tree and not a stake.
+  for(let i=0;i<4;i++){
+    const t=seed*TAU+i*2.1,h=y+top*(.55+i*.12),reach=.55-i*.08,c=Math.cos(t),w=Math.sin(t);
+    batch.tri([x,h,z],[x,h+.07,z],[x+c*reach,h+reach*.9,z+w*reach],bark);
+    batch.tri([x+c*reach*.5,h+reach*.45,z+w*reach*.5],[x+c*reach*.5,h+reach*.45+.04,z+w*reach*.5],[x+c*reach*.5-w*reach*.4,h+reach*.85,z+w*reach*.5+c*reach*.4],bark);
+  }
 }
 function birdHouse(batch,x,y,z,angle){
   const post='#7b6b56',board='#a08a6c',roof='#5a4a3b',c=Math.cos(angle),s=Math.sin(angle);

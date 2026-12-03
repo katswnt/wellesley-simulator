@@ -200,7 +200,7 @@ function cottontail(){
   m.tube([[-.2,.1,.03,.03,white],[-.16,.1,.034,.034,white]],4);
   m.as(NECK,[0,.11,.08]);
   m.tube([[.07,.125,.04,.04,fur],[.135,.135,.042,.04,fur,belly],[.19,.118,.02,.02,fur]],6);
-  m.pair([[.012,.165,.12],[.036,.165,.1],[.03,.265,.085]],ear,[NECK,NECK],[0,.11,.08]);
+  m.pair([[.012,.165,.128],[.042,.165,.086],[.034,.285,.09]],ear,[NECK,NECK],[0,.11,.08]);
   m.as(LEG_A,[0,.06,.07]);
   m.pair([[.035,.07,.09],[.035,.07,.05],[.038,0,.1]],fur);
   m.as(LEG_B,[0,.07,-.08]);
@@ -229,7 +229,12 @@ export function wildlifeGeometry(kind){return builders[kind]();}
 // takes its normals from the moved surface, so no normal needs turning.
 export function wildlifeMaterial(){
   const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
+  // A little of each animal's own colour shows whatever the light, so a swan in shade is still white.
+  const lift=material.userData.lift={value:.2};
   material.onBeforeCompile=shader=>{
+    shader.uniforms.lift=lift;
+    shader.fragmentShader='uniform float lift;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      totalEmissiveRadiance+=vColor.rgb*lift;`);
     shader.vertexShader=`attribute vec4 joint;attribute vec4 joint2;attribute vec3 alt;attribute vec4 pose;attribute vec2 aux;
       vec3 turnX(vec3 d,float a){float c=cos(a),s=sin(a);return vec3(d.x,c*d.y-s*d.z,s*d.y+c*d.z);}
       `+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
