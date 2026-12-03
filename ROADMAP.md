@@ -48,7 +48,7 @@ Still open:
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
 - [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
-- [ ] Hoop rolling still needs a human difficulty check, graduation robes and a playable race on the 2D map. In 3D the explorer can take a hoop on foot at the Tupelo start ribbon.
+- [ ] Hoop rolling still needs a human difficulty check and graduation robes. The Tupelo Lane race is playable on the 2D map and in 3D.
 
 ### Exterior preview priorities
 
