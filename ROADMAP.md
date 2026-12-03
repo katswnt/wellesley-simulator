@@ -90,6 +90,8 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 
 ### Bug fixes
 
+- [x] Stabilized the camera when running down stairs. At Jewett, the trailing view follows the descent without pitching at each tread; first-person eases through the same height changes while shoes still land on the steps.
+
 - [x] Rebuilt the south stair to the green second-floor Founders door. A keyboard-and-mouse walk from the lower path reaches the door, triggers the exterior-preview notice, and returns to the path. The exact threshold height and tread counts are estimates.
 - [x] Closed the extra opening under the window beside Green Hall’s pointed arch and filled the gap in the paving at the driveway junction. Checked the wall from the approach and walked the passage in both directions.
 
