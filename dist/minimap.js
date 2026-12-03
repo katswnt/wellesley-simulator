@@ -5,7 +5,7 @@ import {harambeePavingPlan} from './harambee-entry-site.js';
 import {createBotanicMap} from './botanic-map.js';
 import {pendletonBlocks,pendletonTerrace} from './pendleton-site.js';
 import {houghtonPaving} from './campus-stairs.js';
-import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers} from './quad-plan.js';
+import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,shaferQuadWalk} from './quad-plan.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {longfellowBasinOutline} from './longfellow-basin.js';
 import {createWalkDirections,drawWalkingTrail} from './walking-trail.js';
@@ -34,7 +34,7 @@ function drawCampus(geo) {
   area(valleyMeadows,'#c3bf88');area([valleyMarsh],'#9eae80');
   area(geo.water.map(b=>({...b,poly:butlerShoreline(b)})),'#81a9ad','#779b95');
   g.lineJoin=g.lineCap='round';
-  for(const p of geo.paths) {
+  for(const p of [...geo.paths,shaferQuadWalk]) {
     g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);
     g.beginPath();trace(p.points);g.stroke();
   }

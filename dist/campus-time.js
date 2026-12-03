@@ -5,6 +5,12 @@ const DEG=Math.PI/180;
 const sin=a=>Math.sin(a*DEG),cos=a=>Math.cos(a*DEG);
 const site={latitude:42.2932,longitude:-71.3055};
 const eastern=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});
+const easternClock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'numeric',hourCycle:'h23'});
+// The hour on the clock in Wellesley, with its minutes as a fraction.
+function clockHour(date){
+  const part=type=>+easternClock.formatToParts(date).find(p=>p.type===type).value;
+  return part('hour')%24+part('minute')/60;
+}
 // The sun's altitude decides the light: night below civil twilight, dusk while it is low.
 const CIVIL_TWILIGHT=-6,LOW_SUN=10;
 
@@ -37,7 +43,7 @@ const dayPhase=altitude=>altitude<CIVIL_TWILIGHT?'night':altitude<LOW_SUN?'dusk'
 // Map axes are east, up and south, so north is the negative third component.
 export function campusTime(date=new Date()){
   const {altitude,azimuth}=sunPosition(date),flat=cos(altitude);
-  return {label:eastern.format(date),phase:dayPhase(altitude),direction:[flat*sin(azimuth),sin(altitude),-flat*cos(azimuth)]};
+  return {label:eastern.format(date),hour:clockHour(date),phase:dayPhase(altitude),direction:[flat*sin(azimuth),sin(altitude),-flat*cos(azimuth)]};
 }
 
 // What each kind of weather does to the sky, and what it lays on the ground.
@@ -77,7 +83,8 @@ export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherCho
     clockLabel.textContent=live?local.label:({day:'3:30 PM',dusk:'6:45 PM',night:'10:00 PM'}[phase]||local.label);
     clockLabel.title=live?'Time in Wellesley, Massachusetts':'Simulated time';
     const wx=enabled?observation:weatherKinds[choice]?{...weatherKinds[choice],kind:choice}:null;
-    world()?.setTime(phase,{direction:live&&phase!=='night'?local.direction:null,weather:wx});
+    // A fixed time has no hour of its own, so the world uses the one its label shows.
+    world()?.setTime(phase,{direction:live&&phase!=='night'?local.direction:null,weather:wx,hour:live?local.hour:undefined});
     weatherLabel.textContent=enabled?(wx?.label|| (pending?'Updating weather…':'Weather unavailable')):wx?.label??'';
     weatherLabel.title=enabled?'National Weather Service observation at nearby Norwood Memorial Airport':'';
   }

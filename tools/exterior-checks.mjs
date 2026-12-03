@@ -47,7 +47,7 @@ function build(){
   scene.updateMatrixWorld(true);
   // buildCampus meshes its shared batches last, in a fixed order around the town massing.
   const at=made.findIndex(([,m])=>m?.name==='Town massing');
-  const shared=Object.fromEntries(['bricks','stone','modernWall','trim','gothicWindows','plainWindows','doors','town','roofs','glassRoof'].map((key,i)=>[key,made[at-7+i]?.[0]]));
+  const shared=Object.fromEntries(['bricks','stone','modernWall','trim','gothicWindows','roundWindows','plainWindows','doors','town','roofs','glassRoof'].map((key,i)=>[key,made[at-8+i]?.[0]]));
   return {scene,made,shared,drawnBy};
 }
 
@@ -159,7 +159,7 @@ function collisionRays(i,rules,tris){
   return out;
 }
 
-// Window panes that can be told from the geometry: every quad of the two shared window
+// Window panes that can be told from the geometry: every quad of the shared window
 // batches and of a mesh named for its windows or casements, and upright glass-toned
 // rectangles in the shared trim batch, where the hand-built houses draw their sashes.
 const glassTone=color=>{
@@ -170,7 +170,7 @@ const glassTone=color=>{
 function panes({made,shared}){
   const found=[];
   for(const [batch,mesh] of made){
-    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;
+    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;
     if(!kind||!mesh)continue;
     for(const [start,color] of batch.quads||[]){
       if(kind==='trim glass'&&!glassTone(color))continue;
@@ -189,7 +189,7 @@ function panes({made,shared}){
 // 4. A head is bare when no wall lies within 1.2 m behind it at either end or the middle;
 // a sill is buried when it is under the ground at either jamb.
 function windowChecks(windows,tris,shared){
-  const glazed=new Set(tris.sources.filter(s=>/window|casement/i.test(s.name)||s.batch===shared.gothicWindows||s.batch===shared.plainWindows||s.batch===shared.doors));
+  const glazed=new Set(tris.sources.filter(s=>/window|casement/i.test(s.name)||s.batch===shared.gothicWindows||s.batch===shared.roundWindows||s.batch===shared.plainWindows||s.batch===shared.doors));
   const masonry=new Set([shared.bricks,shared.stone,shared.modernWall]),out=new Map();
   for(const w of windows){
     const row=out.get(w.owner)||out.set(w.owner,{windows:0,headsAbove:0,sillsBelow:0,kinds:{},bare:[]}).get(w.owner),poly=geo.buildings[w.owner]?.poly;

@@ -82,9 +82,58 @@ test('the drawn Dower porch leaves the center steps open and blocks its side gua
 test('the drawn Founders Terrace stair connects the south path and blocks its rails',t=>{
   const {world}=mapBrowser(t),p=foundersTerraceStair;
   const at=(s,v=0)=>[p.x+s*p.dx-v*p.dz,p.z+s*p.dz+v*p.dx];
-  for(const s of [1,6,12,18.5])assert.ok(world.canWalk(...at(s)),'center flight stays open');
-  assert.ok(world.canWalk(...at(19.5)),'south path end remains open');
+  for(const s of [-4.5,0,6,12,16.5])assert.ok(world.canWalk(...at(s)),'center flight stays open');
+  assert.ok(world.canWalk(...at(-4.5)),'south path end remains open');
+  for(const q of [[0,84],[2.2,80],[3.5,75.55],[-4,86],[-15,80]])
+    assert.ok(world.canWalk(...q),'upper approach and terrace stay open at '+q);
   assert.ok(!world.canWalk(...at(9,p.width/2)),'side handrail stops crossing');
+});
+
+test('Tower Court drawn stairs turn across the landing and continue below it',t=>{
+  const {world,game}=mapBrowser(t);
+  const routes=[
+    [[-265.7,120],[-265.7,139],[-265.7,140.8],[-252,140.8]],
+    [[-265.7,120],[-265.7,139],[-269,140.8],[-269,149]]
+  ];
+  for(const route of routes)for(const points of [route,route.slice().reverse()]){
+    game.start({x:points[0][0],z:points[0][1],yaw:0});
+    for(const [tx,tz] of points.slice(1)){
+      let frames=0;
+      for(;frames<400;frames++){
+        const {x,z}=game.state,dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);
+        if(d<.24)break;
+        game.setTouchMove(-dx/d,dz/d);game.update(1/30);
+        assert.ok(world.canWalk(game.state.x,game.state.z));
+      }
+      assert.ok(frames<400,'drawn route blocked before '+tx+','+tz);
+    }
+  }
+  assert.equal(world.canWalk(-264,132),false,'center handrail');
+  assert.equal(world.canWalk(-260,143),false,'lake parapet');
+  assert.equal(world.canWalk(-269,143),true,'lower opening');
+});
+
+test('the 2D walker reaches the second-floor door and west terrace from the lower path, then returns',t=>{
+  const {game,world}=mapBrowser(t);
+  const lower=[[-1.55,105.5],[-1.55,101],[-1.55,94],[-1.55,87],[-1.55,84]];
+  const door=[[0,84],[2.2,80],[3.2,77.5],[3.5,75.55]];
+  const west=[[-4,86],[-8,83.8],[-15,80],[-23,77]];
+  function follow(points){
+    game.start({x:points[0][0],z:points[0][1],yaw:0});
+    for(const [tx,tz] of points.slice(1)){
+      let i=0;
+      for(;i<300;i++){
+        const {x,z}=game.state,dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);
+        if(d<.23)break;
+        game.setTouchMove(-dx/d,dz/d);game.update(1/30);
+        assert.ok(world.canWalk(game.state.x,game.state.z));
+      }
+      assert.ok(i<300,'blocked on the way to '+tx+','+tz);
+    }
+  }
+  for(const branch of [door,west]){
+    const path=[...lower,...branch];follow(path);follow(path.reverse());
+  }
 });
 
 test('the drawn Davis garage permits entry and retreat but keeps the rear and flanks closed',t=>{

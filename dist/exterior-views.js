@@ -28,6 +28,7 @@ export const exteriorViews={
   'beebe-college-road':{name:'Beebe Hall from College Road',arrival:[-254.6,-180.5],target:[-222.5,-205.5],pitch:-.23},
   'bates-persephone':{name:'Persephone outside Bates Hall',arrival:[447.5,159.2],target:[444,155],pitch:-.06},
   'founders-hall-entry':{name:'Founders Hall entrance',buildingId:'founders-hall',arrival:[-12.36,46.45],target:[-15.19,54.17],pitch:-.26},
+  'founders-terrace':{name:'Founders Terrace south stair',mapZoom:1.8,arrival:[-3.65,105.58],target:[-.3,82],pitch:-.16},
   'shakespeare-house':{name:'Shakespeare Society House',arrival:[-186.90,-10.43],target:[-204.93,-19.04],pitch:-.09},
   'tze-house':{name:'Tau Zeta Epsilon House',arrival:[-114.33,345.43],target:[-93.99,348.92],pitch:-.065}
 };

@@ -308,3 +308,28 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .touch-key:disabled {opacity:.45}
 /* The page's own Jump and Bicycle buttons give way to the touch keys. */
 .touch-controls #play :is(#jump,#bike) {display:none}
+/* Bug report dialog */
+#bugReport{box-sizing:border-box;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;padding:24px;font:400 15px/1.45 var(--sans)}
+#bugReport h2{margin:0;font:30px/1.15 var(--serif);letter-spacing:-.8px}
+#bugReport label{display:block;margin:14px 0 5px;font-weight:600}
+#bugReport textarea,#bugReport input[type=file]{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--edge);border-radius:4px;background:#fcf9ef;color:var(--ink);font:400 16px/1.4 var(--sans)}
+#bugReport textarea{min-height:132px;resize:vertical}
+#bugReport input[type=file]{min-height:44px}
+#bugReport button{min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--edge);border-radius:4px;background:#fcf9ef;color:var(--ink);font:600 14px var(--sans);cursor:pointer}
+#bugReport button:hover{background:#dedfce}
+#bugReport button[aria-disabled=true]{opacity:.55;cursor:default}
+#bugReport #bugClose{font-size:22px}
+#bugReport :is(textarea,input,button):focus-visible{outline:3px solid #c47838;outline-offset:2px}
+#bugReport [aria-invalid=true]{border-color:#9b2c1d;box-shadow:0 0 0 1px #9b2c1d}
+#bugReport .bug-note{margin:5px 0 0;font-size:13px;color:#445145}
+#bugReport #bugError{margin:12px 0 0;color:#9b2c1d;font-weight:600}
+#bugReport #bugError:empty,#bugReport #bugShotStatus:empty{display:none}
+#bugReport #bugShotRemove{margin-top:8px}
+#bugReport .room-options{margin-top:16px}
+#bugReport #bugSend{background:var(--ink);color:var(--paper)}
+#bugReport #bugDone{display:none;margin-top:14px}
+#bugReport #bugDone:focus{outline:none}
+#bugReport #bugReceipt{padding:2px 6px;border-radius:3px;background:#ecebd9;font:600 15px ui-monospace,monospace;user-select:all;overflow-wrap:anywhere}
+#bugReport form[data-state=done] .bug-fields{display:none}
+#bugReport form[data-state=done] #bugDone{display:block}
+@media (prefers-reduced-motion:no-preference){#bugReport button{transition:background .15s}}

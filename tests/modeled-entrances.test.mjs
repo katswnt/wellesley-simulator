@@ -4,6 +4,7 @@ import {geo} from '../dist/map-data.js';
 import {pendletonChemistryArch} from '../dist/pendleton-site.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {shaferQuadWalk} from '../dist/quad-plan.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createParkour} from '../dist/parkour.js';
@@ -46,7 +47,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1,'founders-hall':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -59,6 +60,17 @@ test('modeled doors resolve to their own visible threshold from the walkable app
     assert.equal(crossesThreshold(p,along(p,1.52),along(p,1.32)),true);
     assert.equal(crossesThreshold(p,along(p,1.32),along(p,1.52)),false);
   }
+});
+
+test('the upper stair reaches the Founders second-floor door and preserves the main entrance',()=>{
+  const door=modeledEntrances.find(p=>p.buildingId==='founders-hall');
+  const [x,z]=door.arrival;
+  const height=campusRules.hAt(x,z);
+  assert.ok(Math.abs(height-door.floor)<.1,'the walker meets the door threshold at floor level');
+  assert.ok(campusWalker.canOccupy(x,z,height));
+  assert.deepEqual(nearestPortal(x,z).door,door.door);
+  const main=roomBuildingById.get('founders-hall');
+  assert.deepEqual(nearestPortal(...main.arrival).door,main.door);
 });
 
 test('Weaver keeps its mapped accessibility pin separate from the photographed front steps',()=>{
@@ -75,6 +87,22 @@ test('Weaver keeps its mapped accessibility pin separate from the photographed f
   const landing=[263.56,282.60];
   assert.ok(campusWalk([steps.arrival,landing]).open);
   assert.ok(campusWalk([landing,steps.arrival]).open);
+});
+
+test('Shafer’s main Quad walk reaches the green arch and leaves the separate ramp marker alone',()=>{
+  const hall=roomBuildingById.get('shafer-hall');
+  const mesh=Object.fromEntries(['trim','bricks','doors','roofs','plainWindows'].map(k=>[k,new Batch()]));
+  addHazardQuad(geo.buildings[hall.footprint],raw,mesh);
+  const zs=mesh.doors.pos.filter((_,i)=>i%3===2);
+  assert.ok(zs.length);
+  assert.ok(Math.abs((Math.min(...zs)+Math.max(...zs))/2-hall.door[1])<.01);
+  const portal=nearestPortal(...hall.arrival);
+  assert.equal(portal.building.id,hall.id);
+  assert.ok(crossesThreshold(portal,along(portal,1.6),along(portal,1.2)));
+  const route=[...shaferQuadWalk.points.slice(0,-1),hall.arrival,[hall.door[0]-.8,hall.door[1]]];
+  assert.ok(campusWalk(route).open);
+  assert.ok(campusWalk([...route].reverse()).open);
+  assert.equal(nearestPortal(-147.61,-231.17),null);
 });
 
 test('the visible green Beebe arch and the mapped ramp both admit walkers to the hallway',()=>{

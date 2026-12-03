@@ -3,7 +3,7 @@
 import {geo} from './map-data.js';
 import {weaverEntryHeight} from './weaver-entry-site.js';
 // Kept local: the 2D walking map loads this module and must not pull in the 3D engine.
-const contains=(poly,x,z)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;};
+export const contains=(poly,x,z)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;};
 
 // Jewett gallery bridge, on the axes of Paul Rudolph’s fifteen-foot bay grid.
 const x0=-134.5,z0=-2.9,ux=.94886,uz=.31570;

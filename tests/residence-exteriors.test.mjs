@@ -20,7 +20,7 @@ test('all residence entries have a dated visual review or an explicit aerial com
   }
 });
 test('the residential refinements preserve the survey roofs and finite original mesh geometry',()=>{
-  const parts=Object.fromEntries(['bricks','trim','roofs','gothicWindows','plainWindows'].map(key=>[key,new Batch()]));
+  const parts=Object.fromEntries(['bricks','trim','roofs','gothicWindows','roundWindows','plainWindows'].map(key=>[key,new Batch()]));
   const build=createResidenceExteriors(geo,(x,z)=>sampleGrid(geo.dem,x,z),parts);
   let roofs=0;
   for(const i of [50,52,66,68,70,72,81,215,229]){

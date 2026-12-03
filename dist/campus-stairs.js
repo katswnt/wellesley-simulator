@@ -1,5 +1,41 @@
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
+import {contains} from './campus-passages.js';
+
+// Class-2 USGS 2021 ground medians in a small strip around the photographed
+// stair (metres, campus x/z). The campus-wide DEM is 15 m per cell and blurs
+// this steep bank. A local terrain patch uses the measured profile, fading
+// back to that original DEM over a short perimeter beyond the sampled strip.
+const foundersGroundX=[-7,-5,-3,-1,1,3,5],foundersGroundZ=[84,87,90,94,98,101,104];
+const foundersGroundY=[
+  [42.98,42.63,42.44,42.26,42.31,42.28,41.62],
+  [42.66,42.55,42.28,42.22,42.22,41.67,40.90],
+  [42.24,42.01,41.56,41.76,41.72,41.19,40.40],
+  [41.21,40.81,40.48,40.61,40.35,39.99,39.37],
+  [39.74,39.74,39.39,39.37,39.17,38.76,38.47],
+  [38.79,38.66,38.42,38.33,38.48,38.36,38.24],
+  [38.32,38.26,38.25,38.19,38.23,38.26,38.24]
+];
+export const foundersGroundPatchBounds=[-12,80,10,108];
+export const foundersGroundPatchCut='{if(p.x>-12.0&&p.x<10.0&&p.y>80.0&&p.y<108.0)discard;}';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+function foundersMeasured(x,z){
+  x=clamp(x,-7,5);z=clamp(z,84,104);
+  const cell=(axis,n)=>{let i=0;while(i<axis.length-2&&n>axis[i+1])i++;return i;};
+  const i=cell(foundersGroundX,x),j=cell(foundersGroundZ,z);
+  const u=(x-foundersGroundX[i])/(foundersGroundX[i+1]-foundersGroundX[i]);
+  const v=(z-foundersGroundZ[j])/(foundersGroundZ[j+1]-foundersGroundZ[j]);
+  const a=foundersGroundY[j][i]*(1-u)+foundersGroundY[j][i+1]*u;
+  const b=foundersGroundY[j+1][i]*(1-u)+foundersGroundY[j+1][i+1]*u;
+  return a*(1-v)+b*v;
+}
+export function foundersTerrainHeight(ground,x,z){
+  const raw=ground(x,z);
+  if(x<=-12||x>=10||z<=80||z>=108)return raw;
+  const weight=smooth(-12,-7,x)*(1-smooth(5,10,x))*smooth(80,84,z)*(1-smooth(104,108,z));
+  return raw+(foundersMeasured(x,z)-raw)*weight;
+}
 
 // Local, metre-scale profiles. An interval with n risers has n equal treads.
 // The heights on the two open Jewett flights and Wang's exposed stair come
@@ -35,15 +71,62 @@ campusStairs.push(flight('Wang lower plaza',bendX,bendZ,endX-bendX,endZ-bendZ,2.
   [-1.0,39.21,0],[2.1,39.18,0],[approachLength,null,0]
 ],{surface:'#aaa99d'}));
 campusStairs.push(davisStair);
-// The public south-side panorama shows a long stone flight from the path to
-// Founders Terrace. The path and south facade fix its axis; the 18 risers and
-// two elevations are estimated against the photograph and campus DEM.
+// The 2017 panorama and registered College plan put the long flight at the
+// east edge of Founders Terrace. Class-2 USGS ground returns measure 38.2 m
+// on the lower path, 42.23 m at the stair head, and 42.29 m on its landing.
+// The riser count and width are estimated from the ground photograph.
 // Panorama: https://www.google.com/maps/@?api=1&map_action=pano&panoid=sfsClFtDHjymJMvGPe5ytw
 // College terrace plan: https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=15
-export const foundersTerraceStair=flight('Founders Terrace south stair',-9.7,82.5,0,1,3.45,[
-  [-.7,42.05,0],[1.2,42.05,0],[16.2,39.15,18],[19.6,null,0]
+export const foundersTerraceStair=flight('Founders Terrace south stair',-1.55,101,0,-1,2.15,[
+  [-5,null,0],[-3,38.20,0],[0,38.33,0],[14,42.23,20],[17,42.29,0]
 ],{cut:true,surface:'#aba9a2',sides:'#84817b'});
 campusStairs.push(foundersTerraceStair);
+// A level turn reaches the short, rising approach to the recessed green door.
+// The second-floor threshold follows the facade's 3.145 m window-row spacing:
+// the lower sill is 41.48 m and the next is 44.62 m, placing the floor near
+// 43.95 m. Lidar has no returns directly against this wall.
+export const foundersTerraceTurn=flight('Founders Terrace upper turn',-1.55,84,1,0,2.35,[
+  [-.25,42.29,0],[1.8,42.29,0]
+],{cut:true,surface:'#aaa9a1'});
+const doorRun=Math.hypot(3.5,8.5);
+export const foundersTerraceDoorStair=flight('Founders Terrace green door',0,84,3.5,-8.5,2.1,[
+  [-.3,42.29,0],[doorRun-1.1,43.95,9],[doorRun,43.95,0]
+],{cut:true,surface:'#aaa8a0'});
+export const foundersTerraceEntrance={door:[3.5,75.0],arrival:[3.5,75.55],floor:43.95};
+campusStairs.push(foundersTerraceTurn,foundersTerraceDoorStair);
+// Bluestone bands follow the south facade and its west lawn, preserving the
+// uphill grade visible in the 1998 plan and the class-2 terrace returns.
+const terraceStations=[[-1.55,84,42.29],[-4,86,42.33],[-15,80,43.60],[-23,77,43.63],[-39,71,43.62],[-50,67,43.60]];
+export const foundersTerraceWalks=terraceStations.slice(1).map(([x,z,y],i)=>{
+  const [sx,sz,sy]=terraceStations[i],length=Math.hypot(x-sx,z-sz);
+  return flight('Founders Terrace bluestone walk '+(i+1),sx,sz,x-sx,z-sz,2.7,[
+    [-.42,sy,0],[length+.42,y,0]
+  ],{cut:true,surface:'#a5a6a3',sides:'#858780'});
+});
+campusStairs.push(...foundersTerraceWalks);
+// The owner's paired winter photographs look from Tower Court toward Lake
+// Waban and back from the lower turn. The 2025 MassGIS aerial places the
+// straight flight between the mapped paths at x≈-264, z≈127–138. USGS 2021
+// class-2 returns hold the court at 47.4 m, descend to 43.3 m, then level
+// across the eastward landing. Width and the 22 risers are photo estimates.
+export const towerLakeStair=flight('Tower Court lake stair',-264,124,0,1,7.0,[
+  [-8,null,0],[-4,47.59,0],[2.6,47.40,0],[13.9,43.31,22],[14.8,43.28,0]
+],{cut:true,surface:'#777874',sides:'#595b59'});
+export const towerLakeLanding=flight('Tower Court lake landing',-273,140.85,1,0,4.3,[
+  [0,43.28,0],[19,43.26,0],[22,null,0]
+],{cut:true,surface:'#6d706e',sides:'#5e625f'});
+// The reverse photograph also shows a narrower continuation below the turn.
+// Class-2 returns fall from about 43.2 to 41.2 m over its next five metres.
+export const towerLakeLowerStair=flight('Tower Court lower lake stair',-269,143,0,1,2.4,[
+  [-.6,43.24,0],[0,43.20,0],[4.8,41.22,9],[6.1,null,0]
+],{cut:true,surface:'#777874',sides:'#595b59'});
+campusStairs.push(towerLakeStair,towerLakeLanding,towerLakeLowerStair);
+export const towerLakePosts=[-272,-267.5,-263,-258.5,-254].map(x=>[x,143]);
+// A small grass panel lies between the upper bluestone band and the wall.
+// The plan fixes its outline approximately; class-2 returns keep it near
+// 43.6 m, with a retained masonry edge along the downslope side.
+export const foundersTerraceLawn=[[-15.2,77.7],[-23,74.3],[-38.5,68.5],[-39,71.3],[-23,77.2],[-15.2,80.3]];
+export const foundersTerraceLawnHeight=(x,z)=>contains(foundersTerraceLawn,x,z)?43.64:null;
 // The alumni photograph shows a short buff-stone stair between two handrails.
 // The relative rise and tread lengths are estimated against the double door.
 campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
@@ -76,17 +159,42 @@ export const foundersTerraceStairPlan=(()=>{
   const p=foundersTerraceStair,w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
   return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
 })();
-export const foundersTerraceTreads=Array.from({length:18},(_,i)=>{
-  const p=foundersTerraceStair,s=1.2+i*(16.2-1.2)/18,w=p.width/2;
-  return [point(p,s,-w),point(p,s,w)];
+export const foundersTerraceUpperPlans=[foundersTerraceTurn,foundersTerraceDoorStair,...foundersTerraceWalks].map(p=>{
+  const w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
+  return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
 });
+export const foundersTerraceTreads=Array.from({length:20},(_,i)=>{
+  const p=foundersTerraceStair,s=i*14/20,w=p.width/2;
+  return [point(p,s,-w),point(p,s,w)];
+}).concat(Array.from({length:9},(_,i)=>{
+  const p=foundersTerraceDoorStair,s=i*(doorRun-1.1)/9,w=p.width/2;
+  return [point(p,s,-w),point(p,s,w)];
+}));
 export const foundersTerraceRails=[-1,1].map(side=>{
   const p=foundersTerraceStair,w=side*p.width/2;
-  return [point(p,-.7,w),point(p,18.0,w)];
+  return [point(p,0,w),point(p,14.4,w)];
 });
+export const towerLakePlans=[towerLakeStair,towerLakeLanding,towerLakeLowerStair].map(p=>{
+  const w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
+  return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
+});
+export const towerLakeTreads=Array.from({length:22},(_,i)=>{
+  const p=towerLakeStair,s=2.6+i*(13.9-2.6)/22,w=p.width/2;
+  return [point(p,s,-w),point(p,s,w)];
+});
+export const towerLakeRails=[-3.18,0,3.18].map(v=>[point(towerLakeStair,2.6,v),point(towerLakeStair,13.9,v)]);
+export function towerLakeBarrier(ground,x,z,feet=-Infinity,margin=.25){
+  const p=towerLakeStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
+  if(s>=2.5&&s<=14.1&&[-3.18,0,3.18].some(line=>Math.abs(v-line)<.055+margin)
+    &&feet<campusStairHeight(ground,x,z)+.96)return true;
+  if(x>=-273.2-margin&&x<=-253.8+margin&&Math.abs(z-143)<.19+margin
+    &&(x<-270.4-margin||x>-267.6+margin)&&feet<43.68)return true;
+  if(Math.abs(x+273)<.2+margin&&z>=138.6-margin&&z<=143.1+margin&&feet<43.72)return true;
+  return towerLakePosts.some(([px,pz])=>Math.abs(x-px)<.18+margin&&Math.abs(z-pz)<.18+margin&&feet<44.47);
+}
 export function foundersTerraceRailAt(x,z){
   const p=foundersTerraceStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
-  return s>=-.25&&s<=18.25&&Math.abs(Math.abs(v)-p.width/2)<.24;
+  return s>=0&&s<=14.4&&Math.abs(Math.abs(v)-p.width/2)<.16;
 }
 function at(x,z) {
   for(const p of campusStairs){
@@ -97,13 +205,15 @@ function at(x,z) {
 }
 export const campusStairPaving=(x,z)=>mungerCourtPaving(x,z)||at(x,z)!==null;
 export function stairBarrier(ground,x,z,feet=-Infinity) {
+  if(towerLakeBarrier(ground,x,z,feet))return true;
   for(const p of campusStairs){
+    if(p===towerLakeLanding&&x>-270.4&&x<-267.6&&z>142.45)continue;
     const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
     if(s<p.rows[0][0]+.25||s>p.rows.at(-1)[0]-.25||Math.abs(Math.abs(v)-p.width/2)>.24)continue;
     const q=point(p,s,Math.sign(v)*(p.width/2-.02));
     const walked=campusStairHeight(ground,...q),land=ground(x,z);
     if(p===wang && s<6.6 && feet<walked+.88)return true;
-    if(p===foundersTerraceStair&&feet<walked+.90)return true;
+    if(p===foundersTerraceStair&&s>=0&&s<=14.4&&feet<walked+.90)return true;
     if(p.cut && Math.abs(walked-land)>.48 && feet<Math.max(walked,land)-.15)return true;
   }
   return false;
@@ -121,7 +231,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if(houghtonFlights.includes(p)||p===foundersTerraceStair){
+  if(houghtonFlights.includes(p)||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -150,7 +260,7 @@ export const stairTerrainCut=cutRoutes.map(p=>{
   const f=n=>n.toFixed(7);
   return `{vec2 d=p-vec2(${f(p.x)},${f(p.z)});vec2 a=vec2(${f(p.dx)},${f(p.dz)});
     float s=dot(d,a);if(s>=${f(p.rows[0][0])}&&s<=${f(p.rows.at(-1)[0])}
-    &&abs(dot(d,vec2(-a.y,a.x)))<=${f(p.width/2)})discard;}`;
+    &&abs(dot(d,vec2(-a.y,a.x)))<=${f(p===foundersTerraceStair?p.width/2-.10:p.width/2)})discard;}`;
 }).join('\n');
 
 export function addCampusStairs(batch,ground) {
@@ -158,7 +268,7 @@ export function addCampusStairs(batch,ground) {
     const half=p.width/2;
     if(p.cut){
       for(const end of [p.rows[0][0],p.rows.at(-1)[0]]){
-        const seam=v=>{const xy=point(p,end,v);return [xy[0],ground(...xy),xy[1]];};
+        const seam=v=>{const xy=point(p,end,v);return [xy[0],p===foundersTerraceStair?foundersTerrainHeight(ground,...xy):ground(...xy),xy[1]];};
         const [l,r]=[seam(-half),seam(half)],low=(v,t)=>[v[0],t,v[2]];
         for(let i=0;i<8;i++){
           const a=seam(-half+p.width*i/8),b=seam(-half+p.width*(i+1)/8);
@@ -194,37 +304,128 @@ export function addCampusStairs(batch,ground) {
         if(steps){
           const lowL=vertex(s,-half,t),lowR=vertex(s,half,t);
           batch.quad(lowL,al,ar,lowR,p.sides);
-          batch.quad(bl,vertex(end,-half,u),vertex(end,half,u),br,p.sides);
+          const highL=vertex(end,-half,u),highR=vertex(end,half,u);
+          batch.quad(bl,highL,highR,br,p.sides);
+          if(p===foundersTerraceStair||p===foundersTerraceDoorStair){
+            // A shallow pale edge on the visible riser stays legible from
+            // the south path, where the horizontal nosing is foreshortened.
+            batch.quad([highL[0],highL[1]-.055,highL[2]],highL,highR,
+              [highR[0],highR[1]-.055,highR[2]],'#c4c0b4');
+          }
           // A narrow, lighter nosing remains visible when descending in shade.
-          const toe=Math.min(.027,(end-s)*.09);
-          batch.quad(al,ar,vertex(s+toe,half,t0),vertex(s+toe,-half,t0),p===campusStairs[1]?'#95968d':'#b9b6a8');
+          const founders=p===foundersTerraceStair||p===foundersTerraceDoorStair;
+          const toe=Math.min(founders?.065:.027,(end-s)*(founders?.16:.09));
+          batch.quad(al,ar,vertex(s+toe,half,t0),vertex(s+toe,-half,t0),
+            founders?'#88867e':p===towerLakeStair||p===towerLakeLowerStair?'#797871':p===campusStairs[1]?'#95968d':'#b9b6a8');
         }
-        for(const [top,far] of [[al,bl],[ar,br]]){
-          const low=[top[0],ground(top[0],top[2])-.10,top[2]];
-          const lowEnd=[far[0],ground(far[0],far[2])-.10,far[2]];
-          batch.quad(top,far,lowEnd,low,p.sides);
+        for(const [side,top,far] of [[-1,al,bl],[1,ar,br]]){
+          if(p===foundersTerraceStair){
+            // Close the hairline cut against the measured terrain with a
+            // narrow stone skirt, without adding a separate lawn bank.
+            const belowTop=[top[0],ground(top[0],top[2])-.08,top[2]];
+            const belowFar=[far[0],ground(far[0],far[2])-.08,far[2]];
+            batch.quad(top,far,belowFar,belowTop,'#918d83');
+            const [outerX,outerZ]=point(p,s,side*(half+.24));
+            const [outerFarX,outerFarZ]=point(p,end,side*(half+.24));
+            const outerTop=[outerX,ground(outerX,outerZ)+.025,outerZ];
+            const outerFar=[outerFarX,ground(outerFarX,outerFarZ)+.025,outerFarZ];
+            if(side<0)batch.quad(top,far,outerFar,outerTop,'#918d83');
+            else batch.quad(outerTop,outerFar,far,top,'#918d83');
+            continue;
+          }else if(foundersTerraceWalks.includes(p)&&side===-1){
+            const low=[top[0],ground(top[0],top[2])-.10,top[2]];
+            const lowEnd=[far[0],ground(far[0],far[2])-.10,far[2]];
+            const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+            const courses=['#827f76','#a09c90','#8d8a80'];
+            for(let k=0;k<3;k++)batch.quad(blend(low,top,k/3),blend(lowEnd,far,k/3),
+              blend(lowEnd,far,(k+1)/3),blend(low,top,(k+1)/3),courses[(k+j)%3]);
+            const capA=[top[0],top[1]+.025,top[2]],capB=[far[0],far[1]+.025,far[2]];
+            const outA=point(p,s,-half-.19),outB=point(p,end,-half-.19);
+            batch.quad(capA,capB,[outB[0],capB[1],outB[1]],
+              [outA[0],capA[1],outA[1]],'#b9b4a6');
+          }else{
+            const low=[top[0],ground(top[0],top[2])-.10,top[2]];
+            const lowEnd=[far[0],ground(far[0],far[2])-.10,far[2]];
+            batch.quad(top,far,lowEnd,low,p.sides);
+          }
         }
       }
     }
     if(p===foundersTerraceStair){
-      // Narrow dark iron rails run between the low stone shoulders at the
-      // terrace and the path. Posts follow the same tread heights as feet.
+      // Fine iron rails frame the photographed stone treads.
       const iron='#363d3a',sideOffsets=[-half+.08,half-.08];
       const location=(s,v,up=0)=>{
         const [x,z]=point(p,s,v);return [x,campusStairHeight(ground,x,z)+up,z];
       };
       for(const v of sideOffsets){
-        for(let s=0;s<=18;s+=2){
+        for(let s=0;s<=14;s+=2){
           const foot=location(s,v,.03),head=location(s,v,.92),dv=.032;
           batch.quad(location(s,v-dv,.03),location(s,v+dv,.03),location(s,v+dv,.92),location(s,v-dv,.92),iron);
           batch.quad([foot[0]-.027,foot[1],foot[2]],[foot[0]+.027,foot[1],foot[2]],[head[0]+.027,head[1],head[2]],[head[0]-.027,head[1],head[2]],iron);
         }
-        for(const up of [.55,.93])for(let s=0;s<18;s+=1){
+        for(const up of [.55,.93])for(let s=0;s<14;s+=1){
           const a=location(s,v,up),b=location(s+1,v,up);
           batch.quad([a[0]-.03,a[1]-.03,a[2]],[b[0]-.03,b[1]-.03,b[2]],
             [b[0]+.03,b[1]+.03,b[2]],[a[0]+.03,a[1]+.03,a[2]],iron);
         }
       }
     }
+    if(p===towerLakeStair){
+      const iron='#343938',stone='#6c706b',cap='#959a91';
+      const height=(s,v)=>{const xy=point(p,s,v);return campusStairHeight(ground,...xy);};
+      const incline=s=>47.40+(43.31-47.40)*Math.max(0,Math.min(1,(s-2.6)/(13.9-2.6)));
+      const railPoint=(s,v,up)=>{const [x,z]=point(p,s,v);return [x,incline(s)+up,z];};
+      // Three separate handrails make the broad photographed flight usable
+      // from either side. The outer pair stands just inside the cheek walls.
+      for(const v of [-3.18,0,3.18]){
+        for(let s=2.6;s<=13.9;s+=1.5){
+          const [x,z]=point(p,s,v),foot=[x,height(s,v)+.05,z],b=railPoint(s,v,.94);
+          batch.quad([foot[0]-.028,foot[1],foot[2]],[foot[0]+.028,foot[1],foot[2]],
+            [b[0]+.028,b[1],b[2]],[b[0]-.028,b[1],b[2]],iron);
+        }
+        for(let s=2.6;s<13.9;s+=.65){
+          const e=Math.min(s+.65,13.9),a=railPoint(s,v,.94),b=railPoint(e,v,.94);
+          batch.quad([a[0]-.034,a[1]-.026,a[2]],[b[0]-.034,b[1]-.026,b[2]],
+            [b[0]+.034,b[1]+.026,b[2]],[a[0]+.034,a[1]+.026,a[2]],iron);
+        }
+      }
+      // Low retained stone flanks the treads; its bottom follows the actual
+      // local terrain while the cap follows the measured stair profile.
+      for(const side of [-1,1])for(let s=2.6;s<13.9;s+=.5){
+        const e=Math.min(s+.5,13.9),v=side*(half+.28),w=side*(half+.52);
+        const [ax,az]=point(p,s,v),[bx,bz]=point(p,e,v);
+        const [cx,cz]=point(p,s,w),[dx,dz]=point(p,e,w);
+        const a=[ax,ground(ax,az)-.12,az],b=[bx,ground(bx,bz)-.12,bz];
+        const ya=incline(s)+.50,yb=incline(e)+.50;
+        batch.quad(a,b,[bx,yb,bz],[ax,ya,az],stone);
+        batch.quad([ax,ya,az],[bx,yb,bz],[dx,yb, dz],[cx,ya,cz],cap);
+      }
+    }
   }
+  // The reverse photograph reads as five discrete capped stone posts over
+  // a low parapet at the lake edge of the level turning landing.
+  const box=(x,z,w,d,lo,hi,color)=>{
+    const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2;
+    batch.quad([l,lo,n],[r,lo,n],[r,hi,n],[l,hi,n],color);
+    batch.quad([r,lo,s],[l,lo,s],[l,hi,s],[r,hi,s],color);
+    batch.quad([l,lo,s],[l,lo,n],[l,hi,n],[l,hi,s],color);
+    batch.quad([r,lo,n],[r,lo,s],[r,hi,s],[r,hi,n],color);
+    batch.quad([l,hi,n],[r,hi,n],[r,hi,s],[l,hi,s],color);
+  };
+  for(const [cx,w] of [[-271.7,2.6],[-260.7,13.6]]){
+    box(cx,143,w,.42,ground(cx,143)-.12,43.66,'#5e605b');
+    box(cx,143,w+.4,.52,43.66,43.75,'#898a82');
+  }
+  box(-273,140.9,.45,4.2,ground(-273,140.9)-.12,43.68,'#696960');
+  for(const [x,z] of towerLakePosts){
+    box(x,z,.34,.34,43.63,44.35,'#3e4544');
+    box(x,z,.48,.48,44.32,44.47,'#555a58');
+  }
+  const lawn=foundersTerraceLawn;
+  // Two strips leave a clear panel of turf rather than paving the whole
+  // retained court. The paved path occupies its south edge.
+  for(const [a,b,c,d] of [[lawn[0],lawn[1],lawn[4],lawn[5]],
+    [lawn[1],lawn[2],lawn[3],lawn[4]]])
+    batch.quad([a[0],43.65,a[1]],[b[0],43.65,b[1]],
+      [c[0],43.65,c[1]],[d[0],43.65,d[1]],'#93a874');
 }
