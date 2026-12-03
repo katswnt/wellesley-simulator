@@ -34,7 +34,7 @@ Node smoke test (`scripts/smoke.mjs`): geese go idle, alert at about 15 m, walk 
 ## Left to do, in order
 
 1. Finish looking at the animals in screenshots. Seen so far on a summer day (`scripts/shot.mjs`, `scripts/vantage.mjs`, `QUALITY=high`, `DATE=2026-07-10T15:00:00-04:00`): goose, mallard, squirrel, robin, heron and turkey read; the shader compiles with no page errors. Not yet seen in the game: swan close up, hawk (hidden by a tree crown in the first try), cottontail at dusk, fireflies, any animal at dusk, the beaver works, bird houses, benches, fleeing without reduced motion, the default winter view.
-2. Tests in `tests/wildlife.test.mjs`: hours and seasons per kind; geese on lawn and swans on water (not in a building or on a path); fleeing moves away from the walker; reduced motion disables fleeing; site data has only x, z, kind, name; triangle and draw-call cap for the tower start view (20,000 triangles, 8 draws).
+2. DONE: `tests/wildlife.test.mjs`, 27 tests, all passing. Writing them found and fixed three bugs: the goose `near` point clashed with the flock's `near` distance (renamed `wade`), swimming geese stuck within a metre of the bank, and rabbits and robins setting off towards the walker. The tower-view cap is tested over every season and hour. Baseline bench before wildlife: tower 97 calls, 402,914 triangles.
 3. `npm run bench` before and after. The bench script does not build wildlife; add it to `tools/bench-scene.mjs` or measure in the test. Baseline numbers not yet recorded.
 4. DATA-SOURCES.md "Wildlife" section (species list from iNaturalist, each field layer: kept and left out) and NOTICES.md rows. Do not edit ROADMAP.md.
 5. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`.

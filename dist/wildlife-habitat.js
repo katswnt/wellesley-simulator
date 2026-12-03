@@ -133,7 +133,7 @@ export function placeWildlife(env){
       const refuge=offshore(p,90),near=offshore(p,26);
       if(!refuge||!near)continue;
       const members=scatter(x,z,4+Math.floor(random()*4),6,(u,v)=>habitat.lawn(u,v,1),1.4);
-      if(members.length>=3)group('goose',x,z,members,{shore:[p.x,p.z],near:[near.x,near.z],refuge:[refuge.x,refuge.z]});
+      if(members.length>=3)group('goose',x,z,members,{shore:[p.x,p.z],wade:[near.x,near.z],refuge:[refuge.x,refuge.z]});
       break;
     }
   }
@@ -214,7 +214,7 @@ export function placeWildlife(env){
     for(const s of habitat.stems)if(contains(g.poly,s.x,s.z))trees++;
     return {x,z,density:trees/((r-l)*(b-t)),size:(r-l)*(b-t)};
   }).filter(g=>g.size>9000&&habitat.inBounds(g.x,g.z)).sort((a,b)=>a.density-b.density).slice(0,2);
-  openGreens.forEach((g,i)=>group('hawk',g.x,g.z,[{x:g.x,z:g.z,turn:i*2.4}],{radius:60+i*14,height:ground(g.x,g.z)+52+i*16}));
+  openGreens.forEach((g,i)=>group('hawk',g.x,g.z,[{x:g.x,z:g.z,turn:i*2.4}],{radius:46+i*12,height:ground(g.x,g.z)+78+i*14}));
 
   // Frogs call from the still, shallow margins of the ponds; they are heard, not drawn.
   for(const body of geo.water){

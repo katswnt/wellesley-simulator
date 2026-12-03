@@ -56,12 +56,13 @@ export function addWildlife(scene,env){
   const stillness=()=>typeof env.reducedMotion==='function'?env.reducedMotion():env.reducedMotion??Boolean(motionQuery?.matches);
 
   // One record per animal. Home is where it lives; x, y, z is where it is now.
+  // The hawk is drawn about a third over life size: a true one at that height is a few pixels.
   const animals=[],groups=placed.groups,cells=new Grid(96);
   for(const g of groups){
     g.animals=g.members.map((m,i)=>{
       const a={kind:g.kind,group:g,ox:m.x,oz:m.z,hx:m.x,hz:m.z,x:m.x,z:m.z,y:0,turn:m.turn??0,heading:0,state:'idle',timer:random()*5,
         neck:0,flap:0,gait:0,spread:0,wake:0,pitch:0,roll:0,speed:0,travelled:0,beat:random()*TAU,moving:false,tx:m.x,tz:m.z,
-        variant:m.variant??0,size:.93+random()*.14,luck:random(),sentinel:i===0,height:0,side:0,perch:0};
+        variant:m.variant??0,size:(.93+random()*.14)*(g.kind==='hawk'?1.3:1),luck:random(),sentinel:i===0,height:0,side:0,perch:0};
       animals.push(a);return a;
     });
     g.quiet=99;g.near=Infinity;g.last=0;g.call=4+random()*20;g.flush=0;g.active=false;
@@ -145,7 +146,9 @@ export function addWildlife(scene,env){
     const level=surfaceAt(a.x,a.z)??a.y+(draught[a.kind]??0);
     turnTo(a,Math.atan2(x-a.x,z-a.z),2.2,dt);
     const step=speed*dt,nx=a.x+Math.sin(a.heading)*step,nz=a.z+Math.cos(a.heading)*step;
-    if(habitat.afloat(nx,nz,1)){a.x=nx;a.z=nz;a.speed=speed;}else{a.heading+=1.9*dt;a.speed=0;}
+    // Close under the bank the only way open is outwards.
+    const open=habitat.afloat(nx,nz,1)||habitat.afloat(nx,nz,0)&&water.shoreAt(nx,nz).distance>water.shoreAt(a.x,a.z).distance;
+    if(open){a.x=nx;a.z=nz;a.speed=speed;}else{a.heading+=1.9*dt;a.speed=0;}
     a.y=level-(draught[a.kind]??0)+Math.sin(now*1.7+a.beat)*.012;
     ease(a,'wake',clamp(a.speed*1.1,0,1),dt,2.5);a.gait=0;
     return Math.hypot(x-a.x,z-a.z);
@@ -200,7 +203,7 @@ export function addWildlife(scene,env){
         ease(a,'neck',1.42,dt,5);
         if(flyTo(a,dt,x,z,level-draught.goose,8,11,3.3)){a.state='float';a.wake=1;}
       }else if(a.state==='swim'){
-        const [x,z]=afloatSpot(a,g.near);
+        const [x,z]=afloatSpot(a,g.wade);
         ease(a,'neck',.1,dt,5);
         if(paddle(a,dt,x,z,d<rule.flee?1.3:.8)<1.5)a.state='float';
       }else if(a.state==='float'){
@@ -347,7 +350,7 @@ export function addWildlife(scene,env){
       for(let i=0;i<5;i++){
         const t=away(a)+(random()-.5)*1.5,r=14+random()*11,x=a.x+Math.sin(t)*r,z=a.z+Math.cos(t)*r;
         if(!habitat.lawn(x,z,1))continue;
-        a.tx=a.hx=x;a.tz=a.hz=z;a.neck=0;takeOff(a);return;
+        a.tx=a.hx=x;a.tz=a.hz=z;a.neck=0;a.heading=Math.atan2(x-a.x,z-a.z);takeOff(a);return;
       }
     },
     cottontail(a,g,dt,d){
@@ -363,7 +366,9 @@ export function addWildlife(scene,env){
         // Bolt for cover, jinking as it goes.
         if((a.timer-=dt)<=0){
           const flee=away(a),hide=Math.atan2(g.cover[0]-a.x,g.cover[1]-a.z),bend=((hide-flee)%TAU+TAU*1.5)%TAU-Math.PI;
-          a.aim=flee+clamp(bend,-.9,.9)+(random()-.5)*1.3;a.timer=.25+random()*.3;
+          a.aim=flee+clamp(bend,-.7,.7)+(random()-.5);a.timer=.25+random()*.3;
+          // The first spring is straight away, whichever way it was facing.
+          if(a.speed===0)a.heading=a.aim;
         }
         turnTo(a,a.aim,9,dt);ease(a,'neck',0,dt,10);
         if(!tread(a,6.6,dt))a.aim+=1.2;
@@ -376,7 +381,7 @@ export function addWildlife(scene,env){
       const speed=10.5,turn=speed/g.radius;
       a.side+=turn*dt;
       a.x=g.x+Math.sin(a.side)*g.radius;a.z=g.z+Math.cos(a.side)*g.radius;
-      a.y=g.height+Math.sin(a.side*.37)*7;a.heading=a.side+Math.PI/2;a.roll=-.34;a.spread=1;
+      a.y=g.height+Math.sin(a.side*.37)*7;a.heading=a.side+Math.PI/2;a.roll=-.24;a.spread=1;
       a.timer-=dt;if(a.timer<-1.6)a.timer=7+random()*16;
       a.flap=a.timer<0&&!calm?.16+Math.sin(-a.timer*TAU*2.5)*.45:.16;
     }
@@ -407,7 +412,7 @@ export function addWildlife(scene,env){
     }
     roster=next;cursor=0;
   }
-  const forward=new T.Vector3();
+  const frustum=new T.Frustum(),sight=new T.Matrix4(),ball=new T.Sphere(new T.Vector3(),2.6);
   function update(dt,t,camera,at=camera.position,grade='auto'){
     const next=wildlifeLevels[grade]??wildlifeLevels.auto;
     if(next!==level){level=next;stale=true;}
@@ -438,8 +443,10 @@ export function addWildlife(scene,env){
       const step=behave[g.kind];
       if(step)for(const a of g.animals){step(a,g,elapsed,Math.hypot(a.x-walker.x,a.z-walker.z));spent++;}
     }
-    // Draw the ones in front of the camera and near enough to make out.
-    camera.getWorldDirection(forward);
+    // Draw the ones the camera can see and near enough to make out. The view is worked out
+    // here from where the camera is now, so a quick turn of the head shows them at once.
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(sight.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix));
     const eye=camera.position;
     for(const pool of pools.values())pool.mesh.count=0;
     for(const g of roster){
@@ -447,8 +454,8 @@ export function addWildlife(scene,env){
       if(!pool)continue;
       const reach=wildlifeKinds[g.kind].view*level.reach,{mesh,pose,aux}=pool;
       for(const a of g.animals){
-        const dx=a.x-eye.x,dy=a.y-eye.y,dz=a.z-eye.z;
-        if(dx*dx+dz*dz>reach*reach||dx*forward.x+dy*forward.y+dz*forward.z<-3)continue;
+        const dx=a.x-eye.x,dz=a.z-eye.z;
+        if(dx*dx+dz*dz>reach*reach||!frustum.intersectsSphere(ball.set(ball.center.set(a.x,a.y+.4,a.z),2.6)))continue;
         const i=mesh.count++;
         dummy.position.set(a.x,a.y,a.z);dummy.rotation.set(a.pitch,a.heading,a.roll);dummy.scale.setScalar(a.size);dummy.updateMatrix();
         mesh.setMatrixAt(i,dummy.matrix);
