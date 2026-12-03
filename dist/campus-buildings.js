@@ -220,7 +220,7 @@ export function buildCampus(scene,geo,hAt) {
     if(addWestonTerrace(b,geo.buildings,hAt,{trim,roofs}))continue;
     if(b===geo.buildings[whitinHouseIndex])continue; // The historical house and its successor garden switch together in world.js.
     if(addClappLibrary(scene,b,hAt,{trim,roofs}))continue;
-    if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors}))continue;
+    if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors},scene))continue;
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     if(index===48)addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);

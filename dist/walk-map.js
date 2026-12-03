@@ -1,3 +1,4 @@
+import {cornerStairPlans,cornerTreads} from './quad-corner-porches.js';
 import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
@@ -137,6 +138,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const acornsTreads=acornsTerraceTreads.map(points=>makePath(points,false));
   const acornsRails=acornsTerraceRails.map(points=>makePath(points,false));
   const acornsScreen=makePath(acornsScreenLine,false);
+  const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
+  const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
   const shaferStair=feature({poly:shaferStairPlan});
   const shaferTreads=shaferTreadLines.map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
@@ -419,6 +422,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     for(const b of houses){
       ctx.fillStyle=p.roof;ctx.strokeStyle=p.rim;ctx.lineWidth=.55;ctx.fill(b.path,'evenodd');ctx.stroke(b.path);
       ctx.save();ctx.clip(b.path,'evenodd');ctx.translate(.7,.7);ctx.strokeStyle=p.path;ctx.globalAlpha=.5;ctx.lineWidth=.65;ctx.stroke(b.path);ctx.restore();
+    }
+    if(cornerStairs.some(visible)){
+      ctx.fillStyle=p.road;for(const stair of cornerStairs)ctx.fill(stair.path);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.14;for(const line of cornerStairLines)ctx.stroke(line);
     }
     ctx.fillStyle=p.road;ctx.fill(zetaWalk);
     ctx.fillStyle=p.path;ctx.fill(zetaLanding);
