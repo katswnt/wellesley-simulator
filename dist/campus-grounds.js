@@ -20,7 +20,9 @@ import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
 import {exteriorViews} from './exterior-views.js';
 import {addCampusFixtures} from './campus-fixtures.js';
-import { addSurveyTree } from './survey-trees.js';
+import { addSurveyTree, seasonalFoliage } from './survey-trees.js';
+import {evergreenAt} from './evergreen-mask.js';
+import {foliageAt,groundSeason} from './season.js';
 import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
 import {addClassroomOak,classroomOak,classroomOakRow} from './classroom-oak.js';
@@ -220,6 +222,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeTops=[];
   const distantCrowns=new Instances(foliage.farGeometry,foliage.farMaterial),crownSites=[];
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
+  // Which tree, and which part of its crown, each piece of foliage belongs to.
+  const crownDress=[],farDress=[];
   for(let index=0;index<geo.trees.length;index++){
     const observation=geo.treeInventory[index];
     const gardenOak=observation?.[0]==='garden'&&observation[1]===classroomOak.inventoryId;
@@ -235,11 +239,13 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       if(nearWalk(cx,cz,.3)||isSolid(cx,cz,.55)||isWet(cx,cz))continue;
       row=tree.slice();row[0]=cx;row[1]=cz;row[8]=0;row[9]=0;
     }
-    const start=clusters.items.length;
-    if(gardenOak)addClassroomOak(row,hAt,treeParts,treeTops);
-    else addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops);
+    const start=clusters.items.length,farStart=distantCrowns.items.length;
     const site=[row[0]+row[8],row[1]+row[9]];
-    for(let i=start;i<clusters.items.length;i++)crownSites.push(site);
+    // The inventory names a few trees. The rest are evergreen where the land cover says the canopy is.
+    const dressed=gardenOak?addClassroomOak(row,hAt,treeParts,treeTops)
+      :addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops,evergreenAt(...site));
+    for(let i=start;i<clusters.items.length;i++){crownSites.push(site);crownDress[i]={tree:dressed,lobe:i-start};}
+    for(let i=farStart;i<distantCrowns.items.length;i++)farDress[i]={tree:dressed,lobe:0};
   }
   addBeebeFoundationPlanting(clusters,distantCrowns,crownSites,hAt);
   const {x:seatX,z:seatZ,length:seatLength,depth:seatDepth,angle:seatAngle}=harrisStoneSeat;
@@ -290,27 +296,83 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,y+.25+rng()*.34,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }
-  blades.mesh(scene);
+  // The tufts bend at the tip with the wind the trees feel, and take the meadow's colour for the season.
+  const tufts=blades.mesh(scene);
+  if(tufts){
+    tufts.name='Grass tufts';
+    tufts.material.onBeforeCompile=shader=>{
+      shader.uniforms.windTime=foliage.wind.time;shader.uniforms.windStrength=foliage.wind.strength;
+      shader.vertexShader='uniform float windTime,windStrength;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        float tuftTip=uv.y*(1.-uv.x);
+        if(windStrength>0.&&tuftTip>0.) {
+          float gust=windTime*1.15+position.x*.045+position.z*.031;
+          float stir=sin(windTime*3.7+position.x*3.1+position.z*2.3);
+          transformed.xz+=windStrength*tuftTip*(vec2(.07,.04)*(sin(gust)+.45*sin(gust*2.3+1.7))+vec2(.025,-.02)*stir);
+        }
+      `);
+    };
+    tufts.material.customProgramCacheKey=()=>'grass-tufts';
+  }
   cube.mesh(scene);
-  function partition(group,blockSize,sites=null) {
+  // Each foliage tile keeps its own leaf state, on a geometry that shares the
+  // vertex buffers of the one it copies, and remembers which part of which
+  // crown each of its instances is.
+  function partition(group,blockSize,sites=null,leafy=false) {
     const blocks=new Map();
     for(let i=0;i<group.items.length;i++) {
       const item=group.items[i],site=sites?.[i];
       const ix=Math.floor((site?site[0]:item[0])/blockSize),iz=Math.floor((site?site[1]:item[2])/blockSize),key=ix+','+iz;
-      if(!blocks.has(key))blocks.set(key,{x:(ix+.5)*blockSize,z:(iz+.5)*blockSize,inst:new Instances(group.geometry,group.material)});
-      blocks.get(key).inst.items.push(item);
+      if(!blocks.has(key))blocks.set(key,{x:(ix+.5)*blockSize,z:(iz+.5)*blockSize,items:[],slots:[]});
+      const block=blocks.get(key);block.items.push(item);block.slots.push(i);
     }
     const tiles=[];
-    for(const {x,z,inst} of blocks.values())tiles.push({x,z,mesh:inst.mesh(scene)});
+    for(const {x,z,items,slots} of blocks.values()){
+      let geometry=group.geometry,leaf;
+      if(leafy){
+        geometry=new T.BufferGeometry();
+        for(const [name,attribute] of Object.entries(group.geometry.attributes))geometry.setAttribute(name,attribute);
+        geometry.setIndex(group.geometry.index);
+        leaf=new T.InstancedBufferAttribute(new Float32Array(items.length).fill(1),1);
+        leaf.setUsage(T.DynamicDrawUsage);geometry.setAttribute('leaf',leaf);
+      }
+      const inst=new Instances(geometry,group.material);inst.items=items;
+      const mesh=inst.mesh(scene);
+      if(leafy)mesh.userData.perInstance=[{array:leaf.array,attribute:leaf},{array:Uint32Array.from(slots)}];
+      tiles.push({x,z,mesh});
+    }
     return tiles;
   }
   const trunks=partition(stems,300),shadeTiles=partition(shadows,300);
   // Near and distant foliage share the same measured crown envelope.
-  const crowns=partition(clusters,112,crownSites),distant=partition(distantCrowns,320),twigs=partition(fineWood,112);
+  const crowns=partition(clusters,112,crownSites,true),distant=partition(distantCrowns,320,null,true),twigs=partition(fineWood,112);
   const nearbyBlocks=[...crowns,...twigs];
   for(const tile of nearbyBlocks){
     tile.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);tile.mesh.instanceColor.setUsage(T.DynamicDrawUsage);
-    tile.mesh.name='Detailed tree '+(tile.mesh.geometry===foliage.nearGeometry?'foliage':'branches');
+    tile.mesh.name='Detailed tree '+(tile.mesh.material===foliage.nearMaterial?'foliage':'branches');
+  }
+  for(const tile of distant)tile.mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+  // Dress every crown for a day of the year: progress runs from 0 on 1 January to 1.
+  let dressedFor=null;
+  function setSeason(progress) {
+    if(progress===dressedFor)return;
+    dressedFor=progress;
+    const tint=new T.Color();
+    for(const [tiles,dress] of [[crowns,crownDress],[distant,farDress]])for(const {mesh} of tiles) {
+      const [{array:leaf,attribute},{array:slots}]=mesh.userData.perInstance;
+      for(let i=0;i<slots.length;i++) {
+        const part=dress[slots[i]];
+        if(!part)continue;
+        const look=seasonalFoliage(part.tree.appearance,progress,part.tree.seed,part.lobe);
+        mesh.setColorAt(i,tint.set(look.color));leaf[i]=look.leaf;
+      }
+      mesh.instanceColor.needsUpdate=true;attribute.needsUpdate=true;
+    }
+    updateGardens.setSeason?.(progress);
+    // Bare crowns throw a thin shade, and the tufts follow the meadow.
+    for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
+    // Yellow-green already, they need only half the meadow's turn to go to straw.
+    tufts?.material.color.setRGB(...groundSeason(progress).meadow.map(v=>(1+v)/2));
   }
   let lastX=Infinity,lastZ=Infinity,lastCullRadius=0,lastTreeUpdate;
   function updateTrees(x,z,nearLeaves=245) {
@@ -342,5 +404,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
+  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,wind:foliage.wind};
 }

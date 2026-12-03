@@ -118,10 +118,13 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     for(const part of cover){part.visible=false;part.geometry.userData.campusBatch=false;}
     tiles.push({cover,ball:geom.boundingSphere});
   }
-  let cherry;
-  return (x,z,range=125)=>{
+  let cherry,season=null;
+  const update=(x,z,range=125)=>{
     const showCherry=Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)<range+mirrorPondCherry.radius;
-    if(showCherry&&!cherry){cherry=makeMirrorPondCherry(hAt);scene.add(cherry);}
+    if(showCherry&&!cherry){
+      cherry=makeMirrorPondCherry(hAt);scene.add(cherry);
+      if(season!==null)cherry.userData.setSeason(season);
+    }
     if(cherry)cherry.visible=showCherry;
     for(const {cover,ball} of tiles){
       const shown=(x-ball.center.x)**2+(z-ball.center.z)**2<(ball.radius+range)**2;
@@ -129,4 +132,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       if(shown)loadAtlas();
     }
   };
+  // The weeping cherry flowers, turns and goes bare with the year (0 to 1).
+  update.setSeason=progress=>{season=progress;cherry?.userData.setSeason(progress);};
+  return update;
 }

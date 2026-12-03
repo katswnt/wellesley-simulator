@@ -114,7 +114,7 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
 .hud-options-list :is(#muteMenu,#soundMenu){min-height:44px}
 .hud-options-list button:hover{background:#ecebd9}
-.hud-options-list #light{min-height:32px;margin-left:8px;padding:3px 8px;background:#fcf9ef;border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
+.hud-options-list :is(#light,#season){min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
 .hud-options-list label[for=volume]{min-height:44px}
 .hud-options-list #volume{flex:1;min-width:0;max-width:150px;height:34px;margin:0 0 0 12px;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
 .hud-options-list #volume:focus-visible{outline:3px solid #c47838;outline-offset:2px}
@@ -157,6 +157,7 @@ body[data-screen="play"] #osmCredit{margin:0;font:500 10px/1.2 var(--sans);point
   #play .actions #jump{display:inline-flex}
   #play .walk-directions{top:calc(28px + var(--pad-t))}
   body[data-screen="play"] #atlasFooter{left:50%;top:calc(5px + var(--pad-t));bottom:auto;transform:translateX(-50%)}
+  .hud-options-list :is(#light,#season){min-height:44px;font-size:16px}
 }
 @media(max-width:700px){
   #mapCard{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b));width:158px;padding:5px;gap:4px}
