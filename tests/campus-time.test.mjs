@@ -28,6 +28,10 @@ test('campus clock uses Eastern time and the seasonal solar altitude',()=>{
   assert.equal(campusTime(new Date('2026-06-21T23:00:00Z')).phase,'day');
   assert.equal(campusTime(new Date('2026-12-21T23:00:00Z')).phase,'night');
   assert.ok(campusTime(new Date('2026-06-21T12:00:00Z')).direction[0]>0);
+  // The hour the residence hall lights go by: Eastern, summer and winter, and never 24.
+  assert.equal(campusTime(new Date('2026-06-21T16:00:00Z')).hour,12);
+  assert.equal(campusTime(new Date('2026-12-22T03:30:00Z')).hour,22.5);
+  assert.equal(campusTime(new Date('2026-12-21T05:00:00Z')).hour,0);
 });
 
 test('weather accepts recent station observations and preserves missing temperatures',()=>{
