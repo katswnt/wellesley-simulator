@@ -1,6 +1,6 @@
 import {Grid} from './landscape-kit.js';
 
-export const walkLift=.145,roadLift=.105,kerb=.26;
+export {walkLift,roadLift,kerb} from './pavement-dimensions.js';
 
 // The same triangles make the visible pavement and its footing. A ribbon
 // across a terrain crease or bridge abutment need not follow the height

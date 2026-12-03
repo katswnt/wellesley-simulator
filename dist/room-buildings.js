@@ -2,6 +2,7 @@ import {pomeroyWingEntrance,shaferQuadEntrance} from './quad-plan.js';
 import {cornerEntrances} from './quad-corner-porches.js';
 import {towerRearDoor} from './tower-court-passages.js';
 import {additionalBuildings} from './additional-buildings.js';
+import {mungerNorthDoor,mungerNorthArrival} from './munger-north-entry.js';
 // Building wings, residence pins and ramp locations come from Wellesley's campus map.
 // Coordinates use the simulator's surveyed footprint mesh (east / south metres).
 // A portal is a simulated approach. The exterior point remains outside collision
@@ -17,7 +18,7 @@ const residences = [
   ["homestead-instead", "Homestead and Instead (historic)", 68, [445.0, 338.62], [431.69, 334.46], [428.73, 335.68], null, null],
   ["beebe-hall", "Beebe Hall", 40, [-226.08, -215.78], [-212.48, -230.44], [-209.28, -230.46], "beebe-hall", "Wheelchair access 8"],
   ["cazenove-hall", "Cazenove Hall", 39, [-217.1, -284.38], cornerEntrances[0].door, cornerEntrances[0].arrival, "cazenove-hall", null],
-  ["munger-hall", "Munger Hall", 52, [-28.12, -281.25], [-46.08, -301.09], [-46.16, -304.29], "munger-hall", "Wheelchair access 25"],
+  ["munger-hall", "Munger Hall", 52, [-28.12, -281.25], mungerNorthDoor, mungerNorthArrival, "munger-hall", "Wheelchair access 25"],
   ["pomeroy-hall", "Pomeroy Hall", 42, [-153.87, -287.15], pomeroyWingEntrance.door, pomeroyWingEntrance.arrival, "pomeroy-hall", null],
   ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], shaferQuadEntrance.door, shaferQuadEntrance.arrival, "shafer-hall", null],
   ["claflin-hall", "Claflin Hall", 51, [-311.67, 102.85], [-320.58, 112.66], [-323.78, 112.56], "claflin-hall", "Wheelchair access 49"],

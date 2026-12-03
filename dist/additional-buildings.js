@@ -1,6 +1,7 @@
 import {golfEntrance} from './golf-porch-site.js';
 import {kaoLobby} from './kao-site.js';
 import {slaterDoor,slaterArrival} from './slater-entry-site.js';
+import {continuingEducationDoor,continuingEducationArrival} from './continuing-education-site.js';
 import {ridgewayDoor,ridgewayArrival} from './ridgeway-entry-site.js';
 
 // Entries reviewed against College and Town maps, with walkable virtual approaches.
@@ -19,7 +20,7 @@ export const additionalBuildings=[
   ["billings-hall","Billings Hall",64,[25.41,216.71],[23.14,210.54],[24.2,207.52],"billings","Wheelchair access 22"],
   ["schneider-center","Schneider Center",64,[11.17,236.01],[0.47,246.43],[-2.55,245.37],"schneider","Wheelchair access 45"],
   ["davis-garage","Davis Parking Facility",38,[-355.2,-263.7],[-333.0,-248.93],[-332.4,-245.78],"davis-parking-facility","Wheelchair access 21"],
-  ["continuing-education","Continuing Education",60,[-96.06,291.49],[-88.95,295.05],[-87.42,297.86],"continuing-education","Wheelchair access 4"],
+  ["continuing-education","Continuing Education",60,[-96.06,291.49],continuingEducationDoor,continuingEducationArrival,"continuing-education","Wheelchair access 4"],
   ["physical-plant","Physical Plant",45,[-231.6,-90.06],[-258.77,-78.17],[-260.28,-75.35],"physical-plant-building",null],
   ["services-building","Services Building",54,[-716.66,-235.49],[-720.42,-207.55],[-719.76,-204.42],"service-building",null],
   ["distribution-center","Distribution Center",55,[-713.33,-173.58],[-725.02,-193.19],[-725.79,-196.3],"distribution-center","Wheelchair access 26"],
