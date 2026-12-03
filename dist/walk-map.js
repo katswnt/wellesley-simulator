@@ -24,6 +24,7 @@ import {serviceCourts} from './service-courts.js';
 import {onSlaterRail,slaterPavingPlan,slaterTreadLines,slaterRailLines} from './slater-entry-site.js';
 import {createRidgewayEntry,ridgewayEntryBarrier,ridgewayPavingPlan,ridgewayTreads,ridgewayRails} from './ridgeway-entry-site.js';
 import {createLakeHouseEntry,lakeHouseRailBarrier,lakeHouseEntryPlan,lakeHouseRailLines,lakeHouseTreadLines} from './lake-house-entry-site.js';
+import {createMungerNorthEntry,mungerNorthPlan} from './munger-north-entry.js';
 import {garageEntryPocket,garageEntryBarrier,garageEntryMap,garageEntryApron} from './davis-garage-entry.js';
 import {mungerCourtBarrier} from './munger-court.js';
 import {mcafeeCourtPassage,mcafeePierBarrier} from './mcafee-court-site.js';
@@ -151,6 +152,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const lakeHousePlan=lakeHouseEntryPlan.map(poly=>feature({poly}));
   const lakeHouseTreads=lakeHouseTreadLines.map(points=>makePath(points,false));
   const lakeHouseRails=lakeHouseRailLines.map(points=>makePath(points,false));
+  const mungerNorthWalk=feature({poly:mungerNorthPlan});
   const ridgewayStepLines=ridgewayTreads.map(points=>makePath(points,false));
   const ridgewayRailLines=ridgewayRails.map(points=>makePath(points,false));
   const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
@@ -186,8 +188,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const contour=contourPath(coarseGrid(geo.dem,10)), waterAt=buildWaterQuery(geo);
   const rawGround=(x,z)=>sampleGrid(geo.dem,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
-  const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain);
-  const stairFloor=(x,z)=>ridgeway.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??campusStairHeight(terrain,x,z);
+  const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain),mungerNorth=createMungerNorthEntry(terrain);
+  const stairFloor=(x,z)=>ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??campusStairHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -481,6 +483,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const tread of lakeHouseTreads)ctx.stroke(tread);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.16;for(const rail of lakeHouseRails)ctx.stroke(rail);
     }
+    if(visible(mungerNorthWalk)){ctx.fillStyle=p.path;ctx.fill(mungerNorthWalk.path);}
     if(ridgewayPlan.some(visible)){
       ctx.fillStyle=p.road;for(const shape of ridgewayPlan)ctx.fill(shape.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const tread of ridgewayStepLines)ctx.stroke(tread);

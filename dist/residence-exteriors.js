@@ -6,6 +6,7 @@ import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
 import {addLakeHouseEntry} from './lake-house-entry.js';
 import {lakeHouseEntry} from './lake-house-entry-site.js';
+import {addMungerNorthDoor,addMungerNorthGable,mungerNorthEdge,mungerNorthGableHalf,mungerNorthStation,mungerNorthWallSurvey} from './munger-north-entry.js';
 import {seeded,lowestGround} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
@@ -227,7 +228,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   }
   function hall(f,i,kind,floor,top){
     if(f.len<1.6)return;
-    const lake=kind==='lake',munger=kind==='munger';
+    const lake=kind==='lake',munger=kind==='munger',mungerNorth=munger&&i===mungerNorthEdge;
     const step=lake?2.98:munger?3.28:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?4.45:4.72)));
     const westLake=lake&&i===lakeHouseEntry.wall;
     const base=lake?40.35:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
@@ -237,6 +238,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.68:2.06;
         if(y+h>f.wallTop(t,lake||munger?1.3:2.24)-.34||y+.55<floor)continue;
         if(portal&&Math.abs(t-tDoor)<3.85)continue;
+        if(mungerNorth&&(k>=3||Math.abs(t-mungerNorthStation)<mungerNorthGableHalf+.55))continue;
         if(kind==='stoneDavis'){
           const [x,,z]=f.pt(t,0);
           if(y<hAt(x,z)+.15)continue;
@@ -287,6 +289,10 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       }
       for(const y of [46.97,49.38,51.79])stoneDavisWindow(f,tDoor,y,5.16,1.50,5);
     }
+    if(mungerNorth){
+      addMungerNorthDoor(trim,hAt);
+      addMungerNorthGable(bricks,trim,plainWindows,color.munger);
+    }
     if(munger&&(i===5||i===15)){
       const r=seeded(47+i);
       if(i===15)for(const a of [.18,.84])shrub(f,f.len*a,floor,1.18,1.63,1.36,r);
@@ -301,7 +307,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const poly=b.poly,survey=b.roofSurvey,ground=lowestGround(poly,hAt)-.46;
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
     const mcafee=b===geo.buildings[72];
-    addSurveyWalls(isCottage?trim:bricks,trim,survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);
+    addSurveyWalls(isCottage?trim:bricks,trim,kind==='munger'?mungerNorthWallSurvey(survey):survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);
     addSurveyRoof(roofs,survey,kind==='cedar'?'#806f61':kind==='french'?'#6b6054':kind==='east'?'#6f7066':'#6d7373');
     if(mcafee){
       // The measured roof stays in place. Its court wall becomes a sheltered
