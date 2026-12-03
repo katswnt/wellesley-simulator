@@ -1,23 +1,108 @@
 // A taxon is available only where a field inventory and a laser-detected crown agree.
-// Other trees follow their observed profile, spread and orientation.
-const evergreenSpire={form:'spire',colors:['#416d54','#4b7258','#527458']};
-export function treeAppearance(taxon='',taper=.8) {
+// Other trees follow their observed profile, spread and orientation, and are taken
+// for evergreen where the state's land cover maps evergreen canopy.
+import {blossomAt,dayOf,foliageAt} from './season.js';
+
+const evergreenSpire={form:'spire',colors:['#416d54','#4b7258','#527458'],evergreen:true};
+// Autumn colour by kind. A crown takes several of its colours at once.
+const autumn={
+  maple:['#c9482b','#dc6a2a','#e38a30','#b93c2c','#e6a23a'],
+  scarlet:['#b3322a','#c8402b','#a82c2e'],
+  oak:['#9c5a32','#8b4f2e','#a9673a','#7f4a2d'],
+  yellow:['#e2bf45','#e9cb54','#d8b23c'],
+  bronze:['#b27c3b','#a56f34','#bd8a45'],
+  gold:['#d99a34','#e0a83c','#cf8a30'],
+  larch:['#d3a43d','#c9963a','#dcb04a'],
+  dawn:['#b0683a','#a45c34','#bb7742']
+};
+// What an untagged broadleaf turns: a New England wood is part maple, part oak,
+// and part birch, ash and hickory, so the unknown trees are shared out that way.
+const mixedWood=[[.30,'maple',0],[.55,'oak',9],[.80,'yellow',-3],[.90,'bronze',6],[1,'gold',0]];
+// Flowering weeks as the first and last day of bloom, then the petals.
+const blossoms=[
+  [/^prunus .*okame/,[dayOf(3,30),dayOf(4,16)],['#e9a2bd','#e3b0c6'],.9],
+  [/^prunus/,[dayOf(4,17),dayOf(5,7)],['#f3cedb','#f7dfe7','#eebccd'],.9],
+  [/^malus/,[dayOf(4,26),dayOf(5,14)],['#efbfcd','#f7e5ea','#e79cb2'],.9],
+  [/^magnolia acuminata/,[dayOf(5,20),dayOf(6,4)],['#c9d184'],.3],
+  [/^magnolia/,[dayOf(4,12),dayOf(5,3)],['#f2dce2','#e9c2d1','#f6ecec'],.9],
+  [/^(pyrus|amelanchier)/,[dayOf(4,14),dayOf(4,30)],['#f4f1e8'],.85],
+  [/^cercis/,[dayOf(4,25),dayOf(5,11)],['#cd7fb2','#d593bf'],.85],
+  [/^cornus/,[dayOf(5,2),dayOf(5,22)],['#f3efe2','#eec7d0'],.7],
+  [/^halesia/,[dayOf(5,4),dayOf(5,20)],['#f1efe6'],.55],
+  [/^aesculus/,[dayOf(5,10),dayOf(5,26)],['#f0ead6'],.45],
+  [/^(cladrastis|robinia)/,[dayOf(5,24),dayOf(6,10)],['#efeede'],.5],
+  [/^catalpa/,[dayOf(6,10),dayOf(6,26)],['#f0eee2'],.45]
+];
+const broadleaf=(colors,turn,more={})=>({form:'spreading',colors,autumn:autumn[turn],...more});
+export function treeAppearance(taxon='',taper=.8,evergreenHere=false) {
   const genus=taxon.split(' ',1)[0].toLowerCase(),name=taxon.toLowerCase();
-  if(genus==='pinus')return {form:'pine',colors:['#52785e','#567751','#5f7d5a']};
-  if(['picea','abies','tsuga','chamaecyparis','juniperus','pseudotsuga'].includes(genus))
+  const flower=blossoms.find(([match])=>match.test(name));
+  const blossom=flower?{days:flower[1],colors:flower[2],cover:flower[3]}:null;
+  if(genus==='pinus')return {form:'pine',colors:['#52785e','#567751','#5f7d5a'],evergreen:true};
+  if(['picea','abies','tsuga','chamaecyparis','juniperus','pseudotsuga','thuja','taxus','cedrus','ilex'].includes(genus))
     return evergreenSpire;
+  // Larch, golden larch, dawn redwood and bald cypress are conifers that drop their needles.
   if(['larix','pseudolarix','metasequoia','taxodium'].includes(genus))
-    return {form:'spire',colors:['#728d50','#7d965c','#77935a']};
+    return {form:'spire',colors:['#728d50','#7d965c','#77935a'],autumn:autumn[genus==='metasequoia'||genus==='taxodium'?'dawn':'larch'],late:4,twig:'#94795a'};
+  // A weeping willow keeps its leaves late and shows golden whips all winter.
   if(genus==='salix'||/pendula|tristis|weeping/.test(name))
-    return {form:'weeping',colors:['#899c5c','#879d63','#859a62']};
-  if(genus==='acer'||genus==='nyssa')
-    return {form:'spreading',colors:['#63834a','#779352','#678a53','#769455']};
+    return {form:'weeping',colors:['#899c5c','#879d63','#859a62'],autumn:autumn[genus==='fagus'?'bronze':'yellow'],
+      late:genus==='salix'?12:5,early:genus==='salix'?-8:0,twig:genus==='salix'?'#b89b4f':undefined,holds:genus==='fagus'?.22:0,blossom};
+  if(genus==='acer')
+    return broadleaf(['#63834a','#779352','#678a53','#769455'],/platanoides|saccharinum|nigrum/.test(name)?'yellow':'maple',
+      {late:/platanoides/.test(name)?10:/rubrum|freemani/.test(name)?-6:0,twig:/rubrum|freemani/.test(name)?'#8e7068':undefined});
+  if(genus==='nyssa')return broadleaf(['#63834a','#779352','#678a53','#769455'],'scarlet',{late:-5});
   if(genus==='ginkgo'||genus==='betula')
-    return {form:'spreading',colors:['#92a657','#9cae62','#8fa258']};
-  if(genus==='fagus'&&/purpurea/.test(name))return {form:'spreading',colors:['#795b59','#745554']};
+    return broadleaf(['#92a657','#9cae62','#8fa258'],'yellow',{late:genus==='ginkgo'?8:-2,twig:genus==='betula'?'#93786f':undefined});
+  if(genus==='fagus'&&/purpurea/.test(name))return broadleaf(['#795b59','#745554'],'bronze',{late:6,holds:.22});
   if(genus==='quercus'||genus==='fagus')
-    return {form:'spreading',colors:['#5d7945','#70864d','#728652']};
-  return {form:taper<.58?'tapered':'spreading',colors:['#648851','#7d9a59','#6c915f','#7f9c59','#7e9c57','#6a924d','#648659']};
+    return broadleaf(['#5d7945','#70864d','#728652'],genus==='fagus'?'bronze':/rubra|coccinea|palustris/.test(name)?'scarlet':'oak',
+      {late:9,holds:genus==='fagus'?.22:.06});
+  if(evergreenHere&&!taxon)return taper<.58?evergreenSpire:{form:'pine',colors:['#52785e','#567751','#5f7d5a'],evergreen:true};
+  const turn=['carya','gleditsia','ulmus','tilia','liriodendron','juglans','cladrastis','morus','populus','fraxinus','styphnolobium','gymnocladus'].includes(genus)?'yellow'
+    :['malus','prunus','cornus','amelanchier','pyrus'].includes(genus)?'gold':['platanus','aesculus','catalpa','magnolia','robinia','kalopanax','halesia'].includes(genus)?'bronze':null;
+  return {form:taper<.58?'tapered':'spreading',colors:['#648851','#7d9a59','#6c915f','#7f9c59','#7e9c57','#6a924d','#648659'],
+    autumn:turn?autumn[turn]:null,late:genus==='gleditsia'||genus==='juglans'?-7:0,blossom};
+}
+
+const fresh='#a9c65b',winterGreen='#3d5a47',bareTwig='#877a6c';
+const channels=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+function blend(from,to,amount){
+  if(amount<=0)return from;
+  const a=channels(from),b=channels(to);
+  return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*Math.min(1,amount)).toString(16).padStart(2,'0')).join('');
+}
+const part=value=>value-Math.floor(value);
+// One part of a crown on one day of the year: its colour, and how much of it
+// is in leaf (1 full, 0 bare). progress runs 0 to 1 through the year, seed is
+// the tree's own number between 0 and 1 and lobe counts the parts of its crown,
+// so that neighbours and branches do not all turn on the same morning.
+export function seasonalFoliage(appearance,progress,seed=0,lobe=0) {
+  const {colors}=appearance,base=colors[(Math.floor(seed*colors.length)+(lobe===1?1:0))%colors.length];
+  const day=progress*365;
+  if(appearance.evergreen){
+    // Conifers dull a little in the cold and brighten with new growth in June.
+    const cold=Math.max(0,Math.cos((day-20)/365*2*Math.PI)),growth=Math.max(0,1-Math.abs(day-dayOf(6,5))/30);
+    return {color:blend(blend(base,winterGreen,cold*.28),fresh,growth*.16),leaf:1};
+  }
+  let palette=appearance.autumn,late=appearance.late??0;
+  if(!palette){
+    const share=part(seed*5.77+.31),[,kind,days]=mixedWood.find(([upTo])=>share<upTo);
+    palette=autumn[kind];late+=days;
+  }
+  const state=foliageAt(progress,{spring:(part(seed*7.13)-.5)*10+(appearance.early??0),autumn:(part(seed*3.71)-.5)*14+late,holds:appearance.holds??0});
+  // Each part of the crown turns at its own pace, the first of them well ahead.
+  const pace=part(seed*11.3+lobe*.37),turn=Math.min(1,Math.max(0,state.turn*1.5-pace*.5));
+  const turned=palette[(Math.floor(seed*13*palette.length)+lobe)%palette.length];
+  let color=blend(blend(base,fresh,state.fresh*.62),turned,turn),leaf=state.leaf;
+  const flower=appearance.blossom;
+  if(flower){
+    const bloom=blossomAt(progress,flower.days)*flower.cover;
+    // Petals come before the leaves, so a tree in flower is never bare.
+    color=blend(color,flower.colors[lobe%flower.colors.length],bloom);leaf=Math.max(leaf,bloom);
+  }
+  if(leaf<.004)return {color:appearance.twig??bareTwig,leaf:0};
+  return {color,leaf};
 }
 
 // A tree's shade lies on the ground under its crown, tilted to the slope there
@@ -34,7 +119,7 @@ export function shadeOnGround(hAt,x,z,length,width,angle){
   return [x,y,z,length,1,width,0xffffff,angle,slope(along,length),-slope(across,width)];
 }
 
-export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrowns,fineWood},treeTops) {
+export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrowns,fineWood},treeTops,evergreenHere=false) {
   const [x,z,height,major,minor,degrees,base,taper,offsetX,offsetZ]=row;
   const y=hAt(x,z),cx=x+offsetX,cz=z+offsetZ,angle=degrees*Math.PI/180;
   const sin=Math.sin(angle),cos=Math.cos(angle),depth=height-base;
@@ -42,7 +127,7 @@ export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrow
   // leaf-off orthophoto show an evergreen at this measured east-lawn crown.
   // Its genus is unrecorded. A field inventory observation takes precedence.
   const westLodgeEvergreen=!taxon&&x===-608.2&&z===-281.2;
-  const {form,colors}=westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper);
+  const appearance=westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper,evergreenHere),{form,colors}=appearance;
   const hash=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453);
   const seed=hash%1,tint=colors[Math.floor(seed*colors.length)];
   const conifer=form==='spire'||form==='pine',birch=taxon.startsWith('Betula ');
@@ -109,4 +194,6 @@ export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrow
     distantCrowns?.add(cx,y+base+depth/2,cz,major,depth/2,minor,tint,angle);
   }
   treeTops.push([cx,y+height,cz]);
+  // What the grounds need to dress this crown for a season.
+  return {appearance,seed};
 }

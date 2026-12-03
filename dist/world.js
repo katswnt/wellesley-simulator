@@ -41,6 +41,9 @@ import {createCampusBatchCulling} from './campus-batch-culling.js';
 import {addEntranceInlay} from './entrance-inlay-3d.js';
 import {buildWalks,createCampusReel} from './campus-reel.js';
 import {createWeather} from './weather.js';
+import {windSway} from './campus-time.js';
+import {seasonLook} from './season.js';
+import {skyBrightnessAt,starShare} from './night-sky.js';
 import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
 import {classroomObstacles} from './garden-classroom-plan.js';
@@ -57,32 +60,70 @@ const palettes={
   night:{top:0x151b3c,horizon:0x4c537e,fog:0x4a517b,sky:0xb5c4ff,shade:0x655f8c,light:0xe6e4ff,intensity:.5,ambient:.52,sun:[.4,.62,-.62],cloud:[0xffffff,0xffffff]}
 };
 
+// The sky: a gradient, drifting cloud, the sun, the moon with its lit part, and
+// stars. solar is where the light comes from (the sun, or the moon at night),
+// sunDisc where the sun is drawn and moonSun where the sun truly is, which may
+// be under the horizon, to light the moon from. starCut is the share of the
+// stars that shows, from night-sky.js.
 function atmosphere(scene) {
   const uniforms={
     zenith:{value:new T.Color()},horizon:{value:new T.Color()},solar:{value:new T.Vector3()},
-    moon:{value:0},clock:{value:0},cloud:{value:new T.Color()},cloudSun:{value:new T.Color()}
+    sunDisc:{value:new T.Vector3(0,-1,0)},moonDir:{value:new T.Vector3(0,-1,0)},moonSun:{value:new T.Vector3(0,-1,0)},
+    night:{value:0},moonLit:{value:0},starCut:{value:0},twinkle:{value:1},
+    clock:{value:0},cloud:{value:new T.Color()},cloudSun:{value:new T.Color()}
   };
   const mat=new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,fog:false,
     vertexShader:`varying vec3 ray;
     void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`precision highp float;
-    varying vec3 ray;uniform vec3 zenith,horizon,solar,cloud,cloudSun;uniform float clock,moon;
+    varying vec3 ray;uniform vec3 zenith,horizon,solar,sunDisc,moonDir,moonSun,cloud,cloudSun;uniform float clock,night,moonLit,starCut,twinkle;
     float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
     float noise(vec2 p){vec2 cell=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+1.),f.x),f.y);}
+    vec3 hash3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
     void main(){
       vec3 v=normalize(ray);
-      float h=max(v.y,0.),s=max(dot(v,solar),0.);
+      float h=max(v.y,0.),s=max(dot(v,solar),0.),sunward=max(dot(v,sunDisc),0.),moonward=dot(v,moonDir);
       vec3 col=mix(horizon,zenith,pow(h,.56));
-      col+=vec3(.45,.28,.11)*pow(s,12.)*(1.-moon*.8);
+      col+=vec3(.45,.28,.11)*pow(sunward,12.)*(1.-night);
+      float moonUp=smoothstep(-.03,.02,moonDir.y);
+      col+=vec3(.17,.19,.25)*moonLit*moonUp*night*pow(max(moonward,0.),64.);
+      // The moon is a ball lit from wherever the sun is, so its phase and the tilt of its lit edge come out of the geometry.
+      float inMoon=0.,lit=0.;vec3 face=vec3(0.);
+      if(moonward>.9997){
+        vec3 right=normalize(cross(vec3(0.,1.,0.),moonDir)),up=cross(moonDir,right);
+        vec2 q=vec2(dot(v,right),dot(v,up))/.0218;float r2=dot(q,q);
+        if(r2<1.){
+          vec3 n=q.x*right+q.y*up-sqrt(1.-r2)*moonDir;
+          inMoon=moonUp*(1.-smoothstep(.86,1.,r2));
+          lit=smoothstep(-.03,.11,dot(n,moonSun));
+          float seas=noise(q*2.1+7.3)*.62+noise(q*4.7+2.)*.38;
+          face=mix(vec3(1.,.97,.87),vec3(.70,.70,.69),.62*smoothstep(.42,.68,seas));
+          // A low moon is seen through more air, and is amber.
+          face*=mix(vec3(1.,.72,.46),vec3(1.),smoothstep(.02,.34,moonDir.y));
+        }
+      }
+      float vapor=0.;
       if(h>.015){
         vec2 uv=v.xz/(h+.08)*vec2(1.7,3.)+vec2(clock*.006,0.);
         float f=noise(uv)*.6+noise(uv*2.03)*.27+noise(uv*4.19)*.13;
-        float vapor=smoothstep(.57,.76,f)*smoothstep(.015,.16,h);
-        col=mix(col,mix(vec3(.99,.978,.92),vec3(.32,.35,.45),moon)*mix(cloud,cloudSun,s*s),vapor*.83);
-        vec2 stars=vec2(atan(v.x,v.z),asin(v.y))*430.;float star=step(.994,hash(floor(stars)))*(1.-smoothstep(.05,.45,length(fract(stars)-.5)));
-        col+=vec3(star*moon*.63);
+        vapor=smoothstep(.57,.76,f)*smoothstep(.015,.16,h);
+        if(starCut>0.&&inMoon<.5){
+          // One candidate star for each cell of a grid laid through the sky, so they are as dense overhead as low down.
+          vec3 p=v*47.,cell=floor(p),r=hash3(cell);
+          float u=max(hash(cell.xy+cell.z*19.19),.0001);
+          if(u<starCut){
+            float depth=min(3.5,log(starCut/u)*.85),d=length(p-(cell+.16+.68*r));
+            float glint=1.-smoothstep(.022+.010*depth,.07+.022*depth,d);
+            float flicker=1.+twinkle*.2*sin(clock*(1.6+2.6*r.x)+r.y*40.);
+            col+=mix(vec3(1.,.87,.72),vec3(.80,.88,1.),r.z)*glint*flicker*smoothstep(0.,.5,depth)*(.40+.19*depth)*smoothstep(.02,.24,h);
+          }
+        }
+        col=mix(col,mix(vec3(.99,.978,.92),vec3(.32,.35,.45),night)*mix(cloud,cloudSun,s*s),vapor*.83);
       }
-      col=mix(col,mix(vec3(1.,.98,.84),vec3(.87,.92,1.),moon),smoothstep(.99973,.99989,s));
+      col=mix(col,vec3(1.,.98,.84),smoothstep(.99973,.99989,sunward)*smoothstep(-.03,0.,sunDisc.y));
+      // By day the moon is a pale shape in the blue. At night it is bright, and its dark part shows a little earthshine.
+      vec3 shown=mix(mix(col,vec3(.97,.97,.94),.62),face,night);
+      col=mix(col,mix(col+vec3(.030,.034,.046)*night*(1.-moonLit),shown,lit),inMoon*(1.-vapor*.82));
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
     }`
@@ -202,15 +243,37 @@ export function createWorld(container, context) {
     }
     return {x:-26.9,z:21.2};
   }
+  // The season stays as it was last given. Before anyone gives one it is today's.
+  let season=seasonLook('today'),skyNow={time:'day'},windGoal=0;
+  const lessMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const settleMotion=()=>{
+    windGoal=windSway(skyNow.weather,lessMotion?.matches);
+    sky.uniforms.twinkle.value=lessMotion?.matches?0:1;
+    // Nothing eases to a stop for someone who asked for less motion.
+    if(lessMotion?.matches)grounds.wind.strength.value=0;
+  };
+  lessMotion?.addEventListener?.('change',settleMotion);
+  // How many stars show from where the camera stands tonight.
+  function stars(x,z) {
+    const {time,weather,moon,sun}=skyNow;
+    if(time==='day'||(time==='dusk'&&!sun))return 0;
+    return starShare(skyBrightnessAt(x,z),{moon,sunAltitude:sun?.altitude,clouds:weather?.clouds,overcast:Boolean(weather?.kind)});
+  }
+  // conditions may carry the sun's direction, the weather, the hour, the season
+  // (season: spring, summer, autumn or winter, and yearProgress from 0 to 1) and
+  // the moon and true sun from campus-time.js.
   function setTime(time='day',conditions={}) {
     const p=palettes[time]||palettes.day;
+    if(conditions.season)season={season:conditions.season,progress:conditions.yearProgress??seasonLook(conditions.season).progress};
+    scene.userData.season=season;
+    grounds.setSeason(season.progress);
     grounds.setLampTime(time);
     scene.userData.setBoathouseTime?.(time);
     scene.fog=new T.FogExp2(p.fog,time==='night'?.0017:.00113);
     scene.background=new T.Color(p.horizon);
     hemi.color.setHex(p.sky);hemi.groundColor.setHex(p.shade);hemi.intensity=p.ambient;
     sun.color.setHex(p.light);sun.intensity=p.intensity;sun.position.set(...p.sun).multiplyScalar(450);
-    sky.uniforms.zenith.value.setHex(p.top);sky.uniforms.horizon.value.setHex(p.horizon);sky.uniforms.solar.value.copy(sun.position).normalize();sky.uniforms.moon.value=time==='night'?1:0;
+    sky.uniforms.zenith.value.setHex(p.top);sky.uniforms.horizon.value.setHex(p.horizon);sky.uniforms.solar.value.copy(sun.position).normalize();sky.uniforms.night.value=time==='night'?1:0;
     sky.uniforms.cloud.value.setHex(p.cloud[0]);sky.uniforms.cloudSun.value.setHex(p.cloud[1]);
     if(conditions.direction){
       sun.position.set(...conditions.direction);
@@ -218,6 +281,27 @@ export function createWorld(container, context) {
       sun.position.normalize().multiplyScalar(450);
       sky.uniforms.solar.value.copy(sun.position).normalize();
     }
+    // The moon is drawn where it stands. On a clear night it is also the light,
+    // by as much of it as is lit and as high as it rides: a full moon about
+    // matches the old night, and a moonless one leaves the lamps and windows.
+    const moon=conditions.moon;
+    if(time==='night')sky.uniforms.sunDisc.value.set(0,-1,0);
+    else sky.uniforms.sunDisc.value.copy(sky.uniforms.solar.value);
+    if(moon){
+      sky.uniforms.moonDir.value.set(...moon.direction);sky.uniforms.moonLit.value=moon.fraction;
+      // Without the true sun (a fixed hour by day or dusk) the drawn one lights the moon.
+      if(conditions.sun)sky.uniforms.moonSun.value.set(...conditions.sun.direction);
+      else sky.uniforms.moonSun.value.copy(sky.uniforms.solar.value);
+      if(time==='night'){
+        const rise=T.MathUtils.smoothstep(moon.altitude,1,24),shine=moon.fraction**1.5*rise;
+        if(rise>0){
+          sun.position.set(...moon.direction);sun.position.y=Math.max(.2,sun.position.y);
+          sun.position.normalize().multiplyScalar(450);
+          sky.uniforms.solar.value.copy(sun.position).normalize();
+        }
+        sun.intensity=p.intensity*(.3+.9*shine);hemi.intensity=p.ambient*(.9+.16*shine);
+      }
+    }else sky.uniforms.moonDir.value.set(0,-1,0);
     const weather=conditions.weather;
     precipitation.set(weather?.kind??null);
     if(weather?.kind){
@@ -235,6 +319,9 @@ export function createWorld(container, context) {
       if(weather.visibility!==null)scene.fog.density=Math.max(scene.fog.density,2/Math.max(200,weather.visibility));
     }
     windowLights.setTime(time,conditions.hour,scene.fog);
+    skyNow={time,weather,moon,sun:conditions.sun};
+    sky.uniforms.starCut.value=stars(camera.position.x,camera.position.z);
+    settleMotion();
   }
   function resize(){
     const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
@@ -288,6 +375,10 @@ export function createWorld(container, context) {
     precipitation.update(dt,t||0,camera);windowLights.update(t||0);
     const nearLeaves=quality==='low'||(quality==='auto'&&(software||automaticScale<.76))?125:245;
     grounds.updateTrees(camera.position.x,camera.position.z,nearLeaves);
+    // The wind rises and drops over a few seconds, and the stars thin out towards the lit parts of campus.
+    const wind=grounds.wind,ease=1-Math.exp(-Math.max(0,dt)*.6);
+    wind.time.value=t||0;wind.strength.value+=(windGoal-wind.strength.value)*ease;
+    sky.uniforms.starCut.value+=(stars(camera.position.x,camera.position.z)-sky.uniforms.starCut.value)*(1-Math.exp(-Math.max(0,dt)*1.5));
   }
   const cullBatches=createCampusBatchCulling(scene);
   const precipitation=createWeather(scene);
@@ -319,5 +410,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

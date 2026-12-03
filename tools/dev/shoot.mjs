@@ -6,6 +6,7 @@
 //                                       origin near Galen Stone Tower. pitch is radians, negative looks up (default -0.08).
 //     -                                 the plain title page
 // Env: WAIT ms after load (default 14000) · W,H viewport (default 1280x720)
+//      DATE="2026-12-24T03:00:00Z" starts the page's clock at that moment, for the season, the sun and the moon
 //      KEYS="w:3000,a:800" hold keys in sequence after the first shot, then save <name>-after.png (w/a/s/d move, Shift runs, q/e orbit)
 // Prints one JSON line per shot: {name, file, status, errors}
 import { createRequire } from 'node:module';
@@ -23,6 +24,13 @@ for (const item of items) {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', e => errors.push(String(e).slice(0, 160)));
+  if (process.env.DATE) await page.addInitScript(at => {
+    const Real = Date, shift = at - Real.now();
+    globalThis.Date = class extends Real {
+      constructor(...parts) { if (parts.length) super(...parts); else super(Real.now() + shift); }
+      static now() { return Real.now() + shift; }
+    };
+  }, Date.parse(process.env.DATE));
   let status = '';
   try {
     if (q.startsWith('@')) {

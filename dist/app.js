@@ -6,6 +6,7 @@ import {places,featuredRooms} from './places.js';
 import {atlasMarkers} from './atlas-markers.js';
 import {icon} from './icons.js';
 import {createCampusClock} from './campus-time.js';
+import {seasonChoice} from './season.js';
 import {createVisitorCount} from './visitor-count.js';
 import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
@@ -100,7 +101,7 @@ let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
 let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const titleScreen=$('title');
-const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),active:()=>inGame});
+const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),seasonChoice:$('season'),active:()=>inGame});
 createVisitorCount({labels:[$('titleVisitors'),$('hudVisitors')]});
 const visibleScreen=()=>document.body.dataset.screen;
 
@@ -138,7 +139,7 @@ async function startTour(){
     if(!await prepareScene()||visibleScreen()!=='title'||loading||directory.open){if(!loading)loadBar.done();return;}
     $('play').hidden=false;
     // The reel is filmed in daylight whatever the campus clock says.
-    world.setTime('day');world.resize();
+    world.setTime('day',campusClock.season());world.resize();
     cancelAnimationFrame(tourFrame);
     previousTourFrame=0;drawTour(performance.now());
   }catch(e){console.warn('Campus tour unavailable',e);loadBar.done()}
@@ -150,7 +151,7 @@ function home(){
   $('osmCredit').hidden=true;
   screen('title');
   $('titlePlay').focus({preventScroll:true});
-  world?.setTime('day');
+  world?.setTime('day',campusClock.season());
   startTour();
 }
 document.addEventListener('visibilitychange',()=>{
@@ -600,6 +601,8 @@ $('titleCustomize').onclick=async()=>{
 };
 const light=launchParams.get('light');
 if(['day','dusk','night'].includes(light))$('light').value=light;
+// season=spring, summer, autumn (or fall) or winter opens the campus in that season.
+if(launchParams.has('season'))$('season').value=seasonChoice(launchParams.get('season'));
 async function startDavisWalk(){
   if(loading)return;
   try{
