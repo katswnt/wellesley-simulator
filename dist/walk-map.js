@@ -4,7 +4,7 @@ import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
-import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceTreads,foundersTerraceRails,foundersTerraceRailAt} from './campus-stairs.js';
+import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,foundersTerraceRailAt} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers} from './quad-plan.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {traceContours} from './drawn-map.js';
@@ -105,6 +105,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const dowerEntry=dowerPorchMap.map(poly=>feature({poly}));
   const dowerTreads=dowerPorchTreads.map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
+  const foundersUpper=foundersTerraceUpperPlans.map(poly=>feature({poly}));
   const foundersTreads=foundersTerraceTreads.map(points=>makePath(points,false));
   const foundersRails=foundersTerraceRails.map(points=>makePath(points,false));
   const zetaSteps=zetaTreadLines.map(points=>makePath(points,false));
@@ -309,8 +310,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.rim;ctx.lineWidth=.28;
       for(const line of stoneDavisRails)ctx.stroke(line);
     }
-    if(visible(foundersStair)){
-      ctx.fillStyle=p.road;ctx.fill(foundersStair.path);
+    if(visible(foundersStair)||foundersUpper.some(visible)){
+      ctx.fillStyle=p.road;for(const path of [foundersStair,...foundersUpper])if(visible(path))ctx.fill(path.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.16;
       for(const line of foundersTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.14;

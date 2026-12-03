@@ -3,7 +3,7 @@ import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { Grid, contains, extent, triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
-import {stairTerrainCut,terrainNeedsStairCut} from './campus-stairs.js';
+import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
@@ -127,7 +127,7 @@ export function paintGround(geo,size=2048) {
 export function buildTerrain(scene,geo) {
   const source=geo.dem;
   const grid={x:source.x,z:source.z,cols:2*source.cols-1,rows:2*source.rows-1,step:source.step/2};
-  const groundHeight=(x,z)=>gridSample(grid,x,z);
+  const groundHeight=(x,z)=>foundersTerrainHeight((u,v)=>gridSample(grid,u,v),x,z);
   const waterSample=buildWaterQuery(geo,groundHeight);
   const waterAt=(x,z)=>waterSample.waterBody(x,z)?.body??null;
   const {cols,rows,step}=grid;
@@ -185,7 +185,9 @@ export function buildTerrain(scene,geo) {
   };
   const stairLawn=lawnMaterial.clone();
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut);
+  const localLawn=lawnMaterial.clone();
+  localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   // Keep one position, normal and colour buffer. Tile only the indices so the
   // renderer can skip terrain behind a walking camera without vertex seams.
   const cellsPerTile=64;
@@ -217,8 +219,33 @@ export function buildTerrain(scene,geo) {
     const nearClapp=b.min.x<=east&&b.max.x>=west&&b.min.z<=south&&b.max.z>=north;
     const [gw,gn,ge,gs]=garageTerrainBounds;
     const nearGarage=b.min.x<=ge&&b.max.x>=gw&&b.min.z<=gs&&b.max.z>=gn;
-    const land=new T.Mesh(tile,nearClapp||nearGarage||terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z)?stairLawn:lawnMaterial);
+    const [fw,fn,fe,fs]=foundersGroundPatchBounds;
+    const nearFounders=b.min.x<=fe&&b.max.x>=fw&&b.min.z<=fs&&b.max.z>=fn;
+    const land=new T.Mesh(tile,nearClapp||nearGarage||nearFounders||terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z)?stairLawn:lawnMaterial);
     land.name='Wellesley campus terrain';land.receiveShadow=true;scene.add(land);
+  }
+  // Fill the small cut with a one-metre mesh of the sampled 2021 ground.
+  // Its perimeter blends to the unchanged campus DEM, so no separate
+  // trapezoidal grass bank is piled up around the stair.
+  {
+    const [west,north,east,south]=foundersGroundPatchBounds,w=east-west+1,h=south-north+1;
+    const position=[],color=[],index=[],patchTint=new T.Color();
+    for(let z=north;z<=south;z++)for(let x=west;x<=east;x++){
+      position.push(x,groundHeight(x,z)+.004,z);
+      const patch=.53+.19*Math.sin(x*.022+z*.013)+.16*Math.sin(x*.032-z*.036)+.105*Math.cos((x+z)*.061);
+      patchTint.copy(meadowA).lerp(meadowB,clamp(patch,0,1));
+      if(forest.at(x,z).some(wood=>contains(wood.poly,x,z)))patchTint.lerp(forestTint,.64);
+      color.push(patchTint.r,patchTint.g,patchTint.b);
+    }
+    for(let z=0;z<h-1;z++)for(let x=0;x<w-1;x++){
+      const i=z*w+x;index.push(i,i+w,i+w+1,i,i+w+1,i+1);
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));
+    geometry.setAttribute('color',new T.Float32BufferAttribute(color,3));
+    geometry.setIndex(index);geometry.computeVertexNormals();
+    const patch=new T.Mesh(geometry,localLawn);
+    patch.name='Founders measured south bank';patch.receiveShadow=true;scene.add(patch);
   }
   buildHorizon(scene,grid);
 

@@ -156,6 +156,54 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,2.29-i*.35,'#b4a690',1.75-i*.31);
     for(const side of [-1,1])block(f,t+side*(w*.5+.66),ground,.28,.62,2.05,limestone,1.25);
   }
+  function foundersSouthDoor(f){
+    // The 2017 south-path panorama places a green pointed door above the
+    // short final flight, just east of the Founders Terrace lawn. The stair
+    // reaches the second-floor exterior threshold at 43.95 m. The face's
+    // window rows are 3.145 m apart and place that floor below the 44.62 m sill.
+    const t=2.34,y=43.95,w=1.78,spring=2.36,peak=3.06;
+    const wing=1.60,cap=y+2.68,tip=y+3.72;
+    // A shallow stone gable and two piers frame the door below the tall
+    // leaded window. The winter ground photograph fixes this relationship.
+    f.rect(trim,t-wing,t-w/2-.13,y-.08,cap,.31,limestone);
+    f.rect(trim,t+w/2+.13,t+wing,y-.08,cap,.31,limestone);
+    f.rect(trim,t-wing,t+wing,y+spring,cap,.12,limestone);
+    trim.tri(f.pt(t-wing,cap,.12),f.pt(t+wing,cap,.12),f.pt(t,tip,.12),limestone);
+    for(const side of [-1,1]){
+      const edge=t+side*wing,inner=t+side*(w/2+.13);
+      trim.quad(f.pt(edge,y-.08,.31),f.pt(inner,y-.08,.31),
+        f.pt(inner,cap,.31),f.pt(edge,cap,.31),limestone);
+      trim.quad(f.pt(edge,y-.08,.02),f.pt(edge,y-.08,.31),
+        f.pt(edge,cap,.31),f.pt(edge,cap,.02),shade);
+    }
+    const pointed=(width,base,top,d,color)=>{
+      const rise=top-spring,edge=[];
+      // Two curved halves meet at a high Gothic point, as in the doorway
+      // photographed above the exterior stair.
+      for(let i=0;i<=12;i++){
+        const u=i/12;edge.push([t-width/2+width/2*u*u,base+spring+rise*u]);
+      }
+      for(let i=11;i>=0;i--){
+        const u=i/12;edge.push([t+width/2-width/2*u*u,base+spring+rise*u]);
+      }
+      f.rect(trim,t-width/2,t+width/2,base,base+spring,d,color);
+      const origin=f.pt(t,base+spring,d);
+      for(let i=0;i<edge.length-1;i++)trim.tri(origin,f.pt(...edge[i],d),f.pt(...edge[i+1],d),color);
+    };
+    pointed(w+.52,y-.08,peak+.34,.13,limestone);
+    pointed(w+.28,y-.02,peak+.16,.19,shade);
+    pointed(w,y,peak,.25,'#304a3b');
+    // Tall, narrow leaded lights remain visible in the dark green leaves.
+    for(const side of [-1,1]){
+      const c=t+side*.43;
+      arch(f,c,y+.30,.27,1.72,.40,'#536b68');
+      f.rect(trim,c-.015,c+.015,y+.35,y+1.88,.405,'#819184');
+      for(const h of [.72,1.15,1.58])f.rect(trim,c-.13,c+.13,y+h,y+h+.025,.41,'#819184');
+    }
+    f.rect(trim,t-.022,t+.022,y+.08,y+spring+.07,.41,'#71816a');
+    f.rect(trim,t+.48,t+.54,y+1.13,y+1.25,.271,'#b5a77a');
+    block(f,t,y-.11,w+.52,.11,.55,'#bcb3a2',.5);
+  }
   function gable(f,t,width,eaves,rise){
     const l=t-width/2,r=t+width/2,tip=eaves+rise,back=width*.77;
     const front=[f.pt(l,eaves,.075),f.pt(r,eaves,.075),f.pt(t,tip,.075)];
@@ -230,7 +278,8 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       const lights=quad?4:mainCourt||founders?3:f.len>7?3:2;
       for(let k=0;k<stories;k++){
         const y=f.eave-.57-storey*k-(quad?2.16:2.32);
-        if(y<f.floor(t)+.24||omitDoor&&y<floor+(i===34?7.2:5.8))continue;
+        if(y<f.floor(t)+.24||omitDoor&&y<floor+(i===34?7.2:5.8)||
+          i===50&&Math.abs(t-2.34)<2&&y<46.8)continue;
         if(quad&&k===0&&centers.some(c=>Math.abs(t-f.len*c)<2.34))continue;
         window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,quad?2.16:2.32,lights);
       }
@@ -251,6 +300,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       }
     }
     if(portalT!==null)portal(f,portalT,f.floor(portalT),i===34);
+    if(i===50)foundersSouthDoor(f);
   }
   if(survey)addSurveyRoof(roofs,survey,slate);
   else roofMesh(poly,b.holes??[],Math.max(...eave)-3.6,1,roofs,slate);
