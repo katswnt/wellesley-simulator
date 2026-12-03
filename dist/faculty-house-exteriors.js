@@ -192,10 +192,28 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
         trim.quad([a[0],base,a[2]],[c[0],base,c[2]],c,a,'#dbddce');
       }
       const chord=makeFace(p[2],p[19],1,trim),y=hAt(...p[19]);
-      chord.rect(0,chord.len,base+.02,y+10.82,-.06,'#d5d7c8');
-      for(const t of [.19,.50,.81])for(const h of [.68,3.78,7.0])sash(chord,chord.len*t,y+h,1.0,1.43,-.07,white,2,3);
+      chord.rect(0,chord.len,base+.02,y+12.15,-.06,'#d5d7c8');
+      // The sash sits in front of the solid rear wall, not coplanar with it.
+      for(const t of [.19,.50,.81])for(const h of [.68,3.78,7.0])sash(chord,chord.len*t,y+h,1.0,1.43,.04,white,2,3);
     }else addSurveyWalls(bricks,trim,b.roofSurvey,base,style==='horton'?brick:'#996851','#866e58');
-    addSurveyRoof(roofs,b.roofSurvey,isCheever?'#8e8074':style==='horton'?'#757775':'#6f706b');
+    // The survey triangulates the veranda eave to the upper house as steep
+    // roof-coloured curtains. The 2013 photo shows a low open porch with the
+    // pale house wall behind it. Remove only those steep south-end curtains;
+    // retain the shallow measured porch roof and the rest of the survey.
+    let roof=b.roofSurvey;
+    if(isCheever){
+      const {v,t}=roof,kept=[];
+      for(let j=0;j<t.length;j+=3){
+        const ids=t.slice(j,j+3),p=ids.map(i=>v.slice(3*i,3*i+3).map(n=>n/10));
+        const [a,c,d]=p,u=c.map((n,k)=>n-a[k]),w=d.map((n,k)=>n-a[k]);
+        const normal=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+        const size=Math.hypot(...normal),vertical=size&&Math.abs(normal[1])/size<.45;
+        if(vertical&&p.reduce((sum,q)=>sum+q[2],0)/3>1061.4&&Math.max(...p.map(q=>q[1]))-Math.min(...p.map(q=>q[1]))>2)continue;
+        kept.push(...ids);
+      }
+      roof={...roof,t:kept};
+    }
+    addSurveyRoof(roofs,roof,isCheever?'#8e8074':style==='horton'?'#757775':'#6f706b');
     const sign=Math.sign(p.reduce((s,a,i)=>{const q=p[(i+1)%p.length];return s+a[0]*q[1]-a[1]*q[0];},0));
     p.forEach((a,i)=>{
       const f=makeFace(a,p[(i+1)%p.length],sign,trim),m=f.p(f.len/2,0),y=hAt(m[0],m[2]);

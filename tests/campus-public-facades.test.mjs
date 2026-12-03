@@ -117,7 +117,22 @@ test('verified address points stay inside the correct faculty destination and su
     const batches={bricks:new Batch(),roofs:new Batch(),trim:new Batch()};
     const handlers=[createFacultyHouseExteriors(geo,ground,batches),createFacultyEastExteriors(geo,ground,batches)];
     assert.deepEqual(handlers.map(h=>h(shell)).sort(),[false,true]);
-    if(shell.roofSurvey)assert.equal(batches.roofs.pos.length,shell.roofSurvey.t.length*3);
+    if(shell.roofSurvey&&review.id==='cheever-house'){
+      assert.ok(batches.roofs.pos.length<shell.roofSurvey.t.length*3 && batches.roofs.pos.length>shell.roofSurvey.t.length*2,'only steep south veranda curtains are omitted');
+      let verandaRoof=0;
+      for(let j=0;j<batches.roofs.pos.length;j+=9){
+        const p=[0,1,2].map(k=>batches.roofs.pos.slice(j+3*k,j+3*k+3));
+        const y=p.map(q=>q[1]),z=p.map(q=>q[2]);
+        if(z.reduce((a,b)=>a+b,0)/3>1061.4){
+          if(Math.max(...y)<51)verandaRoof++;
+          const [a,b,c]=p,u=b.map((n,k)=>n-a[k]),v=c.map((n,k)=>n-a[k]);
+          const cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+          if(Math.max(...y)-Math.min(...y)>2)assert.ok(Math.abs(cross[1])/Math.hypot(...cross)>=.45,'no steep survey curtain over the veranda');
+        }
+      }
+      assert.ok(verandaRoof>0,'the low veranda roof remains');
+    }
+    else if(shell.roofSurvey)assert.equal(batches.roofs.pos.length,shell.roofSurvey.t.length*3);
     else {assert.equal(review.id,'west-lodge');assert.ok(batches.roofs.pos.length>=36);}
     assert.ok(batches.trim.pos.length>120&&batches.trim.pos.every(Number.isFinite));
   }
