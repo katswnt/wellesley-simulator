@@ -30,6 +30,9 @@ import {eastLodgeBlocks} from './east-lodge-site.js';
 import {mcafeeCourtPassage,mcafeeCourtPiers,mcafeePierBarrier} from './mcafee-court-site.js';
 import {acornsTerraceHeight,acornsTerracePaving,acornsTerraceBarrier} from './acorns-lakeside-site.js';
 import {longfellowBasinContains} from './longfellow-basin.js';
+import {addGolfCourse} from './golf-course-3d.js';
+import {addSportGrounds} from './sport-courts.js';
+import {onSportGround} from './sport-ground-site.js';
 import * as T from './vendor/three.module.min.js';
 import { geo } from './map-data.js';
 import { Grid, contains, edgeDistance, extent, foot } from './landscape-kit.js';
@@ -163,7 +166,9 @@ export function createWorld(container, context) {
   function setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);toggleHouse(historicalWhitinHouse);}
   const buildingPresent=b=>historicalWhitinHouse || b!==geo.buildings[whitinHouseIndex];
   const paving=(x,z)=>batesCourtyardPaving(x,z)||acornsTerracePaving(x,z)||harambeeEntryPaving(x,z)||dowerPorchPaving(x,z)||garageEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||quadFloor(x,z,terrain.groundHeight)!==null||pendletonHeight(x,z,terrain.groundHeight)!==null||keohaneCourtPaving(x,z)||jewettPaving(x,z)||wangApproachHeight(x,z)!==null||clappApproachHeight(terrain.groundHeight,x,z)!==null;
-  const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,rooted,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
+  // Tall grass and benches keep off the fairways, the courts and the track.
+  const planted=(x,z,margin)=>rooted(x,z,margin)||onSportGround(x,z);
+  const tower=buildCampus(scene,geo,terrain.groundHeight),grounds=makeGrounds(scene,geo,hAt,planted,terrain.waterAt,terrain.bridgeHeight,paving,terrain.groundHeight);
   // Rooms in the residence halls light up after dusk. This reads the windows already drawn.
   const hallLots=new Set(roomBuildings.filter(b=>b.category==='residence').map(b=>b.footprint));
   const windowLights=addWindowLights(scene,geo.buildings.filter((_,i)=>hallLots.has(i)).map(b=>b.poly),geo.buildings.filter((_,i)=>!hallLots.has(i)).map(b=>b.poly));
@@ -184,6 +189,8 @@ export function createWorld(container, context) {
   addBatesPersephone(scene,terrain.groundHeight);
   addBatesCourtyard(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
+  addGolfCourse(scene,hAt);
+  addSportGrounds(scene,hAt);
   function canWalk(x,z){return canTraverse(x,z)&&!waterSample(x,z);}
   function findSpawn(x,z) {
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
