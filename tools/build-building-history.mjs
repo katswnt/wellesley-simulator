@@ -64,9 +64,12 @@ for(const {attributes:a,geometry} of reply.features) {
   const title=(a.HISTORIC_N+' '+a.COMMON_NAM).trim();
   if(a.TYPE!=='Building'||!/wellesley college/i.test(title)||a.DEMOLISHED.trim())continue;
   const at=[(geometry.x-lon0)*metresEast,(lat0-geometry.y)*111132];
-  const footprint=geo.buildings.findIndex(b=>contains(b.poly,...at)&&!(b.holes??[]).some(h=>contains(h,...at)));
+  // The outer ring only: the inventory point of a courtyard building can fall in its court.
+  const footprint=geo.buildings.findIndex(b=>contains(b.poly,...at));
   const here=buildings.filter(b=>b.footprint===footprint),recorded=words(title);
-  let matched=here.filter(b=>[...names(b)].some(w=>recorded.has(w)));
+  // Where several buildings share the footprint, the record goes to those that share the most words with it.
+  const shared=new Map(here.map(b=>[b,[...names(b)].filter(w=>recorded.has(w)).length])),most=Math.max(0,...shared.values());
+  let matched=most?here.filter(b=>shared.get(b)===most):[];
   if(reviewed[a.MHCN])matched=here.filter(b=>b.id===reviewed[a.MHCN][0]);
   if(withheld[a.MHCN]||!matched.length) {
     dropped.push(a.MHCN+' '+a.HISTORIC_N+(a.COMMON_NAM.trim()?' / '+a.COMMON_NAM.trim():'')+' → '+

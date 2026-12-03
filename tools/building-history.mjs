@@ -29,7 +29,6 @@ export const buildingHistory=[
   {"building":"billings-hall","mhc":"WEL.458","name":"Music Hall - Billings Hall","year":1890,"makers":["Angell and Swift","Gillespie, Donald","Hook and Hastings","Skinner, Ernest M. Company","Ware and Van Brunt"],"styles":["Neo Gothic Revival"],"at":[15.1,240.4]},
   {"building":"schneider-center","mhc":"WEL.458","name":"Music Hall - Billings Hall","year":1890,"makers":["Angell and Swift","Gillespie, Donald","Hook and Hastings","Skinner, Ernest M. Company","Ware and Van Brunt"],"styles":["Neo Gothic Revival"],"at":[15.1,240.4]},
   {"building":"severance-hall","mhc":"WEL.459","name":"Severance Hall","year":1927,"makers":["Klauder, Charles Zeller"],"styles":["Neo Gothic Revival"],"at":[-217.1,105.1]},
-  {"building":"health-services","mhc":"WEL.460","name":"Simpson Cottage","year":1882,"makers":["Coolidge, Bulfinch and Abbott","Van Brunt and Howe"],"styles":["English Revival","Queen Anne"],"at":[328.8,38.6]},
   {"building":"stone-center","mhc":"WEL.460","name":"Simpson Cottage","year":1882,"makers":["Coolidge, Bulfinch and Abbott","Van Brunt and Howe"],"styles":["English Revival","Queen Anne"],"at":[328.8,38.6]},
   {"building":"shakespeare-house","mhc":"WEL.461","name":"Shakespeare Society House","year":1899,"makers":["Cummings, Charles Kimball"],"styles":["English Revival"],"at":[-202,-20.3]},
   {"building":"slater-international-center","mhc":"WEL.462","name":"Agora Society House","year":1901,"makers":["Newkirk, Eliza J.","Shepley, Rutan and Coolidge"],"styles":["Classical Revival"],"at":[-120.2,286.1]},
