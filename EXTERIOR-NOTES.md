@@ -306,33 +306,11 @@ This is water, not a building, so there is no facade to compare. Three things a 
 - Street View, seven sides (September 2012 to August 2020). **No coverage NW.**
 - The College campus map has no drawer page for the chapel; several likely slugs all return HTTP 500.
 
-**Viewpoint compared:** `?facade=houghton-chapel`, looking east-south-east at the north-west flank.
+**Viewpoint compared:** `?facade=houghton-chapel`, looking across the northwest approach toward the west gable and crossing. The previous station aligned the gable with the steeple and concealed its lantern.
 
-**Differences, biggest first**
+**Comparison:** The simulator includes the square lantern, red spire and four small corner pinnacles. The north, west and east gables have a large traceried window above an arched entrance, framed by stepped masonry. The 2011 photographs show more intricate tracery, ornamental pinnacles and a weathervane than the simplified model. The photographed entrance has multiple glazed doors and finer stone carving. The visible flank windows remain simplified; foliage and perspective limit confidence in their detailed treatment. The entrance threshold and gable geometry were retained during the viewpoint correction.
 
-1. **The steeple is a bare cone.** The real steeple stands on a square lantern
-   whose four faces are filled with green-painted louvred and glazed panels,
-   with a crocketed pinnacle carrying a cross at each of its four corners, and a
-   weathervane above the spire. The simulator draws a smooth red cone straight
-   on the ridge: no lantern stage, no corner pinnacles, no weathervane.
-2. **The steeple is far too small.** In the photographs the lantern and spire
-   together stand about as tall again as the nave roof is deep. In the simulator
-   the cone rises roughly a quarter of that, so the chapel loses its skyline.
-3. **No buttresses.** A stepped stone buttress stands between each pair of
-   windows along the real flank and at every corner. The simulator's walls are
-   flat from ground to eaves.
-4. **The windows have no tracery and no mullions.** Each real window is a tall
-   two-light opening divided by a stone mullion, with cusped tracery in its
-   pointed head. The simulator draws a single pointed opening glazed with a
-   plain rectangular grid.
-5. **The gable facing the viewpoint is blank.** The real gable ends carry a
-   large traceried window over a deep recessed pointed-arch doorway reached by
-   stone steps with iron railings. In the simulator the gable is unbroken
-   ashlar, with no window, doorway or steps.
-
-**What matches:** the long gabled nave with a lower wing to one side, the red tile roof colour, the lancet window shape and their spacing along the flank, and the position of the spire on the ridge.
-
-**Confidence:** high for the steeple and buttresses — three square-on 2011 photographs in good light. Medium on the window count per bay, because mature trees screen part of the flank in all three.
+**Confidence:** high for the crossing lantern and entrance composition from the 2011 photographs; lower for details obscured by foliage on the flanks.
 
 ---
 

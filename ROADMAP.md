@@ -106,7 +106,7 @@ In order:
 - [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
 - [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
 - [x] Wang Campus Center: the valley approach now shows the projecting folded eave and three angled glazed bays. The field-guide viewpoint faces the photographed elevation (#52).
-- [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back. The north, west and east gable ends now have a traceried window over their doors, between stepped buttresses (`dist/houghton-steeple.js`). The flanks, the viewpoint and the notes entry are unchanged.
+- [ ] Houghton Chapel: refine the simplified flank windows and entrance carving against photographs. The comparison viewpoint now shows the existing crossing lantern; the north, west and east gables already have traceried windows, doors and stepped buttresses.
 - [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
 - [ ] Hoop rolling: move the start and finish to what the College's page says, once read.
