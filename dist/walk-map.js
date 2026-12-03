@@ -6,8 +6,8 @@ import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
-import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairHeight,foundersTerrainHeight,stairGuardTop} from './campus-stairs.js';
-import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,shaferQuadWalk} from './quad-plan.js';
+import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairHeight,foundersTerrainHeight,stairGuardTop,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
+import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {shepardGroundFloor,shepardWalkingFootprint} from './shepard-house-site.js';
@@ -102,7 +102,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches,shaferQuadWalk].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
@@ -124,6 +124,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const acornsTreads=acornsTerraceTreads.map(points=>makePath(points,false));
   const acornsRails=acornsTerraceRails.map(points=>makePath(points,false));
   const acornsScreen=makePath(acornsScreenLine,false);
+  const shaferStair=feature({poly:shaferStairPlan});
+  const shaferTreads=shaferTreadLines.map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
   const foundersUpper=foundersTerraceUpperPlans.map(poly=>feature({poly}));
   const foundersTreads=foundersTerraceTreads.map(points=>makePath(points,false));
@@ -371,6 +373,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of stoneDavisTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.28;
       for(const line of stoneDavisRails)ctx.stroke(line);
+    }
+    if(visible(shaferStair)){
+      ctx.fillStyle=p.road;ctx.fill(shaferStair.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.15;
+      for(const line of shaferTreads)ctx.stroke(line);
     }
     if(visible(foundersStair)||foundersUpper.some(visible)){
       ctx.fillStyle=p.road;for(const path of [foundersStair,...foundersUpper])if(visible(path))ctx.fill(path.path);

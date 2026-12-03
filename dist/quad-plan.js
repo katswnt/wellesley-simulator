@@ -2,6 +2,7 @@
 // walking. Kept free of Three.js so the Canvas walk reads the same outlines.
 // Turret centres and deck levels come from local class-6 USGS returns.
 import {beebeBayFootprint} from './beebe-court-bay.js';
+import {shaferDoorDepth} from './shafer-quad-door.js';
 
 export const pavilions={
   'Beebe Hall':{centers:[[-226.13,-206.93],[-214.22,-207.31],[-213.72,-196.72],[-225.79,-196.05]],deck:66.16,cap:69.23,front:1,north:false,gables:[-238.3,-230.3,-223.2,-216.0],door:-211.7,edge:1,zone:[-226.5,-210.77,-209.58,-193.98]},
@@ -18,15 +19,27 @@ export const outer=x=>-279.6+(x+185.7)*-.019;
 export const flat=2.12*Math.cos(Math.PI/8),cant=2.12*Math.sin(Math.PI/8);
 const shafer=pavilions['Shafer Hall'];
 const courtFaceX=({centers,front})=>centers[front>0?1:0][0]+front*1.74;
-const shaferWall=courtFaceX(shafer);
+export const shaferWall=courtFaceX(shafer);
 export const shaferQuadEntrance={
-  door:[shaferWall,shafer.door],
-  arrival:[shaferWall+3.2*shafer.front,shafer.door]
+  door:[shaferWall+shaferDoorDepth*shafer.front,shafer.door],
+  arrival:[shaferWall+(shaferDoorDepth+3.2)*shafer.front,shafer.door]
 };
 // The College photograph places the arch beside the turret. The spring 2025
 // aerial shows the approach across the end of the Quad drive to this bay.
 export const shaferQuadWalk={kind:'footway',width:2.5,aerialWalk:true,
-  points:[[-164.5,-215.4],[-155.8,-214.4],shaferQuadEntrance.door]};
+  points:[[-164.5,-215.4],[-155.8,-214.4],[shaferWall,shafer.door]]};
+
+// The first-floor plan shows a side exit from Pomeroy's southern stair.
+const pomeroy=pavilions['Pomeroy Hall'];
+const pomeroyWall=courtFaceX(pomeroy);
+const pomeroyDoorZ=-259.12;
+export const pomeroyWingEntrance={
+  door:[pomeroyWall-.061,pomeroyDoorZ],
+  arrival:[pomeroyWall-.061-3.2,pomeroyDoorZ]
+};
+export const pomeroyWingWalk={kind:'footway',width:1.65,aerialWalk:true,
+  points:[[-165,-258.7],pomeroyWingEntrance.arrival,[pomeroyWall,pomeroyDoorZ]]};
+export const quadResidenceWalks=[shaferQuadWalk,pomeroyWingWalk];
 
 export function plan(building){
   const {centers,front,north,edge,zone}=pavilions[building.name],ring=building.poly;
