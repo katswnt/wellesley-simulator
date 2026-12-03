@@ -49,7 +49,7 @@ export const campusExteriorReviewA=[
   entry('distribution-center',drawer('distribution-center'),
     'The low rectangular service building has a red-brick front, broad openings and a flat roof along a paved drive.',
     'A large evergreen appears beyond the building. Small shrubs sit near the frontage.',
-    'The long service elevation and roof are identifiable. The game simplifies the sequence of loading and glazed openings.'),
+    'West of the main entrance, the road wall follows the photographed tall windows, blank brick and two canopied glazed doors. Bay widths are estimates, and the wall east of the entrance is outside the photograph.'),
   entry('east-lodge','https://wellesleyhistory.wordpress.com/townsman-articles/where-is-east-lodge/',
     'An 1893 Legenda photograph shows a gatehouse with patterned windows and a neighboring pointed gate pier.',
     'Deciduous trunks stand beside the historic approach.',
