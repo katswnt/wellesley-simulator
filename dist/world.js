@@ -42,7 +42,7 @@ import {addEntranceInlay} from './entrance-inlay-3d.js';
 import {buildWalks,createCampusReel} from './campus-reel.js';
 import {createWeather} from './weather.js';
 import {windSway} from './campus-time.js';
-import {seasonLook} from './season.js';
+import {groundSeason,seasonLook} from './season.js';
 import {skyBrightnessAt,starShare} from './night-sky.js';
 import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
@@ -267,6 +267,8 @@ export function createWorld(container, context) {
     if(conditions.season)season={season:conditions.season,progress:conditions.yearProgress??seasonLook(conditions.season).progress};
     scene.userData.season=season;
     grounds.setSeason(season.progress);
+    // The ground and the lake take the season once terrain.js offers setSeason.
+    terrain.setSeason?.(groundSeason(season.progress));
     grounds.setLampTime(time);
     scene.userData.setBoathouseTime?.(time);
     scene.fog=new T.FogExp2(p.fog,time==='night'?.0017:.00113);
