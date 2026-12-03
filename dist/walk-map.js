@@ -159,6 +159,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   let dragId=null,lastX=0,camX=x,camZ=z;
   let rightPad=0, forwardPad=0, bikeSpeed=0;
   let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
+  let hoopOverlay=null;
   let entrance=null,entryShapes=[],walkingTrail=null;
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
   const touch=createTouchInput({
@@ -171,7 +172,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
     const move=swimming?'swim':wading?'wade':riding?'ride':elevation?'air':'ground';
-    return {x,y:elevation,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
+    return {x,y:elevation,airborne:elevation>0,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
@@ -548,6 +549,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.rotate(yaw-facing);ctx.fillStyle='#fff8e5';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(6.4,6.2);ctx.lineTo(0,3.2);ctx.lineTo(-6.4,6.2);ctx.closePath();ctx.fill();
     }
     ctx.restore();
+    hoopOverlay?.(ctx,project,angle);
     if(entrance&&entryShapes.length){
       // The player marker is wider than a doorway on a phone. Offset a small
       // door pictogram toward the building, with its stem at the actual facade.
@@ -592,6 +594,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     get historicalWhitinHouse(){return historicalWhitinHouse;},
     setHistoricalLabyrinth(value){historicalLabyrinth=Boolean(value);dirty=true;},
     setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);dirty=true;},
+    setHoopOverlay(draw){hoopOverlay=draw;dirty=true;},
     setWalkingTrail(points){walkingTrail=points;dirty=true;},
     setEntrancePortal(portal){
       if(entrance===portal)return;

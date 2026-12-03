@@ -38,7 +38,7 @@ function withAnalytics(html,page){
   return html.replace('</head>',`<script type="module" src="${script}"></script></head>`);
 }
 // Phones using the Canvas map must be able to walk before downloading any 3D code.
-const walkBundles=new Set([entry,entryFor('dist/walk-map.js'),entryFor('dist/minimap.js')]);
+const walkBundles=new Set([entry,entryFor('dist/walk-map.js'),entryFor('dist/hoop-map.js'),entryFor('dist/minimap.js')]);
 for(const file of walkBundles){
   const bundle=outputs[file];
   if(!bundle)throw new Error('Missing walking-map build entry');
