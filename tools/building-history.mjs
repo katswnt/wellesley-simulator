@@ -4,9 +4,14 @@
 // at is the inventory point in map metres. Reviewed and withheld matches are listed in the build script.
 export const inventoryLayer="https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MHC_Inventory/FeatureServer/1";
 export const inventoryRecord=mhc=>'https://mhc-macris.net/#!/details?mhcid='+mhc;
+export const inventoryCopy=mhc=>inventoryLayer+'/query?'+new URLSearchParams({where:"MHCN='"+mhc+"'",outFields:'*',returnGeometry:'false',f:'html'});
+// An inventory point counts for a footprint when it lies inside the outer ring or within this many metres of it.
+export const inventoryReach=1;
 export const buildingHistory=[
   {"building":"cedar-lodge","mhc":"WEL.80","name":"Gray, James House","year":1861,"makers":[],"styles":["Greek Revival","Shingle Style"],"at":[635.4,295.8]},
   {"building":"fiske-house","mhc":"WEL.97","name":"Fiske House","year":1880,"makers":["Hurd, Frank","Shepley, Rutan and Coolidge"],"styles":["Second Empire"],"at":[506.5,-259.5]},
+  {"building":"cheever-house","mhc":"WEL.135","name":"Pines, The - Hunnewell Estate","year":1871,"makers":["Shaw and Hunnewell"],"styles":["Colonial Revival"],"at":[180.8,1057.6]},
+  {"building":"beebe-hall","mhc":"WEL.433","name":"Beebe Hall","year":1908,"makers":["Schweinfurth, Julius Adolphe"],"styles":["English Revival"],"at":[-216.2,-210.8]},
   {"building":"cazenove-hall","mhc":"WEL.434","name":"Cazenove Hall","year":1905,"makers":["Schweinfurth, Julius Adolphe"],"styles":["English Revival"],"at":[-213.4,-286.2]},
   {"building":"alumnae-hall","mhc":"WEL.435","name":"Alumnae Hall","year":1923,"makers":["Cram, Ralph Adams"],"styles":["Neo Gothic Revival","Renaissance Revival"],"at":[-377.2,-161.6]},
   {"building":"claflin-hall","mhc":"WEL.436","name":"Claflin Hall","year":1917,"makers":["Coolidge and Carlson"],"styles":["Neo Gothic Revival"],"at":[-310.1,100.9]},

@@ -6,7 +6,7 @@
 // the matches a person reviewed. The reply itself is never kept in the repository.
 import {readFile,writeFile} from 'node:fs/promises';
 import {geo} from '../dist/map-data.js';
-import {contains} from '../dist/landscape-kit.js';
+import {contains,edgeDistance} from '../dist/landscape-kit.js';
 import {buildings} from '../dist/room-directory.js';
 import {collegeBuildingIndex,simpsonBuildings} from './college-building-index.mjs';
 import {designForBuilding} from './design-sources.mjs';
@@ -14,8 +14,10 @@ import {designForBuilding} from './design-sources.mjs';
 const layer='https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MHC_Inventory/FeatureServer/1';
 const agent={headers:{'User-Agent':'campus-survey-check'},signal:AbortSignal.timeout(60000)};
 
+const reach=1;
 // Accepted on position and meaning where no word is shared.
 const reviewed={
+  'WEL.135':['cheever-house','The inventory files this house as The Pines at 828 Washington Street. The exterior review already records that the assessor names The Pines and Cheever House on one parcel, and that the state point for 828 Washington Street falls inside this footprint.'],
   'WEL.479':['physical-plant','The inventory’s Power House and Maintenance Buildings stand inside the Physical Plant footprint, the College’s central utility plant.']
 };
 // Inside a footprint and sharing a word, but not a fact about the building that stands there now.
@@ -65,7 +67,9 @@ for(const {attributes:a,geometry} of reply.features) {
   if(a.TYPE!=='Building'||!/wellesley college/i.test(title)||a.DEMOLISHED.trim())continue;
   const at=[(geometry.x-lon0)*metresEast,(lat0-geometry.y)*111132];
   // The outer ring only: the inventory point of a courtyard building can fall in its court.
-  const footprint=geo.buildings.findIndex(b=>contains(b.poly,...at));
+  // A point up to a metre outside still counts: Beebe's lies 3 cm off its mapped wall.
+  let footprint=geo.buildings.findIndex(b=>contains(b.poly,...at));
+  if(footprint<0)footprint=geo.buildings.findIndex(b=>edgeDistance(b.poly,...at)<=reach);
   const here=buildings.filter(b=>b.footprint===footprint),recorded=words(title);
   // Where several buildings share the footprint, the record goes to those that share the most words with it.
   const shared=new Map(here.map(b=>[b,[...names(b)].filter(w=>recorded.has(w)).length])),most=Math.max(0,...shared.values());
@@ -89,6 +93,9 @@ await writeFile(new URL('./building-history.mjs',import.meta.url),`// Generated 
 // at is the inventory point in map metres. Reviewed and withheld matches are listed in the build script.
 export const inventoryLayer=${JSON.stringify(layer)};
 export const inventoryRecord=mhc=>'https://mhc-macris.net/#!/details?mhcid='+mhc;
+export const inventoryCopy=mhc=>inventoryLayer+'/query?'+new URLSearchParams({where:"MHCN='"+mhc+"'",outFields:'*',returnGeometry:'false',f:'html'});
+// An inventory point counts for a footprint when it lies inside the outer ring or within this many metres of it.
+export const inventoryReach=${reach};
 export const buildingHistory=[
 ${history.map(h=>'  '+JSON.stringify(h)).join(',\n')}
 ];

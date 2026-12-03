@@ -13,16 +13,15 @@ Three details for the simulator: the Nehoiden golf course, courts and pitch mark
 - `dist/golf-course-3d.js` `addGolfCourse(scene,height)` and `dist/sport-courts.js` `addSportGrounds(scene,height)`, wired in `dist/world.js` (two imports, two calls after `addLongfellowFountain`).
 - `tools/build-building-history.mjs` written and run once; writes `tools/building-history.mjs`.
 
+- History: builder fixed (outer ring, one-metre reach, most-shared-words rule), 45 facts for 45 buildings from 43 records, wired into `tools/field-guide.mjs` (`historyNote`), pages regenerated and committed.
+
 ## Half-done
 
-- History builder: two fixes still to make, then rerun.
-  1. Use the outer ring only when finding the footprint (Beebe's inventory point falls in its courtyard ring, so it reported "no footprint").
-  2. `health-services` wrongly picks up WEL.460 Simpson Cottage through the index alias rule. Only `stone-center` should get it.
-- Field guide: nothing wired yet. Plan: in `tools/field-guide.mjs` `buildingSection`, after `designNote(...)`, add a paragraph from `buildingHistory` for that building id, with links to `inventoryRecord(mhc)` and the MassGIS layer.
+- Nothing half-done at this commit.
 
 ## Left to do
 
-1. Fix and rerun the history builder; wire it into `tools/field-guide.mjs`; run `npm run build`; check the field-guide diff holds only the additions; commit the regenerated pages.
+1. (done) History builder and field guide.
 2. Tests in `tests/` (lowercase behaviour sentences): every golf and court feature inside `geo.bounds`, outside `geo.buildings` and `geo.water`; each hole green has a flag inside it; generated modules hold only the intended keys; each history fact's `at` lies inside its building's footprint outer ring.
 3. Docs: DATA-SOURCES.md paragraphs (golf, courts, MHC); NOTICES.md row for the MHC/MassGIS data and the two new OSM-derived modules (ODbL).
 4. Colour tuning and screenshots: flag and tee sign close up, tennis from inside the fence, dusk views, two field-guide pages.
@@ -44,3 +43,6 @@ Three details for the simulator: the Nehoiden golf course, courts and pitch mark
 - History matches withheld on review: WEL.457 (Ferguson Greenhouses and Sage Hall, replaced), WEL.441 (Claflin Annex or Crawford House, inside Casa Cervantes, no name evidence), WEL.135 (The Pines, inside Cheever House, no shared name), WEL.473 (Gray House, inside the modulars). Accepted on review: WEL.479 Power House to `physical-plant`. WEL.15, 188, 191, 234 fall in footprints with no guide entry.
 - Date differences to list in the report (do not overwrite either side): Houghton Chapel, inventory 1898, guide 1899; Shakespeare House, inventory 1899, guide cites an 1898 description; College Club, inventory 1963, guide cites 1962 specifications; Tower Court, inventory 1915, guide 1914–15 (consistent); Billings, inventory 1890, guide cites a 1904 account; Keohane, inventory 1938 for the Recreation Building, guide 1986 for the complex.
 - Screenshots: `NODE_PATH=/Users/kathrynswint/wellesley-sim-shots/node_modules BASE=http://127.0.0.1:4317/ node tools/dev/shoot.mjs …`. Overhead views use the scratch script `…/details2/work/above.mjs`, which patches `world.js` in the browser only.
+- The committed `dist/field-guide/structures/index.html` on `preview/next` was already stale: its checklist line (line 8 of the file) lacks a Cheever House text change that is in `tools/faculty-exterior-review.mjs`. Every build rewrites that line. It is not this branch's change, so after each build run the scratch script `…/details2/work/keep-mine.mjs` (restores that one line from 9bb48cd and asserts the pages differ from base only by history paragraphs) before committing. Tell the integrator.
+- WEL.135 The Pines is accepted for `cheever-house` on the evidence in `tools/faculty-exterior-review.mjs` line 15. Beebe's inventory point is 3 cm outside its footprint, hence the one-metre reach.
+- `mass.gov` and `mhc-macris.net` both refuse automated fetches. The per-record MassGIS query link (`inventoryCopy`) was fetched and returned 200.
