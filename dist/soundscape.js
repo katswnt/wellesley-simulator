@@ -8,7 +8,7 @@ import {trainStation} from './train-times.js';
 
 const TAU=Math.PI*2,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 // How loud each voice plays into the master gain. The wind, at .28 of a quiet buffer, sets the scale.
-export const bedLevel={rain:.09,leaves:.05,water:.07,traffic:.06,peepers:.05,crickets:.03};
+export const bedLevel={rain:.09,leaves:.05,water:.07,traffic:.06,peepers:.05,crickets:.03,deep:.08};
 export const callLevel={robin:.1,chickadee:.09,cardinal:.1,dove:.1,goose:.14,hawk:.1,owl:.12,bullfrog:.14,peeper:.06,horn:.16,
   'step-path':.05,'step-grass':.035,'step-boards':.06,'step-snow':.05,'step-indoors':.05};
 // No more than this many voices sound at once, beds included.
@@ -22,11 +22,15 @@ const variants=kind=>voices[kind].loop?1:kind.startsWith('step-')?4:kind==='horn
 // replaced so a scene can be rendered the same way twice; clock gives the present in milliseconds.
 // onSound, if given, is told each call as it is played: its kind and when, in the context's seconds.
 export function createSoundscape({engine,places,random=Math.random,clock=()=>Date.now(),season=null,onSound=null}){
-  const listener={x:0,z:0,yaw:0,speed:0,move:'ground',known:false};
+  const listener={x:0,z:0,yaw:0,speed:0,move:'ground',known:false,under:false};
   const sky={phase:'day',hour:undefined,weather:null};
   const place={},plan={beds:{},calls:{}},made=new Map(),running=new Map(),due={},ends=new Float64Array(maxVoices);
   let year=season??seasonOf(new Date(clock())),fixedSeason=Boolean(season),indoors=false;
-  let stride=.6,leftFoot=false,sinceTick=1,trainsCheckedAt=clock(),seasonCheckedAt=clock(),lastUpdate=0,watch=0;
+  let stride=.6,leftFoot=false,sinceTick=1,trainsCheckedAt=clock(),seasonCheckedAt=clock(),lastUpdate=0,watch=0,indoorStepAt=0;
+  // A footfall and the water around a diver's head are close by. Everything else is a sound of
+  // the open air, which the engine muffles for someone indoors or under water.
+  const out=kind=>kind==='deep'||kind.startsWith('step-')?engine.input:engine.outdoors;
+  const shelter=()=>engine.setShelter(listener.under?'underwater':indoors?'indoors':null);
 
   function bufferFor(context,kind){
     let list=made.get(kind);
@@ -52,7 +56,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     let last=source.connect(level);
     if(dull){const far=context.createBiquadFilter();far.type='lowpass';far.frequency.value=dull;last=last.connect(far);}
     if(context.createStereoPanner){const side=context.createStereoPanner();side.pan.value=clamp(pan,-1,1);last=last.connect(side);}
-    last.connect(engine.input);
+    last.connect(out(kind));
     const start=Math.max(when,now);
     ends[slot]=start+buffer.duration/speed;
     source.onended=()=>last.disconnect();
@@ -83,7 +87,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
         if(freeSlot(now)<0)return;
         const source=context.createBufferSource(),level=context.createGain();
         source.buffer=bufferFor(context,kind);source.loop=true;level.gain.value=0;
-        source.connect(level).connect(engine.input);
+        source.connect(level).connect(out(kind));
         source.start(now,random()*source.buffer.duration);
         running.set(kind,playing={source,level,target:0,until:0});
       }
@@ -103,13 +107,15 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     }
     for(const kind of callers)due[kind]=NaN;
     clearInterval(watch);watch=0;
+    engine.setShelter(null);
   }
   const wait=perMinute=>Math.min(4,-Math.log(1-random()))*60/perMinute;
   function tick(context){
     const now=context.currentTime,present=clock();
     if(!fixedSeason&&present-seasonCheckedAt>600000){year=seasonOf(new Date(present));seasonCheckedAt=present;}
     places.at(listener.x,listener.z,place);
-    soundPlan({place,phase:sky.phase,hour:sky.hour,weather:sky.weather,season:year.name,early:year.early,indoors,afloat:listener.move==='swim'||listener.move==='wade'},plan);
+    soundPlan({place,phase:sky.phase,hour:sky.hour,weather:sky.weather,season:year.name,early:year.early,indoors,afloat:listener.move==='swim'||listener.move==='wade',underwater:listener.under},plan);
+    shelter();
     for(const kind of bedKinds)bed(context,kind,plan.beds[kind]*bedLevel[kind],now);
     for(const kind of callers){
       const perMinute=plan.calls[kind];
@@ -140,6 +146,8 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     const context=engine.context;
     if(!ready()||!listener.known){if(running.size)rest();return;}
     lastUpdate=performance.now();
+    // Indoors the pace is reported only while the visitor moves, so a report that is not renewed lapses.
+    if(indoors&&listener.speed&&context.currentTime-indoorStepAt>.25)listener.speed=0;
     // If the frames stop coming (the walk was left, or a building entered), the beds fade.
     if(!watch){watch=setInterval(()=>{if(performance.now()-lastUpdate>700)rest();},500);watch.unref?.();}
     if(listener.move==='ground'&&listener.speed>.5){
@@ -154,12 +162,27 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     const move=state.active===false?'still':state.move??(state.riding?'ride':'ground');
     if(listener.known&&listener.move==='air'&&move==='ground'&&ready())step(engine.context,true);
     listener.x=state.x;listener.z=state.z;listener.yaw=state.yaw??0;listener.speed=state.speed??0;listener.move=move;listener.known=true;
+    const under=Boolean(state.underwater);
+    if(under!==listener.under){listener.under=under;if(ready())shelter();}
+  }
+  // Inside a building the walker's place on the map stays at the door, the open air is muffled
+  // and nothing calls. Footfalls come from walkIndoors.
+  function setIndoors(value){
+    if(indoors===Boolean(value))return;
+    indoors=Boolean(value);listener.speed=0;listener.under=false;stride=.6;
+    if(indoors&&listener.known)listener.move='ground';
+    if(ready()){shelter();sinceTick=1;}
+  }
+  // Called by the building's own loop with the visitor's pace, in metres a second, on each frame they move.
+  function walkIndoors(speed){
+    if(!indoors)return;
+    listener.speed=speed;listener.move='ground';indoorStepAt=engine.context?.currentTime??0;
   }
   return {update,hear,voice,rest,
     setTime(phase,{weather=null,hour}={}){sky.phase=phase;sky.hour=hour;sky.weather=weather?.kind??null;},
     // The season by name, and whether it is the season's first six weeks. Null goes back to today's date.
     setSeason(name,early=true){fixedSeason=name!=null;year=fixedSeason?{name,early}:seasonOf(new Date(clock()));},
-    setIndoors(value){indoors=Boolean(value);},
+    setIndoors,walkIndoors,
     get plan(){return plan},get sounding(){const now=engine.context?.currentTime??0;let n=running.size;for(const end of ends)if(end>now)n++;return n;},
     dispose(){rest();}};
 }

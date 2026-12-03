@@ -26,7 +26,7 @@ export function seasonOf(date=new Date()){
 const hourOfPhase={day:15.5,dusk:18.75,night:22};
 const birds=['robin','chickadee','cardinal','dove','goose','hawk'];
 export const callers=[...birds,'owl','bullfrog'];
-export const beds=['rain','leaves','water','traffic','peepers','crickets'];
+export const beds=['rain','leaves','water','traffic','peepers','crickets','deep'];
 // Calls a minute on a fine day, by season: spring, summer, autumn, winter.
 const calls={
   robin:[6,4,.8,.2],chickadee:[3,1.5,1.2,1.8],cardinal:[3.5,2,.6,1],dove:[2,2,.6,.2],
@@ -36,9 +36,11 @@ const near=(metres,reach)=>1/(1+(Math.max(0,metres)/reach)**2);
 
 // place is {shore, water, lake, road, woods, loud} from sound-places.js; phase is the campus
 // light ('day', 'dusk' or 'night'); hour is the clock in Wellesley, when it is known;
-// weather is 'rain', 'snow' or nothing; season is one of `seasons`. Fills and returns `out`:
-// `beds`, each bed's strength from 0 to 1, and `calls`, each caller's calls a minute.
-export function soundPlan({place,phase='day',hour,weather=null,season='summer',early=true,indoors=false,afloat=false},out={beds:{},calls:{}}){
+// weather is 'rain', 'snow' or nothing; season is one of `seasons`. indoors is inside a
+// building, afloat is wading or swimming, and underwater is with the head below the surface.
+// Fills and returns `out`: `beds`, each bed's strength from 0 to 1, and `calls`, each caller's
+// calls a minute.
+export function soundPlan({place,phase='day',hour,weather=null,season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
   const clock=Number.isFinite(hour)?hour:hourOfPhase[phase]??hourOfPhase.day,index=Math.max(0,seasons.indexOf(season));
   const night=phase==='night',dusk=phase==='dusk',morning=clock<12,evening=dusk&&!morning;
   const rain=weather==='rain',snow=weather==='snow',warm=season==='spring'||season==='summer';
@@ -48,7 +50,9 @@ export function soundPlan({place,phase='day',hour,weather=null,season='summer',e
   b.rain=rain?(indoors?.3:1):0;
   // Bare branches hardly rustle; dry autumn leaves rustle most.
   b.leaves=outside*place.woods*[.8,1,1.1,.15][index]*(rain?.6:1);
-  b.water=outside*(afloat?1:clamp((10-place.shore)/7,0,1));
+  // Under the surface the lapping gives way to the water's own low rumble.
+  b.water=underwater?0:outside*(afloat?1:clamp((10-place.shore)/7,0,1));
+  b.deep=underwater?1:0;
   const measured=place.loud===null||place.loud===undefined?0:place.loud;
   b.traffic=(indoors?.25:1)*clamp(.75*near(place.road,110)+.45*measured*measured,0,1)*(night?.45:dusk?.9:1)*(snow?.6:1);
   // Peepers sing from the first warm evenings of spring, loudest in the rain.
@@ -67,6 +71,8 @@ export function soundPlan({place,phase='day',hour,weather=null,season='summer',e
   c.owl=night&&!indoors?calls.owl[index]*(.5+place.woods)*(rain?.5:1):0;
   // Bullfrogs call from the water's edge once it is warm.
   c.bullfrog=outside*(warm&&!snow&&(night||evening)?3*near(place.water,45)*(night?.6:1):0);
+  // No bird is heard through the water. The beds that remain are muffled by the engine.
+  if(underwater)for(const kind of callers)c[kind]=0;
   return out;
 }
 
