@@ -35,7 +35,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 
 ## Ship checklist
 
-- [ ] Review the named outdoor spaces around each signature building, starting with Harris Courtyard, Founders Terrace and Alumnae Valley. The [outdoor review](EXTERIOR-NOTES.md#named-outdoor-spaces) records coverage and the next viewpoints. Track each building entrance and the space reached through it.
+- [ ] Review the named outdoor spaces around each signature building, starting with Harris Courtyard, Founders Terrace and Alumnae Valley. The [outdoor review](EXTERIOR-NOTES.md#named-outdoor-spaces) records coverage and the next viewpoints. Track each building entrance and the space reached through it. A local audit tool is in progress with Claude; its results have not been reviewed or shipped.
 
 The published campus-simulator checklist, worked through in December 2026. Done: own first screen (a walking reel), HUD, typeface and touch controls; hoop rolling as the signature mechanic; no copied code, photographs or map tiles; original explorer and bicycle; multiplayer, swing, glide, wall run, double and charged jump and the landmark circuit removed; loading bar; reload notice for a lost graphics context; unofficial statement; `DESIGN.md`; boot check before every deploy; rollback path.
 
@@ -46,7 +46,8 @@ Still open:
 - [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
 - [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
-- [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on.
+- [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
+- [ ] Review the warmer WebGL day, dusk and night palette in PR #46 before shipping it; this lighting change is in review, not in production.
 - [ ] Hoop rolling still needs a human difficulty check, graduation robes and a playable race on the 2D map. In 3D the explorer can take a hoop on foot at the Tupelo start ribbon.
 
 ### Exterior preview priorities
@@ -64,16 +65,17 @@ Still open:
 - [x] Billings Hall rounded window bays, front gable returns and the junction with Schneider. Compared from the same lawn camera as the published build.
 - [x] Kat identified the green doorway at the head of the exterior stair as a second-floor Founders entrance. Her winter photograph records its stone surround.
 - [x] Waban House now follows the multipart roof and south bay. The Washington Street view shows the west porch and gable.
+- [x] Acorns House has a lakeside terrace, stair and screened porch. The 3D and Canvas approaches shipped in #42.
 - [ ] Check the tree-screened sides of East Lodge against a clear contemporary photograph. Its steep roof, porch, grouped bay and gate piers follow historic ground views. Dower’s two-level porch and entrance steps have been restored.
 - [ ] Wellesley College Club. Find a photograph showing the lakeside terrace against an identifiable wall before placing the paving and outdoor furniture.
 
 Continuing Education now has a recessed doorway with a glazed panel, porch posts, a brick landing and grouped windows on its photographed front.
 
-The six reviews account for all 72 unique enterable footprints across 81 directory entries. Of those, 48 have ground-level photo comparisons, three have historic or screened views, 17 have aerial or site evidence, three remain unresolved, and one is an attached alias. Track individual elevations and gaps in coverage even after a footprint has been reviewed.
+The published building-footprint audit and six reviews account for all 72 unique enterable footprints across 81 directory entries. Of those, 48 have ground-level photo comparisons, three have historic or screened views, 17 have aerial or site evidence, three remain unresolved, and one is an attached alias. Track individual elevations and gaps in coverage even after a footprint has been reviewed.
 
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
 - [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry. The Distribution Center's road wall west of its main entrance now follows the College's campus-map photograph (#33). The Pendleton frontage is still to check.
-- [ ] Check the Tower Court lakeside stair, columns and landing, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views.
+- [ ] Check the Tower Court lakeside stair, columns and landing, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views. The Tower Court stair and turning landing passed the public player-eye check and both-direction walk tests in 3D and Canvas (#43); the remaining comparisons keep this item open.
 
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
 
@@ -194,7 +196,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### People and animals
 
-- [ ] Multiplayer: visitors see one another on campus. (It was removed in December 2026 with the copied code; this would be the project's own.)
+- [ ] Multiplayer: visitors see one another on campus. Claude is actively building an original implementation in a local spike with app, HUD and test changes. It is in progress, not reviewed or in production; the earlier copied implementation was removed in December 2026.
 - [ ] Professors and other students on campus.
 - [ ] Townies among them, who shout at the explorer for running past.
 - [ ] More flora and fauna.
@@ -243,7 +245,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 To add when the place each one belongs to is built.
 
 - [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
-- [ ] The 9¾ passage. The owner's Apple Maps Look Around screenshot shows a short paved spur off a cross-path leading to a small arch in a low stone retaining wall, with two narrow arched windows above and to the right. Elm/El Table and Wellesley College Road provide only approximate screenshot context, not surveyed coordinates. Confirm the building side, passage geometry and other end before modeling it; place the trans flag after its visible position is verified.
+- [ ] The 9¾ passage. The owner's Apple Maps Look Around screenshot shows a short paved spur off a cross-path leading to a small arch in a low stone retaining wall, with two narrow arched windows above and to the right. El Table and Wellesley College Road provide only approximate screenshot context, not surveyed coordinates. Confirm the building side, passage geometry and other end before modeling it; place the trans flag after its visible position is verified.
 - [ ] Kat's white dog, somewhere on campus.
 - [ ] The rare books room and the archives in Clapp Library.
 - [x] The carillon plays "America the Beautiful" (words by Katharine Lee Bates, class of 1880). The melody was written out from memory and has not been checked by ear.
