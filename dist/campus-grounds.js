@@ -208,7 +208,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   });
   // Tufts and planting keep off a car park. Surveyed trees do not: the islands in one are real.
   const nearPath=(x,z,margin)=>parkingAt(x,z)||nearWalk(x,z,margin);
-  addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
+  const lakeside=addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
   const updateValley=addValleyPlanting(scene,landHeight,nearPath,isWet);
   const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
   const matte=new T.MeshLambertMaterial({flatShading:true});
@@ -369,6 +369,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       mesh.instanceColor.needsUpdate=true;attribute.needsUpdate=true;
     }
     updateGardens.setSeason?.(progress);
+    lakeside.setSeason(progress);
     // Bare crowns throw a thin shade, and the tufts follow the meadow.
     for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
     // Yellow-green already, they need only half the meadow's turn to go to straw.

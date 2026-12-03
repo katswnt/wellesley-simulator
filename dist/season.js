@@ -70,6 +70,23 @@ export function blossomAt(progress,[first,last]){
   return rise(first-1,first+4,day)*(1-rise(last-5,last+1,day));
 }
 
+// Bulbs, flower beds and reeds through the year, each from 0 to 1. Daffodil leaves push up in
+// late March, the flowers open in the second week of April and are over early in May, and the
+// leaves die back by mid-June. Bed flowers open through May and last into October; the beds
+// stand as dry stalks from mid-November until April. Cattails are green from June to
+// mid-September and brown otherwise. Typical dates for eastern Massachusetts, chosen by hand.
+export function plantingSeason(progress){
+  const day=clamp(progress*DAYS,1,DAYS);
+  const span=(from,full,fading,gone)=>+(rise(from,full,day)*(1-rise(fading,gone,day))).toFixed(4);
+  return {
+    daffodilLeaves:span(dayOf(3,18),dayOf(4,2),dayOf(5,28),dayOf(6,14)),
+    daffodilBloom:span(dayOf(4,6),dayOf(4,14),dayOf(5,2),dayOf(5,10)),
+    bedBloom:span(dayOf(5,6),dayOf(5,30),dayOf(9,18),dayOf(10,14)),
+    bedDormant:+(1-span(dayOf(4,1),dayOf(5,6),dayOf(10,16),dayOf(11,12))).toFixed(4),
+    reedBrown:+(1-span(dayOf(5,1),dayOf(6,5),dayOf(9,12),dayOf(10,20))).toFixed(4)
+  };
+}
+
 // The ground through the year, as multipliers on its summer colours, and the
 // lake. lawn is mown turf: it greens early and lies dormant and tawny from
 // late autumn, never grey. meadow is everything unmown, the wood floor

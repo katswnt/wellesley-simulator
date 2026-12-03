@@ -85,7 +85,10 @@ export function wellesleyInstant(date,hour){
 // and where the sun truly is, below the horizon included, to light it from.
 export function nightSky(date=new Date()){
   const moon=moonPosition(date),sun=sunPosition(date);
-  return {moon:{...moon,direction:skyVector(moon),name:moonPhaseName(moon.phase)},sun:{...sun,direction:skyVector(sun)}};
+  const sunDirection=skyVector(sun);
+  // sunDirection goes with the moon so that its phase is drawn from the date in every light,
+  // a fixed hour included, and never from wherever a preset puts its sun.
+  return {moon:{...moon,direction:skyVector(moon),sunDirection,name:moonPhaseName(moon.phase)},sun:{...sun,direction:sunDirection}};
 }
 
 const dayPhase=altitude=>altitude<CIVIL_TWILIGHT?'night':altitude<LOW_SUN?'dusk':'day';
@@ -94,6 +97,10 @@ export function campusTime(date=new Date()){
   const {altitude,azimuth}=sunPosition(date),flat=cos(altitude);
   return {label:eastern.format(date),hour:clockHour(date),phase:dayPhase(altitude),direction:[flat*sin(azimuth),sin(altitude),-flat*cos(azimuth)]};
 }
+
+// The share of the moon's disc that is lit when it stands in one direction and the sun in
+// another: none with the sun behind it, all of it with the sun opposite.
+export const moonLitShare=(moonDirection,sunDirection)=>(1-moonDirection.reduce((sum,v,i)=>sum+v*sunDirection[i],0))/2;
 
 // How hard the trees and the grass sway, from 0 (still) upward. A calm day is
 // gentle, rain brings gusts, and a reported wind adds to it. Anyone who asks
