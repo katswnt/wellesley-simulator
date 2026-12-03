@@ -42,7 +42,7 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,ground);
   // The chapel approaches and Founders Terrace flight add treads, shoulders and handrails.
-  assert.ok(batch.pos.length/9<3100 && batch.pos.every(Number.isFinite));
+  assert.ok(batch.pos.length/9<4200 && batch.pos.every(Number.isFinite));
 });
 
 test('Founders Terrace main flight follows the 2021 ground profile and reaches the second-floor approach',()=>{
