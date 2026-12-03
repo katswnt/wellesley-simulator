@@ -99,15 +99,10 @@ export async function handleReport(request,{put,get,now=()=>new Date()}={}){
   const record={schema:1,receipt,digest,receivedAt:now().toISOString(),...checked.value,link:formatReportLink(checked.value.position)};
   try{
     const stored=await put(pathname,JSON.stringify(record),{access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:false});
-    if(stored?.pathname!==pathname)throw new Error('Blob returned a different pathname');
-  }catch(error){
-    if(error?.name!=='BlobPreconditionFailedError'||typeof get!=='function'){
-      console.error('Bug report was not stored:',error?.name??'Error');
-      return reply(503,{error:'storage_unavailable'});
-    }
-    // A create-only conflict is a successful retry only when the private blob
-    // really holds this exact validated report. A digest collision or read
-    // failure never claims success and never exposes the stored content.
+    if(stored?.pathname!==pathname)return reply(503,{error:'storage_unavailable'});
+  }catch{
+    // A create-only collision and a lost write response can use different SDK
+    // errors. In either case only a private read of this exact report proves delivery.
     try{
       const existing=await get(pathname,{access:'private',useCache:false});
       if(!existing?.stream||existing.blob?.size>REPORT_BODY_MAX+2048)throw new Error('Missing or oversized prior report');

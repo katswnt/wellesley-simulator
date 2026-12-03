@@ -138,6 +138,15 @@ test('a lost response retries to the same private report and receipt',async()=>{
   assert.deepEqual(reportIdentity(validateReport(good()).value),reportIdentity(validateReport(good()).value));
 });
 
+test('a retry recovers a stored receipt when Blob reports a generic write error',async()=>{
+  const store=storage(),first=await run(request(good()),store);
+  store.put=async()=>{throw new Error('Could not create blob');};
+  const retry=await run(request(good()),store);
+  assert.equal(retry.status,200);
+  assert.equal(retry.body.receipt,first.body.receipt);
+  assert.equal(store.objects.size,1);
+});
+
 test('a conflict is acknowledged only after matching the private stored digest',async()=>{
   const store=storage(),first=await run(request(good()),store),path=receiptPath(first.body.receipt);
   const prior=JSON.parse(store.objects.get(path));
