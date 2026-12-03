@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../dist/vendor/three.module.min.js';
 import {createGame} from '../dist/game.js';
+import {jumpSpeed} from '../dist/jump-physics.js';
 import {clockText} from '../dist/hoop-activity.js';
 import {createHoopRolling} from '../dist/hoop-map.js';
 import {geo} from '../dist/map-data.js';
@@ -192,16 +193,16 @@ test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and B
   assert.ok(Math.abs(game.state.yaw+.2)<1e-9);
   point(pad,'pointerup',3,centre[0],centre[1]-reach);tick(game,40);assert.ok(game.state.speed<.1);
   // Jump is a plain tap: it leaves the ground on the press, once, however long the key is held.
-  tap(jump,6);assert.ok(game.state.airborne);assert.equal(game.state.vy,6.6);
-  tap(jump,14);assert.equal(game.state.vy,6.6,'a second tap in the air adds nothing');
+  tap(jump,6);assert.ok(game.state.airborne);assert.equal(game.state.vy,jumpSpeed);
+  tap(jump,14);assert.equal(game.state.vy,jumpSpeed,'a second tap in the air adds nothing');
   tick(game,80);assert.equal(game.state.airborne,false);
   let peak=0;
-  point(jump,'pointerdown',7,350,400);assert.equal(game.state.vy,6.6,'the press itself jumps');
+  point(jump,'pointerdown',7,350,400);assert.equal(game.state.vy,jumpSpeed,'the press itself jumps');
   for(let i=0;i<120;i++){tick(game,1);peak=Math.max(peak,game.state.y);}
   assert.equal(game.state.airborne,false,'a key held for two seconds has landed again');
   point(jump,'pointerup',7,350,400);assert.equal(game.state.airborne,false,'the release does nothing');
   for(let i=0;i<60;i++){tick(game,1);peak=Math.max(peak,game.state.y);}
-  assert.ok(peak>1.1&&peak<1.3,'a held key is one ordinary jump, got '+peak);
+  assert.ok(peak>1.2&&peak<1.3,'a held key is one ordinary jump, got '+peak);
   point(jump,'pointerdown',9,350,400);tick(game,80);point(jump,'pointercancel',9,350,400);
   tick(game,2);assert.equal(game.state.airborne,false);
   game.pause();tap(jump,10);assert.equal(game.state.airborne,false,'no jump while paused');game.resume();
@@ -237,11 +238,18 @@ test('3D bike pedals straight, steers progressively and brakes on the pad while 
   game.dispose();
 });
 
-test('2D map: the pad rides the bike along its heading while a drag pans and two fingers zoom',()=>{
-  const {host,point,parts,rootClasses}=phone(),{game,world}=createMapGame(host,emptyMap);
-  game.start({x:0,z:0,yaw:0});game.toggleBike();
+test('2D map: a touch jump lands, and the movement pad can steer a bike',()=>{
+  const {host,point,tap,parts,rootClasses}=phone(),{game,world}=createMapGame(host,emptyMap);
+  game.start({x:0,z:0,yaw:0});
   const canvas=host.children[0],{layer,pad,keys}=parts(host);
-  assert.equal(layer.hidden,false);assert.equal(keys.length,0);assert.equal(rootClasses.has('touch-controls'),false);
+  assert.equal(layer.hidden,false);
+  assert.deepEqual(keys.map(key=>key.textContent),['Jump']);
+  assert.ok(rootClasses.has('touch-controls'));
+  tap(keys[0],1);tick(game,20);
+  assert.ok(game.state.airborne&&game.state.y>1.2);
+  tap(keys[0],2);tick(game,40);
+  assert.equal(game.state.airborne,false,'tapping again in air still lands');
+  game.toggleBike();
   point(pad,'pointerdown',1,centre[0]+1,centre[1]-45);
   tick(game,100);assert.ok(game.state.z>2);assert.ok(Math.abs(game.state.x)<.01);
   point(canvas,'pointerdown',2,290,390);point(canvas,'pointermove',2,320,390);

@@ -37,9 +37,10 @@ export function jewettLandingHeight(ground,px,pz){
   const blend=Math.min(1,Math.max(0,(-1.5-s)/5.5));
   return 47.625+(ground(px,pz)+.145-47.625)*blend;
 }
-export function jewettStairBarrier(px,pz,feet=-Infinity){
-  if(px<-86||px>-66||pz<-24||pz>-6)return false;
+export function jewettStairGuardTop(px,pz){
+  if(px<-86||px>-66||pz<-24||pz>-6)return -Infinity;
   const s=(px-x)*dx+(pz-z)*dz,v=-(px-x)*dz+(pz-z)*dx;
-  if(s>=-.75&&s<=12.2&&Math.abs(Math.abs(v)-(half+.13))<.40&&feet<jewettCopingHeight(s))return true;
-  return feet<48.48&&Math.abs(s+.65)<.48&&jewettPosts.some(([bx,bz])=>(px-bx)**2+(pz-bz)**2<.48**2);
+  if(s>=-.75&&s<=12.2&&Math.abs(Math.abs(v)-(half+.13))<.40)return jewettCopingHeight(s);
+  if(Math.abs(s+.65)<.48&&jewettPosts.some(([bx,bz])=>(px-bx)**2+(pz-bz)**2<.48**2))return 48.48;
+  return -Infinity;
 }

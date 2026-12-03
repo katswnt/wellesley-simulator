@@ -4,6 +4,7 @@ import {saveOutfit} from './explorer-outfit.js';
 import {createTouchInput} from './touch-input.js';
 import {bikeControls} from './bike-input.js';
 import {createParkour} from './parkour.js';
+import {jumpSpeed,jumpGravity} from './jump-physics.js';
 import {createWaterState,waterSpeed} from './swimming.js';
 import {createWaterTrail} from './water-trail.js';
 import {loadMovementSettings, saveMovementSettings, movementDefaults, assignBinding} from './movement-settings.js';
@@ -224,7 +225,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     if (parkour.mode!=='air') return;
     if (avatar.riding) avatar.hop();
     else if (!airborne) {
-      jumpVelocity = 6.6;
+      jumpVelocity = jumpSpeed;
       airborne = true;
       notify();
     }
@@ -353,8 +354,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
         const floor=parkour.support(pos.x,pos.z,Math.max(pos.y,previous.y));
         if (!airborne && !waterState.swimming && previous.y-floor>.45) airborne=true;
         if (airborne) {
-          jumpVelocity-=18*dt;
-          pos.y+=jumpVelocity*dt;
+          pos.y+=(jumpVelocity-.5*jumpGravity*dt)*dt;
+          jumpVelocity-=jumpGravity*dt;
           if(pos.y<=floor){pos.y=floor;jumpVelocity=0;airborne=launched=false;}
         } else if(!waterState.swimming)pos.y=floor;
         const water=waterAt(pos.x,pos.z,pos.y);
