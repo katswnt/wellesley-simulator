@@ -48,6 +48,10 @@ These are drawn but stay closed:
 
 The canvas walking map in `walk-map.js` has its own collision and does not read the Jewett colonnade or the porch records.
 
+## Hazard Quad and Green–Founders
+
+Chromium walked the eight Hazard Quad lawn arches, the covered gallery, the pedestrian gate and all four Green–Founders routes in both directions in WebGL and Canvas. The checks also used the keyboard and touch pad at a lawn arch, the gate and a segment of the bent pointed passage. The Canvas map now draws and blocks the Quad's turret shafts and northern flues, and keeps the same 35 cm clearance as WebGL beside the Quad masonry and Green–Founders jambs. The regression compares the turret surrounds, pier edges and pointed passage jambs with the 3D walking rules.
+
 ## Reproducing the audit
 
 Use a public OpenStreetMap XML map extract covering the campus, Node and Python with GDAL/OGR and GEOS. The script accepts overlapping extracts and merges ways by OSM ID. It combines the campus polygon with directory footprints, preserves courtyard holes, and reports independently for the OSM network and the simulator’s simplified network. Positive tunnel or covered tags are checked even when a line misses a roof. The pedestrian and service filter also considers tracks, steps, cycleways, residential and unclassified approaches. Explicit restrictions are respected unless a way explicitly allows pedestrians. All source-map coordinates and derived distances are approximate.
