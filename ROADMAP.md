@@ -107,7 +107,7 @@ In order:
 - [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
 - [x] Wang Campus Center: the valley approach now shows the projecting folded eave and three angled glazed bays. The field-guide viewpoint faces the photographed elevation (#52).
 - [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back. The north, west and east gable ends now have a traceried window over their doors, between stepped buttresses (`dist/houghton-steeple.js`). The flanks, the viewpoint and the notes entry are unchanged.
-- [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.
+- [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
 - [ ] Hoop rolling: move the start and finish to what the College's page says, once read.
 - [ ] Then the rest of the main-campus buildings in the notes' order, and the field guide thumbnails, which still show old views.
