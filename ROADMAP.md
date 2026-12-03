@@ -99,12 +99,12 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 
 ### Next up
 
-The exterior work list is `EXTERIOR-NOTES.md`, which compares each building with photographs. Done from it so far: Alumnae Hall's gable, bays and piers (built from the description, not yet checked against the photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
+The exterior work list is `EXTERIOR-NOTES.md`, which compares each building with photographs. Done from it so far: Alumnae Hall's lawn front and three-bay arcade (compared with the College photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
 
 In order:
 
 - [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
-- [ ] Check Alumnae Hall's gable width and height against the photograph and correct them.
+- [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
 - [ ] Wang Campus Center: the cantilevered roof and the canted bays.
 - [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back. The north, west and east gable ends now have a traceried window over their doors, between stepped buttresses (`dist/houghton-steeple.js`). The flanks, the viewpoint and the notes entry are unchanged.
 - [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.

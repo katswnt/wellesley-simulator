@@ -590,8 +590,6 @@ The first reference pass recorded no north coverage. Its nearest panorama was a 
 
 ## Diana Chapman Walsh Alumnae Hall
 
-You flagged this facade as wrong. It is, and the specific omissions are below.
-
 **References**
 - [College campus map](https://www.wellesley.edu/ajax/campus-map/drawer/diana-chapman-walsh-alumnae-hall) — the arcaded front square on, in sunlight; date unknown. The decisive reference.
 - [Commons, 12 April 2014](https://commons.wikimedia.org/wiki/File:Alumnae_Hall,_Wellesley_College,_Wellesley_MA.jpg) — the **opposite** side, above the Hay Outdoor Theatre steps, by John Phelan, CC BY-SA 3.0.
@@ -599,36 +597,9 @@ You flagged this facade as wrong. It is, and the specific omissions are below.
 
 **Viewpoint compared:** `?facade=alumnae-hall`, which looks west-north-west at the arcaded front — the same face as the College photograph.
 
-**Differences, biggest first**
+**Lawn-front comparison, December 2026.** The three arch centres in the College photo are about 69 pixels apart. The roof pediment spans about 335 pixels along its base and rises 79 pixels. Using the modeled 3.43 m arch spacing gives a 16.8 m pediment with a 3.95 m rise. Its previous 12 m span and 6.2 m rise made a much sharper peak. The stone cornice and shield, three upper windows with a small central oculus, two flanking brick pavilions and three glazed entrances follow the same photograph. The lawn view and the oblique path approach were checked in the player.
 
-1. **The central gable is missing entirely.** Above the three bay windows the
-   real building rises into a tall triangular pediment, its field filled with
-   diamond-pattern (diaper) brickwork and carrying a carved stone cartouche near
-   the apex. In the simulator the centre bay simply stops at a flat brick
-   parapet: no gable, no patterned brick, no cartouche. This is the single
-   biggest reason the facade does not read as Alumnae Hall.
-2. **The roof is a jagged grey mass.** Behind the parapet the simulator draws a
-   dark grey form rising about a full storey, with four or five irregular
-   saw-tooth peaks across the building's width. The real roof is low and barely
-   visible from the lawn — almost nothing shows above the pediment. The drawn
-   shape looks like an unresolved survey artefact rather than a roof.
-3. **The three centre windows are flat rectangles.** Each real opening is a
-   projecting two-storey bay window under a carved stone pediment — triangular
-   on the outer two, segmental on the centre — subdivided by mullions and
-   transoms into many small panes. The simulator draws three flush rectangular
-   windows, each a plain three-by-two pane grid, with no surround, no projection
-   and no pediment.
-4. **No chequered quoining on the centre piers.** The two piers flanking the
-   central bay carry a bold chequerboard of pale stone and red brick running
-   their full height from the arcade cornice to the gable, each capped by a small
-   stone gablet. The simulator draws them as plain brick.
-5. **The row of small windows and the oculus is missing.** Between the bay-window
-   pediments and the gable the real wall carries four small rectangular windows
-   and a round oculus on the centre line. The simulator leaves that band blank.
-
-**What matches:** the three round-arched openings of the arcade and their proportions, the balcony railing above them, the brick colour, the two-bay flanking wings, the overall three-storey massing, and the patches of climbing foliage beside the arcade.
-
-**Confidence:** high. The College's own photograph shows this face square on in good light, and the Street View panoramas on the east and south-east agree with it.
+The window recesses, pediment depth, carving and overall dimensions are approximate. The [opposite-side photo](https://commons.wikimedia.org/wiki/File:Alumnae_Hall,_Wellesley_College,_Wellesley_MA.jpg) shows the theatre side, which still uses the surveyed roof. The arcade entrances remain subject to the exterior-preview limit.
 
 ---
 
@@ -637,8 +608,7 @@ You flagged this facade as wrong. It is, and the specific omissions are below.
 If the entries were worked in order of how much each would change the
 simulator's likeness, I would start here:
 
-1. **Alumnae Hall** — add the central gable with its cartouche, and work out
-   where the jagged grey roof mass comes from. Two changes, large effect.
+1. **Alumnae Hall** — the central gable, cartouche and arcade front have since been checked against the College photo and corrected.
 2. **Dormers and roof pitch across the Collegiate Gothic halls** — Tower Court,
    Hazard Quadrangle and Green Hall all share the same two faults: no dormers in
    the long roof slopes, and roofs too shallow. One fix likely serves all three.
