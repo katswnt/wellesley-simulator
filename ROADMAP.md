@@ -79,7 +79,7 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 ### Bug fixes
 
 - [ ] Founders Terrace south stair ends at a blank wall. The original test stopped on the stair. Check a walk from the lower path to the terrace and its doorway, and verify the landings and stonework against the same ground view.
-- [ ] A rectangular gap appears beside the pointed arch on the path behind Green Hall. Verify both sides of the wall and both directions through the arch.
+- [x] Closed the extra opening under the window beside Green Hall’s pointed arch and filled the gap in the paving at the driveway junction. Checked the wall from the approach and walked the passage in both directions.
 
 - [ ] Carillon replay sometimes goes silent after the first ring (owner report). Chromium and macOS WebKit 26.5 produced an audio signal after a manual stop and after the tune finished, using clicks and emulated touch at the tower. The original device and sequence remain unverified.
 
