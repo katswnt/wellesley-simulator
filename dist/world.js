@@ -45,6 +45,7 @@ import {roomBuildings} from './room-buildings.js';
 import {classroomObstacles} from './garden-classroom-plan.js';
 import {addGardenClassroom,addWoodlandLabyrinth} from './garden-classroom.js';
 import {campusStairHeight,stairBarrier} from './campus-stairs.js';
+import {walkingClearance} from './walk-geometry.js';
 import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWalkingFootprint,wangBlocks,wangUndercroft,jewettColonnade,porchPassage,porchHeight} from './campus-passages.js';
 
 const white=new T.Color(1,1,1);
@@ -101,7 +102,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }
-  function solid(x,z,margin=.35,feet) {
+  function solid(x,z,margin=walkingClearance,feet) {
     if(clubBridgeBarrier(x,z,margin,feet)||batesCourtyardBarrier(x,z,margin,feet)||acornsTerraceBarrier(x,z,feet,ground)||harambeeEntryBarrier(x,z,feet,ground)||dowerPorchBarrier(x,z,feet,ground)||garageEntryBarrier(x,z,feet)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin)||mcafeePierBarrier(x,z,margin))return true;
     if(x> -321&&x< -271&&z>149&&z<166&&spoonholders.some(site=>
       site.railAt(x,z)&&(feet??-Infinity)<hAt(...site.a)+1.24))return true;
@@ -109,7 +110,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
     return buildings.at(x,z).some(b=>((b!==arcadeDeck&&b!==arcadeGateHeader)||(feet??-Infinity)+1.6>b.soffit)&&(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
   }
   function canTraverse(x,z,feet) {
-    return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,.35,feet)&&!stairBarrier(ground,x,z,feet);
+    return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,walkingClearance,feet)&&!stairBarrier(ground,x,z,feet);
   }
   // Trees, props and grass keep out of covered floors as they do out of walls.
   const rooted=(x,z,margin)=>solid(x,z,margin)||batesCourtyardPaving(x,z)||acornsTerracePaving(x,z)||harambeeEntryPlanting(x,z)||harambeeEntryPaving(x,z)||dowerPorchPaving(x,z)||garageEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||persephoneCourtContains(x,z,margin)||quadFloor(x,z,ground)!==null||jewettColonnade(x,z)||porchPassage(x,z)||wabanPorchPassage(x,z)||mcafeeCourtPassage(x,z)||wangUndercroft(x,z);
