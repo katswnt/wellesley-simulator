@@ -67,8 +67,8 @@ function maker(swap={}){
   function wake(z,y,reach=2.3){
     as(WAKE,[0,y,z]);
     for(const side of [1,-1]){
-      const a=[side*.05,y,z],b=[side*.09,y,z],c=[side*.44*reach,y,z-reach],d=[side*.37*reach,y,z-reach];
-      tri(a,b,c,'#d3e6de');tri(a,c,d,'#d3e6de');
+      const a=[side*.05,y,z],b=[side*.08,y,z],c=[side*.42*reach,y,z-reach],d=[side*.39*reach,y,z-reach];
+      tri(a,b,c,'#9fcfc6');tri(a,c,d,'#9fcfc6');
     }
   }
   function geometry(){
@@ -101,12 +101,12 @@ function goose(){
 }
 
 function swan(){
-  const m=maker(),white='#f3f0e8',shade='#dcd8cd';
+  const m=maker(),white='#fbfaf6',shade='#e6e4dc';
   m.tube([[-.52,.2,.02,.02,white],[-.4,.15,.14,.1,white,shade],[-.16,.15,.22,.18,white,shade],
     [.1,.11,.21,.15,white,shade],[.3,.1,.14,.11,white,shade],[.4,.11,.07,.07,white]],6);
   const base=[0,.12,.38],tip=[0,.77,.43];
   m.as(NECK,base);
-  m.tube([[.38,.12,.06,.06,white],[.48,.3,.045,.045,white,shade],[.455,.5,.038,.038,white,shade],[.41,.66,.036,.036,white,shade],[.43,.76,.037,.04,white]],4);
+  m.tube([[.36,.12,.075,.075,white],[.5,.27,.055,.055,white,shade],[.5,.45,.046,.046,white,shade],[.42,.62,.042,.042,white,shade],[.4,.72,.04,.042,white,shade],[.43,.77,.04,.042,white]],5);
   m.headOn(base,tip,.5);
   m.tube([[.4,.785,.036,.036,white],[.5,.775,.044,.042,white],[.555,.75,.03,.027,'#1d1b1a'],[.6,.735,.026,.016,'#e0732a'],[.69,.7,.012,.008,'#e0732a']],4);
   m.wake(-.42,.012,3);
@@ -116,7 +116,7 @@ function swan(){
 function mallard(){
   // The drake's colours, each with the hen's in its place.
   const green='#1f5b3c',collar='#e9e6dc',chest='#6b3b28',grey='#bcb8ae',back='#8d857a',stern='#1f1e1d',bill='#d8b63a',wing='#7b746a',blue='#30508f';
-  const m=maker({[green]:'#6f5438',[collar]:'#9a7a55',[chest]:'#93714c',[grey]:'#a3835c',[back]:'#7b5f41',[stern]:'#6b5238',[bill]:'#b9783a',[wing]:'#775c40'});
+  const m=maker({[green]:'#6b5a48',[collar]:'#96846c',[chest]:'#8c7860',[grey]:'#9c8a72',[back]:'#75634f',[stern]:'#655544',[bill]:'#a8773f',[wing]:'#6f5e4b'});
   m.tube([[-.21,.17,.012,.008,stern],[-.14,.15,.06,.045,stern,collar],[-.04,.135,.095,.075,back,grey],
     [.08,.14,.095,.075,back,grey],[.16,.165,.07,.06,chest],[.2,.19,.04,.04,chest]],6);
   const base=[0,.185,.19],tip=[0,.255,.21];
@@ -151,13 +151,13 @@ function heron(){
 }
 
 function squirrel(){
-  const m=maker(),grey='#8b867e',belly='#e6e2d8';
+  const m=maker(),grey='#8a8b8c',belly='#ebe9e2',brush='#a3a4a4',under='#7b7c7d';
   m.tube([[-.115,.06,.02,.02,grey],[-.07,.07,.046,.046,grey,belly],[.02,.064,.038,.04,grey,belly],[.085,.072,.03,.032,grey,belly],
     [.13,.086,.03,.03,grey,belly],[.165,.076,.013,.013,grey]],5);
   m.pair([[.016,.105,.115],[.03,.135,.105],[.026,.1,.095]],grey);
   m.as(TAIL,[0,.075,-.1]);
-  m.tube([[-.1,.075,.02,.02,'#9d988f','#77726b'],[-.175,.125,.04,.04,'#9d988f','#77726b'],[-.18,.23,.05,.045,'#9d988f','#77726b'],
-    [-.12,.3,.04,.035,'#9d988f','#77726b'],[-.06,.31,.012,.012,'#9d988f']],4);
+  m.tube([[-.1,.075,.022,.022,brush,under],[-.18,.11,.045,.045,brush,under],[-.21,.2,.06,.055,brush,under],
+    [-.17,.3,.058,.05,brush,under],[-.09,.34,.04,.035,brush,under],[-.04,.32,.012,.012,brush]],4);
   m.as(LEG_A,[0,.05,.07]);
   m.pair([[.03,.06,.085],[.03,.06,.055],[.034,0,.095]],grey);
   m.as(LEG_B,[0,.05,-.06]);
@@ -183,9 +183,10 @@ function hawk(){
   m.tri([0,0,-.1],[.13,0,-.36],[-.13,0,-.36],rufous);
   m.tri([.04,0,-.1],[.13,0,-.36],[0,0,-.1],rufous);m.tri([-.04,0,-.1],[0,0,-.1],[-.13,0,-.36],rufous);
   const pivot=[.07,.01,.04];
-  m.pair([[.07,.01,.14],[.36,.01,.18],[.36,.01,-.13],[.07,.01,-.1]],[edge,pale],[WING_L,WING_R],pivot);
-  m.pair([[.36,.01,.18],[.58,.01,.13],[.56,.01,-.11],[.36,.01,-.13]],[pale,pale],[WING_L,WING_R],pivot);
-  m.pair([[.58,.01,.13],[.67,.01,.05],[.66,.01,-.05],[.56,.01,-.11]],[tip,tip],[WING_L,WING_R],pivot);
+  m.pair([[.07,.01,.14],[.38,.01,.2],[.38,.01,-.13],[.07,.01,-.1]],[pale,pale],[WING_L,WING_R],pivot);
+  m.pair([[.07,.012,.14],[.38,.012,.2],[.3,.012,.12]],edge,[WING_L,WING_R],pivot);
+  m.pair([[.38,.01,.2],[.62,.01,.15],[.6,.01,-.11],[.38,.01,-.13]],[pale,pale],[WING_L,WING_R],pivot);
+  m.pair([[.62,.01,.15],[.74,.01,.06],[.72,.01,-.05],[.6,.01,-.11]],[tip,tip],[WING_L,WING_R],pivot);
   return m.geometry();
 }
 
@@ -205,14 +206,14 @@ function cottontail(){
 
 function turkey(){
   const m=maker(),bronze='#3b2e25',wing='#5d4b3b',under='#2a211c',skin='#8795a8',red='#a8443a',leg='#a3766a';
-  m.tube([[-.45,.36,.03,.012,'#8a5a34'],[-.3,.46,.1,.05,bronze,under],[-.15,.55,.17,.15,wing,under],
-    [.05,.56,.18,.17,bronze,under],[.2,.56,.13,.13,bronze,under],[.28,.6,.06,.06,bronze]],6);
-  const base=[0,.6,.27],tip=[0,.86,.33];
+  m.tube([[-.52,.27,.1,.012,'#8a5a34'],[-.36,.36,.13,.05,bronze,under],[-.18,.44,.19,.17,wing,under],
+    [.04,.45,.2,.19,bronze,under],[.2,.46,.15,.15,bronze,under],[.29,.51,.07,.07,bronze]],6);
+  const base=[0,.51,.27],tip=[0,.79,.335];
   m.as(NECK,base);
-  m.tube([[.27,.6,.05,.05,bronze],[.33,.74,.028,.028,skin,red],[.33,.86,.024,.024,skin]],4);
+  m.tube([[.27,.51,.058,.058,bronze],[.33,.66,.036,.036,skin,red],[.335,.79,.028,.028,skin]],4);
   m.headOn(base,tip,.35);
-  m.tube([[.31,.875,.026,.026,skin],[.36,.88,.028,.026,skin,red],[.4,.87,.012,.01,'#c9b68a'],[.43,.86,.003,.003,'#c9b68a']],4);
-  m.legs([.07,.44,0],[.07,0,-.01],.014,leg,.07);
+  m.tube([[.31,.805,.03,.03,skin],[.365,.81,.032,.03,skin,red],[.405,.8,.014,.012,'#c9b68a'],[.44,.79,.003,.003,'#c9b68a']],4);
+  m.legs([.08,.31,0],[.08,0,-.01],.02,leg,.08);
   return m.geometry();
 }
 
