@@ -5,7 +5,7 @@ Branch `wip/terrain`, cut from `preview/next`, in the worktree `.claude/worktree
 Scratch: `/private/tmp/claude-501/-Users-kathrynswint-wellesley-simulator/4cf7ce38-e23f-435a-9d09-63c3d12eb98c/scratchpad/terrain2/`
 (scripts in `scripts/`, vendor tiles in `tiles/`, before/after screenshots in `shots0/` and `shots/`, sheets `cmp*.png`, the unswapped map in `map-before-swap.js`, baseline `dist/` in `before/`, the staged grid before the dining-roof refill in `terrain-2m.before-refill.i16`).
 
-## Done (all 431+ tests pass at commit 1eec49b)
+## Done
 
 - **Cross-check (step 1), no restage.** Staged grid minus vendor 0.5 m bare-earth tiles: open land median 0.01 m, 95th percentile 0.08 m; under building outlines 0.04 / 0.24 m; other interpolated nodes 0.06 / 0.57 m. Registration in place at 0.25 m. Hand-set heights within 0.15 m: 84 (2 m grid), 90 (0.5 m tiles), 87 (1 m), so no 1 m inset. Vendor water levels differ from the map's: Paintshop Pond 35.39 m against 35.80 m, Ice House Pond 36.47 m against 36.70 m; 1,232 nodes north-west of Ice House Pond (x −975, z −477) are unmapped water standing about 1 m high.
 - **Packing (step 2).** One character a node. Shipped `map-data.js` 1,109,080 → 1,975,555 bytes raw, 310,998 → about 767,000 Brotli; the grid alone 881,008 raw, 459,656 Brotli. Test suite 11.3 s → 10.7 s wall.
@@ -21,10 +21,7 @@ Scratch: `/private/tmp/claude-501/-Users-kathrynswint-wellesley-simulator/4cf7ce
 
 ## Left
 
-1. Step 6: add Shafer's west stair foot and threshold to `survey/hand-set-heights.json`, update the Stone-Davis row, list the overrides kept (Founders bank patch: median 0.05 m from the new ground, worst 0.22 m, kept).
-2. Screenshots: phone-sized view, long view for distant paths, Houghton, Founders, Jewett, lake shore after the last changes.
-3. Docs: terrain paragraphs of DATA-SOURCES.md; status, ceilings table and known faults in SURVEY-REBUILD.md. Not ROADMAP.md.
-4. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`. Stop the servers on ports 4311 and 4321.
+Nothing. `npm run check` passes (437 tests, build, release check). Steps 6 and 7 are done: `survey/hand-set-heights.json` has Shafer's stair (152 rows), no override was retired, and DATA-SOURCES.md and SURVEY-REBUILD.md are updated. Screenshots were compared with the baseline at 1280 × 720 and 390 × 844. The two preview servers are stopped.
 
 ## Known faults to report, not fixed here
 
