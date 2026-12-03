@@ -1,6 +1,6 @@
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
-import {contains} from './landscape-kit.js';
+import {contains} from './campus-passages.js';
 
 // Class-2 USGS 2021 ground medians in a small strip around the photographed
 // stair (metres, campus x/z). The campus-wide DEM is 15 m per cell and blurs
@@ -175,7 +175,7 @@ export function stairBarrier(ground,x,z,feet=-Infinity) {
     const q=point(p,s,Math.sign(v)*(p.width/2-.02));
     const walked=campusStairHeight(ground,...q),land=ground(x,z);
     if(p===wang && s<6.6 && feet<walked+.88)return true;
-    if(p===foundersTerraceStair&&s<=14.4&&feet<walked+.90)return true;
+    if(p===foundersTerraceStair&&s>=0&&s<=14.4&&feet<walked+.90)return true;
     if(p.cut && Math.abs(walked-land)>.48 && feet<Math.max(walked,land)-.15)return true;
   }
   return false;

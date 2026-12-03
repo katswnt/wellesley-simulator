@@ -138,7 +138,7 @@ test('a touch walk climbs and descends the measured flights continuously at 30 H
       }
       assert.ok(direction*(station-goal)>=0,'Founders stair walk reaches both ends');
     }
-    const lower=[[-1.55,105.5],[-1.55,101],[-1.55,94],[-1.55,87],[-1.55,84]];
+    const lower=[[-3.65,105.58],[-1.55,103],[-1.55,101],[-1.55,94],[-1.55,87],[-1.55,84]];
     const door=[[0,84],[2.2,80],[3.2,77.5],foundersTerraceEntrance.arrival];
     const west=[[-4,86],[-8,83.8],[-15,80],[-23,77]];
     function follow(points){

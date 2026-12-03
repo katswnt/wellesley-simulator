@@ -61,7 +61,7 @@ Still open:
 - [x] Harambee House front landing, stairs, planting and side rails. Both renderers pass the approach checks.
 - [x] Collins Cinema café tables and chairs beside the planted bed. The signed corner, glazing, canopy and Davis stair are in the released model.
 - [x] Billings Hall rounded window bays, front gable returns and the junction with Schneider. Compared from the same lawn camera as the published build.
-- [ ] Identify the snowy Academic Quad doorway from another angle. The separate south approach to Founders Terrace needs the placement and destination correction recorded under Bug fixes.
+- [x] Kat identified the green doorway at the head of the exterior stair as a second-floor Founders entrance. Her winter photograph records its stone surround.
 - [x] Waban House now follows the multipart roof and south bay. The Washington Street view shows the west porch and gable.
 - [ ] Check the tree-screened sides of East Lodge against a clear contemporary photograph. Its steep roof, porch, grouped bay and gate piers follow historic ground views. Dower’s two-level porch and entrance steps have been restored.
 - [ ] Wellesley College Club. Find a photograph showing the lakeside terrace against an identifiable wall before placing the paving and outdoor furniture.
@@ -78,7 +78,7 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 
 ### Bug fixes
 
-- [ ] Founders Terrace south stair ends at a blank wall. The original test stopped on the stair. Check a walk from the lower path to the terrace and its doorway, and verify the landings and stonework against the same ground view.
+- [x] Rebuilt the south stair to the green second-floor Founders door. A keyboard-and-mouse walk from the lower path reaches the door, triggers the exterior-preview notice, and returns to the path. The exact threshold height and tread counts are estimates.
 - [x] Closed the extra opening under the window beside Green Hall’s pointed arch and filled the gap in the paving at the driveway junction. Checked the wall from the approach and walked the passage in both directions.
 
 - [ ] Carillon replay sometimes goes silent after the first ring (owner report). Chromium and macOS WebKit 26.5 produced an audio signal after a manual stop and after the tune finished, using clicks and emulated touch at the tower. The original device and sequence remain unverified.
