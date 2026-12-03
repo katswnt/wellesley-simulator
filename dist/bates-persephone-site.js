@@ -1,5 +1,5 @@
-// The stone work sits in the grass outside Bates's north entrance, off the
-// service drive. Shared by the 3D walk and the lightweight canvas walk.
+// The stone work sits on brick paving in the Bates court. The coordinate is
+// approximate; this site is shared by the 3D and lightweight canvas walks.
 export const persephoneSite={x:444,z:155,radius:.83};
 export const persephoneBlocks=(x,z,margin=0)=>
   Math.hypot(x-persephoneSite.x,z-persephoneSite.z)<persephoneSite.radius+margin;
