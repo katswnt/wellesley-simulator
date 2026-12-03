@@ -141,7 +141,7 @@ In order:
 ### Buildings
 
 - [ ] French House (La Maison Française), built accurately: from the paved forecourt, the asymmetric brown roof, chimney and projecting windows of the College's October 2017 photograph; then the carriage house against its own references. [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
-- [ ] Butler Boathouse docks.
+- [ ] Butler Boathouse: the North and South platforms and bank approaches are already modeled from the 2025 orthophoto (`dist/butler-waterfront.js`, `dist/butler-docks.js`; `4293271`). Compare their proportions and arrangement against ground photographs.
 - [ ] College-owned buildings off the main campus get the same treatment as those on it. Review each at street level against a dated photograph: outline, roof, windows, entrance, paths and planting.
 
 ### Grounds
@@ -205,7 +205,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### People and animals
 
-- [ ] Multiplayer: visitors see one another on campus. An original local spike at `e1fa3e9` is unmerged and based on #42; four transport-independent tests pass. Its local-only transport uses BroadcastChannel. The current CSP does not allow its signaling relays, and a remote two-device connection has not been verified. The earlier copied implementation was removed in December 2026.
+- [ ] Multiplayer: visitors see one another on campus. An original local spike at `e1fa3e9` is unmerged and based on #42; four transport-independent tests pass. A local two-tab BroadcastChannel check passed arrival, keyboard movement and departure, but an outfit change sent no new outfit message to the other tab. The current CSP does not allow its signaling relays, and a remote two-device connection has not been verified. The earlier copied implementation was removed in December 2026.
 - [ ] Professors and other students on campus.
 - [ ] Townies among them, who shout at the explorer for running past.
 - [ ] More flora and fauna.
