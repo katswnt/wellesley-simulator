@@ -31,6 +31,7 @@ import {entranceInlay} from './entrance-inlay.js';
 import {campusSculptures} from './sculpture-sites.js';
 import {persephoneBlocks} from './bates-persephone-site.js';
 import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorchOutline} from './east-lodge-site.js';
+import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha-site.js';
 import {buildWaterQuery,waterSpeed} from './swimming.js';
 import {jewettPassage,porchPassage,wangApproachPassage} from './campus-passages.js';
 
@@ -104,6 +105,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const foundersStair=feature({poly:foundersTerraceStairPlan});
   const foundersTreads=foundersTerraceTreads.map(points=>makePath(points,false));
   const foundersRails=foundersTerraceRails.map(points=>makePath(points,false));
+  const zetaSteps=zetaTreadLines.map(points=>makePath(points,false));
+  const zetaLanding=makePath([zetaPoint(-.18,-1.55),zetaPoint(8.74,-1.55),zetaPoint(8.74,-.01),zetaPoint(-.18,-.01)]);
+  const zetaWalk=makePath(zetaPath);
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
   const davisUnderpass=makePath([davisPassagePoint(1.55,0),davisPassagePoint(22.1,0)],false);
   const towerPassages=makeTowerPassages(),towerWays=towerPassageLines.map(points=>feature({points}));
@@ -144,6 +148,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!foundersTerraceRailAt(px,pz)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape)&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
+      !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
       !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
       !(shape.name==='Keohane Sports Center'&&keohanePassage(px,pz))&&
       !(shape.name==='Jewett Arts Center'&&jewettPassage(px,pz))&&
@@ -313,6 +318,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle=p.roof;ctx.strokeStyle=p.rim;ctx.lineWidth=.55;ctx.fill(b.path,'evenodd');ctx.stroke(b.path);
       ctx.save();ctx.clip(b.path,'evenodd');ctx.translate(.7,.7);ctx.strokeStyle=p.path;ctx.globalAlpha=.5;ctx.lineWidth=.65;ctx.stroke(b.path);ctx.restore();
     }
+    ctx.fillStyle=p.road;ctx.fill(zetaWalk);
+    ctx.fillStyle=p.path;ctx.fill(zetaLanding);
+    ctx.strokeStyle=p.rim;ctx.lineWidth=.15;
+    for(const line of zetaSteps)ctx.stroke(line);
     if(harambeeEntry.some(visible)){
       ctx.fillStyle=p.road;
       for(const a of harambeeEntry)ctx.fill(a.path);

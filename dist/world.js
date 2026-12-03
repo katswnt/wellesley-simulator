@@ -17,6 +17,7 @@ import {makeTowerPassages} from './tower-court-passages.js';
 import {addCampusSculptures,clappApproachHeight} from './library-and-sculpture.js';
 import {addLongfellowFountain} from './longfellow-fountain.js';
 import {addBatesPersephone} from './bates-persephone.js';
+import {zetaStepHeight,zetaPorticoPassage} from './zeta-alpha-site.js';
 import {persephoneBlocks,persephoneCourtContains} from './bates-persephone-site.js';
 import {eastLodgeBlocks} from './east-lodge-site.js';
 import {longfellowBasinContains} from './longfellow-basin.js';
@@ -79,10 +80,10 @@ function atmosphere(scene) {
 // The walking rules, apart from the renderer: node tests walk the same
 // collision the game does. ground is the terrain before stairs and ramps.
 export function campusCollision(ground,houseStanding=()=>false) {
-  const hAt=(x,z)=>quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangApproachHeight(x,z)??harambeeEntryHeight(x,z,ground)??dowerPorchHeight(x,z,ground)??porchHeight(x,z,ground)??campusStairHeight(ground,x,z);
+  const hAt=(x,z)=>zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangApproachHeight(x,z)??harambeeEntryHeight(x,z,ground)??dowerPorchHeight(x,z,ground)??porchHeight(x,z,ground)??campusStairHeight(ground,x,z);
   const greenDrive=createGreenDrive(geo.paths,hAt);
   const towerPassages=makeTowerPassages(hAt);
-  const passageAt=(x,z,feet)=>(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet);
+  const passageAt=(x,z,feet)=>zetaPorticoPassage(x,z)||(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangApproachPassage(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds,spoonholders=spoonholderLayouts(geo.paths);
   const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,wangBlocks,stoneDavisDiningBlocks,classroomObstacles(hAt))};
   for(const b of walkingGeo.buildings) {
