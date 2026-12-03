@@ -317,3 +317,37 @@ The narrow inscription above Green Hall’s twin doors reads *Hetty H R Green Ha
 ## Bates roof courtyard
 
 Wellesley’s 2017 Environmental Science 300 field study describes a paved student courtyard over the Bates Dining Hall kitchen beside the Bates–McAfee turnaround. The 2025 MassGIS aerial shows a planter and four light picnic tables. Within the main slab, 4,186 classified 2021 USGS building returns have a median elevation of 47.56 m NAVD88. Ground returns on the east parking apron have a median of 47.31 m. On the west side, 1,255 yard returns have a median of 43.22 m. The two simulator views use the east approach and stop movement across the raised west and north edges. The adjoining connector roof is at approximately 50.10 m. The renderer uses that roof level along the edge where the original fit had picked up returns from the lower courtyard. The parapet, pavement joints and fixture sizes are approximate. The College’s fire guide identifies stairs from Freeman’s front exit to the Bates courtyard, but the sources used here do not establish their current geometry. [College field study, pp. 18–20](https://www1.wellesley.edu/sites/default/files/assets/departments/environmentalscience/files/es300-2017-womenwhowillfarm.pdf#page=18) · [College fire safety guide](https://www1.wellesley.edu/sites/default/files/assets/departments/ehs/files/wc_fire_safety_booklet_2019.pdf#page=9) · [2025 MassGIS aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) · [2021 USGS point cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json)
+
+## Seasons and evergreen canopy
+
+The season comes from the date in Wellesley. Its name follows the calendar: spring from 1 March, summer from 1 June, autumn from 1 September and winter from 1 December. The trees follow the day of the year instead. Leaves open from mid-April to mid-May, colour peaks in mid-October and the leaves are down by mid-November. Those dates are typical ones for eastern Massachusetts, chosen by hand. They are not a forecast and do not follow any one year’s weather. The Season menu shows each season on a fixed day: 28 April, 16 July, 16 October and 24 January.
+
+Autumn colour follows the genus where an inventory names one: red and orange for maples, russet for oaks, yellow for ginkgo and birch, bronze for beech. The 5,052 trees with no recorded species are shared among those colours in fixed proportions (about 30% maple colours, 25% oak, 25% yellow, 10% bronze and 10% gold), so the mix is plausible for a New England wood and the colour of any one unnamed tree is a guess. Flowering weeks for cherries, crabapples and magnolias are typical for the Boston area. Bare crowns, twig colours and the Mirror Pond cherry’s blossom are illustrative.
+
+A tree with no recorded species is drawn as an evergreen where the state’s land cover maps evergreen canopy. MassGIS’s 2016 Land Cover/Land Use layer combines NOAA’s one-metre land cover, classified from 2016 aerial imagery, with assessors’ parcels. The builder downloads the 1,110 polygons of class 10, Evergreen Forest, that touch the campus map, and keeps one bit for each ten-metre square: set where at least half the square is evergreen. 6,563 of 33,345 squares are set. The layer is stored in NAD83 Albers (EPSG:5070), so the polygons are requested in NAD83 degrees. [Feature service and its description](https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/LandCoverLandUse2016/FeatureServer/0)
+
+| Kept | Left out |
+| --- | --- |
+| A 195 by 171 grid of bits in [evergreen-mask.js](dist/evergreen-mask.js), about 6 KB | The polygons, their parcel use codes, town and tile identifiers, and every other land cover class |
+
+The mask is a weak witness and is used only where nothing better is known. Among the 115 trees with a recorded species it finds 8 of the 21 evergreens and marks 7 of the 94 broadleaves as evergreen. Looking each tree up in the full-resolution polygons does no better (9 of 21), so the limit is the source. Those 115 are mostly street and specimen trees standing among other kinds, where a canopy class is least reliable; no check was possible inside the woods. A recorded species always takes precedence. 1,906 of the 5,167 mapped crowns fall in evergreen squares.
+
+```sh
+node tools/build-evergreen-mask.mjs --cache /tmp/wellesley-landcover
+```
+
+## Night sky
+
+The moon’s position and phase are computed in the browser from the low-precision series in the Astronomical Almanac, in the same way as the sun, with no data file. The altitude includes the moon’s parallax. Against the U.S. Naval Observatory’s computed positions for Wellesley on three nights the result is within 0.2° in altitude and azimuth, and at six of its published new, quarter and full moons for 2026 the computed phase is within a quarter of an hour. The disc is drawn about six times its true width so that its phase can be read. The stars are a random field, not a chart: no real star or constellation is placed. [Naval Observatory data services](https://aa.usno.navy.mil/data/api)
+
+How many stars show depends on where the visitor stands. A Wellesley College class measured night-sky brightness across the campus, in magnitudes per square arcsecond, and the readings are a public ArcGIS survey layer. The builder requests three things for each reading: its position, the sky reading, and the answer to whether it was taken indoors or outdoors. It drops readings marked indoors and two readings outside 14 to 22 magnitudes per square arcsecond, then keeps the median of each hundred-metre square that holds at least three readings. 689 readings contribute and 69 squares are kept, with medians from 16.6 to 19.5. The campus median is 18.0. [Survey layer](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/Form/FeatureServer/0)
+
+| Kept | Left out |
+| --- | --- |
+| The median reading of each of 69 squares, to a tenth of a magnitude, and the campus median, in [sky-map.js](dist/sky-map.js) | Every individual row and its position, the collectors’ initials and account names, their notes, the dates, the noise readings, and all squares with fewer than three readings |
+
+The indoors or outdoors field is free text and holds the collectors’ own notes, so it is read only to drop indoor readings and is never written out. The layer’s metadata gives no licence and no description, and the name of the class is not stated there. The grid is a derived summary; the survey keeps its own terms. A square’s median turns into the faintest visible star by a standard conversion for sky quality meters, and the moon and twilight are added as extra sky light with hand-set strengths. Places nobody measured, Lake Waban among them, use the campus median, which probably understates how dark the lake shore is. The layer is stored in Web Mercator, so positions are requested in WGS84 degrees.
+
+```sh
+node tools/build-sky-map.mjs --cache /tmp/wellesley-sky
+```
