@@ -16,6 +16,7 @@ You are welcome to build on this project. What you may do depends on which part 
 | The writing: this file, the README, the design, roadmap, source and exterior notes, and the field guide’s text | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Credit “Wellesley College Simulator by Kat Swint” with a link to this repository. |
 | Views rendered from the simulator, in `dist/assets/` | Creative Commons Attribution 4.0, with the same credit |
 | The campus database, [map-data.js](dist/map-data.js) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), as OpenStreetMap requires. Credit OpenStreetMap contributors and keep any database you derive from it under the same licence. |
+| The public building outlines kept for the outdoor-space audit, [outlines.json](tests/fixtures/outdoor-spaces/outlines.json) | Not MIT: it is other people’s data. The OpenStreetMap outlines are under the Open Database License 1.0, on the same terms as the campus database. The state roofprints are MassGIS Building Structures data; credit MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts. [Outdoor-space audit](OUTDOOR-AUDIT.md) |
 | Three.js and the two typefaces | Their own licences, linked at the top of this file |
 
 Three things are not ours to license, or are kept back:

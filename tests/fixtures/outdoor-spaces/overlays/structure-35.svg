@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 414" width="640" height="414" font-family="system-ui,sans-serif" font-size="12">
+<rect width="640" height="414" fill="#fff"/>
+<clipPath id="map"><rect width="228" height="236"/></clipPath><g clip-path="url(#map)"><path d="M582.0,1318.0L555.2,1291.2L383.2,1134.4L348.8,1103.2L303.6,1062.0L178.0,930.0L16.4,707.6L-44.0,617.6L-54.4,584.4L-65.2,549.6L-82.0,427.2L-95.6,340.8L-136.4,224.4L-144.0,207.2L-198.8,79.6L-284.8,-49.2L-433.2,-250.0L-583.2,-472.4L-672.4,-622.4L-766.0,-878.0L-889.6,-1136.8L-945.2,-1248.8L-982.4,-1324.0L-1089.2,-1580.0L-1103.2,-1613.6L-1198.0,-1814.0M-144.0,207.2L-104.0,191.2L-81.6,171.2L-55.6,132.8L-37.2,101.2L6.8,48.0L24.8,43.6L66.4,47.2M24.8,43.6L68.8,-177.2L147.6,-257.2L246.4,-344.4L317.2,-457.6" fill="none" stroke="#c9c2b0" stroke-width="2"/>
+<path d="M131.6,149.6L87.2,171.2L84.0,164.4L72.8,169.6L65.2,153.2L78.0,147.2L72.8,135.6L115.2,115.2L120.0,125.6L130.4,120.4L127.2,114.4L132.1,112.0L127.9,102.8L115.4,75.4L139.5,64.5L152.0,91.8L146.9,94.2L150.8,102.8L163.6,129.6L139.6,141.2L137.2,136.4L127.6,141.2Z" fill="#d9d9d9" fill-rule="evenodd" stroke="#222" stroke-width="1.6"/>
+<path d="M129.4,153.5L82.2,175.2L79.0,168.2L66.9,173.8L57.6,153.5L72.6,146.6L68.2,136.8L120.1,112.9L124.9,123.3L133.0,119.6L111.5,72.6L138.0,60.4L151.6,90.3L146.0,92.8L152.5,107.1L158.0,104.5L169.8,130.2L145.5,141.4L143.7,137.4L125.8,145.6Z" fill="none" fill-rule="evenodd" stroke="#1565c0" stroke-width="1.4" stroke-dasharray="none"/>
+<path d="M131.5,149.8L87.1,171.1L83.9,164.4L72.9,169.7L65.1,153.4L78.2,147.1L72.7,135.8L115.1,115.4L119.9,125.5L130.2,120.5L127.3,114.3L150.9,103.0L163.7,129.8L139.4,141.4L137.1,136.4L127.4,141.1Z" fill="none" fill-rule="evenodd" stroke="#e65100" stroke-width="1.4" stroke-dasharray="6 3"/>
+<path d="M126.0,70.0h16.0v2.0h-16.0ZM120.0,72.0h24.0v2.0h-24.0ZM120.0,74.0h24.0v2.0h-24.0ZM120.0,76.0h26.0v2.0h-26.0ZM120.0,78.0h26.0v2.0h-26.0ZM120.0,80.0h28.0v2.0h-28.0ZM120.0,82.0h28.0v2.0h-28.0ZM120.0,84.0h28.0v2.0h-28.0ZM120.0,86.0h28.0v2.0h-28.0ZM122.0,88.0h26.0v2.0h-26.0ZM122.0,90.0h26.0v2.0h-26.0ZM124.0,92.0h24.0v2.0h-24.0ZM124.0,94.0h24.0v2.0h-24.0ZM126.0,96.0h22.0v2.0h-22.0ZM126.0,98.0h22.0v2.0h-22.0ZM128.0,100.0h20.0v2.0h-20.0ZM128.0,102.0h20.0v2.0h-20.0ZM128.0,104.0h18.0v2.0h-18.0Z" fill="#c62828" fill-opacity="0.45"/>
+<circle cx="134.8" cy="87.2" r="10" fill="#fff" stroke="#c62828" stroke-width="1.5"/><text x="134.8" y="91.2" text-anchor="middle" font-weight="700" fill="#c62828">1</text>
+</g>
+<path d="M12,222h40M12,218v8M52,218v8" stroke="#000" fill="none"/><text x="58" y="226">10 m</text>
+<path d="M206,42v-26l-6,10M206,16l6,10" stroke="#000" fill="none"/><text x="202" y="56">N</text>
+<path d="M0,236h640" stroke="#999"/>
+<text x="12" y="254" font-weight="700">Lakeside · mapped structure 35 (footprint 35)</text>
+<text x="12" y="270">Map metres: west -721, north 871, east -664, south 930. North is up. Vector outlines only.</text>
+<path d="M12,284h28" stroke="#222" stroke-width="2" stroke-dasharray="none"/><text x="48" y="288">Model: what blocks the player (grey)</text>
+<path d="M12,300h28" stroke="#222" stroke-width="2" stroke-dasharray="2 2"/><text x="48" y="304">Model: a block added by hand</text>
+<path d="M12,316h28" stroke="#888" stroke-width="2" stroke-dasharray="1 3"/><text x="48" y="320">Model: a mapped outline that blocks nothing (the building is gone)</text>
+<path d="M12,332h28" stroke="#c9c2b0" stroke-width="2" stroke-dasharray="none"/><text x="48" y="336">Mapped walks and roads</text>
+<path d="M12,348h28" stroke="#1565c0" stroke-width="2" stroke-dasharray="none"/><text x="48" y="352">MassGIS Building Structures, slid -1.5 m east, 1.5 m south to register</text>
+<path d="M12,364h28" stroke="#e65100" stroke-width="2" stroke-dasharray="6 3"/><text x="48" y="368">OpenStreetMap, slid 0 m east, 0 m south to register</text>
+<rect x="20" y="373" width="12" height="12" fill="#c62828" fill-opacity=".45"/><text x="48" y="384">1  solid in the model, open in OpenStreetMap: 53.8 m² (stale-outline)</text>
+</svg>
