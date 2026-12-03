@@ -36,3 +36,19 @@ export function acornsTerraceBarrier(x,z,feet=-Infinity,ground){
   const atEnds=(Math.abs(s)<.15||Math.abs(s-c.length)<.15)&&d>=0&&d<=c.front;
   return (atFront||atEnds)&&(!ground||feet<acornsFloor(ground)+.8);
 }
+
+const panel=(l,r,a,b)=>[acornsPoint(l,a),acornsPoint(r,a),acornsPoint(r,b),acornsPoint(l,b)];
+export const acornsTerraceMap=[
+  panel(.02,acornsTerrace.length-.02,.03,acornsTerrace.front),
+  panel(acornsTerrace.stairLeft,acornsTerrace.stairRight,acornsTerrace.front,acornsTerrace.stairEnd)
+];
+export const acornsTerraceTreads=Array.from({length:4},(_,i)=>{
+  const d=acornsTerrace.front+i*(acornsTerrace.stairEnd-acornsTerrace.front)/4;
+  return [acornsPoint(acornsTerrace.stairLeft,d),acornsPoint(acornsTerrace.stairRight,d)];
+});
+export const acornsTerraceRails=[
+  [acornsPoint(acornsTerrace.screenEnd,acornsTerrace.front),acornsPoint(acornsTerrace.stairLeft,acornsTerrace.front)],
+  [acornsPoint(acornsTerrace.stairRight,acornsTerrace.front),acornsPoint(acornsTerrace.length-.08,acornsTerrace.front)],
+  ...[acornsTerrace.stairLeft,acornsTerrace.stairRight].map(s=>[acornsPoint(s,acornsTerrace.front),acornsPoint(s,acornsTerrace.stairEnd)])
+];
+export const acornsScreenLine=[acornsPoint(.22,2.26),acornsPoint(acornsTerrace.screenEnd,2.26)];
