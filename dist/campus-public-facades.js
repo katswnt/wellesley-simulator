@@ -312,64 +312,115 @@ function garagePocket(trim,ground){
       p(r,d,ground(...garageEntryPoint(r,d))+1.02),p(t,d,ground(...garageEntryPoint(t,d))+1.02),c);
   }
 }
-// Alumnae Hall's arcaded front. Heights above the ground at the middle of the face, in
-// metres: `base` is where the centre gable starts, `apex` its tip, `half` half its width.
-// These three are provisional, read from a written description; see EXTERIOR-NOTES.md.
-const alumnaeGable={half:6,base:11.4,apex:17.6,back:8.5};
+// College campus-map photograph, square on to the east front. The 3.43 m
+// arcade spacing spans about 69 pixels; the pediment spans 335 and rises 79.
 function alumnae(f,trim,ground,bricks,roofs,brick){
   const mid=f.len/2,q=f.p(mid,0),y=ground(q[0],q[2]);
-  const {half,back}=alumnaeGable,base=y+alumnaeGable.base,apex=y+alumnaeGable.apex;
-  const disc=(x,cy,rx,ry,tone,d,from=0,to=2*Math.PI,n=16)=>{
+  const half=8.4,base=y+13.25,apex=base+3.95,back=8.5;
+  const disc=(x,cy,rx,ry,tone,d,from=0,to=2*Math.PI,n=10)=>{
     for(let i=0;i<n;i++){
       const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n;
       trim.tri(f.p(x,cy,d),f.p(x+rx*Math.cos(a),cy+ry*Math.sin(a),d),f.p(x+rx*Math.cos(b),cy+ry*Math.sin(b),d),tone);
     }
   };
-  for(const u of [-1,0,1])arch(f,trim,mid+u*3.43,y+.1,2.39,3.71,pale);
-  for(const yy of [y+4.14,y+4.65])f.rect(mid-6.16,mid+6.16,yy,yy+.17,pale,.25);
-  for(let x=mid-6.10;x<mid+6.11;x+=.42)f.rect(x-.06,x+.06,y+4.21,y+4.68,pale,.27);
-  // Three bay windows, two storeys tall and standing proud of the wall, glazed in small
-  // panes. The outer two carry a triangular stone pediment and the centre one a curved one.
+  const panel=(l,r,lo,hi,d)=>{
+    bricks.quad(f.p(l,lo,d),f.p(r,lo,d),f.p(r,hi,d),f.p(l,hi,d),brick,
+      [[0,0],[(r-l)/3.5,0],[(r-l)/3.5,(hi-lo)/3.5],[0,(hi-lo)/3.5]]);
+  };
+  const course=(l,r,h,d)=>f.rect(l,r,y+h-.07,y+h+.07,pale,d);
+  // Three tiers continue horizontally across the two outer wings; the site
+  // falls along this face. Use the shared facade datum for their sashes.
+  for(const side of [-1,1]){
+    const x=mid+side*12.15;
+    for(const sill of [.85,5.30,8.90])sash(f,x,y+sill,1.33,1.94,pale,.11,2,3);
+    course(x-2.85,x+2.85,4.9,.14);
+  }
   for(const u of [-1,0,1]){
-    const x=mid+u*3.43,w=2.5,lo=y+4.95,hi=y+10.15,out=.42,l=x-w/2-.14,r=x+w/2+.14;
-    f.rect(l,r,lo-.12,hi+.14,pale,out);f.rect(x-w/2,x+w/2,lo,hi,glass,out+.014);
-    for(let i=1;i<4;i++){const a=x-w/2+i*w/4;f.rect(a-.03,a+.03,lo,hi,pale,out+.024);}
-    for(let k=1;k<7;k++){const a=lo+k*(hi-lo)/7,t=k===4?.07:.028;f.rect(x-w/2,x+w/2,a-t,a+t,pale,out+.026);}
-    for(const side of [l,r])trim.quad(f.p(side,lo-.12,.06),f.p(side,lo-.12,out),f.p(side,hi+.14,out),f.p(side,hi+.14,.06),limestone);
-    trim.quad(f.p(l,hi+.14,.06),f.p(r,hi+.14,.06),f.p(r,hi+.14,out),f.p(l,hi+.14,out),limestone);
-    if(u)f.tri(l-.16,hi+.14,r+.16,hi+.14,x,hi+1.05,pale,out+.02);
-    else disc(x,hi+.14,(r-l)/2+.16,.78,pale,out+.02,0,Math.PI,12);
-    f.rect(l-.2,r+.2,hi+.08,hi+.24,limestone,out+.05);
+    const x=mid+u*3.43;
+    // The glazed double doors fill the arch under a semicircular transom.
+    const spring=y+3.20,radius=1.24;
+    f.rect(x-radius-.17,x+radius+.17,y+.06,spring,pale,.20);
+    f.rect(x-radius,x+radius,y+.11,spring,'#516752',.22);
+    for(const offset of [-.55,.55]){
+      const cx=x+offset;
+      f.rect(cx-.42,cx+.42,y+.40,y+2.94,glass,.24);
+      f.rect(cx-.024,cx+.024,y+.40,y+2.94,'#607460',.26);
+      for(const h of [1.12,1.86,2.59])f.rect(cx-.42,cx+.42,y+h,y+h+.036,'#607460',.26);
+    }
+    f.rect(x-radius,x+radius,spring-.08,spring,pale,.24);
+    for(let j=0;j<8;j++){
+      const rim=(i,r)=>f.p(x+r*Math.cos(i*Math.PI/8),spring+r*Math.sin(i*Math.PI/8),.22);
+      trim.tri(f.p(x,spring,.22),rim(j,radius),rim(j+1,radius),'#536463');
+      trim.quad(rim(j,radius),rim(j,radius+.17),rim(j+1,radius+.17),rim(j+1,radius),pale);
+    }
   }
-  // Four small windows above the bays.
-  for(const dx of [-3.45,-1.2,1.2,3.45])sash(f,mid+dx,base+.35,.7,1.02,pale,.1,1,2);
-  // The piers either side of the centre: a chequer of stone and brick, each under a small stone gable.
+  course(mid-5.6,mid+5.6,4.96,.36);
+  course(mid-5.6,mid+5.6,5.98,.36);
+  for(let x=mid-5.48;x<mid+5.5;x+=.53)f.rect(x-.06,x+.06,y+5.03,y+5.93,pale,.33);
+
+  panel(mid-half,mid+half,y+5.05,base,.05);
+  for(const u of [-1,0,1]){
+    const x=mid+u*3.13,w=1.84,out=.39,lo=y+5.26,hi=y+8.82,l=x-w/2-.13,r=x+w/2+.13;
+    for(const side of [l,r])trim.quad(f.p(side,lo,.06),f.p(side,lo,out),f.p(side,hi,out),f.p(side,hi,.06),limestone);
+    sash(f,x,lo,w,hi-lo,pale,out,3,4);
+    f.rect(l,r,y+7.02,y+7.16,pale,out+.04);
+    if(u)f.tri(l-.14,hi+.10,r+.14,hi+.10,x,hi+.63,pale,out+.04);
+    else disc(x,hi+.10,(r-l)/2+.14,.52,pale,out+.04,0,Math.PI,12);
+    course(l-.14,r+.14,8.9,out+.07);
+    sash(f,x,y+11.15,1.17,1.22,pale,.12,2,2);
+  }
+  disc(mid,y+12.67,.34,.34,pale,.14);
+  disc(mid,y+12.67,.20,.20,'#435254',.16);
+  course(mid-half,mid+half,10.63,.17);
+  course(mid-half-.20,mid+half+.20,13.25,.21);
+
+  // The small pediments and checkerboard stonework crown two brick pavilions,
+  // each a full window bay wide, rather than narrow freestanding pinnacles.
   for(const side of [-1,1]){
-    const l=mid+side*5.74-.42;
-    for(let k=0,yy=y+4.86;yy<base+1.55;yy+=.42,k++)f.rect(l+(k%2)*.42,l+(k%2)*.42+.42,yy,yy+.42,pale,.1);
-    f.tri(l-.1,base+1.6,l+.94,base+1.6,l+.42,base+2.3,pale,.12);
+    const x=mid+side*7.58,l=x-2.13,r=x+2.13,out=.36,top=y+11.28,peak=y+12.36;
+    const [px,,pz]=f.p(x,0),foot=ground(px,pz)-.20;
+    panel(l,r,foot,top,out);
+    for(const edge of [l,r])bricks.quad(f.p(edge,foot,.03),f.p(edge,foot,out),f.p(edge,top,out),f.p(edge,top,.03),brick);
+    f.tri(l,top,r,top,x,peak,brick,out);
+    for(const edge of [l,r]){
+      trim.quad(f.p(edge,top,out),f.p(x,peak,out),f.p(x,peak,-.14),f.p(edge,top,-.14),limestone);
+      f.beam(edge,top,x,peak,.18,pale,out+.03);
+      f.rect(edge-.13,edge+.13,foot,top,limestone,out+.02);
+      for(let h=y+5.24;h+.38<top;h+=1.06)f.rect(edge-.20,edge+.20,h,h+.38,pale,out+.04);
+      f.rect(edge-.23,edge+.23,y+.36,y+4.74,pale,out+.03);
+    }
+    for(let row=0;row<2;row++)for(let col=-3;col<=3;col++){
+      const dx=(col+(row%2)*.5)*.51;
+      if((Math.abs(col)+row)%2===0 && Math.abs(dx)+.18<2.05-row*.62)
+        f.rect(x+dx-.18,x+dx+.18,top+row*.29,top+row*.29+.27,pale,out+.04);
+    }
+    course(l-.12,r+.12,4.96,out+.08);
+    course(l-.12,r+.12,11.28,out+.08);
+    for(const sill of [5.9,8.68])sash(f,x,y+sill,1.26,1.59,pale,out+.07,2,3);
   }
-  // The centre gable: brick laid in a diamond pattern, a stone coping up each rake, a round
-  // window on the centre line and a carved cartouche near the apex.
-  const rise=apex-base,wide=yy=>half*(1-(yy-base)/rise);
-  bricks.quad(f.p(mid-half,y+10.3,.03),f.p(mid+half,y+10.3,.03),f.p(mid+half,base,.03),f.p(mid-half,base,.03),brick,
-    [[0,0],[2*half/3.5,0],[2*half/3.5,(base-y-10.3)/3.5],[0,(base-y-10.3)/3.5]]);
-  bricks.tri(f.p(mid-half,base,.03),f.p(mid+half,base,.03),f.p(mid,apex,.03),brick,[[0,0],[2*half/3.5,0],[half/3.5,rise/3.5]]);
-  for(let row=0,cy=base+1.25;cy<apex-1.2;cy+=.62,row++)for(let cx=(row%2?.62:0)-6.2;cx<6.3;cx+=1.24){
-    if(Math.abs(cx)+.62>wide(cy+.5)||Math.hypot(cx,cy-base-2.25)<1.05||Math.hypot(cx,cy-apex+1.9)<.9)continue;
-    for(const [sx,sy] of [[1,1],[1,-1],[-1,1],[-1,-1]])f.beam(mid+cx,cy+sy*.5,mid+cx+sx*.5,cy,.085,'#7d483a',.05);
+  const rise=apex-base;
+  bricks.tri(f.p(mid-half,base,.05),f.p(mid+half,base,.05),f.p(mid,apex,.05),brick,[[0,0],[2*half/3.5,0],[half/3.5,rise/3.5]]);
+  for(let row=0,cy=base+.38;cy<apex-.22;cy+=.56,row++){
+    const width=half*(apex-cy-.24)/rise;
+    for(let i=-7;i<=7;i++){
+      const dx=(i+row%2*.5)*1.22;
+      if(Math.abs(dx)+.30>width || (Math.abs(dx)<1.06 && cy>apex-3.10))continue;
+      const cx=mid+dx;
+      trim.quad(f.p(cx-.18,cy,.08),f.p(cx,cy-.16,.08),f.p(cx+.18,cy,.08),f.p(cx,cy+.16,.08),'#835344');
+    }
   }
   for(const side of [-1,1]){
-    f.beam(mid+side*(half+.22),base-.12,mid,apex+.16,.34,pale,.14);
-    trim.quad(f.p(mid+side*(half+.22),base-.12,.14),f.p(mid,apex+.16,.14),f.p(mid,apex+.16,-.2),f.p(mid+side*(half+.22),base-.12,-.2),limestone);
+    const edge=mid+side*half;
+    f.beam(edge,base,mid,apex,.22,pale,.15);
+    trim.quad(f.p(edge,base,.15),f.p(mid,apex,.15),f.p(mid,apex,-.2),f.p(edge,base,-.2),limestone);
+    roofs.quad(f.p(edge,base,-.17),f.p(mid,apex,-.17),f.p(mid,apex,-back),f.p(edge,base,-back),'#777975');
   }
-  f.rect(mid-.16,mid+.16,apex+.05,apex+.72,pale,.15);
-  disc(mid,base+2.25,.78,.78,pale,.09);disc(mid,base+2.25,.56,.56,glass,.1);
-  f.rect(mid-.03,mid+.03,base+1.69,base+2.81,pale,.11);f.rect(mid-.56,mid+.56,base+2.22,base+2.28,pale,.11);
-  disc(mid,apex-1.9,.5,.66,pale,.1);disc(mid,apex-1.9,.3,.42,limestone,.12);
-  for(const side of [-1,1])f.rect(mid+side*.72-.2,mid+side*.72+.2,apex-2.02,apex-1.78,pale,.1);
-  // The gable's own roof runs back to the auditorium roof behind it.
-  for(const side of [-1,1])roofs.quad(f.p(mid+side*(half+.1),base-.05,.1),f.p(mid,apex,.1),f.p(mid,apex,-back),f.p(mid+side*(half+.1),base-.05,-back),'#777975');
+  // Silhouette of the pale carved shield in the gable field.
+  const cy=apex-2.0;
+  f.rect(mid-.78,mid+.78,cy-.38,cy+.69,pale,.12);
+  disc(mid,cy-.35,.78,.61,pale,.12,Math.PI,2*Math.PI);
+  disc(mid,cy+.60,.31,.45,limestone,.14);
+  disc(mid,cy,.51,.65,limestone,.15);
   addAlumnaeClimbers(f,trim,y);
   plants(f,trim,ground,[[mid-9.5,.97,.76,.6],[mid+9.5,.95,.83,.72]]);
 }
@@ -456,14 +507,13 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
-      if(len<3.2)continue;
+      if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       const levels=Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
       const road=kind==='distribution'&&i===0;
       if(road)distributionRoadWall(f,trim,ground,base);
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
         const x=(n+.5)*len/count;
-        if(kind==='alumnae'&&i===3&&Math.abs(x-len/2)<6.4)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;

@@ -40,6 +40,11 @@ const frames=(page,count)=>page.evaluate(count=>new Promise(done=>{
 
 async function boot(browser,base,{name,webgl=true,...device}){
   const context=await browser.newContext({...device,deviceScaleFactor:1}),page=await context.newPage(),problems=[],origin=new URL(base).origin;
+  const activate=locator=>device.hasTouch?locator.tap():locator.click();
+  const openSettings=async()=>{
+    await activate(page.locator('#hudOptions summary'));
+    await activate(page.locator('#settings'));
+  };
   const local=url=>new URL(url).origin===origin;
   await context.route(url=>!local(url.href)&&/^https?:$/.test(url.protocol),route=>{problems.push('requested another origin: '+route.request().url());return route.abort();});
   page.on('pageerror',e=>problems.push('script error: '+e.message));
@@ -68,11 +73,6 @@ async function boot(browser,base,{name,webgl=true,...device}){
       const scripts=url=>url.pathname.endsWith('.js');
       await page.route(scripts,route=>route.abort('failed'));
       try{
-        const activate=locator=>device.hasTouch?locator.tap():locator.click();
-        const openSettings=async()=>{
-          await activate(page.locator('#hudOptions summary'));
-          await activate(page.locator('#settings'));
-        };
         await openSettings();
         const hair=page.getByLabel(/^Hair style/);
         await hair.selectOption('bun',{timeout:5000});
@@ -95,6 +95,16 @@ async function boot(browser,base,{name,webgl=true,...device}){
     if(!view||!view.width||!view.height)problems.push('no campus view is drawn');
     else if(view.webgl!==webgl)problems.push(webgl?'the campus is not drawn with WebGL':'the campus still asked for WebGL');
     else if(view.error)problems.push('WebGL error '+view.error);
+    if(name==='desktop'){
+      const graphics=page.getByLabel(/^Graphics/);
+      await openSettings();
+      if(await graphics.inputValue({timeout:5000})!=='auto')throw new Error('Graphics did not default to Automatic.');
+      await graphics.selectOption('high',{timeout:5000});
+      await page.reload();
+      await page.waitForFunction(()=>document.body.dataset.screen==='play');
+      await openSettings();
+      if(await graphics.inputValue({timeout:5000})!=='high')throw new Error('Graphics did not keep the High setting after reload.');
+    }
     console.log(name+': '+(problems.length?'FAILED':'entered the campus')+' '+JSON.stringify(view));
   }catch(error){
     problems.push(error.message.split('\n')[0]);

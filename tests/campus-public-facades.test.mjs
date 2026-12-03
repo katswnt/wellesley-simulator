@@ -123,6 +123,29 @@ test('verified address points stay inside the correct faculty destination and su
   }
 });
 
+test('Alumnae Hall’s front pediment matches the College lawn photograph in arcade-bay units',()=>{
+  const hall=geo.buildings[44],[a,b]=hall.poly.slice(3,5);
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
+  const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,base=ground(mx,mz);
+  const bricks=new Batch();
+  createCampusPublicExteriors(geo,ground,{bricks,trim:new Batch(),roofs:new Batch()})(hall);
+  const vertex=i=>{
+    const dx=bricks.pos[i]-mx,dz=bricks.pos[i+2]-mz;
+    return {along:dx*ux+dz*uz,height:bricks.pos[i+1]-base,depth:dx*uz-dz*ux};
+  };
+  let pediment;
+  for(let i=0;i<bricks.pos.length;i+=9){
+    const v=[vertex(i),vertex(i+3),vertex(i+6)].sort((a,b)=>a.along-b.along);
+    if(v.every(p=>Math.abs(p.depth-.05)<.002)&&Math.abs(v[1].along)<.01&&v[1].height>16)pediment=v;
+  }
+  assert.ok(pediment,'brick triangle faces the lawn');
+  const [left,peak,right]=pediment;
+  const span=right.along-left.along,rise=peak.height-left.height,arcadeSpacing=3.43;
+  assert.ok(Math.abs(left.height-right.height)<.01,'horizontal cornice');
+  assert.ok(Math.abs(span/arcadeSpacing-335/69)<.15,'width relative to adjacent arcade axes');
+  assert.ok(Math.abs(rise/span-79/335)<.012,'pediment rake from the square-on photograph');
+});
+
 test('Alumnae Hall’s dated foliage stays on the two brick panels clear of the arcade and glazing',async()=>{
   const {addAlumnaeClimbers,datedFacadeClimbers}=await import('../dist/facade-climbers.js');
   const row=datedFacadeClimbers.find(r=>r.id==='alumnae-hall');

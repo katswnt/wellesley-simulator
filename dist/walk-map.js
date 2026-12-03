@@ -7,7 +7,8 @@ import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridg
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,foundersTerraceRailAt,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeBarrier} from './campus-stairs.js';
-import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,shaferQuadWalk} from './quad-plan.js';
+import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,shaferQuadWalk} from './quad-plan.js';
+import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {traceContours} from './drawn-map.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryBarrier,stoneDavisEntryPavingPolys,stoneDavisTreadLines,stoneDavisRailLines} from './stone-davis-site.js';
@@ -65,11 +66,14 @@ function feature(item) {
     left = Math.min(left,x); right = Math.max(right,x);
     top = Math.min(top,z); bottom = Math.max(bottom,z);
   }
-  return {...item, left,right,top,bottom,path:makePath(points,Boolean(item.poly),item.holes)};
+  const masonry=item.hall in pavilions||item.name in pavilions||item.name==='Green Hall and Founders Hall';
+  const clearance=masonry ? walkingClearance : 0;
+  return {...item, left,right,top,bottom,clearance,path:makePath(points,Boolean(item.poly),item.holes)};
 }
-function inside(x,z,shape) {
-  if (x<shape.left || x>shape.right || z<shape.top || z>shape.bottom) return false;
-  return inRing(x,z,shape.poly)&&!shape.holes?.some(hole=>inRing(x,z,hole));
+function inside(x,z,shape,clearance=0) {
+  if (x<shape.left-clearance || x>shape.right+clearance || z<shape.top-clearance || z>shape.bottom+clearance) return false;
+  return (inRing(x,z,shape.poly)||clearance>0&&edgeDistance(shape.poly,x,z)<clearance)&&
+    !shape.holes?.some(hole=>inRing(x,z,hole));
 }
 function inRing(x,z,poly){
   let hit = false;
@@ -96,7 +100,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches,shaferQuadWalk].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches,shaferQuadWalk].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
@@ -174,7 +178,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function openAt(px,pz){
     if(wangPierAt(px,pz))return false;
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!jewettStairBarrier(px,pz)&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
-      present(shape)&&inside(px,pz,shape)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
+      present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
       !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
