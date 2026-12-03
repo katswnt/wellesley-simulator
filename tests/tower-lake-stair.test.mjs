@@ -32,7 +32,7 @@ test('both game walking routes traverse the main flight, turning landing, and lo
     assert.equal(stairBarrier(raw,-264,z,y),true,'middle rail');
     assert.equal(stairBarrier(raw,-265.7,z,y),false,'clear walking lane');
   }
-  assert.equal(stairBarrier(raw,-260,143,43.3),true,'lake parapet');
+  assert.equal(stairBarrier(raw,-260,143,43.3),false,'open between columns');
   assert.equal(stairBarrier(raw,-269,143,43.3),false,'lower stair opening');
   assert.equal(stairBarrier(raw,-272,143,43.3),true,'separate stone post');
 });

@@ -114,7 +114,7 @@ test('Tower Court drawn stairs turn across the landing and continue below it',t=
     }
   }
   assert.equal(world.canWalk(-264,132),false,'center handrail');
-  assert.equal(world.canWalk(-260,143),false,'lake parapet');
+  assert.equal(world.canWalk(-260,143),true,'open between columns');
   assert.equal(world.canWalk(-269,143),true,'lower opening');
 });
 
