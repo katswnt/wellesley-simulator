@@ -51,9 +51,15 @@ export function wildlifeHabitat({geo,ground,water,blocked,paths=pathSegments(geo
   }
   const wooded=(x,z)=>geo.woods.some(w=>contains(w.poly,x,z));
   const onCampus=(x,z)=>inBounds(x,z)&&contains(geo.campus,x,z);
+  // `blocked` leaves the Whitin House clearing open while the house is not shown. An animal
+  // placed there would stand indoors when the historical view puts the house back, so every
+  // mapped outline is kept clear whether or not it is drawn.
+  const roofs=new Grid(36);
+  for(const b of geo.buildings)roofs.add(b,extent(b.poly));
+  const underRoof=(x,z)=>roofs.at(x,z).some(b=>contains(b.poly,x,z)&&!(b.holes||[]).some(h=>contains(h,x,z)));
   // Open grass: off the paving, out of the water and the buildings, clear of trunks, not steep.
   function lawn(x,z,clear=1.2){
-    if(!onCampus(x,z)||water.waterBody(x,z)||blocked(x,z,clear)||nearPath(x,z,clear))return false;
+    if(!onCampus(x,z)||water.waterBody(x,z)||blocked(x,z,clear)||underRoof(x,z)||nearPath(x,z,clear))return false;
     if(water.shoreAt(x,z).distance<1.5)return false;
     for(const t of trunks.at(x,z))if((t.x-x)**2+(t.z-z)**2<(t.radius+clear)**2)return false;
     return Math.abs(ground(x+1.5,z)-ground(x-1.5,z))<.75&&Math.abs(ground(x,z+1.5)-ground(x,z-1.5))<.75;
