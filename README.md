@@ -38,6 +38,7 @@ The default clock and sun follow the time in Wellesley. The Menu rings the caril
 
 - Vercel serves the static build from the `main` branch. [Deployment, rollback and the checks before every deploy](DEPLOYMENT.md)
 - The campus is an independent interpretation based on public map and survey data. The outdoor model combines measured terrain, surveyed roofs and building models. [Data sources and limitations](DATA-SOURCES.md)
+- The code is released under the [MIT License](LICENSE) and the writing under Creative Commons Attribution 4.0. The campus database stays under the Open Database License. [What you may reuse](NOTICES.md#reuse)
 
 ## Checks
 
