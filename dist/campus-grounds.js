@@ -14,6 +14,7 @@ import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
 import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
+import {endJoins,joinTaper} from './path-joins.js';
 import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge} from './path-look.js';
 import {parkingAt,parkingColor,parkingEdge,parkingFaces} from './parking.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
@@ -52,32 +53,47 @@ function scatterShade() {
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
   const clubMasonry=new Batch(),walks=new Batch(),highways=new Batch(),paint=new Batch();
-  const paths=[],props=[],surface=createPavementSurface();
+  const paths=[],props=[],ends=[],surface=createPavementSurface();
   const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
   const facts=pathFactsFor(geo.paths),narrowed=[];
   const inTheWay=(x,z)=>hasPaving(x,z)||isSolid(x,z,0);
-  for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks]) {
-    if(p.points.length<2)continue;
-    const look=pathLook(p,facts.get(p));
-    const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
+  // Every way's width first: two ways that meet end to end share one edge at their node.
+  const ways=[...geo.paths,...artsApproaches,...quadResidenceWalks].filter(p=>p.points.length>1).map(p=>{
+    const look=pathLook(p,facts.get(p)),{points}=p,last=points.length-1;
     // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
-    const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
-    const width=lampInWalk?look.mapped:look.width,widened=width>look.mapped;
+    const lampInWalk=look.width>look.mapped&&postInWalk(points,look.width,lanternSites);
+    const width=lampInWalk?look.mapped:look.width,way={p,look,width,points,pinched:false};
     if(lampInWalk)narrowed.push({path:p,lamp:true});
+    // The mapped half-width wherever the measured one would meet a stair, a doorstep or a wall.
+    way.clear=(a,b,t,len)=>{
+      if(width<=look.mapped)return width/2;
+      const half=clearHalfWidth(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/len,(b[1]-a[1])/len,look.mapped,width,kerb,inTheWay);
+      if(half<width/2)way.pinched=true;
+      return half;
+    };
+    const span=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+    way.half=[way.clear(points[0],points[1],0,span(points[0],points[1])),way.clear(points[last-1],points[last],1,span(points[last-1],points[last]))];
+    // A deck, a courtyard walk and the two modelled crossings were built with square ends.
+    way.kind=look.boardwalk||look.spoonholder||look.gardenWalk||p.osmWay===clubBridgeWay?null:look.road?'road':'walk';
+    return way;
+  });
+  const joins=endJoins(ways);
+  for(const [index,way] of ways.entries()) {
+    const {p,look,width,clear,kind}=way,[from,to]=joins[index],last=p.points.length-1;
+    const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
     const batch=road?highways:walks;
-    // Join successive sides with a bisector to keep the pavement continuous at bends.
-    const normals=p.points.map(([x,z],i)=>{
-      const a=p.points[Math.max(0,i-1)],b=p.points[Math.min(p.points.length-1,i+1)];
+    // Join successive sides with a bisector to keep the pavement continuous at bends,
+    // and across the node where this way meets the next one end to end.
+    const normals=p.points.map((point,i)=>{
+      const a=p.points[i-1]??from?.beyond??point,b=p.points[i+1]??to?.beyond??point;
       const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;return [dz/len,-dx/len];
     });
-    // The mapped half-width wherever the measured one would meet a stair, a doorstep or a wall.
-    let pinched=false;
+    let run=0;
+    for(let i=1;i<=last;i++){const len=Math.hypot(p.points[i][0]-p.points[i-1][0],p.points[i][1]-p.points[i-1][1]);if(len>=.1)run+=len;}
     const halfAt=(a,b,t,len)=>{
-      if(!widened)return width/2;
-      const half=clearHalfWidth(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/len,(b[1]-a[1])/len,look.mapped,width,kerb,inTheWay);
-      if(half<width/2)pinched=true;
-      return half;
+      const s=distance+len*t;
+      return Math.min(clear(a,b,t,len),joinTaper(from,width/2,s,run),joinTaper(to,width/2,run-s,run));
     };
     // An unpaved edge wanders a little, as worn ground does.
     const verge=s=>softVerge*(.72+.28*Math.sin(s*.83)+.16*Math.sin(s*2.17+1.3));
@@ -146,6 +162,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         }
         const h0=halfAt(a,b,t,len),h1=halfAt(a,b,u,len);
         ribbon(batch,-h0,h0,dy,dy,color,false,-h1,h1);
+        // Where the ribbon really ends, for the check that joined ways share one edge.
+        const drawnEnd=(end,at,half)=>ends.push({path:p,kind,at:p.points[end*last],inner:p.points[end?last-1:1],
+          edge:[cross(at,-half,dy),cross(at,half,dy)].map(([x,,z])=>[x,z])});
+        if(i===1&&j===0)drawnEnd(0,t,h0);
+        if(i===last&&j===n-1)drawnEnd(1,u,h1);
         if(!onDriveApron(midX,midZ))for(const side of [-1,1]){
           if(soft&&!p.bridge){
             const s0=distance+len*t+side*7,s1=distance+len*u+side*7;
@@ -168,7 +189,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       }
       distance+=len;
     }
-    if(pinched)narrowed.push({path:p});
+    if(way.pinched)narrowed.push({path:p});
   }
   joinPaving(forecourt,landHeight,({batch,color},a,b,c)=>{
     batch.tri(a,b,c,color);
@@ -412,5 +433,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,wind:foliage.wind};
+  return {surface,paths,pathGrid,pathEnds:ends,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,wind:foliage.wind};
 }
