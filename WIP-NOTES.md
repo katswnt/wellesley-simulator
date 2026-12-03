@@ -21,11 +21,11 @@ Playwright is not installed in the repository. One that works: `PLAYWRIGHT_MODUL
 
 ## Half done
 
-- `tests/sound-places.test.mjs`, last test: `buildSoundPlaces(geo)` without a water query says `path` at Butler dock (-415,60) because a mapped path runs along the dock. Fix the expectation (it is `path`, not `grass`), not the code.
+Nothing. All 61 sound tests pass (`node --test tests/sound-*.test.mjs tests/soundscape.test.mjs tests/carillon.test.mjs`).
 
 ## Left to do, in order
 
-1. `tests/soundscape.test.mjs`: runtime with a fake context: nothing sounds while sound is off; beds start and stop with the plan; never more than 12 voices; a voice is fainter with distance and panned to its side; footsteps at the walker's pace on the right surface (buffer lengths at 32 kHz tell the surface: path 4480, grass 6400, boards 10240, snow 8320, indoors 12800); a horn when the injected clock crosses a timetable minute.
+1. (Done) `tests/soundscape.test.mjs`, 11 tests. It caught a real fault: the train horn sounded twice because the clock was read to the whole second; `campusDate` now counts milliseconds.
 2. `tools/dev/sound-check.mjs`: headless Chromium. Serve `dist/` through `page.route` as `tests/browser/marked-walk.mjs` does. Render each voice through the engine's master gain in an OfflineAudioContext (48 kHz, beds played twice round), `judge` it, write `voice-<kind>.wav`. Render three 30-second scenes with the real soundscape, driven by `context.suspend(k/30)` then `hear`, `update(1/30)`, `resume`: noon on the quad in May (start the clock at 12:56:45 on a Wednesday so the 12:57 inbound train sounds), dusk by Lake Waban in April (within 3 m of the shore near -209,180), a rainy July night near Tower Court. Assert no clipping. Write `scene-*.wav` at true level and `scene-*-loud.wav` normalised, all into the scratch `wav/` folder ONLY. Add a short section to `tools/dev/README.md`.
 3. Docs: DATA-SOURCES.md sections for the noise survey and the timetable; NOTICES.md rows for both. Do not edit ROADMAP.md.
 4. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`. Check the built bundle still keeps Three.js out of the walking-map bundles (the soundscape is loaded by dynamic import only).

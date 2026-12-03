@@ -12,7 +12,7 @@ export function campusDate(date){
   const part={};
   for(const {type,value} of wellesley.formatToParts(date))part[type]=value;
   return {weekday:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(part.weekday),month:+part.month,day:+part.day,
-    minutes:(+part.hour%24)*60+ +part.minute+ +part.second/60};
+    minutes:(+part.hour%24)*60+ +part.minute+(+part.second+date.getMilliseconds()/1000)/60};
 }
 // The season by the calendar a naturalist keeps: spring is March to May. `early` is its first
 // six weeks, which matters in autumn, when the crickets stop with the first hard frosts.

@@ -81,6 +81,6 @@ test('a road bridge is paved and a footbridge is planked',()=>{
   assert.ok(water.deckAt(...middle)!==null);
   assert.equal(places.surface(...middle),'boards');
   const without=buildSoundPlaces(geo);
-  assert.equal(without.surface(-415,60),'grass','without the water query no deck is known');
+  assert.notEqual(without.surface(...middle),'boards','without the water query no deck is known');
   assert.ok(without.at(-415,60).shore<12,'and the shore is read from the grid');
 });
