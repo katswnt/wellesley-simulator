@@ -76,15 +76,15 @@ export function blossomAt(progress,[first,last]){
 // and takes the fallen leaves. The lake carries ice only in deep winter.
 const groundYear=[
   // day, lawn, meadow
-  [dayOf(1,1),[1.24,1.01,.78],[1.42,1.07,.74]],
-  [dayOf(3,15),[1.22,1.01,.78],[1.40,1.07,.74]],
-  [dayOf(4,25),[1.00,1.05,.86],[1.08,1.06,.82]],
-  [dayOf(5,20),[.97,1.05,.90],[.98,1.05,.90]],
+  [dayOf(1,1),[1.14,.95,1.15],[1.26,.88,1.20]],
+  [dayOf(3,15),[1.13,.95,1.14],[1.25,.89,1.18]],
+  [dayOf(4,25),[.98,1.06,.88],[1.08,1.00,.98]],
+  [dayOf(5,20),[.95,1.08,.86],[.97,1.07,.88]],
   [dayOf(6,20),[1,1,1],[1,1,1]],
-  [dayOf(9,10),[1.03,1.00,.96],[1.10,1.01,.88]],
-  [dayOf(10,18),[1.05,1.00,.90],[1.36,1.04,.70]],
-  [dayOf(11,18),[1.14,1.00,.80],[1.44,1.05,.70]],
-  [dayOf(12,31),[1.24,1.01,.78],[1.42,1.07,.74]]
+  [dayOf(9,10),[1.02,1.00,1.00],[1.08,.99,.98]],
+  [dayOf(10,18),[1.03,.99,1.00],[1.22,.95,.95]],
+  [dayOf(11,18),[1.09,.96,1.08],[1.27,.88,1.14]],
+  [dayOf(12,31),[1.14,.95,1.15],[1.26,.88,1.20]]
 ];
 const iceSeason=[dayOf(1,5),dayOf(2,27)];
 export function groundSeason(progress){
@@ -93,5 +93,5 @@ export function groundSeason(progress){
   if(next<1)next=1;
   const a=groundYear[next-1],b=groundYear[next],t=rise(a[0],b[0],day);
   const blend=k=>a[k].map((v,i)=>+(v+(b[k][i]-v)*t).toFixed(4));
-  return {lawn:blend(1),meadow:blend(2),lakeIced:day>=iceSeason[0]&&day<=iceSeason[1],ice:'#d3dee2'};
+  return {lawn:blend(1),meadow:blend(2),lakeIced:day>=iceSeason[0]&&day<=iceSeason[1],ice:'#c9dde9'};
 }

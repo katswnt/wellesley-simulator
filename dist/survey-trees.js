@@ -65,7 +65,7 @@ export function treeAppearance(taxon='',taper=.8,evergreenHere=false) {
     autumn:turn?autumn[turn]:null,late:genus==='gleditsia'||genus==='juglans'?-7:0,blossom};
 }
 
-const fresh='#a9c65b',winterGreen='#3d5a47',bareTwig='#877a6c';
+const fresh='#b3d05c',winterGreen='#3d5a47',bareTwig='#877a6c';
 const channels=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 function blend(from,to,amount){
   if(amount<=0)return from;
@@ -94,7 +94,7 @@ export function seasonalFoliage(appearance,progress,seed=0,lobe=0) {
   // Each part of the crown turns at its own pace, the first of them well ahead.
   const pace=part(seed*11.3+lobe*.37),turn=Math.min(1,Math.max(0,state.turn*1.5-pace*.5));
   const turned=palette[(Math.floor(seed*13*palette.length)+lobe)%palette.length];
-  let color=blend(blend(base,fresh,state.fresh*.62),turned,turn),leaf=state.leaf;
+  let color=blend(blend(base,fresh,state.fresh*.74),turned,turn),leaf=state.leaf;
   const flower=appearance.blossom;
   if(flower){
     const bloom=blossomAt(progress,flower.days)*flower.cover;
