@@ -6,7 +6,7 @@ The production hostname is `wellesleysimulator.katswint.com`. The homepage, fiel
 
 Vercel serves the simulator at its custom hostname over HTTPS, from the `main` branch of this repository. Each push to `main` publishes, and every other branch gets its own preview address. Squarespace Domains manages the DNS zone. The `wellesleysimulator` CNAME record points to the target shown for this project under **Settings → Domains** in Vercel. Only one CNAME target can be active for the hostname. [Play Wellesley Simulator](https://wellesleysimulator.katswint.com/)
 
-The repository's `vercel.json` sets `npm run check` as the build command, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. The site is static. It has no server, database or account system.
+The repository's `vercel.json` sets `npm run check` as the build command, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. The site is static apart from one Vercel Function, `api/bug-report.js`, which stores bug reports in a private Vercel Blob store. There is no database or account system. [Bug reports: setup and private review](BUG-REPORTS.md)
 
 The site moved from Sites to Vercel on December 2, 2026. The two TXT records created for Sites, `_openai-site-verification.wellesleysimulator` and `_cf-custom-hostname.wellesleysimulator`, are no longer used and can be deleted.
 

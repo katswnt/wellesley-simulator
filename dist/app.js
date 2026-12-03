@@ -320,7 +320,7 @@ async function enter(resume=false,building=null,view=null,{hoopRequested=false}=
     }
     if(view){
       const [vx,vz]=view.arrival;
-      game.start({x:vx,z:vz,yaw:Math.atan2(view.target[0]-vx,view.target[1]-vz),pitch:view.pitch,mapZoom:view.mapZoom});
+      game.start({x:vx,z:vz,yaw:Math.atan2(view.target[0]-vx,view.target[1]-vz),facing:view.facing,pitch:view.pitch,mapZoom:view.mapZoom});
     }else if(building)game.start({x:building.arrival[0],z:building.arrival[1],yaw:building.yaw});
     else if(resume===true && hasExplored)game.resume();
     else game.start({x:l.x,z:l.z,yaw,pitch:selected.pitch});
@@ -524,6 +524,23 @@ $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
 $('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>hoop?.goToStart();
+// The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
+let bugReport=null;
+$('reportBug').onclick=async()=>{
+  if(loading||!inGame||!game)return;
+  const {x,z,yaw,facing,pitch}=game.state;
+  game.pause();
+  try{
+    bugReport??=(await import('./bug-report-dialog.js')).createBugReportDialog({onClosed:()=>{
+      if(inGame)game.resume();
+      $('viewport').focus({preventScroll:true});
+    }});
+    bugReport.open({x,z,yaw,facing,...(fallback?{}:{pitch}),mode:fallback?'map':'3d'});
+  }catch(e){
+    console.warn('Bug reporter unavailable',e);
+    showPanel('Report a bug','<p>The bug reporter could not load. Check your connection and try again.</p>');
+  }
+};
 // The bells are synthesised, and heard louder the nearer the explorer stands to the tower.
 $('carillonMenu').onclick=async()=>{
   $('hudOptions').open=false;
@@ -580,7 +597,15 @@ async function openExteriorView(id){
   showPanel(v.name,'<img class="walk-scene-still" src="./assets/view-'+id+'.webp" alt="'+v.name+' in the 3D simulator"><button class="primary" id="walkFromView">Walk from here</button>');
   $('walkFromView').onclick=()=>dialog.close();
 }
-if(viewId===davisWalkId)startDavisWalk();
+// A bug report link keeps camera yaw, avatar facing and (in 3D) camera pitch separate.
+// Both heading values must be valid for the link to count; otherwise it is ignored.
+const reportedSpot=launchParams.has('at')
+  ? await import('./bug-report-shared.js').then(({parseReportLink})=>parseReportLink(location.search)).catch(()=>null)
+  : null;
+if(reportedSpot){
+  const {x,z,yaw,facing,pitch}=reportedSpot;
+  enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
+}else if(viewId===davisWalkId)startDavisWalk();
 else if(exteriorView){openExteriorView(viewId);
 }else if(Object.hasOwn(featuredRooms,viewId)){
   const [buildingId,roomId,initialView]=featuredRooms[viewId];
