@@ -1,11 +1,11 @@
-import {Batch,triangles} from './landscape-kit.js';
+import {Batch,triangles,lowestGround} from './landscape-kit.js';
 import {diningLink,diningRotundas,stoneDavisApronHalfWidth,stoneDavisEntryPoint,stoneDavisSteps,stoneDavisThreshold} from './stone-davis-site.js';
 
 const concrete='#b5af9f',cap='#c6c1b2',intrados='#858478',iron='#3d4440';
 
 export function addStoneDavisDining(scene,ground,{bricks,trim,roofs}){
   const glass=new Batch();
-  const linkBase=Math.min(...diningLink.poly.map(p=>ground(...p)))-.35;
+  const linkBase=lowestGround(diningLink.poly,ground)-.35;
   const flat=(p,y)=>[p[0],y,p[1]];
   const {poly,roofY}=diningLink;
   poly.forEach((a,i)=>{

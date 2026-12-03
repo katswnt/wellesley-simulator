@@ -3,6 +3,7 @@
 // 2025 street photograph. Simpson: WCW Research & Action Annual Report 2025.
 // The 2021 roof is retained on the original cottage. The north half of the
 // shared survey predates the replacement health center completed in 2025.
+import {lowestGround} from './landscape-kit.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
 import {weaverEntry} from './weaver-entry-site.js';
@@ -254,7 +255,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
   const buildings=new Map([...active].map(([index,style])=>[geo.buildings[index],style]));
   return building=>{
     const style=buildings.get(building);if(!style||!building.roofSurvey)return false;
-    const poly=building.poly,roof=building.roofSurvey,eave=surveyEaves(roof),base=Math.min(...poly.map(p=>hAt(...p)))-.45;
+    const poly=building.poly,roof=building.roofSurvey,eave=surveyEaves(roof),base=lowestGround(poly,hAt)-.45;
     const orientation=Math.sign(poly.reduce((n,p,i)=>{const q=poly[(i+1)%poly.length];return n+p[0]*q[1]-q[0]*p[1];},0));
     const faces=poly.map((a,i)=>makeFace(a,poly[(i+1)%poly.length],orientation,trim));
     // Survey eave samples contain the gable heads and varying roof heights,

@@ -6,7 +6,7 @@ import {addBeebeCourtBay} from './beebe-court-bay.js';
 import {addShaferQuadDoor,shaferThreshold} from './shafer-quad-door.js';
 import {quadCornerPorches,cornerPoint} from './quad-corner-porches.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
-import {contains} from './landscape-kit.js';
+import {contains,lowestGround} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
 import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
@@ -18,7 +18,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const beebe=building.name==='Beebe Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
   const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
-  const base=Math.min(...building.poly.map(p=>hAt(...p)))-.38;
+  const base=lowestGround(building.poly,hAt)-.38;
   const grade=north?49.42:48.72;
   const floorStep=3.22,courtEave=grade+9.05,courtPitch=.98,roofSill=grade+.65+3*floorStep;
   const heightAt=surveyEaves(survey);

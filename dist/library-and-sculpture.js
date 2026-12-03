@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch} from './landscape-kit.js';
+import {Batch,lowestGround} from './landscape-kit.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {campusSculptures} from './sculpture-sites.js';
 export {campusSculptures,museumMap} from './sculpture-sites.js';
@@ -556,7 +556,7 @@ function stackFront(g,n,floor,high,west){
 // https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=142
 export function addClappLibrary(scene,b,raw,{trim,roofs}){
   if(b.name!=='Clapp Library'||!b.roofSurvey||b.poly.length!==12)return false;
-  const floor=Math.min(...b.poly.map(p=>raw(...p)))-.48,top=surveyEaves(b.roofSurvey);
+  const floor=lowestGround(b.poly,raw)-.48,top=surveyEaves(b.roofSurvey);
   addSurveyRoof(roofs,b.roofSurvey,'#aaa9a0');
   addSurveyWalls(trim,trim,b.roofSurvey,floor,stone,sill);
   const y=entranceLevel(raw),words=typeof document==='undefined'?null:new Batch();

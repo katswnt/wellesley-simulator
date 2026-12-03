@@ -4,7 +4,7 @@ import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {addStoneDavisSteps} from './stone-davis-exterior.js';
 import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
-import {seeded} from './landscape-kit.js';
+import {seeded,lowestGround} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
 
@@ -289,7 +289,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(!kind||!b.roofSurvey)return false;
     if(kind==='munger')addMungerCourt(trim,hAt);
     if(kind==='stoneDavis')addStoneDavisSteps(trim,hAt);
-    const poly=b.poly,survey=b.roofSurvey,ground=Math.min(...poly.map(p=>hAt(...p)))-.46;
+    const poly=b.poly,survey=b.roofSurvey,ground=lowestGround(poly,hAt)-.46;
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
     const mcafee=b===geo.buildings[72];
     addSurveyWalls(isCottage?trim:bricks,trim,survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);

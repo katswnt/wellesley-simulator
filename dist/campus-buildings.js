@@ -29,7 +29,7 @@ import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-e
 import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
 import * as T from './vendor/three.module.min.js';
-import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles } from './landscape-kit.js';
+import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround } from './landscape-kit.js';
 import { makeTower } from './tower.js';
 import { buildScienceHill } from './science-exteriors.js';
 import {addWestonTerrace} from './weston-terrace.js';
@@ -203,7 +203,7 @@ export function buildCampus(scene,geo,hAt) {
     const stoneColors=['#989180','#999286','#968e82','#a69988'];
     const modernColors=['#a28d79','#bdad95','#aaa596','#aa8b74'];
     const wallColor=/tower court|claflin|severance/i.test(name)?'#985b47':/davis museum/i.test(name)?'#a36153':(gray?stoneColors:modern?modernColors:brickColors)[Math.floor(random()*(gray||modern?4:5))];
-    const base=Math.min(...poly.map(p=>hAt(...p)))-.3;
+    const base=lowestGround(poly,hAt)-.3;
     const h=Math.max(3.8,Number(b.height)||(!small?11:5));
     const eaves=poly.reduce((sum,p)=>sum+hAt(...p),0)/poly.length+h;
     const chapel=name==='Houghton Chapel';

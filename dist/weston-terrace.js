@@ -1,3 +1,4 @@
+import {lowestGround} from './landscape-kit.js';
 import {addSurveyRoof,addSurveyWalls} from './survey-roof.js';
 
 // The two common roofs and paired projections are traced from the spring 2025
@@ -14,7 +15,7 @@ export function addWestonTerrace(building,buildings,height,{trim,roofs}) {
   const length=Math.hypot(end[0]-outside[0],end[1]-outside[1]);
   const dx=(end[0]-outside[0])/length,dz=(end[1]-outside[1])/length;
   function at(s,d,y){return [outside[0]+dx*s-dz*d,y,outside[1]+dz*s+dx*d];}
-  const ground=Math.min(...building.poly.map(p=>height(...p)))-.25;
+  const ground=lowestGround(building.poly,height)-.25;
   addSurveyWalls(trim,trim,building.roofSurvey,ground,'#a9a397','#b8b4a5');
   addSurveyRoof(roofs,building.roofSurvey,'#616567');
   for(const s of row.stations) {

@@ -3,6 +3,7 @@
 // silhouette, grouped front windows and porch. A 2014 street view confirms
 // that the taller, irregular mass survives behind trees. Small trim details
 // and the precise current porch enclosure remain unverified.
+import {lowestGround} from './landscape-kit.js';
 import {eastLodgeGatewayPiers} from './east-lodge-site.js';
 export function addEastLodge(b,hAt,{stone,trim,roofs,plainWindows,doors}){
   if(b.name!=='East Lodge')return false;
@@ -13,7 +14,7 @@ export function addEastLodge(b,hAt,{stone,trim,roofs,plainWindows,doors}){
   const vx=(e[0]-a[0])/width,vz=(e[1]-a[1])/width;
   const point=(u,v,y)=>[a[0]+u*ux+v*vx,y,a[1]+u*uz+v*vz];
   const ground=(u,v)=>hAt(...[point(u,v,0)[0],point(u,v,0)[2]]);
-  const base=Math.min(...b.poly.map(p=>hAt(...p)))-.25;
+  const base=lowestGround(b.poly,hAt)-.25;
   const eaves=Math.max(...b.poly.map(p=>hAt(...p)))+6.1;
   const ridge=eaves+3.4;
   const wall='#9e9988',edge='#c4bdab',slate='#505861';
