@@ -89,9 +89,9 @@ function atmosphere(scene) {
       col+=vec3(.17,.19,.25)*moonLit*moonUp*night*pow(max(moonward,0.),64.);
       // The moon is a ball lit from wherever the sun is, so its phase and the tilt of its lit edge come out of the geometry.
       float inMoon=0.,lit=0.;vec3 face=vec3(0.);
-      if(moonward>.9997){
+      if(moonward>.9995){
         vec3 right=normalize(cross(vec3(0.,1.,0.),moonDir)),up=cross(moonDir,right);
-        vec2 q=vec2(dot(v,right),dot(v,up))/.0218;float r2=dot(q,q);
+        vec2 q=vec2(dot(v,right),dot(v,up))/.028;float r2=dot(q,q);
         if(r2<1.){
           vec3 n=q.x*right+q.y*up-sqrt(1.-r2)*moonDir;
           inMoon=moonUp*(1.-smoothstep(.86,1.,r2));
