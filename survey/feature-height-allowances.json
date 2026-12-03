@@ -65,14 +65,6 @@
  },
  {
   "source": "footing",
-  "building": "Munger Hall",
-  "x": -46.9,
-  "z": -270.2,
-  "within": 8,
-  "reason": "The court deck over the kitchen. At (-40, -274) the surveyed ground stands 0.97 m over the deck where the old ground was level with it. Needs a look at the court's south-east corner."
- },
- {
-  "source": "footing",
   "building": "Acorns House",
   "x": -145.3,
   "z": 226.2,
