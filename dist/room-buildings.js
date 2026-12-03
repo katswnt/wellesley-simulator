@@ -1,3 +1,4 @@
+import {shaferQuadEntrance} from './quad-plan.js';
 import {towerRearDoor} from './tower-court-passages.js';
 import {additionalBuildings} from './additional-buildings.js';
 // Building wings, residence pins and ramp locations come from Wellesley's campus map.
@@ -17,7 +18,7 @@ const residences = [
   ["cazenove-hall", "Cazenove Hall", 39, [-217.1, -284.38], [-210.638, -281.296], [-207.462, -281.597], "cazenove-hall", null],
   ["munger-hall", "Munger Hall", 52, [-28.12, -281.25], [-46.08, -301.09], [-46.16, -304.29], "munger-hall", "Wheelchair access 25"],
   ["pomeroy-hall", "Pomeroy Hall", 42, [-153.87, -287.15], [-143.5, -257.59], [-143.43, -254.39], "pomeroy-hall", null],
-  ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], [-147.61, -231.17], [-150.81, -231.15], "shafer-hall", "Wheelchair access 39"],
+  ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], shaferQuadEntrance.door, shaferQuadEntrance.arrival, "shafer-hall", null],
   ["claflin-hall", "Claflin Hall", 51, [-311.67, 102.85], [-320.58, 112.66], [-323.78, 112.56], "claflin-hall", "Wheelchair access 49"],
   ["lake-house", "Lake House", 50, [-364.8, 85.05], [-356.8, 74.16], [-353.6, 74.34], "lake-house", "Wheelchair access 50"],
   ["severance-hall", "Severance Hall", 51, [-219.39, 79.04], [-228.92, 43.2], [-228.83, 40.0], "severance-hall", "Wheelchair access 47"],

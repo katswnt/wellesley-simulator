@@ -16,9 +16,21 @@ export const pavilions={
 export const outer=x=>-279.6+(x+185.7)*-.019;
 // An octagonal shaft of 2.12 m radius: the distance to a flat side, and half that side's width.
 export const flat=2.12*Math.cos(Math.PI/8),cant=2.12*Math.sin(Math.PI/8);
+const shafer=pavilions['Shafer Hall'];
+const courtFaceX=({centers,front})=>centers[front>0?1:0][0]+front*1.74;
+const shaferWall=courtFaceX(shafer);
+export const shaferQuadEntrance={
+  door:[shaferWall,shafer.door],
+  arrival:[shaferWall+3.2*shafer.front,shafer.door]
+};
+// The College photograph places the arch beside the turret. The spring 2025
+// aerial shows the approach across the end of the Quad drive to this bay.
+export const shaferQuadWalk={kind:'footway',width:2.5,aerialWalk:true,
+  points:[[-164.5,-215.4],[-155.8,-214.4],shaferQuadEntrance.door]};
+
 export function plan(building){
   const {centers,front,north,edge,zone}=pavilions[building.name],ring=building.poly;
-  const courtX=front>0?centers[1][0]:centers[0][0],facadeX=courtX+front*1.74;
+  const courtX=front>0?centers[1][0]:centers[0][0],facadeX=courtFaceX(pavilions[building.name]);
   const [px,pz]=centers.reduce(([x,z],[u,v])=>[x+u/4,z+v/4],[0,0]);
   const [w,e,n,s]=zone||[px-9.2,px+9.2,pz-7.8,pz+7.8];
   const a=ring[edge],b=ring[edge+1],z0=Math.min(a[1],b[1]),z1=north?Math.max(a[1],b[1]):centers[front>0?1:0][1];
