@@ -179,6 +179,8 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### On the lake
 
+- [ ] Hoop rolling victory celebration. The current lake toss looks like a black tube. Show the winning explorer in their chosen outfit being tossed into Lake Waban, then have them surface and swim.
+
 - [ ] Crew shells rowing on Lake Waban.
 - [ ] Rowing as something the visitor does: a crew rowing mechanic.
 
