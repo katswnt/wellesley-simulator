@@ -66,6 +66,17 @@ test('staged trees keep the published row shape and stand inside the map',()=>{
   }
 });
 
+test('no builder asks a State Plane service for WGS84 degrees',()=>{
+  // The Town's server moves such a request 0.96 m north (SURVEY-REBUILD.md). Each builder
+  // asks in the layer's own datum: NAD83 outright, or whatever degrees_frame reads from it.
+  const builders=['build-trees.py','build-roofs.py','build-terrain.py','survey-referee.py','survey-outline-offsets.py'];
+  for(const name of builders)
+    assert.doesNotMatch(read('../tools/'+name),/["']?outSR["']?\s*[:=]\s*["']?4326/,name+' fixes its answer to WGS84');
+  const trees=read('../tools/build-trees.py');
+  assert.match(trees,/"outSR": frame/);
+  assert.match(trees,/return 4326 if WGS84 & \{native\.get\("wkid"\), native\.get\("latestWkid"\)\} else 4269/);
+});
+
 test('a staged roof replaces a published roof only on the outline it was fitted to',()=>{
   assert.ok(layers.roofs.length>250);
   // Outlines are edited often. A staged roof whose outline has changed since is already stale.

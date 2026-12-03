@@ -130,9 +130,9 @@ The survey is. `tools/survey-referee.py` checks it against two sources that owe 
 
 The Town's server returns coordinates 0.96 m further north when asked for WGS84 (`outSR=4326`) than when asked for NAD83 (`outSR=4269`). The survey is in NAD83 and the map treats the two as the same, so a Town layer fetched as WGS84 lands about a metre north of where the survey puts the same object. The state roofprint service does not do this; it was tested and returns identical coordinates either way.
 
-- `tools/build-trees.py` fetches the Town's street-tree inventory as WGS84. That is why the 81 trees moved to a Town record sit with their crowns 0.8 m south of the recorded stem: the stems are about a metre too far north. The fix is one parameter and a rebuild of the trees, and belongs with the tree swap.
+- `tools/build-trees.py` fetched the Town's street-tree inventory as WGS84. That is why the 81 trees moved to a Town record sat with their crowns 0.8 m south of the recorded stem: the stems were about a metre too far north. Fixed since: the builder reads each layer's own datum and asks in it, and the staged trees were rebuilt. 87 trees now match a Town record and the median crown sits 0.1 m east and 0.2 m south of its stem. The garden and class inventories are kept in Web Mercator and were never shifted.
 - The earlier draft of this report offered the tree inventories as evidence for the survey. They are not: only Town records move a tree to its recorded stem, and those carry this shift. The garden and class inventories keep the canopy peak, so their figures compared the survey with itself.
-- Any other layer taken from an ArcGIS Online service in State Plane coordinates should be re-fetched in NAD83 before it is trusted to a metre. The College's own services, which supply the garden and class tree inventories, were not tested.
+- Any other layer taken from an ArcGIS Online service in State Plane coordinates should be re-fetched in NAD83 before it is trusted to a metre. The College's garden and class tree layers were checked and are not of that kind.
 
 Why it matters more than the fix in the academic core: there the north–south error is under 0.7 m, and this offset is 1–2 m. Fixing the scale alone leaves every roof sitting off-centre on its outline. The choices for stage two:
 
@@ -172,7 +172,7 @@ These are the tests that fail, not the full cost: a passing test does not show t
 ## Stage two, when it happens
 
 1. Terrain: store the grid compactly, separate the height a walker stands on from the mesh that is drawn, draw a coarser mesh than the sampled grid, then swap. Recheck the 22 buried literals, retire the overrides the new ground makes redundant, and fix the ten tests. Then walk Beebe, Houghton, Founders and Jewett in both directions.
-2. Trees: fetch the Town inventory in NAD83, rebuild, swap, carry the Mirror Pond stem across, and expect about a quarter of crowns to be different trees.
+2. Trees: swap, carry the Mirror Pond stem across, and expect about a quarter of crowns to be different trees.
 3. Roofs: keep the published ones at first. Then refit building by building in each outline's frame, only where it earns its keep; in the core a refit changes more through re-triangulation than through the fix.
 4. Rebuild the staged layers first if `dist/map-data.js` has changed: a staged roof is skipped when its outline or a courtyard in it has been edited, and the trees and terrain take two minutes to redo.
 

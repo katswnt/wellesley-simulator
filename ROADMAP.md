@@ -148,7 +148,7 @@ In order:
 
 ### Grounds
 
-- [ ] Finer terrain. Replace the 15 m elevation grid with one near 2 m, built from the ground returns of the 2021 LiDAR survey the project already uses. The rebuild needs network access to the USGS point cloud. Recheck the hand-coded height overrides (Jewett, Wang, Clapp, Munger, Keohane, Pendleton and three outdoor stairs) against the new surface.
+- [ ] Finer terrain. Replace the 15 m elevation grid with the 2 m grid staged in `survey/` (#78), built from the ground returns of the 2021 LiDAR survey. The renderer must first stop drawing one vertex per half-step of the grid. Recheck the hand-coded heights listed in `survey/hand-set-heights.json` against the new surface.
 - [ ] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
@@ -227,7 +227,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Data pipeline
 
-- [ ] North–south scale mismatch. `tools/build-trees.py:87` and `tools/build-roofs.py:490` convert LiDAR points at about 111,319.5 m per degree of latitude; the map uses 111,132. LiDAR-derived trees and roofs are stretched 0.17% relative to footprints and paths: about 0.5 m at 300 m from the origin and 2 m at the south edge. Fix the conversion and rebuild both layers. The rebuild needs network access to the USGS point cloud.
+- [x] North–south scale mismatch fixed in the builders (#78). `tools/build-trees.py` and `tools/build-roofs.py` converted LiDAR points at about 111,319.5 m per degree of latitude where the map uses 111,132, which stretched trees and roofs 0.17% (2 m at the south edge). Both now share one conversion. The corrected trees and a 2 m terrain are staged in `survey/`; swapping them into the map is tracked under Finer terrain. See `SURVEY-REBUILD.md`.
 - [ ] The base map cannot be rebuilt from the repository. No script regenerates the original footprints, paths, terrain grid or building heights, and no raw inputs are stored. Add the missing builders, or record the exact extraction steps and source dates.
 - [ ] Nine supplemental building heights that the docs call estimates are not flagged `heightEstimated`.
 
