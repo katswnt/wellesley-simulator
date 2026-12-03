@@ -98,3 +98,32 @@ test('Tower Court’s short links meet the lower eaves even where scan triangles
     }
   }finally{globalThis.document=previous;}
 });
+
+test('the courtyard crown has open lights and stepped piers above a deeper screen',()=>{
+  const previous=globalThis.document,paint=new Proxy({},{get:()=>()=>paint});
+  globalThis.document={createElement:()=>({getContext:()=>paint})};
+  try{
+    const scene=new T.Scene(),parts=Object.fromEntries(['bricks','stone','trim','roofs'].map(k=>[k,new Batch()]));
+    addTowerCourt(scene,tower,height,parts);
+    const trim=parts.trim.mesh(scene);scene.updateMatrixWorld(true);
+    const at=(u,y,v)=>{const [x,z]=towerPlan(u,v);return new T.Vector3(x,y,z);};
+    const ray=new T.Raycaster();
+    function through(u,y){
+      const a=at(u,y,18.1),b=at(u,y,17.48),delta=b.clone().sub(a);
+      ray.set(a,delta.clone().normalize());ray.far=delta.length();
+      return ray.intersectObject(trim).length;
+    }
+    for(const u of [3.95,7.44,11.0])assert.equal(through(u,71.0),0,'rectangular light remains open');
+    for(const u of [3.25,6.99,10.4,14.11])assert.ok(through(u,71.0)>0,'screen pier is solid');
+    function top(u,v){
+      ray.set(at(u,85,v),new T.Vector3(0,-1,0));ray.far=25;
+      return ray.intersectObject(trim)[0]?.point.y;
+    }
+    let screen=0;for(let y=72.0;y<72.7;y+=.01)if(through(3.25,y))screen=y;
+    const pier=top(1.2,17.52);
+    assert.ok(screen>72.4&&screen<72.6);
+    assert.ok(pier>73.3&&pier<73.8);
+    const ratio=(pier-screen)/(screen-69.97);
+    assert.ok(ratio>.4&&ratio<.6,'end cap rise is about half the screen depth');
+  }finally{globalThis.document=previous;}
+});

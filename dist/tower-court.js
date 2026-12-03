@@ -440,7 +440,7 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       box(u,z,.34,.64,47.45,69.85,stone);
       box(u,z,.48,.86,47.45,54.4,stone);
       for(const y of [54.38,61.12,69.77])box(u,z,.50,.82,y,y+.16,shadow);
-      cap(u,z,.23,69.91,70.7,stone);
+      if(dir<0)cap(u,z,.23,69.91,70.7,stone);
     }
     for(const t of [4.65,8.2,11.8]){
       f.panel(trim,t-1.70,t+1.70,47.65,69.6,stone,.12);
@@ -455,21 +455,35 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       f.window(t,48.75,2.79,4.65,'long',.81);
       for(const y of [54.65,58.0,61.34]){
         f.window(t,y,2.65,2.38,'triple',.25);
+        if(dir>0){
+          // The courtyard photograph resolves projecting pale stone mullions
+          // and a horizontal transom across each three-light window.
+          for(const u of [t-.45,t+.45])f.panel(trim,u-.045,u+.045,y+.03,y+2.35,stone,.315);
+          f.panel(trim,t-1.27,t+1.27,y+1.18,y+1.24,stone,.316);
+        }
         f.panel(trim,t-1.5,t+1.5,y-.22,y-.10,shadow,.31);
       }
-      f.window(t,64.68,2.75,2.8,'arch',.26);
-      const archBase=67.0;
+      const upperWidth=dir>0&&t===8.2?3.02:2.75;
+      f.window(t,64.68,upperWidth,2.8,dir>0?'triple':'arch',.26);
+      if(dir>0){
+        for(const u of [t-upperWidth/6,t+upperWidth/6])f.panel(trim,u-.045,u+.045,64.72,67.28,stone,.32);
+        f.panel(trim,t-upperWidth*.46,t+upperWidth*.46,65.88,65.94,stone,.321);
+      }
+      const archBase=67.0,archHalf=dir>0&&t===8.2?1.62:1.5;
       for(const side of [-1,1]){
-        quad(trim,[f.at(t+side*1.5,archBase,.35),f.at(t,archBase+1.27,.35),
-          f.at(t,archBase+1.47,.35),f.at(t+side*1.5,archBase+.25,.35)],outerStone);
+        quad(trim,[f.at(t+side*archHalf,archBase,.35),f.at(t,archBase+1.27,.35),
+          f.at(t,archBase+1.47,.35),f.at(t+side*archHalf,archBase+.25,.35)],outerStone);
       }
     }
     for(const t of [.7,15.7]){
       const [cx,,cz]=f.at(t,70,.10);
       box(cx,cz,1.45,1.0,47.4,71.9,masonry);
       for(const y of [55.2,62.0,66.05,68.05,69.72])box(cx,cz,1.5,1.04,y,y+.32,stone);
-      box(cx,cz,1.53,1.02,70.3,72.0,stone);
-      box(cx,cz,1.65,1.14,71.87,72.06,shadow);
+      const top=dir>0?73.52:72.0;
+      box(cx,cz,1.53,1.02,70.3,top-.18,stone);
+      box(cx,cz,1.63,1.12,top-.20,top-.08,outerStone);
+      box(cx,cz,1.48,1.02,top-.08,top,stone);
+      if(dir>0)box(cx,cz,.63,.65,top,top+.14,stone);
     }
   }
   towerFace(17.42,1);towerFace(-.34,-1);
@@ -493,18 +507,42 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       }
     }
   }
-  for(const v of [-.34,17.42])railing(face(.5,v,1,0,0,v<0?-1:1),16.4,69.97);
+  // Court-facing crown: three open panels with tall rectangular lights below
+  // a continuous transom and pointed tracery, framed by narrow stone piers.
+  // Heights are fitted to the owner photograph; the back and side rails retain
+  // their independent roof geometry and the taller rear stair-house remains.
+  {
+    const f=face(.5,17.42,1,0,0,1),base=69.97,posts=[2.75,6.49,9.9,13.61];
+    f.panel(trim,posts[0],posts.at(-1),base-.40,base+.20,stone,.10);
+    f.panel(trim,posts[0],posts.at(-1),base+1.62,base+1.80,stone,.10);
+    f.panel(trim,posts[0],posts.at(-1),base+2.26,base+2.44,stone,.10);
+    for(const t of posts){
+      f.panel(trim,t-.15,t+.15,base,base+2.48,stone,.13);
+      f.panel(trim,t+.10,t+.15,base,base+2.48,outerStone,.145);
+      f.panel(trim,t-.20,t+.20,base+2.42,base+2.55,outerStone,.15);
+    }
+    for(let bay=0;bay<3;bay++){
+      const l=posts[bay]+.12,r=posts[bay+1]-.12,n=bay===1?4:3;
+      for(let i=0;i<n;i++){
+        const a=l+(r-l)*i/n,b=l+(r-l)*(i+1)/n,mid=(a+b)/2;
+        if(i)f.panel(trim,a-.07,a+.07,base+.20,base+2.29,stone,.12);
+        for(const side of [-1,1]){
+          const edge=side<0?a:b;
+          quad(trim,[f.at(edge,base+1.78,.13),f.at(mid,base+2.18,.13),
+            f.at(mid,base+2.31,.13),f.at(edge,base+1.92,.13)],stone);
+        }
+      }
+    }
+  }
+  railing(face(.5,-.34,1,0,0,-1),16.4,69.97);
   for(const u of [.5,16.9])railing(face(u,-.34,0,1,u<1?-1:1,0),17.76,69.97);
-  for(const [u,v,w,d,top] of [[3.62,1.98,2.80,2.05,74.8],[3.45,16.50,2.7,2.95,75.1],
-    [15.62,16.62,2.65,2.80,75.0],[15.82,1.73,2.36,2.42,77.7]]){
+  // Rear roof housings remain behind the court-facing piers, not above the
+  // open screen. In particular the taller northeast stair-house is retained.
+  for(const [u,v,w,d,top] of [[.95,1.98,1.18,2.05,74.8],[16.25,1.73,1.18,2.42,77.7]]){
     box(u,v,w,d,69.72,top-.22,stone);box(u,v,w+.16,d+.16,top-.25,top,shadow);
     for(const y of [top-2.9,top-1.35])box(u,v,w+.035,d+.035,y,y+.12,outerStone);
-    for(const du of [-.33,.33])for(const dv of [-.33,.33])box(u+du*w,v+dv*d,.16,.16,top-.1,top+.18,stone);
   }
   box(6.12,9.65,3.1,1.40,69.75,72.25,shadow);
-  for(const u of [4.0,8.62,13.1]){
-    box(u,17.45,.47,.5,69.4,71.84,outerStone);cap(u,17.45,.28,71.84,72.39,stone);
-  }
   // A square slate-and-copper lantern at either end of each courtyard roof ridge.
   function lantern(u,v,lo){
     box(u,v,.85,.85,lo-.35,lo+.48,'#66736e');
