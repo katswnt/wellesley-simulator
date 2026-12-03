@@ -97,7 +97,7 @@ Typefaces: Baskervville for the wordmark and headings, DM Sans for labels and co
 | Slate | Green Hall `#6b7276`, Tower Court `#737b83`, Hazard Quadrangle `#818a8b` |
 | Copper | Tower Court `#7ca99d`, Hazard Quadrangle `#85a79b`, Houghton steeple `#4c605e` |
 
-**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#79b0da` over a `#d6e4e0` horizon, dusk `#6d73a8` over `#ffc39a`, night `#121c3a` over `#47577a`.
+**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#6fabdc` over a `#dfe6d8` horizon, dusk `#7a70a6` over `#ffbd8c`, night `#151b3c` over `#4c537e`. The light leans warm at every hour: a gold sun and a warm bounce in the shade by day, peach haze at dusk, and indigo in place of slate blue at night.
 
 ## Art direction
 
