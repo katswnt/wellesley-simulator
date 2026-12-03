@@ -19,8 +19,8 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [x] Generic wall path (Pendleton and a few unnamed structures): one floor datum per face, a door at each mapped entrance.
 - [x] Hazard Quad: collision follows the drawn facades (`dist/quad-plan.js`), so Beebe's Quad front is solid; Shafer wall gaps closed; Pomeroy pavilion face unhidden; the Cazenove and Pomeroy arcade is walkable.
 - [x] Arches and colonnades walkable wherever the fix is mechanical: 33 drawn openings pass a both-ways walk test (`tests/campus-passages.test.mjs`), including the Jewett colonnades and the Harambee, Weaver and Shakespeare porches.
-- [ ] Openings still closed: the Wang Campus Center's recessed ground storey, the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
-- [ ] The 2D walking map and the minimap do not yet know the new passages or the Quad turret blocks.
+- [ ] Openings still closed: the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
+- [ ] Check the remaining 2D passage and turret collisions against 3D. Both maps already draw the Hazard Quad arcade piers and gate approach. The 2D walk also admits the Jewett colonnades and Wang entrance ramp.
 - [x] The lakeside walk west of Lake Waban no longer stands 2 m above the ground: an unmeasured bridge deck now covers only its water crossing.
 - [ ] Hazard Quad leftovers: the walk-in points at Beebe and Shafer still face window bays; the newly drawn wing-end walls have no windows.
 - [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
@@ -46,7 +46,7 @@ Still open:
 - [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on.
-- [ ] Hoop rolling: difficulty judged by a person, graduation robes during the race, a walk to the start instead of being set down there, and a version for the 2D map.
+- [ ] Hoop rolling still needs a human difficulty check, graduation robes and a playable race on the 2D map. In 3D the explorer can take a hoop on foot at the Tupelo start ribbon.
 
 ### Exterior preview priorities
 
@@ -57,13 +57,20 @@ Still open:
 
 ### Exterior fixes from the photo reviews
 
-- [x] Weaver House front steps and Stone–Davis dining rotundas, entrance and roof profile. Both fixes are on the fidelity review branch.
-- [x] Harambee House front landing, stairs, planting and side rails. Both renderers pass the approach checks on the review branch.
-- [x] Collins Cinema café tables and chairs beside the planted bed. The signed corner, glazing, canopy and Davis stair are present on the review branch.
+- [x] Weaver House front steps and Stone–Davis dining rotundas, entrance and roof profile. Both fixes shipped in the December 2 exterior release.
+- [x] Harambee House front landing, stairs, planting and side rails. Both renderers pass the approach checks.
+- [x] Collins Cinema café tables and chairs beside the planted bed. The signed corner, glazing, canopy and Davis stair are in the released model.
 - [x] Billings Hall rounded window bays, front gable returns and the junction with Schneider. Compared from the same lawn camera as the published build.
+- [ ] Identify the snowy Academic Quad doorway from another angle. The separate south approach to Founders Terrace now has a two-way stair with landings and handrails, based on the College landscape plan and the 2017 ground view.
 - [ ] Waban House. The aerial shows a multipart roof extending beyond the rectangular outline. Verify the road-facing footprint and entrance before replacing it.
-- [ ] Compare East Lodge’s present-day roof with the historic gatehouse and restore Dower Hall’s two-level porch from the College photograph.
+- [ ] Check the tree-screened sides of East Lodge against a clear contemporary photograph. Its steep roof, porch, grouped bay and gate piers follow historic ground views. Dower’s two-level porch and entrance steps have been restored.
 - [ ] Wellesley College Club. Find a photograph showing the lakeside terrace against an identifiable wall before placing the paving and outdoor furniture.
+
+The six reviews account for all 72 unique enterable footprints across 81 directory entries. Of those, 48 have ground-level photo comparisons, three have historic or screened views, 17 have aerial or site evidence, three remain unresolved, and one is an attached alias. Track individual elevations and gaps in coverage even after a footprint has been reviewed.
+
+- [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
+- [ ] Check the Distribution Center's road-facing openings, Continuing Education's porch, and the shared Pendleton frontage against identifiable ground views before changing their geometry.
+- [ ] Check the Tower Court lakeside stair, columns and landing, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views.
 
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
 
@@ -103,16 +110,16 @@ In order:
 
 `node tools/exterior-checks.mjs` measures every College footprint on five counts and prints the table worst first. `tests/exterior-checks.test.mjs` pins today's numbers as ceilings, so a fix lowers a ceiling and nothing can get worse unnoticed. The readings below are inferred from the numbers and have not been confirmed by eye.
 
-- [ ] Wang Campus Center: the cladding is drawn about 1.3 m inside the collision outline on almost every side.
+- [ ] Wang Campus Center: the 3D walker can reach the recessed ground-storey walls beneath the overhang. Recheck remaining outlier rays and 2D movement against the ramp and piers.
 - [ ] Shakespeare House: drawn about 1.5 m inside its collision outline on most sides.
 - [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
 - [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 36 window sills dip below the ground.
 - [ ] Bates, Freeman and McAfee: 51 window sills below the ground on the sloping site; drawn links or canopies without collision.
-- [ ] Cheever House (never reviewed): part of the footprint has no walls drawn, and nine windows have no wall behind them.
-- [ ] Shepard House (never reviewed): a drawn wing or porch stands about 4.4 m outside the collision outline.
-- [ ] Weaver House (never reviewed): trim drawn inside and outside the outline; 11 window sills in the ground.
+- [ ] Cheever House: part of the footprint has no walls drawn, and nine windows have no wall behind them.
+- [ ] Shepard House: a drawn wing or porch stands about 4.4 m outside the collision outline.
+- [ ] Weaver House: trim drawn inside and outside the outline; 11 window sills in the ground.
 - [ ] Hazard Quad halls: 9 to 17 top-row window heads on each hall have no wall behind them. Pomeroy went from 10 to 13 when the walls beside the turrets were corrected.
-- [ ] The remaining 30 or so buildings with smaller counts, including the 34 footprints no earlier review covered.
+- [ ] Triage lower-count scripted findings against the ground views for each building.
 - [ ] Entrances: doors can be found by script on only 19 of the 72 footprints. Give every exterior one entrance table, read by both the walk-in points and the drawing code, so the rest can be checked.
 
 ### Buildings
@@ -209,7 +216,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 - [ ] `ROOM-SOURCES.md` says 47 buildings have reference-based interior scenes. 29 have a room-specific scene; the other 18 use only templates or generated studies.
 - [x] `DATA-SOURCES.md` now gives the water polygons (11), bridge-tagged ways (17) and measured decks (7) the data has.
 - [ ] `DATA-SOURCES.md` says there are 12 arrival points. Recount them and correct the figure.
-- [ ] `PASSAGE-AUDIT.md` omits three passages that exist in code: the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
+- [x] `PASSAGE-AUDIT.md` lists the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
 
 ### Rough edges
 

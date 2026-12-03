@@ -1,5 +1,6 @@
 // Coordinates follow the street-facing edge of MassGIS structure 215978_893380.
-// The town's Zeta Alpha House photograph supplies the portico and planting.
+// The society's alumnae photograph supplies the entrance and two broad steps.
+import {zetaTreads} from './zeta-alpha-site.js';
 export function addZetaAlpha(m) {
   const {trim, tile, quad, tri, block, wall} = m;
   const white = '#fffaf0', shade = '#dfdcd3', roof = '#665e59', glass = '#536369';
@@ -54,13 +55,30 @@ export function addZetaAlpha(m) {
     const outer=lo<0?lo:hi,side=wall([outer,1.75],[outer,back],[lo<0?-1:1,0]);
     for(const t of [2.0,5.6]) sash(side,t,39.36,.96,1.46,3,4);
   }
-  block(.02,8.53,-.04,1.83,floor-.20,floor,shade,trim);
-  for (let i=0;i<3;i++) block(-.12-i*.04,8.68+i*.04,-.28*(i+1),-.27*i,
-    floor-.17*(i+1)-.14,floor-.17*i,white,trim);
+  // A full-width raised landing and two broad treads meet the path at its center.
+  for(const [i,tread] of zetaTreads.entries()) {
+    const edge=i===2?.02:-.18;
+    block(edge,8.56-edge,tread.front,tread.back,37.48,tread.top,i===2?shade:white,trim);
+    block(edge,8.56-edge,tread.front,tread.front+.065,tread.top-.068,tread.top+.012,white,trim);
+  }
+  // Narrow deck boards read under the colonnade at walking distance.
+  for(let z=-.21;z<1.75;z+=.26)block(.06,8.50,z,z+.012,floor+.004,floor+.010,white,trim);
+  // The photograph shows one narrow dark walk centered on the full-width steps.
+  for(let z=-7;z<-1.55;z+=.45){
+    const far=Math.min(z+.45,-1.55),y=(x,v)=>m.terrain(x,v)+.038;
+    quad(trim,[3.73,y(3.73,z),z],[4.83,y(4.83,z),z],
+      [4.83,y(4.83,far),far],[3.73,y(3.73,far),far],'#626763');
+  }
   inner.rect(trim,0,8.56,37.74,eave-.15,white);
   inner.rect(trim,center-.63,center+.63,floor,floor+2.59,'#233e34',.08);
   for(const x of [center-.82,center+.82]) sash(inner,x,floor+.10,.27,2.42,1,6);
   sash(inner,center,floor+2.69,2.0,.40,7,2);
+  for(const x of [1.28,7.28])sash(inner,x,floor+.90,.54,1.75,2,5);
+  // Shallow raised door panels and a brass pull on the green leaf.
+  for(const [low,high] of [[floor+.21,floor+1.16],[floor+1.36,floor+2.37]]){
+    inner.rect(trim,center-.48,center+.48,low,high,'#315348',.096);
+    inner.rect(trim,center-.41,center+.41,low+.07,high-.07,'#234337',.108);
+  }
   inner.rect(trim,center+.34,center+.39,floor+1.06,floor+1.16,'#baaa76',.096);
   for (const x of [.23,8.33]) {
     block(x-.21,x+.21,-.01,.37,floor,eave-.19,white,trim);
@@ -68,6 +86,8 @@ export function addZetaAlpha(m) {
   }
   for (const x of [2.72,5.84]) column(x,.15);
   block(-.12,8.68,-.14,1.82,eave-.20,eave+.04,white,trim);
+  block(-.16,8.72,-.17,1.85,eave-.42,eave-.28,shade,trim);
+  for(let x=-.04;x<8.64;x+=.19)block(x,x+.085,-.19,-.13,eave-.41,eave-.27,white,trim);
   tri(trim,[-.13,eave,-.12],[8.69,eave,-.12],[center,crest,-.12],white);
   tri(trim,[.60,eave,12.20],[7.72,eave,12.20],[center,crest,12.20],white);
   for (const [x,z] of [[-.18,0],[8.74,0]]) {

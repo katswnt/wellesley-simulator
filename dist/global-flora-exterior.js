@@ -375,18 +375,31 @@ export function drawGlobalFlora(scene,b,height,beam,finish) {
       circle(b,r2,y2),circle(a,r2,y2),color);
     const lowA=circle(a,2.86,sill),lowB=circle(b,2.86,sill);
     const topA=circle(a,2.05,top),topB=circle(b,2.05,top);
-    strip(2.85,pavilionBase-.24,2.85,sill-.19,i%3===0?'#bfbeb1':'#d0c9b6');
-    bar(circle(a,2.86,pavilionBase-.1),circle(a,2.86,sill-.17),.025,'#8d8d84');
+    // Shallow concrete panels have a fine vertical joint and recessed tie
+    // marks in the architect's court photograph.
+    strip(2.85,pavilionBase-.24,2.85,sill-.27,i%3===0?'#e4e1d6':'#f3f0e6');
+    bar(circle(a,2.865,pavilionBase-.16),circle(a,2.865,sill-.27),.016,'#9a9d99');
+    for(const y of [pavilionBase+.13,sill-.53]){
+      const mid=(a+b)/2;
+      frame.quad(circle(mid-.008,2.868,y),circle(mid+.008,2.868,y),
+        circle(mid+.008,2.868,y+.028),circle(mid-.008,2.868,y+.028),'#a4aaa6');
+    }
     if(Math.sin((a+b)/2)>.28){
       boards(circle(a,2.86,sill-.20),circle(b,2.86,sill-.20),topB,topA);
       strip(2.73,pavilionBase-.04,1.95,top-.09,'#e9e2cf');
     }else{
       glass.quad(lowA,lowB,topB,topA,'#c7dae7',[[4,0],[5,0],[5,1],[4,1]]);
-      strip(2.85,sill-.22,2.86,sill,gasket);
-      for(const dy of [-.17,-.10,-.03])strip(2.879,sill+dy-.018,2.866,sill+dy+.010,silver);
+      // The photographed intake is a dark continuous band with closely
+      // spaced pale horizontal louvres, set just above the concrete plinth.
+      strip(2.875,sill-.27,2.875,sill+.015,'#66747a');
+      for(const dy of [-.22,-.17,-.12,-.07,-.02])
+        strip(2.888,sill+dy,2.882,sill+dy+.013,'#c8d2d1');
+      bar(circle(a,2.888,sill-.27),circle(a,2.888,sill+.015),.018,'#4e5d63');
     }
     bar(lowA,topA,.115,silver);
-    strip(2.08,top-.13,2.08,top+.11,'#c6cdd0');
+    // A row of pale metal cassettes makes the raised rim read as a collar.
+    strip(2.095,top-.15,2.095,top+.11,i%4===0?'#f8faf9':'#edf2f2');
+    bar(circle(a,2.105,top-.13),circle(a,2.105,top+.10),.016,'#a5b2b7');
     opaqueRoof(circle(a,1.77,top+.09),circle(b,1.77,top+.09),circle(b,2.08,top+.11),circle(a,2.08,top+.11),'#d1d6d6');
   }
   for(const sign of [-1,1]) {

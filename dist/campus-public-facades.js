@@ -9,6 +9,7 @@ import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
+import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -235,22 +236,79 @@ function fiskeWing(f,edge,ground,topAt,trim){
   }
 }
 
-function garage(f,trim,ground,top){
+function garage(f,trim,ground,top,entry=false){
   const base=ground(...[f.p(f.len/2,0)[0],f.p(f.len/2,0)[2]])-.13;
   if(top<base+2.1)return;
-  f.rect(0,f.len,base,top-.12,'#444849',.08);
+  const rect=(l,r,lo,hi,tone,d)=>{
+    if(!entry){f.rect(l,r,lo,hi,tone,d);return;}
+    if(lo<garageEntry.lintel){
+      const upper=Math.min(hi,garageEntry.lintel);
+      if(l<garageEntry.start)f.rect(l,Math.min(r,garageEntry.start),lo,upper,tone,d);
+      if(r>garageEntry.end)f.rect(Math.max(l,garageEntry.end),r,lo,upper,tone,d);
+    }
+    if(hi>garageEntry.lintel)f.rect(l,r,Math.max(lo,garageEntry.lintel),hi,tone,d);
+  };
+  rect(0,f.len,base,top-.12,'#444849',.08);
   const decks=Math.max(1,Math.round((top-base)/3.05)),height=(top-base)/decks;
   for(let j=0;j<decks;j++){
     const bottom=base+j*height;
-    f.rect(0,f.len,bottom,bottom+.24,'#9c978a',.18);
-    f.rect(0,f.len,bottom+.46,bottom+.54,'#757d7b',.20);
-    for(let t=.5;t<f.len;t+=1.35)f.rect(t-.026,t+.026,bottom+.22,bottom+.82,'#828a87',.23);
-    f.rect(0,f.len,bottom+.77,bottom+.82,'#9a9e95',.22);
+    rect(0,f.len,bottom,bottom+.24,'#9c978a',.18);
+    rect(0,f.len,bottom+.46,bottom+.54,'#757d7b',.20);
+    for(let t=.5;t<f.len;t+=1.35)rect(t-.026,t+.026,bottom+.22,bottom+.82,'#828a87',.23);
+    rect(0,f.len,bottom+.77,bottom+.82,'#9a9e95',.22);
   }
-  for(let t=.25;t<f.len;t+=5.5)f.rect(t-.13,t+.13,base,top,'#a19a89',.24);
+  for(let t=.25;t<f.len;t+=5.5)rect(t-.13,t+.13,base,top,'#a19a89',.24);
   // The upper screen is weathered metal, with thin horizontal openings.
   const slats=Math.min(8,Math.floor((top-base)*.32/.36));
-  for(let j=0;j<slats;j++)f.rect(0,f.len,top-.35*(j+1),top-.35*j-.08,j%2?'#786a5c':'#706458',.30);
+  for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
+    entry?(j%2?'#63483f':'#705149'):(j%2?'#786a5c':'#706458'),.30);
+}
+function garagePocket(trim,ground){
+  const {start,end,divider,depth,lintel}=garageEntry;
+  const p=(t,d,y)=>{const [x,z]=garageEntryPoint(t,d);return [x,y,z];};
+  const floor=(t,d)=>{const [x,z]=garageEntryPoint(t,d);return [x,garageFloorHeight(ground,x,z,d),z];};
+  const lanes=[[start+.28,divider-.30],[divider+.30,end-.28]];
+  for(const [l,r] of lanes){
+    for(let d=-depth;d<.45;d+=1){
+      const next=Math.min(.45,d+1),n=Math.ceil((r-l)/1.4);
+      for(let i=0;i<n;i++){
+        const a=l+(r-l)*i/n,b=l+(r-l)*(i+1)/n;
+        trim.quad(floor(a,d),floor(b,d),floor(b,next),floor(a,next),'#777974');
+      }
+    }
+    trim.quad(p(l,.0,lintel-.05),p(r,.0,lintel-.05),p(r,-depth,lintel-.05),p(l,-depth,lintel-.05),'#343b3c');
+    const signY=lintel-.55;
+    trim.quad(p(l+.65,.12,signY-.23),p(r-.65,.12,signY-.23),p(r-.65,.12,signY),p(l+.65,.12,signY),'#5b4d45');
+    trim.quad(p(l+.76,.14,signY-.22),p(r-.76,.14,signY-.22),p(r-.76,.14,signY-.18),p(l+.76,.14,signY-.18),'#c1c2b8');
+  }
+  for(let d=0;d<3.5;d+=.7){
+    const next=Math.min(3.5,d+.7),span=v=>{
+      const u=v/3.5;
+      return [start+.28+u*(divider-5-start-.28),end-.28+u*(divider+5-end+.28)];
+    };
+    const [l,r]=span(d),[nl,nr]=span(next);
+    const n=Math.ceil((r-l)/1.4);
+    for(let i=0;i<n;i++){
+      const u=i/n,v=(i+1)/n;
+      trim.quad(floor(l+(r-l)*u,d),floor(l+(r-l)*v,d),
+        floor(nl+(nr-nl)*v,next),floor(nl+(nr-nl)*u,next),'#777974');
+    }
+  }
+  for(const [l,r] of [[start,start+.32],[divider-.30,divider+.30],[end-.32,end]]){
+    trim.quad(floor(l,0),floor(r,0),p(r,0,lintel),p(l,0,lintel),'#85746a');
+    for(const t of [l,r]){
+      trim.quad(floor(t,0),floor(t,-depth),p(t,-depth,lintel),p(t,0,lintel),'#554c46');
+    }
+  }
+  trim.quad(floor(start,-depth),floor(end,-depth),p(end,-depth,lintel),p(start,-depth,lintel),'#343739');
+  // The photographed control arm occupies the left vehicle lane; the right
+  // lane remains open for entering and leaving the deck on foot.
+  const armStart=divider+.45,armEnd=end-.9,d=.55;
+  for(let t=armStart;t<armEnd;t+=.85){
+    const r=Math.min(armEnd,t+.85),c=Math.floor((t-armStart)/.85)%2?'#a84f46':'#e4ded0';
+    trim.quad(p(t,d,ground(...garageEntryPoint(t,d))+.94),p(r,d,ground(...garageEntryPoint(r,d))+.94),
+      p(r,d,ground(...garageEntryPoint(r,d))+1.02),p(t,d,ground(...garageEntryPoint(t,d))+1.02),c);
+  }
 }
 // Alumnae Hall's arcaded front. Heights above the ground at the middle of the face, in
 // metres: `base` is where the centre gable starts, `apex` its tip, `half` half its width.
@@ -338,15 +396,30 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         return Math.abs(dx*(n[0]-p[0])+dz*(n[2]-p[2]))<.36&&Math.abs(dx*ux+dz*uz)<=f.len+.3;
       };
       if(portico>=0&&nearEdge(faces[portico]))continue;
-      const lowA=[a[0],ground(a[0],a[2])-.19,a[2]],lowB=[b[0],ground(b[0],b[2])-.19,b[2]],len=Math.hypot(a[0]-b[0],a[2]-b[2]);
-      wall.quad(lowA,lowB,b,a,color,[[0,0],[len/3.5,0],[len/3.5,(b[1]-lowB[1])/3.5],[0,(a[1]-lowA[1])/3.5]]);
+      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]);
+      const f=faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
+      const ta=(a[0]-origin[0])*ux+(a[2]-origin[2])*uz,tb=(b[0]-origin[0])*ux+(b[2]-origin[2])*uz;
+      const splits=[0,1];
+      if(entry&&Math.abs(tb-ta)>.001)for(const edge of [garageEntry.start,garageEntry.end]){
+        const u=(edge-ta)/(tb-ta);if(u>0&&u<1)splits.push(u);
+      }
+      splits.sort((u,v)=>u-v);
+      for(let i=1;i<splits.length;i++){
+        const interpolate=u=>a.map((value,j)=>value+(b[j]-value)*u),p=interpolate(splits[i-1]),q=interpolate(splits[i]);
+        const midpoint=(ta+tb)*.5+(splits[i-1]+splits[i]-1)*(tb-ta)*.5;
+        const open=entry&&midpoint>=garageEntry.start&&midpoint<=garageEntry.end;
+        const lowP=[p[0],open?garageEntry.lintel:ground(p[0],p[2])-.19,p[2]];
+        const lowQ=[q[0],open?garageEntry.lintel:ground(q[0],q[2])-.19,q[2]];
+        const len=Math.hypot(p[0]-q[0],p[2]-q[2]);
+        wall.quad(lowP,lowQ,q,p,color,[[0,0],[len/3.5,0],[len/3.5,(q[1]-lowQ[1])/3.5],[0,(p[1]-lowP[1])/3.5]]);
+      }
     }
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
-      if(kind==='garage'||kind==='police'){garage(f,trim,ground,top);continue;}
+      if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
       if(len<3.2)continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       const levels=Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
@@ -359,6 +432,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         if(h>.55)sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
       }
     }
+    if(kind==='garage')garagePocket(trim,ground);
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){
       for(const face of survey.gableFaces){

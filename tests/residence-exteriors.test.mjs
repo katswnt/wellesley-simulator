@@ -6,6 +6,8 @@ import {sampleGrid} from '../dist/swimming.js';
 import {createCampusHouseExteriors} from '../dist/campus-house-exteriors.js';
 import {createResidenceExteriors} from '../dist/residence-exteriors.js';
 import {mungerCourtHeight,mungerCourtBarrier} from '../dist/munger-court.js';
+import {dowerPorch,dowerPorchPoint,dowerPorchHeight,dowerPorchBarrier,dowerPorchBase} from '../dist/dower-porch-site.js';
+import {campusCollision} from '../dist/world.js';
 import {roomBuildings} from '../dist/room-buildings.js';
 import {residenceExteriorReview} from '../tools/residence-exterior-review.mjs';
 
@@ -41,6 +43,19 @@ test('Munger’s two photographed stair flights reach the raised courtyard, with
   }
   assert.ok(mungerCourtBarrier(...p(0,0),42.4));
   assert.equal(mungerCourtHeight(...p(0,-3),h),null);
+});
+
+test('Dower’s front stairs lead onto a raised porch while its side rail stops walkers',()=>{
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),walk=campusCollision(ground);
+  const t=dowerPorch.center,point=d=>dowerPorchPoint(t,d);
+  const heights=[3.08,2.60,2.20].map(d=>dowerPorchHeight(...point(d),ground));
+  assert.deepEqual(heights.map(y=>+(y-dowerPorchBase(ground)).toFixed(2)),[0,.12,.24]);
+  for(const d of [3.08,2.60,2.20,1]){
+    const [x,z]=point(d);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);
+  }
+  const side=dowerPorchPoint(t+dowerPorch.width/2,1.4);
+  assert.equal(dowerPorchBarrier(...side,walk.hAt(...side),ground),true);
+  assert.equal(walk.canTraverse(...side,walk.hAt(...side)),false);
 });
 
 test('Slater and Weaver retain their complete surveyed roof meshes',()=>{

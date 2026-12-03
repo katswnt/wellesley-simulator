@@ -5,7 +5,7 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {createPavementSurface} from '../dist/path-surface.js';
-import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,stairBarrier} from '../dist/campus-stairs.js';
+import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceStairPlan,stairBarrier} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
 import {createGame} from '../dist/game.js';
 
@@ -40,8 +40,26 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,raw);
-  // The three chapel approaches add 162 triangles to the original 1,370.
-  assert.ok(batch.pos.length/9<1550 && batch.pos.every(Number.isFinite));
+  // The chapel approaches and Founders Terrace flight add treads, shoulders and handrails.
+  assert.ok(batch.pos.length/9<2100 && batch.pos.every(Number.isFinite));
+});
+
+test('Founders Terrace treads join the south path and its upper landing at rendered footfall heights',()=>{
+  const p=foundersTerraceStair;
+  assert.ok(Math.abs(raw(...at(p,19.59))-surface(...at(p,19.59)))<.03);
+  assert.ok(contains(foundersTerraceStairPlan,...at(p,8)));
+  const batch=new Batch(),drawn=createPavementSurface();addCampusStairs(batch,raw);
+  for(let i=0;i<batch.pos.length;i+=9)
+    drawn.triangle(batch.pos.slice(i,i+3),batch.pos.slice(i+3,i+6),batch.pos.slice(i+6,i+9));
+  for(let s=.5;s<19.5;s+=.13)for(const v of [-1.3,0,1.3]){
+    const q=at(p,s,v);
+    assert.ok(Math.abs(surface(...q)-drawn.groundAt(...q))<.001,'stair surface at '+s);
+  }
+  for(const side of [-1,1]){
+    const q=at(p,8,side*p.width/2);
+    assert.equal(stairBarrier(raw,...q,surface(...q)),true);
+    assert.equal(stairBarrier(raw,...q,surface(...q)+1),false);
+  }
 });
 
 test('the three chapel landings line up with the photographed gable ends and reach the terrain',()=>{
@@ -101,6 +119,19 @@ test('a touch walk climbs and descends the measured flights continuously at 30 H
         }
         assert.ok(direction*(station-start)>=hi-lo,p.name+' blocked at '+station);
       }
+    }
+    for(const direction of [1,-1]){
+      const p=foundersTerraceStair,start=direction===1?.5:18.5,goal=direction===1?18.5:.5;
+      const [x,z]=at(p,start);game.start({x,z,yaw:Math.atan2(p.dx*direction,p.dz*direction)});
+      game.setTouchMove(0,1);let station=start,last=game.state.y;
+      for(let i=0;i<900&&direction*(station-goal)<0;i++){
+        game.update(1/30,i/30);const next=game.state;
+        station=(next.x-p.x)*p.dx+(next.z-p.z)*p.dz;
+        assert.ok(Math.abs(next.y-last)<.20,'Founders stair footfall jumps');
+        assert.equal(next.airborne,false,'Founders stair walk remains grounded');
+        last=next.y;
+      }
+      assert.ok(direction*(station-goal)>=0,'Founders stair walk reaches both ends');
     }
     // The east bridge bends into a section of the surveyed roof footprint.
     // Its narrow entrance corridor remains traversable at the deck elevation.
