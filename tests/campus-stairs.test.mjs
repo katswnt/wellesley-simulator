@@ -7,6 +7,7 @@ import {Batch,contains} from '../dist/landscape-kit.js';
 import {createPavementSurface} from '../dist/path-surface.js';
 import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
+import {jewettLandingHeight} from '../dist/jewett-stair-site.js';
 import {createGame} from '../dist/game.js';
 
 const raw=(x,z)=>sampleGrid(geo.dem,x,z),ground=(x,z)=>foundersTerrainHeight(raw,x,z);
@@ -35,7 +36,9 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   const deep=at(jewett,16);
   assert.ok(raw(...deep)-surface(...deep)>2.4);
   for(const p of [jewett,east])for(const row of [p.rows[0],p.rows.at(-1)]){
-    const q=at(p,row[0]);assert.ok(Math.abs(surface(...q)-raw(...q))<.001);
+    const q=at(p,row[0]);
+    const expected=p===jewett&&row===p.rows[0]?jewettLandingHeight(ground,...q):raw(...q);
+    assert.ok(Math.abs(surface(...q)-expected)<.001);
   }
   const edge=at(wang,4,wang.width/2-.02);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
@@ -118,7 +121,9 @@ test('a touch walk climbs and descends the measured flights continuously at 30 H
         for(let i=0;i<1200 && direction*(station-start)<hi-lo;i++){
           game.update(1/30,i/30);const next=game.state;
           station=(next.x-p.x)*p.dx+(next.z-p.z)*p.dz;
-          assert.ok(Math.abs(next.y-last)<.14,p.name+' abrupt change');
+          // Jewett’s upper flight has thirteen modeled 16.6 cm risers.
+          const limit=p===jewett&&station>.3&&station<5.4?.17:.14;
+          assert.ok(Math.abs(next.y-last)<limit,p.name+' abrupt change at '+station);
           assert.equal(next.airborne,false,p.name+' airborne');
           last=next.y;
         }

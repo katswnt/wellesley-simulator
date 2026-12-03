@@ -61,8 +61,8 @@ test('floating uses hysteresis and clips a hard landing above the modeled bed',(
 test('the mapped eastern footbridge carries the rider over the Lake Waban surface',()=>{
   const {key,canvas}=mockBrowser(),scene=new T.Scene(),terrain=buildTerrain(scene,geo);
   const path=geo.paths.find(p=>p.osmWay===501767546);
-  const [a,b]=path.points,dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
-  const x=a[0]-dx/length*2,z=a[1]-dz/length*2,yaw=Math.atan2(dx,dz);
+  const [a,b]=path.points.slice(1),dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+  const x=a[0],z=a[1],yaw=Math.atan2(dx,dz);
   const game=createGame({scene,geo,camera:new T.PerspectiveCamera(),renderer:{domElement:canvas},
     groundHeight:terrain.groundHeight,bridgeHeight:terrain.bridgeHeight,waterSample:terrain.waterSample,
     canTraverse:()=>true,canWalk:(x,z)=>!terrain.waterSample(x,z),findSpawn:(x,z)=>({x,z})});

@@ -1,3 +1,4 @@
+import {jewettStair,jewettStairBarrier,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
 import {contains} from './campus-passages.js';
@@ -46,12 +47,7 @@ function flight(name,x,z,dx,dz,width,rows,{cut=false,surface='#b7b3a4',sides='#9
 }
 export const campusStairs=[
   // The architect's gallery passage fixes the east/west axis and clear width.
-  flight('Jewett Academic Quad',-71.48,-12.68,-.94886,-.31570,10.17,[
-    [-5,null,0],[-1.5,47.60,0],[.55,47.60,0],[5.12,45.44,13],
-    [10.12,45.34,0],[11.84,44.60,5],[18.55,44.54,0],
-    [24.4,44.54,0],[29.3,43.71,5],[35.1,43.71,0],[39.0,43.07,4],
-    [47.0,42.92,0],[57,42.58,0],[64,null,0]
-  ],{cut:true}),
+  jewettStair,
   flight('East gate',565.8,-237.6,-6.4,9.2,2.2,[
     [-2.2,null,0],[0,44.18,0],[6.3,45.72,9],[7.7,45.96,2],
     [9.6,46.13,1],[11.21,46.50,2],[13.45,null,0]
@@ -205,7 +201,7 @@ function at(x,z) {
 }
 export const campusStairPaving=(x,z)=>mungerCourtPaving(x,z)||at(x,z)!==null;
 export function stairBarrier(ground,x,z,feet=-Infinity) {
-  if(towerLakeBarrier(ground,x,z,feet))return true;
+  if(jewettStairBarrier(x,z,feet)||towerLakeBarrier(ground,x,z,feet))return true;
   for(const p of campusStairs){
     if(p===towerLakeLanding&&x>-270.4&&x<-267.6&&z>142.45)continue;
     const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
@@ -226,12 +222,13 @@ function surfaceLevel(p,a,b,v,t,ground){
 }
 
 export function campusStairHeight(ground,x,z) {
+  if(onJewettLanding(x,z))return jewettLandingHeight(ground,x,z);
   const hit=at(x,z);
   if(!hit)return ground(x,z);
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if(houghtonFlights.includes(p)||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -278,7 +275,9 @@ export function addCampusStairs(batch,ground) {
       }
     }
     for(let i=1;i<p.rows.length;i++){
+      if(p===jewettStair&&i===1)continue; // The quad landing fills this end of the terrain cut.
       const a=p.rows[i-1],b=p.rows[i],steps=b[2];
+      const upperJewett=p===jewettStair&&a[0]<12;
       const n=sectionCount(a,b);
       const vertex=(s,v,t)=>{
         const [x,z]=point(p,s,v);
@@ -300,12 +299,12 @@ export function addCampusStairs(batch,ground) {
         const t=j/n,u=(j+1)/n,s=a[0]+(b[0]-a[0])*t,end=a[0]+(b[0]-a[0])*u;
         const t0=steps?(t+u)/2:t,t1=steps?t0:u;
         const al=vertex(s,-half,t0),ar=vertex(s,half,t0),bl=vertex(end,-half,t1),br=vertex(end,half,t1);
-        batch.quad(al,ar,br,bl,p.surface);
+        batch.quad(al,ar,br,bl,upperJewett?'#797873':p.surface);
         if(steps){
           const lowL=vertex(s,-half,t),lowR=vertex(s,half,t);
-          batch.quad(lowL,al,ar,lowR,p.sides);
+          batch.quad(lowL,al,ar,lowR,upperJewett?'#62625e':p.sides);
           const highL=vertex(end,-half,u),highR=vertex(end,half,u);
-          batch.quad(bl,highL,highR,br,p.sides);
+          batch.quad(bl,highL,highR,br,upperJewett?'#62625e':p.sides);
           if(p===foundersTerraceStair||p===foundersTerraceDoorStair){
             // A shallow pale edge on the visible riser stays legible from
             // the south path, where the horizontal nosing is foreshortened.
@@ -316,7 +315,7 @@ export function addCampusStairs(batch,ground) {
           const founders=p===foundersTerraceStair||p===foundersTerraceDoorStair;
           const toe=Math.min(founders?.065:.027,(end-s)*(founders?.16:.09));
           batch.quad(al,ar,vertex(s+toe,half,t0),vertex(s+toe,-half,t0),
-            founders?'#88867e':p===towerLakeStair||p===towerLakeLowerStair?'#797871':p===campusStairs[1]?'#95968d':'#b9b6a8');
+            founders?'#88867e':upperJewett?'#999991':p===towerLakeStair||p===towerLakeLowerStair?'#797871':p===campusStairs[1]?'#95968d':'#b9b6a8');
         }
         for(const [side,top,far] of [[-1,al,bl],[1,ar,br]]){
           if(p===foundersTerraceStair){

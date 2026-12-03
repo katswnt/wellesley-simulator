@@ -273,27 +273,42 @@ test('the topographic walker crosses Lake Waban in both directions while bicycle
   game.dispose();
 });
 
-test('the lake footbridge supports bicycles, pedestrians and a swimmer climbing back onto the deck', () => {
+test('the stone footbridge carries bicycles and pedestrians both ways and its parapets contain the walker', () => {
   const {Element}=browser(),{game,world}=createMapGame(new Element(),geo);
   const path=geo.paths.find(p=>p.osmWay===501767546);
-  const [a,b]=path.points,dist=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]),dx=Math.sin(yaw),dz=Math.cos(yaw);
-  const p={x:a[0]-dx*.5,z:a[1]-dz*.5,yaw};
-  const mid={x:(a[0]+b[0])*.5,z:(a[1]+b[1])*.5,yaw};
+  const north=path.points[1],south=path.points[2];
+  for(const [a,b] of [[north,south],[south,north]]){
+    const dist=Math.hypot(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+    const p={x:a[0],z:a[1],yaw};
+    for(const bike of [false,true]){
+      game.start(p);if(bike)game.toggleBike();game.setTouchMove(0,1);
+      for(let i=0;i<740&&Math.hypot(game.state.x-p.x,game.state.z-p.z)<dist;i++){
+        advance(game,1);assert.equal(game.state.waterName,'');assert.equal(game.state.riding,bike);
+      }
+      assert.ok(Math.hypot(game.state.x-p.x,game.state.z-p.z)>=dist);
+    }
+  }
+  const mid={x:(north[0]+south[0])/2,z:(north[1]+south[1])/2,yaw:Math.atan2(south[0]-north[0],south[1]-north[1])};
   assert.equal(world.waterAt.waterBody(mid.x,mid.z).body.name,'Lake Waban');
   assert.equal(world.waterAt(mid.x,mid.z),null);
-  for(const bike of [false,true]){
-    game.start(p);if(bike)game.toggleBike();game.setTouchMove(0,1);
-    for(let i=0;i<740&&Math.hypot(game.state.x-p.x,game.state.z-p.z)<dist+1;i++){
-      advance(game,1);assert.equal(game.state.waterName,'');assert.equal(game.state.riding,bike);
-    }
-    assert.ok(Math.hypot(game.state.x-p.x,game.state.z-p.z)>dist+.9);
+  for(const side of [-1,1]){
+    game.start(mid);game.setTouchMove(side,0);advance(game,100);
+    assert.equal(game.state.waterName,'');
+    assert.ok(Math.hypot(game.state.x-mid.x,game.state.z-mid.z)<.75);
   }
+  game.dispose();
+});
+
+test('a swimmer can climb back onto the low Paintshop boardwalk',()=>{
+  const {Element}=browser(),{game,world}=createMapGame(new Element(),geo);
+  const path=geo.paths.find(p=>p.osmWay===43840572),[a,b]=path.points;
+  const yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);
+  const mid={x:a[0]+4*Math.sin(yaw),z:a[1]+4*Math.cos(yaw),yaw};
   game.start(mid);game.setTouchMove(1,0);
   for(let i=0;i<120&&Math.hypot(game.state.x-mid.x,game.state.z-mid.z)<1.9;i++)advance(game,1);
-  assert.equal(game.state.waterName,'Lake Waban');
+  assert.ok(world.waterAt(game.state.x,game.state.z));
   game.setTouchMove(-1,0);advance(game,1);game.setTouchMove(0,0);game.jump();
-  assert.equal(game.state.waterName,'');assert.ok(game.state.y>0);
+  assert.ok(game.state.y>0);
   assert.ok(world.waterAt.deckAt(game.state.x,game.state.z)!==null);
   game.dispose();
 });

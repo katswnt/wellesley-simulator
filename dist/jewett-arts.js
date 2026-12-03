@@ -1,5 +1,6 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
+import {jewettStair,jewettPosts,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
 import {Batch,triangles} from './landscape-kit.js';
 import {jewettPoint as point,passageTop,passageLeft,passageRight} from './campus-passages.js';
@@ -37,7 +38,53 @@ function grilleMaterial(){
   return map;
 }
 
+function addQuadStairWalls(bricks,trim){
+  const xyz=(s,v,y)=>{const [x,z]=jewettStairPoint(s,v);return [x,y,z];};
+  const half=jewettStair.width/2;
+  // Brick retaining cheeks have a continuous stone coping. The handrail,
+  // independently fixed to the inside face, follows the change in level.
+  for(const side of [-1,1]){
+    const inner=side*half,outer=side*(half+.29),start=-.55,end=12;
+    function face(v){
+      const quad=[xyz(start,v,44.42),xyz(end,v,44.42),xyz(end,v,jewettCopingHeight(end)),xyz(start,v,jewettCopingHeight(start))];
+      bricks.quad(...quad,'#925f51',[[0,0],[3.8,0],[3.8,(jewettCopingHeight(end)-44.42)/3.3],[0,(jewettCopingHeight(start)-44.42)/3.3]]);
+    }
+    face(inner);face(outer);
+    for(const s of [start,end])bricks.quad(xyz(s,inner,44.42),xyz(s,outer,44.42),
+      xyz(s,outer,jewettCopingHeight(s)),xyz(s,inner,jewettCopingHeight(s)),'#925f51',[[0,0],[.09,0],[.09,1.2],[0,1.2]]);
+    const capInner=inner-side*.035,capOuter=outer+side*.035;
+    trim.quad(xyz(start,capInner,jewettCopingHeight(start)),xyz(end,capInner,jewettCopingHeight(end)),
+      xyz(end,capOuter,jewettCopingHeight(end)),xyz(start,capOuter,jewettCopingHeight(start)),'#bdbbb1');
+    for(const v of [capInner,capOuter])trim.quad(xyz(start,v,jewettCopingHeight(start)),xyz(end,v,jewettCopingHeight(end)),
+      xyz(end,v,jewettCopingHeight(end)-.075),xyz(start,v,jewettCopingHeight(start)-.075),'#a8a79f');
+    const rail=inner-side*.13;
+    const stations=[[.17,48.47],[.55,48.47],[5.12,46.31],[10.12,46.21],[11.84,45.47]];
+    for(let i=1;i<stations.length;i++){
+      const [s0,y0]=stations[i-1],[s1,y1]=stations[i];
+      trim.quad(xyz(s0,rail-.038,y0),xyz(s1,rail-.038,y1),xyz(s1,rail+.038,y1),xyz(s0,rail+.038,y0),'#aeb0a8');
+      trim.quad(xyz(s0,rail-side*.038,y0),xyz(s1,rail-side*.038,y1),
+        xyz(s1,rail-side*.038,y1-.055),xyz(s0,rail-side*.038,y0-.055),'#787c77');
+      trim.quad(xyz(s1,rail,y1-.04),xyz(s1+.075,rail,y1-.04),xyz(s1+.075,inner,y1-.14),xyz(s1,inner,y1-.14),'#747974');
+    }
+    if(side===1)for(const s of [1.4,5.9]){
+      const y=jewettCopingHeight(s)-.26,v=inner-.075;
+      trim.quad(xyz(s-.12,v,y-.10),xyz(s+.12,v,y-.10),xyz(s+.12,v,y+.10),xyz(s-.12,v,y+.10),'#c6c4b9');
+    }
+  }
+  // Six short granite bollards, each with chamfered corners and a shallow cap.
+  for(const [x,z] of jewettPosts){
+    const base=47.625;
+    for(let i=0;i<8;i++){
+      const at=(j,r,y)=>{const angle=Math.PI*(j+.5)/4;return [x+r*Math.cos(angle),y,z+r*Math.sin(angle)];};
+      const a=at(i,.158,base),b=at(i+1,.158,base),c=at(i+1,.139,base+.82),d=at(i,.139,base+.82);
+      trim.quad(a,b,c,d,i%3===0?'#8b8880':'#99978e');
+      trim.tri(d,c,[x,base+.86,z],'#afaca2');
+    }
+  }
+}
+
 export function addJewett(scene,b,raw,{bricks,roofs,trim}){
+  addQuadStairWalls(bricks,trim);
   const screen=new Batch(),red='#985e4d',redDark='#805345';
   const precast='#c1bcaa',shadow='#89887e',offWhite='#dad9c9',roof='#777978',glass='#617a82',mullion='#4f5e5c';
   const bottom=40.2;

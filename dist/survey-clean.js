@@ -18,7 +18,11 @@ const rules={
   // last four samples read 46.1 to 55.1 m and the roof behind them lies near 53 m. They take that edge's eave.
   49:{eaves:greenEaves,set:[[9.4,77.2,.2,53.8],[12.1,78.1,.2,53.8],[14.8,79.1,.2,53.8],[17.5,80.1,.2,53.8],[18.7,77.6,.2,53.5]]},
   51:{outliers:true}, // Tower Court's crenellated towers and turrets are narrower than a wall run.
-  72:{steps:2.2},     // The East dorms are flat roofs a storey or more apart: slabs, stair heads and links.
+  // Ground-level returns from the Bates courtyard were fitted to the higher
+  // connector edge. Its adjacent roof returns form a continuous 50.1 m strip.
+  72:{steps:2.2,set:[[412.8,130.8,.2,50.1],[415.9,130.6,.2,50.1],[419,130.5,.2,50.1],
+    [421.5,130.4,.2,50.1],[424,130.4,.2,50.1],[412.5,132,.2,50.1],[415.5,132,.2,50.1],
+    [418.5,132,.2,50.1],[421.5,132,.2,50.1],[430.5,130.5,.2,50.1]]},
   73:{skip:true},     // Whitin's domes and Global Flora's glass shell are curved, not eaved.
   76:{skip:true}
 };

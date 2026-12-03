@@ -1,3 +1,4 @@
+import {clubBridgeWay,clubDeckAt} from './college-club-site.js';
 import {butlerBankAt,butlerBankHeight,butlerDockAt,butlerDockHeight,butlerLandingAt,butlerLandingHeight,butlerShoreline} from './butler-waterfront.js';
 // The topographic and 3D views use the same shoreline, high-water surface,
 // gently graded model bed and bridge clearances. The bed is not a depth survey.
@@ -81,8 +82,9 @@ export function buildWaterQuery(geo,groundHeight){
     if(!(to>from)||total-(to-from)<15)return points;
     return [at(from),...points.filter((_,i)=>along[i]>from&&along[i]<to),at(to)];
   }
+  const clubGround=(geo.paths??[]).some(p=>p.osmWay===clubBridgeWay) ? groundHeight??((x,z)=>sampleGrid(geo.dem,x,z)) : null;
   for(const path of geo.paths??[]){
-    if(!path.bridge)continue;
+    if(!path.bridge||path.osmWay===clubBridgeWay)continue;
     const points=path.deckElevation==null?crossing(path.points):path.points;
     const segments=points.slice(1).map((p,i)=>segment(points[i],p));
     const first=points[0],last=points.at(-1),length=segments.reduce((n,e)=>n+Math.sqrt(e.length2),0);
@@ -107,6 +109,8 @@ export function buildWaterQuery(geo,groundHeight){
     return up===null?null:butlerBankHeight(up,x,z,butlerLevel,dockGround);
   }
   function deckAt(x,z,margin=0){
+    const club=clubGround?clubDeckAt(x,z,clubGround,margin):null;
+    if(club!==null)return club;
     const dock=dockAt(x,z);
     if(dock!==null)return dock;
     for(const e of spans){
