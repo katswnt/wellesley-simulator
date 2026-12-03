@@ -9,6 +9,7 @@ import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {mountMovementSettings} from './movement-settings.js';
+import {nearbyTupeloLane} from './tupelo-lane.js';
 
 const $ = id => document.getElementById(id);
 // The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
@@ -230,7 +231,7 @@ function stateUpdate(state){
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
-  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||(dist<120?nearest.name:'Wellesley College');
+  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
