@@ -18,12 +18,14 @@ You are welcome to build on this project. What you may do depends on which part 
 | The campus database, [map-data.js](dist/map-data.js) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), as OpenStreetMap requires. Credit OpenStreetMap contributors and keep any database you derive from it under the same licence. |
 | The public building outlines kept for the outdoor-space audit, [outlines.json](tests/fixtures/outdoor-spaces/outlines.json) | Not MIT: it is other people’s data. The OpenStreetMap outlines are under the Open Database License 1.0, on the same terms as the campus database. The state roofprints are MassGIS Building Structures data; credit MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts. [Outdoor-space audit](OUTDOOR-AUDIT.md) |
 | The staged survey rebuild in [survey/](survey/), described in [SURVEY-REBUILD.md](SURVEY-REBUILD.md) | Not MIT: it is derived from other people’s data. The height grid and trees come from public-domain USGS 3DEP observations. Each staged roof carries the outline it was fitted to, so `rebuilt-layers.json` is under the Open Database License 1.0 on the same terms as the campus database, with MassGIS credited for the state roofprints. |
+| The Lake Waban depth grid, [lake-bed.js](dist/lake-bed.js) | Not MIT: it is derived from other people’s data. The depths are read from the map of the 2012 GEOS-304 echo-sounder survey that Wellesley College published; credit that survey and link the [College’s story](https://www1.wellesley.edu/news/stories/node/32231). The grid is fitted to the OpenStreetMap shoreline, so keep it under the Open Database License 1.0 on the same terms as the campus database. [Water and bridges](DATA-SOURCES.md#water-and-bridges) |
 | Three.js and the two typefaces | Their own licences, linked at the top of this file |
 
-Three things are not ours to license, or are kept back:
+Four things are not ours to license, or are kept back:
 
 - Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
 - The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
+- The published depth map of Lake Waban is the College’s picture. It is not in this repository, and neither is any image made from it.
 - The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
 
 ## Thanks
