@@ -8,11 +8,11 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 
 | Order | Patrol A | A review | Patrol B | B review |
 | ---: | --- | --- | --- | --- |
-| 1 | Founders Hall / Green Hall (49) | In review | Wellesley College Club (67) | In review |
-| 2 | Houghton Memorial Chapel (65) | Queued | Physical Plant (45) | Queued |
-| 3 | Jewett Arts Center (47) | Queued | Child Study Center (79) | Queued |
-| 4 | Claflin Hall / Severance Hall / Tower Court (51) | Queued | Wellesley Community Children’s Center (80) | Queued |
-| 5 | Bates Hall / Freeman Hall / McAfee Hall (72) | Queued | East Lodge (71) | Queued |
+| 1 | Founders Hall / Green Hall (49) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Wellesley College Club (67) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 2 | Houghton Memorial Chapel (65) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Physical Plant (45) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 3 | Jewett Arts Center (47) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Child Study Center (79) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 4 | Claflin Hall / Severance Hall / Tower Court (51) | In review | Wellesley Community Children’s Center (80) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 5 | Bates Hall / Freeman Hall / McAfee Hall (72) | Queued | East Lodge (71) | In review |
 | 6 | Pendleton East / Pendleton West (48) | Queued | Weaver House (69) | Queued |
 | 7 | Billings Hall / Schneider Center (64) | Queued | French House (215) | Queued |
 | 8 | Collins Cinema / Davis Museum (46) | Queued | French House Carriage House (222) | Queued |
@@ -56,3 +56,5 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 ## Photo requests
 
 List a specific missing view, where to stand, what it would settle and which existing sources were tried. Remove a request as soon as public imagery or an owner photo answers it.
+
+- **College Club, lakeside terrace.** From the lawn, look back at the terrace doors with both outer corners in frame. The public drive panorama resolves the north and east facades. The lake-side coverage probe opens indoors, and the venue photographs leave the paving-to-wall junction out of frame.
