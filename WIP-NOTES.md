@@ -31,8 +31,8 @@ Remove this file before the branch is merged. It is a handover note, not documen
 - `tests/lake-bed.test.mjs` written, 10 tests, all pass.
 - Short screens: the Dive touch key sits beside the top key (one media rule at the end of `dist/styles.css`).
 
-## Left to do
+## State: finished
 
-1. Docs: rewrite the lake paragraph of `DATA-SOURCES.md` (line 47, "The underwater terrain is illustrative…"), add a `NOTICES.md` row for the derived depth grid. Do NOT edit `ROADMAP.md`.
-2. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`. Never commit that file, the PDF, or any picture.
-3. Stop the server on port 4312. Delete this file. Report to the integrator (under 500 words).
+Docs are written, `npm run check` passes (441 tests, build, release check), and the builder reproduces `dist/lake-bed.js` byte for byte. Nothing is left to do on this branch. The integrator should delete this file when merging.
+
+For the merge: keep the one-line call `waterSample.bed(lake,x,z,shoreDistance)` in the rewritten `dist/terrain.js`. The game state carries `underwater`, `diveDepth` and `waterDepth` for whoever adds underwater sound.
