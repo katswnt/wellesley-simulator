@@ -1,6 +1,7 @@
 // The College's Faculty Housing apartment photographs identify the front
 // elevations at 668 Washington Street and 2 Norfolk Terrace. The Town's
 // address points place them in measured roofprints 206 and 159 respectively.
+import {shepardBay} from './shepard-house-site.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 
 function face(a,b,batch,ground,eaves) {
@@ -46,7 +47,7 @@ function shepard(building,ground,trim,roofs) {
   const fronts=new Set([1,3,5,7,15,17,19,21]);
   for(let i=0;i<r.length;i++) {
     const f=face(r[i],r[(i+1)%r.length],trim,ground,eaves),l=f.len;
-    const publicSide=fronts.has(i),gable=[1,5,15,19].includes(i),porch=i===1||i===19;
+    const publicSide=fronts.has(i),gable=[1,5,15,19].includes(i),bay=shepardBay.edges.includes(i);
     const sill=44.50,shoulder=publicSide?48.72:Math.min(49.65,f.top(l/2)-.16);
     f.rect(0,l,base,shoulder,pale);
     for(let y=sill+.12;y<shoulder-.12;y+=.22)f.rect(0,l,y,y+.014,'#d3d6cc',.10);
@@ -60,14 +61,14 @@ function shepard(building,ground,trim,roofs) {
         trim.quad(f.p(end,shoulder,.16),f.p(x,crest+.05,.16),f.p(x,crest+.18,.18),f.p(end,shoulder+.13,.18),fascia);
         trim.quad(f.p(end,shoulder+.13,.18),f.p(x,crest+.18,.18),f.p(x,crest+.18,-.95),f.p(end,shoulder+.13,-.95),slate);
       }
-      window(f,x,49.40,porch?1.55:1.82,.92,fascia,.17,true);
-      if(porch) {
-        const l=x-1.69,r=x+1.69,hi=48.17;
-        f.rect(l,r,sill,hi,wood,1.02);
-        for(const s of [l,r])f.side(s,.12,1.02,sill,hi,wood);
-        for(const s of [x-.81,x+.81])window(f,s,sill+1.16,1.17,1.65,'#49483e',1.05,true);
-        f.board(l-.14,r+.14,-.04,1.16,hi+.11,'#77766c');
-        f.rect(l-.14,r+.14,hi-.03,hi+.11,'#696459',1.16);
+      window(f,x,49.40,bay?1.55:1.82,.92,fascia,.17,true);
+      if(bay) {
+        const {halfWidth,depth}=shepardBay,l=x-halfWidth,r=x+halfWidth,hi=48.17;
+        f.rect(l,r,base,hi,wood,depth);
+        for(const s of [l,r])f.side(s,.08,depth,base,hi,wood);
+        for(const s of [x-.81,x+.81])window(f,s,sill+1.16,1.17,1.65,'#49483e',depth+.03,true);
+        f.board(l-.14,r+.14,-.04,depth+.14,hi+.11,'#77766c');
+        f.rect(l-.14,r+.14,hi-.03,hi+.11,'#696459',depth+.14);
       } else for(const s of [l*.26,l*.74])window(f,s,sill+1.05,1.04,1.48,'#d6dad2',.15);
     }else if(l>2.4){
       const n=Math.max(1,Math.floor(l/3.0));

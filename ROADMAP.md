@@ -132,7 +132,7 @@ In order:
 - [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 34 window sills dip below the ground.
 - [ ] Bates, Freeman and McAfee: 49 window sills below the ground on the sloping site; drawn links or canopies without collision.
 - [x] Cheever House: repaired the enclosed rear wall and aligned nine veranda-side windows in front of it, removing steep roof-survey curtains from that wall. The 2013 assessor photo confirms the rounded outer veranda is open; the audit still counts its open perimeter as missing wall. The rear window arrangement is estimated.
-- [ ] Shepard House: a drawn wing or porch stands about 4.4 m outside the collision outline.
+- [x] Shepard House: collision follows the two enclosed, glazed front bays in both renderers. The large offsets come from the clipped hedge in the [College photograph](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities/apartment-buildings). The paths at its ends stay open.
 - [ ] Weaver House: trim drawn inside and outside the outline; 11 window sills in the ground.
 - [ ] Hazard Quad halls: 1 to 8 top-row window heads on each hall have no wall behind them, down from 9 to 17 before the courtyard roof storeys (#27). Pomeroy went from 10 to 13 when the walls beside the turrets were corrected, and now reads 3.
 - [ ] Triage lower-count scripted findings against the ground views for each building.
