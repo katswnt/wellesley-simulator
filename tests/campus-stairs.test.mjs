@@ -33,8 +33,11 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
     [jewett,47,42.92],[east,0,44.18],[east,11.21,46.5],[wang,2.45,41.23],[wang,6.60,39.25]]){
     assert.ok(Math.abs(surface(...at(route,station))-height)<.002);
   }
-  const deep=at(jewett,16);
+  // The open court shows in the 2 m survey. Under the gallery the survey has no ground returns
+  // and spans the passage from the lawns on either side, so the stair still has to cut through it.
+  const deep=at(jewett,24.4);
   assert.ok(raw(...deep)-surface(...deep)>2.4);
+  assert.ok(Math.abs(raw(...at(jewett,11.84))-surface(...at(jewett,11.84)))<.3,'the surveyed court floor');
   for(const p of [jewett,east])for(const row of [p.rows[0],p.rows.at(-1)]){
     const q=at(p,row[0]);
     const expected=p===jewett&&row===p.rows[0]?jewettLandingHeight(ground,...q):raw(...q);
@@ -52,7 +55,10 @@ test('Founders Terrace main flight follows the 2021 ground profile and reaches t
   const p=foundersTerraceStair;
   for(const [s,y] of [[-3,38.20],[0,38.33],[14.1,42.232],[17,42.29]])
     assert.ok(Math.abs(surface(...at(p,s))-y-.025)<.002,'measured profile at '+s);
-  assert.ok(Math.abs(raw(...at(p,-4.99))-surface(...at(p,-4.99)))<.03);
+  // The foot stands a 3 cm lip above the ground a walker meets it on, which is still the bank
+  // patch there, and within a few centimetres of the 2 m survey.
+  assert.ok(Math.abs(ground(...at(p,-4.99))-surface(...at(p,-4.99)))<.04);
+  assert.ok(Math.abs(raw(...at(p,-4.99))-surface(...at(p,-4.99)))<.08);
   assert.deepEqual(foundersTerraceEntrance.door,[3.5,75]);
   assert.ok(surface(...foundersTerraceEntrance.arrival)>43.8);
   assert.ok(contains(foundersTerraceStairPlan,...at(p,8)));

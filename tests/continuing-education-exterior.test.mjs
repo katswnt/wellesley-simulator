@@ -21,9 +21,12 @@ test('the photographed front porch projects from Continuing Education’s mapped
   const ground=(x,z)=>sampleGrid(geo.dem,x,z);
   assert.equal(createCampusPublicExteriors(geo,ground,{trim,bricks,roofs},new T.Scene())(building),true);
   const points=[];for(let i=0;i<trim.pos.length;i+=3)points.push(trim.pos.slice(i,i+3));
-  const porch=points.map(p=>[...local(p),p[1]]).filter(([s,d,y])=>s>=-.2&&s<=length+.2&&d>=1.5&&y>37.8&&y<42);
+  // The porch floor stands 9 cm above the surveyed ground at the middle of the door edge.
+  const grade=ground((a[0]+b[0])/2,(a[1]+b[1])/2);
+  const porch=points.map(p=>[...local(p),p[1]]).filter(([s,d,y])=>s>=-.2&&s<=length+.2&&d>=1.5&&y>grade-.3&&y<42);
   assert.ok(porch.length>200,'columns, landing and fascia occupy the actual door edge');
-  assert.ok(porch.some(([s,d,y])=>Math.abs(s-length/2)<.65&&d<1.9&&y<38.3),'brick landing meets the doorway');
+  assert.ok(porch.some(([s,d,y])=>Math.abs(s-length/2)<.65&&d<1.9&&y<grade+.2),'brick landing meets the doorway');
+  assert.ok(41.72-grade>2.7,'the porch head clears the door');
   assert.ok(roofs.pos.length>0,'the measured main roof remains');
 });
 
