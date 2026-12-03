@@ -431,11 +431,11 @@ export function addCommuterTrain(scene,{ground,deck=null,bounds=[-1020,-510,930,
     const now=clock();
     if(now-readAt>=readEvery||now<lastClock)read(now);
     lastClock=now;
-    let any=false;
-    const still=stillness();
+    let any=false,still=null;
     for(let i=0;i<trains.length;i++){
       const train=trains[i],run=train.run,seconds=(now-train.due)/1000;
       if(!(seconds<=run.tail)){train.due=NaN;train.showing=false;continue;}
+      still??=stillness();
       // With less motion asked for, a train is only ever seen standing at the platform.
       train.showing=still?seconds>=-dwell&&seconds<=0:seconds>=-run.lead;
       if(!train.showing)continue;
