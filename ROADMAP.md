@@ -116,7 +116,7 @@ In order:
 - [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
 - [ ] Hoop rolling: verify the start and finish against a precise College source. The course follows Tupelo Lane, with estimated gates near its head and turning loop. [Hooprolling sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
-- [ ] Continue the remaining main-campus buildings in the notes' order. Refresh each affected field-guide thumbnail when its view or model changes.
+- [ ] Review the remaining campus buildings in the [two exterior patrol queues](FIDELITY-PATROLS.md). Refresh each affected field-guide thumbnail when its view or model changes.
 
 ### Correctness
 
