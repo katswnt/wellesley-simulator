@@ -51,7 +51,7 @@ function exteriorCard(b){
   const route='../../?facade='+b.id;
   const historic=b.id==='whitin-house';
   return '<details class="exterior-record" id="review-'+b.id+'"><summary>'+escape(b.name)+' · '+escape(labels[r.status]||labels.partial)+'</summary>'+
-    '<a class="exterior-thumb facade-col-'+(n%9)+' facade-row-'+Math.floor(n/9)+'" href="'+route+'" aria-label="View '+escape(b.name)+' at walking height"></a>'+
+    '<a class="exterior-thumb '+(b.id==='houghton-chapel'?'facade-houghton ':'')+'facade-col-'+(n%9)+' facade-row-'+Math.floor(n/9)+'" href="'+route+'" aria-label="View '+escape(b.name)+' at walking height"></a>'+
     '<p id="evidence-'+b.id+'"><b>Exterior</b> '+escape(r.observed)+'</p><p><b>Planting</b> '+escape(r.flora)+'</p>'+
     '<p><b>In the simulator</b> '+escape(r.comparison)+'</p>'+
     (r.positionProof?'<p><b>Footprint evidence</b> '+escape(r.positionProof)+' '+link(r.parcel,'Town parcel record')+' · '+link(r.addressSource,'MassGIS address points')+'</p>':'')+
