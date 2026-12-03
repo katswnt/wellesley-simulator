@@ -9,7 +9,7 @@ import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
-import {garageEntry,garageEntryPoint} from './davis-garage-entry.js';
+import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -266,7 +266,7 @@ function garage(f,trim,ground,top,entry=false){
 function garagePocket(trim,ground){
   const {start,end,divider,depth,lintel}=garageEntry;
   const p=(t,d,y)=>{const [x,z]=garageEntryPoint(t,d);return [x,y,z];};
-  const floor=(t,d)=>{const [x,z]=garageEntryPoint(t,d);return [x,ground(x,z)+.035,z];};
+  const floor=(t,d)=>{const [x,z]=garageEntryPoint(t,d);return [x,garageFloorHeight(ground,x,z,d),z];};
   const lanes=[[start+.28,divider-.30],[divider+.30,end-.28]];
   for(const [l,r] of lanes){
     for(let d=-depth;d<.45;d+=1){
@@ -294,11 +294,10 @@ function garagePocket(trim,ground){
         floor(nl+(nr-nl)*v,next),floor(nl+(nr-nl)*u,next),'#777974');
     }
   }
-  for(const t of [start,divider-.26,divider+.26,end]){
-    const low0=floor(t,0),low1=floor(t,-depth);
-    trim.quad(low0,low1,p(t,-depth,lintel),p(t,0,lintel),'#554c46');
-    if(t===start||t===end){
-      trim.quad(p(t-.13,0,low0[1]),p(t+.13,0,low0[1]),p(t+.13,0,lintel),p(t-.13,0,lintel),'#85746a');
+  for(const [l,r] of [[start,start+.32],[divider-.30,divider+.30],[end-.32,end]]){
+    trim.quad(floor(l,0),floor(r,0),p(r,0,lintel),p(l,0,lintel),'#85746a');
+    for(const t of [l,r]){
+      trim.quad(floor(t,0),floor(t,-depth),p(t,-depth,lintel),p(t,0,lintel),'#554c46');
     }
   }
   trim.quad(floor(start,-depth),floor(end,-depth),p(end,-depth,lintel),p(start,-depth,lintel),'#343739');

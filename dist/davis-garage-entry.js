@@ -31,10 +31,12 @@ export function garageEntryPaving(x,z){
   const right=garageEntry.end-.28+u*(garageEntry.divider+5-garageEntry.end+.28);
   return t>=left&&t<=right;
 }
+export function garageFloorHeight(ground,x,z,d){
+  return ground(x,z)+.06+.25*Math.min(1,Math.max(0,-d/1.5));
+}
 export function garageEntryHeight(x,z,ground){
   if(!garageEntryPaving(x,z))return null;
-  const [,d]=garageEntryLocal(x,z),lift=.06+.25*Math.min(1,Math.max(0,-d/1.5));
-  return ground(x,z)+lift;
+  return garageFloorHeight(ground,x,z,garageEntryLocal(x,z)[1]);
 }
 const rect=(l,r,front,back)=>[garageEntryPoint(l,front),garageEntryPoint(r,front),garageEntryPoint(r,back),garageEntryPoint(l,back)];
 export const garageEntryMap=[
