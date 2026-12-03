@@ -72,7 +72,7 @@ Stairs and patches that were positioned by hand from survey points were position
 | | Published | Rebuilt |
 |---|---|---|
 | Crowns | 5,167 | 5,173 |
-| Matched to an inventory record | 115 | 133 |
+| Matched to an inventory record | 115 | 139 |
 
 - Today's unfixed tool reproduces the published trees: 97% of crowns come back within 1 m.
 - After the fix, crowns move as predicted: a median of 1.3 m north between z 600 and 900 (predicted 1.27 m), 0.6 m south at the north edge (predicted 0.64 m).
