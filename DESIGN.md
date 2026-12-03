@@ -6,16 +6,6 @@ What this simulator is, where its edges are, and how it should look and play. Ev
 
 Wellesley College Simulator. The site name given to search engines is “Wellesley Simulator”, and the public address is `wellesleysimulator.katswint.com`. Whether the name itself should change is to be confirmed by the owner.
 
-## Look and feel, in the owner’s words
-
-> I'm having fun making it obsess over fidelity
-
-> fully 100% high fidelity finish the exterior before we work on interiors
-
-> accent color all over the site has to be made that wellesley blue
-
-> just change it now and we can make it cute later
-
 ## Bounds
 
 | | |
