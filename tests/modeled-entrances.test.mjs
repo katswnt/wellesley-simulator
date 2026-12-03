@@ -17,7 +17,7 @@ import {modeledEntrances,davisEntrancePassage} from '../dist/modeled-entrances.j
 import {nearestPortal,roomEntrance,walkInRoom,roomsIn} from '../dist/room-directory.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {crossesThreshold} from '../dist/walk-in.js';
-import {parkour as campusWalker,rules as campusRules,walk as campusWalk} from './support/campus-walker.mjs';
+import {parkour as campusWalker,rules as campusRules,terrain as campusTerrain,walk as campusWalk} from './support/campus-walker.mjs';
 
 function along(p,depth){
   const dx=p.arrival[0]-p.door[0],dz=p.arrival[1]-p.door[1],l=Math.hypot(dx,dz);
@@ -231,8 +231,13 @@ test('Pendleton’s middle footway reaches the carved portal and the side stairs
   for(const points of [route,route.toReversed()]){
     const walk=campusWalk(points);assert.ok(walk.open);assert.ok(walk.rise<.19);
   }
-  // Sixteen risers from the foot of the flight; the surveyed lawn already climbs a little towards it.
-  assert.ok(campusRules.hAt(...landing)-campusRules.hAt(...eastRange.point(frontSteps.start-.05,1.4))>2.5);
+  // The door keeps its place on the first floor of the range. The flight is counted down from it,
+  // and its lowest treads lie under the surveyed bank, which carries the walker to them.
+  const {upperDoorLevel,upperStepLevel}=await import('../dist/pendleton-front-site.js');
+  assert.equal(campusRules.hAt(...landing),upperDoorLevel);
+  assert.ok(Math.abs(upperDoorLevel-upperStepLevel(frontSteps.start)-15*.166)<1e-9);
+  const foot=eastRange.point(frontSteps.start+.05,1.4);
+  assert.ok(campusRules.hAt(...foot)>upperStepLevel(frontSteps.start+.05)+.5&&campusRules.hAt(...foot)===campusTerrain(...foot));
   assert.deepEqual(nearestPortal(...landing).door,upperEntrance.door);
   assert.deepEqual(nearestPortal(...middleEntrance.arrival).door,middleEntrance.door);
   assert.equal(campusWalker.canOccupy(...middleBay.point(2,1.2),campusRules.hAt(...middleEntrance.arrival)),false);

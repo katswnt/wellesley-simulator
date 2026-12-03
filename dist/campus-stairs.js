@@ -140,10 +140,13 @@ campusStairs.push(shaferQuadStair);
 // The broad north landing joins the two ends of the mapped chapel walk.
 // The 2025 state aerial locates the paving. Riser count and levels are estimated
 // from the street photographs and DEM. Outer ends meet the existing paths.
+// The levels were moved to the surveyed 2 m ground with the riser counts kept:
+// each foot is the ground it stands on, and the east landing is the measured
+// terrace before that door (39.9 to 40.0 m).
 export const houghtonApproaches={
-  2:flight('Houghton west entrance',60,187.45,-14.7,-5,4.8,[[-.1,38.84,0],[1.7,38.84,0],[3.4,38.55,2],[4.6,null,0]]),
-  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.42,0],[2.8,39.42,0],[13.5,null,0]]),
-  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.66,0],[2.9,39.66,0],[5.5,38.94,5],[6.6,null,0]])
+  2:flight('Houghton west entrance',60,187.45,-14.7,-5,4.8,[[-.1,39.35,0],[1.7,39.35,0],[3.4,39.06,2],[4.6,null,0]]),
+  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]]),
+  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[6.6,null,0]])
 };
 const houghtonFlights=Object.values(houghtonApproaches);
 campusStairs.push(...houghtonFlights);
