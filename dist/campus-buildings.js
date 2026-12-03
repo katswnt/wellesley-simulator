@@ -12,6 +12,7 @@ import {beginKeohaneCourt} from './keohane-court.js';
 import {addClappLibrary} from './library-and-sculpture.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {lakesideRoofSurvey} from './reference-roofs.js';
+import {addLakesideWing,lakesideStructureIndex} from './lakeside-wing.js';
 import {addGreenHall} from './green-hall.js';
 import {addJewett} from './jewett-arts.js';
 import {addDavisMuseum} from './davis-museum.js';
@@ -210,8 +211,8 @@ export function buildCampus(scene,geo,hAt) {
     const chapel=name==='Houghton Chapel';
     if(chapel)addHoughtonSteeple(trim,roofs);
     const wall=gray?stone:modern?modernWall:bricks;
-    const lakeside=index===35&&b.roofSurvey;
-    const survey=lakeside?lakesideRoofSurvey(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
+    const lakeside=index===lakesideStructureIndex;
+    const survey=lakeside&&b.roofSurvey?lakesideRoofSurvey(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
     const roofColor=modern?'#727a79':['#575e63','#63666e','#66685f','#555f65'][Math.floor(random()*4)];
     if(b===geo.buildings[15]){addWabanHouse(b,hAt,{trim,roofs,plainWindows});continue;}
     if(index===71&&addEastLodge(b,hAt,{stone,trim,roofs,plainWindows,doors}))continue;
@@ -282,6 +283,7 @@ export function buildCampus(scene,geo,hAt) {
         }
       }
     }
+    if(lakeside)addLakesideWing(poly,hAt,{wall,trim,roofs},wallColor,roofColor);
     if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor,greenhouse||lakeside?null:{wall,color:chapel?'#c3b69a':wallColor});
     else if(greenhouse) roofMesh(poly,b.holes||[],eaves+.06,.7,glassRoof,'#adc5bd');
     else roofMesh(poly,b.holes||[],eaves+.06,modern?0:1,roofs,roofColor);
