@@ -107,7 +107,15 @@ let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const titleScreen=$('title');
 // The light and weather the clock gives the world are also what the soundscape goes by.
-const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);ambience?.setTime(phase,conditions);}};
+// The season the Menu or the date gives the trees is the one the animals call in. `early` is a
+// season's first six weeks: the crickets stop with the first hard frosts of autumn.
+const seasonStart={spring:59,summer:151,autumn:243,winter:334};
+function soundSeason([,conditions]){
+  if(!conditions?.season)return;
+  const day=(conditions.yearProgress??0)*365;
+  ambience?.setSeason(conditions.season,(day-seasonStart[conditions.season]+365)%365<45);
+}
+const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
 const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),seasonChoice:$('season'),active:()=>inGame});
 createVisitorCount({labels:[$('titleVisitors'),$('hudVisitors')]});
 const visibleScreen=()=>document.body.dataset.screen;
@@ -518,7 +526,7 @@ function startAmbience(){
   ambienceLoading=Promise.all([import('./soundscape.js'),import('./sound-places.js'),import('./swimming.js')]).then(([scape,place,swim])=>{
     const water=swim.buildWaterQuery(geo,world?.groundHeight);
     ambience=scape.createSoundscape({engine:sound,places:place.buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt})});
-    ambience.setTime(...sky);ambience.hear(game.state);
+    soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);
     soundscape.attach(ambience);
   }).catch(e=>console.warn('Campus sounds unavailable',e));
 }
