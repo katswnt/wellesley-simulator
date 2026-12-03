@@ -4,7 +4,7 @@ import * as T from './vendor/three.module.min.js';
 import { triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
-import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
+import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {gradeAcornsApproach} from './acorns-lakeside-site.js';
@@ -358,6 +358,7 @@ export function buildTerrain(scene,geo) {
   grid=carved.grid;
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
+  gradeClappApproach(grid,groundHeight);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the

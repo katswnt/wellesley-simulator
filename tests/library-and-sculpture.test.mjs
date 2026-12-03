@@ -4,7 +4,7 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
-import {addClappLibrary,addCampusSculptures,clappApproachHeight} from '../dist/library-and-sculpture.js';
+import {addClappLibrary,addCampusSculptures,clappApproachHeight,gradeClappApproach} from '../dist/library-and-sculpture.js';
 import {campusSculptures,museumMap} from '../dist/sculpture-sites.js';
 
 const raw=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -79,6 +79,26 @@ test('seven entrance treads and the side ramp share collision heights with the v
   assert.ok(Number.isFinite(at(9.18,11.64)),'north side meets the mapped front walk');
   assert.equal(at(-11.5,4.5),null,'planting stays between the ramp and stairs');
   assert.equal(clappApproachHeight(raw,22,13),null);
+});
+
+test('Clapp’s lawn clears the sightline to the lowest tread from the front lookout',()=>{
+  const grid={...geo.dem,heights:Float32Array.from(geo.dem.heights)};
+  const ground=(x,z)=>sampleGrid(grid,x,z);
+  gradeClappApproach(grid,ground);
+  const eye=point(0,0,25.14);
+  eye.y=ground(eye.x,eye.z)+1.58;
+  for(const u of [-5.5,0,5.5]){
+    const foot=point(u,0,5.7);
+    foot.y=clappApproachHeight(ground,foot.x,foot.z);
+    for(let t=.03;t<.98;t+=.025){
+      const ray=eye.clone().lerp(foot,t);
+      assert.ok(ground(ray.x,ray.z)<ray.y,'lawn hides the lowest tread at '+[u,t]);
+    }
+  }
+  for(const [u,v] of [[0,1.6],[-16.7,8.8],[20,16],[0,29]]){
+    const p=point(u,0,v);
+    assert.ok(Math.abs(ground(p.x,p.z)-raw(p.x,p.z))<.005,'keep the survey at '+[u,v]);
+  }
 });
 
 test('the four west concrete blades project beyond the round-window reveals above Longfellow Fountain',()=>{

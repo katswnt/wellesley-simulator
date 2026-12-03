@@ -1,5 +1,5 @@
 import {joinPaving,outsidePaving} from './paving-junction.js';
-import {clappApronFaces} from './library-and-sculpture.js';
+import {clappApronFaces,clappApproachHeight} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
@@ -297,7 +297,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const y=hAt(x,z),rad=.018+rng()*.047,tint=leafTints[Math.floor(rng()*leafTints.length)];
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
-      blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,y+.25+rng()*.34,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
+      const tip=y+.25+rng()*.34;
+      if(clappApproachHeight(landHeight,x+dx,z+dz)===null)
+        blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }
   // The tufts bend at the tip with the wind the trees feel, and take the meadow's colour for the season.

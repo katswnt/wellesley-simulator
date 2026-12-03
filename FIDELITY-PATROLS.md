@@ -24,7 +24,7 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 | 8 | Collins Cinema / Davis Museum (46) | Queued | French House Carriage House (222) | Shared paved court, two photographed elevations and carriage opening modeled from the March 2025 road panorama. Normal game arrival faces the carriage doors. Current resident entrance and rear still need photos. [Earlier comparison](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
 | 9 | Diana Chapman Walsh Alumnae Hall (44) | Side and amphitheater photos checked. Lawn front needs photo. | Butler Boathouse (56) | Claimed by existing boathouse reviewer |
 | 10 | Lulu Chow Wang Campus Center (43) | Queued | Davis Parking Facility (38) | Queued |
-| 11 | Clapp Library (57) | Front steps compared with the College photo. Far lookout and ramp grade remain open. | Harambee House (62) | Queued |
+| 11 | Clapp Library (57) | [Front stairs and turning ramp](EXTERIOR-NOTES.md#december-3-landmark-views) matched to the renovated entrance and walked both ways. Fountain and rear still need matched views. | Harambee House (62) | Queued |
 | 12 | Science Center (75) | Queued | Acorns House (58) | [Lake stair checked](EXTERIOR-NOTES.md#december-3-landmark-views) |
 | 13 | Whitin Observatory (73) | In review by Patrol A | Distribution Center (55) | Arrival walked. Door needs matched photo. |
 | 14 | Stone-Davis Hall (66) | Movement checked. Match current entrance photo. | Services Building (54) | Yard photo checked. Sloped parapet and recessed bay differ. |
