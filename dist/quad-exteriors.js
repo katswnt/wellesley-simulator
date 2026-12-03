@@ -318,7 +318,9 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     // The west hall opens onto the covered floor. Pomeroy keeps its south-wing arrival.
     const hallDoor=front>0?wingFace:face(-143.50,-257.59,1,-.0203,.0203,1);
     const [a,b]=endWall,d0=a[1]-outer(a[0]),d1=b[1]-outer(b[0]);
-    const station=front>0?length*(-2.17-d0)/(d1-d0):0,threshold=front>0?49.315:hAt(-143.50,-257.59);
+    const station=front>0?length*(-2.17-d0)/(d1-d0):0;
+    const [hallX,hallZ]=arcadePoint(-209,-2.17);
+    const threshold=front>0?arcadeLevel(hallX,hallZ,-2.17,hAt):hAt(-143.50,-257.59);
     hallDoor.rect(trim,station-.48,station+.48,threshold,threshold+2.22,sand,.035);
     hallDoor.rect(doors,station-.42,station+.42,threshold,threshold+2.15,'#929981',.05);
     // The 1916–19 link spans two named footprints. The seam is internal.
@@ -342,7 +344,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const backY=Math.min(base,lo-.18);
     const {center:gate,half:gateHalf,passageCenter,passageHalf}=arcadeGate;
     const openingLeft=passageCenter-passageHalf,openingRight=passageCenter+passageHalf;
-    for(const [l,r] of arcadeWallSpans(start,end,passageCenter,passageHalf)){
+    for(const [l,r] of [[start,end]]){
       f.rect(bricks,l,r,backY,ceiling,brick,back);
       f.rect(trim,l,r,lo+.67,lo+.80,'#ab9d87',back+.018);
     }
@@ -382,7 +384,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const depths=[.12,.12-1.5,arcadeRear-.12+1.5,arcadeRear-.12];
       for(let j=1;j<depths.length;j++){
         const d0=depths[j-1],d1=depths[j];
-        trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a19781');
+        trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a5786a');
       }
       for(const station of [t-.78,t+.78]){
         if(Math.abs(station-gate)>gateHalf+.74)rear.sash(station,lo+1.20,1.08,1.50,.17);
@@ -430,7 +432,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         trim.tri(rear.at(l,y,depth),rear.at(r,yy,depth),rear.at(gate,gateSpring,depth),green);
       }
       rear.rect(trim,gateLeft,gateRight,leafTop,gateSpring,green,depth);
-      for(const [l,r] of [[gateLeft,openingLeft],[openingRight,gateRight]]){
+      for(const [l,r] of [[gateLeft,gateRight]]){
         rear.rect(trim,l,r,leafBase,leafTop,green,depth);
         for(let t=l+.24;t<r-.08;t+=.24)rear.rect(trim,t,t+.018,leafBase,gateSpring,'#627d66',depth+.017);
       }
@@ -438,13 +440,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       rear.rect(trim,openingLeft-.065,openingLeft,leafBase,leafTop+.06,rail,depth+.027);
       rear.rect(trim,openingRight,openingRight+.065,leafBase,leafTop+.06,rail,depth+.027);
       rear.rect(trim,openingLeft-.065,openingRight+.065,leafTop,leafTop+.065,rail,depth+.027);
-      f.rect(bricks,openingLeft,openingRight,leafTop,ceiling,brick,back);
-      for(const t of [openingLeft,openingRight]){
-        bricks.quad(f.at(t,backY,back),f.at(t,backY,arcadeRear-.12),
-          f.at(t,ceiling,arcadeRear-.12),f.at(t,ceiling,back),brick);
-        f.rect(trim,t-.055,t+.055,lo,leafTop+.05,sand,back+.022);
-      }
-      f.rect(trim,openingLeft-.055,openingRight+.055,leafTop,leafTop+.09,sand,back+.022);
+      // A closed green pedestrian door is visible from the gallery. The
+      // crossing action joins it to the matching street-side leaf.
+      f.rect(trim,openingLeft-.06,openingRight+.06,lo-.43,leafTop+.08,sand,back+.025);
+      f.rect(doors,openingLeft,openingRight,lo-.40,leafTop,green,back+.04);
+      f.rect(trim,openingRight-.17,openingRight-.10,lo+.75,lo+.82,rail,back+.055);
       const apronPoint=(t,d)=>{
         const [x,z]=arcadePoint(t,d);return [x,hAt(x,z)+.042,z];
       };

@@ -6,6 +6,8 @@ import {sampleGrid} from '../dist/swimming.js';
 import {addServicesAndHousing} from '../dist/services-and-housing-exteriors.js';
 import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {addSurveyRoof} from '../dist/survey-roof.js';
+import {campusCollision} from '../dist/world.js';
+import {roomBuildingById} from '../dist/room-buildings.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 
@@ -19,6 +21,19 @@ test('Shepard at 668 Washington and Ridgeway at 2 Norfolk retain their measured 
     addSurveyRoof(expected,b.roofSurvey,'#ffffff');
     assert.deepEqual(roofs.pos,expected.pos);
   }
+});
+
+test('Shepard’s enclosed bays stop walkers without closing the frontage',()=>{
+  const rules=campusCollision(ground);
+  const canWalk=(x,z)=>rules.canTraverse(x,z,rules.hAt(x,z));
+  for(const [x,z] of [[715.8,262.2],[710.8,255.8]]){
+    assert.equal(canWalk(x+.65,z-.50),false,'inside the glazed bay');
+    assert.ok(canWalk(x+1.22,z-.98),'ahead of the bay');
+    assert.ok(canWalk(x+1.97,z+1.25),'beside the bay');
+  }
+  const entry=roomBuildingById.get('shepard-house');
+  assert.ok(canWalk(...entry.arrival),'the visitor-room approach is open');
+  assert.equal(canWalk(...entry.door),false,'the threshold follows the bay front');
 });
 
 function build(name) {

@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {geo} from '../dist/map-data.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
+import {shepardBay,shepardWalkingFootprint} from '../dist/shepard-house-site.js';
 import {makeTowerPassages,towerPlan} from '../dist/tower-court-passages.js';
 import {contains, edgeDistance} from '../dist/landscape-kit.js';
 import {roomBuildings, roomBuildingById} from '../dist/room-buildings.js';
 
-const presentBuildings=geo.buildings.map(currentBuildingFootprint);
+const presentBuildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint);
 function walkable(x, z) {
   const [l, t, r, b] = geo.bounds;
   if (x <= l+4 || x >= r-4 || z <= t+4 || z >= b-4) return false;
@@ -25,11 +26,13 @@ test('each exterior jump arrives on clear ground facing the selected facade', ()
       const rear=towerPlan(0,-1.27);
       assert.ok(contains(wall,dx,dz) && Math.hypot(rear[0]-dx,rear[1]-dz)<.012,'Tower door lies in the rear wall of its covered drive');
     }else assert.ok(edgeDistance(wall, dx, dz) < .012, id+' door on facade');
-    for (const offset of [0, .75, 1.5, 2.3]) {
+    const arrivalDistance=Math.hypot(dx-x,dz-z);
+    for (const offset of [0, .34, .69, 1].map(t=>t*(arrivalDistance-.9))) {
       const px=x+offset*Math.sin(yaw),pz=z+offset*Math.cos(yaw);
       assert.ok(walkable(px,pz)||(tower&&makeTowerPassages().canPass(px,pz)),id+' approach clearance');
     }
-    assert.ok(Math.abs(Math.hypot(dx-x, dz-z) - 3.2) < .02, id+' arrival distance');
+    const expectedDistance=id==='shepard-house'?3.2-shepardBay.depth:3.2;
+    assert.ok(Math.abs(arrivalDistance-expectedDistance) < .02, id+' arrival distance');
     assert.equal(yaw, Math.atan2(dx-x, dz-z));
     assert.ok(geo.landmarks.every(p => Math.hypot(p.x-x, p.z-z) > 3), id+' keeps own arrival');
     for (const other of roomBuildings) {

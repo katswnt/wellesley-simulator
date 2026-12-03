@@ -58,7 +58,7 @@ Still open:
 
 - [x] Checked shoe contact on level ground, slopes, crossings and bridge decks. Across 32 directional walking and cycling checks, sampled walking soles dipped at most 6 mm into these surfaces after the Clapp and Weston fixes. The hoop race starts on Tupelo Lane on keyboard and touch. A separate check on all three Houghton approaches measured the same 6 mm walking tolerance.
 - [x] Corrected the three flagged roof regressions at Fiske House, Schneider Center and lakeside structure 35. Checked entry through the eight lawn-side Cazenove–Pomeroy arches and walking along the covered gallery.
-- [x] Verify the arcade from Central Street. The March 2022 Google road panorama shows the green central gate with an open pedestrian door, paired windows along the brick wings and the separate drop-off loop. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38)
+- [x] Verify the arcade from Central Street. The March 2022 road panorama shows the green central gate and pedestrian door, paired windows along the brick wings and the separate drop-off loop. The owner confirms the arcade path is at grade and the green exit is a door; its two faces now link by an explicit crossing action without an invented tunnel. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38)
 - [x] Added a low coiled bun to the explorer designer and checked it during a walk and with a winter hat.
 
 ### Exterior fixes from the photo reviews
@@ -89,6 +89,8 @@ The earlier footprint audit covered 72 unique enterable footprints across 81 dir
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
 
 ### Bug fixes
+
+- [x] Stabilized the camera when running down stairs. At Jewett, the trailing view follows the descent without pitching at each tread; first-person eases through the same height changes while shoes still land on the steps.
 
 - [x] Rebuilt the south stair to the green second-floor Founders door. A keyboard-and-mouse walk from the lower path reaches the door, triggers the exterior-preview notice, and returns to the path. The exact threshold height and tread counts are estimates.
 - [x] Closed the extra opening under the window beside Green Hall’s pointed arch and filled the gap in the paving at the driveway junction. Checked the wall from the approach and walked the passage in both directions.
@@ -132,7 +134,7 @@ In order:
 - [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 34 window sills dip below the ground.
 - [ ] Bates, Freeman and McAfee: 49 window sills below the ground on the sloping site; drawn links or canopies without collision.
 - [x] Cheever House: repaired the enclosed rear wall and aligned nine veranda-side windows in front of it, removing steep roof-survey curtains from that wall. The 2013 assessor photo confirms the rounded outer veranda is open; the audit still counts its open perimeter as missing wall. The rear window arrangement is estimated.
-- [ ] Shepard House: a drawn wing or porch stands about 4.4 m outside the collision outline.
+- [x] Shepard House: collision follows the two enclosed, glazed front bays in both renderers. The large offsets come from the clipped hedge in the [College photograph](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities/apartment-buildings). The paths at its ends stay open.
 - [ ] Weaver House: trim drawn inside and outside the outline; 11 window sills in the ground.
 - [ ] Hazard Quad halls: 1 to 8 top-row window heads on each hall have no wall behind them, down from 9 to 17 before the courtyard roof storeys (#27). Pomeroy went from 10 to 13 when the walls beside the turrets were corrected, and now reads 3.
 - [ ] Triage lower-count scripted findings against the ground views for each building.

@@ -1,3 +1,4 @@
+import {followCameraHeight} from './camera-height.js';
 import * as THREE from './vendor/three.module.min.js';
 import {createExplorer} from './explorer.js';
 import {saveOutfit} from './explorer-outfit.js';
@@ -58,6 +59,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   const avatar = createExplorer({scene:world.scene,ground:rideHeight,footing:shoeHeight,spotFree:(x,z)=>!waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)});
   const proposed = new THREE.Vector3(), previous = new THREE.Vector3();
   const eye = new THREE.Vector3(), target = new THREE.Vector3();
+  const cameraFloor={y:0,velocity:0};
   const held = new Set();
   const abort = new AbortController();
   const signal = abort.signal;
@@ -117,6 +119,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     notify();
   }
   function moveCamera(snap, dt) {
+    const freeVertical=airborne||waterState.swimming||parkour.mode==='ledge'||parkour.mode==='climb';
+    const floorShift=followCameraHeight(cameraFloor,pos.y,freeVertical?pos.y-previous.y:0,dt,snap);
     const view = views[cameraMode];
     if (Math.abs(camera.fov-view.degrees)>0.02) {
       camera.fov = view.degrees;
@@ -124,14 +128,14 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     }
     if (cameraMode === 'first-person') {
       const headHeight = avatar.riding ? 1.65 : 1.58;
-      camera.position.set(pos.x, Math.max(pos.y+headHeight,(waterState.water?.surface??-Infinity)+.17),pos.z);
+      camera.position.set(pos.x, Math.max(cameraFloor.y+headHeight,(waterState.water?.surface??-Infinity)+.17),pos.z);
       camera.lookAt(target.set(pos.x + Math.sin(yaw)*Math.cos(pitch), camera.position.y-Math.sin(pitch), pos.z+Math.cos(yaw)*Math.cos(pitch)));
       return;
     }
     const back = view.trail * zoom + (avatar.riding ? 0.9 : 0);
     const dx = -Math.sin(yaw) * Math.cos(pitch);
     const dz = -Math.cos(yaw) * Math.cos(pitch);
-    target.set(pos.x, pos.y + 1.3, pos.z);
+    target.set(pos.x, cameraFloor.y + 1.3, pos.z);
     // Keep the view on the player's side of a wall when backing up against it.
     let arm = back;
     for (let i = 0.5; i < back; i += 0.55) {
@@ -143,7 +147,12 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     eye.set(pos.x + dx*arm, target.y + Math.sin(pitch)*arm, pos.z + dz*arm);
     eye.y = Math.max(eye.y, parkour.support(eye.x,eye.z,Math.max(eye.y,target.y)) + 0.45);
     if (snap) camera.position.copy(eye);
-    else camera.position.lerp(eye, blend(19,dt));
+    else {
+      // Translate the eye and its aim together. Lagging only the eye makes
+      // the horizon nod at every tread, even on a perfectly straight flight.
+      camera.position.y+=floorShift;
+      camera.position.lerp(eye,blend(19,dt));
+    }
     if(waterState.water){
       const under=waterAt(camera.position.x,camera.position.z,camera.position.y);
       if(under)camera.position.y=Math.max(camera.position.y,under.surface+.17);
