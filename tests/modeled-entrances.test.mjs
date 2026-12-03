@@ -4,6 +4,7 @@ import {geo} from '../dist/map-data.js';
 import {pendletonChemistryArch} from '../dist/pendleton-site.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {shaferQuadWalk} from '../dist/quad-plan.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createParkour} from '../dist/parkour.js';
@@ -86,6 +87,22 @@ test('Weaver keeps its mapped accessibility pin separate from the photographed f
   const landing=[263.56,282.60];
   assert.ok(campusWalk([steps.arrival,landing]).open);
   assert.ok(campusWalk([landing,steps.arrival]).open);
+});
+
+test('Shafer’s main Quad walk reaches the green arch and leaves the separate ramp marker alone',()=>{
+  const hall=roomBuildingById.get('shafer-hall');
+  const mesh=Object.fromEntries(['trim','bricks','doors','roofs','plainWindows'].map(k=>[k,new Batch()]));
+  addHazardQuad(geo.buildings[hall.footprint],raw,mesh);
+  const zs=mesh.doors.pos.filter((_,i)=>i%3===2);
+  assert.ok(zs.length);
+  assert.ok(Math.abs((Math.min(...zs)+Math.max(...zs))/2-hall.door[1])<.01);
+  const portal=nearestPortal(...hall.arrival);
+  assert.equal(portal.building.id,hall.id);
+  assert.ok(crossesThreshold(portal,along(portal,1.6),along(portal,1.2)));
+  const route=[...shaferQuadWalk.points.slice(0,-1),hall.arrival,[hall.door[0]-.8,hall.door[1]]];
+  assert.ok(campusWalk(route).open);
+  assert.ok(campusWalk([...route].reverse()).open);
+  assert.equal(nearestPortal(-147.61,-231.17),null);
 });
 
 test('the visible green Beebe arch and the mapped ramp both admit walkers to the hallway',()=>{

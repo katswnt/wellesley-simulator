@@ -95,10 +95,21 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   }
   // The stone lining returns around each opening. Only the Shafer doorway has a back.
   function arch(f,t,lo,w,h,d,door=false){
-    const r=w*.5,rise=h*.33,spring=lo+h-rise,depth=.12,segments=12;
+    const r=w*.5,rise=door ? .63 : h*.33,spring=lo+h-rise,depth=.12,segments=12;
     if(door){
-      f.rect(trim,t-r,t+r,lo,spring,'#31423f',depth-d);
-      f.rect(doors,t-r*.88,t+r*.88,lo,spring,'#99a99b',depth-d+.015);
+      // Shafer's photographed entrance has paired painted leaves beneath a fanlight.
+      // Use the neutral sill swatch so the door texture cannot paint a second arch.
+      const back=depth-d,uv=Array(4).fill([.25,.033]);
+      f.rect(bricks,t-1.12,t+1.12,lo-.09,lo+h+.24,brick,back-.075);
+      f.rect(trim,t-r,t+r,lo,spring,'#162c26',back);
+      for(const side of [-1,1]){
+        const center=t+side*r*.49,left=center-r*.47,right=center+r*.47;
+        doors.quad(f.at(left,lo+.035,back+.01),f.at(right,lo+.035,back+.01),
+          f.at(right,spring-.07,back+.01),f.at(left,spring-.07,back+.01),'#38624d',uv);
+        f.rect(trim,left+.09,right-.09,lo+.15,spring-.18,'#233f33',back+.03);
+        f.rect(trim,left+.12,right-.12,lo+.19,spring-.22,'#315443',back+.035);
+      }
+      f.rect(trim,t-r-.045,t+r+.045,spring-.05,spring+.035,sill,depth+.02);
     }
     for(const side of [-1,1]){
       const edge=t+side*r;
@@ -110,7 +121,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const at=(angle,rad,y,offset)=>f.at(t+Math.cos(angle)*rad,spring+Math.sin(angle)*y,offset);
       const a1=at(a,r,rise,depth),b1=at(b,r,rise,depth),a2=at(a,r,rise,depth-d),b2=at(b,r,rise,depth-d);
       trim.quad(a1,b1,b2,a2,'#817261');
-      if(door)trim.tri(a2,b2,f.at(t,spring,depth-d),'#3e4740');
+      if(door){
+        trim.tri(a2,b2,f.at(t,spring,depth-d),'#534c37');
+        if(k>0&&k%2===0){
+          const d=depth-.045,center=f.at(t,spring+.025,d);
+          trim.tri(center,at(a-.025,r,rise,d),at(a+.025,r,rise,d),'#b6a382');
+        }
+      }
       trim.quad(a1,b1,at(b,r+.19,rise+.20,depth+.015),at(a,r+.19,rise+.20,depth+.015),k%3===0?sill:sand);
     }
   }
@@ -249,7 +266,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     main.rect(bricks,t+1.11,last,base,courtEave,brick);
     main.rect(bricks,t-1.11,t+1.11,beebe?beebeThreshold+3.29:hAt(facadeX,t)+3.30,courtEave,brick);
   }
-  if(beebe){
+  if(!north){
     for(const [l,r] of [[first,model.door-1.51],[model.door+1.51,last]])main.rect(trim,l,r,grade+3.11,grade+3.23,sand,.10);
   }else main.rect(trim,first,last,grade+3.11,grade+3.23,sand,.10);
   // Paired fourth-storey sash rise through the eave. Beebe and Shafer
@@ -285,7 +302,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const t=model.door,lo=hAt(facadeX,t);
     arch(main,t,lo+.08,2.12,3.22,.14,true);
     for(let j=0;j<6;j++)for(const dir of [-1,1])main.rect(trim,t+dir*1.25-.17,t+dir*1.25+.17,lo+.12+j*.42,lo+.34+j*.42,sand,.24);
-    main.rect(trim,t-1.54,t+1.54,lo+3.38,lo+3.61,sand,.3);
+    main.rect(trim,t-1.44,t+1.44,lo+.035,lo+.105,sill,.20);
   }
   if(beebe)addBeebeCourtBay(along,masonry,hAt);
   if(north)addLink();
