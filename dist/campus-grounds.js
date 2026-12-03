@@ -1,8 +1,8 @@
 import {joinPaving,outsidePaving} from './paving-junction.js';
 import {clappApronFaces} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
-import {addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
-import {clubBridgeWay} from './college-club-site.js';
+import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
+import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
 import {addButlerDocks} from './butler-docks.js';
@@ -208,11 +208,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   });
   // Tufts and planting keep off a car park. Surveyed trees do not: the islands in one are real.
   const nearPath=(x,z,margin)=>parkingAt(x,z)||nearWalk(x,z,margin);
+  const clubBridge=clubMasonry.pos.length>0;
+  if(clubBridge)addClubBanksidePlants(scene,landHeight,isWet,nearPath);
   addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
   const updateValley=addValleyPlanting(scene,landHeight,nearPath,isWet);
   const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
   const matte=new T.MeshLambertMaterial({flatShading:true});
-  const lampSites=lanternSites.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
+  const lampRows=clubBridge?[...lanternSites,clubApproachLamp]:lanternSites;
+  const lampSites=lampRows.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
   const foliage=createTreeFoliage();
   const clusters=new Instances(foliage.nearGeometry,foliage.nearMaterial);
   const stems=new Instances(new T.CylinderGeometry(.69,1,1,9,1,true),foliage.barkMaterial);
@@ -224,14 +227,15 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  for(let index=0;index<geo.trees.length;index++){
+  const treeRows=clubBridge?[...geo.trees,clubBridgeTree]:geo.trees;
+  for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
     const gardenOak=observation?.[0]==='garden'&&observation[1]===classroomOak.inventoryId;
-    const tree=gardenOak?classroomOakRow(geo.trees[index]):geo.trees[index],[x,z]=tree;
+    const tree=gardenOak?classroomOakRow(treeRows[index]):treeRows[index],[x,z]=tree;
     // A mapped public stem takes precedence over an approximate road width.
     // An inferred peak can overhang a path. In that case the measured crown
     // centroid is a second plausible stem anchor that preserves the canopy.
-    const mappedStem=observation?.[0]==='town'||gardenOak;
+    const mappedStem=observation?.[0]==='town'||gardenOak||tree===clubBridgeTree;
     let row=tree;
     if(isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
     if(!mappedStem&&nearWalk(x,z,.3)){

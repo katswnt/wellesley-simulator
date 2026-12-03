@@ -9,6 +9,14 @@ under `~/Documents/wellesley-refs/<building id>/`, each folder with a
 `sources.txt` giving every image's address, date and licence. The addresses
 below are enough to find any of them again.
 
+## December 3 service courts and College Club bridge
+
+**French Carriage House.** From across the shared driveway, three narrow upper sash turn the corner on the southeast wall. The northeast wall has narrower loft doors over broad carriage doors, with upper sash and paired low windows to either side. The game arrival faces those doors. The current resident entrance and rear are unverified. Compare the simulated view from (675, 537) toward (666, 546) with the [March 2025 Dover Road view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=267&pitch=0&fov=36).
+
+**College Club bridge.** The owner’s two photographs show asphalt meeting the flagstone span between low stone parapets. A tree stands close to the President’s House abutment and a lamp marks the opposite approach. The 2021 ground returns resolve dry banks beside the paths. Compare both directions from (284, 425.9) and (281.7, 450).
+
+**Physical Plant.** From (−227, −129), the brick screen is lower than the brick building behind it, with open sky above the yard. The 2025 aerial places two units on the small pad. From (−269, −67), three industrial hoods project over broad glazing and a shallow fourth hood shelters the west service doors. Exact equipment heights and present-day fixtures remain approximate. [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=Zup6h7pSjYvd2Iji_5Vfsg&heading=180&pitch=0&fov=90) · [West approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=mYp6c5awBiKmqqwg9VryDg&heading=66&pitch=0&fov=90) · [MassGIS aerial](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/20/388093/316587)
+
 ## December 3 landmark views
 
 **Slater, from the Tupelo Lane approach.** The photograph shows a short flight of broad, pale steps between two dark rails. Above them, four columns frame a central door and a hanging lantern under the pediment. The previous preview showed a single slab. The repair restores four distinct risers, both rails, the lantern and the pale door surround. Walk from the path to the sill and back. The historical photograph establishes the arrangement and relative tones. The modeled dimensions are estimates. Repeat with `?facade=slater-international-center&season=autumn&light=day`, 1280 × 900. [Wellesley Historical Commission, Agora House, profile published November 2016](https://www.wellesleyma.gov/DocumentCenter/View/42745/PlaqueProfile_Agora)

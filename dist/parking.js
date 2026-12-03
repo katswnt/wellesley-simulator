@@ -1,5 +1,6 @@
 // Surface car parks: asphalt laid over the ground from OpenStreetMap's mapped areas.
 import {contains,extent,triangles} from './landscape-kit.js';
+import {serviceCourts} from './service-courts.js';
 import {parkingSites} from './parking-sites.js';
 
 // The lot lies just under a service road's ribbon and shares its tone, so an
@@ -7,7 +8,7 @@ import {parkingSites} from './parking-sites.js';
 export const parkingLift=.1,parkingColor='#aba999',parkingEdge='#b4afa0';
 const longest=7,shortest=1.4,stub=.2,sag=.03,proud=.04,deepest=12,verge=.26;
 
-const lots=parkingSites.map(site=>({...site,box:extent(site.poly)}));
+const lots=[...parkingSites,...serviceCourts].map(site=>({...site,box:extent(site.poly)}));
 
 export function parkingAt(x,z){
   for(const {box,poly,holes} of lots){

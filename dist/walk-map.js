@@ -3,7 +3,7 @@ import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPost
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
-import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
+import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
 import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
@@ -19,6 +19,8 @@ import {stoneDavisDiningBlocks,stoneDavisEntryBarrier,stoneDavisEntryPavingPolys
 import {harambeeEntryBarrier,harambeePavingPlan,harambeeTreadPlan,harambeeRailPlan} from './harambee-entry-site.js';
 import {dowerPorchBarrier,dowerPorchMap,dowerPorchTreads} from './dower-porch-site.js';
 import {acornsTerraceBarrier,acornsTerraceMap,acornsTerraceTreads,acornsTerraceRails,acornsScreenLine} from './acorns-lakeside-site.js';
+import {plantYardParts} from './physical-plant-site.js';
+import {serviceCourts} from './service-courts.js';
 import {onSlaterRail,slaterPavingPlan,slaterTreadLines,slaterRailLines} from './slater-entry-site.js';
 import {garageEntryPocket,garageEntryBarrier,garageEntryMap,garageEntryApron} from './davis-garage-entry.js';
 import {mungerCourtBarrier} from './munger-court.js';
@@ -45,7 +47,7 @@ import {persephoneBlocks} from './bates-persephone-site.js';
 import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorchOutline} from './east-lodge-site.js';
 import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha-site.js';
 import {continuingEducationColumns} from './continuing-education-site.js';
-import {buildWaterQuery,sampleGrid,waterSpeed} from './swimming.js';
+import {buildWaterQuery,sampleGrid,waterShoreline,waterSpeed} from './swimming.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
 import {jewettPassage,porchPassage,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
@@ -106,11 +108,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:butlerShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
-  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving].map(poly=>feature({poly}));
+  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving,...serviceCourts.map(site=>site.poly)].map(poly=>feature({poly}));
   const pendletonStairPlan=(start,end,inner,outer)=>[
     eastRange.point(start,inner),eastRange.point(end,inner),
     eastRange.point(end,outer),eastRange.point(start,outer)

@@ -34,7 +34,7 @@ export const additionalBuildings=[
   ["science-modulars","Modular buildings",310,[392.99,-37.2],[413.93,-29.9],[417.11,-29.52],"modulars",null],
   ["nehoiden-golf-house","Nehoiden Golf House",263,[466.82,461.71],golfEntrance.door,golfEntrance.arrival,null,null,.23],
   ["nehoiden-house","Nehoiden House",311,[891.06,972.22],[887.74,976.55],[887.04,979.67],null,null],
-  ["french-carriage-house","French House Carriage House",222,[662.9,548.97],[668.75,547.2],[671.04,544.97],null,null],
+  ["french-carriage-house","French House Carriage House",222,[662.9,548.97],[666.8,545.2],[669.09,542.97],null,null],
   ["cheever-house","Cheever House",16,[182.28,1046.58],[173.68,1045.4],[170.62,1044.43],null,"Wheelchair access 13"],
   ["waban-house","Waban House",15,[241.78,734.62],[235.1,735.9],[231.9,735.9],null,null],
   ["whitin-house","Whitin House",74,[260.11,-155.42],[253.0,-155.35],[249.8,-155.35],null,null],

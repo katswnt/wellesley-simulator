@@ -1,6 +1,6 @@
 import {clubWing,clubRoofLevel,clubCrossing,crossingPoint,crossingLevel,clubClearHalf,clubWallWidth,clubStoneSpan} from './college-club-site.js';
 import {CanvasTexture,RepeatWrapping,SRGBColorSpace} from './vendor/three.module.min.js';
-import {seeded,triangles} from './landscape-kit.js';
+import {Batch,seeded,triangles} from './landscape-kit.js';
 
 function pointAt([x,z],y){return [x,y,z];}
 export function addClubWing(ground,{bricks,roofs,trim}){
@@ -50,15 +50,19 @@ export function addClubCrossing(batch,masonry,surface,ground){
       const a=row/rows,b=(row+1)/rows;
       const corners=[pt(a,-half),pt(a,half),pt(b,half),pt(b,-half)];
       batch.quad(...corners,stone?'#545853':'#66696a');
-      surface.quad(...corners,true);
+      surface.quad(...corners,stone);
       // Earthen banks support the asphalt approaches. The short exposed
       // deck edge beneath the parapet follows the same rise as its flags.
       for(const side of [-1,1]){
         const edge=side*half;
         if(stone){
           batch.quad(pt(a,edge),pt(b,edge),pt(b,edge,-.35),pt(a,edge,-.35),'#77796d');
+          if(row===0||row===rows-1){
+            const base=t=>pointAt(crossingPoint(index,t,edge),ground(...crossingPoint(index,t,edge))-.07);
+            batch.quad(pt(a,edge,-.34),pt(b,edge,-.34),base(b),base(a),'#747669');
+          }
         }else{
-          const foot=t=>{const p=crossingPoint(index,t,side*(half+1.2));return pointAt(p,ground(...p)-.12);};
+          const foot=t=>{const p=crossingPoint(index,t,side*(half+.76));return pointAt(p,ground(...p)-.09);};
           batch.quad(pt(a,edge),pt(b,edge),foot(b),foot(a),'#89856a');
         }
       }
@@ -104,4 +108,40 @@ export function addClubCrossing(batch,masonry,surface,ground){
       }
     }
   }
+}
+
+// Low bankside brush and emergent stems surround the asphalt. Most of the
+// wetland lies east of the span, leaving the lake view open on the west.
+export function addClubBanksidePlants(scene,ground,waterAt,nearPath){
+  const batch=new Batch(),random=seeded(3432);
+  const patches=[
+    [281.2,428.7,1.7,4.1,140,.85,false],[286.6,430.9,2.0,4.4,170,1.12,false],
+    [280.9,434.0,1.1,2.4,80,1.05,false],[287.3,437.4,2.2,2.7,165,1.60,true],
+    [289.8,440.8,3.4,2.1,175,1.42,true],[292.8,443.2,4.1,2.5,122,1.2,true],
+    [287.2,448.5,2.8,2.5,185,1.57,true],[284.6,450.6,1.5,1.5,125,1.26,false],
+    [283.6,451.2,2.3,1.6,90,.87,false],
+    [278.0,448.7,2.1,1.1,50,.60,false],[276.4,454.1,3.1,1.5,66,.69,false]
+  ];
+  const colors=['#776b54','#817358','#9a885e','#716b4b','#907655','#a6996b'];
+  for(const [cx,cz,rx,rz,count,height,marsh] of patches){
+    for(let i=0;i<count;i++){
+      const angle=random()*Math.PI*2,r=Math.sqrt(random());
+      const x=cx+Math.cos(angle)*r*rx,z=cz+Math.sin(angle)*r*rz;
+      if(nearPath(x,z,.28))continue;
+      const water=waterAt(x,z);
+      if(water&&!marsh)continue;
+      const floor=ground(x,z),y=Math.max(floor,(water?.surfaceElevation??floor)-.22);
+      const h=height*(.38+.72*random()),lean=.08+.27*random();
+      const dx=Math.cos(angle)*lean,dz=Math.sin(angle)*lean;
+      const thick=.009+.013*random(),color=colors[Math.floor(random()*colors.length)];
+      const tip=[x+dx,y+h,z+dz],mid=[x+dx*.46,y+h*.62,z+dz*.46];
+      batch.tri([x-thick,y,z],[x+thick,y,z],tip,color);
+      batch.tri([x,y,z-thick],[x,y,z+thick],tip,color);
+      batch.tri([mid[0]-.012,mid[1]-.028,mid[2]],mid,
+        [mid[0]+dz*1.65,mid[1]+h*.20,mid[2]-dx*1.65],color);
+      if(!marsh&&i%4===0)batch.tri(mid,[x-dx*.64,y+h*.56,z+dz*.64],
+        [x-dx*.72,y+h*.75,z+dz*.8],'#606e44');
+    }
+  }
+  batch.mesh(scene);
 }

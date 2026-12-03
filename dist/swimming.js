@@ -1,4 +1,4 @@
-import {clubBridgeWay,clubDeckAt} from './college-club-site.js';
+import {clubBridgeWay,clubDeckAt,clubShoreline} from './college-club-site.js';
 import {butlerBankAt,butlerBankHeight,butlerDockAt,butlerDockHeight,butlerLandingAt,butlerLandingHeight,butlerShoreline} from './butler-waterfront.js';
 import {lakeDepth} from './lake-bed.js';
 // The topographic and 3D views use the same shoreline, high-water surface, bed
@@ -30,16 +30,20 @@ function segment(a,b){
 function fraction(s,x,z){return clamp(((x-s.x)*s.dx+(z-s.z)*s.dz)/(s.length2||1),0,1);}
 function distance2(s,x,z,t){return (x-s.x-t*s.dx)**2+(z-s.z-t*s.dz)**2;}
 
+export function waterShoreline(body){
+  return clubShoreline(body.name,butlerShoreline(body));
+}
+
 export function buildWaterQuery(geo,groundHeight){
   const lakes=[],levels=new Map(),edgesByCell=new Map(),spans=[],edges=[];
   const cell=(x,z)=>Math.floor(x/32)+','+Math.floor(z/32);
   let butlerLevel=null;
   for(const body of geo.water??[]){
-    const boundary=butlerShoreline(body);
+    const butler=butlerShoreline(body),boundary=clubShoreline(body.name,butler);
     const rings=[boundary,...body.holes??[]],bands=new Map();
     const readings=body.poly.map(([x,z])=>sampleGrid(geo.dem,x,z)).sort((a,b)=>a-b);
     const surface=body.surfaceElevation??((readings[Math.floor(readings.length*.24)]??0)+.05);
-    if(boundary!==body.poly)butlerLevel=butlerDockHeight(surface);
+    if(butler!==body.poly)butlerLevel=butlerDockHeight(surface);
     const lake={body,surface,bands,left:Infinity,right:-Infinity};lakes.push(lake);levels.set(body,surface);
     for(const ring of rings)for(let i=0,j=ring.length-1;i<ring.length;j=i++){
       const a=ring[j],b=ring[i],edge=segment(a,b);
@@ -92,7 +96,7 @@ export function buildWaterQuery(geo,groundHeight){
     if(!(to>from)||total-(to-from)<15)return points;
     return [at(from),...points.filter((_,i)=>along[i]>from&&along[i]<to),at(to)];
   }
-  const clubGround=(geo.paths??[]).some(p=>p.osmWay===clubBridgeWay) ? groundHeight??((x,z)=>sampleGrid(geo.dem,x,z)) : null;
+  const clubBridge=(geo.paths??[]).some(p=>p.osmWay===clubBridgeWay);
   for(const path of geo.paths??[]){
     if(!path.bridge||path.osmWay===clubBridgeWay)continue;
     const points=path.deckElevation==null?crossing(path.points):path.points;
@@ -119,7 +123,7 @@ export function buildWaterQuery(geo,groundHeight){
     return up===null?null:butlerBankHeight(up,x,z,butlerLevel,dockGround);
   }
   function deckAt(x,z,margin=0){
-    const club=clubGround?clubDeckAt(x,z,clubGround,margin):null;
+    const club=clubBridge?clubDeckAt(x,z,margin):null;
     if(club!==null)return club;
     const dock=dockAt(x,z);
     if(dock!==null)return dock;

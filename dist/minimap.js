@@ -1,5 +1,8 @@
+import {plantYardParts} from './physical-plant-site.js';
+import {serviceCourts} from './service-courts.js';
 import {clubBridgeWay,drawClubBridgePlan} from './college-club-site.js';
-import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
+import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
+import {waterShoreline} from './swimming.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryPavingPolys} from './stone-davis-site.js';
 import {harambeePavingPlan} from './harambee-entry-site.js';
@@ -34,7 +37,8 @@ function drawCampus(geo) {
   };
   area(geo.greens||[],'#b8cd9e');area(geo.woods,'#a5b995');
   area(valleyMeadows,'#c3bf88');area([valleyMarsh],'#9eae80');
-  area(geo.water.map(b=>({...b,poly:butlerShoreline(b)})),'#81a9ad','#779b95');
+  area(geo.water.map(b=>({...b,poly:waterShoreline(b)})),'#81a9ad','#779b95');
+  area(serviceCourts,'#c8c3af');
   g.lineJoin=g.lineCap='round';
   for(const p of [...geo.paths,...quadResidenceWalks]) {
     g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);
@@ -44,7 +48,7 @@ function drawCampus(geo) {
   if(geo.paths.length)createBotanicMap(geo).draw(g);
   area([...butlerDocks,...butlerApproaches],'#c1b69b','#837b67');
   area([pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving,...stoneDavisEntryPavingPolys].map(poly=>({poly})),'#d4d1be');
-  area(geo.buildings.map(currentBuildingFootprint).concat(pendletonBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse()),'#a09178','#7c786a');
+  area(geo.buildings.map(currentBuildingFootprint).concat(plantYardParts,pendletonBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse()),'#a09178','#7c786a');
   area(harambeePavingPlan.map(poly=>({poly})),'#d4d1be');
   area([{poly:longfellowBasinOutline}],'#81a9ad','#686c62');
   return map;

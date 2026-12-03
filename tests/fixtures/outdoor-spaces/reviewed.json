@@ -229,14 +229,14 @@
   {
    "key": "physical-plant",
    "footprint": 45,
-   "kind": "filled",
-   "area": 72.8,
+   "kind": "left-out",
+   "area": 87.8,
    "at": [
-    -228.3,
-    -110.3
+    -229.3,
+    -109.8
    ],
-   "verdict": "confirmed",
-   "note": "The OpenStreetMap outline the model was built on has a projection on the north side that the state roofprint reduces to a pad about 4 m square. The MassGIS spring 2025 aerial shows open-air plant: two units on a kerbed pad and pipe runs, no roof. The game draws a two-storey brick block with windows."
+   "verdict": "documented",
+   "note": "The OpenStreetMap projection covers the open north equipment yard. July 2017 north-drive Street View shows its low brick screen. The spring 2025 MassGIS aerial shows two units on a pad in front of the roofed plant. The simulator keeps the equipment and screen solid and the intervening apron open."
   },
   {
    "key": "bates-hall+freeman-hall+mcafee-hall",

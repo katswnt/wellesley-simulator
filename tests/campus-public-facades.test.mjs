@@ -16,6 +16,8 @@ import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
 import {buildings} from '../dist/room-directory.js';
+import {physicalPlantFootprint,plantYardParts} from '../dist/physical-plant-site.js';
+import {parkingAt} from '../dist/parking.js';
 import {campusCollision} from '../dist/world.js';
 import {garageEntryPoint,garageEntryPocket,garageEntryBarrier} from '../dist/davis-garage-entry.js';
 
@@ -41,7 +43,7 @@ test('public architectural studies render each roof’s measured or photograph-g
     const b=geo.buildings[index],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
     const add=createCampusPublicExteriors(geo,ground,{bricks,trim,roofs});
     assert.equal(add(b),true,b.name);
-    const survey=index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):b.roofSurvey;
+    const survey=index===45?physicalPlantFootprint(b).roofSurvey:index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):b.roofSurvey;
     // Slopes are drawn in survey order, with upright faces and trims handled separately.
     let drawn=0;
     for(let j=0;j<survey.t.length;j+=3){
@@ -60,7 +62,7 @@ test('public architectural studies render each roof’s measured or photograph-g
       assert.equal(Math.max(...crown),53.7,'carriage-house keeps the measured central high return');
       assert.equal(roofs.pos.length,survey.t.length*3,'no unsurveyed roof or vent geometry');
       assert.equal(bricks.pos.length,0,'shared Town record lists stucco');
-      assert.equal(trim.pos.length,survey.edges.reduce((n,e)=>n+e.length*18,0),'walls follow only the surveyed perimeter');
+      assert.ok(trim.pos.length>survey.edges.reduce((n,e)=>n+e.length*18,0),'roof-perimeter shell also carries the photographed sash and doors');
     }
     if(index===golfHouseIndex)assert.equal(roofs.pos.length,survey.t.length*3,'the entire four-plane hip is represented once');
     if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
@@ -239,4 +241,26 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   assert.equal(jambs.length,6);
   for(const k of [0,1,2])assert.ok(Math.abs((jambs[2*k]+jambs[2*k+1])/2-(k+5.5)*len/8)<.02);
   assert.match(campusExteriorReviewA.find(r=>r.id==='distribution-center').comparison,/east of the entrance is outside the photograph/);
+});
+
+test('the service courts connect to their entries and the north plant yard has open sky',()=>{
+  const walk=campusCollision(ground),plant=geo.buildings[45],roof=physicalPlantFootprint(plant).roofSurvey;
+  const courtyard=[-228.3,-110.3];
+  assert.ok(contains(plant.poly,...courtyard));
+  assert.equal(contains(physicalPlantFootprint(plant).poly,...courtyard),false);
+  for(let i=0;i<roof.t.length;i+=3){
+    const face=roof.t.slice(i,i+3).map(k=>[roof.v[k*3]/10,roof.v[k*3+2]/10]);
+    assert.equal(contains(face,...courtyard),false,'north yard has no inherited roof');
+  }
+  assert.ok(parkingAt(...courtyard)&&walk.canTraverse(...courtyard,ground(...courtyard)));
+  for(const part of plantYardParts){
+    const x=part.poly.reduce((s,p)=>s+p[0],0)/4,z=part.poly.reduce((s,p)=>s+p[1],0)/4;
+    assert.equal(walk.canTraverse(x,z,ground(x,z)),false,part.kind);
+  }
+  const carriage=buildings.find(b=>b.id==='french-carriage-house');
+  assert.deepEqual(carriage.door,[666.8,545.2]);
+  for(let i=0;i<=40;i++){
+    const u=i/40,x=686+(carriage.arrival[0]-686)*u,z=544+(carriage.arrival[1]-544)*u;
+    assert.ok(parkingAt(x,z)&&walk.canTraverse(x,z,ground(x,z)),'continuous forecourt from shared drive');
+  }
 });

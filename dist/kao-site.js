@@ -1,3 +1,4 @@
+import {physicalPlantFootprint} from './physical-plant-site.js';
 import {clubOutline} from './college-club-site.js';
 import {butlerWalls,butlerRoof} from './butler-roof.js';
 import {golfHouseIndex,golfOutline,golfRoof} from './golf-porch-site.js';
@@ -39,6 +40,7 @@ export const kaoUpperEntrance={door:kaoPoint(5.72,19.35),arrival:kaoPoint(5.72,2
 // Keep the source inventory intact. Both renderers use this same present-day
 // ground outline for doors, collision and player movement.
 export function currentBuildingFootprint(building,index){
+  if(index===45&&building.name==='Physical Plant')return physicalPlantFootprint(building);
   if(index===lakesideStructureIndex)return lakesideBuildingFootprint(building);
   if(index===67&&building.name==='Wellesley College Club')return {...building,poly:clubOutline(building)};
   if(building.name==='Boat House')return {...building,poly:butlerWalls,roofSurvey:butlerRoof};

@@ -101,7 +101,7 @@ const sinceSurvey={
   'presidents-house':[[5,13,datum+': one row at 39.62 m, up to 0.62 m under']],
   'keohane-sports-center':[[3,16,walked]],
   'pendleton-east+pendleton-west':[[5,1,datum+': one window of the low east wing at 44.65 m, 0.55 m under']],
-  'physical-plant':[[4,2,stack],[5,4,datum+': one more than before']],
+  'physical-plant':[[5,4,datum+': one more than before']],
   'science-modulars':[[3,32,walked]],
   'ridgeway-apartments':[[3,25,walked]],
   'child-study-center':[[4,1,stack],[5,2,datum+': one more than before']],

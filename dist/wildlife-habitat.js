@@ -101,11 +101,11 @@ export function placeWildlife(env){
     const g={kind,x,z,members,...extra};groups.push(g);return g;
   }
   // Members stand around the middle of their group wherever the test allows.
-  function scatter(x,z,count,radius,test,minimum=.8){
+  function scatter(x,z,count,radius,test,minimum=.8,roll=random){
     const spots=[];
     for(let tries=0;spots.length<count&&tries<count*14;tries++){
-      const a=random()*Math.PI*2,r=Math.sqrt(random())*radius,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
-      if(test(px,pz)&&spots.every(s=>Math.hypot(s.x-px,s.z-pz)>minimum))spots.push({x:px,z:pz,turn:random()*Math.PI*2});
+      const a=roll()*Math.PI*2,r=Math.sqrt(roll())*radius,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
+      if(test(px,pz)&&spots.every(s=>Math.hypot(s.x-px,s.z-pz)>minimum))spots.push({x:px,z:pz,turn:roll()*Math.PI*2});
     }
     return spots;
   }
@@ -203,15 +203,26 @@ export function placeWildlife(env){
       if(members.length&&hide)group('cottontail',x,z,members,{cover:[hide.x,hide.z]});
     }
   }
-  // Wild turkeys are scarce: two small parties where the trees thin out, away from buildings.
-  for(let i=0;i<6000&&groups.filter(g=>g.kind==='turkey').length<2;i++){
-    const x=west+random()*(east-west),z=north+random()*(south-north);
-    if(!habitat.lawn(x,z,2.5)||!habitat.quiet(x,z)||!far('turkey',x,z,420))continue;
-    const shade=habitat.cover(x,z,16);
-    if(shade<5||shade>16)continue;
-    const members=scatter(x,z,3+Math.floor(random()*2),5,(u,v)=>habitat.lawn(u,v,1),1.6);
-    const hide=habitat.nearestTrunk(x,z,16);
-    if(members.length>=3&&hide)group('turkey',x,z,members,{cover:[hide.x,hide.z]});
+  // Sample openings near quiet cover. A separate sequence keeps shoreline
+  // changes that affect waterfowl from changing the turkey search.
+  const turkeyRandom=seeded((env.seed??7919)^0x7475726b);
+  let turkeyGroups=0;
+  for(const tree of shuffled(habitat.stems,turkeyRandom)){
+    if(turkeyGroups>=2)break;
+    if(!habitat.onCampus(tree.x,tree.z)||!habitat.quiet(tree.x,tree.z)||!far('turkey',tree.x,tree.z,405))continue;
+    for(let i=0;i<4;i++){
+      const bearing=turkeyRandom()*Math.PI*2,r=4+turkeyRandom()*11;
+      const x=tree.x+Math.cos(bearing)*r,z=tree.z+Math.sin(bearing)*r;
+      if(!habitat.lawn(x,z,2.5)||!habitat.quiet(x,z)||!far('turkey',x,z,420))continue;
+      const shade=habitat.cover(x,z,16);
+      if(shade<5||shade>16)continue;
+      const members=scatter(x,z,3+Math.floor(turkeyRandom()*2),5,(u,v)=>habitat.lawn(u,v,1),1.6,turkeyRandom);
+      const hide=habitat.nearestTrunk(x,z,16);
+      if(members.length<3||!hide)continue;
+      group('turkey',x,z,members,{cover:[hide.x,hide.z]});
+      turkeyGroups++;
+      break;
+    }
   }
   // A red-tailed hawk turns over each of the two most open greens.
   const openGreens=geo.greens.filter(g=>g.kind==='park'&&g.name).map(g=>{

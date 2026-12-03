@@ -1,8 +1,8 @@
-import {butlerShoreline} from './butler-waterfront.js';
+import {gradeClubBanks} from './college-club-site.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { triangles } from './landscape-kit.js';
-import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
+import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
@@ -356,6 +356,7 @@ export function buildTerrain(scene,geo) {
   const waterAt=(x,z)=>waterSample.waterBody(x,z)?.body??null;
   const carved=carveGround(source,waterSample);
   grid=carved.grid;
+  gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
@@ -447,7 +448,7 @@ export function buildTerrain(scene,geo) {
 
   const surfacePositions=[],shores=[];
   for(const lake of geo.water) {
-    const y=waterSample.levels.get(lake),shore=butlerShoreline(lake);
+    const y=waterSample.levels.get(lake),shore=waterShoreline(lake);
     shores.push({poly:shore,holes:lake.holes});
     for(const t of triangles(shore,lake.holes)) {
       const [a,b,c]=t;
