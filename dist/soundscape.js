@@ -20,7 +20,8 @@ const variants=kind=>voices[kind].loop?1:kind.startsWith('step-')?4:kind==='horn
 
 // engine is the shared sound engine. places is from buildSoundPlaces. random and clock can be
 // replaced so a scene can be rendered the same way twice; clock gives the present in milliseconds.
-export function createSoundscape({engine,places,random=Math.random,clock=()=>Date.now(),season=null}){
+// onSound, if given, is told each call as it is played: its kind and when, in the context's seconds.
+export function createSoundscape({engine,places,random=Math.random,clock=()=>Date.now(),season=null,onSound=null}){
   const listener={x:0,z:0,yaw:0,speed:0,move:'ground',known:false};
   const sky={phase:'day',hour:undefined,weather:null};
   const place={},plan={beds:{},calls:{}},made=new Map(),running=new Map(),due={},ends=new Float64Array(maxVoices);
@@ -56,6 +57,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     ends[slot]=start+buffer.duration/speed;
     source.onended=()=>last.disconnect();
     source.start(start);
+    onSound?.(kind,start);
     return true;
   }
   // How a sound at a place on the map reaches the walker: fainter with distance, and to one side.

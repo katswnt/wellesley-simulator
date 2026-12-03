@@ -35,3 +35,11 @@ BASE=http://127.0.0.1:3000/ SET=c node tools/dev/figure-sheet.mjs out/figures.pn
 `SET=a` is standing, walking and running; `b` is riding, swimming, jumping and hanging; `c` and `d` are six outfits from the front and from behind.
 
 Both scripts use the machine's graphics card. On a machine without one, set `SOFTWARE_GL=1`.
+
+**The sounds.** Nobody working by script can listen, so `sound-check.mjs` measures instead. It plays each synthesised voice through the real sound engine in headless Chromium, checks its pitch, length and rhythm against the facts written beside it in `dist/sound-voices.js`, and renders three half-minute scenes with the real soundscape choosing what plays. It also saves each one as a WAV file for a person to hear. Give it a folder outside the repository: no audio file is ever committed.
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright/index.js node tools/dev/sound-check.mjs /tmp/campus-sounds
+```
+
+It prints one JSON line per voice and per scene and exits with an error if any voice measures wrong, a scene clips, or more than twelve voices sound at once. The same measurements run without a browser in `tests/sound-voices.test.mjs`.
