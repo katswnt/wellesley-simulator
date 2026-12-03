@@ -183,10 +183,8 @@ export function towerLakeBarrier(ground,x,z,feet=-Infinity,margin=.25){
   const p=towerLakeStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
   if(s>=2.5&&s<=14.1&&[-3.18,0,3.18].some(line=>Math.abs(v-line)<.055+margin)
     &&feet<campusStairHeight(ground,x,z)+.96)return true;
-  if(x>=-273.2-margin&&x<=-253.8+margin&&Math.abs(z-143)<.19+margin
-    &&(x<-270.4-margin||x>-267.6+margin)&&feet<43.68)return true;
   if(Math.abs(x+273)<.2+margin&&z>=138.6-margin&&z<=143.1+margin&&feet<43.72)return true;
-  return towerLakePosts.some(([px,pz])=>Math.abs(x-px)<.18+margin&&Math.abs(z-pz)<.18+margin&&feet<44.47);
+  return towerLakePosts.some(([px,pz])=>Math.abs(x-px)<.18+margin&&Math.abs(z-pz)<.18+margin&&feet<44.76);
 }
 export function foundersTerraceRailAt(x,z){
   const p=foundersTerraceStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
@@ -401,8 +399,9 @@ export function addCampusStairs(batch,ground) {
       }
     }
   }
-  // The reverse photograph reads as five discrete capped stone posts over
-  // a low parapet at the lake edge of the level turning landing.
+  // The lake-facing photograph resolves five slender capped columns rising
+  // directly from the landing edge. The image does not establish the total
+  // number beyond its frame. Retain the wall below the landing as a support.
   const box=(x,z,w,d,lo,hi,color)=>{
     const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2;
     batch.quad([l,lo,n],[r,lo,n],[r,hi,n],[l,hi,n],color);
@@ -412,13 +411,13 @@ export function addCampusStairs(batch,ground) {
     batch.quad([l,hi,n],[r,hi,n],[r,hi,s],[l,hi,s],color);
   };
   for(const [cx,w] of [[-271.7,2.6],[-260.7,13.6]]){
-    box(cx,143,w,.42,ground(cx,143)-.12,43.66,'#5e605b');
-    box(cx,143,w+.4,.52,43.66,43.75,'#898a82');
+    box(cx,143,w,.42,ground(cx,143)-.12,43.28,'#5e605b');
   }
   box(-273,140.9,.45,4.2,ground(-273,140.9)-.12,43.68,'#696960');
   for(const [x,z] of towerLakePosts){
-    box(x,z,.34,.34,43.63,44.35,'#3e4544');
-    box(x,z,.48,.48,44.32,44.47,'#555a58');
+    box(x,z,.46,.46,43.28,43.39,'#343a39');
+    box(x,z,.29,.29,43.39,44.66,'#3e4544');
+    box(x,z,.40,.40,44.66,44.76,'#555a58');
   }
   const lawn=foundersTerraceLawn;
   // Two strips leave a clear panel of turf rather than paving the whole

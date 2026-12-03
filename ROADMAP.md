@@ -8,6 +8,10 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 2. **College buildings are the scope.** Town buildings are context, not a fidelity target.
 3. **No transfer-size cap.** The build may grow as interiors are added.
 
+## Release status
+
+On December 2, the public app, world and 2D race bundles matched commit `2dd75bd` (through #55): the Canvas hoop race (#54) and Galen Stone Tower parapet (#55) were live. Houghton (#53), sound controls (#56), Cheever House (#57) and the Clapp junction trial (#58) have since merged on `main`; Vercel rate limiting delayed their deployment. Check the deployed build before describing them as live.
+
 ## Release 1: exterior preview
 
 A public, exterior-only build that looks convincing, with interiors marked as coming soon. This goes out before anything else.
@@ -48,7 +52,7 @@ Still open:
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
 - [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
-- [ ] Hoop rolling still needs a human difficulty check and graduation robes. The Tupelo Lane race is playable on the 2D map and in 3D.
+- [ ] Hoop rolling is playable on the 2D map and in 3D (#54). It still needs a human difficulty check, graduation robes and the lake victory celebration described below.
 
 ### Exterior preview priorities
 
@@ -71,7 +75,7 @@ Still open:
 
 Continuing Education now has a recessed doorway with a glazed panel, porch posts, a brick landing and grouped windows on its photographed front.
 
-The published building-footprint audit and six reviews account for all 72 unique enterable footprints across 81 directory entries. Of those, 48 have ground-level photo comparisons, three have historic or screened views, 17 have aerial or site evidence, three remain unresolved, and one is an attached alias. Track individual elevations and gaps in coverage even after a footprint has been reviewed.
+The earlier footprint audit covered 72 unique enterable footprints across 81 directory entries. The current structure checklist classifies the 81 directory entries as 65 street-photograph comparisons, three partial-photograph cases, 12 aerial-only comparisons and one still needing a street reference. These are entry-level evidence categories, not a claim that every elevation has been checked. Track individual elevations and gaps in the [structure checklist](dist/field-guide/structures/index.html#exterior-reviews).
 
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
 - [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry. The Distribution Center's road wall west of its main entrance now follows the College's campus-map photograph (#33). The Pendleton frontage is still to check.
@@ -106,11 +110,11 @@ In order:
 - [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
 - [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
 - [x] Wang Campus Center: the valley approach now shows the projecting folded eave and three angled glazed bays. The field-guide viewpoint faces the photographed elevation (#52).
-- [ ] Houghton Chapel: refine the simplified flank windows and entrance carving against photographs. The comparison viewpoint now shows the existing crossing lantern; the north, west and east gables already have traceried windows, doors and stepped buttresses.
+- [ ] Houghton Chapel: refine the simplified flank windows and entrance carving against photographs. The comparison viewpoint now shows the existing crossing lantern (#53); the north, west and east gables already have traceried windows, doors and stepped buttresses. The lower entrance and its approach remain simplified.
 - [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
-- [ ] Hoop rolling: move the start and finish to what the College's page says, once read.
-- [ ] Then the rest of the main-campus buildings in the notes' order, and the field guide thumbnails, which still show old views.
+- [ ] Hoop rolling: verify the start and finish against a precise College source. The course follows Tupelo Lane, with estimated gates near its head and turning loop. [Hooprolling sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
+- [ ] Continue the remaining main-campus buildings in the notes' order. Refresh each affected field-guide thumbnail when its view or model changes.
 
 ### Correctness
 
@@ -127,7 +131,7 @@ In order:
 - [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
 - [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 34 window sills dip below the ground.
 - [ ] Bates, Freeman and McAfee: 49 window sills below the ground on the sloping site; drawn links or canopies without collision.
-- [x] Cheever House: repaired the enclosed rear wall and aligned nine veranda-side windows in front of it, removing steep roof-survey curtains from that wall. The 2013 assessor photo confirms the rounded outer veranda is open; the audit still counts its open perimeter as missing wall. Rear-side detail remains approximate.
+- [x] Cheever House: repaired the enclosed rear wall and aligned nine veranda-side windows in front of it, removing steep roof-survey curtains from that wall. The 2013 assessor photo confirms the rounded outer veranda is open; the audit still counts its open perimeter as missing wall. The rear window arrangement is estimated.
 - [ ] Shepard House: a drawn wing or porch stands about 4.4 m outside the collision outline.
 - [ ] Weaver House: trim drawn inside and outside the outline; 11 window sills in the ground.
 - [ ] Hazard Quad halls: 1 to 8 top-row window heads on each hall have no wall behind them, down from 9 to 17 before the courtyard roof storeys (#27). Pomeroy went from 10 to 13 when the walls beside the turrets were corrected, and now reads 3.
@@ -137,7 +141,7 @@ In order:
 ### Buildings
 
 - [ ] French House (La Maison Française), built accurately: from the paved forecourt, the asymmetric brown roof, chimney and projecting windows of the College's October 2017 photograph; then the carriage house against its own references. [French Department house guide](https://sites.google.com/wellesley.edu/maison-francaise-french-house)
-- [ ] Butler Boathouse docks.
+- [ ] Butler Boathouse: the North and South platforms and bank approaches are already modeled from the 2025 orthophoto (`dist/butler-waterfront.js`, `dist/butler-docks.js`; `4293271`). Compare their proportions and arrangement against ground photographs.
 - [ ] College-owned buildings off the main campus get the same treatment as those on it. Review each at street level against a dated photograph: outline, roof, windows, entrance, paths and planting.
 
 ### Grounds
@@ -154,12 +158,12 @@ In order:
 
 ### Places
 
-- [ ] Tupelo Lane, named and placed correctly. The map data does not name it. The owner's recollection, supported by the College's annotated campus map, puts it at the road the Zeta Alpha and Tau Zeta Epsilon houses stand on (OpenStreetMap way 9335489). Confirm against a College map, then name it in the place banners and on the minimap.
+- [x] The College access map confirms Tupelo Lane. Its name appears in the place banner and minimap. [Tupelo Lane sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
 - [ ] Tupelo Point as a destination of its own: a named place a visitor can travel to from the map, with the point modelled from references.
 
 ### Campus systems
 
-- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles, no snow depth, no sound, and nothing changes on the 2D map.
+- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. The Menu separately controls ambient wind and carillon sound (#56, merged).
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
 - [ ] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck.
 
@@ -201,7 +205,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### People and animals
 
-- [ ] Multiplayer: visitors see one another on campus. Claude is actively building an original implementation in a local spike with app, HUD and test changes. It is in progress, not reviewed or in production; the earlier copied implementation was removed in December 2026.
+- [ ] Multiplayer: visitors see one another on campus. An original local spike at `e1fa3e9` is unmerged and based on #42; four transport-independent tests pass. A local two-tab BroadcastChannel check passed arrival, keyboard movement and departure, but an outfit change sent no new outfit message to the other tab. The current CSP does not allow its signaling relays, and a remote two-device connection has not been verified. The earlier copied implementation was removed in December 2026.
 - [ ] Professors and other students on campus.
 - [ ] Townies among them, who shout at the explorer for running past.
 - [ ] More flora and fauna.
@@ -235,7 +239,8 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Rough edges
 
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
-- [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. Other campus junctions still use the original mapped ribbons.
+- [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. This trial covered only those checked junctions; other campus junctions still use the original mapped ribbons.
+- [ ] Review other overlapping paving junctions before extending the Clapp approach.
 - [x] The in-game Menu has sound controls on desktop and phones. It shares the ambient wind setting with the atlas and can mute both the wind and carillon.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
