@@ -97,13 +97,14 @@ def main():
     _, geo = survey.read_map(args.map)
     west, north, east, south = geo["bounds"]
     play = box(west + EDGE, north + EDGE, east - EDGE, south - EDGE)
-    walls = unary_union([Polygon(b["poly"], b.get("holes") or []).buffer(0) for b in geo["buildings"]]).buffer(WALL)
-    water = unary_union([Polygon(w["poly"]).buffer(0) for w in geo["water"]]).buffer(SHORE)
+    # Square corners: a rounded one would add an arc of points to every cut.
+    walls = unary_union([Polygon(b["poly"], b.get("holes") or []).buffer(0) for b in geo["buildings"]]).buffer(WALL, join_style="mitre")
+    water = unary_union([Polygon(w["poly"]).buffer(0) for w in geo["water"]]).buffer(SHORE, join_style="mitre")
 
     sites, skipped = [], 0
     response = overpass(args.cache, args.osm)
     for way, tags, polygon in areas(response["elements"]):
-        open_ground = polygon.intersection(play).difference(walls).difference(water)
+        open_ground = polygon.intersection(play).difference(walls).difference(water).simplify(0.05)
         pieces = [p for p in getattr(open_ground, "geoms", [open_ground]) if p.geom_type == "Polygon" and p.area >= SMALLEST]
         skipped += not pieces
         for piece in pieces:

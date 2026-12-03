@@ -45,8 +45,10 @@ export function pathLook(p,fact){
   const quadWalk=p.osmWay===543827734||p.points.some(([x,z])=>x===-62.6&&z===-5.7);
   const gardenWalk=harrisCourtyardWalk(p);
   const mapped=p.width||2.3;
-  // The courtyard walk, the boardwalk and the Spoonholder were built to their own widths.
-  const measured=!road&&!gardenWalk&&!boardwalk&&!spoonholder&&fact?.width||0;
+  // The courtyard walk, the boardwalk, the Spoonholder, the traced pavements and
+  // the bridge decks were built to their own widths.
+  const own=road||gardenWalk||boardwalk||spoonholder||p.aerialWalk||p.bridge;
+  const measured=!own&&fact?.width||0;
   const width=spoonholder?spoonholderWidth:measured||mapped;
   const carriage=road&&mapped>4.5;
   const base={width,mapped:spoonholder?width:mapped,road,carriage,collegeRoad,quadWalk,gardenWalk,boardwalk,spoonholder,soft:false,lift:0};
