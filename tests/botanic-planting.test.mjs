@@ -39,6 +39,8 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   assert.ok(ceUV.array.every((v,i)=>Math.abs(v-summer[i])<.0001),'summer blooms return');
   const ridgeway=scene.getObjectByName('Approach planting · Ridgeway Apartments');
   assert.ok(ridgeway?.userData.plantCount>10&&ridgeway.userData.plantCount<100);
+  const weston=scene.getObjectByName('Approach planting · Weston west');
+  assert.ok(weston?.userData.plantCount>0&&weston.userData.plantCount<35);
   assert.ok(botanicBeds.length>=40);
   update(-500,400,94);assert.equal(urls.length,0);assert.equal(plants.filter(p=>p.visible).length,0);
   assert.equal(scene.getObjectByName(mirrorPondCherry.name),undefined);
@@ -50,7 +52,9 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   }
   assert.deepEqual(urls,['./assets/garden-planting.webp']);
   update(725,-21.5,94);assert.equal(ridgeway.visible,true);
+  update(591,-147,94);assert.equal(weston.visible,true);
   update(-500,400,94);assert.equal(ridgeway.visible,false);
+  assert.equal(weston.visible,false);
   const cherry=scene.getObjectByName(mirrorPondCherry.name);
   update(218.1,-267.63,94);
   assert.ok(cherry.visible&&onPath(218.1,-267.63,0));

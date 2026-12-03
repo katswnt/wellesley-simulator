@@ -92,6 +92,11 @@ export const approachBeds=plantingBeds({
     ['floweringShrub',...continuingEducationPoint(-2.14,3.75),1.95,1.25,-28],
     ['floweringShrub',...continuingEducationPoint(6.76,3.82),1.92,1.26,-28]
   ],
+  // Two planted pockets along the west row's public walk, July 2017.
+  'Weston west':[
+    ['leafyShrub',579.61,-144.62,1.65,.65,14],
+    ['leafyShrub',596.13,-140.59,1.65,.65,14]
+  ],
   // July 2022 Norfolk Terrace view: low foundation planting and shrubs
   // beside the recessed porch. The stair, rails and approach stay open.
   'Ridgeway Apartments':[
