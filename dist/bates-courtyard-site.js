@@ -1,4 +1,4 @@
-import {contains,edgeDistance,foot} from './landscape-kit.js';
+import {contains} from './campus-passages.js';
 
 // The kitchen roof doubles as the Bates courtyard. The spring 2025 aerial
 // locates the paving and furnishings. USGS 2021 returns establish the grades.
@@ -34,6 +34,17 @@ export function batesTablePoint({x,z,angle},u,v){
 export const batesTableFootprints=batesCourtyardTables.map(table=>
   [[-1.08,-.80],[1.08,-.80],[1.08,.80],[-1.08,.80]].map(([u,v])=>batesTablePoint(table,u,v)));
 
+const courtyardFixtures=[batesCourtyardPlanter,...batesTableFootprints];
+function segmentDistance(x,z,[ax,az],[bx,bz]){
+  const dx=bx-ax,dz=bz-az;
+  const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
+  return Math.hypot(x-ax-t*dx,z-az-t*dz);
+}
+
+function overlaps(poly,x,z,margin){
+  return contains(poly,x,z)||poly.some((a,i)=>segmentDistance(x,z,a,poly[(i+1)%poly.length])<margin);
+}
+
 const nearCourtyard=(x,z)=>x>=409&&x<=447&&z>=94&&z<=132;
 export function batesCourtyardPaving(x,z) {
   return nearCourtyard(x,z)&&(contains(batesCourtyard,x,z)||contains(batesCourtyardApproach,x,z));
@@ -61,11 +72,7 @@ export function batesCourtyardHeight(x,z,ground) {
 export function batesCourtyardBarrier(x,z,margin=.35,feet=batesCourtyardLevel) {
   if(!nearCourtyard(x,z))return false;
   if(contains(batesCourtyard,x,z)&&feet<batesCourtyardLevel-.35)return true;
-  if(contains(batesKitchenProjection,x,z)||edgeDistance(batesKitchenProjection,x,z)<margin)return true;
-  if(batesCourtyardGuards.some(([a,b])=>{
-    const [u,v]=foot(x,z,a,b);
-    return Math.hypot(x-u,z-v)<.12+margin;
-  }))return true;
-  return [batesCourtyardPlanter,...batesTableFootprints].some(poly=>
-    contains(poly,x,z)||edgeDistance(poly,x,z)<margin);
+  if(overlaps(batesKitchenProjection,x,z,margin))return true;
+  if(batesCourtyardGuards.some(([a,b])=>segmentDistance(x,z,a,b)<.12+margin))return true;
+  return courtyardFixtures.some(poly=>overlaps(poly,x,z,margin));
 }
