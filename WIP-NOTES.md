@@ -12,10 +12,16 @@
 galen 98 calls 416,231 tris · tower-court 85 / 247,889 · lake-waban 67 / 170,507 · davis 84 / 253,747 · science 82 / 258,374
 
 ## Plan
-- [ ] tools/build-rail-line.mjs → dist/rail-line.js
-- [ ] dist/commuter-train.js (track mesh, train mesh, timetable motion)
-- [ ] wire into dist/world.js (additive)
-- [ ] tests/commuter-train.test.mjs
+- [x] tools/build-rail-line.mjs → dist/rail-line.js (cache: scratchpad/train/cache/rail-overpass.json)
+- [x] dist/commuter-train.js (track mesh, train mesh, timetable motion)
+- [x] wire into dist/world.js (additive: import, add, setTime, update)
+- [x] tests/commuter-train.test.mjs (17 pass)
 - [ ] bench-scene, docs (DATA-SOURCES, NOTICES)
 - [ ] screenshots with DATE= clock
 - [ ] npm run check
+
+## Decisions so far
+- Horn left alone: it sounds on the timetable minute, when the train stands at the platform, about 100 m from the recorded station point.
+- Reduced motion: a train only stands at the platform for its forty seconds; nothing moves.
+- Inbound on the south track (keep right): a guess. Locomotive always at the west end (push-pull): general knowledge, not sourced.
+- Under Crest Road bridge the 15 m survey has a mound the rails run through (up to 1.5 m). Leave for the 2 m terrain.
