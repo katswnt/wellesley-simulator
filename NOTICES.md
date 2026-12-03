@@ -16,6 +16,7 @@ You are welcome to build on this project. What you may do depends on which part 
 | The writing: this file, the README, the design, roadmap, source and exterior notes, and the field guide’s text | [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Credit “Wellesley College Simulator by Kat Swint” with a link to this repository. |
 | Views rendered from the simulator, in `dist/assets/` | Creative Commons Attribution 4.0, with the same credit |
 | The campus database, [map-data.js](dist/map-data.js) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), as OpenStreetMap requires. Credit OpenStreetMap contributors and keep any database you derive from it under the same licence. |
+| The parking areas, [parking-sites.js](dist/parking-sites.js) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/), on the same terms as the campus database: they are OpenStreetMap’s areas. Credit OpenStreetMap contributors. [Parking areas](DATA-SOURCES.md#parking-areas) |
 | The public building outlines kept for the outdoor-space audit, [outlines.json](tests/fixtures/outdoor-spaces/outlines.json) | Not MIT: it is other people’s data. The OpenStreetMap outlines are under the Open Database License 1.0, on the same terms as the campus database. The state roofprints are MassGIS Building Structures data; credit MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts. [Outdoor-space audit](OUTDOOR-AUDIT.md) |
 | The staged survey rebuild in [survey/](survey/), described in [SURVEY-REBUILD.md](SURVEY-REBUILD.md) | Not MIT: it is derived from other people’s data. The height grid and trees come from public-domain USGS 3DEP observations. Each staged roof carries the outline it was fitted to, so `rebuilt-layers.json` is under the Open Database License 1.0 on the same terms as the campus database, with MassGIS credited for the state roofprints. |
 | Three.js and the two typefaces | Their own licences, linked at the top of this file |
@@ -24,6 +25,7 @@ Three things are not ours to license, or are kept back:
 
 - Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
 - The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
+- The path widths and surface classes in [path-facts.js](dist/path-facts.js) are facts measured against the Town of Wellesley’s path and sidewalk layers and the College’s garden trail map, which keep their own terms. No geometry from either is included. [Path widths and surfaces](DATA-SOURCES.md#path-widths-and-surfaces)
 - The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
 
 ## Thanks
