@@ -68,13 +68,14 @@ export function surveyEaves(survey){
   };
 }
 
-export function addSurveyWalls(wall,trim,survey,base,wallColor,capColor){
+export function addSurveyWalls(wall,trim,survey,base,wallColor,capColor,skip){
   const points=unpack(survey);
   for(const ring of survey.edges??[]){
     let distance=0;
     for(let i=0,j=ring.length-1;i<ring.length;j=i++){
       const p=points[ring[j]],q=points[ring[i]],dx=q[0]-p[0],dz=q[2]-p[2],len=Math.hypot(dx,dz);
       if(len<.025)continue;
+      if(skip?.(p,q)){distance+=len;continue;}
       const u=distance/3.5,v=(distance+len)/3.5;
       wall.quad([p[0],base,p[2]],[q[0],base,q[2]],q,p,wallColor,[[u,0],[v,0],[v,(q[1]-base)/3.5],[u,(p[1]-base)/3.5]]);
       const a=[p[0],p[1]-.15,p[2]],b=[q[0],q[1]-.15,q[2]];

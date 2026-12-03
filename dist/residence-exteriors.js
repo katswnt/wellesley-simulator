@@ -6,6 +6,7 @@ import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
 import {seeded} from './landscape-kit.js';
 import {dowerPorch} from './dower-porch-site.js';
+import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
 const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60',
@@ -181,6 +182,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     // The three residence slabs have horizontal sliding lights. The lower
     // links are one-storey glazed rooms with pale frames and eaves.
     if(top<53.0){
+      if(i===50)return; // The court side of this link is an open colonnade.
       if(f.len<3.4)return;
       const lower=Math.max(floor+.24,top-3.20),n=Math.max(1,Math.ceil(f.len/2.96));
       if(top-.44<=lower+.45)return;
@@ -288,8 +290,35 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(kind==='stoneDavis')addStoneDavisSteps(trim,hAt);
     const poly=b.poly,survey=b.roofSurvey,ground=Math.min(...poly.map(p=>hAt(...p)))-.46;
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
-    addSurveyWalls(isCottage?trim:bricks,trim,survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88');
+    const mcafee=b===geo.buildings[72];
+    addSurveyWalls(isCottage?trim:bricks,trim,survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);
     addSurveyRoof(roofs,survey,kind==='cedar'?'#806f61':kind==='french'?'#6b6054':kind==='east'?'#6f7066':'#6d7373');
+    if(mcafee){
+      // The measured roof stays in place. Its court wall becomes a sheltered
+      // walk on the pale, narrow piers seen in the College photograph.
+      const point=(u,y,d=0)=>{const [x,z]=mcafeeCourtPoint(u,d);return [x,y,z];};
+      const span=Math.hypot(mcafeeCanopy.b[0]-mcafeeCanopy.a[0],mcafeeCanopy.b[1]-mcafeeCanopy.a[1]);
+      const strip=(u0,u1,d0,d1,lo,hi,tone)=>{
+        trim.quad(point(u0,lo,d0),point(u1,lo,d0),point(u1,hi,d0),point(u0,hi,d0),tone);
+        trim.quad(point(u1,lo,d1),point(u0,lo,d1),point(u0,hi,d1),point(u1,hi,d1),tone);
+        trim.quad(point(u0,lo,d1),point(u0,lo,d0),point(u0,hi,d0),point(u0,hi,d1),tone);
+        trim.quad(point(u1,lo,d0),point(u1,lo,d1),point(u1,hi,d1),point(u1,hi,d0),tone);
+      };
+      for(const u of mcafeePierStations){
+        const [x,z]=mcafeeCourtPoint(u,.04),foot=hAt(x,z)-.09;
+        strip(u-.12,u+.12,-.09,.17,foot,mcafeeCanopy.head-.16,'#ddd9cc');
+        strip(u-.17,u+.17,-.14,.22,foot+.12,foot+.30,'#e7e2d6');
+      }
+      strip(0,span,-.17,.24,mcafeeCanopy.head-.32,mcafeeCanopy.head-.10,'#d7d0c1');
+      // Recessed enclosure behind the covered walk, visible in the photo.
+      const back=mcafeeCanopy.depth;
+      for(let u=0;u<span;u+=3.0){
+        const end=Math.min(u+3.0,span),[x,z]=mcafeeCourtPoint((u+end)/2,back),foot=hAt(x,z);
+        trim.quad(point(u,foot,back),point(end,foot,back),point(end,mcafeeCanopy.head-.36,back),point(u,mcafeeCanopy.head-.36,back),'#566065');
+        strip(u,end,back-.04,back+.04,mcafeeCanopy.head-.47,mcafeeCanopy.head-.31,'#d7d3c7');
+        strip(u-.045,u+.045,back-.05,back+.05,foot,mcafeeCanopy.head-.31,'#d7d3c7');
+      }
+    }
     const sign=Math.sign(poly.reduce((s,a,i)=>{const b=poly[(i+1)%poly.length];return s+a[0]*b[1]-b[0]*a[1];},0));
     for(let i=0;i<poly.length;i++){
       const f=face(poly,i,sign);if(f.len<.15)continue;
