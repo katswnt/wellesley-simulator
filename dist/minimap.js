@@ -11,6 +11,7 @@ import {currentBuildingFootprint} from './kao-site.js';
 import {longfellowBasinOutline} from './longfellow-basin.js';
 import {createWalkDirections,drawWalkingTrail} from './walking-trail.js';
 import { createCampusMap } from './campus-map.js';
+import {nearestOn,tupeloLane,tupeloLaneName} from './tupelo-lane.js';
 
 // Baked once from the same metre-based campus coordinates used by the 3D scene.
 function drawCampus(geo) {
@@ -57,7 +58,7 @@ export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
   button.type='button';button.textContent='Map';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-label','Open campus map');
   // The map sits in the HUD's card when the page provides one.
   outline.append(canvas,button);(container.querySelector('#mapSlot')||container).append(outline);
-  const ctx=canvas.getContext('2d'),image=drawCampus(geo);
+  const ctx=canvas.getContext('2d'),image=drawCampus(geo),lane=tupeloLane(geo);
   let trail=null,directions=null;
   let state=null,marker=null,northUp=true,lastX=NaN,lastZ=NaN,lastYaw=NaN;
   try{northUp=localStorage.getItem('wellesley.minimap.north')!=='false';}catch{}
@@ -95,8 +96,25 @@ export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
     ctx.drawImage(image,srcX,srcZ,2*r,2*r,-r,-r,2*r,2*r);
     if(trail)drawWalkingTrail(ctx,trail.points,(tx,tz)=>[tx-x,tz-z],2.6/scale);
     ctx.restore();
+    const cos=Math.cos(rotation),sin=Math.sin(rotation);
+    if(lane?.points.length) {
+      const point=nearestOn(lane.points,x,z);
+      if(point.gap<90) {
+        const dx=(point.x-x)*scale,dz=(point.z-z)*scale;
+        const u=dx*cos-dz*sin,v=dx*sin+dz*cos;
+        ctx.save();
+        ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+        const half=ctx.measureText(tupeloLaneName).width/2+4;
+        const labelX=Math.max(-width/2+half,Math.min(width/2-half,u));
+        const labelZ=Math.max(-height/2+10,Math.min(height/2-10,v+16));
+        ctx.strokeStyle='#f8f5e8';ctx.lineWidth=3;ctx.lineJoin='round';
+        ctx.strokeText(tupeloLaneName,labelX,labelZ);
+        ctx.fillStyle='#294536';ctx.fillText(tupeloLaneName,labelX,labelZ);
+        ctx.restore();
+      }
+    }
     if(marker) {
-      const dx=(marker.x-x)*scale,dz=(marker.z-z)*scale,cos=Math.cos(rotation),sin=Math.sin(rotation);
+      const dx=(marker.x-x)*scale,dz=(marker.z-z)*scale;
       let u=dx*cos-dz*sin,v=dx*sin+dz*cos;
       const held=Math.min(1,(width/2-12)/Math.abs(u||1e-9),(height/2-12)/Math.abs(v||1e-9));u*=held;v*=held;
       ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(u-5,v-8);ctx.arc(u,v-8,5,Math.PI,0);ctx.closePath();
