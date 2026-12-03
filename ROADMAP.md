@@ -243,7 +243,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 To add when the place each one belongs to is built.
 
 - [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
-- [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
+- [ ] The 9¾ passage. The owner's Apple Maps Look Around screenshot shows a short paved spur off a cross-path leading to a small arch in a low stone retaining wall, with two narrow arched windows above and to the right. Elm/El Table and Wellesley College Road provide only approximate screenshot context, not surveyed coordinates. Confirm the building side, passage geometry and other end before modeling it; place the trans flag after its visible position is verified.
 - [ ] Kat's white dog, somewhere on campus.
 - [ ] The rare books room and the archives in Clapp Library.
 - [x] The carillon plays "America the Beautiful" (words by Katharine Lee Bates, class of 1880). The melody was written out from memory and has not been checked by ear.
