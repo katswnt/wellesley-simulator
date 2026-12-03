@@ -12,6 +12,34 @@ export const acornsPoint=(s,d)=>[a[0]+s*ux+d*nx,a[1]+s*uz+d*nz];
 export const acornsLocal=(x,z)=>{const dx=x-a[0],dz=z-a[1];return [dx*ux+dz*uz,dx*nx+dz*nz];};
 export const acornsFloor=ground=>ground(...acornsPoint(length/2,0))+acornsTerrace.rise;
 
+const smooth=(min,max,value)=>{
+  const t=Math.max(0,Math.min(1,(value-min)/(max-min)));
+  return t*t*(3-2*t);
+};
+
+// Fit the lawn to the photographed four-tread stair. Change only existing
+// grid nodes so the visible triangles and player footing use the same grade.
+export function gradeAcornsApproach(grid,ground){
+  const {stairLeft,stairRight,stairEnd,rise}=acornsTerrace;
+  // Leave the lowest tread's stone face a little above the lawn.
+  const base=acornsFloor(ground)-rise-.022;
+  const inner=2,outer=stairEnd+9.5,left=stairLeft-4.5,right=stairRight+4.5;
+  const bounds=panel(left,right,inner,outer);
+  const xs=bounds.map(([x])=>x),zs=bounds.map(([,z])=>z);
+  const {x,z,step,cols,rows,heights}=grid;
+  const firstCol=Math.max(0,Math.ceil((Math.min(...xs)-x)/step));
+  const lastCol=Math.min(cols-1,Math.floor((Math.max(...xs)-x)/step));
+  const firstRow=Math.max(0,Math.ceil((Math.min(...zs)-z)/step));
+  const lastRow=Math.min(rows-1,Math.floor((Math.max(...zs)-z)/step));
+  for(let row=firstRow;row<=lastRow;row++)for(let col=firstCol;col<=lastCol;col++){
+    const [s,d]=acornsLocal(x+col*step,z+row*step);
+    const lateral=smooth(left,stairLeft-1.5,s)*(1-smooth(stairRight+1.5,right,s));
+    const depth=smooth(inner,3,d)*(1-smooth(stairEnd+1.5,outer,d));
+    const i=row*cols+col;
+    heights[i]+=Math.max(0,base-heights[i])*lateral*depth;
+  }
+}
+
 function stairRise(d){
   const {front,stairEnd,rise}=acornsTerrace;
   if(d<front||d>stairEnd)return null;
@@ -34,7 +62,11 @@ export function acornsTerraceBarrier(x,z,feet=-Infinity,ground){
   const atFront=Math.abs(d-c.front)<.16&&s>=0&&s<=c.length&&
     !(s>=c.stairLeft+.08&&s<=c.stairRight-.08);
   const atEnds=(Math.abs(s)<.15||Math.abs(s-c.length)<.15)&&d>=0&&d<=c.front;
-  return (atFront||atEnds)&&(!ground||feet<acornsFloor(ground)+.8);
+  const atStairSide=d>=c.front&&d<=c.stairEnd&&
+    (Math.abs(s-c.stairLeft)<.15||Math.abs(s-c.stairRight)<.15);
+  if(!atFront&&!atEnds&&!atStairSide)return false;
+  const railTop=atStairSide?.8-(d-c.front)*c.rise/(c.stairEnd-c.front):.8;
+  return !ground||feet<acornsFloor(ground)+railTop;
 }
 
 const panel=(l,r,a,b)=>[acornsPoint(l,a),acornsPoint(r,a),acornsPoint(r,b),acornsPoint(l,b)];

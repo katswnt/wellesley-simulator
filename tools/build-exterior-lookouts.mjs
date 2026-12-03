@@ -87,7 +87,7 @@ const stations={
   // Southwest lawn: NIOST's oblique photo shows the west gable, north porch and south bay together.
   'waban-house':[217.5,750.8,238.4,742.6,-.115],
   'cedar-lodge':[635,271.9,633.35,290.5,-.08],
-  'slater-international-center':[-135.1,289.5,-125.4,286.2,-.1], 'weaver-house':[263.1,266.9,263.7,282.9,-.14],
+  'slater-international-center':[-136.83706,290.0342,-125.69063,286.26021,-.13], 'weaver-house':[263.1,266.9,263.7,282.9,-.14],
   'stone-center':[333.05,66.4,326.36,47.4,-.15], 'health-services':[282.45,29.55,295.4,24.4,-.16],
   'munger-hall':[-39.5,-250.2,-46.7,-273.5,-.12],
   'dower-orchard':[328,246,372,224,-.07], 'homestead-instead':[418,346,440,340,-.13],

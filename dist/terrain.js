@@ -5,7 +5,9 @@ import { triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
+import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
+import {gradeAcornsApproach} from './acorns-lakeside-site.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
 import {groundTint as seasonTint,setGroundTint} from './season-tint.js';
 
@@ -354,6 +356,7 @@ export function buildTerrain(scene,geo) {
   const waterAt=(x,z)=>waterSample.waterBody(x,z)?.body??null;
   const carved=carveGround(source,waterSample);
   grid=carved.grid;
+  gradeAcornsApproach(grid,groundHeight);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
@@ -390,8 +393,12 @@ export function buildTerrain(scene,geo) {
     `);
   };
   const stairLawn=lawnMaterial.clone();
+  // Survey ground reaches the paving surface at the glazed entrance. Mask it
+  // only above the mortar bed on the flat part of the podium.
+  const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
+  const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -400,7 +407,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);

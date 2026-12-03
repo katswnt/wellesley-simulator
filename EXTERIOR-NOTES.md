@@ -9,6 +9,18 @@ under `~/Documents/wellesley-refs/<building id>/`, each folder with a
 `sources.txt` giving every image's address, date and licence. The addresses
 below are enough to find any of them again.
 
+## December 3 landmark views
+
+**Slater, from the Tupelo Lane approach.** The photograph shows a short flight of broad, pale steps between two dark rails. Above them, four columns frame a central door and a hanging lantern under the pediment. The previous preview showed a single slab. The repair restores four distinct risers, both rails, the lantern and the pale door surround. Walk from the path to the sill and back. The historical photograph establishes the arrangement and relative tones. The modeled dimensions are estimates. Repeat with `?facade=slater-international-center&season=autumn&light=day`, 1280 × 900. [Wellesley Historical Commission, Agora House, profile published November 2016](https://www.wellesleyma.gov/DocumentCenter/View/42745/PlaqueProfile_Agora)
+
+**Pendleton West, facing the glazed wall from the east terrace.** Light rectangular pavers continue from the planting beds to the full-height glazing and the entrance. In preview `892fc4b`, a patch of brown lawn cut across the paving. The repaired view shows the slab joints continuing to the door. Repeat with `?facade=pendleton-west&season=winter&light=day`. The published view is higher than player eye level. It establishes the materials, paving and planting layout. [Architectural Record, November 2017, p. 107, photograph of the terrace](https://margueriterodgers.com/wp-content/uploads/2023/11/2017.11-Architectural-Record-Pendleton-West-Addition-and-Renovation-at-Wellesley-College-by-.pdf#page=5)
+
+**Acorns, from the lake lawn.** The College photo shows the lawn meeting a short flight through a break in the terrace guard, with the dark screened porch behind it. The approach on preview `892fc4b` lifted the walker 1.74 m in one frame. After fitting the lawn to the toe of the stair, each rise is about 0.14 m and the walker stays grounded both ways. Repeat with `?facade=acorns-house&light=day` and walk from the lake lawn to the gap in the guard. Exact terrace dimensions remain estimates. [College photograph](https://www.wellesley.edu/ajax/campus-map/drawer/acorns) · [Studio Luz project photographs](https://www.studioluz.net/work/wellesley-college-acorns-house/)
+
+**Global Flora, from the visitor courtyard.** In the architect's photograph the tapered glass pavilion has a pale circular base and two raised roof leaves. A timber screen and a long greenhouse sit behind it. The model captures that silhouette. The photographed border has rocks and mixed planting where the model shows a sparse, uniform strip. Repeat with `?facade=global-flora&season=winter&light=day&weather=clear`. The photograph does not show the visitor threshold. [Architect's courtyard photograph](https://cdn.prod.website-files.com/60806130363a84eb4f48a855/68e44403a941a444a341a727_Ext_Entry_JL_SMALL.jpg)
+
+**Clapp Library, from the walk facing the entrance.** The College photograph shows a broad stair with two dark rails and a statue on each side of the door. The close simulator view shows the same arrangement. The distant lawn viewpoint hides the bottom steps behind the slope. There are stray grass tufts on the upper steps in the close view. [College photograph of the entrance](https://wellesley-college.transforms.svdcdn.com/production/campus-map/Clapp_library.jpg)
+
 ## How the comparison was made
 
 The original 15-site pilot used the method below. For current passes, follow the [exterior review instructions](tools/dev/README.md#exterior-review-batches).

@@ -58,7 +58,7 @@ export const exteriorLookouts={
   "shafer-hall":[-171.97,-212.54,-146.53,-227.39,-0.11],
   "shakespeare-house":[-186.9,-10.43,-204.93,-19.04,-0.09],
   "shepard-house":[729,245.4,710.5,260.9,-0.1],
-  "slater-international-center":[-135.1,289.5,-125.4,286.2,-0.1],
+  "slater-international-center":[-136.83706,290.0342,-125.69063,286.26021,-0.13],
   "stone-center":[333.05,66.4,326.36,47.4,-0.15],
   "stone-davis-hall":[187.5,175.23,191.56,224.08,-0.05],
   "structure-238":[611.6,-156,585.61,-140.67,-0.03],

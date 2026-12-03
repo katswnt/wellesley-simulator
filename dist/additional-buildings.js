@@ -1,5 +1,6 @@
 import {golfEntrance} from './golf-porch-site.js';
 import {kaoLobby} from './kao-site.js';
+import {slaterDoor,slaterArrival} from './slater-entry-site.js';
 
 // Entries reviewed against College and Town maps, with walkable virtual approaches.
 // Coordinates describe the simulation. Unnamed source footprints retain their map index.
@@ -9,7 +10,7 @@ export const additionalBuildings=[
   ["keohane-sports-center","Keohane Sports Center",53,[-501.37,-254.0],[-485.98,-241.2],[-485.59,-238.02],"keohane-sports-center","Wheelchair access 30"],
   ["butler-boathouse","Butler Boathouse",56,[-404.46,69.14],[-393.97,68.62],[-390.80,68.21],"boathouse",null],
   ["harambee-house","Harambee House",62,[-95.6,255.05],[-90.5,250.5],[-89.33,247.52],"harambee-house","Wheelchair access 3"],
-  ["slater-international-center","Slater International Center",63,[-120.24,283.98],[-125.81,285.5],[-128.84,286.53],"slater-international-center","Wheelchair access 46"],
+  ["slater-international-center","Slater International Center",63,[-120.24,283.98],slaterDoor,slaterArrival,"slater-international-center","Wheelchair access 46"],
   ["shakespeare-house","Shakespeare Society House",287,[-207.36,-22.27],[-206.57,-29.67],[-208.38,-32.31],"shakespeare-house",null],
   ["college-club","Wellesley College Club",67,[343.09,382.06],[354.02,380.32],[357.14,379.6],"wellesley-college-club","Wheelchair access 11"],
   ["zeta-alpha","Zeta Alpha House",61,[-62.83,274.89],[-59.87,279.71],[-58.49,282.60],"zeta-alpha-house",null],

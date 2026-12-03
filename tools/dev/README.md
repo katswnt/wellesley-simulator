@@ -20,6 +20,8 @@ Map coordinates are metres, +x east and +z south, with the origin near Galen Sto
 
 ## Exterior review batches
 
+Use the [patrol criteria](../../FIDELITY-PATROLS.md) for every visual verdict. Open the ground-level photograph or panorama and inspect the specific feature. Save the same player-eye shot before and after a repair. Record movement separately when the real view is still missing.
+
 Give each reviewer a distinct list of buildings and use the same release commit for every screenshot. Prefer a lower-cost model with image understanding for source gathering and photo comparisons. Use a more capable reviewer when a finding requires architectural interpretation, collision changes, or integration across systems. Independent bug fixes can run alongside the reviews in separate worktrees.
 
 Start every exterior fidelity pass with Google Street View as a primary ground-level source. Check the relevant public roads and pedestrian paths, including campus paths. Face the feature and try a nearby panorama or another capture date when trees, buildings or an oblique angle block the view. Do this before marking a visible exterior detail unresolved. For a stair-to-door review, follow the steps to the landing and threshold, confirm the direction the door faces, and check any side path or separate ramp.

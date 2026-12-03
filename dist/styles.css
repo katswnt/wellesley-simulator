@@ -249,6 +249,10 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .exterior-thumb.facade-houghton,.exterior-thumb.facade-pendleton-east{background-size:100% 100%;background-position:center}
 .exterior-thumb.facade-houghton{background-image:url(assets/facade-houghton.webp)}
 .exterior-thumb.facade-pendleton-east{background-image:url(assets/facade-pendleton-east.webp)}
+:is(#review-slater-international-center,#review-acorns-house,#review-pendleton-west) .exterior-thumb{background-size:100% 100%;background-position:center}
+#review-slater-international-center .exterior-thumb{background-image:url(assets/facade-slater.webp)}
+#review-acorns-house .exterior-thumb{background-image:url(assets/facade-acorns.webp)}
+#review-pendleton-west .exterior-thumb{background-image:url(assets/facade-pendleton-west.webp)}
 #panel .exterior-thumb{width:min(100%,400px);margin:1rem auto}
 
 .exterior-thumb{background-position:var(--facade-x,0%) var(--facade-y,0%)}

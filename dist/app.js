@@ -726,7 +726,7 @@ else if(exteriorView){openExteriorView(viewId);
         const preview=narrow
           ? '<img class="walk-scene-still" src="./assets/view-'+id+'-portrait.webp" alt="'+building.name+' from the walking viewpoint">'
           : '<div class="exterior-thumb '+({'houghton-chapel':'facade-houghton ','pendleton-east':'facade-pendleton-east '}[id]??'')+'facade-col-'+(i%9)+' facade-row-'+Math.floor(i/9)+'" role="img" aria-label="Street-level simulator view"></div>';
-        showPanel(building.name,preview+'<button class="primary" id="walkFromView">Walk from here</button>');
+        showPanel(building.name,'<div id="review-'+id+'">'+preview+'</div><button class="primary" id="walkFromView">Walk from here</button>');
         $('walkFromView').onclick=()=>dialog.close();
       });
     }).catch(()=>openDirectory());

@@ -21,12 +21,14 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {geo} from '../dist/map-data.js';
-import {sampleGrid} from '../dist/swimming.js';
+import {buildWaterQuery,sampleGrid} from '../dist/swimming.js';
 import {campusCollision} from '../dist/world.js';
 import {contains,edgeDistance,extent} from '../dist/landscape-kit.js';
 import {buildings} from '../dist/room-directory.js';
 import {build,panes} from './exterior-checks.mjs';
 import {campusStairs} from '../dist/campus-stairs.js';
+import {carveGround} from '../dist/terrain.js';
+import {slaterPavingPlan} from '../dist/slater-entry-site.js';
 
 export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6};
 const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -66,11 +68,11 @@ function setRows(){
   });
 }
 
-function footingRows(rules){
+function footingRows(rules,ground){
   const [west,north,east,south]=geo.bounds,step=limits.lattice,cols=Math.floor((east-west-8)/step),rows=Math.floor((south-north-8)/step);
   const kind=new Uint8Array(cols*rows),gap=new Float32Array(cols*rows),at=i=>[west+4+(i%cols)*step,north+4+Math.floor(i/cols)*step];
   for(let i=0;i<kind.length;i++){
-    const [x,z]=at(i),g=terrain(x,z),h=rules.hAt(x,z);
+    const [x,z]=at(i),g=ground(x,z),h=rules.hAt(x,z);
     if(Math.abs(h-g)<=limits.differs)continue;
     gap[i]=h-g;kind[i]=rules.solid(x,z,0,h)?2:1;
   }
@@ -94,8 +96,8 @@ function footingRows(rules){
         if(kind[j]===2||(dc&&dr))continue;
         // Plain ground beside the piece: the step a walker takes onto it.
         const [nx,nz]=at(j);
-        if(rules.solid(nx,nz,0,terrain(nx,nz)))continue;
-        meets=Math.min(meets,Math.abs(rules.hAt(x,z)-terrain(nx,nz)));
+        if(rules.solid(nx,nz,0,ground(nx,nz)))continue;
+        meets=Math.min(meets,Math.abs(rules.hAt(x,z)-ground(nx,nz)));
       }
     }
     if(cells.length<2)continue;
@@ -146,8 +148,13 @@ export function allowanceFor(row,allowances){
 let result;
 export function featureHeights(){
   if(result)return result;
-  const rules=campusCollision(terrain),built=build();
-  const rows=[...setRows(),...footingRows(rules),...doorRows(built,rules),...sillRows(built)];
+  // The shore-carved lawn under this porch is nearly 3 m below the source DEM.
+  // Use its in-game ground for both the footing and the neighboring cells it meets.
+  const [west,north,east,south]=extent(slaterPavingPlan.flat()),margin=limits.lattice;
+  const carved=carveGround(geo.dem,buildWaterQuery(geo)).grid;
+  const footingGround=(x,z)=>x>=west-margin&&x<=east+margin&&z>=north-margin&&z<=south+margin?sampleGrid(carved,x,z):terrain(x,z);
+  const rules=campusCollision(footingGround),built=build();
+  const rows=[...setRows(),...footingRows(rules,footingGround),...doorRows(built,rules),...sillRows(built)];
   const allowances=read('feature-height-allowances.json');
   for(const row of rows){
     // Under the ground counts only where the ground is drawn: not in the trench of a cut flight.
