@@ -1,10 +1,12 @@
 import * as T from './vendor/three.module.min.js';
 import {mirrorPondCherry as site} from './botanic-beds.js';
 import {seeded} from './landscape-kit.js';
+import {blossomAt,dayOf,foliageAt} from './season.js';
 
 // Original sprays of cherry leaves. Each hangs on its own tapering twig,
 // with paired side branches and pointed leaves arrayed along both sides.
-function hangingSprays(){
+// In winter the same whips hang bare: the twigs are drawn and the leaves left out.
+function hangingSprays(bare=false){
   const tw=128,h=256,w=tw*3,pixels=new Uint8Array(w*h*4),rand=seeded(753);
   // Retain leaf colour in transparent texels so the fine stems do not pick
   // up a black fringe when adjacent pixels are averaged into lower mipmaps.
@@ -15,6 +17,8 @@ function hangingSprays(){
     if(x<1||x>=tw-1||y<1||y>=h-1)return;
     const i=((h-1-y)*w+tile*tw+x)*4;
     pixels[i]=v;pixels[i+1]=v;pixels[i+2]=v*.96;pixels[i+3]=alpha;
+    // Bare whips are drawn two texels wide, or they vanish a few steps away.
+    if(bare&&x<tw-2){pixels[i+4]=v;pixels[i+5]=v;pixels[i+6]=v*.96;pixels[i+7]=alpha;}
   }
   function line(ax,ay,bx,by,v){
     const len=Math.ceil(Math.hypot(bx-ax,by-ay));
@@ -31,6 +35,7 @@ function hangingSprays(){
       }
     }
   }
+  const blade=bare?()=>{}:leaf;
   for(tile=0;tile<3;tile++){
     const swoop=tile%2?-.09:.1;
     const axis=y=>62+Math.sin(y*.016+tile)*6+(y-120)*swoop;
@@ -44,11 +49,11 @@ function hangingSprays(){
         const a=axis(y)+side*spread*t,b=y+run*t;
         const dir=i%2===0?side:-side*.45;
         const dx=dir*(6+rand()*11),dy=8+rand()*13,len=Math.hypot(dx,dy);
-        leaf(a,b,dx,dy,len*(.175+rand()*.05),164+rand()*76);
+        blade(a,b,dx,dy,len*(.175+rand()*.05),164+rand()*76);
       }
     }
     for(let j=0;j<17;j++){
-      const y=28+12.2*j;leaf(axis(y),y,(j%2?1:-1)*(5+rand()*11),11+rand()*12,3.8,176+rand()*69);
+      const y=28+12.2*j;blade(axis(y),y,(j%2?1:-1)*(5+rand()*11),11+rand()*12,3.8,176+rand()*69);
     }
   }
   const tex=new T.DataTexture(pixels,w,h);
@@ -158,6 +163,23 @@ export function makeMirrorPondCherry(hAt){
   leaves.setAttribute('uv',new T.Float32BufferAttribute(uv,2));leaves.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
   const leafMat=new T.MeshLambertMaterial({map:hangingSprays(),vertexColors:true,alphaTest:.29,side:T.DoubleSide});leafMat.alphaToCoverage=true;
   const canopy=new T.Mesh(leaves,leafMat);canopy.name='Weeping cherry · hanging shoots';group.add(canopy);
+  // The tree through the year. It flowers pale pink from mid-April into May,
+  // before its leaves, turns gold in October and hangs bare all winter. The
+  // sprays are painted summer green, so each look is a tint over that green.
+  const summer=new T.Color('#869b46'),looks={fresh:new T.Color('#a9c25a'),petal:new T.Color('#f6d5e0'),gold:new T.Color('#dba33e'),twig:new T.Color('#a3907c')};
+  const leafMap=leafMat.map,shown=new T.Color();
+  let bareMap=null;
+  group.userData.setSeason=progress=>{
+    const {leaf,fresh,turn}=foliageAt(progress,{spring:4,autumn:-3}),bloom=blossomAt(progress,[dayOf(4,12),dayOf(5,4)]);
+    const bare=leaf<.3&&bloom<.25;
+    if(bare&&!bareMap)bareMap=hangingSprays(true);
+    leafMat.map=bare?bareMap:leafMap;
+    if(bare)shown.copy(looks.twig);
+    else shown.copy(summer).lerp(looks.fresh,fresh*.7).lerp(looks.gold,turn).lerp(looks.petal,bloom);
+    leafMat.color.setRGB(shown.r/summer.r,shown.g/summer.g,shown.b/summer.b);
+    shade.material.opacity=bare?.45:1;
+  };
+  leafMat.addEventListener('dispose',()=>bareMap?.dispose());
   // Soft, terrain-following contact shade under the low canopy.
   const soil=[],rgba=[],si=[];
   for(const [j,[radius,alpha]] of [[.04,.05],[1.3,.20],[3.40,.24],[4.52,.17],[5.4,0]].entries()){

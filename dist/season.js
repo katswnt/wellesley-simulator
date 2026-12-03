@@ -41,8 +41,8 @@ export function seasonOf(date=new Date()){
   return month<3||month===12?'winter':month<6?'spring':month<9?'summer':'autumn';
 }
 // A season chosen from the menu is shown on the day it looks most itself:
-// blossom and new leaves, high summer, peak colour, and deep winter.
-const showcase=Object.freeze({spring:dayOf(5,2),summer:dayOf(7,16),autumn:dayOf(10,16),winter:dayOf(1,24)});
+// blossom and half-open leaves, high summer, peak colour, and deep winter.
+const showcase=Object.freeze({spring:dayOf(4,28),summer:dayOf(7,16),autumn:dayOf(10,16),winter:dayOf(1,24)});
 export function seasonLook(choice='today',date=new Date()){
   const name=seasonChoice(choice);
   if(name==='today')return {season:seasonOf(date),progress:yearProgress(date)};

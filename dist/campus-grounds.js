@@ -344,6 +344,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       }
       mesh.instanceColor.needsUpdate=true;attribute.needsUpdate=true;
     }
+    updateGardens.setSeason?.(progress);
     // Bare crowns throw a thin shade, and the tufts follow the meadow.
     for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
     // Yellow-green already, they need only half the meadow's turn to go to straw.
