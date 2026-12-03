@@ -284,7 +284,7 @@ export function createWorld(container, context) {
     stillContext.drawImage(canvas,0,0,still.width,still.height);
   }
   function update(dt,t) {
-    sampleFrame(dt);sky.uniforms.clock.value=t||0;terrain.update?.(t||0);
+    sampleFrame(dt);sky.uniforms.clock.value=t||0;terrain.update?.(t||0,camera);
     precipitation.update(dt,t||0,camera);windowLights.update(t||0);
     const nearLeaves=quality==='low'||(quality==='auto'&&(software||automaticScale<.76))?125:245;
     grounds.updateTrees(camera.position.x,camera.position.z,nearLeaves);
