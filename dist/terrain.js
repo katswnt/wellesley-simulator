@@ -8,6 +8,7 @@ import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-a
 import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {gradeAcornsApproach} from './acorns-lakeside-site.js';
+import {lakeHouseEntryBounds,lakeHouseTerrainCut} from './lake-house-entry-site.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
 import {groundTint as seasonTint,setGroundTint} from './season-tint.js';
 
@@ -400,7 +401,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -409,7 +410,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
