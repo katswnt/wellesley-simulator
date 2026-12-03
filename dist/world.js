@@ -48,6 +48,7 @@ import {windSway} from './campus-time.js';
 import {groundSeason,seasonLook} from './season.js';
 import {skyBrightnessAt,starShare} from './night-sky.js';
 import {addWildlife} from './wildlife.js';
+import {addCommuterTrain} from './commuter-train.js';
 import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
 import {classroomObstacles} from './garden-classroom-plan.js';
@@ -234,6 +235,7 @@ export function createWorld(container, context) {
   addGolfCourse(scene,hAt);
   addSportGrounds(scene,hAt);
   const wildlife=addWildlife(scene,{geo,ground:hAt,water:terrain.waterSample,blocked:rooted,paths:grounds.paths});
+  const commuterTrain=addCommuterTrain(scene,{ground:hAt,deck:terrain.bridgeHeight,bounds:geo.bounds});
   function canWalk(x,z){return canTraverse(x,z)&&!waterSample(x,z);}
   function findSpawn(x,z) {
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
@@ -335,6 +337,7 @@ export function createWorld(container, context) {
     sky.uniforms.starCut.value=stars(camera.position.x,camera.position.z);
     settleMotion();
     wildlife.setTime(time,conditions);
+    commuterTrain.setTime(time,conditions);
   }
   function resize(){
     const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
@@ -393,6 +396,7 @@ export function createWorld(container, context) {
     wind.time.value=t||0;wind.strength.value+=(windGoal-wind.strength.value)*ease;
     sky.uniforms.starCut.value+=(stars(camera.position.x,camera.position.z)-sky.uniforms.starCut.value)*(1-Math.exp(-Math.max(0,dt)*1.5));
     wildlife.update(dt,t||0,camera,walker,nearLeaves<200?'low':quality);
+    commuterTrain.update(dt,t||0);
   }
   const cullBatches=createCampusBatchCulling(scene);
   const precipitation=createWeather(scene);

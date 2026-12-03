@@ -380,6 +380,18 @@ The simulator compares these times with the present clock in Wellesley, whatever
 
 To rebuild the times, run `node tools/build-train-times.mjs --cache <folder outside the repository>`. Pass `--from YYYY-MM-DD` to read the timetable for the week after another date.
 
+## Railway line
+
+The two running tracks of the Framingham/Worcester Line, OpenStreetMap’s “Boston Subdivision”, cross the north of the map for 1,997 m each. They lie 30 to 50 m beyond the campus outline along Central Street and then turn away to Wellesley Square. [tools/build-rail-line.mjs](tools/build-rail-line.mjs) asks an Overpass server for every `railway` way and node between longitude −71.322° and −71.285° and latitude 42.290° and 42.305°, keeps the nine ways tagged `railway=rail` and `usage=main`, joins them end to end, projects them with the map’s own formula and keeps each track to 250 m past the map. The extract is of 3 December 2026. Each track keeps its OpenStreetMap way numbers and the `railway=stop` node where a train stands at the station. The platforms and the abandoned tracks beside the line are left out. The geometry is under the Open Database License 1.0, as the campus database is. [Railway line](dist/rail-line.js) · [OpenStreetMap copyright](https://www.openstreetmap.org/copyright)
+
+[commuter-train.js](dist/commuter-train.js) draws the track as stones, two rails and a repeating strip of sleepers, and stops it at the edge of the map. The rail head is 0.47 m over the ground along the line, read through the height function alone and smoothed over about 50 m, and is held 5.1 m under a mapped road bridge. Under the Crest Road bridge the present survey has a mound that the rails run through. The train is one locomotive and five bi-level coaches, 156 m long, modelled in code in a plain silver and purple with no lettering or emblem. It is not a model of a particular MBTA vehicle, and nobody is drawn aboard.
+
+Trains keep the [commuter rail timetable](#commuter-rail-timetable) by the present clock in Wellesley, whatever light the visitor has chosen: each reaches the platform 40 seconds before its timetable minute and leaves on the minute, so it is on the map for about three minutes. Direction comes from the timetable. The rest is assumed, not surveyed: the 40 seconds, the 26 m/s line speed (OpenStreetMap tags 55 and 60 mph), the braking at 0.5 m/s² and pulling away at 0.35 m/s², inbound trains on the south track, and the locomotive at the west end of every train. A standing train is moved west of the mapped stopping place where it must be to stay on the map. A visitor who asks for reduced motion sees a train only while it stands at the platform. The horn is unchanged: it sounds on the timetable minute from the MBTA’s point for the station, about 100 m from where the train then stands.
+
+```sh
+node tools/build-rail-line.mjs --cache <folder outside the repository>
+```
+
 ## Nehoiden golf course
 
 The course is drawn from OpenStreetMap as it stood on 3 December 2026: nine play lines with their hole numbers and pars, ten fairways, nine greens, seventeen tees and nineteen bunkers inside the map. [tools/build-sport-grounds.mjs](tools/build-sport-grounds.mjs) asks an Overpass server for longitude −71.318° to −71.294° and latitude 42.282° to 42.299°, projects with the map’s own formula, clips to the play area and writes [golf-course.js](dist/golf-course.js). Every feature keeps its OpenStreetMap id. The pars add up to the course par of 36 tagged on the club. [Nehoiden Golf Club in OpenStreetMap](https://www.openstreetmap.org/relation/64825) · [OpenStreetMap copyright](https://www.openstreetmap.org/copyright)
