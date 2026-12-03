@@ -54,7 +54,6 @@ The campus outlines were compared with the statewide structures layer and Welles
 
 All 12 arrival points lie on mapped paths with at least three metres of clearance from the building and water polygons. Six are available in the field guide. Individual descriptions link to the college’s publications. The campus structure checklist links the outdoor approaches to their interior rooms and architectural studies. Room identities, photographs and their dates are documented in the [interior source guide](ROOM-SOURCES.md). Follow the college’s current guidance for access to the physical campus and lakeshore. [Field guide sources](dist/places.js) · [Visiting campus](https://www.wellesley.edu/visiting-campus)
 
-
 ## Tower Court, Claflin Hall and Severance Hall
 
 The College’s archival entrance photograph shows the upper windows above the carriage entrance. A two-faced veiled figure occupies a shallow stone basin between the outer piers, as photographed from both directions. The model includes the basin, paired faces, recessed doorway and covered lane. The sculpture’s artist, formal title and current use as a fountain remain unverified. The adjoining Claflin footway follows a separate opening. The mapped ways establish the axes of the passages, and their widths and vertical clearances are estimates. [College photograph, figure 4.18](https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=17) · [Two views of the figure](https://theswellesleyreport.com/artsentertainment/wellesley-outdoor-art-gallery/) · [Carriage drive](https://www.openstreetmap.org/way/516403407) · [Claflin footway](https://www.openstreetmap.org/way/1205665101)
@@ -282,7 +281,6 @@ The College’s Botanic Gardens entrance photograph shows leaves climbing the le
 
 The simulator draws its own foliage, stems, berries, needles and flowers from geometric primitives. The outdoor texture loads when approaching the garden collections. [Procedural drawing source](tools/build-garden-plants.py) · [Original planting footprints](dist/botanic-beds.js)
 
-
 ## Weston Terrace faculty housing
 
 The College lists ten Weston Terrace houses. Massachusetts master address points group six in the western roof and four in the eastern roof. The spring 2025 orthoimage shows matching pairs of light projections along the garden sides, spaced about 8.5 metres apart. The two roof meshes retain their 2021 USGS returns. The profiles of the projections and neutral wall finishes are approximate. The aerial and public housing records establish no ground-level planting species. [College faculty housing](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities) · [MassGIS master address points](https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/AGOL/MassGIS_Master_Address_Points/MapServer/0) · [2025 State orthophoto](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer)
@@ -291,11 +289,9 @@ The College lists ten Weston Terrace houses. Massachusetts master address points
 
 The prior state building survey combines Simpson Infirmary and Simpson Cottage. Bowdoin Construction documents the demolition of the infirmary and construction on its retained foundation. The spring 2025 Massachusetts aerial distinguishes the new flat white roof from the cottage’s pitched roof. The current walking outline follows the visible roof edges and retains the surveyed cottage boundary. College and project photographs establish the timber panels, glazed lower lobby, uphill terrace, handrails and planted approach. Individual trees, plant positions, window spacing and the precise terrace grades are estimates. [College announcement](https://www.wellesley.edu/news/a-new-home-for-health-care-and-counseling) · [Construction team](https://www.bowdoinconstruction.com/experiences/wellesley-college-vivian-a-kao-04-health-counseling-center/) · [Bensonwood photographs](https://bensonwood.com/portfolio/wellesley-health-center/) · [MassGIS aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery)
 
-
 ## Pendleton West east terrace
 
 The 2017 addition sits between the 1934 Pendleton wing and Jewett. Its glass wall faces east onto a raised terrace. The upper roof of the rehearsal hall and the lower roof of the circulation wing sit at 60.39 and 56.65 metres above datum in the 2021 laser survey. The camera stands on the paved strip south of the inset planting. The 2017 terrace photograph and the architect’s gallery guide the curtain wall, concrete face, paving and planting. The modeled glass door provides a game transition to the rehearsal hall. Interior circulation, plant species, frame details and furniture dimensions are approximate. [Architect’s project](https://kierantimberlake.com/work/pendleton-west/) · [Plan and east terrace photograph](https://margueriterodgers.com/wp-content/uploads/2023/11/2017.11-Architectural-Record-Pendleton-West-Addition-and-Renovation-at-Wellesley-College-by-.pdf#page=5) · [USGS survey](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json)
-
 
 ## Butler Boathouse and Lake Waban
 
@@ -306,7 +302,6 @@ The north launch deck and the south pier give different walking-height views of 
 The Paulson Initiative’s 2020 *Extraordinary Gems* tour shows cross-cut timber rounds outlining a five-circuit grass labyrinth and a larger split tree round at its center. The College's 2022 mapping identifies this location as the old labyrinth behind Molly’s Garden. The tour link opens a historical interpretation. Its turns, timbers and growing conditions are approximate. The separate accessible labyrinth near Munger Hall occupies a different site. The footpath past the old site follows the College’s Tulip Tree Trail alignment. [Paulson photo tour](https://storymaps.arcgis.com/stories/f68a522666724cf4ae3e6e9e23b5b7eb) · [Old labyrinth site](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/1/9) · [Garden trail 181](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/3/181)
 
 The garden survey locates Betsy’s Garden Classroom on Observatory Hill, and the College visitor guide identifies its stone seating. The photographed slabs, grass and neighboring planting informed the model. The 40-inch white oak stands at the recorded trunk position, using the surveyed canopy. Individual seats and smaller plants are placed approximately. [White oak inventory](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/13/1068) · [Classroom inventory](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/1/12) · [College visitor guide](https://www.wellesley.edu/about-us/offices-departments/wellesley-college-botanic-gardens/visit/visitor-faqs)
-
 
 ## Paintshop Pond, the Spoonholders and Weaver Hill
 
@@ -337,7 +332,6 @@ A distant train horn sounds when a Framingham/Worcester Line train is due at Wel
 The simulator compares these times with the present clock in Wellesley, whatever light the visitor has chosen. It does not contact the MBTA while running, so it knows nothing of delays, cancellations, holiday service or later timetable changes. The December 2026 weekday pattern may be a temporary one. Trains that pass without stopping are not listed. The horn itself is synthesised, and where along the line a real train sounds its horn was not surveyed. MBTA data is offered under the MassDOT Developers License Agreement. [MBTA developer page and licence](https://www.mbta.com/developers) · [V3 API](https://api-v3.mbta.com/docs/swagger/index.html) · [Shipped times](dist/train-times.js) · [Builder](tools/build-train-times.mjs)
 
 To rebuild the times, run `node tools/build-train-times.mjs --cache <folder outside the repository>`. Pass `--from YYYY-MM-DD` to read the timetable for the week after another date.
-
 
 ## Nehoiden golf course
 
