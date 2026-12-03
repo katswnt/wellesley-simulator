@@ -11,6 +11,7 @@ import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter}
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
+import {foundersTerraceStair} from '../dist/campus-stairs.js';
 
 // Record canvas operations in screen coordinates, including the canvas transform
 // stack. The first mapped polygon of a frame is filled in map metres, so its
@@ -75,6 +76,14 @@ test('the drawn Dower porch leaves the center steps open and blocks its side gua
   assert.ok(world.canWalk(...dowerPorchPoint(center,2.75)));
   assert.ok(world.canWalk(...dowerPorchPoint(center,1.1)));
   assert.ok(!world.canWalk(...dowerPorchPoint(center+dowerPorch.width/2,1.1)));
+});
+
+test('the drawn Founders Terrace stair connects the south path and blocks its rails',t=>{
+  const {world}=mapBrowser(t),p=foundersTerraceStair;
+  const at=(s,v=0)=>[p.x+s*p.dx-v*p.dz,p.z+s*p.dz+v*p.dx];
+  for(const s of [1,6,12,18.5])assert.ok(world.canWalk(...at(s)),'center flight stays open');
+  assert.ok(world.canWalk(...at(19.5)),'south path end remains open');
+  assert.ok(!world.canWalk(...at(9,p.width/2)),'side handrail stops crossing');
 });
 
 test('Longfellow’s pool stops the walker at the coping and is drawn with its rim',t=>{
