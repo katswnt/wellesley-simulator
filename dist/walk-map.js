@@ -296,8 +296,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       else bikeSpeed-=Math.sign(bikeSpeed)*Math.min(Math.abs(bikeSpeed),(.12+.004*bikeSpeed*bikeSpeed)*dt);
       const speed=Math.abs(bikeSpeed);
       facing+=input.steer*2.4/(1+.28*speed)*Math.min(1,speed/1.2)*Math.sign(bikeSpeed)*dt;
-      const nx=x+Math.sin(facing)*bikeSpeed*dt, nz=z+Math.cos(facing)*bikeSpeed*dt;
-      if(dryAt(nx,nz)){x=nx;z=nz;}else bikeSpeed=0;
+      const stride=bikeSpeed*dt;
+      const nx=x+Math.sin(facing)*stride, nz=z+Math.cos(facing)*stride;
+      // Sample the middle of a long frame so the bike cannot skip over a post.
+      if(dryAt(nx,nz)&&(Math.abs(stride)<=.45||dryAt((x+nx)/2,(z+nz)/2))){x=nx;z=nz;}else bikeSpeed=0;
       if(speed>.01)dirty=true;
     }else if(forward||right){
       const pace=waterHere?waterSpeed({water:waterHere,swimming:waterHere.deep},sprint):(sprint?7.2:3.8);

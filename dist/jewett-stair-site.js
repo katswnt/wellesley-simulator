@@ -15,6 +15,9 @@ export function jewettStairPoint(s,v){
 }
 const half=width/2;
 export const jewettPosts=[-3.9,-2.34,-.78,.78,2.34,3.9].map(v=>jewettStairPoint(-.65,v));
+export const jewettPostRadius=.158;
+// The low posts need clearance for feet and pedals. Their tops sit below the handlebars.
+const postCollisionRadius=jewettPostRadius+.24;
 export const jewettCheeks=[-1,1].map(side=>
   [jewettStairPoint(-.55,side*(half+.13)),jewettStairPoint(12,side*(half+.13))]);
 export const jewettUpperPaving=[jewettStairPoint(-1.5,-half),jewettStairPoint(-1.5,half),
@@ -41,6 +44,6 @@ export function jewettStairGuardTop(px,pz){
   if(px<-86||px>-66||pz<-24||pz>-6)return -Infinity;
   const s=(px-x)*dx+(pz-z)*dz,v=-(px-x)*dz+(pz-z)*dx;
   if(s>=-.75&&s<=12.2&&Math.abs(Math.abs(v)-(half+.13))<.40)return jewettCopingHeight(s);
-  if(Math.abs(s+.65)<.48&&jewettPosts.some(([bx,bz])=>(px-bx)**2+(pz-bz)**2<.48**2))return 48.48;
+  if(Math.abs(s+.65)<postCollisionRadius&&jewettPosts.some(([bx,bz])=>(px-bx)**2+(pz-bz)**2<postCollisionRadius**2))return 48.48;
   return -Infinity;
 }

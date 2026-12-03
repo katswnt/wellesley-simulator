@@ -11,6 +11,7 @@ import {createVisitorCount} from './visitor-count.js';
 import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
+import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {nearbyTupeloLane} from './tupelo-lane.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
@@ -577,26 +578,37 @@ $('settings').onclick=()=>{
     const row=document.createElement('label');
     row.className='preference';
     row.append(document.createTextNode(label));
-    const input=document.createElement(options?'select':'input');
-    if(options)for(const [key,name] of options)input.add(new Option(name,key));
-    else input.type='color';
+    const input=document.createElement('select');
+    for(const [key,name] of options)input.add(new Option(name,key));
     input.value=current;
     input.onchange=()=>change(input.value);
     row.append(input);form.append(row);
   }
   const look=game.appearance;
+  function colourSetting(label,key){
+    const row=document.createElement('details'),summary=document.createElement('summary');
+    row.className='colour-preference';row.name='explorer-colour';
+    summary.className='preference';summary.textContent=label;
+    const chip=document.createElement('span');
+    chip.className='preference-chip';chip.style.backgroundColor=look[key];summary.append(chip);
+    const {field}=outfitColours(label,key,look[key],colour=>{
+      game.setAppearance({[key]:colour});
+      chip.style.backgroundColor=colour;
+    });
+    row.append(summary,field);form.append(row);
+  }
   setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
   setting('Build',builds,look.build,v=>game.setAppearance({build:v}));
   setting('Dressed for',seasons,look.season,v=>game.setAppearance({season:v}));
-  setting('Skin tone',null,look.skin,v=>game.setAppearance({skin:v}));
+  colourSetting('Skin tone','skin');
   setting('Hair style',hairStyles,look.hairStyle,v=>game.setAppearance({hairStyle:v}));
-  setting('Hair colour',null,look.hair,v=>game.setAppearance({hair:v}));
-  setting('Coat or top colour',null,look.coat,v=>game.setAppearance({coat:v}));
-  setting('Hat and scarf colour',null,look.hat,v=>game.setAppearance({hat:v}));
-  setting('Trousers or shorts colour',null,look.legs,v=>game.setAppearance({legs:v}));
-  setting('Boots or shoes colour',null,look.shoes,v=>game.setAppearance({shoes:v}));
+  colourSetting('Hair colour','hair');
+  colourSetting('Coat or top colour','coat');
+  colourSetting('Hat and scarf colour','hat');
+  colourSetting('Trousers or shorts colour','legs');
+  colourSetting('Boots or shoes colour','shoes');
   setting('Backpack',[['on','Carried'],['off','Left behind']],look.pack?'on':'off',v=>game.setAppearance({pack:v==='on'}));
-  setting('Backpack colour',null,look.bag,v=>game.setAppearance({bag:v}));
+  colourSetting('Backpack colour','bag');
   if(world.setQuality)setting('Graphics',[['auto','Automatic'],['low','Low'],['high','High']],world.quality||'auto',v=>world.setQuality(v));
   if(game.getMovementSettings)mountMovementSettings(form,game);
 };

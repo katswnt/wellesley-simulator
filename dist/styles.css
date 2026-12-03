@@ -360,3 +360,15 @@ body[data-screen="interior"] #atlasFooter{display:none}
 #waterDepth[hidden],.touch-key[data-key="dive"]:disabled{display:none}
 /* On a short screen the map card covers the lower keys, so Dive sits beside the top key instead. */
 @media(max-height:460px){.touch-key[data-key="dive"]{position:absolute;right:76px;top:0}}
+
+/* The outfitting desk and the in-game settings share one colour palette. */
+.outfit-colours .od-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
+.outfit-colours button.od-swatch{min-height:38px;padding:0;aspect-ratio:1;border:1px solid var(--ink);border-radius:3px;cursor:pointer}
+.outfit-colours .od-swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.outfit-colours .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font:400 13px "DM Sans",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.outfit-colours .od-own input{width:46px;height:32px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--paper);cursor:pointer}
+.colour-preference summary{cursor:pointer;list-style:none}
+.colour-preference summary::-webkit-details-marker{display:none}
+.preference-chip{width:52px;height:35px;border:4px solid var(--paper);outline:1px solid var(--line);outline-offset:-1px;border-radius:3px}
+.colour-preference fieldset{min-width:0;margin:0;padding:4px 4px 13px;border:0}
+.colour-preference legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

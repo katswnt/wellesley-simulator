@@ -76,10 +76,21 @@ async function boot(browser,base,{name,webgl=true,...device}){
         await openSettings();
         const hair=page.getByLabel(/^Hair style/);
         await hair.selectOption('bun',{timeout:5000});
+        const hairSummary=page.locator('#preferences summary').filter({hasText:/^Hair colour$/});
+        const auburn=page.getByRole('button',{name:'Hair colour: Auburn',exact:true});
+        const custom=page.getByLabel('Your own hair colour',{exact:true});
+        await activate(hairSummary);
+        await activate(auburn);
         await activate(page.locator('#close'));
         await openSettings();
         if(await hair.inputValue()!=='bun'||!await page.getByText('Keyboard controls',{exact:true}).isVisible())
           throw new Error('Explorer settings failed to reopen with the saved hairstyle and movement controls.');
+        await activate(hairSummary);
+        if(await auburn.getAttribute('aria-pressed')!=='true'||await custom.inputValue()!=='#a5673a')
+          throw new Error('The in-game hair palette lost the selected preset.');
+        await custom.fill('#735386');
+        if(await auburn.getAttribute('aria-pressed')!=='false'||await page.evaluate(()=>JSON.parse(localStorage.getItem('wellesley.explorer')).hair)!=='#735386')
+          throw new Error('The custom hair colour did not replace the in-game preset.');
         await activate(page.locator('#close'));
       }finally{await page.unroute(scripts);}
     }
