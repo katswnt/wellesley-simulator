@@ -6,16 +6,6 @@ What this simulator is, where its edges are, and how it should look and play. Ev
 
 Wellesley College Simulator. The site name given to search engines is “Wellesley Simulator”, and the public address is `wellesleysimulator.katswint.com`. Whether the name itself should change is to be confirmed by the owner.
 
-## Look and feel, in the owner’s words
-
-> I'm having fun making it obsess over fidelity
-
-> fully 100% high fidelity finish the exterior before we work on interiors
-
-> accent color all over the site has to be made that wellesley blue
-
-> just change it now and we can make it cute later
-
 ## Bounds
 
 | | |
@@ -107,7 +97,7 @@ Typefaces: Baskervville for the wordmark and headings, DM Sans for labels and co
 | Slate | Green Hall `#6b7276`, Tower Court `#737b83`, Hazard Quadrangle `#818a8b` |
 | Copper | Tower Court `#7ca99d`, Hazard Quadrangle `#85a79b`, Houghton steeple `#4c605e` |
 
-**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#79b0da` over a `#d6e4e0` horizon, dusk `#787eab` over `#ffc7a3`, night `#17233e` over `#56657b`.
+**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#6fabdc` over a `#dfe6d8` horizon, dusk `#7a70a6` over `#ffbd8c`, night `#151b3c` over `#4c537e`. The light leans warm at every hour: a gold sun and a warm bounce in the shade by day, peach haze at dusk, and indigo in place of slate blue at night.
 
 ## Art direction
 
@@ -116,8 +106,9 @@ The campus should look like Wellesley, measured and not invented.
 - The ground is painted from the map data (lawn, woodland, paths, water) over measured terrain. No aerial photograph ships.
 - Building roofs come from the 2021 USGS lidar survey. Façades follow the photographs and records listed in [DATA-SOURCES.md](DATA-SOURCES.md).
 - Trees stand where the survey found them, and 115 carry their botanical names.
-- The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. Distance fades into fog of the horizon colour.
+- The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. At dusk the cloud is gold towards the sun and mauve away from it. Distance fades into fog of the horizon colour.
 - Light is one sun and one sky light. By default both follow the hour in Wellesley. Fixed day, dusk and night are available.
+- After dusk the residence halls light their windows: six rooms in ten at half past eight in the evening, one in twenty at three in the morning. One room in five switches on and off as you watch. Only the residence halls do this. It adds one draw call for each window texture the halls use and one for their flat glass, five in all at present, after dusk and none by day ([dist/window-lights.js](dist/window-lights.js)).
 - There is no post-processing pass.
 - The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
 - The explorer is a rounded figure with a simple face and a backpack, who rides an upright bicycle with a basket. The visitor chooses a feminine or masculine build, cold-weather clothes (coat, scarf, bobble hat) or warm (T-shirt and shorts), a hair style, and any colour for skin, hair and each piece of clothing.
@@ -159,4 +150,4 @@ The whole site is 2.0 MB to download with Brotli. Script bundles, images and fon
 
 ## Host
 
-A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no server, database or account. The only request to another origin is the optional weather observation from `api.weather.gov`. [Deployment and rollback](DEPLOYMENT.md)
+A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no database or account; the one server-side piece is the bug-report Function, which writes to a private Blob store ([Bug reports](BUG-REPORTS.md)). The only request to another origin is the optional weather observation from `api.weather.gov`. [Deployment and rollback](DEPLOYMENT.md)

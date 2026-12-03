@@ -7,6 +7,7 @@ import {addGreenHall} from '../dist/green-hall.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {lanternSites} from '../dist/lantern-sites.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {walk,reversed} from './support/campus-walker.mjs';
 
 const height=(x,z)=>sampleGrid(geo.dem,x,z),drive=createGreenDrive(geo.paths,height);
 const green=geo.buildings.find(b=>b.name==='Green Hall and Founders Hall');
@@ -39,8 +40,12 @@ test('the connected Green Hall drive remains open through both wings, with the s
   }
   assert.ok(greenDriveAprons.some(p=>contains(p,51.2,-33.2)));
   assert.ok(greenDriveAprons.some(p=>contains(p,73,59)));
+  assert.ok(greenDriveAprons.some(p=>contains(p,27,30)),'Drive and footway junction has continuous paving');
   assert.ok(greenDriveAprons.every(p=>!contains(p,45,17)));
   assert.ok(lanternSites.every(([x,z])=>!drive.canPass(x,z)&&greenDriveAprons.every(p=>!contains(p,x,z))));
+  const passage=[[25.7,27.4],[20.2,36.2],[15,44.6],[12.6,48.3]];
+  assert.ok(walk(passage).open,'South-to-north Green passage remains walkable');
+  assert.ok(walk(reversed(passage)).open,'North-to-south Green passage remains walkable');
 });
 
 test('the actual eight facade mouths admit an eye-level ray, with intact masonry beside them',()=>{
@@ -65,5 +70,12 @@ test('the actual eight facade mouths admit an eye-level ray, with intact masonry
         assert.ok(trace(r.half+.045,p.base+1.55)>0 && trace(-r.half-.045,p.base+1.55)>0,'Opening removed the jamb at '+[p.x,p.z]);
       }
     }
+    // The southern passage turns past a short footprint edge. The adjoining
+    // 6 m wall under the three-light window is masonry, not another opening.
+    const a=green.poly[5],b=green.poly[6],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/length,nz=(b[0]-a[0])/length;
+    ray.set(new T.Vector3(x+nx*.55,height(x,z)+1.55,z+nz*.55),new T.Vector3(-nx,0,-nz));
+    ray.far=.85;
+    assert.ok(ray.intersectObjects(scene.children,false).length>0,'Adjacent Green facade is open beside the arch');
   }finally{globalThis.document=previous;}
 });

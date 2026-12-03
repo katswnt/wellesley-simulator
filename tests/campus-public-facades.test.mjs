@@ -4,8 +4,8 @@ import {geo} from '../dist/map-data.js';
 import {butlerRoof} from '../dist/butler-roof.js';
 import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
-import {createCampusPublicExteriors} from '../dist/campus-public-facades.js';
-import {isWallFace} from '../dist/survey-roof.js';
+import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
+import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
 import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
@@ -161,4 +161,42 @@ test('the Golf House enters from the sixth fairway and keeps the porch bay clear
   assert.equal(golfPorchPassage(...golfPoint(7,2.09)),false,'enclosed building');
   assert.equal(golfPorchPassage(...golfPoint(7,0),47.5),false,'ceiling');
   assert.equal(golfPorchPassage(77,0),false);
+});
+
+test('the Distribution Center road wall keeps the photographed windows, blank brick and two canopied doors',()=>{
+  const b=geo.buildings[55],[a,c]=b.poly,len=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
+  const {seen,sill,head,windows,doors}=distributionRoad;
+  assert.ok(a[0]<c[0]&&a[1]>c[1]&&Math.abs(len-48.12)<.01,'edge 0 runs east from the north-west corner beside the service road');
+  // September 2024 photograph, west to east: window, door, three windows, blank brick, two windows either side of the main door.
+  assert.deepEqual(windows.map(w=>w.slice(0,2)),[[2,1.8],[7.2,1.8],[10.4,1.6],[13.4,2.75],[19,2.2],[25.5,2.2]]);
+  assert.deepEqual(doors.map(d=>d.slice(0,2)),[[4.6,1.8],[22.3,2.3]]);
+  const spans=[...windows,...doors].map(([x,w])=>[x-w/2,x+w/2]).sort((p,q)=>p[0]-q[0]);
+  const piers=spans.slice(1).map(([l],k)=>+(l-spans[k][1]).toFixed(2));
+  assert.ok(spans[0][0]>1&&spans.at(-1)[1]<seen&&piers.every(w=>w>=.7));
+  assert.ok(piers[4]>3&&piers.filter(w=>w>1.6).length===1,'one blank run of brick, between the fourth and fifth windows');
+
+  const bricks=new Batch(),trim=new Batch(),roofs=new Batch();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs})(b);
+  const mid=[(a[0]+c[0])/2,(a[1]+c[1])/2],base=ground(...mid),eaves=surveyEaves(b.roofSurvey),drawn=[];
+  for(let i=0;i<trim.pos.length;i+=3){
+    const x=trim.pos[i]-a[0],z=trim.pos[i+2]-a[1],along=x*ux+z*uz,out=x*uz-z*ux;
+    if(along>.3&&along<len-.3&&out>-.05&&out<1.5)drawn.push([along,trim.pos[i+1]-base,out]);
+  }
+  const inDoor=s=>doors.some(([x,w])=>Math.abs(s-x)<w/2+.08);
+  const low=drawn.filter(([s,y,d])=>s<seen&&d<.5&&y<sill-.08);
+  assert.ok(low.length>0&&low.every(([s])=>inDoor(s)),'only the two doors reach below the photographed sill');
+  assert.ok(drawn.filter(([s])=>s<seen).every(([,y])=>y<=head+.071));
+  for(let s=0;s<seen;s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+.5,'brick above each head');
+  // Each flat canopy is centred on its door and can be walked beneath.
+  const canopy=drawn.filter(([,,d])=>d>1.2);
+  assert.ok(canopy.length>0&&canopy.every(([s,y])=>y>2.4&&y<2.7&&doors.some(([x,w])=>Math.abs(s-x)<=w/2+.751)));
+  for(const [x,w] of doors){
+    const reach=canopy.filter(([s])=>Math.abs(s-x)<w).map(([s])=>s);
+    assert.ok(Math.abs(Math.min(...reach)-(x-w/2-.75))<.001&&Math.abs(Math.max(...reach)-(x+w/2+.75))<.001);
+  }
+  // East of the main entrance the wall is not photographed. Three generic windows remain there.
+  const jambs=[...new Set(drawn.filter(([s,y])=>s>seen&&Math.abs(y-.58)<.001).map(([s])=>+s.toFixed(2)))].sort((p,q)=>p-q);
+  assert.equal(jambs.length,6);
+  for(const k of [0,1,2])assert.ok(Math.abs((jambs[2*k]+jambs[2*k+1])/2-(k+5.5)*len/8)<.02);
+  assert.match(campusExteriorReviewA.find(r=>r.id==='distribution-center').comparison,/east of the entrance is outside the photograph/);
 });

@@ -2,6 +2,7 @@ import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-si
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
 import {addButlerDocks} from './butler-docks.js';
+import {shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
@@ -24,7 +25,7 @@ import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './lan
 const driveColor='#88847d';
 const boardwalkPlanks=['#a68e70','#9b8467','#ad9476','#9a8368','#a28b6e'];
 const apronLift=.118;
-const onDriveApron=(x,z)=>x>47&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
+const onDriveApron=(x,z)=>x>22&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
 const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
 // Keep the existing mapped ribbon wherever it projects outside the stone
 // aprons, including when its centerline runs inside an apron.
@@ -71,7 +72,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const walks=new Batch(),highways=new Batch(),paint=new Batch();
   const paths=[],props=[],surface=createPavementSurface();
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
-  for(const p of [...geo.paths,...artsApproaches]) {
+  for(const p of [...geo.paths,...artsApproaches,shaferQuadWalk]) {
     if(p.points.length<2)continue;
     const boardwalk=isPaintshopBoardwalk(p),spoonholder=isSpoonholder(p);
     const width=spoonholder?spoonholderWidth:p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;

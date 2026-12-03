@@ -10,6 +10,8 @@ import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
+import {continuingEducationFront} from './continuing-education-exterior.js';
+import {addAcornsLakeside} from './acorns-lakeside.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -371,6 +373,35 @@ function alumnae(f,trim,ground,bricks,roofs,brick){
   addAlumnaeClimbers(f,trim,y);
   plants(f,trim,ground,[[mid-9.5,.97,.76,.6],[mid+9.5,.95,.83,.72]]);
 }
+// Distribution Center road (north) wall, in metres from its north-west corner. The College's
+// September 2024 campus-map photograph looks west along it from the main entrance: tall
+// dark-framed windows with obscured upper lights between brick piers, a blank run of brick and
+// two glazed doors under flat metal canopies. Both canopies also show in the 2025 state aerial.
+// Windows are [centre, width, lower lights, upper lights]; doors are [centre, width, mullions].
+// The wall east of `seen` is outside the photograph and keeps the generic windows.
+export const distributionRoad={seen:27,sill:1.15,bar:2.5,head:4.1,
+  windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1]],
+  doors:[[4.6,1.8,[.5]],[22.3,2.3,[.17,.5,.83]]]};
+function distributionRoadWall(f,trim,ground,base){
+  const {sill,bar,head,windows,doors}=distributionRoad,obscured='#b4bcb9',mid=base+bar,top=base+head;
+  const lights=(l,r,lo,hi,tone,cuts)=>{
+    f.rect(l,r,lo,hi,tone,.104);
+    for(const u of cuts){const a=l+u*(r-l);f.rect(a-.03,a+.03,lo,hi,dark,.113);}
+  };
+  const even=n=>Array.from({length:n-1},(_,i)=>(i+1)/n);
+  for(const [x,w,lower,upper] of windows){
+    const l=x-w/2,r=x+w/2;
+    f.rect(l-.07,r+.07,base+sill-.07,top+.07,dark,.09);
+    lights(l,r,base+sill,mid-.04,glass,even(lower));lights(l,r,mid+.04,top,obscured,even(upper));
+  }
+  for(const [x,w,cuts] of doors){
+    const l=x-w/2,r=x+w/2,q=f.p(x,0),floor=Math.min(base,ground(q[0],q[2]));
+    f.rect(l-.07,r+.07,floor-.05,top+.07,dark,.09);
+    lights(l,r,floor+.1,base+2.13,glass,cuts);lights(l,r,mid+.2,top,obscured,[]);
+    trim.quad(f.p(l-.75,mid+.14,0),f.p(r+.75,mid+.14,0),f.p(r+.75,mid+.1,1.3),f.p(l-.75,mid+.1,1.3),'#828a87');
+    f.rect(l-.75,r+.75,mid-.06,mid+.1,'#9a9e95',1.3);
+  }
+}
 export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene){
   const keyed=new Map([...studies].filter(([i])=>geo.buildings[i]).map(([i,v])=>[geo.buildings[i],v]));
   return building=>{
@@ -417,16 +448,25 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
+      if(kind==='continuing'){
+        const rect=(_batch,l,r,lo,hi,tone,d)=>f.rect(l,r,lo,hi,tone,d);
+        const groundAt=t=>{const [x,,z]=f.p(t,0);return ground(x,z);};
+        if(continuingEducationFront(i,f.p,rect,len,groundAt,trim))continue;
+      }
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
       if(len<3.2)continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       const levels=Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
+      const road=kind==='distribution'&&i===0;
+      if(road)distributionRoadWall(f,trim,ground,base);
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
         const x=(n+.5)*len/count;
         if(kind==='alumnae'&&i===3&&Math.abs(x-len/2)<6.4)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
+        if(kind==='acorns'&&i===11&&x<4.5)continue;
+        if(road&&x<distributionRoad.seen+1.4)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:1.13;
         const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
         if(h>.55)sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
@@ -443,13 +483,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
     }
-    if(kind==='acorns'||kind==='continuing'){
-      const f=faces[kind==='acorns'?11:6],q=f.p(f.len/2,0),base=ground(q[0],q[2]),h=base+2.62;
-      trim.quad(f.p(-.2,h,0),f.p(f.len+.2,h,0),f.p(f.len+.2,h-.14,1.5),f.p(-.2,h-.14,1.5),'#77766c');
-      f.rect(-.24,f.len+.24,h-.23,h-.12,pale,1.5);
-      for(const s of [.13,f.len-.13])ring(trim,f,s,1.30,base,h-.16,.10,.10,pale,8);
-      plants(f,trim,ground,[[-1.18,.91,.89,.88],[f.len+1.35,.85,1.0,.84]]);
-    }
+    if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;
   };
 }
