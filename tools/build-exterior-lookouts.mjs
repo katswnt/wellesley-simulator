@@ -56,6 +56,8 @@ const featured={
 // Camera stations checked against identified photographs from the public-facing
 // approach. The last value is the first-person pitch at normal walking height.
 const stations={
+  // West approach: keep the west entrance and crossing lantern distinct.
+  'houghton-chapel':[30,200,76,192,-.17],
   // Across Alumnae Valley, facing the stepped west glazing and folded eave.
   'campus-center':[-328,-115,-292,-147,-.19],
   // Existing reviewed stations retained when regenerating the full lookout table.

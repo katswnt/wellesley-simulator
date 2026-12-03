@@ -229,6 +229,7 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .exterior-record p{margin:.55rem 0;line-height:1.48}
 .exterior-record p b{display:block;font-size:.85em}
 .exterior-thumb{display:block;aspect-ratio:5/3;width:min(100%,260px);margin:.7rem 0;background-image:url(assets/facade-views.webp);background-size:900% 900%;background-repeat:no-repeat;border-radius:3px}
+.exterior-thumb.facade-houghton{background-image:url(assets/facade-houghton.webp);background-size:100% 100%;background-position:center}
 #panel .exterior-thumb{width:min(100%,400px);margin:1rem auto}
 
 .exterior-thumb{background-position:var(--facade-x,0%) var(--facade-y,0%)}

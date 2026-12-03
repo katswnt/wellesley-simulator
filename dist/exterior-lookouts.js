@@ -36,7 +36,7 @@ export const exteriorLookouts={
   "health-services":[282.45,29.55,295.4,24.4,-0.16],
   "homestead-instead":[418,346,440,340,-0.13],
   "horton-house":[658.9,220.5,670.2,234.63,-0.161],
-  "houghton-chapel":[37.15,179.47,66.63,195.5,-0.06],
+  "houghton-chapel":[30,200,76,192,-0.17],
   "jewett-arts-center":[-120.78,44.54,-117.08,-10.62,-0.04],
   "keohane-sports-center":[-471.58,-199.89,-490.9,-245.3,-0.05],
   "lake-house":[-338.25,88.65,-359.36,77.64,-0.1],
