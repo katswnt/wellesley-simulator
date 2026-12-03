@@ -26,10 +26,10 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [ ] Confirm the exact secondary accessible thresholds at Beebe and Shafer. Add windows to the newly drawn wing-end walls.
 - [x] Green Hall and Founders: windows and walls share one eave table, so no window stands above its wall (36 did). Seven wall faces took the surveyed eave over the typed one and lost their top window rows; check those against a photograph.
 - [x] Bates, Freeman and McAfee: the slanted roof faces between flat roofs are now steps with brick walls (steep roof area 23.8% → 0.1%).
-- [ ] Founders: a tall brick peak at the south-east corner, left by the wall-top levelling.
+- [x] Founders: a tall brick peak at the south-east corner, left by the wall-top levelling. A footprint rule in `dist/survey-clean.js` brings those five wall tops down to the eave (#4), and `tests/survey-clean.test.mjs` pins it.
 - [ ] Founders east terrace. The September 2012 northeast photograph and July 2017 east detail show a capped retaining wall beside a small arched aperture over a stone sill. Vegetation hides the wall end and upper terrace grade. The March 2025 east photograph shows the dark masonry base. Establish the wall extent on site before changing the two walkable approaches.
 - [ ] East dorms: the new step walls have notched tops and no windows.
-- [ ] Stone-Davis: three roof masses stand above the ridge. They top out within a metre of each other and are probably chimney stacks or gable heads, so they were left alone. Model them deliberately once a photograph shows what they are.
+- [ ] Stone-Davis: three roof masses stand above the ridge. They top out within a metre of each other and are probably chimney stacks or gable heads, so they were left alone. Model them deliberately once a photograph shows what they are. Since the December 2 rebuild (#29) this roof is drawn from its eaves (`dist/reference-roofs.js`) and tops out at 61.3 m, against 64.5 m in the survey, so the masses are no longer drawn. Whether any should return as a chimney or gable head is still open.
 - [x] French House entrance corrected: the front door and its canopy are on the wall facing Dover Road, and the walk-in point stands at it. Full accuracy follows in Phase 1, once references are in hand.
 - [x] Published from this repository on a host the owner controls: Vercel, from `main`, at wellesleysimulator.katswint.com.
 
@@ -72,7 +72,7 @@ Continuing Education now has a recessed doorway with a glazed panel, porch posts
 The six reviews account for all 72 unique enterable footprints across 81 directory entries. Of those, 48 have ground-level photo comparisons, three have historic or screened views, 17 have aerial or site evidence, three remain unresolved, and one is an attached alias. Track individual elevations and gaps in coverage even after a footprint has been reviewed.
 
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
-- [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry.
+- [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry. The Distribution Center's road wall west of its main entrance now follows the College's campus-map photograph (#33). The Pendleton frontage is still to check.
 - [ ] Check the Tower Court lakeside stair, columns and landing, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views.
 
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
@@ -100,7 +100,7 @@ In order:
 - [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
 - [ ] Check Alumnae Hall's gable width and height against the photograph and correct them.
 - [ ] Wang Campus Center: the cantilevered roof and the canted bays.
-- [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back.
+- [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back. The north, west and east gable ends now have a traceried window over their doors, between stepped buttresses (`dist/houghton-steeple.js`). The flanks, the viewpoint and the notes entry are unchanged.
 - [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
 - [ ] Hoop rolling: move the start and finish to what the College's page says, once read.
@@ -119,12 +119,12 @@ In order:
 - [ ] Wang Campus Center: the 3D walker can reach the recessed ground-storey walls beneath the overhang. Recheck remaining outlier rays and 2D movement against the ramp and piers.
 - [ ] Shakespeare House: drawn about 1.5 m inside its collision outline on most sides.
 - [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
-- [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 36 window sills dip below the ground.
-- [ ] Bates, Freeman and McAfee: 51 window sills below the ground on the sloping site; drawn links or canopies without collision.
+- [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 34 window sills dip below the ground.
+- [ ] Bates, Freeman and McAfee: 49 window sills below the ground on the sloping site; drawn links or canopies without collision.
 - [ ] Cheever House: part of the footprint has no walls drawn, and nine windows have no wall behind them.
 - [ ] Shepard House: a drawn wing or porch stands about 4.4 m outside the collision outline.
 - [ ] Weaver House: trim drawn inside and outside the outline; 11 window sills in the ground.
-- [ ] Hazard Quad halls: 9 to 17 top-row window heads on each hall have no wall behind them. Pomeroy went from 10 to 13 when the walls beside the turrets were corrected.
+- [ ] Hazard Quad halls: 1 to 8 top-row window heads on each hall have no wall behind them, down from 9 to 17 before the courtyard roof storeys (#27). Pomeroy went from 10 to 13 when the walls beside the turrets were corrected, and now reads 3.
 - [ ] Triage lower-count scripted findings against the ground views for each building.
 - [ ] Entrances: doors can be found by script on only 19 of the 72 footprints. Give every exterior one entrance table, read by both the walk-in points and the drawing code, so the rest can be checked.
 
