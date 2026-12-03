@@ -5,6 +5,7 @@ import {places,featuredRooms} from './places.js';
 import {atlasMarkers} from './atlas-markers.js';
 import {icon} from './icons.js';
 import {createCampusClock} from './campus-time.js';
+import {createVisitorCount} from './visitor-count.js';
 import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
@@ -98,6 +99,7 @@ let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const titleScreen=$('title');
 const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),active:()=>inGame});
+createVisitorCount({labels:[$('titleVisitors'),$('hudVisitors')]});
 const visibleScreen=()=>document.body.dataset.screen;
 
 function screen(name){
