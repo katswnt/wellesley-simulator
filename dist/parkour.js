@@ -100,6 +100,8 @@ function geometry(world,data) {
   function support(x,z,feetY=Infinity) {
     const top=footprint(x,z,feetY);
     let floor=world.groundHeight(x,z);
+    const guardTop=world.stairGuardTop?.(x,z)??-Infinity;
+    if(guardTop<=feetY)floor=Math.max(floor,guardTop);
     const bridge=world.bridgeHeight?.(x,z);
     if(bridge!=null&&bridge<=feetY+stepHeight)floor=Math.max(floor,bridge);
     return top!==null&&top<=feetY+stepHeight?Math.max(top,floor):floor;

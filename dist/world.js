@@ -45,7 +45,7 @@ import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
 import {classroomObstacles} from './garden-classroom-plan.js';
 import {addGardenClassroom,addWoodlandLabyrinth} from './garden-classroom.js';
-import {campusStairHeight,stairBarrier} from './campus-stairs.js';
+import {campusStairHeight,stairBarrier,stairGuardTop} from './campus-stairs.js';
 import {walkingClearance} from './walk-geometry.js';
 import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWalkingFootprint,wangBlocks,wangUndercroft,jewettColonnade,porchPassage,porchHeight} from './campus-passages.js';
 
@@ -104,7 +104,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }
   function solid(x,z,margin=walkingClearance,feet) {
-    if(clubBridgeBarrier(x,z,margin,feet)||batesCourtyardBarrier(x,z,margin,feet)||acornsTerraceBarrier(x,z,feet,ground)||harambeeEntryBarrier(x,z,feet,ground)||dowerPorchBarrier(x,z,feet,ground)||garageEntryBarrier(x,z,feet)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin)||mcafeePierBarrier(x,z,margin))return true;
+    if(clubBridgeBarrier(x,z,margin,feet)||batesCourtyardBarrier(x,z,margin,feet)||acornsTerraceBarrier(x,z,feet,ground)||harambeeEntryBarrier(x,z,feet,ground)||dowerPorchBarrier(x,z,feet,ground)||garageEntryBarrier(x,z,feet)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet,ground)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin)||mcafeePierBarrier(x,z,margin))return true;
     if(x> -321&&x< -271&&z>149&&z<166&&spoonholders.some(site=>
       site.railAt(x,z)&&(feet??-Infinity)<hAt(...site.a)+1.24))return true;
     if(passageAt(x,z,feet))return false;
@@ -319,5 +319,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

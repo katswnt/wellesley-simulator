@@ -78,7 +78,7 @@ Continuing Education now has a recessed doorway with a glazed panel, porch posts
 The earlier footprint audit covered 72 unique enterable footprints across 81 directory entries. The current structure checklist classifies the 81 directory entries as 65 street-photograph comparisons, three partial-photograph cases, 12 aerial-only comparisons and one still needing a street reference. These are entry-level evidence categories, not a claim that every elevation has been checked. Track individual elevations and gaps in the [structure checklist](dist/field-guide/structures/index.html#exterior-reviews).
 
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
-- [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry. The Distribution Center's road wall west of its main entrance now follows the College's campus-map photograph (#33). The Pendleton frontage is still to check.
+- [x] The Distribution Center's road-facing openings follow the College's campus-map photograph (#33). Pendleton’s shared Quad frontage has six brick gables, stone-divided windows, a recessed middle door on the mapped footway and a raised green door reached by steps along the east wing.
 - [x] Tower Court lakeside stair and turning landing passed the public player-eye check and both-direction walk tests in 3D and Canvas (#43).
 - [x] Jewett's upper stair has six granite bollards, brick retaining walls and handrails. The paved landing joins both walks around the quad lawn. Its outline follows the 2025 state aerial and the owner's winter photograph.
 - [x] Bates dining hall's kitchen roof carries the courtyard beside the east turnaround. Its west edge overlooks the service yard. The present route of the separate Freeman exit steps still needs a ground photograph.
@@ -105,7 +105,7 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 
 ### Next up
 
-The exterior work list is `EXTERIOR-NOTES.md`, which compares each building with photographs. Done from it so far: Alumnae Hall's lawn front and three-bay arcade (compared with the College photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
+The exterior work list is [EXTERIOR-NOTES.md](EXTERIOR-NOTES.md). Use [the Street View workflow](tools/dev/README.md#exterior-review-batches) on each exterior fidelity pass. Done from it so far: Alumnae Hall's lawn front and three-bay arcade (compared with the College photograph); Galen Stone Tower's spires and finials; Whitin Observatory in white marble; the Tower Court sundial; Green Hall's slate colour and portrait view; the Hazard Quad arrival.
 
 In order:
 
@@ -116,7 +116,7 @@ In order:
 - [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
 - [ ] Hoop rolling: verify the start and finish against a precise College source. The course follows Tupelo Lane, with estimated gates near its head and turning loop. [Hooprolling sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
-- [ ] Continue the remaining main-campus buildings in the notes' order. Refresh each affected field-guide thumbnail when its view or model changes.
+- [ ] Review the remaining campus buildings in the [two exterior patrol queues](FIDELITY-PATROLS.md). Refresh each affected field-guide thumbnail when its view or model changes.
 
 ### Correctness
 

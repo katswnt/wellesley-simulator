@@ -1,3 +1,4 @@
+import {pendletonFrontHeight,pendletonFrontBarrier} from './pendleton-front-site.js';
 // The 2017 addition lies outside the older mapped Pendleton footprint.
 // The two principal roof planes are from classified USGS 3DEP returns (2021).
 // https://kierantimberlake.com/work/pendleton-west/
@@ -27,6 +28,8 @@ export function pendletonBridgePassage(x,z,feet=-Infinity){
   return !(x< -73.08&&z< -86.98)&&!(x>=-73.1&&z< -87.0);
 }
 export function pendletonHeight(x,z,ground){
+  const quadSteps=pendletonFrontHeight(x,z,ground);
+  if(quadSteps!==null)return quadSteps;
   if(x< -73.13||x> -52.22||z< -103.74||z> -93.0)return null;
   if(z< -100.7&&x> -66.55){
     // The northern flight descends eastwards to the wooded service-road side.
@@ -36,7 +39,8 @@ export function pendletonHeight(x,z,ground){
   }
   return pendletonTerraceLevel;
 }
-export function pendletonGuard(x,z,feet=-Infinity){
+export function pendletonGuard(x,z,feet=-Infinity,ground){
+  if(pendletonFrontBarrier(x,z,feet,ground))return true;
   if(x< -73.2||x> -52.1||z< -103.92||z> -100.39||feet>pendletonTerraceLevel+1.05)return false;
   return (z< -103.58&&x< -55.8)||(Math.abs(z+100.63)<.13&&x> -66.12);
 }

@@ -1,4 +1,4 @@
-import {shaferQuadWalk} from './quad-plan.js';
+import {quadResidenceWalks} from './quad-plan.js';
 import {butlerShoreline} from './butler-waterfront.js';
 
 // The campus atlas is drawn from the map database: no photograph or tile.
@@ -78,7 +78,7 @@ export function paintAtlas(canvas,geo,pixels=3000) {
   for(const w of water){g.beginPath();ring(w.poly);g.stroke();}
   g.globalAlpha=1;
   const line=p=>{g.beginPath();p.points.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();};
-  const roads=(geo.paths??[]).filter(p=>!trails.has(p.kind)),walks=[...(geo.paths??[]).filter(p=>trails.has(p.kind)),shaferQuadWalk];
+  const roads=(geo.paths??[]).filter(p=>!trails.has(p.kind)),walks=[...(geo.paths??[]).filter(p=>trails.has(p.kind)),...quadResidenceWalks];
   g.strokeStyle=sheet.kerb;for(const p of roads){g.lineWidth=Math.max(3,p.width||3)+2.2;line(p);}
   g.strokeStyle=sheet.road;for(const p of roads){g.lineWidth=Math.max(3,p.width||3);line(p);}
   g.strokeStyle=sheet.kerb;for(const p of walks){g.lineWidth=2.9;line(p);}

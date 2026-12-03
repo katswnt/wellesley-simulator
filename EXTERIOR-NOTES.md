@@ -11,6 +11,8 @@ below are enough to find any of them again.
 
 ## How the comparison was made
 
+The original 15-site pilot used the method below. For current passes, follow the [exterior review instructions](tools/dev/README.md#exterior-review-batches).
+
 - The simulator was served from `dist/` and photographed with Playwright and
   Chromium at 1600 × 1000, ten seconds after load, at `?facade=<id>&light=day`
   or `?visit=<id>&light=day`. Headless Chromium on this machine renders through
@@ -26,6 +28,8 @@ below are enough to find any of them again.
   the building centre. Sides with no panorama are named in each entry; Street
   View only exists where the camera went, so building backs and enclosed
   courtyards are often blank.
+
+**Source note example.** Pendleton Hall’s middle Academic Quad entrance, from the public path at 42.2938591, −71.305713, facing northeast (47°). Google Street View, July 2017, shows the diamond-glazed doors recessed behind a pointed stone arch and a flush paved landing. The steps farther east serve a separate door. The recess conceals the interior floor beyond the threshold. [Verified panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95)
 
 ## Named outdoor spaces
 
@@ -521,6 +525,10 @@ checked at all.
 - The College maps a separate accessible approach called “Wheelchair access 39” near the middle of this wing. Its pin falls at approximately (−153.56, −231.20) in the game. The exact secondary threshold still needs a facade reference. [College access map](https://wellesley-college.files.svdcdn.com/production/campus-map/Access_Map_05_22_2026.pdf)
 - North elevation from Central Street. Google’s March 2022 road panorama at 106 MA-135 faces the central gate across the circle. March 2025 northwest and September 2023 northeast panoramas show the outer ranges at an angle. [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38)
 
+**Residence entrances.** Shafer’s main west door now has the shallow stair, green double leaves, two rounds of stone trim, a radial fanlight, an oval stone relief, and the diamond band below the sash. The three treads and recessed threshold share a walking profile. Stair dimensions and colors are scaled estimates. The photograph also shows a copper canopy farther north on the same elevation. The first-floor plan draws a stair and a separate ramp beside that end, and the current College map pins an accessible approach farther along the wing. A closer exterior reference is needed to trace the ramp, threshold and canopy as one route. [College housing photograph](https://www.wellesley.edu/ajax/campus-map/drawer/shafer-hall) · [Joanne Kim’s Shafer photograph](https://thewellesleynews.com/wp-content/uploads/2025/05/Shafer-Outside-2_Joanne-Kim-1200x900.jpeg) · [Shafer first-floor plan, PDF page 162](https://www1.wellesley.edu/sites/default/files/assets/departments/environmentalscience/files/es300-2018-we-cycle.pdf#page=162)
+
+Pomeroy’s first-floor plan places a separate south stair exit on the west wall, near the south end of the wing. Its leaf, frame and grade remain illustrative. The owner supplied July 2017 Street View captures of the south-facing Cazenove and Pomeroy corner entrances and confirmed their identities: each has a sheltered brick-paved loggia, pale round columns, stone-edged arches, a window bank, pendant lamps and a short stair up to a recessed door. The simulator places one at each gallery end and retains Pomeroy’s separate west-facing exit. Exact positions, dimensions and tread counts are estimates; the photographs do not resolve the name stones' positions, which follow the owner's confirmation of the common carved style. Beebe’s photographed arch and three-step approach remain separate. [Pomeroy first-floor plan, PDF page 157](https://www1.wellesley.edu/sites/default/files/assets/departments/environmentalscience/files/es300-2018-we-cycle.pdf#page=157) · [Dacon renovation photographs](https://www.mortarr.com/project/cazenove-hall-wellesley-college/) · [Spring 2025 aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery)
+
 **Viewpoint compared:** `?facade=beebe-hall` and `?facade=cazenove-hall`. Note that `?visit=hazard-quadrangle` lands the camera immediately behind a large tree that fills the right half of the frame; it is not a usable portrait of the Quad.
 
 **Differences, biggest first**
@@ -594,3 +602,31 @@ Two buildings need better references before anyone models them: **Global
 Flora**, where no current photograph could be found at all, and the **Science
 Center**, where only the architect's own photographs of two elevations exist.
 And the **column count at Clapp Library** remains unsettled.
+
+## Walking patrol findings, December 2
+
+Compared public player-eye views and the same viewpoints on main. The public build advanced during the patrol. These observations were visible on both.
+
+**Green Hall and Founders.** The Quad dormers and mullions are present. The dormer windows should run taller across the eaves with transoms, more deeply recessed stone lights and a continuous carved band. The simulator splits the lights around a broad pale panel. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45)
+
+**Houghton Memorial Chapel.** The west walk should climb a broad stair with a central handrail. The model meets the gable door over a shallow lip. On the east flank the high paired arch lights sit over a separate lower window group. The east gable door is close to grade. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80)
+
+**Wellesley College Club.** The north wing is about 4 m short and should have two tiers of individually framed sash windows. The separate eastern entrance is recessed below a concrete frame and balcony. A lakeside view still needs to establish where the terrace paving meets the building. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90)
+
+**Physical Plant.** The north-drive apron has an open-air equipment yard behind a low brick screen. The taller brick plant behind it is a separate enclosed volume. A July 2017 ground view establishes the screen and paving. The 2025 orthophoto establishes the later equipment footprint. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=Zup6h7pSjYvd2Iji_5Vfsg&heading=180&pitch=0&fov=90)
+
+**Jewett Arts Center.** The central underpass is traversable. The photographed side flights rise on either side to the glazed gallery landing. Both flights are missing, and triangular faces interrupt the left brick retaining wall on the lower approach. The gallery’s own photograph resolves the steps where Street View has no matching view. [Jewett Art Gallery photograph](https://www.flickr.com/photos/jewettgallery/4505101257/)
+
+**Child Study Center (Page School).** The northwest pedimented entrance opens directly onto simulated lawn. The real paved walk bends to shallow stone steps beneath a glazed transom. Check the modeled east entrance independently before changing its destination. [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90)
+
+**Wellesley Community Children’s Center.** The curved walk between the playgrounds reaches a white-railed porch stair on a gray building. In the model this approach ends at lawn and a window. The west block also projects about 2–3 m into the play yard, and the north wing extends about 3 m farther east in the aerial. [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90) · [2025 west yard](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/20/388090/316613) · [2025 north wing](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/20/388090/316614)
+
+**Tower Court, Claflin and Severance.** The north carriage entrance has a solid limestone bay projecting 0.73 m beyond its collision boundary. A walker can enter the visible stone. Give the bay an accurate outline while keeping the covered route open. The worst recorded sill burial is 1.36 m at Severance and 0.98 m on Claflin’s west flank. Recheck these on the new terrain. The sundial, dormer rows and individual lakeside columns are already present. The owner's head-on snow photograph and the restoration contractor's courtyard and roof views show a deep three-part open crown with tall stone mullions and short stepped end piers. The courtyard face now replaces the shallow rail and oversized foreground roof blocks with that screen and corrects the upper window mullions; the rear stair-house is retained. Screen details and dimensions remain estimates. [Restoration photographs, p. 3](https://stoneandlime.com/wp-content/uploads/2023/10/30-Wellesley-College-Tower-Court-Renovations-4.pdf#page=3) [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60) · [Residence hall elevations](https://www.hoffarch.com/project/wellesley-college-residence-halls/)
+
+**East Lodge.** From Washington Street the fieldstone gable has a rounded top and projecting coping. A carved dormer sits above the three-light bay. The campus approach shows a two-opening porch with a turned central support, a left-hand door and a shallow stone step. Both approaches can be modeled from the existing public views. The back elevation is obscured. [Washington Street, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&pano=SJHN31w4srXWIiwGAKA0Jg&heading=280&pitch=0&fov=90) · [Campus approach, July 2017](https://www.google.com/maps/@?api=1&map_action=pano&pano=wPW0WdgXu9MdYiSjAjdUCQ&heading=85&pitch=0&fov=90)
+
+**Weaver House.** The model has the raised portico and entrance steps. On its west side a straight concrete ramp with rails should share the portico landing. The simulated walk lies below it and ends at lawn. The drive view also shows two projecting upper bays with hipped roofs. [Ramp from campus](https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90) · [Portico from the drive](https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90)
+
+**Bates, Freeman and McAfee.** Two lower Bates east sills sit 0.85 m below the modeled soil. The real wall has a stone plinth and a narrow planted terrace. Check those sills after the terrain update. Freeman’s courtyard lacks the green door at the stair tower and the fork in the paving. McAfee’s canopy is already open with a solid back wall. [Wellesley College, October 20, 2017, Bates exterior](https://wellesley-college.transforms.svdcdn.com/production/components/CPA_20171020_ACH_Bates_0854.jpg?w=1220&h=814&q=90&auto=format&fit=min&dm=1709139074&s=b0f049413980b6004ec128eaa0a2a755)
+
+**French House and its carriage house.** A shared paved forecourt reaches the French House portico and the neighboring carriage house. The simulator shows lawn before the portico and a blank wall at the carriage house approach. The road panorama resolves the hipped roof, upper sash and tall carriage opening. The entrance used by residents still needs verification. [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90)

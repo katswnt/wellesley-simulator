@@ -44,7 +44,7 @@ export const exteriorLookouts={
   "munger-hall":[-39.5,-250.2,-46.7,-273.5,-0.12],
   "nehoiden-golf-house":[484,483,468.6,458.5,-0.065],
   "nehoiden-house":[889.2,994.5,888.8,975.16,-0.05],
-  "pendleton-east":[-7,-36,11,-65,-0.14],
+  "pendleton-east":[-3,-41,-12,-76,-0.12],
   "pendleton-west":[-62,-95.85,-73.08,-96.95,-0.3],
   "physical-plant":[-284.08,-41.1,-250.08,-81.97,-0.02],
   "pomeroy-hall":[-163.7,-219.8,-146.82,-267.05,-0.05],

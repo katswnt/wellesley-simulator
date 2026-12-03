@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as THREE from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {createGame} from '../dist/game.js';
+import {jumpSpeed} from '../dist/jump-physics.js';
 import {createMapGame} from '../dist/walk-map.js';
 
 function browser() {
@@ -101,7 +102,7 @@ test('one ordinary jump: a second press in the air and a held key add nothing', 
   game.start({x:125,z:30,yaw:Math.PI});
   let peak=0;
   const air=frames=>{for(let i=0;i<frames;i++){advance(game,1);peak=Math.max(peak,game.state.y);}};
-  key('keydown','Space');assert.ok(game.state.airborne);assert.equal(game.state.vy,6.6);
+  key('keydown','Space');assert.ok(game.state.airborne);assert.equal(game.state.vy,jumpSpeed);
   air(8);const rising=game.state.vy;
   key('keyup','Space');key('keydown','Space');assert.equal(game.state.vy,rising,'no second jump');
   game.jump();assert.equal(game.state.vy,rising);

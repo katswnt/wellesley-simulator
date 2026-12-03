@@ -1,4 +1,6 @@
-import {jewettStair,jewettStairBarrier,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
+import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
+import {shaferQuadEntrance,shaferWall} from './quad-plan.js';
+import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
 import {contains} from './campus-passages.js';
@@ -129,6 +131,12 @@ campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
   [-.1,47.25,0],[.55,47.25,0],[1.55,46.80,3],[1.90,null,0]
 ],{surface:'#c6bba7',sides:'#a39784'}));
 
+// The College's west elevation shows three pale steps to the arched Shafer door.
+export const shaferQuadStair=flight('Shafer Quad doorway',shaferWall,shaferQuadEntrance.door[1],-1,0,shaferStairWidth,[
+  [-.15,shaferThreshold-.025,0],[.53,shaferThreshold-.025,0],[1.53,46.28,3],[2.10,null,0]
+],{cut:true,surface:'#b8afa0',sides:'#8f8579'});
+campusStairs.push(shaferQuadStair);
+
 // The broad north landing joins the two ends of the mapped chapel walk.
 // The 2025 state aerial locates the paving. Riser count and levels are estimated
 // from the street photographs and DEM. Outer ends meet the existing paths.
@@ -151,6 +159,9 @@ export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
   const near=p.rows[0][0],far=p.rows.at(-1)[0],w=p.width/2;
   return [point(p,near,-w),point(p,far,-w),point(p,far,w),point(p,near,w)];
 });
+const shaferPlanPoint=(distance,side)=>point(shaferQuadStair,distance,side*shaferStairWidth/2);
+export const shaferStairPlan=[shaferPlanPoint(0,-1),shaferPlanPoint(2.1,-1),shaferPlanPoint(2.1,1),shaferPlanPoint(0,1)];
+export const shaferTreadLines=[.53,.53+1/3,.53+2/3,1.53].map(d=>[shaferPlanPoint(d,-1),shaferPlanPoint(d,1)]);
 export const foundersTerraceStairPlan=(()=>{
   const p=foundersTerraceStair,w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
   return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
@@ -166,6 +177,7 @@ export const foundersTerraceTreads=Array.from({length:20},(_,i)=>{
   const p=foundersTerraceDoorStair,s=i*(doorRun-1.1)/9,w=p.width/2;
   return [point(p,s,-w),point(p,s,w)];
 }));
+const foundersRailRise=.93,foundersRailCap=.03;
 export const foundersTerraceRails=[-1,1].map(side=>{
   const p=foundersTerraceStair,w=side*p.width/2;
   return [point(p,0,w),point(p,14.4,w)];
@@ -178,17 +190,35 @@ export const towerLakeTreads=Array.from({length:22},(_,i)=>{
   const p=towerLakeStair,s=2.6+i*(13.9-2.6)/22,w=p.width/2;
   return [point(p,s,-w),point(p,s,w)];
 });
-export const towerLakeRails=[-3.18,0,3.18].map(v=>[point(towerLakeStair,2.6,v),point(towerLakeStair,13.9,v)]);
-export function towerLakeBarrier(ground,x,z,feet=-Infinity,margin=.25){
+const towerRailOffsets=[-3.18,0,3.18],towerRailRise=.94,towerRailCap=.026;
+export const towerLakeRails=towerRailOffsets.map(v=>[point(towerLakeStair,2.6,v),point(towerLakeStair,13.9,v)]);
+const towerLakeIncline=s=>47.40+(43.31-47.40)*clamp((s-2.6)/(13.9-2.6),0,1);
+function towerLakeRailTopAt(x,z,margin=.25){
   const p=towerLakeStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
-  if(s>=2.5&&s<=14.1&&[-3.18,0,3.18].some(line=>Math.abs(v-line)<.055+margin)
-    &&feet<campusStairHeight(ground,x,z)+.96)return true;
+  if(s>=2.5&&s<=14.1&&towerRailOffsets.some(line=>Math.abs(v-line)<.055+margin))
+    return towerLakeIncline(s)+towerRailRise+towerRailCap;
+  return -Infinity;
+}
+export function towerLakeLandingBarrier(x,z,feet=-Infinity,margin=.25){
   if(Math.abs(x+273)<.2+margin&&z>=138.6-margin&&z<=143.1+margin&&feet<43.72)return true;
   return towerLakePosts.some(([px,pz])=>Math.abs(x-px)<.18+margin&&Math.abs(z-pz)<.18+margin&&feet<44.76);
 }
-export function foundersTerraceRailAt(x,z){
+function foundersRailHeight(ground,s,v){
+  return campusStairHeight(ground,...point(foundersTerraceStair,s,v));
+}
+function foundersRailTopAt(ground,x,z){
   const p=foundersTerraceStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
-  return s>=0&&s<=14.4&&Math.abs(Math.abs(v)-p.width/2)<.16;
+  if(s<0||s>14.4||Math.abs(Math.abs(v)-p.width/2)>.24)return -Infinity;
+  const rail=clamp(s,0,14),start=Math.floor(rail),t=rail-start;
+  const railV=Math.sign(v)*(p.width/2-.08);
+  return (1-t)*foundersRailHeight(ground,start,railV)+t*foundersRailHeight(ground,start+1,railV)+foundersRailRise+foundersRailCap;
+}
+// A player descending onto a rail or coping can land at its top. A walker
+// approaching its side still has to clear the full height before entering.
+export function stairGuardTop(ground,x,z){
+  if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
+  if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
+  return jewettStairGuardTop(x,z);
 }
 function at(x,z) {
   for(const p of campusStairs){
@@ -199,7 +229,7 @@ function at(x,z) {
 }
 export const campusStairPaving=(x,z)=>mungerCourtPaving(x,z)||at(x,z)!==null;
 export function stairBarrier(ground,x,z,feet=-Infinity) {
-  if(jewettStairBarrier(x,z,feet)||towerLakeBarrier(ground,x,z,feet))return true;
+  if(feet<stairGuardTop(ground,x,z)||towerLakeLandingBarrier(x,z,feet))return true;
   for(const p of campusStairs){
     if(p===towerLakeLanding&&x>-270.4&&x<-267.6&&z>142.45)continue;
     const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
@@ -207,7 +237,6 @@ export function stairBarrier(ground,x,z,feet=-Infinity) {
     const q=point(p,s,Math.sign(v)*(p.width/2-.02));
     const walked=campusStairHeight(ground,...q),land=ground(x,z);
     if(p===wang && s<6.6 && feet<walked+.88)return true;
-    if(p===foundersTerraceStair&&s>=0&&s<=14.4&&feet<walked+.90)return true;
     if(p.cut && Math.abs(walked-land)>.48 && feet<Math.max(walked,land)-.15)return true;
   }
   return false;
@@ -226,7 +255,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -352,7 +381,7 @@ export function addCampusStairs(batch,ground) {
       // Fine iron rails frame the photographed stone treads.
       const iron='#363d3a',sideOffsets=[-half+.08,half-.08];
       const location=(s,v,up=0)=>{
-        const [x,z]=point(p,s,v);return [x,campusStairHeight(ground,x,z)+up,z];
+        const [x,z]=point(p,s,v);return [x,foundersRailHeight(ground,s,v)+up,z];
       };
       for(const v of sideOffsets){
         for(let s=0;s<=14;s+=2){
@@ -360,30 +389,29 @@ export function addCampusStairs(batch,ground) {
           batch.quad(location(s,v-dv,.03),location(s,v+dv,.03),location(s,v+dv,.92),location(s,v-dv,.92),iron);
           batch.quad([foot[0]-.027,foot[1],foot[2]],[foot[0]+.027,foot[1],foot[2]],[head[0]+.027,head[1],head[2]],[head[0]-.027,head[1],head[2]],iron);
         }
-        for(const up of [.55,.93])for(let s=0;s<14;s+=1){
+        for(const up of [.55,foundersRailRise])for(let s=0;s<14;s+=1){
           const a=location(s,v,up),b=location(s+1,v,up);
-          batch.quad([a[0]-.03,a[1]-.03,a[2]],[b[0]-.03,b[1]-.03,b[2]],
-            [b[0]+.03,b[1]+.03,b[2]],[a[0]+.03,a[1]+.03,a[2]],iron);
+          batch.quad([a[0]-.03,a[1]-foundersRailCap,a[2]],[b[0]-.03,b[1]-foundersRailCap,b[2]],
+            [b[0]+.03,b[1]+foundersRailCap,b[2]],[a[0]+.03,a[1]+foundersRailCap,a[2]],iron);
         }
       }
     }
     if(p===towerLakeStair){
       const iron='#343938',stone='#6c706b',cap='#959a91';
       const height=(s,v)=>{const xy=point(p,s,v);return campusStairHeight(ground,...xy);};
-      const incline=s=>47.40+(43.31-47.40)*Math.max(0,Math.min(1,(s-2.6)/(13.9-2.6)));
-      const railPoint=(s,v,up)=>{const [x,z]=point(p,s,v);return [x,incline(s)+up,z];};
+      const railPoint=(s,v,up)=>{const [x,z]=point(p,s,v);return [x,towerLakeIncline(s)+up,z];};
       // Three separate handrails make the broad photographed flight usable
       // from either side. The outer pair stands just inside the cheek walls.
-      for(const v of [-3.18,0,3.18]){
+      for(const v of towerRailOffsets){
         for(let s=2.6;s<=13.9;s+=1.5){
-          const [x,z]=point(p,s,v),foot=[x,height(s,v)+.05,z],b=railPoint(s,v,.94);
+          const [x,z]=point(p,s,v),foot=[x,height(s,v)+.05,z],b=railPoint(s,v,towerRailRise);
           batch.quad([foot[0]-.028,foot[1],foot[2]],[foot[0]+.028,foot[1],foot[2]],
             [b[0]+.028,b[1],b[2]],[b[0]-.028,b[1],b[2]],iron);
         }
         for(let s=2.6;s<13.9;s+=.65){
-          const e=Math.min(s+.65,13.9),a=railPoint(s,v,.94),b=railPoint(e,v,.94);
-          batch.quad([a[0]-.034,a[1]-.026,a[2]],[b[0]-.034,b[1]-.026,b[2]],
-            [b[0]+.034,b[1]+.026,b[2]],[a[0]+.034,a[1]+.026,a[2]],iron);
+          const e=Math.min(s+.65,13.9),a=railPoint(s,v,towerRailRise),b=railPoint(e,v,towerRailRise);
+          batch.quad([a[0]-.034,a[1]-towerRailCap,a[2]],[b[0]-.034,b[1]-towerRailCap,b[2]],
+            [b[0]+.034,b[1]+towerRailCap,b[2]],[a[0]+.034,a[1]+towerRailCap,a[2]],iron);
         }
       }
       // Low retained stone flanks the treads; its bottom follows the actual
@@ -393,7 +421,7 @@ export function addCampusStairs(batch,ground) {
         const [ax,az]=point(p,s,v),[bx,bz]=point(p,e,v);
         const [cx,cz]=point(p,s,w),[dx,dz]=point(p,e,w);
         const a=[ax,ground(ax,az)-.12,az],b=[bx,ground(bx,bz)-.12,bz];
-        const ya=incline(s)+.50,yb=incline(e)+.50;
+        const ya=towerLakeIncline(s)+.50,yb=towerLakeIncline(e)+.50;
         batch.quad(a,b,[bx,yb,bz],[ax,ya,az],stone);
         batch.quad([ax,ya,az],[bx,yb,bz],[dx,yb, dz],[cx,ya,cz],cap);
       }
