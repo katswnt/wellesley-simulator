@@ -35,6 +35,7 @@ import {longfellowBasinContains} from './longfellow-basin.js';
 import {addGolfCourse} from './golf-course-3d.js';
 import {addSportGrounds} from './sport-courts.js';
 import {onSportGround} from './sport-ground-site.js';
+import {sportBarrier} from './sport-barriers.js';
 import * as T from './vendor/three.module.min.js';
 import { geo } from './map-data.js';
 import { Grid, contains, edgeDistance, extent, foot } from './landscape-kit.js';
@@ -155,6 +156,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
   }
   function solid(x,z,margin=walkingClearance,feet) {
     if(slater.barrier(x,z,feet)||ridgewayEntryBarrier(x,z,feet))return true;
+    if(sportBarrier(x,z,feet,ground))return true;
     if(clubBridgeBarrier(x,z,margin,feet)||batesCourtyardBarrier(x,z,margin,feet)||acornsTerraceBarrier(x,z,feet,ground)||harambeeEntryBarrier(x,z,feet,ground)||dowerPorchBarrier(x,z,feet,ground)||garageEntryBarrier(x,z,feet)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet,ground)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin)||mcafeePierBarrier(x,z,margin))return true;
     if(x> -321&&x< -271&&z>149&&z<166&&spoonholders.some(site=>
       site.railAt(x,z)&&(feet??-Infinity)<hAt(...site.a)+1.24))return true;
