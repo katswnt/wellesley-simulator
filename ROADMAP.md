@@ -148,6 +148,39 @@ Starts when Phase 1 is complete.
 - [ ] Kat's dorm rooms in Beebe Hall, across the different years. Room numbers and photographs to come from Kat.
 - [ ] The rare books room and the archives in Clapp Library.
 
+## Later
+
+Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each is planned when its turn comes.
+
+### On the lake
+
+- [ ] Crew shells rowing on Lake Waban.
+- [ ] Rowing as something the visitor does: a crew rowing mechanic.
+
+### The explorer and getting around
+
+- [ ] Class colour. A visitor picks a way to show their class year's colour: purple, yellow, green or red.
+- [ ] More hair styles (also in the walker's next pass, above).
+- [ ] More speed options than there are now.
+- [ ] A navigation display: where a chosen place is and how to walk there.
+- [ ] Place labels while walking. A small building's name appears only when the explorer is almost touching it. Rework when a name shows, so it depends on what is in view and how near, not on one fixed distance.
+
+### People and animals
+
+- [ ] Multiplayer: visitors see one another on campus. (It was removed in December 2026 with the copied code; this would be the project's own.)
+- [ ] Professors and other students on campus.
+- [ ] Townies among them, who shout at the explorer for running past.
+- [ ] More flora and fauna.
+
+### The carillon
+
+- [ ] Playable by anybody. The playing console under Campus systems is the first step.
+
+### From visitors
+
+- [ ] Photograph submissions. A way for people to send photographs of Wellesley for modelling, dorm rooms included: send a picture of your room and say where it is, and it gets modelled and made visitable. Needs a decision on where submissions go, since the site has no server or accounts, and on consent for using each photograph as a modelling reference. No submitted photograph ships in the site.
+- [ ] Reports of inaccuracies and bugs, sent from inside the simulator with the place the visitor is standing.
+
 ## Repository fixes
 
 Found in the December 2026 review. These are defects in what exists today, separate from new features.
@@ -168,6 +201,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Rough edges
 
 - [ ] The graphics quality choice is not saved between visits.
+- [ ] Paving drawn over paving. Where walks, roads and a forecourt meet, each is drawn as its own strip, so wedges of one colour lie across another and the kerb of one path cuts through the next. Seen on the forecourt east of Clapp Library. Join the surfaces where they meet.
 - [ ] The sound button appears only on the atlas screen, and only above 700 px width.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
@@ -183,6 +217,7 @@ To add when the place each one belongs to is built.
 
 - [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
 - [ ] The 9¾ passage with the trans flag. Probably out the back of Green Hall; Kat has photographs.
+- [ ] Kat's white dog, somewhere on campus.
 - [ ] The rare books room and the archives in Clapp Library.
 - [x] The carillon plays "America the Beautiful" (words by Katharine Lee Bates, class of 1880). The melody was written out from memory and has not been checked by ear.
 
