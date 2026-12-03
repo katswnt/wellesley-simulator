@@ -25,9 +25,22 @@ function positionVarying(shader) {
 // The hills begin on a ring every 15 m around the edge of the campus ground. That ground is
 // drawn at several levels of detail, so the two edges agree at the ring's own vertices and
 // differ a little between them. An apron slopes down and inward under the ground from the
-// ring, and the edge tiles hang a skirt, so neither edge shows a gap.
-const seamSpacing=15,seamDrop=3;
-function buildHorizon(scene,grid) {
+// ring, and the edge tiles hang a skirt, so neither edge shows a gap. Both reach a metre
+// further than the ground ever stands from the straight edge between two ring vertices.
+const seamSpacing=15;
+function seamDepth(grid) {
+  const {x,z,step,cols,rows}=grid,width=(cols-1)*step,depth=(rows-1)*step;
+  let worst=0;
+  for(const [ox,oz,dx,dz,length] of [[x,z,1,0,width],[x,z+depth,1,0,width],[x,z,0,1,depth],[x+width,z,0,1,depth]]) {
+    const n=Math.max(1,Math.round(length/seamSpacing)),at=d=>gridSample(grid,ox+dx*d,oz+dz*d);
+    for(let d=0;d<=length;d+=step) {
+      const i=Math.min(n-1,Math.floor(d*n/length)),a=i*length/n,b=(i+1)*length/n;
+      worst=Math.max(worst,Math.abs(at(a)+(at(b)-at(a))*(d-a)/(b-a)-at(d)));
+    }
+  }
+  return Math.ceil(worst)+1;
+}
+function buildHorizon(scene,grid,seamDrop) {
   const width=(grid.cols-1)*grid.step, depth=(grid.rows-1)*grid.step;
   const corners=[[grid.x,grid.z],[grid.x+width,grid.z],
     [grid.x+width,grid.z+depth],[grid.x,grid.z+depth]];
@@ -348,7 +361,7 @@ export function buildTerrain(scene,geo) {
   stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
-  const tiles=groundTiles(grid,seamDrop+1);
+  const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
   const touches=(b,[west,north,east,south])=>b.min.x<=east&&b.max.x>=west&&b.min.z<=south&&b.max.z>=north;
   function draw(tile,level) {
     const geometry=tileGeometry(grid,tile,level);
@@ -390,7 +403,7 @@ export function buildTerrain(scene,geo) {
     const patch=new T.Mesh(geometry,localLawn);
     patch.name='Founders measured south bank';patch.receiveShadow=true;scene.add(patch);
   }
-  buildHorizon(scene,grid);
+  buildHorizon(scene,grid,seamDrop);
 
   const surfacePositions=[];
   for(const lake of geo.water) {
@@ -427,6 +440,6 @@ export function buildTerrain(scene,geo) {
   const waterMesh=new T.Mesh(waterGeometry,waterMaterial);
   waterMesh.name='Lake Waban and campus ponds'; waterMesh.receiveShadow=true; scene.add(waterMesh);
   // update takes the camera so that the ground near it is drawn in full; without one the tiles stay as they are.
-  return {groundHeight,waterAt,waterSample,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,
+  return {groundHeight,waterAt,waterSample,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,
     tiles,update:(elapsed,camera)=>{time.value=elapsed;if(camera)refine(camera.position);}};
 }
