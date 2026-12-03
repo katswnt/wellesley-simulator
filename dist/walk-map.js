@@ -33,6 +33,7 @@ import {bikeControls} from './bike-input.js';
 import {lanternSites} from './lantern-sites.js';
 import {entranceInlay} from './entrance-inlay.js';
 import {campusSculptures} from './sculpture-sites.js';
+import {batesCourtyard,batesCourtyardApproach,batesCourtyardBarrier,batesCourtyardGuards,batesCourtyardPlanter,batesKitchenProjection,batesTableFootprints} from './bates-courtyard-site.js';
 import {persephoneBlocks} from './bates-persephone-site.js';
 import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorchOutline} from './east-lodge-site.js';
 import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha-site.js';
@@ -107,6 +108,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const harambeeRails=harambeeRailPlan.map(points=>makePath(points,false));
   const dowerEntry=dowerPorchMap.map(poly=>feature({poly}));
   const dowerTreads=dowerPorchTreads.map(points=>makePath(points,false));
+  const batesDeck=feature({poly:batesCourtyard});
+  const batesPaving=feature({poly:batesCourtyardApproach});
+  const batesServiceRoof=feature({poly:batesKitchenProjection});
+  const batesGuardLines=batesCourtyardGuards.map(points=>makePath(points,false));
+  const batesFixtures=[batesCourtyardPlanter,...batesTableFootprints].map(poly=>feature({poly}));
   const acornsEntry=acornsTerraceMap.map(poly=>feature({poly}));
   const acornsTreads=acornsTerraceTreads.map(points=>makePath(points,false));
   const acornsRails=acornsTerraceRails.map(points=>makePath(points,false));
@@ -162,7 +168,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz){
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!jewettStairBarrier(px,pz)&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!jewettStairBarrier(px,pz)&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
@@ -313,6 +319,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
         ctx.strokeStyle=outline?p.edge:isPaintshopBoardwalk(r)?'#9a8166':trail?p.path:p.road;
         ctx.lineWidth=Math.max(1,r.width)+(outline?.85:0);ctx.stroke(r.path);
       }
+    }
+    if(visible(batesDeck)){
+      ctx.fillStyle=p.roof;ctx.fill(batesServiceRoof.path);
+      ctx.fillStyle=p.road;ctx.fill(batesPaving.path);
+      ctx.fillStyle=p.path;ctx.fill(batesDeck.path);
+      ctx.fillStyle=p.edge;for(const shape of batesFixtures)ctx.fill(shape.path);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.33;
+      for(const rail of batesGuardLines)ctx.stroke(rail);
     }
     if(stoneDavisEntry.some(visible)){
       ctx.fillStyle=p.road;

@@ -1,0 +1,71 @@
+import {contains,edgeDistance,foot} from './landscape-kit.js';
+
+// The kitchen roof doubles as the Bates courtyard. The spring 2025 aerial
+// locates the paving and furnishings. USGS 2021 returns establish the grades.
+const northwest=[410.8,107.2], northeast=[430.5,106.8];
+const southeast=[432.0,130.4], southwest=[411.4,131.1];
+export const batesCourtyard=[northwest,northeast,southeast,southwest];
+export const batesCourtyardLevel=47.56;
+export const batesCourtyardParapets=[[southwest,northwest],[northwest,northeast]];
+export const batesKitchenProjection=[[417.5,94.7],[423.2,94.7],[423.8,107.0],[417.8,107.1]];
+export const batesKitchenRoofLevel=46.67;
+
+// The turnaround connects to the deck along its east side. The west and north
+// edges overlook the lower kitchen service level.
+const approachWidth=14;
+const approachEast=p=>[p[0]+approachWidth,p[1]];
+export const batesCourtyardApproach=[northeast,approachEast(northeast),approachEast(southeast),southeast];
+export const batesApproachCurb=[northeast,approachEast(northeast)];
+export const batesCourtyardGuards=[...batesCourtyardParapets,batesApproachCurb];
+
+export const batesCourtyardTables=[
+  {x:420.5,z:111.1,angle:0},
+  {x:416.9,z:115.6,angle:-.36},
+  {x:426.8,z:117.5,angle:.15},
+  {x:422.7,z:126.5,angle:Math.PI/2}
+];
+export const batesCourtyardPlanter=[[422.3,107.9],[425.6,107.9],[425.6,110.7],[422.3,110.7]];
+
+export function batesTablePoint({x,z,angle},u,v){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  return [x+c*u+s*v,z-s*u+c*v];
+}
+
+export const batesTableFootprints=batesCourtyardTables.map(table=>
+  [[-1.08,-.80],[1.08,-.80],[1.08,.80],[-1.08,.80]].map(([u,v])=>batesTablePoint(table,u,v)));
+
+const nearCourtyard=(x,z)=>x>=409&&x<=447&&z>=94&&z<=132;
+export function batesCourtyardPaving(x,z) {
+  return nearCourtyard(x,z)&&(contains(batesCourtyard,x,z)||contains(batesCourtyardApproach,x,z));
+}
+
+export function batesApproachHeight(x,z,ground) {
+  const station=(z-northeast[1])/(southeast[1]-northeast[1]);
+  const eastEdge=northeast[0]+(southeast[0]-northeast[0])*station;
+  const across=Math.max(0,Math.min(1,(x-eastEdge)/approachWidth));
+  // Meet the existing turnaround at its far side while staying near the
+  // measured parking grade immediately beside the courtyard.
+  const height=batesCourtyardLevel-.42*across;
+  const base=ground(x,z);
+  const blend=1-across**6;
+  return Math.max(base,base+(height-base)*blend);
+}
+
+export function batesCourtyardHeight(x,z,ground) {
+  if(!nearCourtyard(x,z))return null;
+  if(contains(batesCourtyard,x,z))return batesCourtyardLevel;
+  if(contains(batesCourtyardApproach,x,z))return batesApproachHeight(x,z,ground);
+  return null;
+}
+
+export function batesCourtyardBarrier(x,z,margin=.35,feet=batesCourtyardLevel) {
+  if(!nearCourtyard(x,z))return false;
+  if(contains(batesCourtyard,x,z)&&feet<batesCourtyardLevel-.35)return true;
+  if(contains(batesKitchenProjection,x,z)||edgeDistance(batesKitchenProjection,x,z)<margin)return true;
+  if(batesCourtyardGuards.some(([a,b])=>{
+    const [u,v]=foot(x,z,a,b);
+    return Math.hypot(x-u,z-v)<.12+margin;
+  }))return true;
+  return [batesCourtyardPlanter,...batesTableFootprints].some(poly=>
+    contains(poly,x,z)||edgeDistance(poly,x,z)<margin);
+}
