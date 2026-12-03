@@ -58,7 +58,7 @@ Still open:
 
 - [x] Checked shoe contact on level ground, slopes, crossings and bridge decks. Across 32 directional walking and cycling checks, sampled walking soles dipped at most 6 mm into these surfaces after the Clapp and Weston fixes. The hoop race starts on Tupelo Lane on keyboard and touch. A separate check on all three Houghton approaches measured the same 6 mm walking tolerance.
 - [x] Corrected the three flagged roof regressions at Fiske House, Schneider Center and lakeside structure 35. Checked entry through the eight lawn-side Cazenove–Pomeroy arches and walking along the covered gallery.
-- [x] Verify the arcade from Central Street. The March 2022 Google road panorama shows the green central gate with an open pedestrian door, paired windows along the brick wings and the separate drop-off loop. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38)
+- [x] Verify the arcade from Central Street. The March 2022 road panorama shows the green central gate and pedestrian door, paired windows along the brick wings and the separate drop-off loop. The owner confirms the arcade path is at grade and the green exit is a door; its two faces now link by an explicit crossing action without an invented tunnel. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38)
 - [x] Added a low coiled bun to the explorer designer and checked it during a walk and with a winter hat.
 
 ### Exterior fixes from the photo reviews
