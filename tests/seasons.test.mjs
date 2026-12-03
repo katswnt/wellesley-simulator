@@ -6,6 +6,12 @@ import {createCampusClock,readObservation,windSway} from '../dist/campus-time.js
 import {seasonalFoliage,treeAppearance} from '../dist/survey-trees.js';
 import {evergreenAt,evergreenMask} from '../dist/evergreen-mask.js';
 import {limitTreeInstances} from '../dist/tree-instance-culling.js';
+import * as T from '../dist/vendor/three.module.min.js';
+import {geo} from '../dist/map-data.js';
+import {buildTerrain,iceMargin} from '../dist/terrain.js';
+import {groundTint,tintTurf,turfTint} from '../dist/season-tint.js';
+import {addGolfCourse} from '../dist/golf-course-3d.js';
+import {createUnderwater} from '../dist/underwater.js';
 
 const near=(value,expected,slack)=>assert.ok(Math.abs(value-expected)<=slack,value+' is not within '+slack+' of '+expected);
 const progressOn=(month,day)=>(dayOf(month,day)-.5)/365;
@@ -248,4 +254,133 @@ test('whatever is kept for each tree instance moves with it when instances are c
     assert.equal(colors[i*3],tree);assert.equal(slots[i],tree);near(leaf[i],tree/10,1e-6);
   }
   assert.deepEqual([...slots.slice(0,3)].sort(),[3,4,5]);
+});
+
+// The summer lawn in linear light: the meadow's mid tone under the lawn paint.
+const summerLawn=new T.Color('#9aad68').toArray().map((v,i)=>v*[1.024,1.072,.904][i]);
+const lawnOn=(month,day)=>new T.Color().setRGB(...groundSeason(progressOn(month,day)).lawn.map((v,i)=>v*summerLawn[i]));
+
+test('the winter lawn is dormant and tawny: warm, paler than summer, and neither green nor grey',()=>{
+  for(const [month,day] of [[12,3],[12,25],[1,24],[2,20]]){
+    const lawn=lawnOn(month,day),hsl=lawn.getHSL({}),summer=lawnOn(7,16).getHSL({});
+    // Before any light falls on it the turf is straw: red has caught up with green, and
+    // leads it by deep winter. The warm sun and the dusk then carry it to tawny.
+    assert.ok(lawn.r>lawn.g*.97&&lawn.g>lawn.b,'red has caught up with green on '+month+'/'+day);
+    if(month<3)assert.ok(lawn.r>lawn.g,'red leads on '+month+'/'+day);
+    // Straw sits between orange and yellow-green on the colour wheel.
+    assert.ok(hsl.h>35/360&&hsl.h<64/360,'hue '+Math.round(hsl.h*360)+' on '+month+'/'+day);
+    assert.ok(hsl.s>.22,'not grey: saturation '+hsl.s.toFixed(2));
+    assert.ok(hsl.s<summer.s,'quieter than the summer green');
+    assert.ok(hsl.l>=summer.l,'not darker than summer: no mud');
+  }
+  // In summer the lawn is green: green leads.
+  const summer=lawnOn(7,16);assert.ok(summer.g>summer.r);
+});
+
+test('the terrain takes the season: tints for lawn, meadow and far hills, and ice on the lake in deep winter only',()=>{
+  const scene=new T.Scene(),terrain=buildTerrain(scene,geo);
+  const hills=scene.getObjectByName('Distant wooded hills'),water=scene.getObjectByName('Lake Waban and campus ponds');
+  assert.equal(typeof terrain.setSeason,'function');
+  assert.equal(terrain.lakeIced,false);
+  const open={specular:water.material.specular.getHex(),shininess:water.material.shininess,color:water.material.color.getHex()};
+  // The lawn shader reads the shared tint, so every ground material turns together.
+  const land=scene.getObjectByName('Wellesley campus terrain'),shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+  land.material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.seasonLawn,groundTint.lawn);assert.equal(shader.uniforms.seasonMeadow,groundTint.meadow);
+  assert.match(shader.fragmentShader,/mix\(seasonMeadow,seasonLawn,/);
+  const lake={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+  water.material.onBeforeCompile(lake);
+  assert.ok(lake.uniforms.lakeIced&&lake.uniforms.iceSheet&&lake.uniforms.iceTone);
+  // The ice does not move: nothing in its part of the shader reads the clock.
+  const iceCode=lake.fragmentShader.slice(lake.fragmentShader.indexOf('if(lakeIced>0.)'));
+  assert.ok(iceCode.length>100&&!iceCode.includes('lakeTime'),'no animated shimmer on the ice');
+
+  const winter=groundSeason(progressOn(1,24));
+  terrain.setSeason(winter);
+  assert.equal(terrain.lakeIced,true);assert.equal(lake.uniforms.lakeIced.value,1);
+  assert.deepEqual(groundTint.lawn.value.toArray(),winter.lawn);assert.deepEqual(groundTint.meadow.value.toArray(),winter.meadow);
+  assert.ok(hills.material.color.r>1&&hills.material.color.g<1,'the far hills go tawny with the meadow');
+  assert.ok(water.material.shininess<open.shininess/2,'ice is matte');
+  assert.equal(water.material.color.getHex(),open.color,'the thawed margin keeps the water colour');
+  // Ice is paler than open water.
+  const pale=lake.uniforms.iceTone.value,wet=water.material.color;
+  assert.ok(pale.r+pale.g+pale.b>(wet.r+wet.g+wet.b)*1.8);
+  // The ice is only painted: the lake is still water to a swimmer or a boat.
+  const [x,z]=[-201,535];
+  assert.ok(terrain.waterAt(x,z),'still a lake');
+  assert.ok(terrain.waterSample(x,z,terrain.groundHeight(x,z)).depth>10,'still deep');
+
+  // Early December, when the site opens today: dormant ground, open water.
+  const december=groundSeason(progressOn(12,3));
+  terrain.setSeason(december);
+  assert.equal(terrain.lakeIced,false);assert.equal(lake.uniforms.lakeIced.value,0);
+  assert.ok(groundTint.lawn.value.x>1.1,'the lawn is already dormant');
+  assert.equal(water.material.shininess,open.shininess);assert.equal(water.material.specular.getHex(),open.specular);
+
+  terrain.setSeason(groundSeason(progressOn(7,16)));
+  assert.deepEqual(groundTint.lawn.value.toArray(),[1,1,1]);assert.deepEqual(hills.material.color.toArray(),[1,1,1]);
+  assert.ok(iceMargin.open>=2&&iceMargin.solid>iceMargin.open&&iceMargin.solid<=10,'a thawed margin of a few metres along each shore');
+});
+
+test('fairways, greens and tees turn with the lawn while sand, chalk and cloth keep their colours',()=>{
+  const scene=new T.Scene(),{mesh}=addGolfCourse(scene,()=>0);
+  const shader={uniforms:{},fragmentShader:'#include <color_fragment>'};
+  mesh.material.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.seasonLawn,groundTint.lawn,'the course shares the lawn tint');
+  assert.ok(shader.fragmentShader.includes(turfTint));
+  assert.match(mesh.material.customProgramCacheKey(),/season-turf/);
+  // The rule in turfTint, worked here for the colours the course and courts use.
+  const share=hex=>{const c=new T.Color(hex),lead=c.g-Math.max(c.r,c.b);return T.MathUtils.smoothstep(lead,.03,.1);};
+  for(const turf of ['#93b25c','#a6bf6a','#9cb964','#b1c97a','#bfd387','#a4bd6c','#7f9852'])assert.equal(share(turf),1,turf+' is turf');
+  for(const other of ['#d9c493','#e4d2a6','#efe6cf','#c9503c','#5d4a3a','#fbf3dc','#f4efe0','#b9694c'])assert.equal(share(other),0,other+' is not turf');
+  // An earlier shader patch on the same material is kept.
+  let called=0;const material=new T.MeshLambertMaterial({vertexColors:true});
+  material.onBeforeCompile=()=>{called++;};
+  tintTurf(material).onBeforeCompile({uniforms:{},fragmentShader:'#include <color_fragment>'});
+  assert.equal(called,1);
+});
+
+test('under the ice the surface from below is an even, still roof',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera();
+  let iced=false;
+  const world={scene,camera,waterSample:()=>({surface:10,bed:0}),groundHeight:()=>0,get lakeIced(){return iced;}};
+  const view=createUnderwater(world),ceiling=scene.getObjectByName('Water surface from below'),bed=scene.getObjectByName('Lake bed near the diver');
+  camera.position.set(0,8,0);
+  assert.equal(view.update(1),true);assert.equal(ceiling.material.uniforms.iced.value,0);
+  const light=bed.material.uniforms.light.value;
+  iced=true;view.update(2);
+  assert.equal(ceiling.material.uniforms.iced.value,1);
+  assert.ok(bed.material.uniforms.light.value<light,'a little less light comes through the ice');
+  // The ripple is switched off by the ice, whatever the clock says.
+  assert.match(ceiling.material.fragmentShader,/float ripple=\(1\.-iced\)\*/);
+  iced=false;view.update(3);assert.equal(ceiling.material.uniforms.iced.value,0);
+  view.dispose();
+});
+
+test('ground tiles built or redrawn later, at any level of detail, share the season of those on screen',()=>{
+  const scene=new T.Scene(),terrain=buildTerrain(scene,geo),winter=groundSeason(progressOn(1,24));
+  terrain.setSeason(winter);
+  const levels=()=>terrain.tiles.map(tile=>tile.level).join(),before=levels();
+  // Walking onto the Academic Quad redraws the tiles around the walker in finer detail.
+  const camera=new T.PerspectiveCamera();camera.position.set(-70,terrain.groundHeight(-70,-5)+1.7,-5);
+  terrain.update(0,camera);
+  assert.notEqual(levels(),before,'some tiles were redrawn');
+  const materials=new Set(terrain.tiles.map(tile=>tile.mesh.material));
+  materials.add(scene.getObjectByName('Founders measured south bank').material);
+  assert.ok(materials.size>=2&&materials.size<=3,'the whole ground is drawn with a few shared materials');
+  for(const material of materials){
+    const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+    material.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.seasonLawn,groundTint.lawn);assert.equal(shader.uniforms.seasonMeadow,groundTint.meadow);
+    assert.match(shader.fragmentShader,/diffuseColor\.rgb\*=paintTone\*mix\(seasonMeadow,seasonLawn,/);
+  }
+  assert.deepEqual(groundTint.lawn.value.toArray(),winter.lawn);
+  // The far hills and their apron under the ground's edge are one mesh, tinted with the meadow.
+  const hills=scene.getObjectByName('Distant wooded hills');
+  assert.ok(hills.material.color.r>1&&hills.material.color.b>1);
+  // A second look from far away coarsens tiles again and still changes no tint.
+  camera.position.set(5000,400,5000);terrain.update(1,camera);
+  assert.deepEqual(groundTint.meadow.value.toArray(),winter.meadow);
+  terrain.setSeason(groundSeason(progressOn(7,16)));
+  assert.deepEqual(hills.material.color.toArray(),[1,1,1]);
 });

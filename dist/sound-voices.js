@@ -354,6 +354,22 @@ export const voices={
     }
     return level([rumble]);
   }},
+  // Under the lake's surface: a slow, low rumble that swells and sinks, and a bubble rising now and then.
+  deep:{rate:16000,loop:true,facts:{centre:[30,420],seconds:[8,8]},make(random){
+    const rate=this.rate,seconds=8,turns=[1,2,3].map(()=>random()*TAU);
+    const out=endlessHiss(rate,seconds,random,x=>filter(filter(x,rate,'low',140),rate,'low',140));
+    for(let i=0;i<out.length;i++){
+      const t=i/rate;
+      out[i]*=.7+.15*Math.sin(TAU*t/seconds+turns[0])+.1*Math.sin(TAU*2*t/seconds+turns[1])+.05*Math.sin(TAU*3*t/seconds+turns[2]);
+    }
+    level([out]);
+    for(let b=whole(random,3,5);b>0;b--){
+      const f=between(random,260,520),bubble=new Float32Array(Math.round(rate*.09));
+      whistle(bubble,rate,.005,between(random,.04,.07),glide(f,f*1.35),{amp:.07,attack:.004,release:.03});
+      lay(out,bubble,rate,random()*seconds,1,true);
+    }
+    return one(out);
+  }},
   // A commuter train's horn, far off: five horn bells sounding one chord (D sharp, F sharp,
   // G sharp, B and the D sharp above), blown twice, dulled and echoed by the distance.
   horn:{rate:16000,facts:{chord:[311.13,369.99,415.3,493.88,622.25],seconds:[6.5,8.2],notes:[2,2]},make(random){

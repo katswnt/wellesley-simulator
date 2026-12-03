@@ -7,6 +7,7 @@ import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersG
 import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
+import {groundTint as seasonTint,setGroundTint} from './season-tint.js';
 
 const clamp = T.MathUtils.clamp;
 function smooth(a,b,t) {
@@ -92,6 +93,7 @@ function buildHorizon(scene,grid,seamDrop) {
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3)); g.setIndex(indices); g.computeVertexNormals();
   const hills=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   hills.name='Distant wooded hills'; scene.add(hills);
+  return hills;
 }
 
 // Ground tones in map metres, north at the top of the canvas. Each texel is a
@@ -134,6 +136,28 @@ export function paintGround(geo,size=2048) {
   }
   const map=new T.CanvasTexture(cv);
   map.colorSpace=T.NoColorSpace;map.flipY=false;map.anisotropy=4;
+  return map;
+}
+
+// Where ice lies in deep winter: white over each lake and pond, falling to
+// black within a few metres of every shore and island, where the water stays
+// open. Map metres, north at the top, like the ground paint.
+export const iceMargin={open:2.5,solid:7};
+export function paintIce(geo,outlines,size=1024) {
+  if(typeof document==='undefined')return null;
+  const [west,north,east,south]=geo.bounds,k=size/(east-west);
+  const cv=document.createElement('canvas');cv.width=size;cv.height=Math.round((south-north)*k);
+  const g=cv.getContext('2d');
+  if(!g)return null;
+  g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
+  g.setTransform(k,0,0,k,-west*k,-north*k);g.lineJoin=g.lineCap='round';
+  const trace=()=>{g.beginPath();for(const {poly,holes=[]} of outlines)for(const ring of [poly,...holes]){ring.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();}};
+  trace();g.fillStyle='#fff';g.fill('evenodd');
+  // Wider, fainter strokes under a narrow full one ramp the sheet in from the bank.
+  g.strokeStyle='#000';
+  for(const [alpha,reach] of [[.4,iceMargin.solid],[.55,(iceMargin.open+iceMargin.solid)/2],[1,iceMargin.open]]){g.globalAlpha=alpha;g.lineWidth=reach*2;trace();g.stroke();}
+  const map=new T.CanvasTexture(cv);
+  map.colorSpace=T.NoColorSpace;map.flipY=false;
   return map;
 }
 
@@ -346,13 +370,19 @@ export function buildTerrain(scene,geo) {
     shader.uniforms.paintBounds={value:new T.Vector4(left,top,right-left,bottom-top)};
     shader.uniforms.groundTint={value:meadow.map};
     shader.uniforms.tintBounds={value:meadow.bounds};
-    shader.fragmentShader='uniform sampler2D groundPaint;\nuniform vec4 paintBounds;\nuniform sampler2D groundTint;\nuniform vec4 tintBounds;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    // Every tile is drawn with one of three materials that read this shared tint, so a tile
+    // built later, at any level of detail, takes the season of the tiles already on screen.
+    shader.uniforms.seasonLawn=seasonTint.lawn;shader.uniforms.seasonMeadow=seasonTint.meadow;
+    shader.fragmentShader='uniform sampler2D groundPaint;\nuniform vec4 paintBounds;\nuniform sampler2D groundTint;\nuniform vec4 tintBounds;\nuniform vec3 seasonLawn,seasonMeadow;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 p=vCampusPosition.xz;
       ${stairCut}
       vec3 meadow=texture2D(groundTint,(p-tintBounds.xy)/tintBounds.zw).rgb;
       diffuseColor.rgb*=meadow*meadow;
-      diffuseColor.rgb*=texture2D(groundPaint,(p-paintBounds.xy)/paintBounds.zw).rgb*2.;
+      vec3 paintTone=texture2D(groundPaint,(p-paintBounds.xy)/paintBounds.zw).rgb*2.;
+      // Mown lawns and playing fields are the paint's brightest greens: they take
+      // the lawn's season, and the meadow, the wood floor and the marsh the meadow's.
+      diffuseColor.rgb*=paintTone*mix(seasonMeadow,seasonLawn,smoothstep(1.03,1.08,paintTone.g));
       float mottling=sin(p.x*.66+p.y*.39+sin(p.y*.81))*sin(p.y*.59-p.x*.22);
       float grass=sin(p.x*4.1+p.y*3.8)*sin(p.x*2.9-p.y*4.8);
       float distanceFade=1.-smoothstep(15.,130.,length(cameraPosition-vCampusPosition));
@@ -406,12 +436,13 @@ export function buildTerrain(scene,geo) {
     const patch=new T.Mesh(geometry,localLawn);
     patch.name='Founders measured south bank';patch.receiveShadow=true;scene.add(patch);
   }
-  buildHorizon(scene,grid,seamDrop);
+  const hills=buildHorizon(scene,grid,seamDrop);
 
-  const surfacePositions=[];
+  const surfacePositions=[],shores=[];
   for(const lake of geo.water) {
-    const y=waterSample.levels.get(lake);
-    for(const t of triangles(butlerShoreline(lake),lake.holes)) {
+    const y=waterSample.levels.get(lake),shore=butlerShoreline(lake);
+    shores.push({poly:shore,holes:lake.holes});
+    for(const t of triangles(shore,lake.holes)) {
       const [a,b,c]=t;
       // All facets face up, regardless of the input polygon winding.
       const winding=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -421,11 +452,20 @@ export function buildTerrain(scene,geo) {
   const waterGeometry=new T.BufferGeometry();
   waterGeometry.setAttribute('position',new T.Float32BufferAttribute(surfacePositions,3)); waterGeometry.computeVertexNormals();
   const time={value:0};
-  const waterMaterial=new T.MeshPhongMaterial({color:'#489794',specular:'#a1c8c5',shininess:32});
+  const open={color:'#489794',specular:'#a1c8c5',shininess:32},frozen={specular:'#59636a',shininess:9};
+  const waterMaterial=new T.MeshPhongMaterial(open);
+  // Ice is a pale, matte sheet over the same surface: it does not move, and
+  // the water shows only along the thawed margin. Walking, swimming and boats
+  // are untouched by it.
+  const iced={value:0},iceTone={value:new T.Color('#c9dde9')};
+  const sheet={value:paintIce(geo,shores)??new T.DataTexture(new Uint8Array([255,255,255,255]),1,1)};
+  sheet.value.needsUpdate=true;
+  waterMaterial.addEventListener('dispose',()=>sheet.value.dispose());
   waterMaterial.onBeforeCompile=shader=>{
     positionVarying(shader);
-    shader.uniforms.lakeTime=time;
-    shader.fragmentShader='uniform float lakeTime;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    const [left,top,right,bottom]=geo.bounds;
+    Object.assign(shader.uniforms,{lakeTime:time,lakeIced:iced,iceTone,iceSheet:sheet,iceBounds:{value:new T.Vector4(left,top,right-left,bottom-top)}});
+    shader.fragmentShader='uniform float lakeTime,lakeIced;\nuniform vec3 iceTone;\nuniform sampler2D iceSheet;\nuniform vec4 iceBounds;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 p=vCampusPosition.xz;
       float phase=p.y*1.76+p.x*.12+1.5*sin(p.x*.17+p.y*.11)+lakeTime*.62;
@@ -438,11 +478,32 @@ export function buildTerrain(scene,geo) {
       diffuseColor.rgb *= 1.+.12*bands+.045*wave;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.67,.69),.31*skyReflection);
       diffuseColor.rgb+=vec3(.21,.27,.245)*crest;
+      if(lakeIced>0.){
+        // Wind-swept snow dust and darker clear ice drift across the sheet.
+        float dust=sin(p.x*.031+p.y*.047+2.*sin(p.y*.013))*sin(p.x*.011-p.y*.019);
+        float grain=sin(p.x*.41+p.y*.23)*sin(p.x*.17-p.y*.37);
+        float cover=texture2D(iceSheet,(p-iceBounds.xy)/iceBounds.zw).r+.09*grain;
+        float ice=lakeIced*smoothstep(.34,.6,cover);
+        vec3 pale=iceTone*(1.+.07*dust+.03*grain)+.05*ice*(1.-smoothstep(.6,.8,cover));
+        diffuseColor.rgb=mix(diffuseColor.rgb,pale,ice);
+      }
     `);
   };
   const waterMesh=new T.Mesh(waterGeometry,waterMaterial);
   waterMesh.name='Lake Waban and campus ponds'; waterMesh.receiveShadow=true; scene.add(waterMesh);
   // update takes the camera so that the ground near it is drawn in full; without one the tiles stay as they are.
-  return {groundHeight,waterAt,waterSample,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,
+  // The year on the ground: tints from groundSeason() in season.js for the
+  // lawn, the meadow and the far hills, and the lake's ice in deep winter.
+  function setSeason(ground) {
+    setGroundTint(ground);
+    const [r,g,b]=ground.meadow;
+    hills.material.color.setRGB(1+(r-1)*.7,1+(g-1)*.7,1+(b-1)*.7);
+    const ice=Boolean(ground.lakeIced);
+    iced.value=ice?1:0;
+    if(ground.ice)iceTone.value.set(ground.ice);
+    waterMaterial.specular.set(ice?frozen.specular:open.specular);
+    waterMaterial.shininess=ice?frozen.shininess:open.shininess;
+  }
+  return {groundHeight,waterAt,waterSample,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,setSeason,get lakeIced(){return iced.value>0;},
     tiles,update:(elapsed,camera)=>{time.value=elapsed;if(camera)refine(camera.position);}};
 }

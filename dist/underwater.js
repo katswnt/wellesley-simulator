@@ -21,7 +21,7 @@ export function createUnderwater(world,{reducedMotion=()=>false}={}){
   const {scene,camera}=world;
   const waterAt=world.waterSample,groundAt=world.groundHeight;
   const murk=new T.FogExp2(0,0),backdrop=new T.Color(),glow=new T.Color();
-  const uniforms={murk:{value:murk.color},density:{value:0},glow:{value:glow},clock:{value:0},light:{value:1}};
+  const uniforms={murk:{value:murk.color},density:{value:0},glow:{value:glow},clock:{value:0},light:{value:1},iced:{value:0}};
   const haze=`float haze=1.-exp(-density*density*far*far);`;
   // The surface from below: a bright window overhead where the sky shows through,
   // and beyond it the dim mirror of the murk. Wide enough to roof the whole lake.
@@ -30,13 +30,17 @@ export function createUnderwater(world,{reducedMotion=()=>false}={}){
     vertexShader:`varying vec3 at;
     void main(){vec4 w=modelMatrix*vec4(position,1.);at=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader:`precision highp float;
-    varying vec3 at;uniform vec3 murk,glow;uniform float density,clock;
+    varying vec3 at;uniform vec3 murk,glow;uniform float density,clock,iced;
     void main(){
       vec3 ray=at-cameraPosition;float far=length(ray);
       vec2 p=at.xz;
-      float ripple=sin(p.x*1.9+clock*1.1)*sin(p.y*2.3-clock*.9)+.5*sin((p.x+p.y)*4.1+clock*1.7);
+      float ripple=(1.-iced)*(sin(p.x*1.9+clock*1.1)*sin(p.y*2.3-clock*.9)+.5*sin((p.x+p.y)*4.1+clock*1.7));
       float window=smoothstep(.56,.80,ray.y/far+.05*ripple);
       vec3 col=mix(murk*.82,glow,window*(.82+.18*ripple));
+      // Under ice there is no bright window and no ripple: the sheet spreads the
+      // daylight into an even, pale roof, a little brighter straight overhead.
+      vec3 roof=mix(murk*.9,glow*vec3(.80,.88,.92),.3+.34*smoothstep(.1,.95,ray.y/far));
+      col=mix(col,roof,iced);
       ${haze}
       gl_FragColor=vec4(mix(col,murk,haze),1.);
       #include <colorspace_fragment>
@@ -123,7 +127,10 @@ export function createUnderwater(world,{reducedMotion=()=>false}={}){
     backdrop.copy(murk.color);
     glow.set('#dfe6b4').multiplyScalar(day);
     uniforms.density.value=murk.density;
-    uniforms.light.value=day*(1-.55*t);
+    // world.lakeIced is true in deep winter (terrain.setSeason). Ice keeps some light out.
+    const iced=world.lakeIced?1:0;
+    uniforms.iced.value=iced;
+    uniforms.light.value=day*(1-.55*t)*(1-.18*iced);
     uniforms.clock.value=reducedMotion()?0:elapsed;
     veilUniforms.strength.value=strength;
     ceiling.position.set(camera.position.x,lake.surface,camera.position.z);

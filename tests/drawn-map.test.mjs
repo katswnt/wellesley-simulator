@@ -71,7 +71,8 @@ test('the ground is tinted by painted lawns, fields and woods instead of a photo
   assert.deepEqual([...shader.uniforms.groundPaint.value.image.data],[128,128,128,255],'the neutral tone leaves the meadow unchanged');
   const [west,north,east,south]=geo.bounds;
   assert.deepEqual(shader.uniforms.paintBounds.value.toArray(),[west,north,east-west,south-north]);
-  assert.match(shader.fragmentShader,/diffuseColor\.rgb\*=texture2D\(groundPaint,/);
+  // The paint's tone multiplies the meadow, and also says which ground is mown (tests/seasons.test.mjs).
+  assert.match(shader.fragmentShader,/vec3 paintTone=texture2D\(groundPaint,[^;]*;\s*(\/\/[^\n]*\s*)*diffuseColor\.rgb\*=paintTone\*/);
   assert.doesNotMatch(shader.fragmentShader,/aerial|surveyed/i);
   // In a browser the same call paints every polygon onto one canvas.
   const log=recordingCanvas(),previous=globalThis.document;

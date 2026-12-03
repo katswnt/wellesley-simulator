@@ -468,6 +468,7 @@ async function visitInterior(building,roomId,approach=null,initialView=null){
   inGame=false;game?.pause();cancelAnimationFrame(frame);
   nearDoor=null;$('nearbyDoor').hidden=true;
   indoorBuilding=building;
+  soundIndoors(true);
   screen('interior');
   const viewport=$('interiorViewport');
   $('roomLoad').textContent='Opening '+building.name+'…';
@@ -475,7 +476,7 @@ async function visitInterior(building,roomId,approach=null,initialView=null){
     const [catalog,{createInteriorSession}]=await Promise.all([loadRoomDirectory(),import('./interiors.js')]);
     if(indoorVisit!==visit)return;
     const session=await createInteriorSession(viewport,{place:building,rooms:catalog.roomsIn(building.id),
-      initialRoomId:roomId,initialView:initialView??approach?.view,onExit:leaveInterior,signal:controller.signal});
+      initialRoomId:roomId,initialView:initialView??approach?.view,onExit:leaveInterior,onMove:speed=>ambience?.walkIndoors(speed),signal:controller.signal});
     if(indoorVisit!==visit){session.dispose();return;}
     indoorSession=session;
     $('roomLoad').textContent='';
@@ -492,6 +493,7 @@ function leaveInterior(){
   indoorVisit++;
   indoorAbort?.abort();indoorAbort=null;
   const building=indoorBuilding;indoorBuilding=null;
+  soundIndoors(false);
   indoorSession?.dispose();indoorSession=null;
   $('roomLoad').textContent='Returning to campus…';
   const approach=returnPortal;returnPortal=null;
@@ -526,11 +528,27 @@ function startAmbience(){
   ambienceLoading=Promise.all([import('./soundscape.js'),import('./sound-places.js'),import('./swimming.js')]).then(([scape,place,swim])=>{
     const water=swim.buildWaterQuery(geo,world?.groundHeight);
     ambience=scape.createSoundscape({engine:sound,places:place.buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt})});
-    soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);
+    soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);ambience.setIndoors(Boolean(indoorBuilding));
     soundscape.attach(ambience);
     // The animals on the ground are the ones heard: a goose that takes off honks from where it is.
     world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
   }).catch(e=>console.warn('Campus sounds unavailable',e));
+}
+// Inside a building the campus frame loop is stopped, so the soundscape is stepped from here:
+// the rain and the road come faintly through the walls, and footfalls follow the visitor.
+let indoorSoundFrame=0,indoorSoundLast=0;
+function soundIndoors(on){
+  cancelAnimationFrame(indoorSoundFrame);indoorSoundFrame=0;
+  ambience?.setIndoors(on);
+  if(!on)return;
+  indoorSoundLast=performance.now();
+  const step=now=>{
+    indoorSoundFrame=requestAnimationFrame(step);
+    const dt=Math.min(.075,Math.max(0,(now-indoorSoundLast)/1000));
+    indoorSoundLast=now;
+    if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
+  };
+  indoorSoundFrame=requestAnimationFrame(step);
 }
 async function toggleSound(){
   try{
@@ -614,7 +632,7 @@ $('carillonMenu').onclick=async()=>{
   try{
     if(!carillon){
       const {createCarillon}=await import('./carillon.js');
-      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.input});
+      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
     }
     if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
     if(!carillon.play())return;

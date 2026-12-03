@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js';
 import {Batch,contains} from './landscape-kit.js';
 import {band,block,drape,lettering} from './draped-surface.js';
 import {golfCourse} from './golf-course.js';
+import {tintTurf} from './season-tint.js';
 
 // The Nehoiden course as OpenStreetMap maps it: fairways, greens, tees and
 // bunkers laid on the ground as thin sheets. The walking ground is unchanged.
@@ -97,6 +98,8 @@ export function addGolfCourse(scene,height,course=golfCourse) {
     mesh.name='Nehoiden golf course';
     // The sheets lie a few centimetres over the ground. This keeps them from flickering far off.
     Object.assign(mesh.material,{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+    // Fairways, greens and tees sleep and wake with the lawn. Sand, flags and signs keep their colours.
+    tintTurf(mesh.material);
   }
   return {mesh,flags,signs};
 }
