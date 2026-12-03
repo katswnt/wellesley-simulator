@@ -3,7 +3,6 @@ import {clappApronFaces} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
 import {clubBridgeWay} from './college-club-site.js';
-import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
 import {addButlerDocks} from './butler-docks.js';
@@ -14,6 +13,8 @@ import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
 import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
+import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge} from './path-look.js';
+import {parkingAt,parkingColor,parkingEdge,parkingFaces} from './parking.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
@@ -23,15 +24,12 @@ import { addSurveyTree } from './survey-trees.js';
 import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
 import {addClassroomOak,classroomOak,classroomOakRow} from './classroom-oak.js';
-import {harrisCourtyardWalk,harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
+import {harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
 import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
 
-const driveColor='#88847d';
-const boardwalkPlanks=['#a68e70','#9b8467','#ad9476','#9a8368','#a28b6e'];
 const apronLift=.118;
 const onDriveApron=(x,z)=>x>22&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
-const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
 // Keep the existing mapped ribbon wherever it projects outside the stone
 // aprons, including when its centerline runs inside an apron.
 function outsideHoughton(points) {
@@ -54,20 +52,32 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const paths=[],props=[],surface=createPavementSurface();
   const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
+  const facts=pathFactsFor(geo.paths),narrowed=[];
+  const inTheWay=(x,z)=>hasPaving(x,z)||isSolid(x,z,0);
   for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks]) {
     if(p.points.length<2)continue;
-    const boardwalk=isPaintshopBoardwalk(p),spoonholder=isSpoonholder(p);
-    const width=spoonholder?spoonholderWidth:p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
-    const collegeRoad=p.name==='College Road';
-    const quadWalk=p.osmWay===543827734||p.points.some(([x,z])=>x===-62.6&&z===-5.7);
-    const gardenWalk=harrisCourtyardWalk(p);
-    const color=quadWalk?'#898782':gardenWalk?'#c3bdb0':p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
+    const look=pathLook(p,facts.get(p));
+    const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
+    // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
+    const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
+    const width=lampInWalk?look.mapped:look.width,widened=width>look.mapped;
+    if(lampInWalk)narrowed.push({path:p,lamp:true});
     const batch=road?highways:walks;
     // Join successive sides with a bisector to keep the pavement continuous at bends.
     const normals=p.points.map(([x,z],i)=>{
       const a=p.points[Math.max(0,i-1)],b=p.points[Math.min(p.points.length-1,i+1)];
       const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;return [dz/len,-dx/len];
     });
+    // The mapped half-width wherever the measured one would meet a stair, a doorstep or a wall.
+    let pinched=false;
+    const halfAt=(a,b,t,len)=>{
+      if(!widened)return width/2;
+      const half=clearHalfWidth(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/len,(b[1]-a[1])/len,look.mapped,width,kerb,inTheWay);
+      if(half<width/2)pinched=true;
+      return half;
+    };
+    // An unpaved edge wanders a little, as worn ground does.
+    const verge=s=>softVerge*(.72+.28*Math.sin(s*.83)+.16*Math.sin(s*2.17+1.3));
     let distance=0,nextProp=20+rng()*70;
     for(let i=1;i<p.points.length;i++) {
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
@@ -94,7 +104,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const n=Math.max(1,Math.ceil(len/(boardwalk?.235:meetsStair?.4:gardenWalk?1.55:4)));
       for(let j=0;j<n;j++) {
-        const t=j/n,u=(j+1)/n,dy=road?roadLift:walkLift;
+        const t=j/n,u=(j+1)/n;
         // A centerline keeps its navigation connectivity through a stair,
         // while the surveyed treads replace the generic path pavement.
         const mid=(t+u)/2;
@@ -103,8 +113,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         if(!road&&!chapelJunction&&campusStairPaving(midX,midZ))continue;
         // Fit the Clapp forecourt and the adjacent service-road junction to the mapped paths.
         const atClapp=!p.bridge&&midX>-80&&midX<5&&midZ>137&&midZ<183;
-        const ribbon=(obj,l,r,left,right,c,edge=false)=>{
-          const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r,right),d=cross(u,l,left);
+        // The joined forecourt keeps one height for every walk that enters it.
+        const dy=(road?roadLift:walkLift)+(atClapp?0:look.lift);
+        const ribbon=(obj,l,r,left,right,c,edge=false,l2=l,r2=r)=>{
+          const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r2,right),d=cross(u,l2,left);
           if(atClapp&&obj!==paint){
             const priority=edge?0:road?2:1;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
@@ -128,9 +140,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
           for(const side of [-1,1])ribbon(paint,side*(width/2-.09),side*width/2,dy+.054,dy+.054,'#786a54');
           continue;
         }
-        ribbon(batch,-width/2,width/2,dy,dy,color);
-        if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,quadWalk?'#908f87':gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93',true);
+        const h0=halfAt(a,b,t,len),h1=halfAt(a,b,u,len);
+        ribbon(batch,-h0,h0,dy,dy,color,false,-h1,h1);
+        if(!onDriveApron(midX,midZ))for(const side of [-1,1]){
+          if(soft&&!p.bridge){
+            const s0=distance+len*t+side*7,s1=distance+len*u+side*7;
+            ribbon(batch,side*h0,side*(h0+verge(s0)),dy,0,look.edge,true,side*h1,side*(h1+verge(s1)));
+          }else ribbon(batch,side*h0,side*(h0+kerb),dy-.011,p.bridge?dy-.011:0,look.edge,true,side*h1,side*(h1+kerb));
+        }
         if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){
           const jointHeight=dy+.005,half=.014/len;
           paint.quad(cross(t-half,-width/2,jointHeight),cross(t-half,width/2,jointHeight),
@@ -147,6 +164,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       }
       distance+=len;
     }
+    if(pinched)narrowed.push({path:p});
   }
   joinPaving(forecourt,landHeight,({batch,color},a,b,c)=>{
     batch.tri(a,b,c,color);
@@ -172,13 +190,17 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face,driveLevel,driveColor);
   const landingLevel=(x,z)=>jewettLandingHeight(landHeight,x,z);
   for(const face of triangles(jewettUpperPaving))apronTriangle(...face,landingLevel,'#888780');
+  // Car parks follow the ground and are footing, as the ribbons are.
+  const lots=parkingFaces(hAt,hasPaving);
+  for(const face of lots.faces){highways.tri(...face,parkingColor);surface.triangle(...face);}
+  for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
   addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
   highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
   if(clubMasonry.pos.length)clubMasonry.mesh(scene,clubStoneTexture());
-  const nearPath=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
+  const nearPath=(x,z,margin)=>parkingAt(x,z)||pathGrid.at(x,z).some(s=>{
     const q=foot(x,z,s.a,s.b);
     return Math.hypot(q[0]-x,q[1]-z)<s.width/2+margin;
   });
@@ -318,5 +340,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
+  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
 }
