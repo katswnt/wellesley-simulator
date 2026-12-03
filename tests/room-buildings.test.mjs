@@ -1,3 +1,4 @@
+import {cornerEntrances,cornerHit} from '../dist/quad-corner-porches.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {geo} from '../dist/map-data.js';
@@ -25,6 +26,8 @@ test('each exterior jump arrives on clear ground facing the selected facade', ()
     if(tower){
       const rear=towerPlan(0,-1.27);
       assert.ok(contains(wall,dx,dz) && Math.hypot(rear[0]-dx,rear[1]-dz)<.012,'Tower door lies in the rear wall of its covered drive');
+    }else if(id==='cazenove-hall'){
+      assert.deepEqual([dx,dz],cornerEntrances[0].door,'Cazenove recessed leaf');
     }else{
       const leafOffset=id==='shafer-hall'?.12:id==='pomeroy-hall'?.07:.012;
       assert.ok(edgeDistance(wall, dx, dz)<leafOffset, id+' door on facade');
@@ -32,7 +35,7 @@ test('each exterior jump arrives on clear ground facing the selected facade', ()
     const arrivalDistance=Math.hypot(dx-x,dz-z);
     for (const offset of [0, .34, .69, 1].map(t=>t*(arrivalDistance-.9))) {
       const px=x+offset*Math.sin(yaw),pz=z+offset*Math.cos(yaw);
-      assert.ok(walkable(px,pz)||(tower&&makeTowerPassages().canPass(px,pz)),id+' approach clearance');
+      assert.ok(walkable(px,pz)||(tower&&makeTowerPassages().canPass(px,pz))||(id==='cazenove-hall'&&cornerHit(px,pz)),id+' approach clearance');
     }
     const expectedDistance=id==='shepard-house'?3.2-shepardBay.depth:3.2;
     assert.ok(Math.abs(arrivalDistance-expectedDistance) < .02, id+' arrival distance');
