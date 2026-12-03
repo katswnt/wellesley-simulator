@@ -4,6 +4,7 @@
 //     facade=beebe-hall                 any query string (the part after "?"); "light=day" is added unless you pass light=
 //     @x,z,tx,tz[,pitch]                stand at map point (x,z) on foot, looking toward (tx,tz). Map metres: +x east, +z south,
 //                                       origin near Galen Stone Tower. pitch is radians, negative looks up (default -0.08).
+//                                       More of the query may follow: @-52,-8,16.6,22&season=autumn&light=dusk
 //     -                                 the plain title page
 // Env: WAIT ms after load (default 14000) · W,H viewport (default 1280x720)
 //      DATE="2026-12-24T03:00:00Z" starts the page's clock at that moment, for the season, the sun and the moon
@@ -34,7 +35,8 @@ for (const item of items) {
   let status = '';
   try {
     if (q.startsWith('@')) {
-      const n = q.slice(1).split(',').map(Number);
+      const [spot, ...more] = q.split('&');
+      const n = spot.slice(1).split(',').map(Number);
       if (n.length < 4 || n.some(Number.isNaN)) throw new Error('bad @ spec: ' + q);
       const look = [n[0], n[1], n[2], n[3], n[4] ?? -0.08];
       await page.route('**/exterior-lookouts.js', async route => {
@@ -42,7 +44,7 @@ for (const item of items) {
         const body = await res.text() + '\nexteriorLookouts["acorns-house"]=' + JSON.stringify(look) + ';\n';
         await route.fulfill({ response: res, body, headers: { ...res.headers(), 'content-type': 'text/javascript' } });
       });
-      q = 'facade=acorns-house';
+      q = ['facade=acorns-house', ...more].join('&');
     }
     if (q !== '-' && !/(^|&)light=/.test(q)) q += '&light=day';
     await page.goto(base + (q === '-' ? '' : '?' + q), { waitUntil: 'domcontentloaded', timeout: 30000 });

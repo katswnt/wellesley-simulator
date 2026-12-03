@@ -14,7 +14,7 @@ node tools/dev/shoot.mjs out lawn=@-52,-8,16.6,22,-0.2      # stand at x,z and l
 KEYS="w:3000" node tools/dev/shoot.mjs out walk=visit=lake-waban   # hold a key, then save a second shot
 ```
 
-Add `season=spring|summer|autumn|winter` and `light=day|dusk|night` to any query. `DATE="2026-12-24T03:00:00Z"` starts the page's clock at that moment, which sets the season, the sun and the moon when the light is left on Wellesley time (`light=local`).
+Add `season=spring|summer|autumn|winter` and `light=day|dusk|night` to any query, the `@` form included (`lawn=@-52,-8,16.6,22&season=autumn`). `DATE="2026-12-24T03:00:00Z"` starts the page's clock at that moment, which sets the season, the sun and the moon when the light is left on Wellesley time (`light=local`).
 
 Map coordinates are metres, +x east and +z south, with the origin near Galen Stone Tower. The `@` form needs the unbundled `dist/`, not `build/`. Portrait views are listed in `dist/exterior-lookouts.js`; `?visit=` takes the eight ids in `dist/places.js`.
 
