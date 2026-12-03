@@ -10,6 +10,7 @@ import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
+import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 
 // Record canvas operations in screen coordinates, including the canvas transform
 // stack. The first mapped polygon of a frame is filled in map metres, so its
@@ -68,6 +69,13 @@ function mapBrowser(t) {
 }
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
+
+test('the drawn Dower porch leaves the center steps open and blocks its side guard',t=>{
+  const {world}=mapBrowser(t),center=dowerPorch.center;
+  assert.ok(world.canWalk(...dowerPorchPoint(center,2.75)));
+  assert.ok(world.canWalk(...dowerPorchPoint(center,1.1)));
+  assert.ok(!world.canWalk(...dowerPorchPoint(center+dowerPorch.width/2,1.1)));
+});
 
 test('Longfellow’s pool stops the walker at the coping and is drawn with its rim',t=>{
   const {game,world,basin,labels,render}=mapBrowser(t);

@@ -5,6 +5,7 @@ import {addStoneDavisSteps} from './stone-davis-exterior.js';
 import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
 import {seeded} from './landscape-kit.js';
+import {dowerPorch} from './dower-porch-site.js';
 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
 const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60',
@@ -104,10 +105,31 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       }
     }
     if(kind==='dower'&&i===7){
-      const t=f.len*.53,w=5.2;
-      box(f,t,.84,w,1.96,floor+2.67,floor+2.90,'#e6e3d5');
-      for(const a of [-1,1])box(f,t+a*(w/2-.20),1.60,.15,.16,floor-.02,floor+2.80,'#e7e7da');
-      for(const s of [0,1,2])box(f,t,1.75,w,.08,floor+2.99+s*.27,floor+3.08+s*.27,'#eeecde');
+      const {center:t,width:w,depth,stairWidth,rise}=dowerPorch,white='#e9e9dd';
+      // The College's 2017 Dower photo shows a deep upper balcony carried by
+      // posts, an open lower entry and two short steps from the approach.
+      box(f,t,depth/2,w,depth,floor-.04,floor+rise,'#bcbdb4');
+      box(f,t,depth/2,w,depth,floor+2.64,floor+2.88,'#e6e3d5');
+      box(f,t,depth+.22,stairWidth,.44,floor-.04,floor+rise*.5,'#b5b5a9');
+      box(f,t,depth+.66,stairWidth,.44,floor-.04,floor+.035,'#b2b2a6');
+      for(const a of [-1,1]){
+        const edge=t+a*(w/2-.14);
+        box(f,edge,depth-.11,.17,.18,floor+rise,floor+3.75,white);
+        box(f,edge,1.16,.14,2.2,floor+2.90,floor+3.68,white);
+        box(f,edge,1.17,.19,2.24,floor+3.64,floor+3.77,white);
+        // A low side guard keeps the open lower landing legible from oblique views.
+        box(f,edge,.86,.11,1.70,floor+rise+.72,floor+rise+.83,white);
+        for(let d=.20;d<1.83;d+=.38)box(f,edge,d,.085,.085,floor+rise,floor+rise+.75,white);
+        const railLeft=t+a*(stairWidth/2+.10),railRight=t+a*(w/2-.16);
+        box(f,(railLeft+railRight)/2,depth-.10,Math.abs(railRight-railLeft),.11,floor+rise+.71,floor+rise+.82,white);
+        for(let x=Math.min(railLeft,railRight)+.08;x<Math.max(railLeft,railRight);x+=.34)
+          box(f,x,depth-.10,.075,.09,floor+rise,floor+rise+.74,white);
+      }
+      // Fine vertical white balusters and cap across the upper balcony.
+      const front=depth-.10;
+      for(let x=t-w/2+.30;x<t+w/2-.20;x+=.37)box(f,x,front,.075,.10,floor+2.88,floor+3.67,white);
+      box(f,t,front,w,.16,floor+3.62,floor+3.76,white);
+      box(f,t,front,w,.10,floor+3.16,floor+3.23,'#dedfd5');
       door(f,t,floor+.05,1.09,'#aa4e3b');door(f,t,floor+2.9,.96,'#b34c36');
     }
     if(f.len>6 && ((kind==='casa'&&i===7)||(kind==='homestead'&&i===3)||(kind==='dower'&&i===7)||(kind==='french'&&i===5))){
