@@ -1,5 +1,5 @@
-// The staged survey rebuild in survey/: corrected trees and roofs and a 2 m height grid, kept
-// beside the map until the renderer and the pinned tests are ready for them. SURVEY-REBUILD.md.
+// The survey rebuild in survey/: corrected trees, a 2 m height grid and refitted roofs. The trees and
+// the grid are in the published map; the roofs are still staged beside it. SURVEY-REBUILD.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -38,25 +38,24 @@ test('the staged height grid covers the map at two metres and decodes to its rec
   assert.throws(()=>terrainGrid(layers,Buffer.concat([staged.bytes.subarray(2),Buffer.alloc(2)])),/hash/);
 });
 
-test('the staged grid is the same ground as the published one, seen more closely',()=>{
-  const grid=terrainGrid(layers,staged.bytes),old=geo.dem,gaps=[];
-  for(let row=0;row<old.rows;row++)for(let col=0;col<old.cols;col++){
-    const x=old.x+col*old.step,z=old.z+row*old.step;
-    gaps.push(Math.abs(sampleGrid(grid,x,z)-old.heights[row*old.cols+col]));
-  }
-  gaps.sort((a,b)=>a-b);
-  assert.ok(gaps[gaps.length>>1]<.3,`median change ${gaps[gaps.length>>1].toFixed(2)} m`);
-  assert.ok(gaps[Math.floor(gaps.length*.95)]<1.6,'95th-percentile change');
+test('the published ground is the staged two-metre grid, to the centimetre',()=>{
+  // Terrain and trees were swapped into the map from these layers. Rebuild both together, or neither.
+  const grid=terrainGrid(layers,staged.bytes),{heights,...shape}=geo.dem,{heights:rebuilt,...stagedShape}=grid;
+  assert.deepEqual(shape,stagedShape);
+  assert.equal(heights.length,rebuilt.length);
+  let worst=0;
+  for(let i=0;i<heights.length;i++)worst=Math.max(worst,Math.abs(heights[i]-rebuilt[i]));
+  assert.ok(worst<.0051,`a node differs by ${worst} m`);
   // Lake Waban stays flat at its measured level.
   const lake=geo.water.find(w=>w.name==='Lake Waban');
   const middle=[0,1].map(axis=>lake.poly.reduce((sum,p)=>sum+p[axis],0)/lake.poly.length);
-  assert.equal(sampleGrid(old,...middle),lake.surfaceElevation);
-  assert.equal(sampleGrid(grid,...middle),lake.surfaceElevation);
+  assert.equal(sampleGrid(geo.dem,...middle),lake.surfaceElevation);
 });
 
-test('staged trees keep the published row shape and stand inside the map',()=>{
+test('the published trees are the staged ones, each a full row inside the map',()=>{
   const [west,north,east,south]=geo.bounds;
-  assert.ok(Math.abs(layers.trees.length-geo.trees.length)<geo.trees.length*.02,'about as many trees');
+  // Compared as written to the map file, where a negative zero is a zero.
+  for(const key of ['trees','treeInventory','treeTaxa'])assert.equal(JSON.stringify(geo[key]),JSON.stringify(layers[key]),key);
   for(const row of layers.trees){
     assert.equal(row.length,10);
     assert.ok(row[0]>west&&row[0]<east&&row[1]>north&&row[1]<south&&row[2]>=4&&row[2]<48);
@@ -104,7 +103,7 @@ test('a staged roof replaces a published roof only on the outline it was fitted 
   assert.equal(result.geo.dem.step,copy.dem.step);
 });
 
-test('nothing the simulator ships reads the staged layers',()=>{
+test('the simulator ships the swapped map and never reads the staged layers itself',()=>{
   for(const name of readdirSync(new URL('../dist/',import.meta.url)))if(/\.(js|html)$/.test(name))
     assert.doesNotMatch(read('../dist/'+name),/rebuilt-layers|terrain-2m|survey\//,name);
 });
