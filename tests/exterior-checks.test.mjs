@@ -5,7 +5,7 @@ import {exteriorChecks,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs'
 // The scripted exterior audit, pinned. Each College footprint may be no worse than
 // it is today, on every side: a measure that is zero stays zero, and one that is not
 // may only fall. Lower a ceiling when a fix lowers the measure.
-// They were raised once, in 30 cells on 23 footprints, when the surveyed 2 m ground replaced the 15 m
+// They were raised once, in 30 cells on 24 footprints, when the surveyed 2 m ground replaced the 15 m
 // grid: sills, datums and wall heights that had been set against the old ground now meet the real one
 // differently. SURVEY-REBUILD.md lists every cell that rose; each is a fault to fix, not a new allowance.
 // Columns: wall-top spikes, steep roof %, invisible-wall rays, walk-through rays,

@@ -4,6 +4,8 @@ December 2, 2026. Measured against `main` at `644ec4c`.
 
 This is stage one of two. It fixes the north–south conversion in the survey tools, adds a builder for a 2 m height grid, and stages the rebuilt trees, roofs and terrain in [`survey/`](survey/) without changing anything the simulator loads. Stage two would swap those layers into `dist/map-data.js`. This report says what that swap would change and what it would break, so the decision can be made before any of it lands.
 
+**Status, December 3.** The terrain and the trees have since been swapped in; the roofs have not. See [Stage two: terrain and trees swapped](#stage-two-terrain-and-trees-swapped) at the end. The recommendation below is the dry run's, kept for the record.
+
 **Recommendation.** Do not start the swap yet. The fix is right and the new terrain is far better than the old one, but the dry run found a second mismatch that nobody had listed: the survey sits about 1.2 m east of the mapped building outlines, everywhere on the map. Three independent sources now agree that the survey is the one in the right place (see [The outline offset](#the-outline-offset)). What is left is a decision on how the roofs should be rebuilt on outlines that are 1–2 m west of true.
 
 ## What was wrong
@@ -183,3 +185,72 @@ These are the tests that fail, not the full cost: a passing test does not show t
 - The 150 hand-set heights were located by reading code, not by running it. Codex checked five of them against the code and found them right, and found one omission: Shafer's west stair foot (46.28 m) and threshold (46.77 m, `dist/shafer-quad-door.js`) are not in the list, and the 48.72 m listed for Shafer is the façade grade, a different feature. Of the 22 buried literals, Codex has Houghton's west stair queued, Beebe's approach needs a walk-through, and Founders and Jewett are recent stair work worth retesting.
 - The Town's outlines were compared with the survey and the map, not with the Town's own 2022 photographs.
 - Whether the paths share the outlines' offset.
+
+## Stage two: terrain and trees swapped
+
+December 3, 2026, on the branch `wip/terrain`. The 2 m grid and the rebuilt trees are in `dist/map-data.js`. The roofs are still the published ones. Everything above this section describes the dry run and is left as written; where it says "would", this section says what did.
+
+**What was built**
+
+- `tools/pack-map.mjs` writes each height as one character (its difference, in centimetres, from the plane through three neighbours). The shipped map went from 1,109,080 to 1,975,557 bytes, and from 310,998 to 765,195 with Brotli. The source `dist/map-data.js` is 6.2 MB.
+- `dist/terrain.js` keeps two things apart. A walker's height is read from the full grid, with the lake bed and the shore blend carved in. The ground that is drawn is 224 tiles of 128 m, each at one of five spacings (2, 4, 8, 16, 32 m) chosen from its distance to the camera, built on demand and freed when replaced, with skirts over the cracks. Full detail is kept within 96 m.
+- The lake-bed formula is one function, `lakeBedHeight` in `dist/lake-bed.js`, used by the terrain and by swimming.
+- The atlas reads the grid every 6 m and the 2D map's contours every 10 m (`dist/height-grid.js`).
+- The distant hills meet the ground on a ring every 15 m, with an apron and an edge skirt sized from the measured gap.
+- Wall bases are taken from the lowest ground along an outline (`lowestGround` in `dist/landscape-kit.js`). They used to come from the outline's corners, and the 2 m ground dips between corners: Lake House hung 1.5 m over one.
+
+**Checks**
+
+- The staged grid against the survey vendor's own 0.5 m bare-earth tiles: median 0.01 m and 95th percentile 0.08 m on open land, 0.04 m and 0.24 m under building outlines, 0.06 m and 0.57 m at other interpolated nodes. The two are registered to within 0.25 m. The grid was not rebuilt from the tiles. Of the 150 hand-set heights, 84 are within 0.15 m of the 2 m grid, 90 of the 0.5 m tiles and 87 of the tiles averaged to 1 m, so a 1 m inset would buy three.
+- The tiles do show water the map does not have: about 1,230 nodes north-west of Ice House Pond's outline (x −975, z −477) and about 250 on the south edge stand roughly a metre high. The vendor's flattened pond levels also differ from the mapped ones: Paintshop Pond 35.39 m against 35.80 m, Ice House Pond 36.47 m against 36.70 m. Lake Waban agrees at 32.90 m.
+- `npm run bench`, before and after, 16:9: Galen Stone Tower 97 draw calls and 402,914 triangles, now 154 and 442,186; Tower Court 81 and 241,058, now 112 and 271,538; Lake Waban 64 and 158,670, now 128 and 183,084; Davis Museum 81 and 243,675, now 113 and 275,513; Science Center 81 and 250,386, now 133 and 283,342. At a phone's proportions triangles rise by 9 to 26 %. Building the ground takes about 96 ms in Node where it took 74. The bench does not measure frame time.
+
+**One correction to the survey.** At Stone–Davis the survey classes the flat roofs of the 1964 dining rooms as ground, which put a 45.9 m mound over them. [`survey/read-as-ground.json`](survey/read-as-ground.json) lists two outlines; `tools/build-terrain.py` now leaves nodes inside listed outlines unmeasured, and `python tools/build-terrain.py --refill survey` applied the list to the staged grid (231 nodes, 2.19 m at most). The second outline, east of the dining link, was judged to be roof from its shape alone.
+
+**Hand-set heights and overrides**
+
+- No override was retired. The Founders bank patch is within 0.05 m of the new ground at 24 of its 49 points and 0.22 m at worst; the Founders Terrace lawn panel is within 0.07 m everywhere. Both are close enough to retire once someone has walked them.
+- One literal was moved: the Stone–Davis threshold, 44.48 m to 44.16 m, so that its seven risers end on the surveyed ground.
+- Shafer's Quad stair is now in [`survey/hand-set-heights.json`](survey/hand-set-heights.json) (152 rows).
+- 21 literals still sit more than 0.3 m below the ground. The ones a visitor will see:
+  - **Beebe and Shafer Quad doors.** The court is at 48.2–48.45 m; the thresholds are 47.25 m and 46.77 m, and the whole façade hangs from a `grade` of 48.72 m that was set against the old grid. The doors and Beebe's bay stand 1.2 to 1.7 m into the lawn. Raising `grade` and both thresholds together by about 1.65 m would restore the published look. Beebe's surveyed roof also starts about 4 m above the drawn eave.
+  - **Pendleton's Quad front.** The lawn is at 47.6–48.0 m where the old grid had 46.0–46.2 m. The plinth and the foot of the tall hall windows are covered, and the east stair, which counts 16 risers up from the lawn, now reaches a door at 50.38 m on a façade that did not move.
+  - **Houghton Chapel.** West landing 38.84 m against 39.30 m of ground, east 39.42 m against 39.6–40.0 m, north foot 38.94 m against 39.13 m. The east approach's paving is under the grass for its whole length.
+- Shafer has one column of sash drawn astride its south-west corner (x −148.45 to −147.35 at z −247.6). It is older than the swap; the collision rays used to pass beneath it.
+
+**Exterior-check ceilings raised.** The ceilings in `tests/exterior-checks.test.mjs` may only fall. These 30, on 24 footprints, rose with the swap, because sills, datums and wall heights that were set against the old ground meet the real one differently. Each is a fault to fix.
+
+| Footprint | Measure | Was | Now |
+|---|---|---|---|
+| claflin-hall+severance-hall+tower-court | steep roof % | 25.5 | 25.6 |
+| claflin-hall+severance-hall+tower-court | heads above wall | 0 | 7 |
+| shepard-house | walk-through rays | 57 | 73 |
+| cheever-house | invisible-wall rays | 35 | 36 |
+| cheever-house | walk-through rays | 2 | 3 |
+| founders-hall+green-hall | walk-through rays | 21 | 28 |
+| founders-hall+green-hall | sills in ground | 0 | 1 |
+| collins-cinema+davis-museum | steep roof % | 55.3 | 55.4 |
+| pendleton-east+pendleton-west | sills in ground | 0 | 28 |
+| zeta-alpha | sills in ground | 0 | 2 |
+| weaver-house | walk-through rays | 18 | 19 |
+| shafer-hall | walk-through rays | 2 | 3 |
+| fiske-house | steep roof % | 50.2 | 50.4 |
+| jewett-arts-center | sills in ground | 11 | 13 |
+| clapp-library | sills in ground | 0 | 1 |
+| stone-center+health-services | walk-through rays | 5 | 6 |
+| presidents-house | sills in ground | 0 | 13 |
+| keohane-sports-center | walk-through rays | 5 | 16 |
+| physical-plant | heads above wall | 1 | 2 |
+| physical-plant | sills in ground | 3 | 4 |
+| science-modulars | walk-through rays | 28 | 32 |
+| ridgeway-apartments | walk-through rays | 19 | 25 |
+| child-study-center | heads above wall | 0 | 1 |
+| child-study-center | sills in ground | 1 | 2 |
+| casa-cervantes | walk-through rays | 3 | 5 |
+| college-club | heads above wall | 0 | 1 |
+| lake-house | sills in ground | 6 | 13 |
+| butler-boathouse | sills in ground | 2 | 4 |
+| stone-davis-hall | invisible-wall rays | 0 | 1 |
+| stone-davis-hall | sills in ground | 0 | 2 |
+
+**Not checked:** frame rate on a phone or any real GPU; the ground while moving (tiles changing level were not watched, only still frames); distant paths against coarse tiles beyond the two long views looked at; every lakeside feature against the unchanged 24 m shore blend.
