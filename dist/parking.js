@@ -5,7 +5,7 @@ import {parkingSites} from './parking-sites.js';
 // The lot lies just under a service road's ribbon and shares its tone, so an
 // aisle crossing it reads as one sheet of asphalt. Walks cross on top.
 export const parkingLift=.1,parkingColor='#aba999',parkingEdge='#b4afa0';
-const longest=7,shortest=1.4,sag=.03,verge=.26;
+const longest=7,shortest=1.4,sag=.03,deepest=12,verge=.26;
 
 const lots=parkingSites.map(site=>({...site,box:extent(site.poly)}));
 
@@ -17,29 +17,44 @@ export function parkingAt(x,z){
   return false;
 }
 
-// An edge needs cutting where the ground between its ends rises or falls away
-// from the straight line, whatever the spacing of the terrain under it. A face
-// with such an edge is halved across its longest side until none is left, so
-// the pieces stay well shaped and the cutting ends.
+// An edge is cut in half where the ground along it rises or falls away from
+// the straight line, whatever the spacing of the terrain under it. The test
+// belongs to the edge alone, so the two faces that share an edge cut it alike
+// and the sheet has no seams. A face is divided by whichever of its edges are cut.
 function cut(a,b,height){
-  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
   if(length>longest)return true;
   if(length<shortest)return false;
-  const mid=height((a[0]+b[0])/2,(a[1]+b[1])/2);
-  return Math.abs(mid-(height(...a)+height(...b))/2)>sag;
+  const start=height(a[0],a[1]),rise=height(b[0],b[1])-start;
+  for(const t of [.5,.25,.75])if(Math.abs(height(a[0]+dx*t,a[1]+dz*t)-start-rise*t)>sag)return true;
+  return false;
 }
-function drape(a,b,c,height,emit){
-  if(!cut(a,b,height)&&!cut(b,c,height)&&!cut(c,a,height))return emit(a,b,c);
-  const span=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2,middle=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
-  const ab=span(a,b),bc=span(b,c),ca=span(c,a);
-  if(ab>=bc&&ab>=ca){const m=middle(a,b);drape(a,m,c,height,emit);drape(m,b,c,height,emit);}
-  else if(bc>=ca){const m=middle(b,c);drape(b,m,a,height,emit);drape(m,c,a,height,emit);}
-  else{const m=middle(c,a);drape(c,m,b,height,emit);drape(m,a,b,height,emit);}
+const middle=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+const span=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2;
+function drape(a,b,c,height,emit,depth=0){
+  // The depth limit only ends the cutting at a wall of ground no face can follow.
+  const ab=depth<deepest&&cut(a,b,height),bc=depth<deepest&&cut(b,c,height),ca=depth<deepest&&cut(c,a,height);
+  const count=ab+bc+ca,next=(p,q,r)=>drape(p,q,r,height,emit,depth+1);
+  if(!count)return emit(a,b,c);
+  if(count===3){
+    const p=middle(a,b),q=middle(b,c),r=middle(c,a);
+    next(a,p,r);next(p,b,q);next(r,q,c);next(p,q,r);
+  }else if(count===1){
+    // Turn the face so its cut edge is the first.
+    const [u,v,w]=ab?[a,b,c]:bc?[b,c,a]:[c,a,b],m=middle(u,v);
+    next(u,m,w);next(m,v,w);
+  }else{
+    // Turn the face so its whole edge is the last, then close the four-sided remainder across its shorter diagonal.
+    const [u,v,w]=!ca?[a,b,c]:!ab?[b,c,a]:[c,a,b],p=middle(u,v),q=middle(v,w);
+    next(p,v,q);
+    if(span(u,q)<=span(p,w)){next(u,p,q);next(u,q,w);}
+    else{next(u,p,w);next(p,q,w);}
+  }
 }
-function pieces(a,b,height){
-  if(!cut(a,b,height))return [a,b];
-  const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-  return [...pieces(a,m,height).slice(0,-1),...pieces(m,b,height)];
+function pieces(a,b,height,depth=0){
+  if(depth>=deepest||!cut(a,b,height))return [a,b];
+  const m=middle(a,b);
+  return [...pieces(a,m,height,depth+1).slice(0,-1),...pieces(m,b,height,depth+1)];
 }
 
 // Faces of every lot at their height over the ground, with a low verge around
