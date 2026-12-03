@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import {Scene,Vector3} from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain,tileLevel} from '../dist/terrain.js';
-import {lakeBedHeight} from '../dist/lake-bed.js';
-import {sampleGrid} from '../dist/swimming.js';
+import {sampleGrid,waterBed} from '../dist/swimming.js';
 
 const scene=new Scene(),terrain=buildTerrain(scene,geo);
 const drawn=()=>scene.children.filter(o=>o.name==='Wellesley campus terrain'&&o.geometry.index.count>0);
@@ -19,19 +18,17 @@ test('a walker stands on the survey itself, away from water',()=>{
   }
 });
 
-test('the lake bed comes from the one shared formula',()=>{
+test('the lake bed comes from the one function the swimmer uses',()=>{
   const lake=terrain.waterSample.lakes.find(l=>l.body.name==='Lake Waban');
   assert.ok(lake,'Lake Waban is one of the carved lakes');
-  // Shallow at the bank, then 14 cm deeper for every metre out, down to 2.4 m at 15 m and beyond.
-  assert.ok(Math.abs(lakeBedHeight(lake,0,0,0)-(lake.surface-.30))<1e-9);
-  assert.ok(Math.abs(lakeBedHeight(lake,0,0,40)-(lake.surface-2.40))<1e-9);
+  assert.equal(terrain.waterSample.bed,waterBed);
   let checked=0;
   const [west,north,east,south]=geo.bounds;
   for(let z=north+50;z<south;z+=100)for(let x=west+50;x<east;x+=100){
     if(terrain.waterAt(x,z)!==lake.body)continue;
     const shore=terrain.waterSample.shoreAt(x,z,lake);
     if(shore.distance<30)continue;
-    assert.ok(Math.abs(terrain.groundHeight(x,z)-lakeBedHeight(lake,x,z,shore.distance))<.02,`bed at ${x}, ${z}`);
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-waterBed(lake,x,z,shore.distance))<.02,`bed at ${x}, ${z}`);
     checked++;
   }
   assert.ok(checked>=2,'open water was sampled');

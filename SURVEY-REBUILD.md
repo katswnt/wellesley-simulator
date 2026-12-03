@@ -74,7 +74,7 @@ Stairs and patches that were positioned by hand from survey points were position
 | | Published | Rebuilt |
 |---|---|---|
 | Crowns | 5,167 | 5,173 |
-| Matched to an inventory record | 115 | 133 |
+| Matched to an inventory record | 115 | 139 |
 
 - Today's unfixed tool reproduces the published trees: 97% of crowns come back within 1 m.
 - After the fix, crowns move as predicted: a median of 1.3 m north between z 600 and 900 (predicted 1.27 m), 0.6 m south at the north edge (predicted 0.64 m).
@@ -127,6 +127,13 @@ The survey is. `tools/survey-referee.py` checks it against two sources that owe 
 - The mapped outlines are the odd ones out. The Town's outlines sit 1.30 m east and 0.30 m south of the mapped ones (1.53 m east of the state roofprints, 1.10 m east of the OpenStreetMap outlines), the same gap the survey shows.
 - The state layer records why: most campus roofprints carry the method `ROOFPRINT_SHIFTED` from 2011 satellite imagery at 30 cm, so they were placed by hand on a satellite picture. That provenance was read by the data search, not re-checked here.
 - No source here is a geodetic control point (the four nearby marks are vertical-only). The claim is that three independent sources agree with the survey to 0.2 m and none agrees with the outlines.
+
+### The paths are a different case
+
+The mapped paths do not share the buildings' offset. `tools/build-path-facts.py` slides the map's footway and path centrelines under the Town's path polygons (fetched in NAD83) and finds the Town's polygons 0.30 m east and 0.80 m south of the centrelines, by the same amount in every part of the map. In place, 59% of centreline points fall inside a Town polygon; after the slide, 76% do.
+
+- That is under a metre and uniform, where the building outlines are 1–2 m out and vary from building to building. It is about the size of the gap between WGS84, which OpenStreetMap uses, and NAD83, which the survey and the Town use and which the map treats as the same.
+- The paths have not been moved. Widths were measured after the slide; no Town geometry is kept. The details are in DATA-SOURCES.md under the path widths.
 
 ### A second trap: servers that shift the datum
 

@@ -1,10 +1,19 @@
 import {clubBridgeWay,clubDeckAt} from './college-club-site.js';
 import {butlerBankAt,butlerBankHeight,butlerDockAt,butlerDockHeight,butlerLandingAt,butlerLandingHeight,butlerShoreline} from './butler-waterfront.js';
-import {lakeBedHeight} from './lake-bed.js';
-// The topographic and 3D views use the same shoreline, high-water surface,
-// gently graded model bed and bridge clearances. The bed is not a depth survey.
+import {lakeDepth} from './lake-bed.js';
+// The topographic and 3D views use the same shoreline, high-water surface, bed
+// and bridge clearances. Lake Waban's bed follows the 2012 depth survey where it
+// has soundings. Everywhere else the bed is a gently graded model, not a survey.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const floatDepth=1.17;
+// The ground mesh and the swimmer share this one bed. `lake` is a record from
+// waterBody(), and shoreDistance is metres to the nearest mapped shore.
+export function waterBed(lake,x,z,shoreDistance){
+  const skirt=.30,model=skirt+Math.min(shoreDistance,15)*.14;
+  const sounded=lake.body.name==='Lake Waban'?lakeDepth(x,z):null;
+  // A sounded depth keeps the model's shallow skirt at the waterline and a bank no steeper than 0.6.
+  return lake.surface-(sounded===null?model:clamp(sounded,skirt,skirt+shoreDistance*.6));
+}
 export function sampleGrid(grid,x,z){
   if(!grid)return 0;
   const {cols,rows,step,heights}=grid;
@@ -130,20 +139,25 @@ export function buildWaterQuery(geo,groundHeight){
     const lake=waterBody(x,z);
     if(!lake)return null;
     const deck=deckQuery(x,z);if(deck!==null&&feetY>=deck-.55)return null;
-    const bed=groundHeight?groundHeight(x,z):lakeBedHeight(lake,x,z,shoreAt(x,z,lake).distance);
+    const bed=groundHeight?groundHeight(x,z):waterBed(lake,x,z,shoreAt(x,z,lake).distance);
     const depth=Math.max(0,lake.surface-bed);
     return {body:lake.body,surface:lake.surface,bed,depth,deep:depth>=floatDepth};
   }
   // lakes and edges list every water body and shoreline segment in the order waterBody and shoreAt test them.
-  return Object.assign(sample,{waterBody,shoreAt,deckAt,dockAt,levels,lakes,edges});
+  return Object.assign(sample,{waterBody,shoreAt,deckAt,dockAt,levels,lakes,edges,bed:waterBed});
 }
 
 // A small hysteresis band prevents swimming and walking from alternating on
 // one wave or mesh seam. Entering from a fall retains a damped vertical speed.
+// `under` is how far the swimmer has dived below the floating level, in metres.
+// `sink` is the diver's wish: 1 swims down, -1 swims up, 0 holds the depth. There
+// is no air to run out of. The head is under water once `under` passes headUnder.
+export const headUnder=.6;
+const sinkRate=1.5,riseRate=1.9,bedClearance=.08;
 export function createWaterState(){
-  const state={swimming:false,wading:false,water:null,vy:0};
-  state.reset=()=>{state.swimming=state.wading=false;state.vy=0;state.water=null;};
-  state.step=(water,pos,verticalSpeed,dt)=>{
+  const state={swimming:false,wading:false,water:null,vy:0,under:0};
+  state.reset=()=>{state.swimming=state.wading=false;state.vy=state.under=0;state.water=null;};
+  state.step=(water,pos,verticalSpeed,dt,sink=0)=>{
     const wasSwimming=state.swimming;
     const immersed=water&&pos.y<water.surface-.035;
     state.water=water;
@@ -151,14 +165,16 @@ export function createWaterState(){
     state.wading=Boolean(immersed&&!state.swimming);
     if(state.swimming){
       if(!wasSwimming)state.vy=clamp(verticalSpeed*.42,-4,1);
-      const level=water.surface-floatDepth;
+      const room=Math.max(0,water.depth-floatDepth-bedClearance);
+      state.under=clamp(state.under+sink*(sink>0?sinkRate:riseRate)*dt,0,room);
+      const level=water.surface-floatDepth-state.under;
       // Substep the damped spring so frame throttling does not affect buoyancy.
       const steps=Math.max(1,Math.ceil(dt/.018)),h=dt/steps;
       for(let i=0;i<steps;i++){
         state.vy+=((level-pos.y)*25-6.1*state.vy)*h;
-        pos.y=clamp(pos.y+state.vy*h,Math.max(water.bed,water.surface-1.52),water.surface-.56);
+        pos.y=clamp(pos.y+state.vy*h,Math.max(water.bed,level-.35),level+.61);
       }
-    }else state.vy=0;
+    }else state.vy=state.under=0;
     return state;
   };
   return state;

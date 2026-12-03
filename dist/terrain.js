@@ -3,7 +3,6 @@ import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
-import {lakeBedHeight} from './lake-bed.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
@@ -187,7 +186,7 @@ export function carveGround(source,water) {
   for(let iz=0,i=0;iz<rows;iz++)for(let ix=0;ix<cols;ix++,i++) {
     if(wet[i]<0&&nearest[i]<0)continue;
     const distance=Math.sqrt(near[i]);
-    if(wet[i]>=0)heights[i]=lakeBedHeight(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);
+    if(wet[i]>=0)heights[i]=water.bed(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);
     else {
       const shore=lakes[nearest[i]].surface-.23+Math.max(0,distance-7)*.096;
       heights[i]=T.MathUtils.lerp(shore,heights[i],smooth(9,24,distance));

@@ -8,6 +8,7 @@ import {geo} from '../dist/map-data.js';
 import {references as landmarkReferences} from './landmark-references.mjs';
 import {drawings,collegeReport} from './college-floor-drawings.mjs';
 import {designByFootprint,designForBuilding} from './design-sources.mjs';
+import {buildingHistory,inventoryRecord,inventoryCopy} from './building-history.mjs';
 import {buildings, roomsIn, roomEntrance} from '../dist/room-directory.js';
 import {interiorsOpen} from '../dist/release.js';
 
@@ -60,6 +61,18 @@ function designNote(record) {
   return `<p>${escape(record.text)}</p><p>${citations}</p>`;
 }
 
+// What the state historic inventory records, in its own words. Its year stands beside the guide's, not in place of it.
+function historyNote(fact) {
+  if(!fact)return '';
+  const all=items=>items.join('; ');
+  const sentences=['The Massachusetts Historical Commission inventory lists this building as “'+fact.name+'”, number '+fact.mhc+(fact.year?', built in '+fact.year:'')+'.'];
+  if(fact.styles.length)sentences.push('Style recorded: '+all(fact.styles)+'.');
+  if(fact.makers.length)sentences.push('Architects and makers recorded: '+all(fact.makers)+(/\.$/.test(fact.makers.at(-1))?'':'.'));
+  sentences.push('The inventory gives one year for a building and lists designers, builders and artists together. MassGIS received this copy in July 2020.');
+  return '<p>'+escape(sentences.join(' '))+'</p><p>'+link(inventoryRecord(fact.mhc),'MHC inventory record '+fact.mhc)+' · '+link(inventoryCopy(fact.mhc),'MassGIS copy of the record')+'</p>';
+}
+const historyFor=new Map(buildingHistory.map(fact=>[fact.building,fact]));
+
 function numberedRooms(building, rooms) {
   const numbers = rooms.map(room => `<li>${roomLink(building,room,room.number)}</li>`).join('');
   return `<details class="guide-number-list"><summary>Historical room identifiers (${rooms.length})</summary><div class="guide-room-numbers"><ul aria-label="Room identifiers in the simulator">${numbers}</ul></div></details>`;
@@ -77,7 +90,7 @@ function buildingSection(building) {
     link(collegeReport+'#page='+page,floor==='Ground'?'Ground floor':(floor.includes('–')?'Floors ':'Floor ')+floor)
   );
   const plans=sheets ? '<p>College floor drawings, 2018 · '+sheets.join(' · ')+'</p>' : '';
-  return `<section class="guide-building" id="${escape(building.id)}"><h2>${escape(building.name)}</h2>${designNote(designForBuilding(building))}${plans}
+  return `<section class="guide-building" id="${escape(building.id)}"><h2>${escape(building.name)}</h2>${designNote(designForBuilding(building))}${historyNote(historyFor.get(building.id))}${plans}
 <ul class="guide-room-list">${links}</ul>${historical.length ? numberedRooms(building,historical) : ''}
 <a class="guide-return" href="#buildings">Back to buildings</a></section>`;
 }
