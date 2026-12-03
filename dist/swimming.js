@@ -1,5 +1,6 @@
 import {clubBridgeWay,clubDeckAt} from './college-club-site.js';
 import {butlerBankAt,butlerBankHeight,butlerDockAt,butlerDockHeight,butlerLandingAt,butlerLandingHeight,butlerShoreline} from './butler-waterfront.js';
+import {lakeBedHeight} from './lake-bed.js';
 // The topographic and 3D views use the same shoreline, high-water surface,
 // gently graded model bed and bridge clearances. The bed is not a depth survey.
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -21,7 +22,7 @@ function fraction(s,x,z){return clamp(((x-s.x)*s.dx+(z-s.z)*s.dz)/(s.length2||1)
 function distance2(s,x,z,t){return (x-s.x-t*s.dx)**2+(z-s.z-t*s.dz)**2;}
 
 export function buildWaterQuery(geo,groundHeight){
-  const lakes=[],levels=new Map(),edgesByCell=new Map(),spans=[];
+  const lakes=[],levels=new Map(),edgesByCell=new Map(),spans=[],edges=[];
   const cell=(x,z)=>Math.floor(x/32)+','+Math.floor(z/32);
   let butlerLevel=null;
   for(const body of geo.water??[]){
@@ -40,7 +41,7 @@ export function buildWaterQuery(geo,groundHeight){
       for(let row=Math.floor(top/16);row<=Math.floor(bottom/16);row++){
         if(!bands.has(row))bands.set(row,[]);bands.get(row).push(edge);
       }
-      edge.lake=lake;
+      edge.lake=lake;edges.push(edge);
       for(let col=Math.floor((left-24)/32);col<=Math.floor((right+24)/32);col++){
         for(let row=Math.floor((top-24)/32);row<=Math.floor((bottom+24)/32);row++){
           const k=col+','+row;if(!edgesByCell.has(k))edgesByCell.set(k,[]);edgesByCell.get(k).push(edge);
@@ -129,11 +130,12 @@ export function buildWaterQuery(geo,groundHeight){
     const lake=waterBody(x,z);
     if(!lake)return null;
     const deck=deckQuery(x,z);if(deck!==null&&feetY>=deck-.55)return null;
-    const bed=groundHeight?groundHeight(x,z):lake.surface-.30-Math.min(shoreAt(x,z,lake).distance,15)*.14;
+    const bed=groundHeight?groundHeight(x,z):lakeBedHeight(lake,x,z,shoreAt(x,z,lake).distance);
     const depth=Math.max(0,lake.surface-bed);
     return {body:lake.body,surface:lake.surface,bed,depth,deep:depth>=floatDepth};
   }
-  return Object.assign(sample,{waterBody,shoreAt,deckAt,dockAt,levels});
+  // lakes and edges list every water body and shoreline segment in the order waterBody and shoreAt test them.
+  return Object.assign(sample,{waterBody,shoreAt,deckAt,dockAt,levels,lakes,edges});
 }
 
 // A small hysteresis band prevents swimming and walking from alternating on
