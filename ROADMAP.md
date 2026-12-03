@@ -47,7 +47,7 @@ Still open:
 - [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
-- [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons. Public-domain deployment verification is pending.
+- [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
 - [ ] Hoop rolling still needs a human difficulty check, graduation robes and a playable race on the 2D map. In 3D the explorer can take a hoop on foot at the Tupelo start ribbon.
 
 ### Exterior preview priorities
@@ -75,7 +75,8 @@ The published building-footprint audit and six reviews account for all 72 unique
 
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
 - [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry. The Distribution Center's road wall west of its main entrance now follows the College's campus-map photograph (#33). The Pendleton frontage is still to check.
-- [ ] Check the Tower Court lakeside stair, columns and landing, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views. The Tower Court stair and turning landing passed the public player-eye check and both-direction walk tests in 3D and Canvas (#43); the remaining comparisons keep this item open.
+- [x] Tower Court lakeside stair and turning landing passed the public player-eye check and both-direction walk tests in 3D and Canvas (#43).
+- [ ] Check the Tower Court lakeside columns, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views.
 
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
 
