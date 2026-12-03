@@ -23,6 +23,7 @@ import {campusCollision} from '../dist/world.js';
 import {contains,edgeDistance,extent} from '../dist/landscape-kit.js';
 import {buildings} from '../dist/room-directory.js';
 import {build,panes} from './exterior-checks.mjs';
+import {campusStairs} from '../dist/campus-stairs.js';
 
 export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6};
 const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -46,12 +47,19 @@ function nearest(x,z){
 }
 
 // Heights that are meant to stand clear of the ground: a landing, a deck, a sill.
-const raisedKind=/landing|stair row|row after|stair head|\btop\b|deck|bridge|ramp|terrace|threshold|sill|tread|wall top|veranda|portico|station|rotunda|turn/i;
-const groundKind=/foot|lower landing|bottom landing|lowest|walk$|^walk|plaza|path|approach|grass|lawn|grade|sunken/i;
+// A floor datum is not a height anything stands on outdoors: it may stand over a falling site.
+const raisedKind=/landing|stair row|row after|stair head|\btop\b|deck|bridge|ramp|terrace|threshold|sill|tread|wall top|veranda|portico|station|rotunda|turn|datum/i;
+const groundKind=/foot|lower landing|bottom landing|lowest|walk$|^walk|plaza|path|approach|grass|lawn/i;
+// A flight marked cut is laid in a trench: the drawn ground is removed over it.
+const cuts=campusStairs.filter(p=>p.cut);
+const inCut=(x,z)=>cuts.some(p=>{
+  const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
+  return s>=p.rows[0][0]-.5&&s<=p.rows.at(-1)[0]+.5&&Math.abs(v)<=p.width/2+.5;
+});
 function setRows(){
   return read('hand-set-heights.json').map(r=>{
     const gap=r.y-terrain(r.x,r.z),raised=raisedKind.test(r.what)&&!groundKind.test(r.what);
-    return {source:'set',building:r.site,feature:r.what,x:r.x,z:r.z,height:r.y,gap:round(gap),raised,where:r.file.replace('dist/','')+':'+r.line};
+    return {source:'set',building:r.site,feature:r.what,x:r.x,z:r.z,height:r.y,gap:round(gap),raised,cut:inCut(r.x,r.z),where:r.file.replace('dist/','')+':'+r.line};
   });
 }
 
@@ -67,12 +75,13 @@ function footingRows(rules){
   for(let start=0;start<kind.length;start++){
     if(kind[start]!==1||seen[start])continue;
     const cells=[start];seen[start]=1;
-    let low=start,high=start,meets=Infinity,sx=0,sz=0;
+    let low=start,high=start,meets=Infinity,sx=0,sz=0,deepest=0;
     for(let n=0;n<cells.length;n++){
       const i=cells[n],c=i%cols,r=Math.floor(i/cols);
+      const [x,z]=at(i);sx+=x;sz+=z;
       if(gap[i]<gap[low])low=i;
       if(gap[i]>gap[high])high=i;
-      const [x,z]=at(i);sx+=x;sz+=z;
+      if(gap[i]<deepest&&!inCut(x,z))deepest=gap[i];
       for(let dc=-1;dc<=1;dc++)for(let dr=-1;dr<=1;dr++){
         if(!dc&&!dr)continue;
         const cc=c+dc,rr=r+dr;
@@ -89,8 +98,8 @@ function footingRows(rules){
     if(cells.length<2)continue;
     const cx=sx/cells.length,cz=sz/cells.length,[lx,lz]=at(low),[hx,hz]=at(high);
     out.push({source:'footing',building:nearest(cx,cz),feature:'footing off the ground, '+cells.length+' m²',x:round(cx,1),z:round(cz,1),area:cells.length,
-      low:round(gap[low]),lowAt:[lx,lz],high:round(gap[high]),highAt:[hx,hz],meets:Number.isFinite(meets)?round(meets):null,
-      gap:round(-gap[low]>limits.under?gap[low]:gap[high]),raised:meets<=limits.under});
+      low:round(gap[low]),lowAt:[lx,lz],open:round(deepest),high:round(gap[high]),highAt:[hx,hz],meets:Number.isFinite(meets)?round(meets):null,
+      gap:round(-deepest>limits.under?deepest:gap[high]),raised:meets<=limits.under});
   }
   return out;
 }
@@ -138,7 +147,8 @@ export function featureHeights(){
   const rows=[...setRows(),...footingRows(rules),...doorRows(built,rules),...sillRows(built)];
   const allowances=read('feature-height-allowances.json');
   for(const row of rows){
-    const under=row.source==='footing'?row.low<-limits.under:row.gap<-limits.under;
+    // Under the ground counts only where the ground is drawn: not in the trench of a cut flight.
+    const under=row.source==='footing'?row.open<-limits.under:row.gap<-limits.under&&!row.cut;
     const over=row.source==='footing'?row.high>limits.over&&!row.raised:row.gap>limits.over&&!row.raised;
     row.fault=under?'under':over?'over':null;
     row.allowed=row.fault?allowanceFor(row,allowances)?.reason??null:null;

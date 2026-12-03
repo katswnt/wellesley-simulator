@@ -1,1 +1,202 @@
-[]
+[
+ {
+  "source": "set",
+  "building": "Stone-Davis dining rotunda",
+  "x": 242.05,
+  "z": 217.78,
+  "within": 1,
+  "reason": "Older than the surveyed ground: the rotunda floor was 0.47 m under the old ground at this point and the ground under the dining rooms is refilled from their rim (survey/read-as-ground.json)."
+ },
+ {
+  "source": "set",
+  "building": "Shakespeare House",
+  "x": -207.19,
+  "z": -22.32,
+  "within": 1,
+  "reason": "Older than the surveyed ground: a floor datum at the centre of the house (0.16 m under the old ground), where the ground is interpolated under the roof. The porches take the higher of 40.48 m and the ground."
+ },
+ {
+  "source": "set",
+  "building": "Tau Zeta Epsilon House",
+  "x": -96.16,
+  "z": 349.44,
+  "within": 1,
+  "reason": "A lower bound, not a height: the entry floor is the higher of 34.7 m and the ground, plus 0.05 m, so it stands on the surveyed ground."
+ },
+ {
+  "source": "set",
+  "building": "Global Flora conservatory",
+  "x": 283.02,
+  "z": -28.18,
+  "within": 1,
+  "reason": "Older than the surveyed ground: the planting floor inside the glasshouse is below the hillside by design (1.23 m under the old ground). The ground is not drawn inside the house."
+ },
+ {
+  "source": "set",
+  "building": "Global Flora camellia pavilion",
+  "x": 291.9,
+  "z": -40.75,
+  "within": 1,
+  "reason": "The plinth was 0.17 m under the old ground and is 0.57 m under the surveyed one; the survey has a 3 m spike 6 m away at (294, -34) that has not been explained. Needs the spike resolved first."
+ },
+ {
+  "source": "set",
+  "building": "Butler Boathouse",
+  "x": -403.1,
+  "z": 69.96,
+  "within": 1,
+  "reason": "Older than the surveyed ground: the floor is set from the launch-door sills at the lake's level and was 0.61 m under the old bank at the building's centre; the ground there is interpolated under the roof."
+ },
+ {
+  "source": "set",
+  "building": "Davis Museum entrance",
+  "x": -146.7,
+  "z": -45.58,
+  "within": 1,
+  "reason": "Davis Museum is held out of the swap's fixes: the curtain wall base was 0.19 m under the old ground and is 0.32 m under the surveyed plaza."
+ },
+ {
+  "source": "set",
+  "building": "Collins Cinema entry",
+  "x": -149.32,
+  "z": -35.09,
+  "within": 1,
+  "reason": "Davis Museum and Collins are held out of the swap's fixes: the glazed entry base was 0.37 m under the old ground and is 0.63 m under the surveyed plaza. Needs the plaza level at the doors."
+ },
+ {
+  "source": "footing",
+  "building": "Munger Hall",
+  "x": -46.9,
+  "z": -270.2,
+  "within": 8,
+  "reason": "The court deck over the kitchen. At (-40, -274) the surveyed ground stands 0.97 m over the deck where the old ground was level with it. Needs a look at the court's south-east corner."
+ },
+ {
+  "source": "footing",
+  "building": "Acorns House",
+  "x": -145.3,
+  "z": 226.2,
+  "within": 8,
+  "reason": "A retained terrace, 0.37 to 0.75 m over the 15 m grid before and 0.29 to 1.02 m over the surveyed lawn now. Not walked in this pass: its steps are narrower than the audit's 1 m lattice."
+ },
+ {
+  "source": "sills",
+  "building": "Green Hall and Founders Hall",
+  "x": 11.1,
+  "z": 53.7,
+  "within": 40,
+  "reason": "One Green Hall casement at 42.61 m was 0.69 m over the old ground and is 0.9 m under the surveyed bank. Needs the bank against that wall checked on site or in a photograph."
+ },
+ {
+  "source": "sills",
+  "building": "Tower Court / Claflin Hall / Severance Hall",
+  "x": -223.4,
+  "z": 43.3,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 34 sills were buried on the 15 m grid, 35 are now."
+ },
+ {
+  "source": "sills",
+  "building": "Jewett Arts Center",
+  "x": -92.5,
+  "z": -96.9,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 11 sills were buried on the 15 m grid, 13 and 1 are now."
+ },
+ {
+  "source": "sills",
+  "building": "Physical Plant",
+  "x": -259.2,
+  "z": -116.3,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 3 sills were buried on the 15 m grid, 4 are now."
+ },
+ {
+  "source": "sills",
+  "building": "Jewett Arts Center",
+  "x": -82.6,
+  "z": -1.9,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 11 sills were buried on the 15 m grid, 13 and 1 are now."
+ },
+ {
+  "source": "sills",
+  "building": "Pendleton Hall",
+  "x": 29.4,
+  "z": -53.4,
+  "within": 40,
+  "reason": "One window of the low east wing at 44.65 m, 0.55 m under the surveyed ground beside the Quad door. Needs that wing's floor level."
+ },
+ {
+  "source": "sills",
+  "building": "Clapp Library",
+  "x": -33.9,
+  "z": 188.9,
+  "within": 40,
+  "reason": "One pane at 37.09 m, 0.22 m over the old ground and 0.39 m under the surveyed one."
+ },
+ {
+  "source": "sills",
+  "building": "Weaver House",
+  "x": 248.2,
+  "z": 287,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 11 sills were buried on the 15 m grid, 2 are now."
+ },
+ {
+  "source": "sills",
+  "building": "Bates/Freeman/McAfee (New Dorms)",
+  "x": 485.6,
+  "z": 161.3,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 48 sills were buried on the 15 m grid, 49 are now."
+ },
+ {
+  "source": "sills",
+  "building": "Stone Center/Simpson Infirmary",
+  "x": 299.6,
+  "z": 32.3,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 5 sills were buried on the 15 m grid, 1 is now."
+ },
+ {
+  "source": "sills",
+  "building": "Child Study Center",
+  "x": 544.2,
+  "z": -243.8,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 1 sill was buried on the 15 m grid, 2 are now, the deepest 2.04 m under."
+ },
+ {
+  "source": "sills",
+  "building": "Shepard House",
+  "x": 693,
+  "z": 249.6,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 2 sills were buried on the 15 m grid and 2 are now."
+ },
+ {
+  "source": "sills",
+  "building": "President's House",
+  "x": 223.7,
+  "z": 537.3,
+  "within": 40,
+  "reason": "One row of 13 sills at 39.62 m stood 0.18 m over the old ground and is up to 0.62 m under the surveyed lawn. The house's floor must rise about 0.8 m; its eaves are surveyed, so the storey heights need a photograph."
+ },
+ {
+  "source": "sills",
+  "building": "Lake House",
+  "x": -360.2,
+  "z": 107.2,
+  "within": 40,
+  "reason": "Nine sills at 43.84 m were flush with the old ground and are 0.57 m under the surveyed bank; four at 40.86 m were buried before. Needs the bank's level against the west wall."
+ },
+ {
+  "source": "sills",
+  "building": "Munger Hall",
+  "x": -60.8,
+  "z": -287.7,
+  "within": 40,
+  "reason": "Older than the surveyed ground: 9 sills were buried on the 15 m grid, 6 are now."
+ }
+]

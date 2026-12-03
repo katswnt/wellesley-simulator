@@ -1,6 +1,7 @@
 // The public north entrance. The five stone treads rise from the drive to the
 // covered landing visible in the College's Weaver House photograph.
-export const weaverEntry={sill:43.75,front:2.8,landingFront:.3,tread:.5,rise:.15,count:5,
+// The sill is five risers above the surveyed drive at the foot (42.65 m).
+export const weaverEntry={sill:43.40,front:2.8,landingFront:.3,tread:.5,rise:.15,count:5,
   stairLeft:1.79,stairRight:5.25,landingLeft:1.65,landingRight:5.11,
   door:[263.56,283.10],arrival:[263.62,278.25]};
 
