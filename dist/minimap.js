@@ -1,3 +1,4 @@
+import {clubBridgeWay,drawClubBridgePlan} from './college-club-site.js';
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryPavingPolys} from './stone-davis-site.js';
@@ -37,6 +38,7 @@ function drawCampus(geo) {
   for(const p of [...geo.paths,shaferQuadWalk]) {
     g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);
     g.beginPath();trace(p.points);g.stroke();
+    if(p.osmWay===clubBridgeWay)drawClubBridgePlan(g);
   }
   if(geo.paths.length)createBotanicMap(geo).draw(g);
   area([...butlerDocks,...butlerApproaches],'#c1b69b','#837b67');

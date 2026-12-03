@@ -1,3 +1,4 @@
+import {clubOutline} from './college-club-site.js';
 import {butlerWalls,butlerRoof} from './butler-roof.js';
 import {golfHouseIndex,golfOutline,golfRoof} from './golf-porch-site.js';
 import {quadOutline} from './quad-plan.js';
@@ -39,6 +40,7 @@ export const kaoUpperEntrance={door:kaoPoint(5.72,19.35),arrival:kaoPoint(5.72,2
 // ground outline for doors, collision and player movement.
 export function currentBuildingFootprint(building,index){
   if(index===lakesideStructureIndex)return lakesideBuildingFootprint(building);
+  if(index===67&&building.name==='Wellesley College Club')return {...building,poly:clubOutline(building)};
   if(building.name==='Boat House')return {...building,poly:butlerWalls,roofSurvey:butlerRoof};
   if(building.name==='Whitin Observatory')return whitinObservatoryFootprint(building);
   if(index===golfHouseIndex)return {...building,name:'Nehoiden Golf House',poly:golfOutline,roofSurvey:golfRoof};

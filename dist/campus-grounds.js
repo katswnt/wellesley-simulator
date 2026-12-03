@@ -1,4 +1,6 @@
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
+import {addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
+import {clubBridgeWay} from './college-club-site.js';
 import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
@@ -70,7 +72,7 @@ function scatterShade() {
 
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
-  const walks=new Batch(),highways=new Batch(),paint=new Batch();
+  const clubMasonry=new Batch(),walks=new Batch(),highways=new Batch(),paint=new Batch();
   const paths=[],props=[],surface=createPavementSurface();
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
   for(const p of [...geo.paths,...artsApproaches,shaferQuadWalk]) {
@@ -92,6 +94,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
       const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
       const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
+      if(p.osmWay===clubBridgeWay){
+        if(i===1)addClubCrossing(walks,clubMasonry,surface,hAt);
+        continue;
+      }
       if(spoonholder){
         addSpoonholder(walks,surface,p,hAt);
         continue;
@@ -183,6 +189,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
   highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
+  if(clubMasonry.pos.length)clubMasonry.mesh(scene,clubStoneTexture());
   const nearPath=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
     const q=foot(x,z,s.a,s.b);
     return Math.hypot(q[0]-x,q[1]-z)<s.width/2+margin;
