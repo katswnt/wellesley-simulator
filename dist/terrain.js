@@ -142,7 +142,7 @@ export function buildTerrain(scene,geo) {
     let y=gridSample(source,x,z);
     const lake=waterSample.waterBody(x,z);
     const {lake:nearest,distance:shoreDistance}=waterSample.shoreAt(x,z);
-    if(lake)y=lake.surface-.30-Math.min(shoreDistance,15)*.14;
+    if(lake)y=waterSample.bed(lake,x,z,shoreDistance);
     else if(nearest&&shoreDistance<24){
       const level=nearest.surface-.05;
       const shore=level-.18+Math.max(0,shoreDistance-7)*.096;
