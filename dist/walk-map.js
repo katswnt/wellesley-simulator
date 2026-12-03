@@ -14,6 +14,7 @@ import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {shepardGroundFloor,shepardWalkingFootprint} from './shepard-house-site.js';
 import {traceContours} from './drawn-map.js';
+import {coarseGrid} from './height-grid.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryBarrier,stoneDavisEntryPavingPolys,stoneDavisTreadLines,stoneDavisRailLines} from './stone-davis-site.js';
 import {harambeeEntryBarrier,harambeePavingPlan,harambeeTreadPlan,harambeeRailPlan} from './harambee-entry-site.js';
 import {dowerPorchBarrier,dowerPorchMap,dowerPorchTreads} from './dower-porch-site.js';
@@ -168,7 +169,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const valleyBeds=[...valleyMeadows,valleyMarsh].map(feature);
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
-  const contour=contourPath(geo.dem), waterAt=buildWaterQuery(geo);
+  const contour=contourPath(coarseGrid(geo.dem,10)), waterAt=buildWaterQuery(geo);
   const rawGround=(x,z)=>sampleGrid(geo.dem,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
   const stairFloor=(x,z)=>pendletonHeight(x,z,terrain)??campusStairHeight(terrain,x,z);

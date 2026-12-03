@@ -1,5 +1,6 @@
 import {quadResidenceWalks} from './quad-plan.js';
 import {butlerShoreline} from './butler-waterfront.js';
+import {coarseGrid} from './height-grid.js';
 
 // The campus atlas is drawn from the map database: no photograph or tile.
 // One sheet covers geo.atlasBounds, with north up and x east, z south in metres.
@@ -52,9 +53,10 @@ export function paintAtlas(canvas,geo,pixels=3000) {
   const field=f=>f.kind==='pitch'||f.kind==='recreation_ground';
   fill(geo.woods??[],sheet.woods);
   fill((geo.greens??[]).filter(f=>!field(f)),sheet.lawn);fill((geo.greens??[]).filter(field),sheet.field);
-  const dem=geo.dem;
+  // The sheet shows the whole map, so it reads the survey every 6 m: 2 m relief is noise at this scale.
+  const dem=coarseGrid(geo.dem,6);
   if(dem){
-    // Relief: one texel per survey cell, lit from the north-west and smoothed as it is scaled up.
+    // Relief: one texel per cell, lit from the north-west and smoothed as it is scaled up.
     const {cols,rows,step,heights}=dem,relief=canvas.ownerDocument?.createElement('canvas');
     const pen=relief?.getContext('2d');
     if(pen){
