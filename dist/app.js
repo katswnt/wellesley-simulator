@@ -12,6 +12,7 @@ import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {mountMovementSettings} from './movement-settings.js';
 import {nearbyTupeloLane} from './tupelo-lane.js';
+import {createSoundEngine,soundscape} from './sound-engine.js';
 
 const $ = id => document.getElementById(id);
 // The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
@@ -90,6 +91,10 @@ let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=fals
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
 let carillon=null,carillonTimer=0;
+// One engine carries the wind, the carillon and the campus soundscape. Sound stays off until
+// the visitor turns it on, and that click is what lets the browser start it.
+const sound=createSoundEngine();
+let ambience=null,ambienceLoading=null,sky=['day',{}];
 const directory=$('buildingDirectory');
 if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
@@ -100,7 +105,9 @@ let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
 let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const titleScreen=$('title');
-const campusClock=createCampusClock({world:()=>world,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),active:()=>inGame});
+// The light and weather the clock gives the world are also what the soundscape goes by.
+const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);ambience?.setTime(phase,conditions);}};
+const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),active:()=>inGame});
 createVisitorCount({labels:[$('titleVisitors'),$('hudVisitors')]});
 const visibleScreen=()=>document.body.dataset.screen;
 
@@ -166,6 +173,7 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
+  if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
   if(carillon){
     carillon.hear(game.state.x,game.state.z);
     const label=carillon.playing?'Stop the carillon':'Ring the carillon';
@@ -217,6 +225,7 @@ function stateUpdate(state){
   const atHouseSite=Math.hypot(state.x-258,state.z+155)<32;
   $('houseHistory').hidden=!historicalWhitinHouse&&!atHouseSite;
   minimap?.update(state);
+  ambience?.hear(state);
   updateEntrance(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
   const jumpLabel=state.swimming?'Climb out':'Jump';
@@ -476,38 +485,42 @@ leaveButton.addEventListener('touchend',event=>{
   leaveInterior();
 },{passive:false});
 $('bike').onclick=()=>game?.toggleBike();$('jump').onclick=()=>game?.jump();
-let audioContext=null,wind=null,windEnabled=false,soundMuted=false;
-function updateWind(){
-  if(wind)wind.gain.setTargetAtTime(windEnabled&&!soundMuted?.28:0,audioContext.currentTime,.02);
-  for(const id of ['sound','soundMenu'])$(id).setAttribute('aria-pressed',String(windEnabled));
-  $('sound').title=windEnabled?'Disable ambient wind':'Enable ambient wind';
-  $('sound').innerHTML=icon(windEnabled?'audio':'mute');
-  $('windStatus').textContent=windEnabled?'On':'Off';
+function showSound(){
+  const on=sound.enabled;
+  for(const id of ['sound','soundMenu'])$(id).setAttribute('aria-pressed',String(on));
+  $('sound').title=on?'Turn campus sounds off':'Turn campus sounds on';
+  $('sound').innerHTML=icon(on?'audio':'mute');
+  $('windStatus').textContent=on?'On':'Off';
+  $('muteMenu').textContent=sound.muted?'Unmute all sound':'Mute all sound';
+  $('muteMenu').setAttribute('aria-pressed',String(sound.muted));
 }
-async function toggleWind(){
+// The birds, water, weather and footsteps load the first time sound is on during a walk.
+function startAmbience(){
+  if(ambience||ambienceLoading||!geo||!game)return;
+  ambienceLoading=Promise.all([import('./soundscape.js'),import('./sound-places.js'),import('./swimming.js')]).then(([scape,place,swim])=>{
+    const water=swim.buildWaterQuery(geo,world?.groundHeight);
+    ambience=scape.createSoundscape({engine:sound,places:place.buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt})});
+    ambience.setTime(...sky);ambience.hear(game.state);
+    soundscape.attach(ambience);
+  }).catch(e=>console.warn('Campus sounds unavailable',e));
+}
+async function toggleSound(){
   try{
-    if(!audioContext){
-      audioContext=new AudioContext();
-      const buffer=audioContext.createBuffer(1,audioContext.sampleRate*5,audioContext.sampleRate),samples=buffer.getChannelData(0);
-      let previous=0;
-      for(let i=0;i<samples.length;i++){previous=(previous+Math.random()*.05-.025)/1.022;samples[i]=previous}
-      const source=audioContext.createBufferSource();source.buffer=buffer;source.loop=true;
-      wind=audioContext.createGain();wind.gain.value=0;source.connect(wind);wind.connect(audioContext.destination);source.start();
-    }
-    if(!windEnabled)await audioContext.resume();
-    windEnabled=!windEnabled;
-    updateWind();
+    await sound.setEnabled(!sound.enabled);
+    showSound();
   }catch{
-    for(const id of ['sound','soundMenu'])$(id).title='Ambient wind unavailable';
+    for(const id of ['sound','soundMenu'])$(id).title='Campus sounds unavailable';
   }
 }
-$('sound').onclick=$('soundMenu').onclick=toggleWind;
-$('muteMenu').onclick=()=>{
-  soundMuted=!soundMuted;
-  $('muteMenu').textContent=soundMuted?'Unmute all sound':'Mute all sound';
-  updateWind();
-  carillon?.setMuted(soundMuted);
+$('sound').onclick=$('soundMenu').onclick=toggleSound;
+$('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};
+$('volume').value=String(Math.round(sound.volume*100));
+$('volume').oninput=()=>{
+  sound.setVolume($('volume').value/100);
+  $('volume').setAttribute('aria-valuetext',$('volume').value+'%');
 };
+$('volume').setAttribute('aria-valuetext',$('volume').value+'%');
+showSound();
 sizeArt();
 
 $('settings').onclick=()=>{
@@ -573,8 +586,7 @@ $('carillonMenu').onclick=async()=>{
   try{
     if(!carillon){
       const {createCarillon}=await import('./carillon.js');
-      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:()=>new AudioContext()});
-      carillon.setMuted(soundMuted);
+      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.input});
     }
     if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
     if(!carillon.play())return;

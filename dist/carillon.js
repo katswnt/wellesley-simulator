@@ -43,8 +43,9 @@ function strike(context,out,hertz,when) {
 export const carry=metres=>Math.max(.05,70/(70+Math.max(0,metres)));
 
 // tower is {x,z}. makeContext returns an AudioContext, and is called on the first ring
-// because a browser only starts sound from a click or key press.
-export function createCarillon({tower,makeContext}) {
+// because a browser only starts sound from a click or key press. output returns the node the
+// bells play into, the shared engine's master gain; without it they play straight out.
+export function createCarillon({tower,makeContext,output}) {
   let context=null,master=null,until=0,ringing=[],muted=false,level=carry(0);
   function stop() {
     if(!context)return;
@@ -56,7 +57,7 @@ export function createCarillon({tower,makeContext}) {
     if(!context)return false;
     context.resume?.();
     stop();
-    master=context.createGain();master.gain.value=muted?0:level;master.connect(context.destination);
+    master=context.createGain();master.gain.value=muted?0:level;master.connect(output?.()??context.destination);
     const bus=context.createGain();bus.connect(master);ringing=[bus,master];
     const start=context.currentTime+.15;
     for(const {hertz,at} of schedule(tune))strike(context,bus,hertz,start+at);
