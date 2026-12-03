@@ -85,8 +85,7 @@ Full findings and source links for each building are in [Exterior notes](EXTERIO
 
 ### After the exterior preview
 
-- [ ] Add an in-game bug reporter. When the explorer opens it, capture their campus position and facing direction so a maintainer can return to the same spot and bearing. Let the explorer describe the problem, optionally attach screenshots, and confirm that the report was received.
-  - Both game modes expose position, body direction and camera bearing. A WebKit check captured the scene from each canvas. Capture these when the form opens and allow a player-supplied screenshot for menu bugs. Delivery still needs a private destination for reports and attachments.
+- [x] The in-game bug reporter saves a description, optional screenshot, and a link to the explorer’s position and view. The player receives a receipt once the private report is stored. [Reviewing reports](BUG-REPORTS.md)
 
 ## Phase 1: Exterior, to 100% fidelity
 
@@ -205,8 +204,8 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### From visitors
 
-- [ ] Photograph submissions. A way for people to send photographs of Wellesley for modelling, dorm rooms included: send a picture of your room and say where it is, and it gets modelled and made visitable. Needs a decision on where submissions go, since the site has no server or accounts, and on consent for using each photograph as a modelling reference. No submitted photograph ships in the site.
-- [ ] Reports of inaccuracies and bugs, sent from inside the simulator with the place the visitor is standing.
+- [ ] Photograph submissions. A way for people to send photographs of Wellesley for modelling, dorm rooms included: send a picture of your room and say where it is, and it gets modelled and made visitable. Needs a destination for reference submissions and consent for using each photograph as a modelling reference. No submitted photograph ships in the site.
+- [x] Players can send a private report from the in-game menu and include a screenshot.
 
 ## Repository fixes
 

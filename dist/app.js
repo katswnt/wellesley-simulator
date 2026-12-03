@@ -9,7 +9,6 @@ import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {mountMovementSettings} from './movement-settings.js';
-import {parseReportLink} from './bug-report-shared.js';
 
 const $ = id => document.getElementById(id);
 // The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
@@ -600,7 +599,9 @@ async function openExteriorView(id){
 }
 // A bug report link keeps camera yaw, avatar facing and (in 3D) camera pitch separate.
 // Both heading values must be valid for the link to count; otherwise it is ignored.
-const reportedSpot=parseReportLink(location.search);
+const reportedSpot=launchParams.has('at')
+  ? await import('./bug-report-shared.js').then(({parseReportLink})=>parseReportLink(location.search)).catch(()=>null)
+  : null;
 if(reportedSpot){
   const {x,z,yaw,facing,pitch}=reportedSpot;
   enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
