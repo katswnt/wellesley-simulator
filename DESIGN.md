@@ -149,4 +149,4 @@ The whole site is 2.0 MB to download with Brotli. Script bundles, images and fon
 
 ## Host
 
-A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no server, database or account. The only request to another origin is the optional weather observation from `api.weather.gov`. [Deployment and rollback](DEPLOYMENT.md)
+A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no database or account; the one server-side piece is the bug-report Function, which writes to a private Blob store ([Bug reports](BUG-REPORTS.md)). The only request to another origin is the optional weather observation from `api.weather.gov`. [Deployment and rollback](DEPLOYMENT.md)

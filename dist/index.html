@@ -58,6 +58,7 @@
         <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="live">As it is in Wellesley</option></select></label>
         <button id="fullMap" type="button">Campus map</button>
         <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
+        <button id="reportBug" type="button">Report a bug</button>
         <button id="leave" type="button">Leave to atlas</button>
         <button id="menuHome" type="button">Main menu</button>
       </div>
@@ -88,6 +89,30 @@
     <p id="roomFacts"></p>
     <a id="roomSource" target="_blank" rel="noopener">Room reference ↗</a>
     <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
+  </form>
+</dialog>
+<dialog id="bugReport" aria-labelledby="bugHeading">
+  <form id="bugForm" novalidate>
+    <div class="room-dialog-heading"><h2 id="bugHeading">Report a bug</h2><button type="button" id="bugClose" aria-label="Close bug report">×</button></div>
+    <div class="bug-fields">
+      <p id="bugIntro">Describe what went wrong. The report includes where the explorer is standing and which way it is facing, so the spot can be revisited. It carries no name, account or device location.</p>
+      <label for="bugText">What went wrong?</label>
+      <textarea id="bugText" rows="6" maxlength="2000" required aria-describedby="bugCount bugError"></textarea>
+      <p id="bugCount" class="bug-note"></p>
+      <label for="bugShot">Screenshot (optional)</label>
+      <input id="bugShot" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="bugShotHelp bugShotStatus">
+      <p id="bugShotHelp" class="bug-note">PNG, JPEG, WebP or GIF. It is shrunk in your browser, stored privately, and seen only by the maintainer. Do not include anything personal.</p>
+      <p id="bugShotStatus" class="bug-note" role="status"></p>
+      <button type="button" id="bugShotRemove" hidden>Remove screenshot</button>
+      <p id="bugError" role="alert"></p>
+      <div class="room-options"><button type="submit" id="bugSend">Send report</button><button type="button" id="bugCancel">Cancel</button></div>
+    </div>
+    <div id="bugDone" tabindex="-1" role="status">
+      <p>Thank you. Your report was received and saved privately.</p>
+      <p>Receipt: <code id="bugReceipt"></code></p>
+      <p class="bug-note">Keep this receipt if you want to ask about the report.</p>
+      <button type="button" id="bugDoneClose">Back to the campus</button>
+    </div>
   </form>
 </dialog>
 <footer id="atlasFooter"><span class="status"><i></i><span id="footerMode">Exploration mode</span></span><div class="coordinates">42.2932° N <b>·</b> 71.3055° W</div><a class="osm-credit" id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><button id="about"><i data-i="info"></i> About the map</button></footer>

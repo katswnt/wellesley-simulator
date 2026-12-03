@@ -174,11 +174,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     const arrival=geo.landmarks.find(p=>p.arrival&&dryAt(...p.arrival))?.arrival;
     return arrival?{x:arrival[0],z:arrival[1]}:null;
   }
-  function teleport(px,pz,bearing) {
+  function teleport(px,pz,bearing,avatarFacing) {
     if(!Number.isFinite(px)||!Number.isFinite(pz))return false;
     const p=findSpawn(px,pz);
     if(!p)return false;
-    x=camX=p.x;z=camZ=p.z;yaw=bearing??Math.PI;facing=yaw;
+    x=camX=p.x;z=camZ=p.z;yaw=bearing??Math.PI;facing=avatarFacing??yaw;
     elevation=vY=bikeSpeed=speed=0;waterHere=null;ripples.length=0;resetInput();
     if(riding){riding=false;onBikeChange?.(false);}
     dirty=true;notify();return true;
@@ -511,7 +511,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const game={update,teleport,toggleBike,jump,
     start(spawn){
       if(Number.isFinite(spawn?.mapZoom))zoomFactor=clamp(spawn.mapZoom,.55,2.4);
-      teleport(spawn?.x??0,spawn?.z??0,spawn?.yaw);setScreen('play');
+      teleport(spawn?.x??0,spawn?.z??0,spawn?.yaw,spawn?.facing);setScreen('play');
     },
     pause(){setScreen('pause');},resume(){setScreen('play');},title(){setScreen('title');},
     setTouchMove(right,forward){rightPad=clamp(right,-1,1);forwardPad=clamp(forward,-1,1);},

@@ -90,7 +90,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     touch.sync();
   }
   function currentState() {
-    return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, riding:avatar.riding, active:screen === 'play',
+    return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, pitch, riding:avatar.riding, active:screen === 'play',
       swimming:waterState.swimming,wading:waterState.wading,waterName:waterState.water?.body.name||undefined,
       move:waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
       touchInput:touch.detected, airborne, traversal:parkour.mode, speed:avatar.riding ? avatar.speed : Math.hypot(velocity.x,velocity.z),
@@ -150,15 +150,15 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     }
     camera.lookAt(target);
   }
-  function teleport(x, z, bearing, angle = 0.18) {
+  function teleport(x, z, bearing, angle = 0.18, avatarFacing) {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
     const spawn = world.findSpawn ? world.findSpawn(x,z) : {x,z};
     pos.set(spawn.x, Math.max(groundHeight(spawn.x,spawn.z),world.bridgeHeight?.(spawn.x,spawn.z)??-Infinity),spawn.z);
     waterState.reset();waterTrail.reset();
     const offset = Math.hypot(x-pos.x,z-pos.z);
     yaw = bearing ?? (offset > 2 ? Math.atan2(x-pos.x,z-pos.z) : Math.PI);
-    facing = yaw;
-    pitch = clamp(angle,-0.32,1.12);
+    facing = avatarFacing ?? yaw;
+    pitch = clamp(angle,-.95,1.12);
     resetInput();
     velocity.set(0,0,0);
     jumpVelocity = 0;
@@ -390,7 +390,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     getMovementSettings, setBinding, setAbility, resetMovementSettings,
     get cameraMode() {return cameraMode;},
     get appearance() {return avatar.outfit;},
-    start(spawn) {if (spawn) teleport(spawn.x,spawn.z,spawn.yaw,spawn.pitch); else if (screen==='title') teleport(0,0); setScreen('play');},
+    start(spawn) {if (spawn) teleport(spawn.x,spawn.z,spawn.yaw,spawn.pitch,spawn.facing); else if (screen==='title') teleport(0,0); setScreen('play');},
     pause() {setScreen('pause');}, resume() {setScreen('play');}, title() {setScreen('title');},
     setTouchMove(right,forward) {touchRight=clamp(right,-1,1); touchForward=clamp(forward,-1,1);},
     setRun(run) {touchRun = Boolean(run);},
