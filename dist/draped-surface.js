@@ -4,7 +4,7 @@ import {contains,extent,triangles} from './landscape-kit.js';
 // Thin sheets laid on the ground: a fairway, a green, a court, a painted line.
 // The ground is read only through the height function handed in, so a sheet
 // follows whatever terrain the campus is given. Nothing here knows its grid.
-const cell=2.5,tolerance=.015,deepest=3;
+const cell=2.5,tolerance=.015,deepest=2;
 
 // One triangle, split where its middle would stand off the ground.
 function lay(batch,height,lift,color,a,b,c,depth=0) {

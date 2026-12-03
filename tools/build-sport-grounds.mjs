@@ -8,7 +8,9 @@ import {contains,edgeDistance} from '../dist/landscape-kit.js';
 
 const bbox='42.282,-71.318,42.299,-71.294';
 const query=`[out:json][timeout:60];(nwr["golf"](${bbox});nwr["leisure"~"^(pitch|golf_course|track)$"](${bbox});nwr["barrier"="fence"]["landuse"="recreation_ground"](${bbox}););out body geom;`;
-const servers=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
+// Public Overpass instances, tried in turn. Any one of them may be busy or down.
+const servers=['https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 
 async function overpass() {
   for(const server of servers) {

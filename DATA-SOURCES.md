@@ -334,7 +334,7 @@ OpenStreetMap tags a fence round each yard. It gives no height, gate or surface.
 
 The soccer outline is 103.6 m by 66.8 m, within the Laws of the Game. Its markings and goals use the Laws’ figures: lines 12 cm wide, a centre circle of 9.15 m, penalty areas 16.5 m and goal areas 5.5 m from each post, the penalty mark at 11 m, and goals 7.32 m by 2.44 m. [IFAB Law 1](https://www.theifab.com/laws/latest/the-field-of-play/)
 
-The diamond is tagged `sport=baseball`. Its two straight edges are 67 m long and meet at 87°, which is the size of a softball field. Home plate is placed where they meet. The bases are drawn 18.29 m apart with the pitcher’s plate at 13.11 m and a skinned infield of 19.81 m radius, the softball measures as remembered. Which game is played here, and these measures, are to be confirmed by the owner.
+The diamond is tagged `sport=baseball`. Its two straight edges are 67 m long. Extended, they meet at 93°, 72 m from the far fence, which is the size of a softball field. Home plate is placed where they meet. The bases are drawn 18.29 m apart with the pitcher’s plate at 13.11 m and a skinned infield of 19.81 m radius, the softball measures as remembered. Which game is played here, and these measures, are to be confirmed by the owner.
 
 The track is tagged `leisure=track`, `sport=running`. It is drawn as mapped: the ground between its outline and the pitch mapped inside it. That ring is 9 to 26 m wide and has a corner at the south-east, so the outline holds more than the lanes. The lane count is not mapped and no lanes are painted. Surface colour is illustrative. Two pitches carry no sport tag, `way/43840582` and `way/43840583`, and keep the plain mown bands of the ground map.
 
