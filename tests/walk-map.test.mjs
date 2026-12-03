@@ -13,6 +13,10 @@ import {edgeDistance} from '../dist/landscape-kit.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
 import {garageEntryPoint} from '../dist/davis-garage-entry.js';
+import {arcade,arcadeGate,arcadePoint,pavilions} from '../dist/quad-plan.js';
+import {campusCollision} from '../dist/world.js';
+import {sampleGrid} from '../dist/swimming.js';
+import {openings} from './support/campus-openings.mjs';
 
 // Record canvas operations in screen coordinates, including the canvas transform
 // stack. The first mapped polygon of a frame is filled in map metres, so its
@@ -269,4 +273,50 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
   const landing=advance(ax,az,Math.atan2(tx-ax,tz-az),90);
   assert.ok(Math.hypot(landing.x-tx,landing.z-tz)<.45);
   assert.equal(world.canWalk(...stoneDavisEntryPoint(3.46,2)),false);
+});
+
+test('the Canvas Quad and Green passages match the 3D ground routes and solid walls',t=>{
+  const {world,game}=mapBrowser(t);
+  const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z));
+  const routes=[
+    ...openings.filter(p=>p.building==='Green Hall and Founders Hall'),
+    {name:'Hazard Quad pedestrian gate',line:[arcadePoint(arcadeGate.passageCenter,3),arcadePoint(arcadeGate.passageCenter,-18)]},
+    {name:'Hazard Quad covered gallery',line:[arcadePoint(-209,-2.4),arcadePoint(-161,-2.4)]},
+  ];
+  for(const front of [1,-1]){
+    const {start,span,n}=arcade(front);
+    for(let i=0;i<n;i++){
+      const center=start+(i+.5)*span;
+      routes.push({name:'Hazard Quad lawn arch '+center,line:[arcadePoint(center,2),arcadePoint(center,-2.4)]});
+      const pier=arcadePoint(start+(i+.105)*span+.16,-.25);
+      assert.equal(rules.canTraverse(...pier,rules.hAt(...pier)),false);
+      assert.equal(world.canWalk(...pier),false,'the walker keeps its clearance beside a stone pier');
+    }
+  }
+  for(const point of [[42.39,40.94],[40.44,51.78]]){
+    assert.equal(rules.canTraverse(...point,rules.hAt(...point)),false);
+    assert.equal(world.canWalk(...point),false,'the pointed passage keeps its masonry jambs solid');
+  }
+  for(const {centers} of Object.values(pavilions))for(const [x,z] of centers){
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8;
+      for(const r of [1.8,2.15,3]){
+        const point=[x+r*Math.cos(a),z+r*Math.sin(a)];
+        assert.equal(world.canWalk(...point),rules.canTraverse(...point,rules.hAt(...point)),'turret side at '+point);
+      }
+    }
+  }
+  for(const {name,line} of routes)for(const points of [line,[...line].reverse()]){
+    game.start({x:points[0][0],z:points[0][1],yaw:0});
+    for(const [tx,tz] of points.slice(1)){
+      let frames=0;
+      for(;frames<1800;frames++){
+        const {x,z}=game.state,dx=tx-x,dz=tz-z,d=Math.hypot(dx,dz);
+        assert.ok(rules.canTraverse(x,z,rules.hAt(x,z)),name+' stays open in 3D at '+[x,z]);
+        if(d<.17)break;
+        game.setTouchMove(-dx/d,dz/d);game.update(1/60);
+      }
+      assert.ok(frames<1800,name+' blocked before '+[tx,tz]);
+    }
+  }
 });
