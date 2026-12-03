@@ -128,12 +128,12 @@ export const foundersTerraceLawnHeight=(x,z)=>contains(foundersTerraceLawn,x,z)?
 // The alumni photograph shows a short buff-stone stair between two handrails.
 // The relative rise and tread lengths are estimated against the double door.
 campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
-  [-.1,47.25,0],[.55,47.25,0],[1.55,46.80,3],[1.90,null,0]
+  [-.1,48.89,0],[.55,48.89,0],[1.55,48.44,3],[1.90,null,0]
 ],{surface:'#c6bba7',sides:'#a39784'}));
 
 // The College's west elevation shows three pale steps to the arched Shafer door.
 export const shaferQuadStair=flight('Shafer Quad doorway',shaferWall,shaferQuadEntrance.door[1],-1,0,shaferStairWidth,[
-  [-.15,shaferThreshold-.025,0],[.53,shaferThreshold-.025,0],[1.53,46.28,3],[2.10,null,0]
+  [-.15,shaferThreshold-.025,0],[.53,shaferThreshold-.025,0],[1.53,48.42,3],[2.10,null,0]
 ],{cut:true,surface:'#b8afa0',sides:'#8f8579'});
 campusStairs.push(shaferQuadStair);
 
