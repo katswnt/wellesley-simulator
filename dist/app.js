@@ -8,12 +8,10 @@ import {icon} from './icons.js';
 import {createCampusClock} from './campus-time.js';
 import {seasonChoice} from './season.js';
 import {createVisitorCount} from './visitor-count.js';
-import {nearbyLongfellowFountain} from './longfellow-basin.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
-import {nearbyTupeloLane} from './tupelo-lane.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
 
 const $ = id => document.getElementById(id);
@@ -102,7 +100,7 @@ if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
   $('titleSoon').hidden=false;
 }
-let roomDirectory,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
+let roomDirectory,placeNames,atDoor=null,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
 let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
 let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -256,11 +254,6 @@ function stateUpdate(state){
   $('bike').disabled=Boolean(state.swimming||state.wading);
   const jumpLabel=state.swimming?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
-  let nearest=null,dist=Infinity;
-  for(const l of geo.landmarks){
-    const d=Math.hypot(l.x-state.x,l.z-state.z);
-    if(d<dist){nearest=l;dist=d}
-  }
   const waterAction=state.underwater?'Diving':state.swimming?'Swimming':state.wading?'Wading':'';
   showWaterDepth(state);
   // Easter egg: each time the explorer steps into Lake Waban, a warning shows for a few seconds.
@@ -270,7 +263,7 @@ function stateUpdate(state){
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
-  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
+  const place=(waterAction&&state.waterName)||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name})||'Wellesley College';
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
@@ -330,6 +323,7 @@ async function enter(resume=false,building=null,view=null){
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
+    placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
     if(!hoop){
       const {createHoopRolling}=fallback?await import('./hoop-map.js'):await import('./hoop-rolling.js');
       hoop=createHoopRolling({container:$('play'),geo,game,world});
@@ -393,8 +387,11 @@ function updateEntrance(state){
   arcadeDoorSide=canEnter?nearbyArcadeDoor(state.x,state.z):null;
   $('arcadeDoor').hidden=!arcadeDoorSide;
   if(arcadeDoorSide)$('arcadeDoor').textContent=arcadeDoorSide==='street'?'Open door to Central Street':'Open door to Hazard Quad';
-  nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
-  if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
+  // The card names the door a rider or a jumper is at too: only walking in needs feet on the ground.
+  let portal=state.active?roomDirectory?.nearestPortal(state.x,state.z)??null:null;
+  if(!historicalWhitinHouse&&portal?.building.id==='whitin-house')portal=null;
+  atDoor=portal?.building??null;
+  nearPortal=canEnter?portal:null;
   world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
   const candidate=nearPortal?.building??null;
   const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
