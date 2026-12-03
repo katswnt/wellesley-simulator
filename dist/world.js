@@ -47,9 +47,9 @@ import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWa
 const white=new T.Color(1,1,1);
 // cloud tints the clouds: the side away from the sun, then the side towards it.
 const palettes={
-  day:{top:0x79b0da,horizon:0xd6e4e0,fog:0xd0deda,sky:0xfff4dc,shade:0xafbcb3,light:0xffedcd,intensity:1.64,ambient:1.38,sun:[-.50,.70,.45],cloud:[0xffffff,0xffffff]},
-  dusk:{top:0x6d73a8,horizon:0xffc39a,fog:0xe6b8a5,sky:0xf1dbd0,shade:0x8a83a3,light:0xffae72,intensity:1.57,ambient:1.02,sun:[-.80,.17,.35],cloud:[0xd9b8cf,0xffd6a3]},
-  night:{top:0x121c3a,horizon:0x47577a,fog:0x485878,sky:0xb0c8ff,shade:0x5c6890,light:0xdfeaff,intensity:.5,ambient:.5,sun:[.4,.62,-.62],cloud:[0xffffff,0xffffff]}
+  day:{top:0x6fabdc,horizon:0xdfe6d8,fog:0xdbe1d2,sky:0xfff1d2,shade:0xcbb096,light:0xffe5b5,intensity:1.84,ambient:1.24,sun:[-.50,.70,.45],cloud:[0xffffff,0xffffff]},
+  dusk:{top:0x7a70a6,horizon:0xffbd8c,fog:0xedb99c,sky:0xffdfbc,shade:0x9a7f93,light:0xffb676,intensity:1.57,ambient:1.1,sun:[-.80,.17,.35],cloud:[0xe6bcc4,0xffd6a3]},
+  night:{top:0x151b3c,horizon:0x4c537e,fog:0x4a517b,sky:0xb5c4ff,shade:0x655f8c,light:0xe6e4ff,intensity:.5,ambient:.52,sun:[.4,.62,-.62],cloud:[0xffffff,0xffffff]}
 };
 
 function atmosphere(scene) {
