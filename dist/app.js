@@ -172,7 +172,7 @@ function paint(){
     if($('carillonMenu').textContent!==label)$('carillonMenu').textContent=label;
   }
   if(!inGame)return;
-  world.update(dt,clock);world.render();
+  world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
 }
 function showControls(){

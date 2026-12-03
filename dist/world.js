@@ -41,6 +41,7 @@ import {createCampusBatchCulling} from './campus-batch-culling.js';
 import {addEntranceInlay} from './entrance-inlay-3d.js';
 import {buildWalks,createCampusReel} from './campus-reel.js';
 import {createWeather} from './weather.js';
+import {addWildlife} from './wildlife.js';
 import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
 import {classroomObstacles} from './garden-classroom-plan.js';
@@ -184,6 +185,7 @@ export function createWorld(container, context) {
   addBatesPersephone(scene,terrain.groundHeight);
   addBatesCourtyard(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
+  const wildlife=addWildlife(scene,{geo,ground:hAt,water:terrain.waterSample,blocked:rooted,paths:grounds.paths});
   function canWalk(x,z){return canTraverse(x,z)&&!waterSample(x,z);}
   function findSpawn(x,z) {
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
@@ -235,6 +237,7 @@ export function createWorld(container, context) {
       if(weather.visibility!==null)scene.fog.density=Math.max(scene.fog.density,2/Math.max(200,weather.visibility));
     }
     windowLights.setTime(time,conditions.hour,scene.fog);
+    wildlife.setTime(time,conditions);
   }
   function resize(){
     const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
@@ -283,11 +286,12 @@ export function createWorld(container, context) {
     still.width=Math.max(1,Math.round(canvas.width*scale));still.height=Math.max(1,Math.round(canvas.height*scale));
     stillContext.drawImage(canvas,0,0,still.width,still.height);
   }
-  function update(dt,t) {
+  function update(dt,t,walker) {
     sampleFrame(dt);sky.uniforms.clock.value=t||0;terrain.update?.(t||0);
     precipitation.update(dt,t||0,camera);windowLights.update(t||0);
     const nearLeaves=quality==='low'||(quality==='auto'&&(software||automaticScale<.76))?125:245;
     grounds.updateTrees(camera.position.x,camera.position.z,nearLeaves);
+    wildlife.update(dt,t||0,camera,walker,nearLeaves<200?'low':quality);
   }
   const cullBatches=createCampusBatchCulling(scene);
   const precipitation=createWeather(scene);
@@ -319,5 +323,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

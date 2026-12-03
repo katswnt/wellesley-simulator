@@ -151,7 +151,7 @@ function heron(){
 }
 
 function squirrel(){
-  const m=maker({'#8b867e':'#2e2b29','#e6e2d8':'#3a3633','#9d988f':'#383431','#77726b':'#24211f'}),grey='#8b867e',belly='#e6e2d8';
+  const m=maker(),grey='#8b867e',belly='#e6e2d8';
   m.tube([[-.115,.06,.02,.02,grey],[-.07,.07,.046,.046,grey,belly],[.02,.064,.038,.04,grey,belly],[.085,.072,.03,.032,grey,belly],
     [.13,.086,.03,.03,grey,belly],[.165,.076,.013,.013,grey]],5);
   m.pair([[.016,.105,.115],[.03,.135,.105],[.026,.1,.095]],grey);

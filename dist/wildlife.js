@@ -59,7 +59,7 @@ export function addWildlife(scene,env){
   const animals=[],groups=placed.groups,cells=new Grid(96);
   for(const g of groups){
     g.animals=g.members.map((m,i)=>{
-      const a={kind:g.kind,group:g,hx:m.x,hz:m.z,x:m.x,z:m.z,y:0,heading:m.turn??0,state:'idle',timer:random()*5,
+      const a={kind:g.kind,group:g,ox:m.x,oz:m.z,hx:m.x,hz:m.z,x:m.x,z:m.z,y:0,turn:m.turn??0,heading:0,state:'idle',timer:random()*5,
         neck:0,flap:0,gait:0,spread:0,wake:0,pitch:0,roll:0,speed:0,travelled:0,beat:random()*TAU,moving:false,tx:m.x,tz:m.z,
         variant:m.variant??0,size:.93+random()*.14,luck:random(),sentinel:i===0,height:0,side:0,perch:0};
       animals.push(a);return a;
@@ -72,11 +72,13 @@ export function addWildlife(scene,env){
   // Put an animal back where it lives, doing what it does when nobody is near.
   function settle(a){
     const g=a.group;
-    a.x=a.hx;a.z=a.hz;a.state='idle';a.moving=false;a.speed=0;a.spread=0;a.flap=0;a.pitch=0;a.roll=0;a.wake=0;a.height=0;a.perch=0;
+    a.hx=a.ox;a.hz=a.oz;a.x=a.hx;a.z=a.hz;a.heading=a.turn;a.state='idle';a.moving=false;a.speed=0;a.spread=0;a.flap=0;a.pitch=0;a.roll=0;a.wake=0;a.height=0;a.perch=0;
     if(a.kind==='hawk'){a.y=g.height;a.spread=1;a.flap=.16;return;}
     const level=surfaceAt(a.x,a.z);
     a.y=level===null?ground(a.x,a.z):a.kind==='heron'?Math.max(ground(a.x,a.z),level-.38):level-(draught[a.kind]??0);
-    a.neck=a.kind==='goose'&&!a.sentinel?2.05:0;
+    // Most of a flock has its head down; one bird keeps watch.
+    const feeding=!a.sentinel&&(a.kind==='goose'||a.kind==='turkey');
+    a.neck=feeding?a.kind==='goose'?2.05:1.75:0;a.pitch=feeding&&a.kind==='goose'?.2:0;
   }
 
   const material=wildlifeMaterial(),pools=new Map(),dummy=new T.Object3D();
@@ -170,7 +172,11 @@ export function addWildlife(scene,env){
       const rule=wildlifeKinds.goose;
       if(a.state==='idle'){
         if(calm)return;
-        if(g.near<rule.alarm){a.state='alert';a.moving=false;a.gait=0;return;}
+        if(g.near<rule.alarm){
+          a.state='alert';a.moving=false;a.gait=0;
+          if(a.sentinel&&g.call>3){voice('goose',a.x,a.z);g.call=8+random()*20;}
+          return;
+        }
         roam(a,dt,.34,[3,10],6);
         ease(a,'neck',a.moving?.5:a.sentinel?0:2.05+Math.sin(now*2.6+a.beat)*.07,dt,4);
         ease(a,'pitch',a.moving||a.sentinel?0:.2,dt,4);
@@ -264,7 +270,7 @@ export function addWildlife(scene,env){
         ease(a,'neck',0,dt,4);
       }else{
         a.speed=0;ease(a,'wake',0,dt,1.2);
-        a.y=(surfaceAt(a.x,a.z)??a.y)-(draught[a.kind]??0)+Math.sin(now*1.7+a.beat)*.012;
+        a.y=(surfaceAt(a.x,a.z)??a.y+(draught[a.kind]??0))-(draught[a.kind]??0)+Math.sin(now*1.7+a.beat)*.012;
         // Now and then a head goes under to feed.
         ease(a,'neck',!calm&&a.timer>2&&a.timer<4.5&&a.luck>.35?(a.kind==='swan'?2.25:1.5):0,dt,3);
         if((a.timer-=dt)>0)return;
@@ -341,7 +347,7 @@ export function addWildlife(scene,env){
       for(let i=0;i<5;i++){
         const t=away(a)+(random()-.5)*1.5,r=14+random()*11,x=a.x+Math.sin(t)*r,z=a.z+Math.cos(t)*r;
         if(!habitat.lawn(x,z,1))continue;
-        a.tx=x;a.tz=z;a.neck=0;takeOff(a);return;
+        a.tx=a.hx=x;a.tz=a.hz=z;a.neck=0;takeOff(a);return;
       }
     },
     cottontail(a,g,dt,d){
@@ -362,7 +368,7 @@ export function addWildlife(scene,env){
         turnTo(a,a.aim,9,dt);ease(a,'neck',0,dt,10);
         if(!tread(a,6.6,dt))a.aim+=1.2;
         a.left-=6.6*dt;
-        if(a.left<=0&&d>rule.alarm){a.state='idle';a.gait=0;a.timer=6+random()*8;}
+        if(a.left<=0&&d>rule.alarm){a.state='idle';a.gait=0;a.timer=6+random()*8;if(habitat.lawn(a.x,a.z,.5)){a.hx=a.x;a.hz=a.z;}}
       }
     },
     hawk(a,g,dt){
@@ -370,7 +376,7 @@ export function addWildlife(scene,env){
       const speed=10.5,turn=speed/g.radius;
       a.side+=turn*dt;
       a.x=g.x+Math.sin(a.side)*g.radius;a.z=g.z+Math.cos(a.side)*g.radius;
-      a.y=g.height+Math.sin(a.side*.37)*7;a.heading=a.side+Math.PI/2;a.roll=.34;a.spread=1;
+      a.y=g.height+Math.sin(a.side*.37)*7;a.heading=a.side+Math.PI/2;a.roll=-.34;a.spread=1;
       a.timer-=dt;if(a.timer<-1.6)a.timer=7+random()*16;
       a.flap=a.timer<0&&!calm?.16+Math.sin(-a.timer*TAU*2.5)*.45:.16;
     }
@@ -409,7 +415,11 @@ export function addWildlife(scene,env){
       const moved=Math.hypot(at.x-walker.x,at.z-walker.z);
       walker.speed=moved<20?walker.speed*.8+moved/dt*.2:0;walker.x=at.x;walker.z=at.z;
     }else if(walker.x===Infinity){walker.x=at.x;walker.z=at.z;}
-    now=t;calm=stillness();
+    now=t;
+    // Reduced motion: every animal goes back to its place and stays, with no flocking, fleeing or darting.
+    const still=stillness();
+    if(still&&!calm)for(const g of roster)for(const a of g.animals)if(a.state!=='idle')settle(a);
+    calm=still;
     if(stale||(at.x-lastX)**2+(at.z-lastZ)**2>144)muster(at.x,at.z);
     if(fireflies&&fireflies.points.visible){
       fireflies.uniforms.clock.value=calm?t*.5:t;fireflies.uniforms.still.value=calm?1:0;
@@ -422,7 +432,8 @@ export function addWildlife(scene,env){
       if(elapsed<=0)continue;
       let near=Infinity;
       for(const a of g.animals)near=Math.min(near,Math.hypot(a.x-walker.x,a.z-walker.z));
-      g.near=near;g.quiet=near>wildlifeKinds[g.kind].alarm+12?g.quiet+elapsed:0;
+      // Quiet means nobody near the animals or near the place they want to come back to.
+      g.near=near;g.quiet=Math.min(near,Math.hypot(g.x-walker.x,g.z-walker.z))>wildlifeKinds[g.kind].alarm+12?g.quiet+elapsed:0;
       calls(g,elapsed);
       const step=behave[g.kind];
       if(step)for(const a of g.animals){step(a,g,elapsed,Math.hypot(a.x-walker.x,a.z-walker.z));spent++;}
