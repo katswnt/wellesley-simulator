@@ -4,13 +4,21 @@ import {readFileSync} from 'node:fs';
 import {geo} from '../dist/map-data.js';
 import {packMap} from '../tools/pack-map.mjs';
 
-async function shipped(source){
-  const packed=packMap(source);
-  return (await import('data:text/javascript;base64,'+Buffer.from(packed).toString('base64'))).geo;
-}
+const load=async packed=>(await import('data:text/javascript;base64,'+Buffer.from(packed).toString('base64'))).geo;
+const shipped=source=>load(packMap(source));
+const released=packMap(readFileSync(new URL('../dist/map-data.js',import.meta.url),'utf8'));
 test('all released map values and array orders survive the production encoding',async()=>{
-  const src=readFileSync(new URL('../dist/map-data.js',import.meta.url),'utf8');
-  assert.deepStrictEqual(await shipped(src),geo);
+  assert.deepStrictEqual(await load(released),geo);
+});
+test('the 2 m height grid ships as one character a node',()=>{
+  // 835,456 centimetre heights: each is written as its difference from the plane through three
+  // neighbours, and the few that fall outside one character go to a side list. The map is itself
+  // a string in the shipped file, so no character of the text may need escaping there.
+  const nodes=geo.dem.cols*geo.dem.rows,text=released.match(/\\"text\\":\\"([^"\\]*)\\"/)[1];
+  assert.equal(text.length,nodes);
+  const escapes=text.split('!').length-1;
+  assert.ok(escapes<nodes*.02,escapes+' nodes fall outside the one-character range');
+  assert.ok(released.length<2.1e6,released.length+' bytes shipped');
 });
 test('signed zeros, extra tree fields and high precision outlines retain their values',async()=>{
   const data={

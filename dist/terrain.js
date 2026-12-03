@@ -233,7 +233,7 @@ const tileCells=64,strides=[1,2,4,8,16],coarsest=strides.length-1;
 // A tile nearer than this many metres keeps every node; each doubling of distance allows the
 // next level. Smoother tiles change sooner: a level may also be used once its largest departure
 // from the full grid is under 1.5 mm for each metre of distance, about a pixel and a half.
-const fullDetailWithin=160,tolerance=.0015;
+const fullDetailWithin=96,tolerance=.0015;
 const steps=(from,to,stride)=>{const out=[];for(let i=from;i<to;i+=stride)out.push(i);out.push(to);return out;};
 
 function groundTiles(grid,edgeDrop) {
@@ -261,12 +261,16 @@ function groundTiles(grid,edgeDrop) {
       return worst;
     });
     const outer=col===0||row===0||right===cols-1||bottom===rows-1;
-    // Two neighbours at different levels differ along their shared edge by no more than the
-    // coarsest level's error, so a skirt this deep closes every crack between them.
-    const drop=Math.max(.3,2*errors[coarsest]+.1,outer?edgeDrop:0);
-    tiles.push({col,row,right,bottom,errors,drop,level:-1,mesh:null,
+    tiles.push({col,row,right,bottom,errors,stray:Math.max(...errors),drop:outer?edgeDrop:0,level:-1,mesh:null,
       box:new T.Box3(new T.Vector3(grid.x+col*step,low,grid.z+row*step),new T.Vector3(grid.x+right*step,high,grid.z+bottom*step))});
   }
+  // Two neighbours at any two levels part along their shared edge by no more than the sum of
+  // their errors, so a skirt that deep closes every crack between them.
+  const across=Math.ceil((cols-1)/tileCells);
+  tiles.forEach((tile,i)=>{
+    const x=i%across,beside=[x>0&&tiles[i-1],x<across-1&&tiles[i+1],tiles[i-across],tiles[i+across]].filter(Boolean);
+    tile.drop=Math.max(.3,tile.drop,tile.stray+Math.max(...beside.map(other=>other.stray))+.1);
+  });
   return tiles;
 }
 
