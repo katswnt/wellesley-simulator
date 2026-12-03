@@ -30,6 +30,7 @@ import {lanternSites} from './lantern-sites.js';
 import {entranceInlay} from './entrance-inlay.js';
 import {campusSculptures} from './sculpture-sites.js';
 import {persephoneBlocks} from './bates-persephone-site.js';
+import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorchOutline} from './east-lodge-site.js';
 import {buildWaterQuery,waterSpeed} from './swimming.js';
 import {jewettPassage,porchPassage,wangApproachPassage} from './campus-passages.js';
 
@@ -140,7 +141,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz){
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!foundersTerraceRailAt(px,pz)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!spoonholders.some(site=>site.railAt(px,pz))&&!foundersTerraceRailAt(px,pz)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape)&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
@@ -344,6 +345,19 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     ctx.lineJoin='round';ctx.lineCap='round';
     const roads=paths.filter(visible),houses=buildings.filter(b=>present(b)&&visible(b));
     drawTopography(p,visible,roads,houses);
+    // Show the same roof projection and gateway posts used by the 3D walk.
+    if(Math.abs(camX-600)<clipRadius&&Math.abs(camZ-241)<clipRadius){
+      for(const outline of [eastLodgePorchOutline,eastLodgeBayOutline]){
+        ctx.beginPath();ctx.moveTo(...outline[0]);
+        for(const corner of outline.slice(1))ctx.lineTo(...corner);
+        ctx.closePath();ctx.fillStyle=p.roof;ctx.strokeStyle=p.rim;ctx.lineWidth=.35;ctx.fill();ctx.stroke();
+      }
+      ctx.fillStyle='#969082';ctx.strokeStyle='#5d5b50';ctx.lineWidth=.3;
+      for(const {x:gx,z:gz,radius} of eastLodgeGatewayPiers){
+        ctx.fillRect(gx-radius,gz-radius,radius*2,radius*2);
+        ctx.strokeRect(gx-radius,gz-radius,radius*2,radius*2);
+      }
+    }
     for(const deck of spoonholderDecks)if(visible(deck)){
       ctx.fillStyle='#a28a6d';ctx.strokeStyle='#685745';ctx.lineWidth=.35;
       ctx.fill(deck.path);ctx.stroke(deck.path);

@@ -18,6 +18,7 @@ import {addCampusSculptures,clappApproachHeight} from './library-and-sculpture.j
 import {addLongfellowFountain} from './longfellow-fountain.js';
 import {addBatesPersephone} from './bates-persephone.js';
 import {persephoneBlocks,persephoneCourtContains} from './bates-persephone-site.js';
+import {eastLodgeBlocks} from './east-lodge-site.js';
 import {longfellowBasinContains} from './longfellow-basin.js';
 import * as T from './vendor/three.module.min.js';
 import { geo } from './map-data.js';
@@ -88,7 +89,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }
   function solid(x,z,margin=.35,feet) {
-    if(harambeeEntryBarrier(x,z,feet,ground)||dowerPorchBarrier(x,z,feet,ground)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin))return true;
+    if(harambeeEntryBarrier(x,z,feet,ground)||dowerPorchBarrier(x,z,feet,ground)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin))return true;
     if(x> -321&&x< -271&&z>149&&z<166&&spoonholders.some(site=>
       site.railAt(x,z)&&(feet??-Infinity)<hAt(...site.a)+1.24))return true;
     if(passageAt(x,z,feet))return false;
