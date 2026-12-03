@@ -3,6 +3,8 @@
 // address points place them in measured roofprints 206 and 159 respectively.
 import {shepardBay} from './shepard-house-site.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
+import {seeded} from './landscape-kit.js';
+import {createRidgewayEntry,ridgewayEntry,ridgewayPiers} from './ridgeway-entry-site.js';
 
 function face(a,b,batch,ground,eaves) {
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
@@ -101,6 +103,98 @@ function shake(f,l,r,lo,hi,offset) {
   }
 }
 
+function ridgewayFieldstone(f,groundFloor,trim){
+  const rock=['#827c6b','#948976','#79746a','#aa9b81','#8c8777'];
+  const bottom=Math.min(f.grade(0),f.grade(f.len/2),f.grade(f.len))-.12;
+  const random=seeded(3027+Math.round(f.len*263));
+  f.rect(0,f.len,bottom,groundFloor,'#69675d',.065);
+  for(let row=0,y=bottom;y<groundFloor-.045;y+=.27,row++){
+    for(let s=0;s<f.len-.03;){
+      const end=Math.min(f.len,s+.33+random()*.44);
+      const hi=Math.min(groundFloor-.012,y+.24),lo=y+.018;
+      if(hi>lo+.035&&end-s>.08){
+        const l=s+.016,r=end-.018,c=(l+r)/2,m=(lo+hi)/2,cut=Math.min(.10,(r-l)*.22);
+        const ring=[[l,lo+.036],[l+cut,lo],[r-cut*.78,lo+.013],[r,m-.018],
+          [r-cut*.53,hi-.022],[l+cut*.94,hi],[l,m+.052]];
+        const color=rock[Math.floor(random()*rock.length)],crest=f.p(c,m,.111+random()*.014);
+        for(let k=0;k<ring.length;k++)trim.tri(crest,f.p(...ring[k],.079),f.p(...ring[(k+1)%ring.length],.079),color);
+      }
+      s=end;
+    }
+  }
+}
+
+function addRidgewayPorch(f,ground,trim){
+  const {width,center,floor,porchBack,porchFront,stairFoot,stairHalf,pathHalf,pierWidth,pierDepth}=ridgewayEntry;
+  const {base,treads,approach,railTop}=createRidgewayEntry(ground);
+  const pale='#dfd8c5',fascia='#c7beaa',brick='#755443',mortar='#684d3e',deck='#b5ae9e',iron='#464641';
+  const left=center-stairHalf,right=center+stairHalf;
+  const l=center-pathHalf,r=center+pathHalf;
+  const bottom=Math.min(f.grade(left,stairFoot),f.grade(right,stairFoot))-.16;
+  const slab=(lo,hi,near,far,footing,top,color)=>{
+    f.board(lo,hi,near,far,top,color);
+    f.rect(lo,hi,footing,top,color,far);
+    for(const s of [lo,hi])f.side(s,near,far,footing,top,color);
+  };
+  slab(.07,width-.07,porchBack,porchFront,bottom,floor,deck);
+  for(const step of treads)slab(left,right,step.near,step.far,bottom,step.y,deck);
+  for(let i=1;i<approach.length;i++){
+    const a=approach[i-1],b=approach[i],tone='#77756e';
+    trim.quad(f.p(l,a.l,a.d),f.p(l,b.l,b.d),f.p(r,b.r,b.d),f.p(r,a.r,a.d),tone);
+    for(const [s,key] of [[l,'l'],[r,'r']])trim.quad(f.p(s,a[key],a.d),f.p(s,f.grade(s,a.d)-.015,a.d),
+      f.p(s,f.grade(s,b.d)-.015,b.d),f.p(s,b[key],b.d),'#867e6d');
+  }
+  for(const side of [-1,1]){
+    const s=center+side*(stairHalf-.035),near=porchFront-.09,far=stairFoot-.04;
+    for(const d of [near,5.22,5.78,far]){
+      f.rect(s-.028,s+.028,base+.15,railTop(d),iron,d);
+      f.side(s,d-.026,d+.026,base+.15,railTop(d),iron);
+    }
+    const bar=(offset,up)=>f.p(s+offset,railTop(up),up);
+    const low=(offset,up)=>f.p(s+offset,railTop(up)-.046,up);
+    trim.quad(bar(-.028,near),bar(.028,near),bar(.028,far),bar(-.028,far),iron);
+    for(const offset of [-.028,.028])trim.quad(bar(offset,near),bar(offset,far),low(offset,far),low(offset,near),iron);
+  }
+  // Three arches remain open into the lower porch. The center opening
+  // aligns with the simulated stair and the door on the recessed wall.
+  const spring=floor+1.28,first=floor+2.62;
+  for(const s of ridgewayPiers){
+    f.rect(s-pierWidth/2,s+pierWidth/2,floor,spring,mortar,porchFront);
+    for(const side of [-1,1])f.side(s+side*pierWidth/2,porchFront-pierDepth,porchFront,floor,spring,brick);
+    for(let y=floor+.03;y<spring-.07;y+=.085)f.rect(s-pierWidth/2,s+pierWidth/2,y,y+.072,brick,porchFront+.024);
+  }
+  for(let i=1;i<ridgewayPiers.length;i++){
+    const a=ridgewayPiers[i-1],b=ridgewayPiers[i],s=(a+b)/2,span=(b-a-pierWidth)/2,rise=.93;
+    for(let j=0;j<12;j++){
+      const t0=Math.PI*(1-j/12),t1=Math.PI*(1-(j+1)/12);
+      const pt=(t,offset,d)=>f.p(s+(span+offset)*Math.cos(t),spring+(rise+offset)*Math.sin(t),d);
+      const x0=s+(span+.15)*Math.cos(t0),x1=s+(span+.15)*Math.cos(t1);
+      trim.quad(pt(t0,.13,porchFront),pt(t1,.13,porchFront),f.p(x1,first,porchFront),f.p(x0,first,porchFront),mortar);
+      trim.quad(pt(t0,0,porchFront+.032),pt(t1,0,porchFront+.032),pt(t1,.16,porchFront+.032),pt(t0,.16,porchFront+.032),j%3===0?'#86604a':brick);
+      trim.quad(pt(t0,0,porchFront),pt(t1,0,porchFront),pt(t1,0,porchFront-pierDepth),pt(t0,0,porchFront-pierDepth),mortar);
+    }
+  }
+  f.rect(.08,width-.08,floor-.17,floor+.025,fascia,porchFront+.065);
+  f.rect(center-.62,center+.62,floor,floor+2.12,'#d4c2a7',.085);
+  f.rect(center-.53,center+.53,floor+.025,floor+2.025,'#513b32',.100);
+  f.rect(center-.31,center+.31,floor+1.00,floor+1.78,'#536261',.112);
+  f.rect(center+.34,center+.39,floor+.86,floor+.94,'#b49c62',.128);
+  for(const y of [first,first+2.62]){
+    slab(.07,width-.07,porchBack,porchFront+.14,y-.18,y,fascia);
+    f.rect(.06,width-.06,y+.11,y+.74,fascia,porchFront+.015);
+    f.rect(.06,width-.06,y+.74,y+.87,pale,porchFront+.024);
+    for(const s of ridgewayPiers){
+      f.rect(s-.083,s+.083,y,y+2.62,pale,porchFront+.035);
+      f.side(s-.083,porchFront-.15,porchFront+.035,y,y+2.62,fascia);
+      f.side(s+.083,porchFront-.15,porchFront+.035,y,y+2.62,fascia);
+      f.rect(s-.115,s+.115,y+2.47,y+2.62,fascia,porchFront+.055);
+    }
+    for(const s of [center-1.97,center+1.97])window(f,s,y+.45,1.04,1.55,fascia,.08);
+  }
+  slab(.03,width-.03,porchBack,porchFront+.25,first+5.08,first+5.28,'#6b6a62');
+  f.rect(0,width,first+5.10,first+5.25,fascia,porchFront+.28);
+}
+
 function ridgeway(building,ground,trim,roofs) {
   const roof=building.roofSurvey,r=building.poly,eaves=surveyEaves(roof);
   const bark='#775845',cream='#f0e6cd',roofEdge='#474e50',foundation='#807968';
@@ -114,6 +208,28 @@ function ridgeway(building,ground,trim,roofs) {
   }
   for(let i=0;i<r.length;i++){
     const f=face(r[i],r[(i+1)%r.length],trim,ground,eaves),l=f.len;
+    if(i===2){addRidgewayPorch(f,ground,trim);continue;}
+    const street=i===0||i===1||i===3||i===4;
+    if(street){
+      const streetFloor=ridgewayEntry.floor;
+      ridgewayFieldstone(f,streetFloor,trim);
+      const courses=Math.min(56.9,Math.min(f.top(0),f.top(l/2),f.top(l))-.11);
+      shake(f,0,l,streetFloor,courses,.061);
+      f.rect(0,l,streetFloor-.045,streetFloor+.07,'#b4a991',.124);
+      f.rect(0,l,50.20,50.33,cream,.108);
+      for(const y of [48.1,51.3,53.96]){
+        const centers=l>9?[l*.24,l*.73]:[l/2];
+        for(const x of centers){
+          const top=f.top(x);
+          if(y+1.46>=top-.10)continue;
+          if(l>9){
+            window(f,x,y,.95,1.46,cream,.13,true);
+            for(const offset of [-.84,.84])window(f,x+offset,y,.56,1.46,cream,.13);
+          }else window(f,x,y,.82,1.46,cream,.13);
+        }
+      }
+      continue;
+    }
     f.rect(0,l,base,floor,foundation,.05);
     const shoulder=Math.min(56.91,Math.min(...[0,.25,.5,.75,1].map(t=>f.top(l*t)))-.12);
     if(shoulder>floor+.5){

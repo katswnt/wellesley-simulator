@@ -1,3 +1,4 @@
+import {ridgewayPaving} from './ridgeway-entry-site.js';
 import {joinPaving,outsidePaving} from './paving-junction.js';
 import {clappApronFaces,clappApproachHeight} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
@@ -100,7 +101,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
         const onChapel=onHoughtonPaving(x,z);
         const onJewett=onJewettLanding(x,z);
-        const base=onChapel?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
+        // Ridgeway’s separate paved approach tapers into the existing road surface.
+        const base=onChapel||road&&ridgewayPaving(x,z)?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);

@@ -1,6 +1,7 @@
 import {golfEntrance} from './golf-porch-site.js';
 import {kaoLobby} from './kao-site.js';
 import {slaterDoor,slaterArrival} from './slater-entry-site.js';
+import {ridgewayDoor,ridgewayArrival} from './ridgeway-entry-site.js';
 
 // Entries reviewed against College and Town maps, with walkable virtual approaches.
 // Coordinates describe the simulation. Unnamed source footprints retain their map index.
@@ -42,7 +43,7 @@ export const additionalBuildings=[
   ["horton-house","Horton House",218,[671.61,246.08],[692.75,234.35],[695.15,232.24],null,null],
   ["shepard-house","Shepard House",206,[708.92,262.14],[712.49,256.25],[714.18,254.87],null,null],
   ["hallowell-house","Hallowell House",181,[721.04,306.23],[708.02,320.28],[705.6,322.37],null,null],
-  ["ridgeway-apartments","Ridgeway Apartments",159,[751.35,-20.16],[740.45,-20.62],[738.07,-22.76],null,null],
+  ["ridgeway-apartments","Ridgeway Apartments",159,[751.35,-20.16],ridgewayDoor,ridgewayArrival,null,null],
   ["structure-35","Lakeside · mapped structure 35",35,[-692.37,905.03],[-694.35,900.57],[-695.74,897.69],null,null],
   ["structure-238","Weston Terrace · west row",238,[580.54,-139.35],[588.0,-141.29],[588.76,-144.4],null,null],
   ["structure-284","Observatory Hill · mapped structure 284",284,[136.26,-117.87],[133.82,-114.33],[133.72,-111.13],null,null],

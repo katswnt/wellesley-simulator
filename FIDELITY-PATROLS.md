@@ -29,9 +29,9 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 | 13 | Whitin Observatory (73) | In review by Patrol A | Distribution Center (55) | Arrival walked. Door needs matched photo. |
 | 14 | Stone-Davis Hall (66) | Movement checked. Match current entrance photo. | Services Building (54) | Yard photo checked. Sloped parapet and recessed bay differ. |
 | 15 | Munger Hall (52) | Queued | Continuing Education (60) | Queued |
-| 16 | Lake House (50) | Queued | Dower Hall and Orchard Apartments (historic) (70) | Queued |
-| 17 | Beebe Hall (40) | Queued | Casa Cervantes (81) | Queued |
-| 18 | Shafer Hall (41) | Queued | President’s House (282) | Queued |
+| 16 | Lake House (50) | College lakeside photo and two-way walk checked. Raised steps and pale arched entrance still missing at the modeled door. | Dower Hall and Orchard Apartments (historic) (70) | Queued |
+| 17 | Beebe Hall (40) | College Quad photo matched. Grade hides the entry steps and glazed bay base. | Casa Cervantes (81) | Queued |
+| 18 | Shafer Hall (41) | Quad entrance matched to the College photo. Nearby bike racks sink into the paving. | President’s House (282) | Queued |
 | 19 | Cazenove Hall (39) | 1922 arcade photo and two-way movement checked. Match the owner's view of the corner entrance. | Nehoiden Golf House (263) | Close exterior needs photo. |
 | 20 | Pomeroy Hall (42) | 1922 arcade photo and two-way movement checked. Match the owner's view of the corner entrance. | Nehoiden House (311) | Needs ground photo. |
 | 21 | Slater International Center (63) | [Front walk checked](EXTERIOR-NOTES.md#december-3-landmark-views) | Shepard House (206) | Queued |
@@ -39,12 +39,12 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 | 23 | Zeta Alpha House (61) | Queued | Fiske House (78) | Queued |
 | 24 | Academic Quad · mapped structure 286 (286) | 2011 roofprint. Needs an identifiable ground photo. | Cedar Lodge (229) | Porch grade needs matched photo. |
 | 25 | Shakespeare Society House (287) | Queued | West Lodge (295) | Oriel needs matched photo. |
-| 26 | Global Flora Conservatory (76) | [Visitor courtyard checked](EXTERIOR-NOTES.md#december-3-landmark-views) | Ridgeway Apartments (159) | Needs ground photo. |
+| 26 | Global Flora Conservatory (76) | [Visitor courtyard checked](EXTERIOR-NOTES.md#december-3-landmark-views) | Ridgeway Apartments (159) | [Norfolk Terrace porch and entrance walk](EXTERIOR-NOTES.md#december-3-landmark-views) compared with Street View and walked both ways. Resident threshold and rear still need a photo. |
 | 27 | Keohane Sports Center (53) | Covered court walked both ways. Match current entrance view. | Hallowell House (181) | Needs ground photo. |
 | 28 | Simpson Cottage · Wellesley Centers for Women / Vivian A. Kao ’04 Health and Counseling Center (77) | Cottage and Kao entrance photos checked. Recheck cottage landing height. | Horton House (218) | Queued |
 | 29 | Whitin House (74) | Site state checked. Historical facade needs ground photo. | Waban House (15) | Queued |
 | 30 | Homestead and Instead (historic) (68) | College photo opened. Match the porch elevation. | Weston Terrace · east row (292) | Needs ground photo. |
-| 31 | Lakeside · mapped structure 35 (35) | Needs identification and a ground photo. | Weston Terrace · west row (238) | Needs ground photo. |
+| 31 | Lakeside · mapped structure 35 (35) | Needs identification and a ground photo. | Weston Terrace · west row (238) | Path-side projection, lattice and rail identified in Street View. Row ends need a photo. |
 | 32 | Lakeside · mapped structure 285 (285) | Queued | Campus Police (291) | Entrance needs ground photo. |
 | 33 | Lakeside · mapped structure 304 (304) | Queued | Modular buildings (310) | Queued |
 | 34 | Observatory Hill · mapped structure 284 (284) | Queued | West campus · mapped structure 288 (288) | Needs identifiable ground photo. |

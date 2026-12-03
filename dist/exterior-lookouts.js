@@ -49,7 +49,7 @@ export const exteriorLookouts={
   "physical-plant":[-284.08,-41.1,-250.08,-81.97,-0.02],
   "pomeroy-hall":[-163.7,-219.8,-146.82,-267.05,-0.05],
   "presidents-house":[191.6,532,222.5,528,-0.14],
-  "ridgeway-apartments":[727.9,-2.6,740.5,-8.9,-0.22],
+  "ridgeway-apartments":[733.25,-36.22,749.65,-21.55,-0.15],
   "schneider-center":[-32.2,221.7,3.89,243.1,-0.03],
   "science-center":[262,-127,250,-115,-0.143],
   "science-modulars":[427,-31,412,-29,-0.03],
