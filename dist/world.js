@@ -116,6 +116,17 @@ export function campusCollision(ground,houseStanding=()=>false) {
   return {hAt,passageAt,walkingGeo,solid,rooted,canTraverse};
 }
 
+const qualityModes=['auto','low','high'];
+const qualityStorageKey='wellesley.graphicsQuality';
+
+function readQuality() {
+  try {
+    const mode=localStorage.getItem(qualityStorageKey);
+    if(qualityModes.includes(mode))return mode;
+  }catch{}
+  return 'auto';
+}
+
 export function createWorld(container, context) {
   const existingCanvas=container.tagName==='CANVAS';
   const canvas=existingCanvas?container:context?.canvas;
@@ -127,7 +138,7 @@ export function createWorld(container, context) {
   const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
   const device=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
   const software=/swiftshader|llvmpipe|software|lavapipe/i.test(device||'');
-  let quality='auto',automaticScale=1,frameCount=0,sampleTime=0;
+  let quality=readQuality(),automaticScale=1,frameCount=0,sampleTime=0;
   function applyResolution(w,h) {
     const dpr=window.devicePixelRatio||1;
     const pixels=quality==='high'?3200000:quality==='low'||software?520000:1800000;
@@ -228,8 +239,10 @@ export function createWorld(container, context) {
     applyResolution(w,h);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   }
   function setQuality(mode) {
-    if(!['auto','low','high'].includes(mode))return false;
-    quality=mode;automaticScale=1;frameCount=0;sampleTime=0;resize();return true;
+    if(!qualityModes.includes(mode))return false;
+    quality=mode;automaticScale=1;frameCount=0;sampleTime=0;resize();
+    try{localStorage.setItem(qualityStorageKey,mode);}catch{}
+    return true;
   }
   function sampleFrame(dt) {
     if(quality!=='auto'||dt<=0||dt>.25)return;
