@@ -1,8 +1,10 @@
+import {middleEntrance,upperEntrance} from './pendleton-front-site.js';
 import {pendletonQuadDoor} from './pendleton-site.js';
 import {kaoUpperEntrance} from './kao-site.js';
 import {weaverEntry,onWeaverFrontSteps} from './weaver-entry-site.js';
 import {dowerPorch,dowerPorchPoint,dowerPorchPaving} from './dower-porch-site.js';
 import {foundersTerraceEntrance} from './campus-stairs.js';
+import {cornerEntrances} from './quad-corner-porches.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
 // science-exteriors.js, wang-campus-center.js and davis-museum.js. Door and
@@ -10,6 +12,7 @@ import {foundersTerraceEntrance} from './campus-stairs.js';
 // ramp pins remain separate entrances; one building can be entered from either.
 export const modeledEntrances=[
   {buildingId:'dower-orchard',door:dowerPorchPoint(dowerPorch.center,0),arrival:dowerPorchPoint(dowerPorch.center,3.6),approachLabel:'Walk in by the front porch',approachOwns:dowerPorchPaving},
+  cornerEntrances[1],
   // The photographed north porch has steps. Keep the College's separate
   // "Wheelchair access 1" map pin and its coordinates in additional-buildings.js.
   {buildingId:'weaver-house',door:weaverEntry.door,arrival:weaverEntry.arrival,approachLabel:'Walk in by the front steps',approachOwns:onWeaverFrontSteps},
@@ -17,6 +20,8 @@ export const modeledEntrances=[
   // Beebe's recessed green arch faces east onto the Quad, south of the ramp.
   {buildingId:'beebe-hall',door:[-212.485,-211.70],arrival:[-209.285,-211.70],cameraArrival:[-206.6,-211.70],pitch:-.208,roomId:'beebe-hall-bedroom-and-hall',view:'hallway',approachLabel:'Walk in through the Quad door'},
   {buildingId:'pendleton-east',...pendletonQuadDoor,approachLabel:'Walk in from the Academic Quad'},
+  {buildingId:'pendleton-east',...middleEntrance,approachLabel:'Walk in through the middle Quad door'},
+  {buildingId:'pendleton-east',...upperEntrance,approachLabel:'Walk in from the raised green door'},
   {buildingId:'founders-hall',...foundersTerraceEntrance,approachLabel:'Founders Hall second-floor entrance'},
   // The 2017 addition opens onto the east terrace. The game connects that
   // public entrance to the rehearsal-hall visit.

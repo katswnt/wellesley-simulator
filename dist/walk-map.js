@@ -1,9 +1,11 @@
+import {cornerStairPlans,cornerTreads} from './quad-corner-porches.js';
 import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches,butlerShoreline} from './butler-waterfront.js';
-import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard} from './pendleton-site.js';
+import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
+import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairHeight,foundersTerrainHeight,stairGuardTop,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
@@ -107,6 +109,18 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
   const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving].map(poly=>feature({poly}));
+  const pendletonStairPlan=(start,end,inner,outer)=>[
+    eastRange.point(start,inner),eastRange.point(end,inner),
+    eastRange.point(end,outer),eastRange.point(start,outer)
+  ];
+  const {start,tread,count,end,inner,outer}=frontSteps,landingStart=start+tread*count;
+  const pendletonStair=feature({poly:pendletonStairPlan(start,end,inner,outer)});
+  const pendletonLanding=makePath(pendletonStairPlan(landingStart,end,inner,outer));
+  const pendletonStairWall=feature({poly:pendletonStairPlan(start,end,-walkingClearance,inner+walkingClearance)});
+  const pendletonSteps=Array.from({length:count},(_,i)=>{
+    const t=start+i*tread;
+    return makePath([eastRange.point(t,inner),eastRange.point(t,outer)],false);
+  });
   const stoneDavisEntry=stoneDavisEntryPavingPolys.map(poly=>feature({poly}));
   const stoneDavisTreads=stoneDavisTreadLines.map(points=>makePath(points,false));
   const stoneDavisRails=stoneDavisRailLines.map(points=>makePath(points,false));
@@ -124,6 +138,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const acornsTreads=acornsTerraceTreads.map(points=>makePath(points,false));
   const acornsRails=acornsTerraceRails.map(points=>makePath(points,false));
   const acornsScreen=makePath(acornsScreenLine,false);
+  const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
+  const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
   const shaferStair=feature({poly:shaferStairPlan});
   const shaferTreads=shaferTreadLines.map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
@@ -155,7 +171,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const contour=contourPath(geo.dem), waterAt=buildWaterQuery(geo);
   const rawGround=(x,z)=>sampleGrid(geo.dem,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
-  const stairFloor=(x,z)=>campusStairHeight(terrain,x,z);
+  const stairFloor=(x,z)=>pendletonHeight(x,z,terrain)??campusStairHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -185,8 +201,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz,feet=-Infinity){
-    if(wangPierAt(px,pz)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    if(wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
@@ -407,6 +423,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle=p.roof;ctx.strokeStyle=p.rim;ctx.lineWidth=.55;ctx.fill(b.path,'evenodd');ctx.stroke(b.path);
       ctx.save();ctx.clip(b.path,'evenodd');ctx.translate(.7,.7);ctx.strokeStyle=p.path;ctx.globalAlpha=.5;ctx.lineWidth=.65;ctx.stroke(b.path);ctx.restore();
     }
+    if(cornerStairs.some(visible)){
+      ctx.fillStyle=p.road;for(const stair of cornerStairs)ctx.fill(stair.path);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.14;for(const line of cornerStairLines)ctx.stroke(line);
+    }
     ctx.fillStyle=p.road;ctx.fill(zetaWalk);
     ctx.fillStyle=p.path;ctx.fill(zetaLanding);
     ctx.strokeStyle=p.rim;ctx.lineWidth=.15;
@@ -429,6 +449,13 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const a of dowerEntry)ctx.fill(a.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.16;
       for(const line of dowerTreads)ctx.stroke(line);
+    }
+    if(visible(pendletonStair)){
+      ctx.fillStyle=p.road;ctx.fill(pendletonStair.path);
+      ctx.fillStyle=p.path;ctx.fill(pendletonLanding);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.17;
+      for(const line of pendletonSteps)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.23;ctx.stroke(pendletonStair.path);
     }
     if(acornsEntry.some(visible)){
       ctx.fillStyle=time==='night'?'#777a72':'#b4b1a5';

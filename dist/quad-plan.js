@@ -3,6 +3,7 @@
 // Turret centres and deck levels come from local class-6 USGS returns.
 import {beebeBayFootprint} from './beebe-court-bay.js';
 import {shaferDoorDepth} from './shafer-quad-door.js';
+import {quadCornerPorches,cornerHeight} from './quad-corner-porches.js';
 
 export const pavilions={
   'Beebe Hall':{centers:[[-226.13,-206.93],[-214.22,-207.31],[-213.72,-196.72],[-225.79,-196.05]],deck:66.16,cap:69.23,front:1,north:false,gables:[-238.3,-230.3,-223.2,-216.0],door:-211.7,edge:1,zone:[-226.5,-210.77,-209.58,-193.98]},
@@ -98,20 +99,24 @@ export function arcadeWallSpans(start,end,center,half){
 // Its line follows the setback of the upper facade and shallow gallery roof.
 export const arcadeBackings=[1,-1].flatMap(front=>{
   const {start,end}=arcade(front),hall=front>0?'Cazenove Hall':'Pomeroy Hall';
-  return [{name:'',hall,roofY:59.13,poly:rectangle(start,end,arcadeBackingDepth,arcadeRear-.12)}];
+  const door=quadCornerPorches[front>0?0:1],left=door.station-.88,right=door.station+.88;
+  return [[start,left,arcadeBackingDepth,arcadeRear-.12],[right,end,arcadeBackingDepth,arcadeRear-.12],
+    [left,right,-5.25,arcadeRear-.12]].map(([l,r,a,b])=>({name:'',hall,roofY:59.13,poly:rectangle(l,r,a,b)}));
 });
 export const arcadePiers=[];
 for(const front of [1,-1]){
   const {start,n,span}=arcade(front);
   for(let i=0;i<n;i++){
     const edge=start+i*span,pier=span*.105,hall=front>0?'Cazenove Hall':'Pomeroy Hall';
+    const corner=front>0?i===0:i===n-1;
     for(const [l,r] of [[edge,edge+pier],[edge+span-pier,edge+span]]){
-      arcadePiers.push({name:'',hall,poly:rectangle(l,r,.12,.12-arcadePierDepth),roofY:arcadeCeiling});
+      const poly=corner?Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return arcadePoint((l+r)/2+.30*Math.cos(a),-.27+.30*Math.sin(a));}):rectangle(l,r,.12,.12-arcadePierDepth);
+      arcadePiers.push({name:'',hall,poly,roofY:arcadeCeiling});
     }
   }
 }
 // The owner confirms the arcade paving meets the adjoining path at grade.
-export function arcadeLevel(x,z,d,ground){return ground(x,z)+.025;}
+export function arcadeLevel(x,z,d,ground){return cornerHeight(x,z,ground)??ground(x,z)+.025;}
 // Door faces connect the arcade to Central Street without inventing a corridor.
 export function nearbyArcadeDoor(x,z){
   const d=(z-outer(x))/(1+.019**2),t=x-.019*d;

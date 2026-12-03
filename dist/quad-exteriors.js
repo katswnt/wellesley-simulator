@@ -1,15 +1,17 @@
 // Hazard Quadrangle. Turret centres and deck levels come from local class-6
 // USGS returns. The four college housing photographs identify the court faces.
 import {addBeebeQuadDoor,beebeThreshold} from './beebe-quad-door.js';
+import {addDoorwayLettering} from './doorway-lettering.js';
 import {addBeebeCourtBay} from './beebe-court-bay.js';
 import {addShaferQuadDoor,shaferThreshold} from './shafer-quad-door.js';
+import {quadCornerPorches,cornerPoint} from './quad-corner-porches.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
 import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
-export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
+export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors},scene=null){
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
   const {centers,deck,cap,front,north}=model;
@@ -95,9 +97,9 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     return [face(...a,dx/l,dz/l,flip*dz/l,-flip*dx/l),l];
   }
   // The stone lining returns around each open arch.
-  function arch(f,t,lo,w,h,d){
+  function arch(f,t,lo,w,h,d,columns=false){
     const r=w*.5,rise=h*.33,spring=lo+h-rise,depth=.12,segments=12;
-    for(const side of [-1,1]){
+    for(const side of columns?[]:[-1,1]){
       const edge=t+side*r;
       trim.quad(f.at(edge,lo,depth),f.at(edge,lo,depth-d),f.at(edge,spring,depth-d),f.at(edge,spring,depth),'#8d7a69');
       f.rect(trim,edge+(side<0?-.18:0),edge+(side<0?0:.18),lo,spring,sand,depth+.015);
@@ -277,7 +279,14 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
   }
   if(beebe)addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
-  else if(!north)addShaferQuadDoor(main,model.door,{bricks,trim,doors});
+  else if(!north){
+    addShaferQuadDoor(main,model.door,{bricks,trim,doors});
+    if(scene){
+      const a=(u,y)=>main.at(model.door+u,shaferThreshold+y,.233);
+      addDoorwayLettering(scene,[a(-.33,3.105),a(.33,3.105),a(.33,3.215),a(-.33,3.215)],
+        'SHAFER HALL',{font:'54px Georgia, serif',ink:'#766b5b',highlight:'#e4dcc9',tracking:1});
+    }
+  }
   if(beebe)addBeebeCourtBay(along,masonry,hAt);
   if(building.name==='Pomeroy Hall'){
     // The plan locates the single exit. The leaf and trim are illustrative.
@@ -297,15 +306,6 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const endWall=front>0?[wing.at(-1),wing[0]]:[wing.at(-2),wing.at(-1)];
     const [wingFace,length]=along(...endWall);
     wingFace.rect(bricks,0,length,base,arcadeCeiling,brick);
-    if(front>0){
-      // Cazenove's simulated entry is at the west end of the covered floor.
-      const [a,b]=endWall,d0=a[1]-outer(a[0]),d1=b[1]-outer(b[0]);
-      const station=length*(-2.17-d0)/(d1-d0);
-      const [hallX,hallZ]=arcadePoint(-209,-2.17);
-      const threshold=arcadeLevel(hallX,hallZ,-2.17,hAt);
-      wingFace.rect(trim,station-.48,station+.48,threshold,threshold+2.22,sand,.035);
-      wingFace.rect(doors,station-.42,station+.42,threshold,threshold+2.15,'#929981',.05);
-    }
     // The 1916–19 link spans two named footprints. The seam is internal.
     const {start,end,n,span}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=arcadeBackingDepth;
@@ -327,10 +327,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const backY=Math.min(base,lo-.18);
     const {center:gate,half:gateHalf,passageCenter,passageHalf}=arcadeGate;
     const openingLeft=passageCenter-passageHalf,openingRight=passageCenter+passageHalf;
-    for(const [l,r] of [[start,end]]){
+    const porch=quadCornerPorches[front>0?0:1],left=porch.station-.88,right=porch.station+.88;
+    for(const [l,r] of [[start,left],[right,end]]){
       f.rect(bricks,l,r,backY,ceiling,brick,back);
       f.rect(trim,l,r,lo+.67,lo+.80,'#ab9d87',back+.018);
     }
+    f.rect(bricks,left,right,52.05,ceiling,brick,back);
+    addCornerPorch();
     const gateHeight=4.8,gateTop=lo+gateHeight;
     rear.rect(bricks,start,end,gateTop,59.17,brick,.12);
     for(const [l,r] of arcadeWallSpans(start,end,gate,gateHalf)){
@@ -344,14 +347,33 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
     for(let i=0;i<n;i++){
       const edge=start+i*span,t=edge+span/2,r=span*.395;
-      const inside=.12-arcadePierDepth;
+      const inside=.12-arcadePierDepth,corner=front>0?i===0:i===n-1;
       for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
+        if(corner){
+          const u=(l+h)/2,foot=hAt(...cornerPoint(u,-.27))+.025;
+          for(let k=0;k<16;k++){
+            const a=k*Math.PI/8,b=(k+1)*Math.PI/8,p=(v,y)=>f.at(u+.30*Math.cos(v),y,-.27+.30*Math.sin(v));
+            trim.quad(p(a,foot),p(b,foot),p(b,lo+2.45),p(a,lo+2.45),'#c7bba5');
+            trim.quad(p(a,foot+.06),p(b,foot+.06),p(b,foot+.15),p(a,foot+.15),'#a99e8e');
+          }
+          f.rect(trim,u-.40,u+.40,lo+2.42,lo+2.62,'#d5c9b2',.06);
+          for(const v of [-.27,.27]){
+            const cx=u+v,cy=lo+2.54;
+            for(let j=0;j<16;j++){
+              const a=j*Math.PI/8,b=(j+1)*Math.PI/8;
+              const q=(angle,r)=>f.at(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r,.095);
+              trim.quad(q(a,.07),q(b,.07),q(b,.13),q(a,.13),'#e0d3ba');
+            }
+            f.rect(trim,cx-.028,cx+.028,cy-.028,cy+.028,'#938875',.103);
+          }
+          continue;
+        }
         for(const d of [.12,inside])f.rect(bricks,l,h,base,ceiling,brick,d);
         for(let j=0;j<5;j++)f.rect(trim,l,h,lo+.1+j*.78,lo+.25+j*.78,sand,.135);
         const jamb=l===edge?h:l;
         bricks.quad(f.at(jamb,base,.12),f.at(jamb,base,inside),f.at(jamb,lo,inside),f.at(jamb,lo,.12),brick);
       }
-      arch(f,t,lo,2*r,3.76,arcadePierDepth);
+      arch(f,t,lo,2*r,3.76,arcadePierDepth,corner);
       const rise=3.76*.33,spring=lo+3.76-rise;
       for(let k=0;k<12;k++){
         const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
@@ -359,10 +381,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         for(const d of [.12,inside])bricks.quad(f.at(l,spring+Math.sin(a)*rise,d),f.at(h,spring+Math.sin(b)*rise,d),
           f.at(h,ceiling,d),f.at(l,ceiling,d),brick);
       }
-      if(passageCenter<edge||passageCenter>=edge+span)f.sash(t,lo+1.12,1.48,1.68,back+.066);
+      if((passageCenter<edge||passageCenter>=edge+span)&&Math.abs(t-porch.station)>1.55)f.sash(t,lo+1.12,1.48,1.68,back+.066);
       const floorPoint=(u,d)=>{
         const [x,z]=arcadePoint(u,d);
-        return [x,arcadeLevel(x,z,d,hAt),z];
+        return [x,hAt(x,z)+.025,z];
       };
       const depths=[.12,.12-1.5,arcadeRear-.12+1.5,arcadeRear-.12];
       for(let j=1;j<depths.length;j++){
@@ -398,6 +420,73 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
           }
         }
         if(!wide)f.sash(t,baseY+.12,1.16,1.36,depth+.07);
+      }
+    }
+    function addCornerPorch(){
+      const t=porch.station,baseY=hAt(...cornerPoint(t,-2.65))+.025,threshold=baseY+.48;
+      // Three shallow treads lead north into the recessed, south-facing leaf.
+      for(let i=0;i<3;i++){
+        const near=-2.65-i*.56,far=near-.56,y=baseY+(i+1)*.16;
+        trim.quad(f.at(left,y,near),f.at(right,y,near),f.at(right,y,far),f.at(left,y,far),'#aa9f8c');
+        trim.quad(f.at(left,y-.16,near),f.at(right,y-.16,near),f.at(right,y,near),f.at(left,y,near),'#817b6f');
+      }
+      trim.quad(f.at(left,threshold,-4.33),f.at(right,threshold,-4.33),f.at(right,threshold,-5.24),f.at(left,threshold,-5.24),'#a79f8d');
+      for(const u of [left,right])bricks.quad(f.at(u,backY,back),f.at(u,backY,-5.25),f.at(u,52.05,-5.25),f.at(u,52.05,back),brick);
+      f.rect(bricks,left,right,backY,52.05,brick,-5.25);
+      f.rect(trim,t-.63,t+.63,threshold,threshold+2.20,sand,-5.21);
+      f.rect(doors,t-.55,t+.55,threshold+.02,threshold+2.10,'#35483c',-5.19,Array(4).fill([.25,.033]));
+      f.rect(trim,t+.33,t+.39,threshold+.86,threshold+.99,'#a6946f',-5.17);
+      // A carved name cartouche, confirmed by the owner; exact placement
+      // above the recessed leaf is approximate in the supplied photographs.
+      const oval=(x,y,rx,ry,depth,color)=>{
+        for(let i=0;i<24;i++){
+          const a=i*Math.PI/12,b=(i+1)*Math.PI/12,p=angle=>f.at(x+rx*Math.cos(angle),y+ry*Math.sin(angle),depth);
+          trim.tri(f.at(x,y,depth),p(a),p(b),color);
+        }
+      };
+      oval(t,threshold+2.37,.74,.16,-5.18,'#998b76');
+      oval(t,threshold+2.37,.62,.12,-5.16,'#d9cdb7');
+      for(const side of [-1,1]){
+        oval(t+side*.69,threshold+2.37,.13,.14,-5.15,'#d9cdb7');
+        oval(t+side*.69,threshold+2.37,.06,.07,-5.14,'#998b76');
+      }
+      if(scene){
+        const a=(u,y)=>f.at(u,y,-5.135);
+        addDoorwayLettering(scene,[a(t-.57,threshold+2.29),a(t+.57,threshold+2.29),a(t+.57,threshold+2.44),a(t-.57,threshold+2.44)],
+          front>0?'CAZENOVE HALL':'POMEROY HALL',{font:'54px Georgia, serif',ink:'#766b5b',highlight:'#e4dcc9',tracking:2});
+      }
+
+      // Black handrail at one side follows the flight and leaves its center clear.
+      const rail=right-.12;
+      for(const [d,y] of [[-2.7,baseY+.16],[-4.25,threshold]])
+        f.rect(trim,rail-.025,rail+.025,y,y+.83,'#343b39',d);
+      trim.quad(f.at(rail-.025,baseY+.97,-2.7),f.at(rail+.025,baseY+.97,-2.7),
+        f.at(rail+.025,threshold+.83,-4.25),f.at(rail-.025,threshold+.83,-4.25),'#343b39');
+      // The ground-level window bank has narrow leaded panes and stone edging.
+      const window=front>0?t+2.0:t-2.0;
+      f.sash(window,baseY+.75,1.70,1.83,back+.07);
+      for(let k=-2;k<=2;k++)f.rect(trim,window+k*.28-.012,window+k*.28+.012,baseY+.83,baseY+2.50,'#87908a',back+.09);
+      for(let y=baseY+1.10;y<baseY+2.47;y+=.27)f.rect(trim,window-.75,window+.75,y,y+.018,'#87908a',back+.091);
+      // Narrow mortar joints suggest the square brick paving without painting
+      // across the stair or the rest of the arcade.
+      const {start:bayStart,n:bayCount,span:baySpan}=arcade(front),bay=front>0?bayStart:bayStart+(bayCount-1)*baySpan;
+      const pavement=(u,d)=>{const [x,z]=cornerPoint(u,d);return f.at(u,hAt(x,z)+.033,d);};
+      for(let u=bay+.1;u<bay+baySpan;u+=.48)for(let d=-3.7;d<0;d+=.48){
+        if(Math.abs(u-t)<1.0&&d< -2.4)continue;
+        const d1=Math.min(d+.46,0),u1=Math.min(u+.46,bay+baySpan);
+        trim.quad(pavement(u,d),pavement(u+.014,d),pavement(u+.014,d1),pavement(u,d1),'#c18f7f');
+        trim.quad(pavement(u,d),pavement(u1,d),pavement(u1,d+.014),pavement(u,d+.014),'#c18f7f');
+      }
+      // Boarded soffit, transverse beams, and pendant lanterns are confined to
+      // the corner bay rather than duplicating the longer through gallery.
+      const {start,n,span}=arcade(front),edge=front>0?start:start+(n-1)*span;
+      for(let u=edge+.08;u<edge+span;u+=.24)
+        trim.quad(f.at(u,ceiling-.025,.05),f.at(u+.025,ceiling-.025,.05),f.at(u+.025,ceiling-.025,back),f.at(u,ceiling-.025,back),'#8e8575');
+      for(const u of [edge+1.3,edge+span-1.3]){
+        f.rect(trim,u-.07,u+.07,ceiling-.23,ceiling-.025,'#8d8374',-1.9);
+        f.rect(trim,u-.025,u+.025,ceiling-.65,ceiling-.20,'#343b39',-1.9);
+        f.rect(trim,u-.14,u+.14,ceiling-1.10,ceiling-.65,'#7a8272',-1.9);
+        for(const a of [-.14,.14])f.rect(trim,u+a-.018,u+a+.018,ceiling-1.12,ceiling-.65,'#343b39',-1.88);
       }
     }
     function centralGate(){

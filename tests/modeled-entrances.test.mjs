@@ -3,6 +3,7 @@ import test from 'node:test';
 import {geo} from '../dist/map-data.js';
 import {pendletonChemistryArch} from '../dist/pendleton-site.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
+import {cornerEntrances,cornerPoint} from '../dist/quad-corner-porches.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {pomeroyWingWalk,shaferQuadWalk} from '../dist/quad-plan.js';
@@ -50,7 +51,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1,'founders-hall':1,'dower-orchard':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -142,14 +143,28 @@ test('Pomeroy’s plan-based side door and Cazenove’s covered entry keep separ
     const hall=roomBuildingById.get(id),portal=nearestPortal(...hall.arrival);
     assert.equal(portal.building.id,id);
     assert.ok(crossesThreshold(portal,along(portal,1.6),along(portal,1.2)));
-    const [x,z]=hall.door,doorway=id==='pomeroy-hall'?[x-.58,z]:[x+.55,z];
+    const [x,z]=hall.door,doorway=id==='pomeroy-hall'?[x-.58,z]:cornerPoint(-209.15,-4.4);
     const route=id==='pomeroy-hall'?[...pomeroyWingWalk.points.slice(0,-1),doorway]:[hall.arrival,doorway];
     assert.ok(campusWalk(route).open);
     assert.ok(campusWalk([...route].reverse()).open);
     const mesh=Object.fromEntries(['trim','bricks','doors','roofs','plainWindows'].map(k=>[k,new Batch()]));
     addHazardQuad(geo.buildings[hall.footprint],raw,mesh);
     const vertices=mesh.doors.pos;
-    assert.ok(vertices.some((x,i)=>i%3===0&&Math.abs(x-hall.door[0])<.11&&Math.abs(vertices[i+2]-z)<.54));
+    assert.ok(vertices.some((x,i)=>i%3===0&&Math.abs(x-hall.door[0])<(id==='cazenove-hall'?.62:.11)&&Math.abs(vertices[i+2]-z)<.54));
+  }
+});
+
+test('both south-facing Quad corner porches reach their recessed leaves',()=>{
+  for(const p of cornerEntrances){
+    const station=p.buildingId==='cazenove-hall'?-209.15:-160.70;
+    const route=[cornerPoint(station,1.5),cornerPoint(station,-1.5),cornerPoint(station,-4.4)];
+    for(const points of [route,[...route].reverse()]){
+      const result=campusWalk(points);assert.ok(result.open,JSON.stringify(result));assert.ok(result.rise<.18);
+    }
+    const portal=nearestPortal(...cornerPoint(station,-3.8));
+    assert.equal(portal.building.id,p.buildingId);
+    assert.deepEqual(portal.door,p.door);
+    assert.ok(crossesThreshold(portal,along(portal,1.6),along(portal,1.2)));
   }
 });
 
@@ -204,4 +219,20 @@ test('the Pendleton East footway ends on the low wing and admits the walker at i
   assert.equal(nearestPortal(...pendletonChemistryArch),null,'the infilled Chemistry arch is not a walk-in');
   const north=roomBuildingById.get(p.buildingId);
   assert.deepEqual(nearestPortal(...north.arrival).door,north.door);
+});
+
+test('Pendleton’s middle footway reaches the carved portal and the side stairs reach their elevated door',async()=>{
+  const {middleBay,middleEntrance,eastRange,upperEntrance,frontSteps,upperDoorPosition}=await import('../dist/pendleton-front-site.js');
+  const path=geo.paths.find(p=>p.osmWay===543827741);
+  assert.deepEqual(path.points.at(-1),middleBay.point(0,0));
+  assert.ok(campusWalk([path.points[0],middleEntrance.arrival,middleBay.point(0,1.4)]).open);
+  const bottom=eastRange.point(frontSteps.start-.65,1.4),landing=eastRange.point(upperDoorPosition,1.4);
+  const route=[bottom,landing,eastRange.point(upperDoorPosition,.75)];
+  for(const points of [route,route.toReversed()]){
+    const walk=campusWalk(points);assert.ok(walk.open);assert.ok(walk.rise<.19);
+  }
+  assert.ok(campusRules.hAt(...landing)-campusRules.hAt(...bottom)>2.5);
+  assert.deepEqual(nearestPortal(...landing).door,upperEntrance.door);
+  assert.deepEqual(nearestPortal(...middleEntrance.arrival).door,middleEntrance.door);
+  assert.equal(campusWalker.canOccupy(...middleBay.point(2,1.2),campusRules.hAt(...middleEntrance.arrival)),false);
 });
