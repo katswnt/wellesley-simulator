@@ -11,10 +11,10 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 | 1 | Founders Hall / Green Hall (49) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Wellesley College Club (67) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
 | 2 | Houghton Memorial Chapel (65) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Physical Plant (45) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
 | 3 | Jewett Arts Center (47) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Child Study Center (79) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
-| 4 | Claflin Hall / Severance Hall / Tower Court (51) | In review | Wellesley Community Children’s Center (80) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
-| 5 | Bates Hall / Freeman Hall / McAfee Hall (72) | Queued | East Lodge (71) | In review |
-| 6 | Pendleton East / Pendleton West (48) | Queued | Weaver House (69) | Queued |
-| 7 | Billings Hall / Schneider Center (64) | Queued | French House (215) | Queued |
+| 4 | Claflin Hall / Severance Hall / Tower Court (51) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) | Wellesley Community Children’s Center (80) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 5 | Bates Hall / Freeman Hall / McAfee Hall (72) | In review | East Lodge (71) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 6 | Pendleton East / Pendleton West (48) | Queued | Weaver House (69) | [Reviewed](EXTERIOR-NOTES.md#walking-patrol-findings-december-2) |
+| 7 | Billings Hall / Schneider Center (64) | Queued | French House (215) | In review |
 | 8 | Collins Cinema / Davis Museum (46) | Queued | French House Carriage House (222) | Queued |
 | 9 | Diana Chapman Walsh Alumnae Hall (44) | Queued | Butler Boathouse (56) | Queued |
 | 10 | Lulu Chow Wang Campus Center (43) | Queued | Davis Parking Facility (38) | Queued |
@@ -58,3 +58,5 @@ The queue starts with signature buildings and confirmed outdoor discrepancies, f
 List a specific missing view, where to stand, what it would settle and which existing sources were tried. Remove a request as soon as public imagery or an owner photo answers it.
 
 - **College Club, lakeside terrace.** From the lawn, look back at the terrace doors with both outer corners in frame. The public drive panorama resolves the north and east facades. The lake-side coverage probe opens indoors, and the venue photographs leave the paving-to-wall junction out of frame.
+
+- **Tower Court complex, lower windows.** A close view showing wall and ground together would resolve how the lower windows meet the slope at Severance’s east side and lakeside return, and at Claflin’s west corner. Public approaches leave the bases distant or obscured.
