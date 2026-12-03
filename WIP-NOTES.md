@@ -15,18 +15,18 @@ Three details for the simulator: the Nehoiden golf course, courts and pitch mark
 
 - History: builder fixed (outer ring, one-metre reach, most-shared-words rule), 45 facts for 45 buildings from 43 records, wired into `tools/field-guide.mjs` (`historyNote`), pages regenerated and committed.
 
+- Docs: three sections at the end of DATA-SOURCES.md, two rows in NOTICES.md.
+- `dist/sport-ground-site.js` `onSportGround(x,z)`; `dist/world.js` passes `planted` (rooted or on these grounds) to `makeGrounds`, so tall grass and benches keep off the sheets. No mapped tree stands on any of them.
+- `npm run check` passes at e43b356: 448 tests, build, release check. Bench unchanged (it does not build these modules).
+- Screenshots looked at, day and dusk. Local server stopped.
+
 ## Half-done
 
-- Nothing half-done at this commit.
+- Nothing.
 
 ## Left to do
 
-1. (done) History builder and field guide.
-2. (done, 17 tests in three files, all passing) Tests in `tests/` (lowercase behaviour sentences): every golf and court feature inside `geo.bounds`, outside `geo.buildings` and `geo.water`; each hole green has a flag inside it; generated modules hold only the intended keys; each history fact's `at` lies inside its building's footprint outer ring.
-3. Docs: DATA-SOURCES.md paragraphs (golf, courts, MHC); NOTICES.md row for the MHC/MassGIS data and the two new OSM-derived modules (ODbL).
-4. Colour tuning and screenshots: flag and tee sign close up, tennis from inside the fence, dusk views, two field-guide pages.
-5. `npm run bench` after (the bench does not build these modules, so also count their own draw calls and triangles), `npm run check`, final report.
-6. Stop the local server on port 4317. Delete this file.
+- Nothing in this branch. At merge: delete this file; re-measure triangles on the 2 m terrain (sheets split where the ground is rough: 38k golf triangles on the 15 m ground, about 309k on a synthetic ground with 25 cm bumps every 4 m).
 
 ## Decisions and measurements a successor could not re-derive
 
