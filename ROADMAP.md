@@ -76,7 +76,11 @@ The published building-footprint audit and six reviews account for all 72 unique
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
 - [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry. The Distribution Center's road wall west of its main entrance now follows the College's campus-map photograph (#33). The Pendleton frontage is still to check.
 - [x] Tower Court lakeside stair and turning landing passed the public player-eye check and both-direction walk tests in 3D and Canvas (#43).
-- [ ] Check the Tower Court lakeside columns, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views.
+- [x] Jewett's upper stair has six granite bollards, brick retaining walls and handrails. The paved landing joins both walks around the quad lawn. Its outline follows the 2025 state aerial and the owner's winter photograph.
+- [x] Bates dining hall's kitchen roof carries the courtyard beside the east turnaround. Its west edge overlooks the service yard. The present route of the separate Freeman exit steps still needs a ground photograph.
+- [x] Lakeside structure 35 has its surveyed northeast hipped wing and recessed link. The adjacent walks stay open.
+- [x] College Club's south wing follows the state roofprint and the 2021 survey. The path to the President’s House now crosses on a roughly 11 m flagstone span with paired masonry parapets and rising asphalt approaches. The owner’s two photographs show the bridge from both banks.
+- [ ] Compare the Tower Court lakeside columns against the owner's paired views.
 
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
 
@@ -238,7 +242,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Project
 
-- [ ] No licence file. Choose a licence for the original code. All code is now the project's own: the avatar, bicycle and touch controls were rewritten and multiplayer was removed in December 2026.
+- [x] The original code is licensed under MIT and the original writing under CC BY 4.0 (#34). [Licences and third-party data](NOTICES.md)
 - [x] Automated checks: tests, build, release check and a headless boot check run on every pull request, every push to `main` and before every deploy.
 
 ## Easter eggs
