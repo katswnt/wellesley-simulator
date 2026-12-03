@@ -61,20 +61,25 @@ Still open:
 - [x] Harambee House front landing, stairs, planting and side rails. Both renderers pass the approach checks.
 - [x] Collins Cinema café tables and chairs beside the planted bed. The signed corner, glazing, canopy and Davis stair are in the released model.
 - [x] Billings Hall rounded window bays, front gable returns and the junction with Schneider. Compared from the same lawn camera as the published build.
-- [ ] Identify the snowy Academic Quad doorway from another angle. The separate south approach to Founders Terrace now has a two-way stair with landings and handrails, based on the College landscape plan and the 2017 ground view.
-- [ ] Waban House. The aerial shows a multipart roof extending beyond the rectangular outline. Verify the road-facing footprint and entrance before replacing it.
+- [ ] Identify the snowy Academic Quad doorway from another angle. The separate south approach to Founders Terrace needs the placement and destination correction recorded under Bug fixes.
+- [x] Waban House now follows the multipart roof and south bay. The Washington Street view shows the west porch and gable.
 - [ ] Check the tree-screened sides of East Lodge against a clear contemporary photograph. Its steep roof, porch, grouped bay and gate piers follow historic ground views. Dower’s two-level porch and entrance steps have been restored.
 - [ ] Wellesley College Club. Find a photograph showing the lakeside terrace against an identifiable wall before placing the paving and outdoor furniture.
+
+Continuing Education now has a recessed doorway with a glazed panel, porch posts, a brick landing and grouped windows on its photographed front.
 
 The six reviews account for all 72 unique enterable footprints across 81 directory entries. Of those, 48 have ground-level photo comparisons, three have historic or screened views, 17 have aerial or site evidence, three remain unresolved, and one is an attached alias. Track individual elevations and gaps in coverage even after a footprint has been reviewed.
 
 - [x] Compare the Davis garage entry bays, Zeta Alpha entrance steps and Global Flora pavilion base with ground photographs. The garage's right bay admits an explorer to the deck entrance and back.
-- [ ] Check the Distribution Center's road-facing openings, Continuing Education's porch, and the shared Pendleton frontage against identifiable ground views before changing their geometry.
+- [ ] Check the Distribution Center's road-facing openings and the shared Pendleton frontage against identifiable ground views before changing their geometry.
 - [ ] Check the Tower Court lakeside stair, columns and landing, the Jewett stair-top bollards and branching paths, and the College Club to President’s House stone bridge against the owner’s paired views.
 
 Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
 
 ### Bug fixes
+
+- [ ] Founders Terrace south stair ends at a blank wall. The original test stopped on the stair. Check a walk from the lower path to the terrace and its doorway, and verify the landings and stonework against the same ground view.
+- [ ] A rectangular gap appears beside the pointed arch on the path behind Green Hall. Verify both sides of the wall and both directions through the arch.
 
 - [ ] Carillon replay sometimes goes silent after the first ring (owner report). Chromium and macOS WebKit 26.5 produced an audio signal after a manual stop and after the tune finished, using clicks and emulated touch at the tower. The original device and sequence remain unverified.
 
