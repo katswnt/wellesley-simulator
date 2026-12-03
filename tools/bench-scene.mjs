@@ -56,6 +56,8 @@ for (const l of geo.landmarks.filter(p=>['galen-stone-tower','lake-waban','davis
   grounds.updateTrees(x,z);
   camera.position.set(x,terrain.groundHeight(x,z)+2.3,z);
   camera.lookAt(l.x,camera.position.y+(l.id==='galen-stone-tower'?14:1.5),l.z);
+  // The ground is drawn in tiles whose detail follows the camera.
+  terrain.update(0,camera);scene.updateMatrixWorld(true);
   camera.updateMatrixWorld(true);cullBatches(camera);
   frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   let calls=0,triangles=0;
