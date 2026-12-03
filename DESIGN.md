@@ -97,7 +97,7 @@ Typefaces: Baskervville for the wordmark and headings, DM Sans for labels and co
 | Slate | Green Hall `#6b7276`, Tower Court `#737b83`, Hazard Quadrangle `#818a8b` |
 | Copper | Tower Court `#7ca99d`, Hazard Quadrangle `#85a79b`, Houghton steeple `#4c605e` |
 
-**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#79b0da` over a `#d6e4e0` horizon, dusk `#787eab` over `#ffc7a3`, night `#17233e` over `#56657b`.
+**Sky** (`palettes` in [dist/world.js](dist/world.js)): day `#79b0da` over a `#d6e4e0` horizon, dusk `#6d73a8` over `#ffc39a`, night `#121c3a` over `#47577a`.
 
 ## Art direction
 
@@ -106,8 +106,9 @@ The campus should look like Wellesley, measured and not invented.
 - The ground is painted from the map data (lawn, woodland, paths, water) over measured terrain. No aerial photograph ships.
 - Building roofs come from the 2021 USGS lidar survey. Façades follow the photographs and records listed in [DATA-SOURCES.md](DATA-SOURCES.md).
 - Trees stand where the survey found them, and 115 carry their botanical names.
-- The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. Distance fades into fog of the horizon colour.
+- The sky is the project’s own shader: a gradient from horizon to zenith, drifting cloud, a sun disc and stars at night. At dusk the cloud is gold towards the sun and mauve away from it. Distance fades into fog of the horizon colour.
 - Light is one sun and one sky light. By default both follow the hour in Wellesley. Fixed day, dusk and night are available.
+- After dusk the residence halls light their windows: six rooms in ten at half past eight in the evening, one in twenty at three in the morning. One room in five switches on and off as you watch. Only the residence halls do this. It adds one draw call for each window texture the halls use and one for their flat glass, five in all at present, after dusk and none by day ([dist/window-lights.js](dist/window-lights.js)).
 - There is no post-processing pass.
 - The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
 - The explorer is a rounded figure with a simple face and a backpack, who rides an upright bicycle with a basket. The visitor chooses a feminine or masculine build, cold-weather clothes (coat, scarf, bobble hat) or warm (T-shirt and shorts), a hair style, and any colour for skin, hair and each piece of clothing.
