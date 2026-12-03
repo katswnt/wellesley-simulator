@@ -4,7 +4,7 @@ import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
-import {arcade,arcadeBackings,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadePiers,arcadePoint,arcadeRear,cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
+import {arcade,arcadeBackings,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadePiers,arcadePoint,arcadeRear,nearbyArcadeDoor,arcadeDoorDestination,cant,flat,pavilions,quadBlocks,quadFloor,quadOutline} from '../dist/quad-plan.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
@@ -81,7 +81,7 @@ test('all eight lawn arches enter the covered Quad gallery, with a clear walk al
     for(let i=0;i<n;i++){
       const t=start+(i+.5)*span,a=arcadePoint(t,2),b=arcadePoint(t,-2.4);
       openLine(a,b);openLine(b,a);
-      assert.equal(quadFloor(...b,ground),49.315);
+      assert.ok(Math.abs(quadFloor(...b,ground)-(ground(...b)+.025))<1e-8);
       assert.equal(quadFloor(...a,ground),null);
       const backing=arcadePoint(t,arcadeBackingDepth),dist=Math.hypot(backing[0]-a[0],backing[1]-a[1]);
       const dx=(backing[0]-a[0])/dist,dz=(backing[1]-a[1])/dist;
@@ -99,27 +99,18 @@ test('all eight lawn arches enter the covered Quad gallery, with a clear walk al
   assert.equal(geo.buildings.filter(b=>quadOutline(b)!==b).length,4);
 });
 
-test('the single Central Street gate admits a walker and has solid wings and a low head',async()=>{
+test('the street door has two accessible faces and no walk-through tunnel',async()=>{
   const {campusCollision}=await import('../dist/world.js'),rules=campusCollision(ground);
-  const {passageCenter,passageHalf,head}=arcadeGate;
-  const south=arcadePoint(passageCenter,3),north=arcadePoint(passageCenter,-18);
-  const distance=Math.hypot(north[0]-south[0],north[1]-south[1]);
-  const dx=(north[0]-south[0])/distance,dz=(north[1]-south[1])/distance;
-  assert.equal(drawn(...south,dx,dz,distance),undefined);
-  assert.equal(drawn(...north,-dx,-dz,distance),undefined);
-  for(let d=3;d>=-18;d-=.1){
-    const p=arcadePoint(passageCenter,d);
-    assert.ok(rules.canTraverse(...p,rules.hAt(...p)),`gate passage clear at depth ${d}`);
+  const {passageCenter,passageHalf}=arcadeGate;
+  for(const [side,depth] of [['street',-2.6],['quad',-15.2]]){
+    const point=arcadePoint(passageCenter,depth);
+    assert.equal(nearbyArcadeDoor(...point),side);
+    const destination=arcadeDoorDestination(side).point;
+    assert.ok(rules.canTraverse(...destination,rules.hAt(...destination)));
   }
-  for(const t of [passageCenter-passageHalf-.15,passageCenter+passageHalf+.15,-201,-167]){
-    const start=arcadePoint(t,arcadeRear-2),stop=arcadePoint(t,arcadeRear-.12);
-    const len=Math.hypot(stop[0]-start[0],stop[1]-start[1]);
-    const hit=drawn(...start,(stop[0]-start[0])/len,(stop[1]-start[1])/len,len+.2);
-    assert.ok(hit&&Math.abs(hit.distance-len)<.35,'the gate leaf and the rear wings are solid');
-    assert.ok(rules.solid(...arcadePoint(t,arcadeRear+.12)));
-  }
-  const p=arcadePoint(passageCenter,-8);
-  assert.ok(rules.solid(...p,.35,head-1.5),'the gate passage has a lintel');
+  assert.ok(rules.solid(...arcadePoint(passageCenter,-8)),'no invented tunnel');
+  for(const t of [passageCenter-passageHalf-.15,passageCenter+passageHalf+.15,-201,-167])
+    assert.ok(rules.solid(...arcadePoint(t,arcadeRear+.12)),'street wings remain solid');
 });
 
 test('the arcade deck supports a player above its open passage',async()=>{

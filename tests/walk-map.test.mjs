@@ -300,7 +300,6 @@ test('the Canvas Quad and Green passages match the 3D ground routes and solid wa
   const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z));
   const routes=[
     ...openings.filter(p=>p.building==='Green Hall and Founders Hall'),
-    {name:'Hazard Quad pedestrian gate',line:[arcadePoint(arcadeGate.passageCenter,3),arcadePoint(arcadeGate.passageCenter,-18)]},
     {name:'Hazard Quad covered gallery',line:[arcadePoint(-209,-2.4),arcadePoint(-161,-2.4)]},
   ];
   for(const front of [1,-1]){

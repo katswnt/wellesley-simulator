@@ -85,8 +85,7 @@ export function arcadeWallSpans(start,end,center,half){
 // Its line follows the setback of the upper facade and shallow gallery roof.
 export const arcadeBackings=[1,-1].flatMap(front=>{
   const {start,end}=arcade(front),hall=front>0?'Cazenove Hall':'Pomeroy Hall';
-  return arcadeWallSpans(start,end,arcadeGate.passageCenter,arcadeGate.passageHalf).map(([l,r])=>
-    ({name:'',hall,roofY:59.13,poly:rectangle(l,r,arcadeBackingDepth,arcadeRear-.12)}));
+  return [{name:'',hall,roofY:59.13,poly:rectangle(start,end,arcadeBackingDepth,arcadeRear-.12)}];
 });
 export const arcadePiers=[];
 for(const front of [1,-1]){
@@ -98,10 +97,19 @@ for(const front of [1,-1]){
     }
   }
 }
-// A short slope at each opening brings the stone paving down to the surrounding lawn.
-export function arcadeLevel(x,z,d,ground){
-  const blend=Math.max(0,Math.min(1,(.12-d)/1.5,(d-arcadeRear+.12)/1.5));
-  return blend===1?49.315:blend*49.315+(1-blend)*(ground(x,z)+.025);
+// The owner confirms the arcade paving meets the adjoining path at grade.
+export function arcadeLevel(x,z,d,ground){return ground(x,z)+.025;}
+// Door faces connect the arcade to Central Street without inventing a corridor.
+export function nearbyArcadeDoor(x,z){
+  const d=(z-outer(x))/(1+.019**2),t=x-.019*d;
+  if(Math.abs(t-arcadeGate.passageCenter)>1.6)return null;
+  if(d>arcadeBackingDepth&&d<arcadeBackingDepth+2.4)return 'street';
+  if(d<arcadeRear-.12&&d>arcadeRear-2.6)return 'quad';
+  return null;
+}
+export function arcadeDoorDestination(side){
+  return side==='street'?{point:arcadePoint(arcadeGate.passageCenter,arcadeRear-1.2),yaw:Math.PI}:
+    {point:arcadePoint(arcadeGate.passageCenter,arcadeBackingDepth+1.2),yaw:0};
 }
 export function quadFloor(x,z,ground){
   if(z> -278||z< -295||x<west-.3||x>east+.02)return null;

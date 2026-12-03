@@ -1,3 +1,4 @@
+import {nearbyArcadeDoor,arcadeDoorDestination} from './quad-plan.js';
 import {campusSculptures} from './sculpture-sites.js';
 import {crossesThreshold} from './walk-in.js';
 import {davisWalkId,exteriorViews} from './exterior-views.js';
@@ -347,8 +348,12 @@ async function loadRoomDirectory(){
   roomDirectory??=await import('./room-directory.js');
   return roomDirectory;
 }
+let arcadeDoorSide=null;
 function updateEntrance(state){
   const canEnter=state.active&&state.move==='ground'&&!directory.open&&!dialog.open;
+  arcadeDoorSide=canEnter?nearbyArcadeDoor(state.x,state.z):null;
+  $('arcadeDoor').hidden=!arcadeDoorSide;
+  if(arcadeDoorSide)$('arcadeDoor').textContent=arcadeDoorSide==='street'?'Open door to Central Street':'Open door to Hazard Quad';
   nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
   if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
   world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
@@ -398,6 +403,11 @@ directory.addEventListener('close',()=>{
 $('closeDirectory').onclick=()=>directory.close();
 $('titleBuildings').onclick=()=>openDirectory();
 $('browseBuildings').onclick=()=>openDirectory(nearDoor?.id);
+$('arcadeDoor').onclick=()=>{
+  if(!arcadeDoorSide)return;
+  const {point,yaw}=arcadeDoorDestination(arcadeDoorSide);
+  game.teleport(...point,yaw);
+};
 $('nearbyDoor').onclick=()=>{if(nearDoor)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
 
 function enterAtRoomDoor(building,roomId){
