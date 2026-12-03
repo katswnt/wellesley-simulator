@@ -443,3 +443,37 @@ The indoors or outdoors field is free text and holds the collectors’ own notes
 ```sh
 node tools/build-sky-map.mjs --cache /tmp/wellesley-sky
 ```
+
+## Wildlife
+
+The campus has animals and no simulated people. No animal in the simulator is a sighting. Each kind is placed by habit from the map, the same on every visit: geese on open lawn within a short walk of Lake Waban, a heron on a shore with no path near it, squirrels beside a surveyed trunk. The models are built in code from 70 to 170 triangles each. No photograph, recording or model file is used, and nothing is fetched while the simulator runs.
+
+The kinds come from the species most often reported on campus in public iNaturalist observations: 12,916 observations at the time of the count, with activity peaking in April and September. The count was made for this project and is not reproduced here. Hours and seasons are each animal’s ordinary habits in eastern Massachusetts. [iNaturalist](https://www.inaturalist.org/)
+
+| Animal | When it is out | Where it is placed |
+| --- | --- | --- |
+| Canada goose | Day and dusk, all year | Flocks of three to seven on open lawn within about 45 m of the lake shore, with clear ground down to the water |
+| Mute swan | Day and dusk, spring to autumn | Pairs on Lake Waban, at least 26 m off the campus shore |
+| Mallard | Day and dusk, spring to autumn | Small groups close under the bank of the lake and the larger ponds |
+| Great blue heron | Day and dusk, spring to autumn | One bird, at the lake’s edge where no path comes within about 40 m. It keeps three such shores and flies between them |
+| Eastern gray squirrel | Day and dusk, all year | Within a few strides of a surveyed trunk with a clear bole |
+| American robin | Day and dusk, spring to autumn | Open lawn with few trees |
+| Red-tailed hawk | Day, dry weather, all year | Circling about 80 m above the two most open named greens. It is drawn about a third over life size so that it can be made out |
+| Eastern cottontail | Dusk, all year | Lawn beside tree cover, away from the paths |
+| Wild turkey | Day and dusk, all year | Two small parties on quiet grass where the trees thin out, away from paths and buildings |
+| Fireflies | Dusk and night until 11:30 pm, summer, dry weather | Points of light over the meadows and the grass where trees begin. Fireflies are not on the reported list; they are an ordinary sight of a Massachusetts summer evening |
+| Spring peeper and bullfrog | Dusk and night, spring and summer | Not drawn. The still margins of the ponds are offered to a sound engine as places a frog may call |
+
+White-tailed deer, muskrat, beaver and wood frog are on the reported list and are not modelled. In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies or frogs. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts.
+
+### Field layers
+
+Three point layers on the College’s public map server record small things at real places. Their metadata states no licence for reuse, and their rows carry the usernames, names, notes and photographs of the students who collected them. `tools/build-wildlife-sites.mjs` asks the server only for the columns needed to sort the rows and writes [wildlife-sites.js](dist/wildlife-sites.js), which holds a position, a kind and, for a garden bench, the bench’s own name. All three layers are stored in Web Mercator or WGS84 and were requested in WGS84.
+
+| Layer | Kept | Left out |
+| --- | --- | --- |
+| Beaver activity, east of the beaver lodge and west of the boathouse | 139 points along the north shore of Lake Waban: 117 stumps, 15 standing gnawed trees and 7 felled trees | Collector, date, notes, species, diameters and photographs. Thirty-three points fall in the simulator’s smoothed lake and are drawn on the nearest dry ground |
+| Bird-house survey | 7 positions | Collector, condition notes and photographs. The form recorded where the surveyor stood: twelve houses share seven points, so each point is drawn once and its position is approximate. One row marked as not existing is dropped. One point falls inside a building outline and is drawn on the nearest open ground |
+| Botanic Gardens benches | 10 seats with their names: four benches, a stone bench, three stone seats and two sitting logs | Dedications, materials, condition, dates and photographs. Eleven stone seats at Betsy’s Garden Classroom are left out because the classroom model already has them |
+
+The beaver lodge is not modelled. The layer’s title says the transect lies east of the lodge, and no row gives the lodge’s position. The stumps, bird houses and seats are generic shapes: a pencil-point stump, a pale gnawed collar on the nearest surveyed trunk, a box on a post, a slatted bench. No row describes what its object looks like. [Beaver activity](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/Beaver_Activity_East_of_Beaver_Lodge_and_West_of_Boathouse/FeatureServer/0) · [Bird-house survey](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/survey123_e091d140f8d242ad952c6588abbae246_fieldworker/FeatureServer/0) · [Botanic Gardens benches](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/WCBG_Map_26Oct2022_WFL1/FeatureServer/23)

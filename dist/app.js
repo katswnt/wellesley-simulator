@@ -189,7 +189,7 @@ function paint(){
     if($('carillonMenu').textContent!==label)$('carillonMenu').textContent=label;
   }
   if(!inGame)return;
-  world.update(dt,clock);world.render();
+  world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
 }
 function showControls(){
@@ -528,6 +528,8 @@ function startAmbience(){
     ambience=scape.createSoundscape({engine:sound,places:place.buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt})});
     soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);
     soundscape.attach(ambience);
+    // The animals on the ground are the ones heard: a goose that takes off honks from where it is.
+    world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
   }).catch(e=>console.warn('Campus sounds unavailable',e));
 }
 async function toggleSound(){
