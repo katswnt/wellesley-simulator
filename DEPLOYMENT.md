@@ -4,7 +4,7 @@ The production hostname is `wellesleysimulator.katswint.com`. The homepage, fiel
 
 ## Current deployment
 
-Vercel serves the simulator at its custom hostname over HTTPS, from the `main` branch of this repository. Each push to `main` publishes, and every other branch gets its own preview address. Squarespace Domains manages the DNS zone. The `wellesleysimulator` CNAME record points to the target shown for this project under **Settings → Domains** in Vercel. Only one CNAME target can be active for the hostname. [Play Wellesley Simulator](https://wellesleysimulator.katswint.com/)
+Vercel serves the simulator at its custom hostname over HTTPS, from the `main` branch of this repository. Each push to `main` publishes. Other branches are not built unless their name starts with `preview/` ([Which branches Vercel builds](#which-branches-vercel-builds)). Squarespace Domains manages the DNS zone. The `wellesleysimulator` CNAME record points to the target shown for this project under **Settings → Domains** in Vercel. Only one CNAME target can be active for the hostname. [Play Wellesley Simulator](https://wellesleysimulator.katswint.com/)
 
 The repository's `vercel.json` sets `npm run check` as the build command, the `build/` output directory, response security headers, and immutable caching for content-hashed bundles. The site is static apart from two Vercel Functions. `api/bug-report.js` stores bug reports in a private Vercel Blob store ([Bug reports: setup and private review](BUG-REPORTS.md)). `api/visitors.js` keeps the [live visitor count](#live-visitor-count) in a small Redis database. There is no account system.
 
@@ -45,6 +45,22 @@ node tools/boot-check.mjs
 ```
 
 Pass a URL to check a copy that is already being served instead of `build/`: `node tools/boot-check.mjs http://127.0.0.1:3000/`.
+
+## Which branches Vercel builds
+
+The free plan allows about 100 deployments a day, counting production and previews together. On December 2, 2026 the project made 166 in 24 hours: 54 from merges to `main` and 106 automatic previews across 37 branches. Vercel then refused new deployments, and merged work waited to go live.
+
+`git.deploymentEnabled` in `vercel.json` now limits automatic builds:
+
+- **`main`** is built on every push. That is the public site.
+- **A branch named `preview/…`** gets a preview address on every push. Use it when a change needs to be seen on Vercel before it merges, for example `preview/visitor-count`.
+- **Every other branch** is not built. Its pull request still runs the tests, the build and the boot check in GitHub Actions.
+
+For a single preview of any branch without renaming it, run `vercel deploy` from its checkout. That counts as one deployment.
+
+Vercel reads this setting from the branch being pushed. A branch cut before the setting existed keeps getting previews until it takes in `main`.
+
+Merges to `main` still count, one each. On a day with dozens of merges they can reach the limit on their own.
 
 ## Rollback
 

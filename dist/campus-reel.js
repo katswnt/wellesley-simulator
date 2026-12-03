@@ -1,5 +1,7 @@
 // The first screen is a reel of short walks: a camera carried along mapped
 // campus paths at eye height, one walk fading into the next.
+import {tupeloLaneName} from './tupelo-lane.js';
+
 export const walkSeconds=20,walkPace=1.2,eyeHeight=1.6;
 const lookAhead=13,reach=walkSeconds*walkPace+lookAhead,fadeSeconds=1.6;
 
@@ -7,8 +9,7 @@ const lookAhead=13,reach=walkSeconds*walkPace+lookAhead,fadeSeconds=1.6;
 export const walkPlans=[
   {id:'academic-quad',name:'Academic Quad, toward Galen Stone Tower',from:[-60,-15],to:[-1,2],lift:1.6},
   {id:'lake-shore',name:'Lake Waban shore path',from:[-313,152],to:[-385,116]},
-  // The road past the Zeta Alpha and Tau Zeta Epsilon houses, taken to be Tupelo Lane.
-  {id:'tupelo-lane',name:'Tupelo Lane',from:[27,108],to:[-10,205]},
+  {id:'tupelo-lane',name:tupeloLaneName,from:[27,108],to:[-10,205]},
   {id:'hazard-quad',name:'Hazard Quad',from:[-165,-251],to:[-197,-222]},
   {id:'houghton-chapel',name:'Past Houghton Chapel',from:[117,233],to:[94,170],lift:.8},
   {id:'severance-green',name:'Across Severance Green',from:[-60,79],to:[-140,35]}

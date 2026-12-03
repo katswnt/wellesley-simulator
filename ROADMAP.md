@@ -113,7 +113,7 @@ In order:
 - [ ] Houghton Chapel: refine the simplified flank windows and entrance carving against photographs. The comparison viewpoint now shows the existing crossing lantern (#53); the north, west and east gables already have traceried windows, doors and stepped buttresses. The lower entrance and its approach remain simplified.
 - [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
-- [ ] Hoop rolling: verify the start and finish against a precise College source. The current course uses the inferred Tupelo Lane way, with gates near its head and the lake; their offsets are estimates (`dist/hoop-activity.js`).
+- [ ] Hoop rolling: verify the start and finish against a precise College source. The course follows Tupelo Lane, with estimated gates near its head and turning loop. [Hooprolling sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
 - [ ] Continue the remaining main-campus buildings in the notes' order. Refresh each affected field-guide thumbnail when its view or model changes.
 
 ### Correctness
@@ -158,7 +158,7 @@ In order:
 
 ### Places
 
-- [ ] Tupelo Lane, named and placed correctly. The map data does not name it. The owner's recollection, supported by the College's annotated campus map, puts it at the road the Zeta Alpha and Tau Zeta Epsilon houses stand on (OpenStreetMap way 9335489). Confirm against a College map, then name it in the place banners and on the minimap.
+- [x] The College access map confirms Tupelo Lane. Its name appears in the place banner and minimap. [Tupelo Lane sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
 - [ ] Tupelo Point as a destination of its own: a named place a visitor can travel to from the map, with the point modelled from references.
 
 ### Campus systems

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {geo} from '../dist/map-data.js';
+import {nearbyTupeloLane,tupeloLane} from '../dist/tupelo-lane.js';
 import {contains,edgeDistance} from '../dist/landscape-kit.js';
 import {hoopCourse,hoopRules,wobbleRate,createHoopRun,readBest,recordTime,clockText,hoopGate,hoopRadius} from '../dist/hoop-rolling.js';
 import {rules,terrain} from './support/campus-walker.mjs';
@@ -55,6 +56,16 @@ test('the race runs down the road past the Zeta Alpha and Tau Zeta Epsilon house
     const [x,z]=middle(geo.buildings.find(b=>b.name===name).poly);
     assert.ok(Math.hypot(x-course.finish.x,z-course.finish.z)<90,name+' is far from the finish');
   }
+});
+
+test('Tupelo Lane is identified along the actual road, including its turning loop',()=>{
+  const lane=tupeloLane(geo);
+  for(const [x,z] of lane.points) {
+    assert.deepEqual(nearbyTupeloLane(geo,x,z),{name:'Tupelo Lane',x,z});
+  }
+  const {x,z,dx,dz}=course.at(100);
+  assert.equal(nearbyTupeloLane(geo,x+12*dz,z-12*dx),null);
+  assert.equal(nearbyTupeloLane({paths:[]},x,z),null);
 });
 
 test('the menu sets the explorer down just short of the start, facing along the lane',()=>{

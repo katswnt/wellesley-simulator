@@ -4,6 +4,13 @@
   "buildCommand": "npm run check",
   "outputDirectory": "build",
   "trailingSlash": true,
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "preview/**": true,
+      "**": false
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

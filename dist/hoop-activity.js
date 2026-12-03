@@ -3,11 +3,9 @@
 // The hoop wobbles on a turn, on a downhill, in the air and at a flat-out run.
 
 
-// The map data does not name Tupelo Lane. It is taken to be the road the Zeta Alpha and
-// Tau Zeta Epsilon houses stand on: OpenStreetMap way 9335489, from its head near the
-// Academic Quad down to where its turning loop begins between the two houses.
-const tupeloWay=9335489;
-// Metres from the head of the lane to the start ribbon and from the finish ribbon to the
+import {nearestOn,tupeloLane} from './tupelo-lane.js';
+
+// Gameplay estimates. Metres from the head of the lane to the start ribbon and from the finish ribbon to the
 // loop, and how far a gate post stands outside the edge of the road.
 const startAfter=8,finishBefore=4,postOutside=.4;
 export const hoopRadius=.45;
@@ -22,23 +20,9 @@ export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ease=(rate,dt)=>1-Math.exp(-rate*dt);
-// The point of a polyline nearest (x,z): metres along it, and the gap to it.
-function nearestOn(points,x,z) {
-  let best={s:0,gap:Infinity,x:points[0][0],z:points[0][1]},along=0;
-  for(let i=1;i<points.length;i++) {
-    const [ax,az]=points[i-1],[bx,bz]=points[i],dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz);
-    if(!length)continue;
-    const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(length*length)));
-    const px=ax+dx*t,pz=az+dz*t,gap=Math.hypot(x-px,z-pz);
-    if(gap<best.gap)best={s:along+length*t,gap,x:px,z:pz};
-    along+=length;
-  }
-  return best;
-}
-
 // The race: the lane's own line, a start gate near its head and a finish gate by the lake.
 export function hoopCourse(geo) {
-  const lane=geo.paths.find(way=>way.osmWay===tupeloWay);
+  const lane=tupeloLane(geo);
   if(!lane)return null;
   // The way ends by closing a loop on itself; the race uses the stem before the loop.
   const [endX,endZ]=lane.points.at(-1),joins=lane.points.findIndex(p=>p[0]===endX&&p[1]===endZ);
