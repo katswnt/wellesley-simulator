@@ -1,5 +1,6 @@
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
+import {addStoneDavisDining} from './stone-davis-exterior.js';
 import {addWabanHouse} from './waban-exterior.js';
 import {addServicesAndHousing} from './services-and-housing-exteriors.js';
 import {createFacultyEastExteriors} from './faculty-east-exteriors.js';
@@ -188,7 +189,7 @@ export function buildCampus(scene,geo,hAt) {
     }
     if(name==='Whitin Observatory'&&addWhitinObservatory(scene,b,hAt))continue;
     if(name==='Davis Museum'&&addDavisMuseum(scene,b,hAt,{bricks,roofs,trim})){
-      addCollinsTerrace(trim,hAt);continue;
+      addCollinsTerrace(trim,hAt,scene);continue;
     }
     if(addSocietyExterior(scene,b,hAt,{bricks,trim}))continue;
     const modern=/science center|davis museum|jewett|campus center|sport|global flora|greenhouses|physical plant|services|parking facility|distribution/i.test(name);
@@ -209,6 +210,7 @@ export function buildCampus(scene,geo,hAt) {
     const survey=lakeside?lakesideRoofSurvey(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
     const roofColor=modern?'#727a79':['#575e63','#63666e','#66685f','#555f65'][Math.floor(random()*4)];
     if(b===geo.buildings[15]){addWabanHouse(b,hAt,{trim,roofs,plainWindows});continue;}
+    if(index===66)addStoneDavisDining(scene,hAt,{bricks,trim,roofs});
     if(residenceExterior(b)||houseExterior(b)||facultyEastExterior(b)||facultyHouseExterior(b)||publicExterior(b))continue;
     if(addWestonTerrace(b,geo.buildings,hAt,{trim,roofs}))continue;
     if(b===geo.buildings[whitinHouseIndex])continue; // The historical house and its successor garden switch together in world.js.

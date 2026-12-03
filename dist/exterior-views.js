@@ -1,9 +1,11 @@
 // Street-level views of the simulator, also used as the fallbacks on devices
 // that can run the walking map but cannot render the outdoor 3D world.
 export const exteriorViews={
+  'alumnae-valley-marsh':{name:'Alumnae Valley cattail marsh',mapZoom:1.55,arrival:[-323.4,-54.9],target:[-351,-56],pitch:-.035},
   'paintshop-pond-wetlands':{name:'Paintshop Pond Wetlands',mapZoom:1.45,arrival:[-637.0,67.07],target:[-658.9,73.4],pitch:.055},
   'lake-waban-spoonholders':{name:'Lake Waban Spoonholders',mapZoom:1.45,arrival:[-291.7,155.45],target:[-295.68,158.17],pitch:.12},
   'daffodil-hill':{name:'Daffodil Hill',mapZoom:1.45,arrival:[183.3,307.45],target:[185.8,282.4],pitch:.095},
+  'stone-davis-rotundas':{name:'Stone–Davis dining rotundas',arrival:[241,194],target:[236,213],pitch:-.07},
   'butler-lakefront':{name:'Butler Boathouse from the south pier',light:'dusk',arrival:[-426.33,95.94],target:[-412.72,76],pitch:-.029},
   'whitin-house-2023':{name:'Whitin House in spring 2023',historicalWhitinHouse:true,arrival:[242.1,-146.7],target:[254.1,-154.5],pitch:-.185},
   'whitin-house-site':{name:'The present-day Whitin House garden site',arrival:[245.05,-144.12],target:[257.6,-161.4],pitch:.025},
@@ -24,6 +26,7 @@ export const exteriorViews={
   'whitin-exterior':{name:'Whitin Observatory from the northwest',arrival:[211.8,-217.5],target:[228.2,-210.2],pitch:-.10},
   'hazard-quad-gate':{name:'Cazenove–Pomeroy gate from Central Street',arrival:[-183.964,-324.049],target:[-183.385,-293.579],pitch:-.066},
   'beebe-college-road':{name:'Beebe Hall from College Road',arrival:[-254.6,-180.5],target:[-222.5,-205.5],pitch:-.23},
+  'bates-persephone':{name:'Persephone outside Bates Hall',arrival:[447.5,159.2],target:[444,155],pitch:-.06},
   'founders-hall-entry':{name:'Founders Hall entrance',buildingId:'founders-hall',arrival:[-12.36,46.45],target:[-15.19,54.17],pitch:-.26},
   'shakespeare-house':{name:'Shakespeare Society House',arrival:[-186.90,-10.43],target:[-204.93,-19.04],pitch:-.09},
   'tze-house':{name:'Tau Zeta Epsilon House',arrival:[-114.33,345.43],target:[-93.99,348.92],pitch:-.065}

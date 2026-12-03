@@ -117,9 +117,11 @@ export const residenceExteriorReview = [
     "id": "stone-davis-hall",
     "source": "https://wellesley-college.transforms.svdcdn.com/production/components/CPA_20171020_ACH_Stone-Davis_0744.jpg?w=1220&h=814&q=90&auto=format&fit=min&dm=1709139080&s=f83029a46a12fb0fe739972c387da775",
     "photoDate": "October 2017",
-    "observed": "A pale, rectangular portal and narrow sidelights mark the brick entrance. Broad stone-mullioned windows rise above it.",
+    "aerial": "https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer",
+    "buildingStudy": "https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=143",
+    "observed": "A pale, rectangular portal and narrow sidelights mark the brick entrance. Stone mullions divide the stacked windows. Glazing and brick piers sit beneath the adjacent dining rotunda’s scalloped concrete rim. The spring 2025 orthophoto shows two circular pavilions and the footprint of their connecting roof.",
     "flora": "Trees frame the entrance steps and hedges flank the landing. The red foliage in front of the masonry hangs on a tree branch.",
-    "comparison": "The brick front, pale door surround and banks of windows are visible. The paved forecourt and planting beds are simplified.",
+    "comparison": "The brick front has a raised entrance with seven treads and iron handrails, and the two low dining pavilions are separate from the dormitory roof. The roof pitch follows the photographed ridge and the surveyed plan. Dormers, the forecourt planting and the pavilions’ exact elevations remain approximate.",
     "status": "checked"
   },
   {

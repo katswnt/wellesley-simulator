@@ -1,3 +1,5 @@
+import {stoneDavisDiningBlocks} from '../dist/stone-davis-site.js';
+import {persephoneBlocks} from '../dist/bates-persephone-site.js';
 import {daffodilHill,isPaintshopBoardwalk,spoonholderLayouts} from '../dist/lakeside-sites.js';
 import {foot} from '../dist/landscape-kit.js';
 import assert from 'node:assert/strict';
@@ -8,6 +10,7 @@ import {exteriorViews} from '../dist/exterior-views.js';
 import {contains} from '../dist/landscape-kit.js';
 import {geo} from '../dist/map-data.js';
 import {mirrorPondCherry} from '../dist/botanic-beds.js';
+import {valleyMarsh} from '../dist/alumnae-valley.js';
 import {longfellowBasinContains} from '../dist/longfellow-basin.js';
 
 test('Wellesley lantern hangs off the shaft at the campus study mounting height',()=>{
@@ -40,6 +43,21 @@ test('Wellesley lantern hangs off the shaft at the campus study mounting height'
 test('all street-level views start outdoors and face the advertised campus feature',()=>{
   for(const [id,{arrival,target,kind}] of Object.entries(exteriorViews)){
     assert.ok(!geo.buildings.some(b=>contains(b.poly,...arrival)),id+' camera outside');
+    if(id==='alumnae-valley-marsh'){
+      assert.ok(contains(valleyMarsh.poly,...target));
+      assert.ok(!contains(valleyMarsh.poly,...arrival));
+      assert.ok(geo.paths.some(p=>p.points.some(([x,z])=>Math.hypot(arrival[0]-x,arrival[1]-z)<.1)));
+      continue;
+    }
+    if(id==='stone-davis-rotundas'){
+      assert.ok(stoneDavisDiningBlocks.some(s=>contains(s.poly,...target)),'view faces the dining addition');
+      assert.ok(stoneDavisDiningBlocks.every(s=>!contains(s.poly,...arrival)),'arrival clears the dining pavilion walls');
+      continue;
+    }
+    if(id==='bates-persephone'){
+      assert.ok(persephoneBlocks(...target)&&!persephoneBlocks(...arrival),'view faces the sculpture from the court');
+      continue;
+    }
     if(id==='longfellow-fountain'){
       assert.ok(!longfellowBasinContains(...arrival)&&longfellowBasinContains(...target),'fountain view faces the pool from dry land');
       continue;

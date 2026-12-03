@@ -27,7 +27,7 @@ const ceilings={
   'waban-house'                             :[0, 43.6,   0, 13,  0,  0,     0],
   'clapp-library'                           :[0, 15.2,   0, 39,  0,  0,     0],
   'billings-hall+schneider-center'          :[0, 35.6,   0, 14,  3,  0,     0],
-  'stone-davis-hall'                        :[1, 37.6,   0,  0,  0, 13,     0],
+  'stone-davis-hall'                        :[0,  0.1,   0,  0,  0,  0,     0],
   'fiske-house'                             :[0, 50.2,   0,  0,  0,  0,     0],
   'jewett-arts-center'                      :[0, 21.3,   7,  6,  0, 11,     0],
   'stone-center+health-services'            :[0, 29.2,   2,  5,  3,  5,     0],

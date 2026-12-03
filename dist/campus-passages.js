@@ -1,6 +1,7 @@
 // Foot and head clearances shared by the walking map and 3D world. Geometry
 // and walking queries use the same measured building coordinates in metres.
 import {geo} from './map-data.js';
+import {weaverEntryHeight} from './weaver-entry-site.js';
 // Kept local: the 2D walking map loads this module and must not pull in the 3D engine.
 const contains=(poly,x,z)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;};
 
@@ -147,6 +148,7 @@ export function porchHeight(x,z,ground){
   for(const p of porches){
     if(!p.deck||!nearPorch(p,x,z))continue;
     const [t,d]=porchStation(p,x,z),[l,r,front,back,rise]=p.deck;
+    if(p.name==='Weaver House porch')return weaverEntryHeight(t,d);
     if(t>=l&&t<=r&&d>=front&&d<=back)return ground(...p.mid)+rise;
   }
   return null;

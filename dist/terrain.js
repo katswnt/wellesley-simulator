@@ -1,4 +1,5 @@
 import {butlerShoreline} from './butler-waterfront.js';
+import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { Grid, contains, extent, triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
@@ -106,6 +107,8 @@ export function paintGround(geo,size=2048) {
   const {fields,lawns}=groundPaintKinds(geo);
   lay(geo.woods,tone(.78,.83,.74,.8),12);
   lay(lawns,tone(1.03,1.09,.88,.8),5);
+  lay(valleyMeadows,tone(1.14,1.02,.79,.82),1.5);
+  lay([valleyMarsh],tone(.80,.89,.68,.92),1.3);
   lay(fields,tone(.93,1.12,.84,.92),3);
   // Mowing bands follow the first edge of each playing field.
   for(const f of fields){

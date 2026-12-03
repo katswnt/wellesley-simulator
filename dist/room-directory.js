@@ -39,7 +39,7 @@ export const entrancePortals=buildings.flatMap(building=>{
   const doors=[{building,door:building.door,arrival:building.arrival,walkInDepth:building.walkInDepth,
     view:building.id==='beebe-hall'?'hallway':undefined}];
   for(const entry of modeledEntrances){
-    if(entry.buildingId===building.id)doors.push({building,door:entry.door,arrival:entry.arrival,roomId:entry.roomId,view:entry.view,approachLabel:entry.approachLabel,cameraArrival:entry.cameraArrival,pitch:entry.pitch});
+    if(entry.buildingId===building.id)doors.push({building,door:entry.door,arrival:entry.arrival,roomId:entry.roomId,view:entry.view,approachLabel:entry.approachLabel,approachOwns:entry.approachOwns,cameraArrival:entry.cameraArrival,pitch:entry.pitch});
   }
   if(building.id==='clapp-library')doors.push({building,door:[-72.35,156.7],arrival:[-71.28,153.67]});
   for(const view of Object.values(exteriorViews)){
@@ -49,6 +49,8 @@ export const entrancePortals=buildings.flatMap(building=>{
 });
 export const roomEntrance=(buildingId,roomId)=>roomId&&entrancePortals.find(p=>p.building.id===buildingId&&p.roomId===roomId);
 export function nearestPortal(x,z){
+  const owned=entrancePortals.find(portal=>portal.approachOwns?.(x,z));
+  if(owned)return owned;
   let nearest=null,best=14*14;
   for(const portal of entrancePortals){
     for(const [px,pz] of [portal.door,portal.arrival]){

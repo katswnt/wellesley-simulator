@@ -49,7 +49,7 @@ export const openings=[
 // Lines that cross drawn masonry or glass beside an opening and stay closed.
 export const closed=[
   {name:'Harambee House portico, second column',line:[porchPoint(porches[0],porches[0].posts[1],-3),porchPoint(porches[0],porches[0].posts[1],.6)]},
-  {name:'Harambee House portico, rear wall',line:[porchPoint(porches[0],1.5,-3),porchPoint(porches[0],1.5,1.6)]},
+  {name:'Harambee House portico, rear wall',line:[porchPoint(porches[0],3.6,-3),porchPoint(porches[0],3.6,1.6)]},
   {name:'Weaver House porch, east cheek wall',line:[porchPoint(porches[1],5.6,-3),porchPoint(porches[1],5.6,1)]},
   {name:'Shakespeare House west porch, bench bay',line:[porchPoint(porches[2],3.3,-3),porchPoint(porches[2],3.3,1)]},
   // The north arch of the porte cochère holds the stone figure and its basin.
