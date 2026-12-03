@@ -56,6 +56,11 @@ const featured={
 // Camera stations checked against identified photographs from the public-facing
 // approach. The last value is the first-person pitch at normal walking height.
 const stations={
+  // Existing reviewed stations retained when regenerating the full lookout table.
+  'french-house':[698.7,564.9,686.88,567.57,-.09],
+  'green-hall':[-52,-8,16.6,22,-.2],
+  'pendleton-east':[-7,-36,11,-65,-.14],
+  'shafer-hall':[-171.97,-212.54,-146.53,-227.39,-.11],
   // East terrace from its south paved margin, looking west at the three glazed storeys.
   'pendleton-west':[-62,-95.85,-73.08,-96.95,-.3],
   // The College housing photograph looks west across the Quad lawn at the arched entrance.
@@ -75,7 +80,8 @@ const stations={
   'butler-boathouse':[-419.71,57.23,-412.53,70.40,-.055],
   'nehoiden-golf-house':[484,483,468.6,458.5,-.065],
   'harambee-house':[-104.3,276.2,-98,261.8,-.09], 'child-study-center':[547.9,-280.9,552,-258.9,-.09],
-  'waban-house':[263.1,750.2,243.8,736.5,-.12],
+  // Southwest lawn: NIOST's oblique photo shows the west gable, north porch and south bay together.
+  'waban-house':[217.5,750.8,238.4,742.6,-.115],
   'cedar-lodge':[635,271.9,633.35,290.5,-.08],
   'slater-international-center':[-135.1,289.5,-125.4,286.2,-.1], 'weaver-house':[263.1,266.9,263.7,282.9,-.14],
   'stone-center':[333.05,66.4,326.36,47.4,-.15], 'health-services':[282.45,29.55,295.4,24.4,-.16],

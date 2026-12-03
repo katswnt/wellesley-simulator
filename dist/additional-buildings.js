@@ -35,7 +35,7 @@ export const additionalBuildings=[
   ["nehoiden-house","Nehoiden House",311,[891.06,972.22],[887.74,976.55],[887.04,979.67],null,null],
   ["french-carriage-house","French House Carriage House",222,[662.9,548.97],[668.75,547.2],[671.04,544.97],null,null],
   ["cheever-house","Cheever House",16,[182.28,1046.58],[173.68,1045.4],[170.62,1044.43],null,"Wheelchair access 13"],
-  ["waban-house","Waban House",15,[241.78,735.82],[249.83,739.53],[253.02,739.55],null,null],
+  ["waban-house","Waban House",15,[241.78,734.62],[235.1,735.9],[231.9,735.9],null,null],
   ["whitin-house","Whitin House",74,[260.11,-155.42],[253.0,-155.35],[249.8,-155.35],null,null],
   ["west-lodge","West Lodge",295,[-620.06,-277.67],[-618.23,-282.52],[-618.97,-285.64],null,null],
   ["horton-house","Horton House",218,[671.61,246.08],[692.75,234.35],[695.15,232.24],null,null],
