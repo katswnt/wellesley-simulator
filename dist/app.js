@@ -463,8 +463,15 @@ leaveButton.addEventListener('touchend',event=>{
   leaveInterior();
 },{passive:false});
 $('bike').onclick=()=>game?.toggleBike();$('jump').onclick=()=>game?.jump();
-let audioContext=null,wind=null;
-$('sound').onclick=async()=>{
+let audioContext=null,wind=null,windEnabled=false,soundMuted=false;
+function updateWind(){
+  if(wind)wind.gain.setTargetAtTime(windEnabled&&!soundMuted?.28:0,audioContext.currentTime,.02);
+  for(const id of ['sound','soundMenu'])$(id).setAttribute('aria-pressed',String(windEnabled));
+  $('sound').title=windEnabled?'Disable ambient wind':'Enable ambient wind';
+  $('sound').innerHTML=icon(windEnabled?'audio':'mute');
+  $('windStatus').textContent=windEnabled?'On':'Off';
+}
+async function toggleWind(){
   try{
     if(!audioContext){
       audioContext=new AudioContext();
@@ -474,12 +481,19 @@ $('sound').onclick=async()=>{
       const source=audioContext.createBufferSource();source.buffer=buffer;source.loop=true;
       wind=audioContext.createGain();wind.gain.value=0;source.connect(wind);wind.connect(audioContext.destination);source.start();
     }
-    const enable=$('sound').getAttribute('aria-pressed')!=='true';
-    if(enable)await audioContext.resume();
-    wind.gain.setTargetAtTime(enable?.28:0,audioContext.currentTime,.2);
-    $('sound').setAttribute('aria-pressed',String(enable));$('sound').setAttribute('aria-label',enable?'Mute ambient sound':'Enable ambient sound');
-    $('sound').title=$('sound').getAttribute('aria-label');$('sound').innerHTML=icon(enable?'audio':'mute');
-  }catch{$('sound').title='Ambient sound unavailable'}
+    if(!windEnabled)await audioContext.resume();
+    windEnabled=!windEnabled;
+    updateWind();
+  }catch{
+    for(const id of ['sound','soundMenu'])$(id).title='Ambient wind unavailable';
+  }
+}
+$('sound').onclick=$('soundMenu').onclick=toggleWind;
+$('muteMenu').onclick=()=>{
+  soundMuted=!soundMuted;
+  $('muteMenu').textContent=soundMuted?'Unmute all sound':'Mute all sound';
+  updateWind();
+  carillon?.setMuted(soundMuted);
 };
 sizeArt();
 
@@ -521,7 +535,7 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu)'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
@@ -546,7 +560,8 @@ $('carillonMenu').onclick=async()=>{
   try{
     if(!carillon){
       const {createCarillon}=await import('./carillon.js');
-      carillon=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:()=>new AudioContext()});
+      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:()=>new AudioContext()});
+      carillon.setMuted(soundMuted);
     }
     if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
     if(!carillon.play())return;
