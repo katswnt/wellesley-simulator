@@ -10,6 +10,9 @@ import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
+import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
+import {foundersTerraceStair} from '../dist/campus-stairs.js';
+import {garageEntryPoint} from '../dist/davis-garage-entry.js';
 
 // Record canvas operations in screen coordinates, including the canvas transform
 // stack. The first mapped polygon of a frame is filled in map metres, so its
@@ -68,6 +71,32 @@ function mapBrowser(t) {
 }
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
+
+test('the drawn Dower porch leaves the center steps open and blocks its side guard',t=>{
+  const {world}=mapBrowser(t),center=dowerPorch.center;
+  assert.ok(world.canWalk(...dowerPorchPoint(center,2.75)));
+  assert.ok(world.canWalk(...dowerPorchPoint(center,1.1)));
+  assert.ok(!world.canWalk(...dowerPorchPoint(center+dowerPorch.width/2,1.1)));
+});
+
+test('the drawn Founders Terrace stair connects the south path and blocks its rails',t=>{
+  const {world}=mapBrowser(t),p=foundersTerraceStair;
+  const at=(s,v=0)=>[p.x+s*p.dx-v*p.dz,p.z+s*p.dz+v*p.dx];
+  for(const s of [1,6,12,18.5])assert.ok(world.canWalk(...at(s)),'center flight stays open');
+  assert.ok(world.canWalk(...at(19.5)),'south path end remains open');
+  assert.ok(!world.canWalk(...at(9,p.width/2)),'side handrail stops crossing');
+});
+
+test('the drawn Davis garage permits entry and retreat but keeps the rear and flanks closed',t=>{
+  const {world}=mapBrowser(t),at=(u,d)=>garageEntryPoint(u,d);
+  for(const d of [.3,-1,-4,-7.6])assert.ok(world.canWalk(...at(16,d)));
+  for(const direction of [1,-1])for(let i=0;i<=65;i++){
+    const d=direction===1?2-i*.15:-7.75+i*.15;
+    assert.ok(world.canWalk(...at(16,d)));
+  }
+  for(const p of [at(16,-8.7),at(35,-4),at(16,-25),at(25,.54)])
+    assert.ok(!world.canWalk(...p));
+});
 
 test('Longfellow’s pool stops the walker at the coping and is drawn with its rim',t=>{
   const {game,world,basin,labels,render}=mapBrowser(t);

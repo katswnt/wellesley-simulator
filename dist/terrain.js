@@ -5,6 +5,7 @@ import { Grid, contains, extent, triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample} from './swimming.js';
 import {stairTerrainCut,terrainNeedsStairCut} from './campus-stairs.js';
 import {clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
+import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
 
 const clamp = T.MathUtils.clamp;
@@ -184,7 +185,7 @@ export function buildTerrain(scene,geo) {
   };
   const stairLawn=lawnMaterial.clone();
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   // Keep one position, normal and colour buffer. Tile only the indices so the
   // renderer can skip terrain behind a walking camera without vertex seams.
   const cellsPerTile=64;
@@ -214,7 +215,9 @@ export function buildTerrain(scene,geo) {
     const b=tile.boundingBox;
     const [west,north,east,south]=clappTerrainBounds;
     const nearClapp=b.min.x<=east&&b.max.x>=west&&b.min.z<=south&&b.max.z>=north;
-    const land=new T.Mesh(tile,nearClapp||terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z)?stairLawn:lawnMaterial);
+    const [gw,gn,ge,gs]=garageTerrainBounds;
+    const nearGarage=b.min.x<=ge&&b.max.x>=gw&&b.min.z<=gs&&b.max.z>=gn;
+    const land=new T.Mesh(tile,nearClapp||nearGarage||terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z)?stairLawn:lawnMaterial);
     land.name='Wellesley campus terrain';land.receiveShadow=true;scene.add(land);
   }
   buildHorizon(scene,grid);

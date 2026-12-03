@@ -35,6 +35,15 @@ campusStairs.push(flight('Wang lower plaza',bendX,bendZ,endX-bendX,endZ-bendZ,2.
   [-1.0,39.21,0],[2.1,39.18,0],[approachLength,null,0]
 ],{surface:'#aaa99d'}));
 campusStairs.push(davisStair);
+// The public south-side panorama shows a long stone flight from the path to
+// Founders Terrace. The path and south facade fix its axis; the 18 risers and
+// two elevations are estimated against the photograph and campus DEM.
+// Panorama: https://www.google.com/maps/@?api=1&map_action=pano&panoid=sfsClFtDHjymJMvGPe5ytw
+// College terrace plan: https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=15
+export const foundersTerraceStair=flight('Founders Terrace south stair',-9.7,82.5,0,1,3.45,[
+  [-.7,42.05,0],[1.2,42.05,0],[16.2,39.15,18],[19.6,null,0]
+],{cut:true,surface:'#aba9a2',sides:'#84817b'});
+campusStairs.push(foundersTerraceStair);
 // The alumni photograph shows a short buff-stone stair between two handrails.
 // The relative rise and tread lengths are estimated against the double door.
 campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
@@ -63,6 +72,22 @@ export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
   const near=p.rows[0][0],far=p.rows.at(-1)[0],w=p.width/2;
   return [point(p,near,-w),point(p,far,-w),point(p,far,w),point(p,near,w)];
 });
+export const foundersTerraceStairPlan=(()=>{
+  const p=foundersTerraceStair,w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
+  return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
+})();
+export const foundersTerraceTreads=Array.from({length:18},(_,i)=>{
+  const p=foundersTerraceStair,s=1.2+i*(16.2-1.2)/18,w=p.width/2;
+  return [point(p,s,-w),point(p,s,w)];
+});
+export const foundersTerraceRails=[-1,1].map(side=>{
+  const p=foundersTerraceStair,w=side*p.width/2;
+  return [point(p,-.7,w),point(p,18.0,w)];
+});
+export function foundersTerraceRailAt(x,z){
+  const p=foundersTerraceStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
+  return s>=-.25&&s<=18.25&&Math.abs(Math.abs(v)-p.width/2)<.24;
+}
 function at(x,z) {
   for(const p of campusStairs){
     const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
@@ -78,6 +103,7 @@ export function stairBarrier(ground,x,z,feet=-Infinity) {
     const q=point(p,s,Math.sign(v)*(p.width/2-.02));
     const walked=campusStairHeight(ground,...q),land=ground(x,z);
     if(p===wang && s<6.6 && feet<walked+.88)return true;
+    if(p===foundersTerraceStair&&feet<walked+.90)return true;
     if(p.cut && Math.abs(walked-land)>.48 && feet<Math.max(walked,land)-.15)return true;
   }
   return false;
@@ -95,7 +121,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if(houghtonFlights.includes(p)){
+  if(houghtonFlights.includes(p)||p===foundersTerraceStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -177,6 +203,26 @@ export function addCampusStairs(batch,ground) {
           const low=[top[0],ground(top[0],top[2])-.10,top[2]];
           const lowEnd=[far[0],ground(far[0],far[2])-.10,far[2]];
           batch.quad(top,far,lowEnd,low,p.sides);
+        }
+      }
+    }
+    if(p===foundersTerraceStair){
+      // Narrow dark iron rails run between the low stone shoulders at the
+      // terrace and the path. Posts follow the same tread heights as feet.
+      const iron='#363d3a',sideOffsets=[-half+.08,half-.08];
+      const location=(s,v,up=0)=>{
+        const [x,z]=point(p,s,v);return [x,campusStairHeight(ground,x,z)+up,z];
+      };
+      for(const v of sideOffsets){
+        for(let s=0;s<=18;s+=2){
+          const foot=location(s,v,.03),head=location(s,v,.92),dv=.032;
+          batch.quad(location(s,v-dv,.03),location(s,v+dv,.03),location(s,v+dv,.92),location(s,v-dv,.92),iron);
+          batch.quad([foot[0]-.027,foot[1],foot[2]],[foot[0]+.027,foot[1],foot[2]],[head[0]+.027,head[1],head[2]],[head[0]-.027,head[1],head[2]],iron);
+        }
+        for(const up of [.55,.93])for(let s=0;s<18;s+=1){
+          const a=location(s,v,up),b=location(s+1,v,up);
+          batch.quad([a[0]-.03,a[1]-.03,a[2]],[b[0]-.03,b[1]-.03,b[2]],
+            [b[0]+.03,b[1]+.03,b[2]],[a[0]+.03,a[1]+.03,a[2]],iron);
         }
       }
     }

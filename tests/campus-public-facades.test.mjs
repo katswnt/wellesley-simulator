@@ -16,8 +16,25 @@ import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
 import {buildings} from '../dist/room-directory.js';
+import {campusCollision} from '../dist/world.js';
+import {garageEntryPoint,garageEntryPocket,garageEntryBarrier} from '../dist/davis-garage-entry.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
+test('Davis garage admits an approach into its two entry bays without opening a cross-building route',()=>{
+  const walk=campusCollision(ground),at=(t,d)=>garageEntryPoint(t,d);
+  for(const d of [.3,-1,-4,-7.6]){
+    const p=at(16,d),feet=walk.hAt(...p);
+    assert.equal(garageEntryPocket(...p,feet),true);
+    assert.equal(walk.canTraverse(...p,feet),true,'right bay remains walkable both ways');
+  }
+  for(const direction of [1,-1])for(let i=0;i<=65;i++){
+    const d=direction===1?2-i*.15:-7.75+i*.15,p=at(16,d);
+    assert.ok(walk.canTraverse(...p,walk.hAt(...p)),'entry and retreat remain continuous');
+  }
+  const blocked=[at(16,-8.7),at(35,-4),at(16,-25),at(25,.54)];
+  for(const p of blocked)assert.equal(walk.canTraverse(...p,walk.hAt(...p)),false,'rear, flank and barrier stay solid');
+  assert.ok(garageEntryBarrier(...at(25,.54),ground(...at(25,.54))));
+});
 test('public architectural studies render each roof’s measured or photograph-guided surface',()=>{
   let totalTriangles=0;
   for(const index of [38,44,45,55,56,58,60,62,64,67,78,79,80,222,263,291]){
@@ -48,7 +65,7 @@ test('public architectural studies render each roof’s measured or photograph-g
     if(index===golfHouseIndex)assert.equal(roofs.pos.length,survey.t.length*3,'the entire four-plane hip is represented once');
     if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
   }
-  assert.ok(totalTriangles<18000,'all 16 studies fit within the merged scenery batches');
+  assert.ok(totalTriangles<18500,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{

@@ -2,6 +2,7 @@ import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {addStoneDavisDining} from './stone-davis-exterior.js';
 import {addWabanHouse} from './waban-exterior.js';
+import {addEastLodge} from './east-lodge.js';
 import {addServicesAndHousing} from './services-and-housing-exteriors.js';
 import {createFacultyEastExteriors} from './faculty-east-exteriors.js';
 import {createFacultyHouseExteriors} from './faculty-house-exteriors.js';
@@ -210,6 +211,7 @@ export function buildCampus(scene,geo,hAt) {
     const survey=lakeside?lakesideRoofSurvey(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
     const roofColor=modern?'#727a79':['#575e63','#63666e','#66685f','#555f65'][Math.floor(random()*4)];
     if(b===geo.buildings[15]){addWabanHouse(b,hAt,{trim,roofs,plainWindows});continue;}
+    if(index===71&&addEastLodge(b,hAt,{stone,trim,roofs,plainWindows,doors}))continue;
     if(index===66)addStoneDavisDining(scene,hAt,{bricks,trim,roofs});
     if(residenceExterior(b)||houseExterior(b)||facultyEastExterior(b)||facultyHouseExterior(b)||publicExterior(b))continue;
     if(addWestonTerrace(b,geo.buildings,hAt,{trim,roofs}))continue;
