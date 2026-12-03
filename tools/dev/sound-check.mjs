@@ -10,7 +10,7 @@
 // scale. The source modules are served straight from dist/, so no server needs to run.
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join,extname,resolve,sep} from 'node:path';
-import {judge,peak,rms,wav} from '../sound-analysis.mjs';
+import {judge,peak,rms,centre,wav} from '../sound-analysis.mjs';
 import {voices,voiceKinds} from '../../dist/sound-voices.js';
 
 const out=process.argv[2];
@@ -45,17 +45,20 @@ await page.evaluate(async()=>{
   });
   const water=buildWaterQuery(geo),places=buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt});
   // One voice through the engine's master gain. A bed is played twice round, to show the join.
-  window.renderOne=async(kind,seed)=>{
+  // `through` is 'input' for the master gain or 'outdoors' for the open-air path; shelter is null, 'indoors' or 'underwater'.
+  window.renderOne=async(kind,seed,through='input',shelter=null)=>{
     const channels=renderVoice(kind,seeded(seed)),voice=voices[kind],seconds=channels[0].length/voice.rate*(voice.loop?2:1);
     const context=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
+    engine.setShelter(shelter);
     engine.unlock();
     const buffer=context.createBuffer(channels.length,channels[0].length,voice.rate),source=context.createBufferSource();
     channels.forEach((samples,c)=>buffer.getChannelData(c).set(samples));
-    source.buffer=buffer;source.loop=Boolean(voice.loop);source.connect(engine.input);source.start();
+    source.buffer=buffer;source.loop=Boolean(voice.loop);source.connect(engine[through]);source.start();
     return packed(await context.startRendering());
   };
   // A scene: the real soundscape, stepped thirty times a second while the context renders.
-  window.renderScene=async({seconds,seed,start,phase,hour,weather,season,early,from,to,speed,pause})=>{
+  // indoors puts the walker inside a building for the whole scene; under is [from, to], the seconds spent beneath the lake.
+  window.renderScene=async({seconds,seed,start,phase,hour,weather,season,early,from,to,speed,pause,indoors=false,under=null})=>{
     const context=new OfflineAudioContext(2,seconds*rate,rate),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
     // An offline context cannot be resumed before it starts, so the engine's own resume is stood in for.
     context.resume=()=>Promise.resolve();
@@ -71,7 +74,9 @@ await page.evaluate(async()=>{
       const moving=t>=pause&&walked<length;
       if(moving)walked=Math.min(length,walked+speed*step);
       const x=from[0]+(to[0]-from[0])*walked/(length||1),z=from[1]+(to[1]-from[1])*walked/(length||1);
-      scape.hear({x,z,yaw,speed:moving?speed:0,move:'ground',active:true});
+      if(indoors&&t>0){if(moving)scape.walkIndoors(speed);}
+      else scape.hear({x,z,yaw,speed:moving?speed:0,move:under?'swim':'ground',underwater:Boolean(under&&t>=under[0]&&t<under[1]),active:true});
+      if(indoors&&t===0)scape.setIndoors(true);
       scape.update(step);
       most=Math.max(most,scape.sounding);
       if(moving){const s=places.surface(x,z);surfaces[s]=(surfaces[s]||0)+1;}
@@ -106,6 +111,19 @@ for(const kind of voiceKinds){
   console.log(JSON.stringify(report.at(-1)));
 }
 
+// The open-air path must change nothing in the open, and must dull the sound for someone sheltered.
+{
+  const [direct,open,inside,below]=await Promise.all([['input',null],['outdoors',null],['outdoors','indoors'],['outdoors','underwater']]
+    .map(([through,shelter])=>page.evaluate(([t,s])=>window.renderOne('rain',2026,t,s),[through,shelter]).then(c=>unpack(c[0]))));
+  let apart=0;
+  for(let i=0;i<direct.length;i++)apart=Math.max(apart,Math.abs(direct[i]-open[i]));
+  const middle=[direct,inside,below].map(c=>Math.round(centre(c,48000))),loud=[direct,inside,below].map(c=>Math.round(rms(c)*1000)/1000),wrong=[];
+  if(apart>1e-6)wrong.push('the open filter changes the sound by '+apart);
+  if(!(middle[1]<middle[0]/3&&middle[2]<middle[1]))wrong.push('a shelter does not dull the rain');
+  failed+=wrong.length;
+  console.log(JSON.stringify({check:'shelter',ok:!wrong.length,openDiffersBy:apart,rainCentreHz:{open:middle[0],indoors:middle[1],underwater:middle[2]},rainRms:{open:loud[0],indoors:loud[1],underwater:loud[2]},...(wrong.length?{wrong}:{})}));
+}
+
 // Eastern Standard Time is five hours behind Greenwich and Eastern Daylight Time four.
 const shore=await page.evaluate(()=>window.shorePoint(-209,180,3));
 if(!shore)throw new Error('No dry point within 3 m of the Lake Waban shore was found');
@@ -113,7 +131,11 @@ const scenes=[
   // A Wednesday in May, starting fifteen seconds before the 12:57 inbound train calls at Wellesley Square.
   {name:'noon-quad-may',seed:5,start:Date.UTC(2027,4,12,16,56,45),phase:'day',hour:12.95,weather:null,season:'spring',early:false,from:[-200,-287],to:[-165,-280],speed:1.9,pause:10,expect:['horn','step-path']},
   {name:'dusk-lake-april',seed:8,start:Date.UTC(2027,3,14,23,25),phase:'dusk',hour:19.4,weather:null,season:'spring',early:false,from:shore,to:[shore[0]+3,shore[1]],speed:1.2,pause:26,expect:['step-grass']},
-  {name:'rainy-night-july',seed:13,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-20,60],speed:1.9,pause:8,expect:['step-path']}
+  {name:'rainy-night-july',seed:13,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-20,60],speed:1.9,pause:8,expect:['step-path']},
+  // The same rainy night from inside a building near the tower, standing and then walking the floor.
+  {name:'indoors-rainy-night',seed:21,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-20,60],speed:2.1,pause:8,indoors:true,expect:['step-indoors'],never:['step-path','step-grass','owl','bullfrog']},
+  // Swimming off the shore at dusk in April: under the surface from the eighth second to the twenty-second.
+  {name:'underwater-dusk-april',seed:8,start:Date.UTC(2027,3,14,23,25),phase:'dusk',hour:19.4,weather:null,season:'spring',early:false,from:shore,to:shore,speed:0,pause:0,under:[8,22],expect:[]}
 ];
 for(const scene of scenes){
   const result=await page.evaluate(s=>window.renderScene({seconds:30,...s}),scene),channels=result.channels.map(unpack);
@@ -123,6 +145,14 @@ for(const scene of scenes){
   if(result.most>12)wrong.push('more than twelve voices sounded at once');
   const calls=result.sounds.filter(([kind])=>!kind.startsWith('step-')),steps=result.sounds.length-calls.length;
   for(const kind of scene.expect)if(!result.sounds.some(([k])=>k===kind))wrong.push('no '+kind+' was heard');
+  for(const kind of scene.never??[])if(result.sounds.some(([k])=>k===kind))wrong.push('a '+kind+' was heard');
+  // Under water nothing new calls, and the sound is duller than at the surface.
+  if(scene.under){
+    const [down,up]=scene.under,piece=(a,b)=>channels[0].subarray(a*48000,b*48000),above=centre(piece(2,down),48000),below=centre(piece(down+3,up),48000);
+    if(result.sounds.some(([,when])=>when>down+.5&&when<up))wrong.push('something called while under water');
+    if(!(below<above/3))wrong.push(`under water is not duller: centre ${Math.round(below)} Hz against ${Math.round(above)} Hz above`);
+    result.place.centreAboveHz=above;result.place.centreBelowHz=below;
+  }
   await writeFile(join(out,`scene-${scene.name}.wav`),wav(channels,48000));
   await writeFile(join(out,`scene-${scene.name}-loud.wav`),wav(channels.map(c=>c.map(v=>v*.9/top)),48000));
   failed+=wrong.length;

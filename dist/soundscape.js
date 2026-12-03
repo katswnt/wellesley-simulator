@@ -120,10 +120,9 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     for(const kind of callers){
       const perMinute=plan.calls[kind];
       if(!(perMinute>0)){due[kind]=NaN;continue;}
-      // A caller newly in earshot is already part-way through its wait; one whose wait was set
-      // somewhere much quieter starts a fresh one.
-      if(!(due[kind]>=0))due[kind]=now+wait(perMinute)*random();
-      else if(due[kind]-now>180/perMinute+8)due[kind]=now+wait(perMinute);
+      // A caller newly in earshot starts a wait, and so does one whose wait was set somewhere much
+      // quieter. Each waits by itself, so they do not all strike up as the walker surfaces or steps outside.
+      if(!(due[kind]>=0)||due[kind]-now>180/perMinute+8)due[kind]=now+wait(perMinute);
       if(due[kind]>now+.3)continue;
       const [nearest,farthest]=callMetres[kind],bearing=random()*TAU,metres=nearest+(farthest-nearest)*random()**1.5;
       voice(kind,listener.x+Math.sin(bearing)*metres,listener.z+Math.cos(bearing)*metres,{when:Math.max(due[kind],now+.05)});
