@@ -10,11 +10,14 @@
 //   footing  the walker's height wherever it leaves the ground (the hAt chain in dist/world.js:
 //            stairs, landings, terraces, porches, paving patches), found on a 1 m lattice and
 //            grouped into connected pieces.
-//   door     every leaf of the shared door batch: its sill against the footing just outside.
+//   door     every leaf of the shared door batch: its sill against the footing just outside,
+//            and against the bare ground there.
 //   sills    per College footprint, the window sills that stand in the ground.
 // A height is flagged when it lies more than 0.25 m under the ground, or more than 0.6 m over it
 // without being raised on purpose. A piece of footing is raised on purpose when a walker can step
 // onto it from the ground somewhere along its rim (a stair, a ramp, a terrace with a way up).
+// A flight marked cut lies in a trench where the ground is not drawn, so it is not held to the
+// ground above it: Jewett's, Founders Terrace's and Tower Court's flights run through banks.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {geo} from '../dist/map-data.js';
@@ -148,7 +151,8 @@ export function featureHeights(){
   const allowances=read('feature-height-allowances.json');
   for(const row of rows){
     // Under the ground counts only where the ground is drawn: not in the trench of a cut flight.
-    const under=row.source==='footing'?row.open<-limits.under:row.gap<-limits.under&&!row.cut;
+    // A door is also held to the bare ground before it, so one that stands in a trench with its stair is caught.
+    const under=row.source==='footing'?row.open<-limits.under:row.source==='door'?Math.min(row.gap,row.ground)<-limits.under:row.gap<-limits.under&&!row.cut;
     const over=row.source==='footing'?row.high>limits.over&&!row.raised:row.gap>limits.over&&!row.raised;
     row.fault=under?'under':over?'over':null;
     row.allowed=row.fault?allowanceFor(row,allowances)?.reason??null:null;

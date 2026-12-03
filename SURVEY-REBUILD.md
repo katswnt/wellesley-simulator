@@ -201,7 +201,7 @@ December 3, 2026, on the branch `wip/terrain`. The 2 m grid and the rebuilt tree
 
 - `tools/pack-map.mjs` writes each height as one character (its difference, in centimetres, from the plane through three neighbours). The shipped map went from 1,109,080 to 1,975,557 bytes, and from 310,998 to 765,195 with Brotli. The source `dist/map-data.js` is 6.2 MB.
 - `dist/terrain.js` keeps two things apart. A walker's height is read from the full grid, with the lake bed and the shore blend carved in. The ground that is drawn is 224 tiles of 128 m, each at one of five spacings (2, 4, 8, 16, 32 m) chosen from its distance to the camera, built on demand and freed when replaced, with skirts over the cracks. Full detail is kept within 96 m.
-- The lake-bed formula is one function, `lakeBedHeight` in `dist/lake-bed.js`, used by the terrain and by swimming.
+- The lake bed is one function, `waterBed` in `dist/swimming.js`, the lake piece's measured one; the terrain calls it through `waterSample.bed`.
 - The atlas reads the grid every 6 m and the 2D map's contours every 10 m (`dist/height-grid.js`).
 - The distant hills meet the ground on a ring every 15 m, with an apron and an edge skirt sized from the measured gap.
 - Wall bases are taken from the lowest ground along an outline (`lowestGround` in `dist/landscape-kit.js`). They used to come from the outline's corners, and the 2 m ground dips between corners: Lake House hung 1.5 m over one.
@@ -219,45 +219,111 @@ December 3, 2026, on the branch `wip/terrain`. The 2 m grid and the rebuilt tree
 - No override was retired. The Founders bank patch is within 0.05 m of the new ground at 24 of its 49 points and 0.22 m at worst; the Founders Terrace lawn panel is within 0.07 m everywhere. Both are close enough to retire once someone has walked them.
 - One literal was moved: the Stone–Davis threshold, 44.48 m to 44.16 m, so that its seven risers end on the surveyed ground.
 - Shafer's Quad stair is now in [`survey/hand-set-heights.json`](survey/hand-set-heights.json) (152 rows).
-- 21 literals still sit more than 0.3 m below the ground. The ones a visitor will see:
-  - **Beebe and Shafer Quad doors.** The court is at 48.2–48.45 m; the thresholds are 47.25 m and 46.77 m, and the whole façade hangs from a `grade` of 48.72 m that was set against the old grid. The doors and Beebe's bay stand 1.2 to 1.7 m into the lawn. Raising `grade` and both thresholds together by about 1.65 m would restore the published look. Beebe's surveyed roof also starts about 4 m above the drawn eave.
-  - **Pendleton's Quad front.** The lawn is at 47.6–48.0 m where the old grid had 46.0–46.2 m. The plinth and the foot of the tall hall windows are covered, and the east stair, which counts 16 risers up from the lawn, now reaches a door at 50.38 m on a façade that did not move.
-  - **Houghton Chapel.** West landing 38.84 m against 39.30 m of ground, east 39.42 m against 39.6–40.0 m, north foot 38.94 m against 39.13 m. The east approach's paving is under the grass for its whole length.
+- The literals that the swap left under the ground were audited and moved afterwards: see [After the merge](#after-the-merge-every-hand-built-height-against-the-ground).
 - Shafer has one column of sash drawn astride its south-west corner (x −148.45 to −147.35 at z −247.6). It is older than the swap; the collision rays used to pass beneath it.
 
-**Exterior-check ceilings raised.** The ceilings in `tests/exterior-checks.test.mjs` may only fall. These 30, on 24 footprints, rose with the swap, because sills, datums and wall heights that were set against the old ground meet the real one differently. Each is a fault to fix.
-
-| Footprint | Measure | Was | Now |
-|---|---|---|---|
-| claflin-hall+severance-hall+tower-court | steep roof % | 25.5 | 25.6 |
-| claflin-hall+severance-hall+tower-court | heads above wall | 0 | 7 |
-| shepard-house | walk-through rays | 57 | 73 |
-| cheever-house | invisible-wall rays | 35 | 36 |
-| cheever-house | walk-through rays | 2 | 3 |
-| founders-hall+green-hall | walk-through rays | 21 | 28 |
-| founders-hall+green-hall | sills in ground | 0 | 1 |
-| collins-cinema+davis-museum | steep roof % | 55.3 | 55.4 |
-| pendleton-east+pendleton-west | sills in ground | 0 | 28 |
-| zeta-alpha | sills in ground | 0 | 2 |
-| weaver-house | walk-through rays | 18 | 19 |
-| shafer-hall | walk-through rays | 2 | 3 |
-| fiske-house | steep roof % | 50.2 | 50.4 |
-| jewett-arts-center | sills in ground | 11 | 13 |
-| clapp-library | sills in ground | 0 | 1 |
-| stone-center+health-services | walk-through rays | 5 | 6 |
-| presidents-house | sills in ground | 0 | 13 |
-| keohane-sports-center | walk-through rays | 5 | 16 |
-| physical-plant | heads above wall | 1 | 2 |
-| physical-plant | sills in ground | 3 | 4 |
-| science-modulars | walk-through rays | 28 | 32 |
-| ridgeway-apartments | walk-through rays | 19 | 25 |
-| child-study-center | heads above wall | 0 | 1 |
-| child-study-center | sills in ground | 1 | 2 |
-| casa-cervantes | walk-through rays | 3 | 5 |
-| college-club | heads above wall | 0 | 1 |
-| lake-house | sills in ground | 6 | 13 |
-| butler-boathouse | sills in ground | 2 | 4 |
-| stone-davis-hall | invisible-wall rays | 0 | 1 |
-| stone-davis-hall | sills in ground | 0 | 2 |
+**Exterior-check ceilings.** The swap first raised 30 ceilings in `tests/exterior-checks.test.mjs`. They are back at their published values; what still stands over them is listed one by one. See [After the merge](#after-the-merge-every-hand-built-height-against-the-ground).
 
 **Not checked:** frame rate on a phone or any real GPU; the ground while moving (tiles changing level were not watched, only still frames); distant paths against coarse tiles beyond the two long views looked at; every lakeside feature against the unchanged 24 m shore blend.
+
+## After the merge: every hand-built height against the ground
+
+December 3, 2026. `preview/next` (sound, golf and courts, the lake, paths and car parks, seasons, wildlife) is merged into `wip/terrain`, and every hand-built outdoor height has been checked against the surveyed ground by a tool rather than by eye.
+
+**The merge.** One conflict mattered: the lake bed. The lake piece's measured `waterBed` is kept and the interim formula is gone. The pieces that drape on the ground were measured on the 2 m grid:
+
+| Draped piece | Triangles on the 15 m grid | On the 2 m grid |
+|---|---|---|
+| Golf course (`dist/golf-course-3d.js`, one mesh) | 38,135 | 68,333 |
+| Sport grounds (`dist/sport-courts.js`) | 13,216 | 13,684 |
+| Car parks (`dist/parking.js`), faces and verges | 14,035 | 31,030 (28,789 before the change below) |
+
+None is near the 309,000 a synthetic rough ground produced, so nothing was capped. The car park sheet did need one change: on the 2 m ground 393 of its faces let the ground through the asphalt, because a face was only ever cut along its edges. A face now also splits at a crest of the ground inside it, and a short edge is cut where the ground would come up through it. Edges are still judged alone, so the sheet has no seams.
+
+`npm run bench`, `preview/next` alone and then merged with the fixes below (draw calls / triangles): Galen Stone Tower 98 / 416,231, now 156 / 465,903; Tower Court 85 / 247,889, now 116 / 279,224; Lake Waban 67 / 170,507, now 132 / 188,661; Davis Museum 84 / 253,747, now 115 / 290,775; Science Center 82 / 258,374, now 134 / 301,401. At a phone's proportions: 74 / 289,725, now 102 / 323,370; 56 / 174,715, now 70 / 211,219; 44 / 120,705, now 81 / 133,111; 52 / 145,437, now 64 / 171,623; 62 / 162,356, now 86 / 209,147. The bench does not build the golf course or the sport grounds, and does not measure frame time.
+
+**The audit.** [`tools/audit-feature-heights.mjs`](tools/audit-feature-heights.mjs) walks four things: the 152 literals in `survey/hand-set-heights.json`; the walker's footing wherever it leaves the ground (the whole `hAt` chain in `dist/world.js`, sampled every metre and grouped into pieces: 45 or so stairs, landings, terraces and porches); every leaf of the shared door batch, against the footing before it and against the bare ground; and the window sills that stand in the ground, per footprint. It flags a height more than 0.25 m under the ground, or more than 0.6 m over it with no way up from the ground. `tests/feature-heights.test.mjs` pins it: nothing may be flagged that is not listed with its reason in [`survey/feature-height-allowances.json`](survey/feature-height-allowances.json), and a listed row must still need its place.
+
+It has three blind spots. Doors that a building draws in its own mesh, not the shared batch, are seen only through their stairs. A flight marked `cut` lies in a trench where no ground is drawn, so it is not held to the ground above it (Jewett's, Founders Terrace's and Tower Court's flights run through banks; the door rule exists because Shafer's flight is also cut). And a façade's `grade` is seen only through its doors and sills.
+
+On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 are left with a reason. The same audit of the published model on the 15 m grid flags 66, so the surveyed ground fits the hand-built work better than the grid it was built on.
+
+**Fixed (17 rows, 7 sites).** Gaps are the feature less the ground, in metres.
+
+| Building | Feature | On the 15 m grid | On the surveyed ground, before | Now |
+|---|---|---|---|---|
+| Beebe Hall | door leaf 0.9 m wide (door leaf) | +0.06 to its landing, +0.66 to the ground | +0.06 to its landing, −1.17 to the ground | +0.06 to its landing, +0.47 to the ground |
+| Beebe Hall | footing off the ground, 6 m² (walker's footing) | −0.04 to +0.66 | −1.62 to −1.21 | +0.04 to +0.43 |
+| Beebe Quad doorway | landing at door (hand-set height) | +0.60 | −1.11 | +0.53 |
+| Beebe Quad doorway | stair foot after 3 risers (hand-set height) | +0.07 | −1.64 | +0.00 |
+| Houghton Chapel | door leaf 5 m wide (door leaf) | +0.01 to its landing, +0.32 to the ground | +0.01 to its landing, −0.38 to the ground | +0.01 to its landing, +0.13 to the ground |
+| Houghton Chapel | door leaf 5 m wide (door leaf) | +0.01 to its landing, +0.15 to the ground | +0.01 to its landing, −0.32 to the ground | +0.01 to its landing, +0.24 to the ground |
+| Houghton Chapel east entrance | landing (hand-set height) | +0.12 | −0.46 | +0.10 |
+| Houghton Chapel west entrance | step foot after 2 risers (hand-set height) | +0.18 | −0.51 | +0.00 |
+| Houghton Chapel west entrance | landing (hand-set height) | +0.29 | −0.41 | +0.10 |
+| Houghton Memorial Chapel | footing off the ground, 22 m² (walker's footing) | +0.03 to +0.50 | −0.45 to −0.04 | −0.03 to +0.38 |
+| Houghton Memorial Chapel | footing off the ground, 56 m² (walker's footing) | +0.03 to +0.20 | −0.60 to −0.04 | −0.04 to +0.41 |
+| Shafer Hall | door leaf 0.8 m wide (door leaf) | +0.03 to its landing, +0.45 to the ground | +0.03 to its landing, −1.68 to the ground | +0.03 to its landing, +0.46 to the ground |
+| Weaver House | footing off the ground, 12 m² (walker's footing) | −0.06 to +0.47 | +0.34 to +0.81 | +0.26 to +0.46 |
+| Zeta Alpha House | footing off the ground, 20 m² (walker's footing) | +0.08 to +0.60 | −0.57 to −0.21 | −0.16 to +0.20 |
+| Zeta Alpha House portico | raised landing / portico floor (hand-set height) | +0.39 | −0.34 | +0.07 |
+| Zeta Alpha House portico | tread 2 (hand-set height) | +0.25 | −0.52 | −0.11 |
+| Zeta Alpha House portico | tread 1 (hand-set height) | +0.11 | −0.58 | −0.17 |
+
+- **Beebe and Shafer.** The thresholds (47.25 and 46.77 m) had followed the 15 m grid. The surveyed court is 48.44 and 48.42 m at the stair feet, so the thresholds are 48.89 and 48.91 m, three risers up. The façade `grade` of 48.72 m was not moved: it fits five storeys under the surveyed pavilion decks, and raising it would lose the top row of windows. Each door therefore stands 1.64 m (Beebe) and 2.14 m (Shafer) higher against the sash beside it than before. The survey also shows why the old grid misled: each pavilion stands on a lower terrace (45.0 m, measured) and the court steps down to it two metres from each door.
+- **Houghton.** Each stair foot is the surveyed ground and the riser counts are kept: west landing 38.84 to 39.35 m, north 39.66 to 39.85 m. The east landing is the measured terrace before that door, 39.98 m (was 39.42).
+- **Pendleton.** The west range's plinth and windows keep their places between the lawn and the eave, both surveyed (lawn 48.38 m where the model assumed 47.37; eave 55.9 m), which shortens each window by 12 %. The hall windows on the east range keep their heads and lift their sills from 46.91 to 48.46 m, which shortens them from 5.97 to 4.42 m. The side stair is counted down from its door, which stays on the first floor at 48.71 m; its lowest treads lie in the bank that falls from the upper lawn. 28 buried sills became 1.
+- **Zeta Alpha.** The landing is the survey's own return on it, 38.68 m (was 38.27), with its two risers and the house floor.
+- **Weaver.** The sill is five risers above the surveyed drive, 43.40 m (was 43.75).
+
+**Left (25 rows).** The reason for each is in the allowances file; the ones that need a decision or a fact:
+
+| Building | Feature | On the 15 m grid | On the surveyed ground, before | Now |
+|---|---|---|---|---|
+| Acorns House | footing off the ground, 36 m² (walker's footing) | +0.37 to +0.75 | +0.29 to +1.02 | +0.29 to +1.02 |
+| Bates/Freeman/McAfee (New Dorms) | window sills in the ground (window sills) | 48 buried, deepest −0.85 | 49 buried, deepest −1.77 | 49 buried, deepest −1.77 |
+| Butler Boathouse | floor / wall base datum (launch door sills 33.04, line 48) (hand-set height) | −0.61 | −0.30 | −0.30 |
+| Child Study Center | window sills in the ground (window sills) | 1 buried, deepest −0.41 | 2 buried, deepest −2.04 | 2 buried, deepest −2.04 |
+| Clapp Library | window sills in the ground (window sills) | – | 1 buried, deepest −0.39 | 1 buried, deepest −0.39 |
+| Collins Cinema entry | glazed entry base (hand-set height) | −0.37 | −0.63 | −0.63 |
+| Davis Museum entrance | curtain wall / glazed doors base (hand-set height) | −0.19 | −0.32 | −0.32 |
+| Global Flora camellia pavilion | pavilion plinth base (hand-set height) | −0.17 | −0.57 | −0.57 |
+| Global Flora conservatory | interior planting floor (hand-set height) | −1.23 | −2.28 | −2.28 |
+| Green Hall and Founders Hall | window sills in the ground (window sills) | – | 1 buried, deepest −0.90 | 1 buried, deepest −0.90 |
+| Jewett Arts Center | window sills in the ground (window sills) | 1 buried, deepest −0.77 | 1 buried, deepest −1.55 | 1 buried, deepest −1.55 |
+| Jewett Arts Center | window sills in the ground (window sills) | 11 buried, deepest −1.29 | 13 buried, deepest −1.64 | 13 buried, deepest −1.64 |
+| Lake House | window sills in the ground (window sills) | 6 buried, deepest −1.05 | 13 buried, deepest −1.49 | 13 buried, deepest −1.49 |
+| Munger Hall | footing off the ground, 552 m² (walker's footing) | +0.03 to +2.57 | −0.97 to +2.45 | −0.97 to +2.45 |
+| Munger Hall | window sills in the ground (window sills) | 9 buried, deepest −0.81 | 6 buried, deepest −0.78 | 6 buried, deepest −0.78 |
+| Pendleton Hall | window sills in the ground (window sills) | – | 28 buried, deepest −1.16 | 1 buried, deepest −0.55 |
+| Physical Plant | window sills in the ground (window sills) | 3 buried, deepest −1.58 | 4 buried, deepest −1.76 | 4 buried, deepest −1.76 |
+| President's House | window sills in the ground (window sills) | – | 13 buried, deepest −0.62 | 13 buried, deepest −0.62 |
+| Shakespeare House | floor / foundation datum (porch decks at least base+0.05) (hand-set height) | −0.16 | −0.31 | −0.31 |
+| Shepard House | window sills in the ground (window sills) | 2 buried, deepest −1.07 | 2 buried, deepest −1.39 | 2 buried, deepest −1.39 |
+| Stone Center/Simpson Infirmary | window sills in the ground (window sills) | 5 buried, deepest −1.14 | 1 buried, deepest −1.32 | 1 buried, deepest −1.32 |
+| Stone-Davis dining rotunda | rotunda base (floor = base+0.28) (hand-set height) | −0.47 | −0.81 | −0.81 |
+| Tau Zeta Epsilon House | entry floor minimum (floor=max(34.7,grid)+0.05) (hand-set height) | −0.46 | −0.40 | −0.40 |
+| Tower Court / Claflin Hall / Severance Hall | window sills in the ground (window sills) | 34 buried, deepest −1.36 | 35 buried, deepest −1.88 | 35 buried, deepest −1.88 |
+| Weaver House | window sills in the ground (window sills) | 11 buried, deepest −0.38 | 2 buried, deepest −0.73 | 2 buried, deepest −0.73 |
+
+- **President's House, Lake House.** Whole rows of sills were set flush with the 15 m grid and are 0.6 m under the surveyed lawn. Each house's floor has to rise, and its eaves are surveyed, so the storey heights need a photograph of the elevation.
+- **Pendleton's Quad front** was drawn from photographs. Its proportions were kept between two surveyed levels, not re-measured. A head-on photograph with the lawn in frame would settle the hall windows.
+- **Beebe and Shafer doors** against their sash: the same photograph question.
+- **Davis and Collins** were held out, as Codex asked. The entry bases are 0.3 and 0.6 m under the surveyed plaza.
+- **Global Flora.** A 3 m spike in the survey at (294, −34) is unexplained and the camellia pavilion's plinth is 0.57 m under the ground beside it.
+- **Munger court.** At (−40, −274) the surveyed ground stands 0.97 m over the deck.
+- **Acorns terrace** was not walked.
+
+**The ceilings.** The 30 raised cells, by group:
+
+- *Steep roof, 3 cells* (Tower Court 25.5 to 25.6 %, Davis and Collins 55.3 to 55.4, Fiske 50.2 to 50.4). The old ceiling was wrong for the new ground: the roof is the same, and the survey cleaner trims its skirt at the ground. Re-pinned.
+- *Sills in the ground, 11 cells.* A real fault each time: sills set against the 15 m grid. Pendleton (28) and Zeta Alpha (2) are fixed, apart from one window on Pendleton's low east wing. Nine are listed: President's House 13, Lake House 13 (6 before), Jewett 13 (11), Physical Plant 4 (3), Child Study Center 2 (1), Butler Boathouse 4 (2, by 0.07 m), Stone–Davis 2 (by 0.12 m), Clapp 1, Founders 1.
+- *Window heads over their wall, 4 cells* (Tower Court 7, Physical Plant 2, Child Study Center 1, College Club 1). A real fault: a row of windows placed from the ground now reaches over a wall top that is surveyed. Listed.
+- *Walk-through rays, 10 cells* (Shepard 73 from 57, Keohane 16 from 5, Founders 28 from 21, Ridgeway 25 from 19, the science modulars 32 from 28, Casa Cervantes 5 from 3, and one more each at Cheever, Weaver, Shafer and Stone Center). Not classified. The ray is cast at waist height above the ground and now meets trim drawn 1 to 6 m before the wall, which may be a porch that floats or only a rail. Shafer's is the column of sash astride its corner. Listed.
+- *Invisible-wall rays, 2 cells.* Cheever: one ray stops 0.51 m short of the veranda roof, 1 cm over the limit. Stone–Davis: one ray at the dining link meets nothing drawn. Listed.
+
+So 3 ceilings were wrong and 27 hid something. The 27 are reverted; 26 measures still stand over their published ceilings and are named in `sinceSurvey` in `tests/exterior-checks.test.mjs`, where each may not grow and must be removed once it is back under.
+
+**Looked at** (day, from the walk a visitor takes, each beside the published view): Beebe and Shafer doors near and wide; Pendleton's west range, hall windows, side stair and whole front; Houghton's three entrances; Zeta Alpha; Weaver's north entrance; the Jewett stair under the bridge; the Founders Terrace stair. **Walked both ways** with the scripted walker: Beebe, Shafer, Houghton's three, Jewett, Pendleton's side stair and Zeta Alpha directly; Founders Terrace and Tower Court by `tests/campus-stairs.test.mjs`.
+
+**Not checked:** the golf course and sport grounds on screen; frame rate; the 10 walk-through cells one by one; the Acorns terrace; anything at dusk or night.
