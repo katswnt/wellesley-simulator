@@ -22,7 +22,7 @@ Three details for the simulator: the Nehoiden golf course, courts and pitch mark
 ## Left to do
 
 1. (done) History builder and field guide.
-2. Tests in `tests/` (lowercase behaviour sentences): every golf and court feature inside `geo.bounds`, outside `geo.buildings` and `geo.water`; each hole green has a flag inside it; generated modules hold only the intended keys; each history fact's `at` lies inside its building's footprint outer ring.
+2. (done, 17 tests in three files, all passing) Tests in `tests/` (lowercase behaviour sentences): every golf and court feature inside `geo.bounds`, outside `geo.buildings` and `geo.water`; each hole green has a flag inside it; generated modules hold only the intended keys; each history fact's `at` lies inside its building's footprint outer ring.
 3. Docs: DATA-SOURCES.md paragraphs (golf, courts, MHC); NOTICES.md row for the MHC/MassGIS data and the two new OSM-derived modules (ODbL).
 4. Colour tuning and screenshots: flag and tee sign close up, tennis from inside the fence, dusk views, two field-guide pages.
 5. `npm run bench` after (the bench does not build these modules, so also count their own draw calls and triangles), `npm run check`, final report.
