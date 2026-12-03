@@ -53,7 +53,7 @@ test('public architectural studies render each roof’s measured or photograph-g
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{
   const fiske=geo.buildings[78],music=geo.buildings[64],lake=geo.buildings[35];
-  const fits=[[fiske,fiskeRoofSurvey],[music,schneiderRoofSurvey],[lake,lakesideRoofSurvey]];
+  const fits=[[fiske,fiskeRoofSurvey],[lake,lakesideRoofSurvey]];
   for(const [building,fit] of fits){
     const original=building.roofSurvey,revised=fit(original,building.poly);
     assert.equal(revised.t,original.t);
@@ -65,9 +65,16 @@ test('reference roof revisions retain plan coordinates and resolve the flagged r
   assert.equal(f[15*3+1],595,'east mansard has a level break at the formerly dropped corner');
   assert.equal(f[25*3+1],595,'south mansard returns at the same break');
   assert.ok(f[112*3+1]>615,'the shallow cap rises to a ridge');
-  const m=schneiderRoofSurvey(music.roofSurvey,music.poly).v;
-  assert.equal(m[39*3+1],414,'Schneider’s south west eave joins the continuous plane');
-  assert.equal(m[5*3+1],music.roofSurvey.v[5*3+1],'the north range retains its measured height');
+  const m=schneiderRoofSurvey(music.roofSurvey,music.poly);
+  const boundary=m.edges.flat().map(id=>m.v.slice(3*id,3*id+3));
+  for(const [x,z] of music.poly){
+    assert.ok(boundary.some(p=>p[0]===Math.round(x*10)&&p[2]===Math.round(z*10)),'shared outline keeps each mapped corner');
+  }
+  assert.equal(m.edges.length,3,'the two higher ranges meet a separate low link');
+  for(let i=0;i<m.t.length;i+=3){
+    const heights=m.t.slice(i,i+3).map(id=>m.v[3*id+1]);
+    if(heights.includes(409))assert.ok(heights.every(y=>y===409),'no slate slope descends onto the flat connector');
+  }
   const l=lakesideRoofSurvey(lake.roofSurvey).v;
   assert.equal(l.filter((v,i)=>v!==lake.roofSurvey.v[i]).length,4);
   assert.equal(l[41*3+1],456,'the low return no longer cuts into the roof link');

@@ -1,4 +1,4 @@
-import {stoneDavisRoofSurvey} from './reference-roofs.js';
+import {schneiderRoofSurvey,stoneDavisRoofSurvey} from './reference-roofs.js';
 
 // The 2021 LiDAR roof surveys carry tree returns, pits and eaves read off a
 // roof slope where the mapped outline is a metre or two out. Every exterior
@@ -121,8 +121,9 @@ function terrace(survey,drop){
 export function cleanSurvey(building,index,ground){
   const survey=building?.roofSurvey,rule=rules[index]??{};
   if(!survey||survey.cleaned||rule.skip)return survey;
-  if(index===66){
-    survey.v=stoneDavisRoofSurvey(survey,building.poly).v;
+  if(index===64||index===66){
+    const fit=index===64?schneiderRoofSurvey:stoneDavisRoofSurvey;
+    Object.assign(survey,fit(survey,building.poly));
     survey.cleaned=true;
     return survey;
   }

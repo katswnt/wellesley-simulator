@@ -5,6 +5,7 @@ export const exteriorViews={
   'paintshop-pond-wetlands':{name:'Paintshop Pond Wetlands',mapZoom:1.45,arrival:[-637.0,67.07],target:[-658.9,73.4],pitch:.055},
   'lake-waban-spoonholders':{name:'Lake Waban Spoonholders',mapZoom:1.45,arrival:[-291.7,155.45],target:[-295.68,158.17],pitch:.12},
   'daffodil-hill':{name:'Daffodil Hill',mapZoom:1.45,arrival:[183.3,307.45],target:[185.8,282.4],pitch:.095},
+  'stone-davis-rotundas':{name:'Stone–Davis dining rotundas',arrival:[241,194],target:[236,213],pitch:-.07},
   'butler-lakefront':{name:'Butler Boathouse from the south pier',light:'dusk',arrival:[-426.33,95.94],target:[-412.72,76],pitch:-.029},
   'whitin-house-2023':{name:'Whitin House in spring 2023',historicalWhitinHouse:true,arrival:[242.1,-146.7],target:[254.1,-154.5],pitch:-.185},
   'whitin-house-site':{name:'The present-day Whitin House garden site',arrival:[245.05,-144.12],target:[257.6,-161.4],pitch:.025},

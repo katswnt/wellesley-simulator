@@ -20,20 +20,44 @@ export function fiskeRoofSurvey(survey){
   });
 }
 
-// The western wall of Schneider's long south range supplies the axes for
-// the roof and its gables. Fading the plane at the north end conserves the
-// measured junction with the taller cross range.
+// The 2025 aerial resolves three distinct roof ranges on this shared outline.
+// Keep the mapped corners. Give the link and the upper roofs separate eaves
+// at their common wall, where a continuous height field used to invent a slope.
 export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72};
-
+export const billingsRoof={eave:47.25,rise:5.1};
 export function schneiderRoofSurvey(survey,poly){
-  const [a,b]=poly.slice(7,9),dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
-  const ux=dx/length,uz=dz/length,{eave,ridge,halfWidth}=schneiderRoof;
-  return revisedHeights(survey,(x,z,y)=>{
-    const east=x-a[0],south=z-a[1],along=east*ux+south*uz,across=-east*uz+south*ux;
-    const weight=Math.max(0,Math.min(1,(length+5-along)/4,across+1,2*halfWidth+1-across));
-    const pitch=Math.max(0,1-Math.abs(across-halfWidth)/halfWidth);
-    return y+weight*(eave+(ridge-eave)*pitch-y);
-  });
+  const {eave,rise}=billingsRoof,low=40.9;
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const v=[],t=[],edges=[];
+  const vertex=([x,z],height)=>{
+    const id=v.length/3;
+    v.push(Math.round(x*10),Math.round(height*10),Math.round(z*10));
+    return id;
+  };
+  const face=(a,b,c,d)=>{t.push(a,b,c);if(d!==undefined)t.push(a,c,d);};
+  // Billings occupies the north cross range. Short hips meet the end gables.
+  const backLeft=mix(poly[0],poly[11],11.12/8.98);
+  const north=[poly[0],poly[1],poly[2],backLeft];
+  const n=north.map(p=>vertex(p,eave));
+  const westEnd=mix(north[0],north[3],.5),eastEnd=mix(north[1],north[2],.5);
+  const west=vertex(mix(westEnd,eastEnd,.065),eave+rise);
+  const east=vertex(mix(westEnd,eastEnd,.935),eave+rise);
+  face(n[0],n[1],east,west);face(n[1],n[2],east);
+  face(n[2],n[3],west,east);face(n[3],n[0],west);edges.push(n);
+
+  const link=[poly[10],poly[11],backLeft,poly[3],poly[4],poly[5],poly[8],poly[9]];
+  const l=link.map(p=>vertex(p,low));
+  face(l[0],l[1],l[2]);face(l[0],l[2],l[6],l[7]);
+  face(l[2],l[3],l[4],l[5]);face(l[2],l[5],l[6]);edges.push(l);
+
+  // Include each Schneider gable peak in the wall perimeter to close it in brick.
+  const south=[poly[8],poly[5],poly[6],poly[7]];
+  const h=south.map(p=>vertex(p,schneiderRoof.eave));
+  const near=vertex(mix(south[0],south[1],.5),schneiderRoof.ridge);
+  const far=vertex(mix(south[3],south[2],.5),schneiderRoof.ridge);
+  face(h[0],near,far,h[3]);face(near,h[1],h[2],far);
+  edges.push([h[0],near,h[1],h[2],far,h[3]]);
+  return {...survey,v,t,edges};
 }
 
 // A hipped wing and a narrow roof link are visible in the aerial. Remove
