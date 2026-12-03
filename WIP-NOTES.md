@@ -27,7 +27,7 @@ Nothing. All 61 sound tests pass (`node --test tests/sound-*.test.mjs tests/soun
 
 1. (Done) `tests/soundscape.test.mjs`, 11 tests. It caught a real fault: the train horn sounded twice because the clock was read to the whole second; `campusDate` now counts milliseconds.
 2. (Done) `tools/dev/sound-check.mjs` and a section in `tools/dev/README.md`. Last run: all 21 voices and 3 scenes passed; WAV files are in the scratch `wav/` folder. `createSoundscape` gained an `onSound(kind, when)` option so the check can list what each scene played.
-3. Docs: DATA-SOURCES.md sections for the noise survey and the timetable; NOTICES.md rows for both. Do not edit ROADMAP.md.
+3. (Done) DATA-SOURCES.md sections and NOTICES.md rows.
 4. `npm run check`, then `git checkout -- dist/field-guide/structures/index.html`. Check the built bundle still keeps Three.js out of the walking-map bundles (the soundscape is loaded by dynamic import only).
 5. Load the page once in headless Chromium (port 4313) to confirm no script error and that the Menu controls work; stop the server.
 6. Delete this file, final commit, report.
