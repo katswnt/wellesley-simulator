@@ -50,14 +50,15 @@ export function schneiderRoofSurvey(survey,poly){
   face(l[0],l[1],l[2]);face(l[0],l[2],l[6],l[7]);
   face(l[2],l[3],l[4],l[5]);face(l[2],l[5],l[6]);edges.push(l);
 
-  // Include each Schneider gable peak in the wall perimeter to close it in brick.
+  // Each gable is a brick triangle above the level eave of the south wing.
   const south=[poly[8],poly[5],poly[6],poly[7]];
   const h=south.map(p=>vertex(p,schneiderRoof.eave));
   const near=vertex(mix(south[0],south[1],.5),schneiderRoof.ridge);
   const far=vertex(mix(south[3],south[2],.5),schneiderRoof.ridge);
   face(h[0],near,far,h[3]);face(near,h[1],h[2],far);
-  edges.push([h[0],near,h[1],h[2],far,h[3]]);
-  return {...survey,v,t,edges};
+  edges.push(h);
+  const gableFaces=[[h[0],h[1],near],[h[2],h[3],far]];
+  return {...survey,v,t,edges,gableFaces};
 }
 
 // A hipped wing and a narrow roof link are visible in the aerial. Remove

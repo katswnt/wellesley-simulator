@@ -361,6 +361,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     }
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){
+      for(const face of survey.gableFaces){
+        const [a,b,c]=face.map(id=>survey.v.slice(id*3,id*3+3).map(v=>v/10));
+        const width=Math.hypot(a[0]-b[0],a[2]-b[2])/3.5;
+        bricks.tri(a,b,c,color,[[0,0],[width,0],[width/2,(c[1]-a[1])/3.5]]);
+      }
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
     }

@@ -103,6 +103,20 @@ The same shipped campus at `162d12f` supplied all game views. Ten buildings have
 | Slater International Center | An Agora-era photograph shows full-width entrance steps and a roof balustrade. Verify which details survive today. [Agora Society archive](https://theagorasociety.net/about) |
 | Zeta Alpha House | The portico’s raised floor, broad steps, and glazed sidelights stand out in the society’s front photograph. [Society photograph](https://www.societyzetaalpha.org/alumnae) |
 
+## Fourth building photo pass
+
+The comparison uses five game views of each of fifteen more sites on the published build `162d12f`. Ten have ground-level or historic comparison images. The other five have aerial or site evidence only.
+
+| Sites | Findings |
+| --- | --- |
+| Waban House, East Lodge, West Lodge, Cedar Lodge, Dower/Orchard | Waban’s rectangular outline cuts across the photographed roof and omits its projecting porch and bay. Check Waban first. East Lodge has a steep historic gatehouse roof. Trees obscure much of the modern elevation. Dower’s two-level porch reads clearly in the College photograph. Cedar’s elevation remains unverified. [Waban street reference](https://www.niost.org/Table/About-Us/) · [Gatehouse photographs](https://wellesleyhistory.wordpress.com/2014/01/30/the-gates-of-wellesley-college/) · [Dower Hall](https://www1.wellesley.edu/reslife/residencehalls/dower_hall_dow_) |
+| Hallowell House, Horton House, Ridgeway Apartments, Nehoiden House, French House Carriage House | The first two have partial facade matches. Evidence for the other three resolves the roofs and sites only. [Faculty housing photographs](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities/apartment-buildings) |
+| Davis Parking Facility, Services Building, Wellesley Community Children’s Center, Simpson Cottage, Weston Terrace west row | Check the drive-through opening at Davis Garage and the projecting front tower and entry canopy at Simpson Cottage. Weston Terrace still needs a ground photograph. [Davis Garage](https://www.wellesley.edu/ajax/campus-map/drawer/davis-parking-facility) · [Simpson Cottage](https://www.wellesley.edu/ajax/campus-map/drawer/wcw) |
+
+### Corrections on the fidelity branch
+
+The Billings production screenshot confirmed the paired conical caps already existed. The revision wraps windows and brick bands around the bays, gives the five front gables depth and separates the two high roof ranges from their low connector. The gable returns and ridge heights are estimates from the front photograph, survey and aerial. At Collins the signed glass corner and canopy were already present. Two groups of café seats now stand beside the planted area. [Billings front](https://www.wellesley.edu/ajax/campus-map/drawer/billings) · [Collins Cinema](https://www.wellesley.edu/ajax/campus-map/drawer/collins-cinema)
+
 ## Two things to know before reading
 
 - **Most Commons coverage is a single photographic run on 2 July 2011** (the

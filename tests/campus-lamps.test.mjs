@@ -1,3 +1,5 @@
+import {stoneDavisDiningBlocks} from '../dist/stone-davis-site.js';
+import {persephoneBlocks} from '../dist/bates-persephone-site.js';
 import {daffodilHill,isPaintshopBoardwalk,spoonholderLayouts} from '../dist/lakeside-sites.js';
 import {foot} from '../dist/landscape-kit.js';
 import assert from 'node:assert/strict';
@@ -45,6 +47,15 @@ test('all street-level views start outdoors and face the advertised campus featu
       assert.ok(contains(valleyMarsh.poly,...target));
       assert.ok(!contains(valleyMarsh.poly,...arrival));
       assert.ok(geo.paths.some(p=>p.points.some(([x,z])=>Math.hypot(arrival[0]-x,arrival[1]-z)<.1)));
+      continue;
+    }
+    if(id==='stone-davis-rotundas'){
+      assert.ok(stoneDavisDiningBlocks.some(s=>contains(s.poly,...target)),'view faces the dining addition');
+      assert.ok(stoneDavisDiningBlocks.every(s=>!contains(s.poly,...arrival)),'arrival clears the dining pavilion walls');
+      continue;
+    }
+    if(id==='bates-persephone'){
+      assert.ok(persephoneBlocks(...target)&&!persephoneBlocks(...arrival),'view faces the sculpture from the court');
       continue;
     }
     if(id==='longfellow-fountain'){

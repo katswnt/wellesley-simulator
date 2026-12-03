@@ -55,6 +55,18 @@ Still open:
 - [x] Verify the arcade from Central Street. The March 2022 Google road panorama shows the green central gate with an open pedestrian door, paired windows along the brick wings and the separate drop-off loop. [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38)
 - [x] Added a low coiled bun to the explorer designer and checked it during a walk and with a winter hat.
 
+### Exterior fixes from the photo reviews
+
+- [x] Weaver House front steps and Stone–Davis dining rotundas, entrance and roof profile. Both fixes are on the fidelity review branch.
+- [x] Harambee House front landing, stairs, planting and side rails. Both renderers pass the approach checks on the review branch.
+- [x] Collins Cinema café tables and chairs beside the planted bed. The signed corner, glazing, canopy and Davis stair are present on the review branch.
+- [x] Billings Hall rounded window bays, front gable returns and the junction with Schneider. Compared from the same lawn camera as the published build.
+- [ ] Waban House. The aerial shows a multipart roof extending beyond the rectangular outline. Verify the road-facing footprint and entrance before replacing it.
+- [ ] Compare East Lodge’s present-day roof with the historic gatehouse and restore Dower Hall’s two-level porch from the College photograph.
+- [ ] Wellesley College Club. Find a photograph showing the lakeside terrace against an identifiable wall before placing the paving and outdoor furniture.
+
+Full findings and source links for each building are in [Exterior notes](EXTERIOR-NOTES.md).
+
 ### Bug fixes
 
 - [ ] Carillon replay sometimes goes silent after the first ring (owner report). Chromium and macOS WebKit 26.5 produced an audio signal after a manual stop and after the tune finished, using clicks and emulated touch at the tower. The original device and sequence remain unverified.
