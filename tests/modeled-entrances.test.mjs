@@ -5,7 +5,9 @@ import {pendletonChemistryArch} from '../dist/pendleton-site.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
-import {shaferQuadWalk} from '../dist/quad-plan.js';
+import {pomeroyWingWalk,shaferQuadWalk} from '../dist/quad-plan.js';
+import {addCampusStairs,campusStairHeight,shaferQuadStair} from '../dist/campus-stairs.js';
+import {shaferThreshold} from '../dist/shafer-quad-door.js';
 import {addHazardQuad} from '../dist/quad-exteriors.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createParkour} from '../dist/parkour.js';
@@ -115,6 +117,40 @@ test('Shafer’s main Quad walk reaches the green arch and leaves the separate r
   assert.ok(campusWalk(route).open);
   assert.ok(campusWalk([...route].reverse()).open);
   assert.equal(nearestPortal(-147.61,-231.17),null);
+});
+
+test('Shafer’s three treads and landing reach the recessed leaf plane',()=>{
+  const hall=roomBuildingById.get('shafer-hall'),[x,z]=hall.door;
+  const stair=shaferQuadStair;
+  const [,landing,foot]=stair.rows;
+  assert.equal(foot[2],3);
+  const at=d=>campusStairHeight(raw,stair.x-d,z);
+  assert.equal(at(.3),shaferThreshold);
+  const treads=Array.from({length:foot[2]},(_,i)=>at(landing[0]+(foot[0]-landing[0])*(i+.5)/foot[2]));
+  assert.ok(treads.every((y,i)=>y<(treads[i-1]??shaferThreshold)&&y>(foot[1]+.025)));
+  const stairMesh=new Batch();
+  addCampusStairs(stairMesh,raw);
+  for(const height of treads)assert.ok(stairMesh.pos.some((y,i)=>i%3===1&&Math.abs(y-height)<1e-5
+    &&Math.abs(stairMesh.pos[i-1]-x)<2.5&&Math.abs(stairMesh.pos[i+1]-z)<1.5));
+  const hallMesh=Object.fromEntries(['trim','bricks','doors','roofs','plainWindows'].map(k=>[k,new Batch()]));
+  addHazardQuad(geo.buildings[hall.footprint],raw,hallMesh);
+  assert.ok(hallMesh.doors.pos.filter((_,i)=>i%3===0).every(leaf=>Math.abs(leaf-x)<.01));
+});
+
+test('Pomeroy’s plan-based side door and Cazenove’s covered entry keep separate walk-in targets',()=>{
+  for(const id of ['pomeroy-hall','cazenove-hall']){
+    const hall=roomBuildingById.get(id),portal=nearestPortal(...hall.arrival);
+    assert.equal(portal.building.id,id);
+    assert.ok(crossesThreshold(portal,along(portal,1.6),along(portal,1.2)));
+    const [x,z]=hall.door,doorway=id==='pomeroy-hall'?[x-.58,z]:[x+.55,z];
+    const route=id==='pomeroy-hall'?[...pomeroyWingWalk.points.slice(0,-1),doorway]:[hall.arrival,doorway];
+    assert.ok(campusWalk(route).open);
+    assert.ok(campusWalk([...route].reverse()).open);
+    const mesh=Object.fromEntries(['trim','bricks','doors','roofs','plainWindows'].map(k=>[k,new Batch()]));
+    addHazardQuad(geo.buildings[hall.footprint],raw,mesh);
+    const vertices=mesh.doors.pos;
+    assert.ok(vertices.some((x,i)=>i%3===0&&Math.abs(x-hall.door[0])<.11&&Math.abs(vertices[i+2]-z)<.54));
+  }
 });
 
 test('the visible green Beebe arch and the mapped ramp both admit walkers to the hallway',()=>{

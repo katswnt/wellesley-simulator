@@ -2,10 +2,11 @@
 // USGS returns. The four college housing photographs identify the court faces.
 import {addBeebeQuadDoor,beebeThreshold} from './beebe-quad-door.js';
 import {addBeebeCourtBay} from './beebe-court-bay.js';
+import {addShaferQuadDoor,shaferThreshold} from './shafer-quad-door.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
-import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,quadOutline} from './quad-plan.js';
+import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors}){
@@ -78,8 +79,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   }
   function face(x,z,ux,uz,nx,nz){
     const at=(t,y,d=0)=>[x+t*ux+d*nx,y,z+t*uz+d*nz];
-    function rect(batch,l,r,lo,hi,color,depth=0){
-      const uv=batch===bricks?[[l/3.3,lo/3.3],[r/3.3,lo/3.3],[r/3.3,hi/3.3],[l/3.3,hi/3.3]]:undefined;
+    function rect(batch,l,r,lo,hi,color,depth=0,customUV){
+      const uv=customUV??(batch===bricks?[[l/3.3,lo/3.3],[r/3.3,lo/3.3],[r/3.3,hi/3.3],[l/3.3,hi/3.3]]:undefined);
       batch.quad(at(l,lo,depth),at(r,lo,depth),at(r,hi,depth),at(l,hi,depth),color,uv);
     }
     function sash(t,y,w=1.04,h=1.56,depth=.09){
@@ -93,24 +94,9 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
     return [face(...a,dx/l,dz/l,flip*dz/l,-flip*dx/l),l];
   }
-  // The stone lining returns around each opening. Only the Shafer doorway has a back.
-  function arch(f,t,lo,w,h,d,door=false){
-    const r=w*.5,rise=door ? .63 : h*.33,spring=lo+h-rise,depth=.12,segments=12;
-    if(door){
-      // Shafer's photographed entrance has paired painted leaves beneath a fanlight.
-      // Use the neutral sill swatch so the door texture cannot paint a second arch.
-      const back=depth-d,uv=Array(4).fill([.25,.033]);
-      f.rect(bricks,t-1.12,t+1.12,lo-.09,lo+h+.24,brick,back-.075);
-      f.rect(trim,t-r,t+r,lo,spring,'#162c26',back);
-      for(const side of [-1,1]){
-        const center=t+side*r*.49,left=center-r*.47,right=center+r*.47;
-        doors.quad(f.at(left,lo+.035,back+.01),f.at(right,lo+.035,back+.01),
-          f.at(right,spring-.07,back+.01),f.at(left,spring-.07,back+.01),'#38624d',uv);
-        f.rect(trim,left+.09,right-.09,lo+.15,spring-.18,'#233f33',back+.03);
-        f.rect(trim,left+.12,right-.12,lo+.19,spring-.22,'#315443',back+.035);
-      }
-      f.rect(trim,t-r-.045,t+r+.045,spring-.05,spring+.035,sill,depth+.02);
-    }
+  // The stone lining returns around each open arch.
+  function arch(f,t,lo,w,h,d){
+    const r=w*.5,rise=h*.33,spring=lo+h-rise,depth=.12,segments=12;
     for(const side of [-1,1]){
       const edge=t+side*r;
       trim.quad(f.at(edge,lo,depth),f.at(edge,lo,depth-d),f.at(edge,spring,depth-d),f.at(edge,spring,depth),'#8d7a69');
@@ -121,13 +107,6 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const at=(angle,rad,y,offset)=>f.at(t+Math.cos(angle)*rad,spring+Math.sin(angle)*y,offset);
       const a1=at(a,r,rise,depth),b1=at(b,r,rise,depth),a2=at(a,r,rise,depth-d),b2=at(b,r,rise,depth-d);
       trim.quad(a1,b1,b2,a2,'#817261');
-      if(door){
-        trim.tri(a2,b2,f.at(t,spring,depth-d),'#534c37');
-        if(k>0&&k%2===0){
-          const d=depth-.045,center=f.at(t,spring+.025,d);
-          trim.tri(center,at(a-.025,r,rise,d),at(a+.025,r,rise,d),'#b6a382');
-        }
-      }
       trim.quad(a1,b1,at(b,r+.19,rise+.20,depth+.015),at(a,r+.19,rise+.20,depth+.015),k%3===0?sill:sand);
     }
   }
@@ -264,7 +243,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     g.rect(bricks,0,l,base,courtEave,brick);
     main.rect(bricks,first,t-1.11,base,courtEave,brick);
     main.rect(bricks,t+1.11,last,base,courtEave,brick);
-    main.rect(bricks,t-1.11,t+1.11,beebe?beebeThreshold+3.29:hAt(facadeX,t)+3.30,courtEave,brick);
+    main.rect(bricks,t-1.11,t+1.11,beebe?beebeThreshold+3.29:shaferThreshold+3.32,courtEave,brick);
   }
   if(!north){
     for(const [l,r] of [[first,model.door-1.51],[model.door+1.51,last]])main.rect(trim,l,r,grade+3.11,grade+3.23,sand,.10);
@@ -298,13 +277,16 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
   }
   if(beebe)addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
-  else if(!north){
-    const t=model.door,lo=hAt(facadeX,t);
-    arch(main,t,lo+.08,2.12,3.22,.14,true);
-    for(let j=0;j<6;j++)for(const dir of [-1,1])main.rect(trim,t+dir*1.25-.17,t+dir*1.25+.17,lo+.12+j*.42,lo+.34+j*.42,sand,.24);
-    main.rect(trim,t-1.44,t+1.44,lo+.035,lo+.105,sill,.20);
-  }
+  else if(!north)addShaferQuadDoor(main,model.door,{bricks,trim,doors});
   if(beebe)addBeebeCourtBay(along,masonry,hAt);
+  if(building.name==='Pomeroy Hall'){
+    // The plan locates the single exit. The leaf and trim are illustrative.
+    const [x,z]=pomeroyWingEntrance.door,lo=hAt(x,z);
+    main.rect(trim,z-.60,z+.60,lo,lo+2.25,sand,.035);
+    main.rect(doors,z-.52,z+.52,lo+.016,lo+2.16,'#739384',.061,Array(4).fill([.25,.033]));
+    main.rect(trim,z-.51,z+.51,lo+.03,lo+.13,shadow,.075);
+    main.rect(trim,z+.35,z+.43,lo+.91,lo+1.02,'#967b57',.082);
+  }
   if(north)addLink();
   return true;
 
@@ -315,14 +297,15 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const endWall=front>0?[wing.at(-1),wing[0]]:[wing.at(-2),wing.at(-1)];
     const [wingFace,length]=along(...endWall);
     wingFace.rect(bricks,0,length,base,arcadeCeiling,brick);
-    // The west hall opens onto the covered floor. Pomeroy keeps its south-wing arrival.
-    const hallDoor=front>0?wingFace:face(-143.50,-257.59,1,-.0203,.0203,1);
-    const [a,b]=endWall,d0=a[1]-outer(a[0]),d1=b[1]-outer(b[0]);
-    const station=front>0?length*(-2.17-d0)/(d1-d0):0;
-    const [hallX,hallZ]=arcadePoint(-209,-2.17);
-    const threshold=front>0?arcadeLevel(hallX,hallZ,-2.17,hAt):hAt(-143.50,-257.59);
-    hallDoor.rect(trim,station-.48,station+.48,threshold,threshold+2.22,sand,.035);
-    hallDoor.rect(doors,station-.42,station+.42,threshold,threshold+2.15,'#929981',.05);
+    if(front>0){
+      // Cazenove's simulated entry is at the west end of the covered floor.
+      const [a,b]=endWall,d0=a[1]-outer(a[0]),d1=b[1]-outer(b[0]);
+      const station=length*(-2.17-d0)/(d1-d0);
+      const [hallX,hallZ]=arcadePoint(-209,-2.17);
+      const threshold=arcadeLevel(hallX,hallZ,-2.17,hAt);
+      wingFace.rect(trim,station-.48,station+.48,threshold,threshold+2.22,sand,.035);
+      wingFace.rect(doors,station-.42,station+.42,threshold,threshold+2.15,'#929981',.05);
+    }
     // The 1916–19 link spans two named footprints. The seam is internal.
     const {start,end,n,span}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=arcadeBackingDepth;

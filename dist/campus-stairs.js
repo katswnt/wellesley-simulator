@@ -1,3 +1,5 @@
+import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
+import {shaferQuadEntrance,shaferWall} from './quad-plan.js';
 import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
@@ -129,6 +131,12 @@ campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
   [-.1,47.25,0],[.55,47.25,0],[1.55,46.80,3],[1.90,null,0]
 ],{surface:'#c6bba7',sides:'#a39784'}));
 
+// The College's west elevation shows three pale steps to the arched Shafer door.
+export const shaferQuadStair=flight('Shafer Quad doorway',shaferWall,shaferQuadEntrance.door[1],-1,0,shaferStairWidth,[
+  [-.15,shaferThreshold-.025,0],[.53,shaferThreshold-.025,0],[1.53,46.28,3],[2.10,null,0]
+],{cut:true,surface:'#b8afa0',sides:'#8f8579'});
+campusStairs.push(shaferQuadStair);
+
 // The broad north landing joins the two ends of the mapped chapel walk.
 // The 2025 state aerial locates the paving. Riser count and levels are estimated
 // from the street photographs and DEM. Outer ends meet the existing paths.
@@ -151,6 +159,9 @@ export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
   const near=p.rows[0][0],far=p.rows.at(-1)[0],w=p.width/2;
   return [point(p,near,-w),point(p,far,-w),point(p,far,w),point(p,near,w)];
 });
+const shaferPlanPoint=(distance,side)=>point(shaferQuadStair,distance,side*shaferStairWidth/2);
+export const shaferStairPlan=[shaferPlanPoint(0,-1),shaferPlanPoint(2.1,-1),shaferPlanPoint(2.1,1),shaferPlanPoint(0,1)];
+export const shaferTreadLines=[.53,.53+1/3,.53+2/3,1.53].map(d=>[shaferPlanPoint(d,-1),shaferPlanPoint(d,1)]);
 export const foundersTerraceStairPlan=(()=>{
   const p=foundersTerraceStair,w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
   return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
@@ -244,7 +255,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
