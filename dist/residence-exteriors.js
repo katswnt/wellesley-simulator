@@ -5,7 +5,7 @@ import {addStoneDavisSteps} from './stone-davis-exterior.js';
 import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
 import {seeded} from './landscape-kit.js';
-import {dowerPorch} from './dower-porch-site.js';
+import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
@@ -107,6 +107,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     }
     if(kind==='dower'&&i===7){
       const {center:t,width:w,depth,stairWidth,rise}=dowerPorch,white='#e9e9dd';
+      const floor=dowerPorchBase(hAt);
       // The College's 2017 Dower photo shows a deep upper balcony carried by
       // posts, an open lower entry and two short steps from the approach.
       box(f,t,depth/2,w,depth,floor-.04,floor+rise,'#bcbdb4');
@@ -131,7 +132,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       for(let x=t-w/2+.30;x<t+w/2-.20;x+=.37)box(f,x,front,.075,.10,floor+2.88,floor+3.67,white);
       box(f,t,front,w,.16,floor+3.62,floor+3.76,white);
       box(f,t,front,w,.10,floor+3.16,floor+3.23,'#dedfd5');
-      door(f,t,floor+.05,1.09,'#aa4e3b');door(f,t,floor+2.9,.96,'#b34c36');
+      door(f,t,floor+rise,1.09,'#aa4e3b');door(f,t,floor+2.9,.96,'#b34c36');
     }
     if(f.len>6 && ((kind==='casa'&&i===7)||(kind==='homestead'&&i===3)||(kind==='dower'&&i===7)||(kind==='french'&&i===5))){
       const r=seeded(341+i);for(const a of [-1,1])shrub(f,f.len*(.5+a*.39),floor,.95,1.13,1.08,r);

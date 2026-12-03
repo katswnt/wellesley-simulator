@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {geo} from '../dist/map-data.js';
 import {pendletonChemistryArch} from '../dist/pendleton-site.js';
+import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {shaferQuadWalk} from '../dist/quad-plan.js';
@@ -47,14 +48,14 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1,'founders-hall':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':1,'weaver-house':1,'founders-hall':1,'dower-orchard':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
       const {x,z}=along(p,depth),nearest=nearestPortal(x,z);
       assert.equal(nearest?.building.id,p.buildingId,JSON.stringify(p.door)+' resolves to wrong building');
       assert.deepEqual(nearest.door,p.door,'another door intercepted '+p.door+' at depth '+depth);
-      const onWeaverSteps=p.buildingId==='weaver-house';
+      const onWeaverSteps=p.buildingId==='weaver-house'||p.buildingId==='dower-orchard';
       assert.ok(onWeaverSteps?campusWalker.canOccupy(x,z,campusRules.hAt(x,z)):walker.canOccupy(x,z,grounded(x,z)),JSON.stringify(p.door)+' has a blocked approach at '+depth);
     }
     assert.equal(crossesThreshold(p,along(p,1.52),along(p,1.32)),true);
@@ -71,6 +72,17 @@ test('the upper stair reaches the Founders second-floor door and preserves the m
   assert.deepEqual(nearestPortal(x,z).door,door.door);
   const main=roomBuildingById.get('founders-hall');
   assert.deepEqual(nearestPortal(...main.arrival).door,main.door);
+});
+
+test('Dower’s porch stair reaches the visible door and retains its other entrance',()=>{
+  const p=modeledEntrances.find(p=>p.buildingId==='dower-orchard');
+  const route=[p.arrival,dowerPorchPoint(dowerPorch.center,1.5)];
+  assert.ok(campusWalk(route).open);
+  assert.ok(campusWalk([...route].reverse()).open);
+  assert.deepEqual(nearestPortal(...route[1]).door,p.door);
+  assert.ok(crossesThreshold(p,along(p,1.52),along(p,1.32)));
+  const original=roomBuildingById.get('dower-orchard');
+  assert.deepEqual(nearestPortal(...original.arrival).door,original.door);
 });
 
 test('Weaver keeps its mapped accessibility pin separate from the photographed front steps',()=>{
