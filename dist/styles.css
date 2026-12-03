@@ -350,3 +350,6 @@ body[data-screen="interior"] #atlasFooter{display:none}
 #bugReport form[data-state=done] .bug-fields{display:none}
 #bugReport form[data-state=done] #bugDone{display:block}
 @media (prefers-reduced-motion:no-preference){#bugReport button{transition:background .15s}}
+/* Water depth under a swimmer, shown in the map card. The Dive touch key appears only in swimming water. */
+#waterDepth{display:block;padding:0 3px;font:500 12px/1.35 var(--sans);font-variant-numeric:tabular-nums;color:#445145;white-space:pre-line}
+#waterDepth[hidden],.touch-key[data-key="dive"]:disabled{display:none}

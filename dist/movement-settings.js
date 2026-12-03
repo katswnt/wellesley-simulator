@@ -10,7 +10,7 @@ const storageKey = 'wellesley.movement.v1';
 const actionLabels = {
   forward:'Move forward', left:'Move left', back:'Move back', right:'Move right',
   run:'Run', jump:'Jump', bike:'Mount or dismount', lookLeft:'Look left',
-  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge'
+  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge, or dive'
 };
 const abilityLabels = {ledge:'Ledge grab'};
 

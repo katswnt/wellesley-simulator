@@ -15,7 +15,8 @@ export function createWaterTrail(scene){
   function reset(){rings.length=0;nextBeat=0;wasWet=false;lines.visible=false;}
   function update(pos,facing,speed,state,dt){
     time+=dt;
-    if(state.water&&(state.swimming||state.wading)){
+    // A diver well below the surface leaves no rings on it.
+    if(state.water&&(state.swimming||state.wading)&&!(state.under>.9)){
       if(time>=nextBeat||!wasWet){
         const entry=!wasWet,offset=entry?0:state.swimming?.29:.14;side=-side;
         rings.push({x:pos.x+side*Math.cos(facing)*offset,z:pos.z-side*Math.sin(facing)*offset,
