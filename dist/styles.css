@@ -101,6 +101,7 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list{width:min(264px,calc(100vw - 28px));margin-top:6px;padding:5px 0}
 .hud-options-list>*{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:5px 14px;font:500 14px/1.25 var(--sans);text-align:left;letter-spacing:0;text-transform:none}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
+.hud-options-list :is(#muteMenu,#soundMenu){min-height:44px}
 .hud-options-list button:hover{background:#ecebd9}
 .hud-options-list #light{min-height:32px;margin-left:8px;padding:3px 8px;background:#fcf9ef;border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
 

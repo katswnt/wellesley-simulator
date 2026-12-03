@@ -45,18 +45,18 @@ export const carry=metres=>Math.max(.05,70/(70+Math.max(0,metres)));
 // tower is {x,z}. makeContext returns an AudioContext, and is called on the first ring
 // because a browser only starts sound from a click or key press.
 export function createCarillon({tower,makeContext}) {
-  let context=null,master=null,until=0,ringing=[];
+  let context=null,master=null,until=0,ringing=[],muted=false,level=carry(0);
   function stop() {
     if(!context)return;
     for(const node of ringing){try{node.disconnect();}catch{}}
-    ringing=[];until=0;
+    ringing=[];master=null;until=0;
   }
   function play(tune=americaTheBeautiful) {
     context??=makeContext();
     if(!context)return false;
     context.resume?.();
     stop();
-    master=context.createGain();master.gain.value=carry(0);master.connect(context.destination);
+    master=context.createGain();master.gain.value=muted?0:level;master.connect(context.destination);
     const bus=context.createGain();bus.connect(master);ringing=[bus,master];
     const start=context.currentTime+.15;
     for(const {hertz,at} of schedule(tune))strike(context,bus,hertz,start+at);
@@ -66,8 +66,13 @@ export function createCarillon({tower,makeContext}) {
   // Called each frame with the listener's place on the map.
   function hear(x,z) {
     if(!master||!context)return;
-    if(context.currentTime>until){stop();master=null;return;}
-    master.gain.setTargetAtTime(carry(Math.hypot(x-tower.x,z-tower.z)),context.currentTime,.25);
+    if(context.currentTime>until){stop();return;}
+    level=carry(Math.hypot(x-tower.x,z-tower.z));
+    if(!muted)master.gain.setTargetAtTime(level,context.currentTime,.25);
   }
-  return {play,stop,hear,get playing(){return Boolean(context&&until&&context.currentTime<until);}};
+  function setMuted(value) {
+    muted=value;
+    if(master)master.gain.setTargetAtTime(muted?0:level,context.currentTime,.02);
+  }
+  return {play,stop,hear,setMuted,get playing(){return Boolean(context&&until&&context.currentTime<until);}};
 }
