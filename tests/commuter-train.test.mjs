@@ -219,9 +219,11 @@ test('the train is drawn on the rails: locomotive to the west, lit lamps at the 
     return x/total;
   };
   for(let c=1;c<train.cars.length;c++)assert.ok(middle(train.cars[c])>middle(train.cars[c-1])+20,'each vehicle east of the one before');
+  const around=mesh.geometry.boundingSphere;
   for(let i=start;i<start+count;i++){
     const x=p[i*3],y=p[i*3+1],z=p[i*3+2];
     assert.ok(Number.isFinite(x+y+z));
+    assert.ok(Math.hypot(x-around.center.x,y-around.center.y,z-around.center.z)<around.radius,'inside the sphere it is culled by');
     assert.ok(off(line,x,z)<3.4,'within the loading gauge');
     assert.ok(Math.abs(Math.hypot(n[i*3],n[i*3+1],n[i*3+2])-1)<1e-3);
   }
@@ -260,6 +262,8 @@ test('two trains can meet at the station and still fit the budget',()=>{
   const meshes=scene.children.filter(child=>child.isMesh);
   assert.equal(scene.children.length,2);assert.equal(meshes.length,2);
   assert.deepEqual(rail.train.geometry.drawRange,{start:0,count:rail.train.geometry.attributes.position.count});
+  const reach=rail.train.geometry.boundingSphere,drawnAt=rail.train.geometry.attributes.position.array;
+  for(let i=0;i<drawnAt.length;i+=3)assert.ok(Math.hypot(drawnAt[i]-reach.center.x,drawnAt[i+1]-reach.center.y,drawnAt[i+2]-reach.center.z)<reach.radius,'both trains inside the sphere they are culled by');
   const drawn=triangles(rail.track)+triangles(rail.train);
   assert.ok(drawn<=15000,`${drawn} triangles`);
   // One train alone draws only its own half of the mesh.

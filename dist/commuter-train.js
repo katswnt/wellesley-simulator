@@ -375,8 +375,8 @@ export function addCommuterTrain(scene,{ground,deck=null,bounds=[-1020,-510,930,
     for(const [name,values,size] of [['position',new Float32Array(rest.length),3],['normal',new Float32Array(rest.length),3],['color',Float32Array.from(shell.color),3],['glow',Float32Array.from(shell.glow),4]])
       geometry.setAttribute(name,new T.BufferAttribute(values,size));
     geometry.attributes.position.setUsage(T.DynamicDrawUsage);geometry.attributes.normal.setUsage(T.DynamicDrawUsage);
-    // The trains never leave the line, so the line's own reach serves for culling.
-    geometry.boundingSphere=trackGeometry.boundingSphere.clone();geometry.boundingSphere.radius+=consist.length;
+    // Kept round the trains as they move, for culling.
+    geometry.boundingSphere=new T.Sphere();
     const material=new T.MeshLambertMaterial({vertexColors:true});
     material.onBeforeCompile=shader=>{
       cutAtEdge(shader,edge);
@@ -449,6 +449,9 @@ export function addCommuterTrain(scene,{ground,deck=null,bounds=[-1020,-510,930,
     // The two trains lie one after the other in the mesh, so either or both can be drawn.
     const split=trains[0].cars.at(-1).end,all=rest.length/3;
     mesh.geometry.setDrawRange(trains[0].showing?0:split,trains[0].showing?trains[1].showing?all:split:all-split);
+    const [a,b]=trains,one=a.showing?a:b,other=b.showing?b:a,around=mesh.geometry.boundingSphere;
+    around.center.set((one.x+other.x)/2,(one.y+other.y)/2+2,(one.z+other.z)/2);
+    around.radius=Math.hypot(one.x-other.x,one.y-other.y,one.z-other.z)/2+consist.length/2+6;
     mesh.visible=true;
   }
   // Coach windows and lamps show against the dusk and the dark; by day the lamps are only bright.
