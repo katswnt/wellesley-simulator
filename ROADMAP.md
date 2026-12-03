@@ -20,7 +20,7 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 - [x] Hazard Quad: collision follows the drawn facades (`dist/quad-plan.js`), so Beebe's Quad front is solid; Shafer wall gaps closed; Pomeroy pavilion face unhidden; the Cazenove and Pomeroy arcade is walkable.
 - [x] Arches and colonnades walkable wherever the fix is mechanical: 33 drawn openings pass a both-ways walk test (`tests/campus-passages.test.mjs`), including the Jewett colonnades and the Harambee, Weaver and Shakespeare porches.
 - [ ] Openings still closed: the Child Study Center portico (too shallow for the walker), and arches drawn as relief on a flat wall (Alumnae Hall, the music building's west face). Tower Court's north arch is filled by its statue and basin and stays closed.
-- [ ] Check the remaining 2D passage and turret collisions against 3D. Both maps already draw the Hazard Quad arcade piers and gate approach. The 2D walk also admits the Jewett colonnades and Wang entrance ramp.
+- [ ] Check the remaining 2D passage and turret collisions against 3D. The Hazard Quad turrets, flues, piers and Green–Founders jambs now share ground-level collision and clearance across both modes. All 14 tested routes stayed open in both directions (#49). Remaining passages outside those checks are still open for review.
 - [x] The lakeside walk west of Lake Waban no longer stands 2 m above the ground: an unmeasured bridge deck now covers only its water crossing.
 - [x] Shafer’s Quad walk-in follows the paved approach to the green doorway beside its turret.
 - [ ] Confirm the exact secondary accessible thresholds at Beebe and Shafer. Add windows to the newly drawn wing-end walls.
@@ -105,7 +105,7 @@ In order:
 
 - [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
 - [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
-- [ ] Wang Campus Center: the cantilevered roof and the canted bays.
+- [x] Wang Campus Center: the valley approach now shows the projecting folded eave and three angled glazed bays. The field-guide viewpoint faces the photographed elevation (#52).
 - [ ] Houghton Chapel: buttresses, window tracery and the gable-end window and door. Its notes entry wrongly says the steeple has no lantern; the simulator's view was hiding it. Move that viewpoint back. The north, west and east gable ends now have a traceried window over their doors, between stepped buttresses (`dist/houghton-steeple.js`). The flanks, the viewpoint and the notes entry are unchanged.
 - [ ] Galen Stone Tower: diamond brickwork and tracery panels on the parapet.
 - [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
@@ -122,7 +122,7 @@ In order:
 
 `node tools/exterior-checks.mjs` measures every College footprint on five counts and prints the table worst first. `tests/exterior-checks.test.mjs` pins today's numbers as ceilings, so a fix lowers a ceiling and nothing can get worse unnoticed. The readings below are inferred from the numbers and have not been confirmed by eye.
 
-- [ ] Wang Campus Center: the 3D walker can reach the recessed ground-storey walls beneath the overhang. Recheck remaining outlier rays and 2D movement against the ramp and piers.
+- [ ] Wang Campus Center: the east ramp and south undercroft now pass in both directions in both renderers, and the twelve piers block the walker (#52). Four of 563 wall probes still hit cladding before the collision boundary. Check those four against an identifiable ground view.
 - [ ] Shakespeare House: drawn about 1.5 m inside its collision outline on most sides.
 - [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
 - [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 34 window sills dip below the ground.
@@ -234,7 +234,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 ### Rough edges
 
-- [ ] The graphics quality choice is not saved between visits.
+- [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
 - [ ] Paving drawn over paving. Where walks, roads and a forecourt meet, each is drawn as its own strip, so wedges of one colour lie across another and the kerb of one path cuts through the next. Seen on the forecourt east of Clapp Library. Join the surfaces where they meet.
 - [ ] The sound button appears only on the atlas screen, and only above 700 px width.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)

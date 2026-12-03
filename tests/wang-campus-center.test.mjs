@@ -26,6 +26,13 @@ test('Wang retains the survey topology, corrects two undercroft returns and buil
     assert.deepEqual(positions.slice(i*3,i*3+3),[x,corrected,z]);
   }
   assert.ok(scene.getObjectByName('Wang Campus Center slate and copper cladding'));
+  const west=wangEdge(22),trim=batches.trim.pos;
+  let outerEave=false;
+  for(let i=0;i<trim.length;i+=3){
+    const [station,out]=west.station(trim[i],trim[i+2]);
+    if(station>0&&station<west.l&&out>2.4&&trim[i+1]>51)outerEave=true;
+  }
+  assert.ok(outerEave,'the west roof projects beyond the upper glazing');
   const glass=scene.getObjectByName('Wang Campus Center curtain walls');
   assert.equal(glass.material.transparent,true);
   assert.ok(glass.material.opacity<.60&&glass.material.opacity>.25);
@@ -90,20 +97,22 @@ test('a walker steps under the Wang overhang and stops at the drawn ground-store
     const [x,z]=e.at(t,3);
     return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,.5))+1.2,z,-e.nx,-e.nz,12)};
   };
-  for(const [i,part] of [[0,.5],[1,.62],[2,.4],[3,.5],[5,.5],[6,.6],[8,.6],[9,.6],[11,.5],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[22,.6],[24,.5]]){
+  for(const [i,part] of [[0,.5],[1,.62],[2,.4],[3,.5],[4,.5],[5,.5],[6,.6],[8,.6],[9,.6],[10,.5],[11,.5],[12,.5],[13,.32],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[21,.8],[22,.6],[23,.7],[24,.5]]){
     const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part);
     assert.ok(Math.abs(wall-3-wangSetback(i))<.03,`edge ${i} is drawn ${wall-3} m inside the outline`);
     assert.ok(wall-stopped>.25&&wall-stopped<.45,`edge ${i}: stopped ${wall-stopped} m short of the drawn wall`);
   }
-  // Under the south prow the walking outline is still the roof edge.
+  // The deep recess under the south prow is bounded by the glazing.
   const prow=wangEdge(16);
-  assert.ok(Math.abs(walk(prow,prow.l*.5).stopped-2.65)<.06);
+  const {stopped,wall}=walk(prow,prow.l*.5);
+  assert.ok(Math.abs(wall-8.15)<.05);
+  assert.ok(wall-stopped>.25&&wall-stopped<.45);
   // The covered strip is walked, not planted, and the piers in it are solid.
   const [x,z]=wangEdge(1).at(11.3,-.5);
   assert.equal(wangUndercroft(x,z),true);
   assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),true);
   assert.equal(rules.rooted(x,z,0),true);
-  assert.equal(wangPiers.length,9);
+  assert.equal(wangPiers.length,12);
   for(const [px,pz] of wangPiers)assert.equal(rules.canTraverse(px,pz,rules.hAt(px,pz)),false);
   // The map keeps the roof outline.
   assert.equal(geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center').poly.length,25);
@@ -124,4 +133,32 @@ test('the east doors stand in a wall across the head of the ramp with a clear la
   while(reach<8&&rules.canTraverse(start[0]+inward[0]*(reach+.05),start[1]+inward[1]*(reach+.05),sill))reach+=.05;
   assert.ok(Math.abs(reach-back)<.08,`walked ${reach} m`);
   assert.ok(Math.hypot(origin[0]+249.88,origin[1]+145.47)<.25);
+});
+
+test('3D movement clears the ramp and recessed south front in both directions',()=>{
+  const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z)),edge=wangEdge(16);
+  const routes=[wangRamp.map(([x,,z])=>[x,z]),[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
+  for(const route of routes)for(const points of [route,route.slice().reverse()]){
+    for(let i=1;i<points.length;i++){
+      const [ax,az]=points[i-1],[bx,bz]=points[i],steps=Math.ceil(Math.hypot(bx-ax,bz-az)/.12);
+      let feet=rules.hAt(ax,az);
+      for(let j=1;j<=steps;j++){
+        const t=j/steps,x=ax+(bx-ax)*t,z=az+(bz-az)*t;
+        assert.ok(rules.canTraverse(x,z,feet),'blocked at '+[x,z]);
+        feet=rules.hAt(x,z);
+      }
+    }
+  }
+});
+
+test('west glazing angles out on both occupied levels',()=>{
+  const edge=wangEdge(22),cast=drawnWang();
+  const depth=(fraction,height)=>{
+    const [x,z]=edge.at(fraction*edge.l,4);
+    return 4-cast(x,height,z,-edge.nx,-edge.nz,8);
+  };
+  for(const h of [44.7,48.2]){
+    assert.ok(depth(.72,h)>.90);
+    assert.ok(depth(.72,h)-depth(.26,h)>.8);
+  }
 });

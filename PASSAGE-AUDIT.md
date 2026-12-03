@@ -30,7 +30,7 @@ The table above starts from mapped ways. A second inventory starts from the mode
 | Jewett Arts Center | The passage beneath the gallery bridge | Open before and after. |
 | Jewett Arts Center, art wing | The overhang on all four sides: nine bays between the cross columns, both colonnades from end to end behind the columns, and both end overhangs | Closed by the footprint before. Open now. The columns, the set-back glazing and the bridge pier stay solid. |
 | Pendleton West | Two crossings beneath the Arts Passage bridge | Open before and after. |
-| Wang Campus Center | The east ramp to the door | Open before and after. |
+| Wang Campus Center | The east ramp to the door and the undercroft below the south prow | Both walks reach the east threshold and return. The south front admits walking beneath the roof to the recessed glazing. The prow, stair-canopy and side piers stop the walker. |
 | Nehoiden Golf House | The porch, from the lawn and from end to end | Open before and after. |
 | Harambee House | The four-column portico, 1.28 m deep | Closed before. Open now, between the columns, to the rear wall. |
 | Weaver House | The entrance porch between its cheek walls | Closed before. Open now, on the drawn platform 17 cm above the ground. |
@@ -41,7 +41,6 @@ These are drawn but stay closed:
 | Structure | What is drawn | Reason |
 | --- | --- | --- |
 | Tower Court, north arch of the porte cochère | An open pointed arch facing College Road | The stone figure and its basin fill the arch from jamb to jamb. The test keeps it closed. |
-| Wang Campus Center | The ground storey is set back 1.05 to 1.65 m beneath the upper floors on every side, and 5.15 m beneath the south prow, with slender piers | Not registered. The prow meets the southwest entrance stair and landing, and that junction needs its own survey of walls and levels. |
 | Child Study Center | A two-column portico 0.61 m deep | Too shallow for a walker with the 35 cm clearance kept at walls. |
 | Alumnae Hall, the music building, Green Hall doors, Founders entry | Arches modeled as relief on a flat wall | No void is drawn behind them. |
 | Faculty houses, Acorns House, Continuing Education | Porches and canopies that project beyond the footprint | Already open ground. No record is needed. |

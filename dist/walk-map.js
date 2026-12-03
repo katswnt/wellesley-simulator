@@ -41,7 +41,7 @@ import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorch
 import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha-site.js';
 import {continuingEducationColumns} from './continuing-education-site.js';
 import {buildWaterQuery,waterSpeed} from './swimming.js';
-import {jewettPassage,porchPassage,wangApproachPassage} from './campus-passages.js';
+import {jewettPassage,porchPassage,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const TAU = 2 * Math.PI;
@@ -134,6 +134,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const zetaSteps=zetaTreadLines.map(points=>makePath(points,false));
   const zetaLanding=makePath([zetaPoint(-.18,-1.55),zetaPoint(8.74,-1.55),zetaPoint(8.74,-.01),zetaPoint(-.18,-.01)]);
   const zetaWalk=makePath(zetaPath);
+  const wangOutline=buildings.find(b=>b.name==='Lulu Chow Wang Campus Center');
+  const wangLower=makePath(wangGroundStorey),wangPierPlans=wangBlocks.map(b=>makePath(b.poly));
+  const wangRampPlan=makePath([...wangDeck.map(pair=>pair[0]),...wangDeck.map(pair=>pair[1]).reverse()].map(([x,,z])=>[x,z]));
   const garageBays=garageEntryMap.map(poly=>feature({poly}));
   const garageApron=feature({poly:garageEntryApron});
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
@@ -173,6 +176,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz){
+    if(wangPierAt(px,pz))return false;
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!jewettStairBarrier(px,pz)&&!foundersTerraceRailAt(px,pz)&&!towerLakeBarrier(()=>0,px,pz)&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
@@ -182,7 +186,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       !(shape.name==='Jewett Arts Center'&&jewettPassage(px,pz))&&
       !(shape.name==='Green Hall and Founders Hall'&&drive.canPass(px,pz))&&
       !(shape.name==='Tower Court / Claflin Hall / Severance Hall'&&towerPassages.canPass(px,pz))&&
-      !(shape.name==='Lulu Chow Wang Campus Center'&&wangApproachPassage(px,pz)));
+      !(shape.name==='Lulu Chow Wang Campus Center'&&(wangApproachPassage(px,pz)||wangUndercroft(px,pz))));
   }
   function dryAt(px,pz){return openAt(px,pz)&&!waterAt(px,pz);}
   function findSpawn(px,pz){
@@ -424,6 +428,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     ctx.lineJoin='round';ctx.lineCap='round';
     const roads=paths.filter(visible),houses=buildings.filter(b=>present(b)&&visible(b));
     drawTopography(p,visible,roads,houses);
+    if(wangOutline&&visible(wangOutline)){
+      ctx.fillStyle=p.road;ctx.fill(wangOutline.path);
+      ctx.fillStyle=p.roof;ctx.fill(wangLower);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.25;ctx.stroke(wangLower);
+      ctx.fillStyle=p.road;ctx.fill(wangRampPlan);ctx.stroke(wangRampPlan);
+      ctx.fillStyle=p.ink;
+      for(const pier of wangPierPlans)ctx.fill(pier);
+    }
     // Show the same roof projection and gateway posts used by the 3D walk.
     if(Math.abs(camX-600)<clipRadius&&Math.abs(camZ-241)<clipRadius){
       for(const outline of [eastLodgePorchOutline,eastLodgeBayOutline]){

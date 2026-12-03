@@ -2,7 +2,7 @@
 // georeferenced vertices; the tilted light collectors are part of that surface.
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
-import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide} from './campus-passages.js';
+import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers} from './campus-passages.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
 const copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
@@ -99,20 +99,20 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       batch.quad(at(left,Math.min(low,L),depth),at(right,Math.min(low,R),depth),at(right,R,depth),at(left,L,depth),color,
         [[left/3.8,Math.min(low,L)/2.3],[right/3.8,Math.min(low,R)/2.3],[right/3.8,R/2.3],[left/3.8,L/2.3]]);
     }
-    function glass(left,right,low,high,depth,lit,wide=false){
+    function glass(left,right,low,high,depth,lit,wide=false,backed=true){
       if(high<=low||right<=left)return;
       const n=Math.max(1,Math.round((right-left)/(wide?2.18:1.50))),step=(right-left)/n;
       const palette=lit?clear:interior;
       const rear=depth-(high-low>2.1?3.8:2.30);
-      reveal(left,right,low,rear,depth,'#8e7767');
-      reveal(left,right,high,rear,depth,'#ded9ca');
+      if(backed)reveal(left,right,low,rear,depth,'#8e7767');
+      if(backed)reveal(left,right,high,rear,depth,'#ded9ca');
       for(let k=0;k<n;k++){
         const t=left+k*step,r=t+step;
         const tint=palette[(k+index*3+(lit?1:3))%palette.length];
         panel(panes,t,r,low,high,depth,tint);
         const rooms=['#827969','#c1b5a0','#72695d','#a69882','#7a827a','#b5a48a'];
-        panel(modernWall,t,r,low,high,rear,rooms[(index+k)%rooms.length]);
-        if(k%3===0)panel(trim,t+.18,t+.34,low,high,rear+.22,'#bfab8d');
+        if(backed)panel(modernWall,t,r,low,high,rear,rooms[(index+k)%rooms.length]);
+        if(backed&&k%3===0)panel(trim,t+.18,t+.34,low,high,rear+.22,'#bfab8d');
         panel(trim,t,t+.060,low,high,depth+.03,bronze);
         const h=Math.min(high,low+Math.min(2.6,(high-low)*.76));
         if(h<high-.22)panel(trim,t,r,h-.035,h+.035,depth+.03,bronze);
@@ -136,6 +136,45 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
   for(const [i,e] of edges.entries()){
     const f=facade(e,i),l=f.l;
     const west=i>=17&&i<=23,valley=i>=9&&i<=16;
+    // Valley eave in the architects’ west photograph. The existing survey
+    // sets the heel elevations. Miter adjacent folds at the footprint corners.
+    if(west){
+      const corner=j=>{
+        const prev=wangEdge(j-1),next=wangEdge(j);
+        const depth=[0,1.45,2.05,1.9,2.45,2.65,2.55,0][j-17];
+        const scale=depth/(1+prev.nx*next.nx+prev.nz*next.nz);
+        return [(prev.nx+next.nx)*scale,(prev.nz+next.nz)*scale,depth*.19];
+      };
+      const a=corner(i),b=corner(i+1);
+      const tip=(t,h)=>{
+        const p=f.at(t,h),u=t/l;
+        return [p[0]+a[0]*(1-u)+b[0]*u,h+a[2]*(1-u)+b[2]*u,p[2]+a[1]*(1-u)+b[1]*u];
+      };
+      for(let j=1;j<f.samples.length;j++){
+        const [t,A]=f.samples[j-1],[r,B]=f.samples[j];
+        trim.quad(f.at(t,A),f.at(r,B),tip(r,B),tip(t,A),'#b9b4a8');
+        trim.quad(f.at(t,A-.22),f.at(r,B-.22),tip(r,B-.22),tip(t,A-.22),soffit);
+        trim.quad(tip(t,A-.22),tip(r,B-.22),tip(r,B),tip(t,A),bronze);
+      }
+    }
+    // The west dining bays step out obliquely, with a glazed short return
+    // and a sloping opaque underside. Keep them above pedestrian clearance.
+    const bayEdge=i===17||i===19||i===22;
+    function windowBand(start,end,lo,hi,depth){
+      if(!bayEdge){f.glass(start,end,lo,hi,depth,true,west);return;}
+      const left=start+(end-start)*.12,right=start+(end-start)*.88;
+      f.glass(start,left,lo,hi,depth,true,true);
+      f.glass(right,end,lo,hi,depth,true,true);
+      const a=f.at(left,lo,depth),b=f.at(right,lo,1.33),c=f.at(right,lo,depth);
+      f.panel(modernWall,left,right,lo,hi,depth-1.1,interior[0]);
+      for(const [p,q] of [[a,b],[b,c]]){
+        const dx=q[0]-p[0],dz=q[2]-p[2],length=Math.hypot(dx,dz);
+        const bay=facade({a:[p[0],p[2]],ux:dx/length,uz:dz/length,l:length,samples:[[0,hi],[length,hi]]},i);
+        bay.glass(0,length,lo,hi,0,true,true,false);
+      }
+      trim.tri(a,b,[c[0],lo-.44,c[2]],soffit);
+      trim.tri([a[0],hi,a[2]],[b[0],hi,b[2]],[c[0],hi,c[2]],oxide);
+    }
     // Edge 7 is open over the ramp but for a flush shingled stub at its west end.
     const recess=i===7?-.18:-wangSetback(i);
     const floor=Math.min(ground(...e.a),ground(...ring[(i+1)%ring.length]))-.42;
@@ -143,13 +182,14 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     if(i===16){
       // The blunt south prow projects several metres beyond the lower glazing.
       // The white soffit and slender dark piers are visible from Alumnae Valley.
-      const back=-5.15,lid=49.42;
-      f.panel(skin,0,l,floor,40.28,back,oxide);
-      f.glass(0,l,40.28,42.37,back,false);
-      f.panel(skin,0,l,42.37,43.19,back,oxide);
-      f.glass(0,l,43.19,46.12,back+.22,false,true);
-      f.panel(skin,0,l,46.12,46.59,back+.22,bronze);
-      f.glass(0,l,46.59,lid,back+.22,false,true);
+      const back=-wangProwDepth,lid=49.42;
+      const [start,end]=wangProwFront.map(p=>(p[0]-e.a[0])*e.ux+(p[1]-e.a[1])*e.uz);
+      f.panel(skin,start,end,floor,40.28,back,oxide);
+      f.glass(start,end,40.28,42.37,back,false);
+      f.panel(skin,start,end,42.37,43.19,back,oxide);
+      f.glass(start,end,43.19,46.12,back+.22,false,true);
+      f.panel(skin,start,end,46.12,46.59,back+.22,bronze);
+      f.glass(start,end,46.59,lid,back+.22,false,true);
       f.reveal(0,l,lid,back,.18,'#dedbce');
       f.panel(skin,0,l,lid,lid+.30,.15,oxide);
       for(let k=1;k<f.samples.length;k++){
@@ -157,9 +197,6 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
         f.panel(skin,left,right,lid+.30,80,.13,'#8c706c');
         const a=f.top(left),b=f.top(right);
         trim.quad(f.at(left,a-.22,.18),f.at(right,b-.22,.18),f.at(right,b+.02,.18),f.at(left,a+.02,.18),bronze);
-      }
-      for(const k of [.08,.91]){
-        const [x,,z]=f.at(k*l,0,-.70);pier(x,z,ground(x,z)-.12,lid,.24);
       }
       continue;
     }
@@ -169,15 +206,17 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     // terminates in a recessed entrance; its doorway is modelled separately.
     const firstLow=i===15?l:i===8?entrance.jamb:i===17?wangProwSide:0,to=i===7?entrance.stub:l;
     if((i===15||i===17)&&firstLow>0){
-      f.panel(skin,0,firstLow,floor,40.32,-3.85,oxide);
-      f.glass(0,firstLow,40.32,45.36,-3.85,false,true);
-      f.panel(skin,0,firstLow,45.36,46.06,-3.85,bronze);
-      f.glass(0,firstLow,46.06,49.42,-3.85,false,true);
+      const [a0,b0]=wangProwFlanks[i===15?0:1],dx=b0[0]-a0[0],dz=b0[1]-a0[1],length=Math.hypot(dx,dz);
+      const flank=facade({a:a0,ux:dx/length,uz:dz/length,l:length,samples:[[0,49.42],[length,49.42]]},i);
+      flank.panel(skin,0,length,floor,40.32,0,oxide);
+      flank.glass(0,length,40.32,45.36,0,false,true);
+      flank.panel(skin,0,length,45.36,46.06,0,bronze);
+      flank.glass(0,length,46.06,49.42,0,false,true);
       f.reveal(0,firstLow,49.42,-3.85,.06,'#dedbce');
       // The exterior photograph shows the tapered support below the side glazing.
       const a=f.at(.10,49.43,-.17),b=f.at(firstLow,46.64,-.17),c=f.at(firstLow,49.43,-.17);
       skin.tri(a,b,c,'#8d736e',[[0,1],[firstLow/3.8,0],[firstLow/3.8,1]]);
-      f.endReturn(firstLow,floor,49.42,-3.85,oxide);
+      if(i===17)f.endReturn(firstLow,floor,49.42,-3.85,oxide);
     }
     if(glassLow){
       const lo=west?40.43:40.77;
@@ -186,7 +225,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     }else f.panel(skin,firstLow,to,floor,42.52,recess,side?'#827d7b':oxide);
     f.reveal(firstLow,to,42.52,recess,-.19,soffit);
     f.panel(skin,firstLow,to,42.51,43.22,-.18,west?'#726968':copper);
-    if(glassMid)f.glass(firstLow,to,43.21,46.10,-.24,true,west);
+    if(glassMid)windowBand(firstLow,to,43.21,46.10,-.24);
     else if(i===0||i===2||i===24){
       f.panel(skin,firstLow,to,43.21,46.1,-.21,slate);
       if(l>8)f.glass(l*.22,l*.72,44.35,45.68,-.19,false);
@@ -196,7 +235,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     f.panel(skin,i===7||i===8?0:firstLow,l,46.1,46.66,.042,oxide);
     const upperGlazing=west||i===5||i===6||i===7||i===8||i===11||i===14||i===15||i===16||i===1;
     if(upperGlazing){
-      f.glass(i===15||i===17?firstLow:0,l,46.65,49.87,-.42,true,true);
+      if(bayEdge)windowBand(firstLow,l,46.65,49.87,-.42);
+      else f.glass(i===15||i===17?firstLow:0,l,46.65,49.87,-.42,true,true);
       f.reveal(0,l,49.87,-.42,.10,soffit);
     }else f.panel(skin,0,l,46.65,49.87,-.04,slate);
     f.panel(skin,0,l,49.87,50.35,.10,oxideEnd?copper:slate);
@@ -215,14 +255,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
     }
     // Nothing returns across the ramp landing at the corner of edges 7 and 8.
-    if(i!==7){f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
-    if((i===6||i===9||i===16||i===22||i===1)&&l>6){
-      const n=Math.max(2,Math.round(l/6.5));
-      for(let k=0;k<n;k++){
-        const [x,,z]=f.at((k+.45)*l/n,0,-.35);
-        pier(x,z,ground(x,z)-.1,42.55,.21);
-      }
-    }
+    if(i!==7&&i!==15){if(i!==17)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
   }
   function pier(x,z,low,high,radius){
     for(let j=0;j<8;j++){
@@ -335,7 +368,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       trim.tri(...[canopy[0],a,b].map(p=>[p[0],p[1]-.86,p[2]]),soffit);
     }
   }
-  pier(-285.72,-123.95,ground(-285.72,-123.95),45.32,.135);
+  for(const [x,z,radius,head] of wangPiers)pier(x,z,ground(x,z)-.12,head,radius);
 
   const mesh=skin.mesh(scene,slateTexture());
   if(mesh)mesh.name='Wang Campus Center slate and copper cladding';

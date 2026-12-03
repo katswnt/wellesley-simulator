@@ -56,6 +56,8 @@ const featured={
 // Camera stations checked against identified photographs from the public-facing
 // approach. The last value is the first-person pitch at normal walking height.
 const stations={
+  // Across Alumnae Valley, facing the stepped west glazing and folded eave.
+  'campus-center':[-328,-115,-292,-147,-.19],
   // Existing reviewed stations retained when regenerating the full lookout table.
   'french-house':[698.7,564.9,686.88,567.57,-.09],
   'green-hall':[-52,-8,16.6,22,-.2],
