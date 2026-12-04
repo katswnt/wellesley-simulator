@@ -247,10 +247,14 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       if(len<2.15)continue;
       const bays=Math.max(1,Math.round(len/(main?6.85:4.45))),spacing=len/bays;
       for(let j=0;j<bays;j++){
-        const t=(j+.5)*spacing;
+        const t=(j+.5)*spacing,w=Math.min(spacing*.72,main?3.65:2);
+        // Storeys hang from the surveyed eave, so where the hill rises along a wing the lowest one runs
+        // into it. A bay has a window only where the stone sill clears the ground at both jambs: the
+        // rule this replaces read the 15 m grid at the bay's middle and let a pane stand 1.85 m deep.
+        // What the real base has at those bays (blank plinth, areaway, short light) is not photographed.
+        const soil=Math.max(...[t-w/2,t,t+w/2].map(s=>ground(a[0]+dx*s/len,a[1]+dz*s/len)))+.105;
         for(let y=groundFloor+.68;y+1.55<e-.22;y+=main?3.32:3.25){
-          if(y+1.85<ground(...[a[0]+dx*t/len,a[1]+dz*t/len]))continue;
-          const w=Math.min(spacing*.72,main?3.65:2);
+          if(y<soil)continue;
           if(!interior&&claflinArches.windowOverlap(i,t,y,w))continue;
           f.window(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair');
         }
@@ -599,7 +603,8 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
         f.at(t,crown+.34,.28),f.at(t+side*(half+.38),shoulder+.1,.28)],stone);
     }
   }
-  pointedEntrance(face(-34.3,43.94,1,0,0,1),.9,ground(-33.4,44.3),1.95);
+  // The lawn falls across this doorway: its threshold stands on the higher jamb's ground, not the middle's.
+  pointedEntrance(face(-34.3,43.94,1,0,0,1),.9,Math.max(...[-34.38,-33.4,-32.42].map(u=>ground(u,44.3))),1.95);
   // The eastern ranges of Severance rise behind the green in steps. Paired
   // chimney flues at the cross-wing mark the break to the lower north range.
   chimneyStack(57.0,12.78,60.09,1.92);

@@ -81,14 +81,6 @@
  },
  {
   "source": "sills",
-  "building": "Tower Court / Claflin Hall / Severance Hall",
-  "x": -223.4,
-  "z": 43.3,
-  "within": 40,
-  "reason": "Older than the surveyed ground: 34 sills were buried on the 15 m grid, 35 are now."
- },
- {
-  "source": "sills",
   "building": "Jewett Arts Center",
   "x": -92.5,
   "z": -96.9,
