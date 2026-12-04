@@ -231,11 +231,12 @@ test('another visitor is drawn in their outfit, on the bicycle, and fades when t
   assert.equal(page.visitors.stats.peers,0);
 });
 
-test('the feature is off and silent until a room address is configured',async()=>{
+test('the room is joined only when configured, from a page it would let in, and named in the policy',async()=>{
   const [config,app,html,policy]=await Promise.all(['../dist/visitors-config.js','../dist/app.js','../dist/index.html','../vercel.json'].map(p=>readFile(here+'/'+p,'utf8')));
   const address=config.match(/visitorsAddress='([^']*)'/)[1];
-  assert.match(app,/if\(!visitorsAddress\|\|fallback/);
-  assert.match(app,/\$\('visitorsMenu'\)\.hidden=!visitorsAddress/);
+  assert.match(app,/const visitorsRoom=visitorsAddress&&\(location\.protocol==='https:'\|\|!visitorsAddress\.startsWith\('wss:'\)\)/,'a secure room is joined only from a secure page');
+  assert.match(app,/if\(!visitorsRoom\|\|fallback/);
+  assert.match(app,/\$\('visitorsMenu'\)\.hidden=!visitorsRoom/);
   assert.match(html,/<button id="visitorsMenu" type="button" aria-pressed="true" hidden>Other visitors/);
   // The room's address is the one connection this feature adds, in both copies of the policy.
   const header=JSON.parse(policy).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;

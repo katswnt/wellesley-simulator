@@ -592,6 +592,9 @@ sizeArt();
 // Other visitors, drawn as explorers in their own outfits. Off entirely, with no request made and
 // the Menu control hidden, until a room address is configured. The room is joined on the first
 // walk in 3D, never from the title screen, and the choice is kept like the other Menu choices.
+// The deployed room lets in only this site's own https pages, so a page served over plain http
+// (a local preview) does not knock on its door and earn a refusal in the console.
+const visitorsRoom=visitorsAddress&&(location.protocol==='https:'||!visitorsAddress.startsWith('wss:'))?visitorsAddress:'';
 const visitorsKey='wellesley.visitors';
 let visitorsOn=true;
 try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';}catch{}
@@ -600,16 +603,16 @@ function showVisitors(){
   $('visitorsStatus').textContent=visitorsOn?'On':'Off';
 }
 async function startVisitors(){
-  if(!visitorsAddress||fallback||!game?.groundAt||visitors||visitorsLoading)return;
+  if(!visitorsRoom||fallback||!game?.groundAt||visitors||visitorsLoading)return;
   visitorsLoading=true;
   try{
     const {createVisitors}=await import('./visitors.js');
-    visitors=createVisitors({address:visitorsAddress,scene:world.scene,ground:game.groundAt,calm:()=>reducedMotion.matches});
+    visitors=createVisitors({address:visitorsRoom,scene:world.scene,ground:game.groundAt,calm:()=>reducedMotion.matches});
     visitors.setPresent(visibleScreen()==='play');visitors.setEnabled(visitorsOn);
   }catch(e){console.warn('Other visitors unavailable',e);}
   finally{visitorsLoading=false;}
 }
-$('visitorsMenu').hidden=!visitorsAddress;
+$('visitorsMenu').hidden=!visitorsRoom;
 $('visitorsMenu').onclick=()=>{
   visitorsOn=!visitorsOn;
   try{localStorage.setItem(visitorsKey,visitorsOn?'on':'off');}catch{}
