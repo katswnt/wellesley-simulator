@@ -1,3 +1,4 @@
+import {addKeohaneDoor} from './keohane-door.js';
 import {triangles} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {createPavementSurface} from './path-surface.js';
@@ -156,7 +157,7 @@ function furnishSteps(batch,steps,ground){
   }
 }
 
-export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,doors}){
+export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,doors,bricks,roofs}){
   if(building.name!=='Keohane Sports Center'||building.poly.length!==23||building.holes?.[0]?.length!==28)return null;
   const batches=[modernWall,trim,plainWindows,doors],offsets=batches.map(b=>b.pos.length);
   return ()=>{
@@ -164,8 +165,9 @@ export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,
     const edge=(r,i)=>[r[i],r[(i+1)%r.length]],outside=building.poly,court=building.holes[0];
     furnishBridge(trim,keohaneBridges[0],[edge(outside,16),edge(court,10)],ground);
     furnishBridge(trim,keohaneBridges[1],[edge(outside,10),edge(court,16)],ground);
-    const {paving,steps}=createKeohaneFloor(ground,court);
+    const {paving,steps,height}=createKeohaneFloor(ground,court);
     for(const [a,b,c] of paving)trim.tri(a,b,c,'#aba398');
     furnishSteps(trim,steps,ground);
+    addKeohaneDoor({bricks,trim,roofs,doors},(x,z)=>height(x,z)??ground(x,z));
   };
 }

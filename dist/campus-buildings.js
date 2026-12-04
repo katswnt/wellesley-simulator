@@ -226,7 +226,7 @@ export function buildCampus(scene,geo,hAt) {
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     if(index===48)addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);
-    const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors});
+    const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors,bricks,roofs});
     const peaceFloor=chapel?peacePlazaThreshold(hAt):null;
     if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f',
       chapel?(a,b)=>cutPeacePlazaWall(a,b,wall,trim,base,'#e7e2cd',peaceFloor):null);

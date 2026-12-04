@@ -6,6 +6,7 @@ import {dowerPorch,dowerPorchPoint,dowerPorchPaving} from './dower-porch-site.js
 import {foundersTerraceEntrance} from './campus-stairs.js';
 import {cornerEntrances} from './quad-corner-porches.js';
 import {lakeHousePortal} from './lake-house-entry-site.js';
+import {keohaneDoor2} from './keohane-door-site.js';
 import {greenQuadPoint} from './green-quad-entry.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
@@ -13,6 +14,7 @@ import {greenQuadPoint} from './green-quad-entry.js';
 // arrival are [east,south] metres in the shared map reference frame. College
 // ramp pins remain separate entrances; one building can be entered from either.
 export const modeledEntrances=[
+  {buildingId:'keohane-sports-center',...keohaneDoor2},
   {buildingId:'dower-orchard',door:dowerPorchPoint(dowerPorch.center,0),arrival:dowerPorchPoint(dowerPorch.center,3.6),approachLabel:'Walk in by the front porch',approachOwns:dowerPorchPaving},
   cornerEntrances[1],
   {buildingId:'lake-house',...lakeHousePortal},
