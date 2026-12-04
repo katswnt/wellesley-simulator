@@ -97,9 +97,13 @@ campusStairs.push(foundersTerraceTurn,foundersTerraceDoorStair);
 const terraceStations=[[-1.55,84,42.29],[-4,86,42.33],[-15,80,43.60],[-23,77,43.63],[-39,71,43.62],[-50,67,43.60]];
 export const foundersTerraceWalks=terraceStations.slice(1).map(([x,z,y],i)=>{
   const [sx,sz,sy]=terraceStations[i],length=Math.hypot(x-sx,z-sz);
-  return flight('Founders Terrace bluestone walk '+(i+1),sx,sz,x-sx,z-sz,2.7,[
-    [-.42,sy,0],[length+.42,y,0]
-  ],{cut:true,surface:'#a5a6a3',sides:'#858780'});
+  // Finish the western slab against the existing ground over its last two
+  // metres. This is an edge transition, not a new route to the lower Dell.
+  const rows=i===terraceStations.length-2
+    ? [[-.42,sy,0],[length-1.58,sy+(y-sy)*(length-1.16)/(length+.84),0],[length+.42,null,0]]
+    : [[-.42,sy,0],[length+.42,y,0]];
+  return flight('Founders Terrace bluestone walk '+(i+1),sx,sz,x-sx,z-sz,2.7,rows,
+    {cut:true,surface:'#a5a6a3',sides:'#858780'});
 });
 campusStairs.push(...foundersTerraceWalks);
 // The owner's paired winter photographs look from Tower Court toward Lake

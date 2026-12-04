@@ -2,14 +2,16 @@ import * as T from './vendor/three.module.min.js';
 import {Batch,contains} from './landscape-kit.js';
 import {arc,block,drape,stripe} from './draped-surface.js';
 import {sportGrounds} from './sport-grounds.js';
+import {fenceGates,fenceRuns,gate} from './sport-ground-site.js';
 
 // Courts and pitch markings laid on the ground as OpenStreetMap maps them.
 // The outlines are mapped. The markings inside them follow each sport's rules,
 // in metres: ITF Rules of Tennis, IFAB Laws of the Game, NCAA softball rules.
 export const tennis={singles:1.372,service:6.401,line:.05,baseline:.1,postOut:.914,postHeight:1.07,netCentre:.914};
-export const soccer={line:.12,circle:9.15,goalWidth:7.32,goalHeight:2.44,penalty:16.5,goalArea:5.5,mark:11,corner:1};
+export const soccer={line:.12,circle:9.15,goalWidth:7.32,goalHeight:2.44,goalDepth:2,penalty:16.5,goalArea:5.5,mark:11,corner:1};
 export const softball={base:18.29,pitch:13.11,skin:19.81,line:.08,baseSize:.38};
-// OSM tags the fences but not their height. Three metres is usual round courts: to be confirmed by the owner.
+// OSM tags the fences but not their height or their gates. Three metres is usual round courts,
+// and sport-ground-site.js says where the gates are: both to be confirmed by the owner.
 export const fenceHeight=3.05;
 export const courtLifts={apron:.04,court:.07,line:.085,track:.04,trackLine:.055};
 
@@ -21,6 +23,17 @@ export function courtFrame(poly) {
   const [p,q,r]=ab>=bc?[a,b,c]:[b,c,poly[3]],length=Math.max(ab,bc),width=Math.min(ab,bc);
   const along=[(q[0]-p[0])/length,(q[1]-p[1])/length],across=[(r[0]-q[0])/width,(r[1]-q[1])/width];
   return {centre,along,across,length,width,at:(u,v)=>[centre[0]+along[0]*u+across[0]*v,centre[1]+along[1]*u+across[1]*v]};
+}
+
+// A net from post to post, and each goal as its mouth and the back of its net: the
+// plan the courts are drawn from and the plan a walker is stopped by.
+export function netLine(poly) {
+  const {at,width}=courtFrame(poly),reach=width/2+tennis.postOut;
+  return [at(0,-reach),at(0,reach)];
+}
+export function goalSites(poly) {
+  const {at,length}=courtFrame(poly),l=length/2,post=soccer.goalWidth/2;
+  return [-1,1].map(end=>({mouth:[-1,1].map(side=>at(end*l,side*post)),back:[-1,1].map(side=>at(end*(l+soccer.goalDepth),side*post))}));
 }
 
 function tennisCourt(solid,veil,height,poly) {
@@ -52,18 +65,26 @@ function tennisCourt(solid,veil,height,poly) {
 }
 
 function fence(solid,veil,height,poly) {
-  const n=poly.length,post='#3f4a43';
-  for(let i=0;i<n;i++) {
-    const a=poly[i],b=poly[(i+1)%n],length=Math.hypot(b[0]-a[0],b[1]-a[1]),spans=Math.max(1,Math.round(length/3));
+  const post='#3f4a43';
+  const rail=(p,q,py,qy,low,high)=>solid.quad([p[0],py+low,p[1]],[q[0],qy+low,q[1]],[q[0],qy+high,q[1]],[p[0],py+high,p[1]],post);
+  const mesh=(p,q,py,qy,low)=>veil.quad([p[0],py+low,p[1]],[q[0],qy+low,q[1]],[q[0],qy+fenceHeight-.05,q[1]],[p[0],py+fenceHeight-.05,p[1]],'#56635b');
+  for(const [a,b] of fenceRuns(poly)) {
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),spans=Math.max(1,Math.round(length/3));
     const yaw=Math.atan2(b[1]-a[1],b[0]-a[0]);
     for(let s=0;s<spans;s++) {
       const p=[a[0]+(b[0]-a[0])*s/spans,a[1]+(b[1]-a[1])*s/spans],q=[a[0]+(b[0]-a[0])*(s+1)/spans,a[1]+(b[1]-a[1])*(s+1)/spans];
       const py=height(...p),qy=height(...q);
       block(solid,[p[0],py,p[1]],[.07,fenceHeight,.07],post,yaw);
-      for(const [low,high] of [[fenceHeight-.05,fenceHeight],[.06,.1]])
-        solid.quad([p[0],py+low,p[1]],[q[0],qy+low,q[1]],[q[0],qy+high,q[1]],[p[0],py+high,p[1]],post);
-      veil.quad([p[0],py+.1,p[1]],[q[0],qy+.1,q[1]],[q[0],qy+fenceHeight-.05,q[1]],[p[0],py+fenceHeight-.05,p[1]],'#56635b');
+      rail(p,q,py,qy,fenceHeight-.05,fenceHeight);rail(p,q,py,qy,.06,.1);
+      mesh(p,q,py,qy,.1);
     }
+  }
+  // A gate is two stouter posts with nothing between them up to its head.
+  for(const {jambs:[p,q]} of fenceGates(poly)) {
+    const py=height(...p),qy=height(...q),yaw=Math.atan2(q[1]-p[1],q[0]-p[0]);
+    block(solid,[p[0],py,p[1]],[.1,fenceHeight,.1],post,yaw);block(solid,[q[0],qy,q[1]],[.1,fenceHeight,.1],post,yaw);
+    rail(p,q,py,qy,fenceHeight-.05,fenceHeight);rail(p,q,py,qy,gate.head,gate.head+.05);
+    mesh(p,q,py,qy,gate.head+.05);
   }
 }
 
@@ -75,7 +96,7 @@ function soccerPitch(solid,veil,height,poly) {
   line(at(0,-w),at(0,w));
   arc(solid,at(0,0),soccer.circle,0,Math.PI*2,t,height,lift,chalk);
   arc(solid,at(0,0),.15,0,Math.PI*2,.3,height,lift,chalk);
-  const post=soccer.goalWidth/2,box=post+soccer.penalty,six=post+soccer.goalArea;
+  const post=soccer.goalWidth/2,box=post+soccer.penalty,six=post+soccer.goalArea,goals=goalSites(poly);
   const sweep=Math.acos((soccer.penalty-soccer.mark)/soccer.circle);
   for(const end of [-1,1]) {
     const x=d=>end*(l-d),facing=end>0?angle+Math.PI:angle;
@@ -94,8 +115,8 @@ function soccerPitch(solid,veil,height,poly) {
       while(to-from<-Math.PI)to+=Math.PI*2;
       arc(solid,at(x(0),side*w),soccer.corner,from,to,t,height,lift,chalk);
     }
-    // A goal: two posts and a crossbar, with a net run back two metres.
-    const mouth=[-1,1].map(side=>at(x(0),side*post)),back=[-1,1].map(side=>at(end*(l+2),side*post));
+    // A goal: two posts and a crossbar, with a net run back two metres. goalSites has the same plan.
+    const {mouth,back}=goals[end<0?0:1];
     const y=p=>height(...p),up=(p,h)=>[p[0],y(p)+h,p[1]],h=soccer.goalHeight;
     for(const p of mouth)block(solid,[p[0],y(p),p[1]],[.12,h,.12],chalk,angle);
     solid.quad(up(mouth[0],h-.12),up(mouth[1],h-.12),up(mouth[1],h),up(mouth[0],h),chalk);

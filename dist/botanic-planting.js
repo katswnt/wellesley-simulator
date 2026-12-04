@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {botanicBeds,mirrorPondCherry} from './botanic-beds.js';
+import {approachBeds,botanicBeds,mirrorPondCherry} from './botanic-beds.js';
 import {makeMirrorPondCherry} from './mirror-pond-cherry.js';
 import {Batch,contains,seeded} from './landscape-kit.js';
 import {plantingSeason} from './season.js';
@@ -8,6 +8,7 @@ import {plantingSeason} from './season.js';
 // spikes or needles. Crossing, offset sprays give each clump a volume at eye
 // level and keep all planting in a collection in one cutout draw.
 const palettes={
+  leafyShrub:[0,0,0,13],floweringShrub:[0,2,2,2],
   orchard:[0,0,1,12,13,14], edibles:[12,12,0,1,11,14], berries:[1,1,1,12,14],
   herbs:[12,12,12,13,8,9,11], flowers:[8,8,9,9,10,11,12], pollinator:[8,8,10,10,9,11],
   conifers:[4,4,5,6,7,7],juniper:[6,6,7,4,5],native:[0,0,1,13,13],
@@ -66,9 +67,9 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
   }
   const safe=(x,z,r)=>!isSolid(x,z,r)&&!isWet(x,z)&&!nearPath(x,z,r);
   const ground=(x,z,dy)=>[x,hAt(x,z)+dy,z];
-  for(const bed of botanicBeds){
+  for(const bed of [...botanicBeds,...approachBeds]){
     const {collection,kind,poly,rx,rz}=bed,area=Math.PI*rx*rz;
-    if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],herb:[],plants:0,soil:new Batch(),stones:new Batch()});
+    if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],herb:[],summerFlowers:[],plants:0,soil:new Batch(),stones:new Batch()});
     const batch=groups.get(collection),{soil,stones}=batch,species=palettes[kind];
     const conifer=kind==='conifers'||kind==='juniper';
     // Each bed is sampled in square metres, independently of the camera.
@@ -80,7 +81,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       const cos=Math.cos(bed.angle),sin=Math.sin(bed.angle),x=bed.x+u*cos-v*sin,z=bed.z+u*sin+v*cos;
       const drift=kind==='flowers'||kind==='pollinator';
       const index=drift&&rng()<.77?Math.floor((u+rx)*1.25+Math.floor((v+rz)*.57)*2.0)%species.length:Math.floor(rng()*species.length);
-      const tile=species[index],scale=.80+rng()*.41;
+      const tile=species[index],scale=(.80+rng()*.41)*(collection==='Founders Dell'?1.23:1);
       const w=plantSize[tile][0]*scale*(.85+rng()*.36),h=plantSize[tile][1]*scale;
       if(!contains(poly,x,z)||!safe(x,z,w*.38+.10))continue;
       const spacing=conifer?w*.72:w*.45;
@@ -91,12 +92,14 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       // same seeded samples for culled shrubs so other beds keep their layout.
       const visible=collection!=='mirror'||Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)>=mirrorPondCherry.radius+w*.35;
       const n=conifer?6:tile<=3||tile===14?5:4;
+      const firstVertex=batch.pos.length/3;
       for(let j=0;j<n;j++){
         const angle=turn+Math.PI*j/n+(rng()-.5)*.17;
         const off=w*(.03+.14*rng()),dx=Math.cos(angle),dz=Math.sin(angle);
         spray(visible?batch:null,x-dz*off,base-.018,z+dx*off,w*(.88+.22*rng()),h*(.84+.18*rng()),angle,tile,.84+.31*rng());
       }
       if(visible)batch.plants++;
+      if(visible&&kind==='floweringShrub'&&tile===2)batch.summerFlowers.push([firstVertex,batch.pos.length/3]);
     }
     // Scatter low, warm soil between stems only. A tessellated patch cannot
     // cross a mapped path or sloped lawn simply because its centre was clear.
@@ -133,15 +136,15 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     const normals=new Float32Array(b.pos.length);
     for(let i=0;i<normals.length;i+=3)normals[i+1]=1;
     geom.setAttribute('normal',new T.BufferAttribute(normals,3));geom.computeBoundingSphere();
-    const mesh=new T.Mesh(geom,material);mesh.name='Garden planting · '+name;mesh.userData.plantCount=b.plants;
+    const mesh=new T.Mesh(geom,material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
     scene.add(mesh);
     const cover=[mesh,b.soil.mesh(scene),b.stones.mesh(scene)].filter(Boolean);
     // The collection is one visibility unit. Keep its own surface batches out
     // of the generic opaque-building culler, which uses a different region.
     for(const part of cover){part.visible=false;part.geometry.userData.campusBatch=false;}
-    tiles.push({cover,ball:geom.boundingSphere});
+    tiles.push({cover,ball:geom.boundingSphere,uv:geom.getAttribute('uv'),summerFlowers:b.summerFlowers});
   }
-  let cherry,season=null;
+  let cherry,season=null,flowersVisible=true;
   const update=(x,z,range=125)=>{
     const showCherry=Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)<range+mirrorPondCherry.radius;
     if(showCherry&&!cherry){
@@ -155,12 +158,21 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       if(shown)loadAtlas();
     }
   };
-  // The weeping cherry flowers, turns and goes bare with the year (0 to 1), and the beds
-  // flower from late spring to early autumn and stand dry through the winter.
+  // The weeping cherry flowers, turns and goes bare with the year (0 to 1). The herbaceous
+  // beds flower from late spring to early autumn and stand dry through the winter, and the
+  // flowering shrubs by the approaches show their blossom tile only in summer.
   update.setSeason=progress=>{
     season=progress;cherry?.userData.setSeason(progress);
     const year=plantingSeason(progress);
     bloom.value=year.bedBloom;dormant.value=year.bedDormant;
+    const flowering=progress>=.37&&progress<.67;
+    if(flowering===flowersVisible)return;
+    // Atlas tiles 0 and 2 have the same size: leafy and flowering broadleaf sprays.
+    for(const {uv,summerFlowers} of tiles)if(summerFlowers.length){
+      for(const [start,end] of summerFlowers)for(let i=start;i<end;i++)uv.setX(i,uv.getX(i)+(flowering?.5:-.5));
+      uv.needsUpdate=true;
+    }
+    flowersVisible=flowering;
   };
   update.season={bloom,dormant};
   return update;
