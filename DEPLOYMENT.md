@@ -30,7 +30,7 @@ The local preview server has no Functions, so the count never appears on `localh
 
 ## Other visitors
 
-Other people walking the campus at the same moment appear as explorers in their own outfits, on foot, on the bicycle or swimming. It is off, with the Menu control hidden and no request made, while `visitorsAddress` in `dist/visitors-config.js` is empty.
+Other people walking the campus at the same moment appear as explorers in their own outfits, on foot, on the bicycle or swimming. The room is `wss://campus-visitors.katswint.workers.dev/room`, set in `dist/visitors-config.js`. With that address empty the feature is off: the Menu control is hidden and no request is made. A page served over plain http, such as the local preview, does not join a `wss://` room either, since the room would refuse it.
 
 - **Where.** A Cloudflare Worker named `campus-visitors` on the free plan, in [visitors-worker/](visitors-worker/), with one SQLite-backed Durable Object that is the single room for the whole campus. It is not part of the Vercel build: `tools/build.mjs` bundles only `dist/`.
 - **What is sent.** Only while the page is in the campus and someone else is there: fourteen numbers per update. Position, height, heading and speed, whether the explorer is on foot, riding, swimming or away (indoors, on the title screen or the atlas), the seven outfit colours, and one number for build, clothes, hair style and backpack. A visitor alone sends nothing. With company, a visitor sends twice a second while moving, one last state on stopping, and nothing while standing still. The room gives each connection a random six-letter id, relays each state to the others and tells everyone how many are connected.
@@ -47,13 +47,13 @@ cd visitors-worker && npm install && npx wrangler dev --port 8787
 
 Then set `visitorsAddress` to `ws://127.0.0.1:8787/room` and add `ws://127.0.0.1:8787` to `connect-src` in `dist/index.html` for the session, and do not commit either. The tests in [visitors.test.mjs](tests/visitors.test.mjs) cover the message format, the room, the pace and the page against stand-ins, with no network.
 
-To deploy, with a Workers-only API token in the environment:
+To deploy, with a Workers-only API token in `CLOUDFLARE_API_TOKEN`:
 
 ```sh
 cd visitors-worker && npx wrangler deploy
 ```
 
-The account needs a `workers.dev` subdomain first; its name is public, so the owner chooses it. Then set `visitorsAddress` to `wss://campus-visitors.<subdomain>.workers.dev/room`, and add `wss://campus-visitors.<subdomain>.workers.dev` to `connect-src` in both `vercel.json` and `dist/index.html`. The test checks the two policies list exactly the configured room and nothing else new.
+The account's `workers.dev` subdomain is `katswint`. A new account needs one first; its name is public, so the owner chooses it. Then set `visitorsAddress` to `wss://campus-visitors.<subdomain>.workers.dev/room`, and add `wss://campus-visitors.<subdomain>.workers.dev` to `connect-src` in both `vercel.json` and `dist/index.html`. The test checks the two policies list exactly the configured room and nothing else new.
 
 ## Before every deploy
 
