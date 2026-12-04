@@ -259,3 +259,16 @@ test('two visitors walking for ten minutes send about 2,400 messages between the
   // Plus one connection each, which the room counts too.
   assert.ok(total+2>=2390&&total+2<=2410,'room requests: '+(total+2));
 });
+
+test('when the room goes away the others fade, and the page waits before trying again',()=>{
+  const page=fakePage();
+  page.say({t:'s',id:'them',s:JSON.parse(encodeState({...walker,speed:0}))});
+  page.tick(1000);page.visitors.update(.016);
+  assert.equal(page.visitors.stats.peers,1);
+  const first=page.socket;
+  first.readyState=3;first.onclose({code:1006});
+  for(let i=0;i<120;i++){page.tick(16);page.visitors.update(.016);}
+  assert.equal(page.visitors.stats.peers,0);
+  assert.equal(page.socket,first,'no new connection straight away');
+  page.visitors.dispose();
+});
