@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {raisedEdges,places,limits} from '../tools/audit-raised-edges.mjs';
+
+// A flight, landing or terrace may not show open air under its edge. Munger's court stair did:
+// treads and risers with no side walls, standing 2 m over the lawn. The audit builds the campus
+// as the game does and looks along the ground at every raised edge a walker can stand beside.
+// node tools/audit-raised-edges.mjs prints the places.
+const {edges,rims}=raisedEdges();
+const at=(list,x,z,within)=>list.filter(e=>Math.hypot((e.x??e[0])-x,(e.z??e[1])-z)<within);
+
+// Places left open: [x, z, radius, edges now, what it is]. A count may only fall, and a place
+// whose edges are all closed must come off the list.
+const left=[
+  [-232,-136,24,86,'Wang’s east entrance bridge: a deck on a fascia with glass rails, open beneath as built. Its supports are not modelled.'],
+  [-148.5,221.5,2,2,'Acorns: one cell of ground between the platform and the house wall at its west end, 0.8 m under the deck.'],
+  [-73,-102.5,2,2,'Pendleton West: the terrace’s north-west corner stands 1.85 m over the lawn and the rays meet nothing across 2 m of it. Not looked at closely.'],
+  [6.5,-65.5,2,2,'Pendleton East: the head of the side stair stands 2.35 m over the lawn at its outer corner. The patrol already asks for a close photograph of this stair.'],
+  [413.5,108,2,2,'Bates courtyard: under 2 m of the deck’s north edge the ray just over the grass meets nothing, though the one at mid-height does.'],
+  [-209,-283,2,1,'Cazenove: one cell of raised floor by the arcade stands 0.5 m over the lawn to its east. Not looked at closely.'],
+  [1.5,79,5,2,'Founders Terrace green door: the flight’s landing reaches a cell of Green Hall’s court behind the door, 3.7 m over it.'],
+];
+
+test('no raised footing shows open air under its edge, except at the listed places',()=>{
+  const stray=edges.filter(e=>!left.some(([x,z,within])=>Math.hypot(e.x-x,e.z-z)<within));
+  assert.deepEqual(places(stray).map(p=>`${p.count} open at ${p.x}, ${p.z} (${p.near}), drop ${p.least} to ${p.most} m`),[]);
+  assert.equal(limits.rise,.3);
+});
+
+test('the list of open edges only shrinks, and each says what it is',()=>{
+  for(const [x,z,within,ceiling,reason] of left){
+    const count=at(edges,x,z,within).length;
+    assert.ok(count<=ceiling,`${reason.split(':')[0]}: ${count} open edges, ceiling ${ceiling}`);
+    assert.ok(count>0,`${reason.split(':')[0]} is closed: take it off the list`);
+    assert.ok(reason.length>40);
+  }
+  assert.ok(left.length<=7,'a new open edge needs a wall, not a line in the list');
+});
+
+test('the flights that were hollow are looked at and found closed',()=>{
+  // Munger’s court stair, Stone-Davis’s entry steps, Keohane’s court steps, Acorns’ lake stair and
+  // platform front, Wang’s south-west landing: each has raised edges beside open ground, none open.
+  for(const [name,x,z,within,least] of [['Munger court',-46,-256,12,2],['Stone-Davis steps',204,215.5,5,4],['Keohane steps',-455,-240,12,4],
+    ['Acorns platform',-145,227,7,4],['Wang south-west landing',-288,-130.5,3,2]]){
+    assert.ok(at(rims,x,z,within).length>=least,name+': '+at(rims,x,z,within).length+' raised edges looked at');
+    assert.deepEqual(at(edges,x,z,within).filter(e=>Math.hypot(e.x+148.5,e.z-221.5)>2),[],name);
+  }
+  assert.ok(rims.length>300,rims.length+' raised edges looked at');
+});

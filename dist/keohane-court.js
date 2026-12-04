@@ -118,6 +118,11 @@ function furnishSteps(batch,ground){
     batch.quad(a,b,c,d,color);
     const bottom=v=>{const q=keohanePoint(next,0,v);q[1]=ground(q[0],q[2])-.04;return q;};
     batch.quad(d,c,bottom(right),bottom(left),'#918675');
+    // Both sides go down to the ground like the riser: the court falls away beside the treads by up to 0.56 m.
+    for(const [p,q,v] of [[a,d,left],[b,c,right]]){
+      const low=pos=>{const g=keohanePoint(pos,0,v);g[1]=ground(g[0],g[2])-.15;return g;};
+      batch.quad(p,q,low(next),low(s),'#918675');
+    }
     if(i%2===0||i===count-1){
       const v=left+.11,station=i===count-1?next-.14:s+.12,pt=keohanePoint(station,0,v);
       const top=ground(pt[0],pt[2])+1.03;post(station,keohaneTreadHeight(ground,i,v),top);

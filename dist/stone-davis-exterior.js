@@ -67,6 +67,15 @@ export function addStoneDavisSteps(trim,ground){
     slab(back+run-.042,back+run+.012,y+.007,'#c4bfae');
     face(-w,w,back,y,y+rise,'#9d9989');
   }
+  // Cheek walls. The landing and treads were a ribbon with up to a metre of open air under each side.
+  const cheek=(u,a,b,y)=>{
+    const low=d=>{const [x,z]=stoneDavisEntryPoint(u,d);return [x,ground(x,z)-.1,z];};
+    trim.quad(low(a),low(b),point(u,b,y),point(u,a,y),'#9d9989');
+  };
+  for(const u of [-w,w]){
+    cheek(u,-.02,landing,stoneDavisThreshold);
+    for(let i=0;i<steps;i++)cheek(u,landing+i*run,landing+(i+1)*run,stoneDavisThreshold-(i+1)*rise);
+  }
   const apronRows=[front,front+1,front+2.5,front+4.5,front+7,front+10];
   const paving=(side,d)=>{
     const [x,z]=stoneDavisEntryPoint(side*stoneDavisApronHalfWidth(d),d);
