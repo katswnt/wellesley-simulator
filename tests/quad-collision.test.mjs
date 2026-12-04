@@ -142,7 +142,9 @@ test('Shafer has walls beside both east turrets and the west pavilions of Shafer
   // Each pavilion face shows between its turrets where a plain wall stood on the mapped edge.
   for(const [name,z0,z1,mapped,face] of [['Shafer Hall',-207.4,-202.4,-150.05,-145.66],['Pomeroy Hall',-303,-298,-159.6,-155.8]]){
     for(let z=z0;z<=z1;z+=1){
-      const hit=drawn(mapped-8,z,1,0,80,[mapped-1,z]);
+      // The Shafer living-room bay occupies only the first storey.
+      ray.set(new Vector3(mapped-8,54,z),new Vector3(1,0,0));ray.far=80;
+      const hit=ray.intersectObjects(scene.children,false)[0];
       assert.ok(Math.abs(hit.point.x-face)<.45,`${name} pavilion face at z ${z}: ${hit.point.x.toFixed(2)}`);
       assert.ok(!solid(mapped+.5,z,.35)&&solid(face+.5,z),name+' can be approached as far as that face');
     }
@@ -181,8 +183,9 @@ test('no drawn wall covers a turret face: from open ground three metres off its 
       }
     }
   });
-  // The outline may not swallow the faces instead: each shaft keeps the arc of ground it is seen from.
-  assert.deepEqual(open,{'Beebe Hall 0':0,'Beebe Hall 1':23,'Beebe Hall 2':49,'Beebe Hall 3':28,'Shafer Hall 0':27,'Shafer Hall 1':17,'Shafer Hall 2':34,'Shafer Hall 3':52,
+  // The only change in the open arcs is four stations on each Shafer west
+  // turret falling inside the deliberate first-storey bay and its clearance.
+  assert.deepEqual(open,{'Beebe Hall 0':0,'Beebe Hall 1':23,'Beebe Hall 2':49,'Beebe Hall 3':28,'Shafer Hall 0':23,'Shafer Hall 1':17,'Shafer Hall 2':34,'Shafer Hall 3':48,
     'Cazenove Hall 0':31,'Cazenove Hall 1':51,'Cazenove Hall 2':14,'Cazenove Hall 3':0,'Pomeroy Hall 0':52,'Pomeroy Hall 1':32,'Pomeroy Hall 2':12,'Pomeroy Hall 3':23});
   // Standing before each Quad door, the whole canted face beside it is in view, quoin edge to quoin edge.
   for(const [name,side] of [['Beebe Hall',1],['Shafer Hall',-1]]){

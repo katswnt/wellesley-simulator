@@ -1,3 +1,5 @@
+import {addPeacePlaza,peacePlazaPaving,peacePlazaPlans,peacePlazaShrubs} from './houghton-peace-plaza.js';
+import {addChapelWestRail} from './houghton-west-stair.js';
 import {ridgewayPaving} from './ridgeway-entry-site.js';
 import {lakeHouseEntryBounds,lakeHouseEntryPlan,lakeHousePaving} from './lake-house-entry-site.js';
 import {joinPaving,outsidePaving} from './paving-junction.js';
@@ -7,9 +9,11 @@ import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
+import {wangApproachHeight} from './campus-passages.js';
 import {addButlerDocks} from './butler-docks.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
-import {quadResidenceWalks} from './quad-plan.js';
+import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
+import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
@@ -40,7 +44,7 @@ const onDriveApron=(x,z)=>x>22&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>
 // aprons, including when its centerline runs inside an apron.
 function outsideHoughton(points) {
   let pieces=[points];
-  for(const ring of houghtonPaving)pieces=pieces.flatMap(piece=>outsidePaving(piece,ring));
+  for(const ring of [...houghtonPaving,...peacePlazaPlans])pieces=pieces.flatMap(piece=>outsidePaving(piece,ring));
   return pieces;
 }
 function scatterShade() {
@@ -102,7 +106,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
-        const onChapel=onHoughtonPaving(x,z);
+        const shaferApron=p===shaferQuadWalk?quadForecourtHeight(x,z):null;
+        if(shaferApron!==null)return [x,shaferApron-.01,z];
+        const onChapel=onHoughtonPaving(x,z)||peacePlazaPaving(x,z);
         const onJewett=onJewettLanding(x,z);
         // Ridgeway’s separate paved approach tapers into the existing road surface.
         const base=p===continuingEducationWalk||onChapel||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
@@ -116,7 +122,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         // while the surveyed treads replace the generic path pavement.
         const mid=(t+u)/2;
         const midX=a[0]+(b[0]-a[0])*mid,midZ=a[1]+(b[1]-a[1])*mid;
-        const chapelJunction=onHoughtonPaving(midX,midZ,width/2+kerb+(u-t)*len/2);
+        const chapelReach=width/2+kerb+(u-t)*len/2;
+        const chapelJunction=onHoughtonPaving(midX,midZ,chapelReach)||peacePlazaPaving(midX,midZ,chapelReach);
         if(!road&&!chapelJunction&&campusStairPaving(midX,midZ))continue;
         // Fit the Clapp forecourt and the adjacent service-road junction to the mapped paths.
         const [lw,ln,le,ls]=lakeHouseEntryBounds,reach=width/2+kerb+(u-t)*len/2;
@@ -203,11 +210,15 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const landingLevel=(x,z)=>jewettLandingHeight(landHeight,x,z);
   for(const face of triangles(jewettUpperPaving))apronTriangle(...face,landingLevel,'#888780');
   // Car parks follow the ground and are footing, as the ribbons are.
-  const lots=parkingFaces(hAt,hasPaving);
+  // Do not project the raised Cedar treads across adjacent forecourt faces.
+  const lots=parkingFaces((x,z)=>x>630&&x<637&&z>282&&z<288?landHeight(x,z):hAt(x,z),hasPaving);
   for(const face of lots.faces){highways.tri(...face,parkingColor);surface.triangle(...face);}
   for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
+  addPeacePlaza(paint,surface,landHeight);
+  addQuadForecourts(paint,surface,landHeight);
   addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
+  addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
   highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
@@ -270,7 +281,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
@@ -305,10 +316,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const x=-660+rng()*1300,z=-390+rng()*900;
     if(isSolid(x,z)||isWet(x,z)||nearPath(x,z,.6)||onHoughtonPaving(x,z,.45))continue;
     const y=hAt(x,z),rad=.018+rng()*.047,tint=leafTints[Math.floor(rng()*leafTints.length)];
+    const onWangRamp=wangApproachHeight(x,z)!==null;
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
       const tip=y+.25+rng()*.34;
-      if(clappApproachHeight(landHeight,x+dx,z+dz)===null)
+      if(!onWangRamp&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
         blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }

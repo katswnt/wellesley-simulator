@@ -49,7 +49,7 @@ Eight of them are the named starting points on the campus map ([dist/places.js](
 | --- | --- |
 | Galen Stone Tower, Green Hall and Founders Hall | `tower.js`, `green-hall.js`, `founders-entry.js`, `green-drive-arches.js` |
 | Tower Court, Claflin Hall and Severance Hall | `tower-court.js`, `tower-court-drive.js`, `tower-court-figure.js` |
-| Hazard Quadrangle: Beebe, Cazenove, Pomeroy and Shafer Halls | `quad-exteriors.js`, `beebe-court-bay.js`, `beebe-pavilion.js`, `beebe-quad-door.js` |
+| Hazard Quadrangle: Beebe, Cazenove, Pomeroy and Shafer Halls | `quad-exteriors.js`, `quad-court-bays.js`, `beebe-pavilion.js`, `beebe-quad-door.js` |
 | Munger Hall; Bates, Freeman and McAfee Halls; Stone-Davis Hall; Lake House; Casa Cervantes; Dower House; Homestead and Instead; French House; Cedar Lodge | `residence-exteriors.js`, `munger-court.js` |
 | French House carriage house | `french-carriage-exterior.js` |
 | Clapp Library | `library-and-sculpture.js` |
