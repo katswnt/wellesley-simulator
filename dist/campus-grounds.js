@@ -10,6 +10,7 @@ import {joinPaving,outsidePaving} from './paving-junction.js';
 import {clappApronFaces,clappApproachHeight} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
+import {addClubTerrace,clubTerraceCore} from './club-terrace-site.js';
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {towerBankTrail,towerBankWeight} from './tower-court-bank.js';
@@ -248,6 +249,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   addHarrisStair(walks,paint,surface,landHeight);
   addFoundersWestStair(walks,paint,surface,landHeight);
   addChapelWestRail(paint);
+  addClubTerrace(walks,landHeight);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(trails,dockLevel,landHeight);
   for(const pavement of [highways,walks,paint]){
@@ -357,7 +359,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
       const tip=y+.25+rng()*.34;
-      if(!onWangRamp&&!davisPlazaPaving(x+dx,z+dz)&&!davisPlazaPaving(x+dx+.12,z+dz+.08)&&
+      if(!onWangRamp&&!contains(clubTerraceCore,x+dx,z+dz)&&!contains(clubTerraceCore,x+dx+.12,z+dz+.08)&&!davisPlazaPaving(x+dx,z+dz)&&!davisPlazaPaving(x+dx+.12,z+dz+.08)&&
         !hayHardscape(x+dx,z+dz)&&!hayHardscape(x+dx+.12,z+dz+.08)&&!wangNorthPaving(x+dx,z+dz)&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
         blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }

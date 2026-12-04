@@ -12,6 +12,7 @@ import {gradeQuadForecourts,quadForecourtPlans} from './quad-forecourts.js';
 import {cornerStairPlans,cornerTreads} from './quad-corner-porches.js';
 import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
+import {clubTerraceCore} from './club-terrace-site.js';
 import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
@@ -132,7 +133,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
-  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving,...serviceCourts.map(site=>site.poly)].map(poly=>feature({poly}));
+  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,clubTerraceCore,...houghtonPaving,...serviceCourts.map(site=>site.poly)].map(poly=>feature({poly}));
   const harrisPlan=harrisStairPlan.map(poly=>feature({poly}));
   const harrisTreads=harrisTreadLines.map(line=>makePath(line,false));
   const harrisWalls=harrisCheeks.map(poly=>makePath(poly));
