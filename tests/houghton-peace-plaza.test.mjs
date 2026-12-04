@@ -5,6 +5,7 @@ import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
 import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addSurveyWalls} from '../dist/survey-roof.js';
+import {addHoughtonPeaceFlank} from '../dist/houghton-flank.js';
 import {houghtonApproaches,campusStairHeight} from '../dist/campus-stairs.js';
 import {campusCollision} from '../dist/world.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
@@ -22,6 +23,16 @@ test('the original lower entrance has a genuine round recess below a straight st
   addSurveyWalls(wall,trim,survey,36,'#e7e2cd','#aaa08f',
     (a,b)=>cutPeacePlazaWall(a,b,wall,trim,36,'#e7e2cd',floor));
   addPeacePlazaDoor(trim,doors,floor);
+  const poly=geo.buildings[chapel.footprint].poly;
+  function addFlank(edge){
+    const [a,b]=poly.slice(edge,edge+2),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len;
+    const vert=(t,y,d=0)=>[a[0]+ux*t-uz*d,y,a[1]+uz*t+ux*d];
+    const rect=(batch,l,r,lo,hi,c,d)=>batch.quad(vert(l,lo,d),vert(r,lo,d),vert(r,hi,d),vert(l,hi,d),c);
+    addHoughtonPeaceFlank(trim,edge,{vert,rect,len},floor);
+    return {len,vert,ux,uz};
+  }
+  const gableSide=addFlank(3),plazaFace=addFlank(4);
   for(const [name,batch] of Object.entries({wall,trim,doors}))batch.mesh(group).name=name;
   const span=Math.hypot(5.4,1.9),u=[-1.9/span,5.4/span],n=[-u[1],u[0]],ray=new Raycaster();
   const first=(l,y)=>{
@@ -34,6 +45,20 @@ test('the original lower entrance has a genuine round recess below a straight st
   assert.equal(leaf.object.name,'doors');
   assert.ok(archCrown.distance>shoulder.distance+.24,'the round opening exposes the dark recess above the leaf');
   assert.ok(cap.distance<leaf.distance-.26,'the cap projects over the recessed leaf');
+
+  function fromWall(face,t,y){
+    const origin=face.vert(t*face.len,floor+y,.50);
+    ray.set(new Vector3(...origin),new Vector3(face.uz,0,-face.ux));
+    ray.far=.67;
+    return ray.intersectObjects(group.children,false)[0];
+  }
+  for(const [face,t,y] of [[gableSide,.32,5.08],[gableSide,.69,5.08],
+    [gableSide,.81,.56],[plazaFace,.45,4.36],[plazaFace,.75,4.58]]){
+    const hit=fromWall(face,t,y);
+    assert.equal(hit?.object.name,'trim','each photographed flank opening is drawn before the backing masonry');
+    assert.ok(hit.distance>=.32&&hit.distance<.44,'the opening stays shallow on the existing wall');
+  }
+  assert.equal(fromWall(plazaFace,.55,7.24)?.object.name,'wall','stone remains behind and above the new flank features');
 });
 
 test('the lower paving meets the two existing walks and the door without affecting upper or southwest stairs',()=>{

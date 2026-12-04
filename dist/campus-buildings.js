@@ -24,6 +24,7 @@ import {addSocietyExterior} from './society-exteriors.js';
 import {addPeacePlazaDoor,cutPeacePlazaWall,peacePlazaThreshold} from './houghton-peace-plaza.js';
 import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
+import {addHoughtonPeaceFlank} from './houghton-flank.js';
 import {addHazardQuad} from './quad-exteriors.js';
 import {addPendletonWest} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
@@ -253,7 +254,11 @@ export function buildCampus(scene,geo,hAt) {
         }
         if(ring===facadePoly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
         const groundAt=t=>hAt(a[0]+ux*t,a[1]+uz*t),topAt=t=>heightAtEave(a[0]+ux*t,a[1]+uz*t,eaves);
-        if(chapel&&ring===facadePoly&&i===4){addPeacePlazaDoor(trim,doors,peaceFloor);continue;}
+        if(chapel&&ring===facadePoly&&(i===3||i===4)){
+          if(i===4)addPeacePlazaDoor(trim,doors,peaceFloor);
+          addHoughtonPeaceFlank(trim,i,{vert,rect,len},peaceFloor);
+          continue;
+        }
         if(chapel&&ring===facadePoly&&houghtonApproaches[i]){
           addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim});
           continue;
