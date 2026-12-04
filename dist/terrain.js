@@ -1,3 +1,4 @@
+import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
@@ -414,12 +415,13 @@ export function buildTerrain(scene,geo) {
     `);
   };
   const stairLawn=lawnMaterial.clone();
+  const peacePlazaCut=peacePlazaTerrainCut(groundHeight);
   // Survey ground reaches the paving surface at the glazed entrance. Mask it
   // only above the mortar bed on the flat part of the podium.
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -428,7 +430,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);

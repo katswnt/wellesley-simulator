@@ -1,3 +1,4 @@
+import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
 import {gradeQuadForecourts,quadForecourtPlans} from './quad-forecourts.js';
@@ -163,6 +164,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const cedarPorch=feature({poly:cedarPorchPlan});
   const cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
   const quadForecourts=quadForecourtPlans.map(poly=>feature({poly}));
+  const peacePlaza=peacePlazaPlans.map(poly=>feature({poly}));
+  const peaceEdging=peacePlazaEdge.map(poly=>feature({poly}));
   const quadStairs=[beebeStairPlan,shaferStairPlan].map(poly=>feature({poly}));
   const quadTreads=[...beebeTreadLines,...shaferTreadLines].map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
@@ -200,7 +203,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const rawGround=(x,z)=>sampleGrid(mapGround,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
   const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain),mungerNorth=createMungerNorthEntry(terrain);
-  const stairFloor=(x,z)=>ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??campusStairOrForecourtHeight(terrain,x,z);
+  const stairFloor=(x,z)=>ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -232,7 +235,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function openAt(px,pz,feet=-Infinity){
     if(cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet))return false;
     if(wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
@@ -438,6 +441,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of foundersTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.14;
       for(const line of foundersRails)ctx.stroke(line);
+    }
+    if(peacePlaza.some(visible)){
+      ctx.fillStyle=p.road;for(const f of peacePlaza)ctx.fill(f.path);
+      ctx.fillStyle=p.rim;for(const f of peaceEdging)ctx.fill(f.path);
     }
     if(visible(chapelWestBounds)){
       ctx.strokeStyle=p.edge;ctx.lineWidth=.13;for(const line of chapelStepLines)ctx.stroke(line);

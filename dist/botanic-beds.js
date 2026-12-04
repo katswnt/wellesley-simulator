@@ -117,5 +117,10 @@ export const approachBeds=plantingBeds({
   'Cedar Lodge':[
     ['leafyShrub',644.9,277.7,1.6,.9,-30],
     ['leafyShrub',645.8,284.1,1.5,.9,-30]
+  ],
+  // The west ground photos show a low flowering border by the plaza edge.
+  'Houghton Peace Plaza':[
+    ['flowers',58.95,203.66,.64,1.12,23],
+    ['floweringShrub',60.6,205.10,1.12,1.06,19]
   ]
 });
