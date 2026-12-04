@@ -32,6 +32,10 @@ export function createSimpsonPorch(ground){
   const sill=ground(...simpsonPoint(length/2-center))+.23;
   const base=ground(...simpsonPoint(0,simpsonStairFoot))+.095;
   const rise=(sill-base)/4;
+  function railTop(d){
+    const fraction=Math.max(0,Math.min(1,(d-landing)/(simpsonStairFoot+.055-landing)));
+    return sill+.84-(sill-base)*fraction;
+  }
   const rowHeight=(s,d)=>{
     const blend=Math.min(1,(d-simpsonStairFoot)/.55);
     const lift=.095*Math.min(1,(walkEnd-d)/.90);
@@ -54,9 +58,9 @@ export function createSimpsonPorch(ground){
     return base+rise*simpsonStairBands.find(tread=>d<tread.end).rises;
   }
   function guard(x,z,feet=-Infinity){
-    if(!near(x,z)||feet>=sill+.90)return false;
+    if(!near(x,z))return false;
     const [s,d]=local(x,z);
-    return d>=.21&&d<=simpsonStairFoot+.08&&Math.abs(Math.abs(s)-rail)<.24;
+    return d>=.21&&d<=simpsonStairFoot+.08&&Math.abs(Math.abs(s)-rail)<.24&&feet<railTop(d);
   }
-  return {base,sill,rise,rows,height,guard};
+  return {base,sill,rise,rows,height,railTop,guard};
 }

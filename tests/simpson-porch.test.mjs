@@ -45,6 +45,8 @@ test('Simpson rails guard both edges and preserve both adjacent Kao arrivals',()
     for(const d of [.57,1.4,1.76,2.16]){
       const point=simpsonPoint(simpsonPorch.rail*side,d);
       assert.ok(!collision.canTraverse(...point,collision.hAt(...point)));
+      assert.equal(collision.canTraverse(...point,porch.railTop(d)-.01),false);
+      assert.equal(collision.canTraverse(...point,porch.railTop(d)+.01),true);
     }
     const turf=simpsonPoint(2.1*side,2.8);
     assert.equal(simpsonPorchPaving(...turf),false);

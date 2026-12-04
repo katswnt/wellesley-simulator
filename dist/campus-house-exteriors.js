@@ -245,7 +245,7 @@ function weaver(f,i,y,eTop){
   for(const t of [.075,f.len-.075])f.rect(t-.06,t+.06,y-.25,top-.08,.077,'#dddbcf');
 }
 
-function simpsonSteps(f,entry,{base,sill,rise,rows}){
+function simpsonSteps(f,entry,{base,rise,rows,railTop}){
   const {half,rail,landing,walkHalf}=simpsonPorch;
   const l=entry-half,r=entry+half;
   for(const {start,end,rises} of simpsonStairBands){
@@ -260,7 +260,6 @@ function simpsonSteps(f,entry,{base,sill,rise,rows}){
       f.quad([[l,rows[i-1][j],a],[r,rows[i-1][j+1],a],[r,rows[i][j+1],b],[l,rows[i][j],b]],'#a5a69b');
     }
   }
-  const railTop=(d)=>sill+.84-(sill-base)*Math.max(0,d-landing)/(simpsonStairFoot+.055-landing);
   for(const side of [-1,1]){
     const t=entry+side*rail,metal='#424743';
     const front=simpsonStairFoot+.055;
