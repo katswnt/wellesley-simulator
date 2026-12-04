@@ -51,7 +51,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'davis-museum':2,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1,'lake-house':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1,'lake-house':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -189,8 +189,9 @@ test('the visible green Beebe arch and the mapped ramp both admit walkers to the
   }
 });
 
-test('Davis preserves its map entrance while clearing the modeled overhang, not its glass or the upper gallery',()=>{
+test('Davis keeps the mapped ramp attribution and clears only the floor under the modeled overhang',()=>{
   const b=roomBuildingById.get('davis-museum');
+  assert.equal(b.mapRamp,'Wheelchair access 7');
   const p={door:b.door,arrival:b.arrival};
   const atDoor=along(p,1.12);
   assert.equal(nearestPortal(atDoor.x,atDoor.z).building.id,b.id);

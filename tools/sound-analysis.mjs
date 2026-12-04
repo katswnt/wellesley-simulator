@@ -110,6 +110,119 @@ export function unevenness(samples,rate){
   return Math.sqrt(spread/loud.length)/(mean||1);
 }
 
+// The measures below are for weather. Wind and rain are noise, so pitch and rhythm say nothing
+// about them; what tells a gust from a hiss is how the power is spread over frequency and how
+// the loudness moves in time.
+
+// The power at each frequency, averaged over the whole sound in overlapping pieces, so that one
+// piece's chance ups and downs do not pass for the shape of the sound: {power, hertzPerBin}.
+export function averagePower(samples,rate,size=4096){
+  const power=new Float64Array(size/2),re=new Float64Array(size),im=new Float64Array(size);
+  let pieces=0;
+  for(let at=0;at+size<=samples.length;at+=size/2,pieces++){
+    for(let i=0;i<size;i++){re[i]=samples[at+i]*(.5-.5*Math.cos(2*Math.PI*i/(size-1)));im[i]=0;}
+    transform(re,im);
+    for(let i=0;i<size/2;i++)power[i]+=re[i]*re[i]+im[i]*im[i];
+  }
+  if(pieces)for(let i=0;i<power.length;i++)power[i]/=pieces;
+  return {power,hertzPerBin:rate/size};
+}
+// How much the ear makes of each frequency at a moderate level (the A curve), as a weight on power.
+export function earWeight(hertz){
+  const f=hertz*hertz,r=12194**2*f*f/((f+20.6**2)*Math.sqrt((f+107.7**2)*(f+737.9**2))*(f+12194**2));
+  return r*r*1.585;
+}
+// How even the power is from 20 Hz to 20 kHz: 1 for a pure hiss, near 0 for a sound that keeps to
+// one part of the range. It is the geometric mean of the power over its ordinary mean.
+function evenness(power,hertzPerBin,weight){
+  let logs=0,sum=0,count=0;
+  for(let i=Math.ceil(20/hertzPerBin);i<power.length&&i*hertzPerBin<=20000;i++){
+    const p=power[i]*(weight?earWeight(i*hertzPerBin):1)+1e-30;
+    logs+=Math.log(p);sum+=p;count++;
+  }
+  return count&&sum?Math.exp(logs/count)/(sum/count):0;
+}
+// The loudness in quarter-second steps, in decibels, and how it moves: `depth` is the gap between
+// the loud moments and the quiet ones (the 95th and 5th hundredths), and `rate` is how many times
+// a second it swells by 3 dB or more and falls back.
+export function swell(samples,rate,{window=.25,swing=3}={}){
+  const loud=Array.from(envelope(samples,rate,window),v=>20*Math.log10(Math.max(v,1e-6))),sorted=[...loud].sort((p,q)=>p-q);
+  const at=share=>sorted[Math.min(sorted.length-1,Math.floor(share*sorted.length))]??0;
+  let swells=0,low=loud[0],high=loud[0],rising=false;
+  for(const v of loud){
+    if(rising){if(v>high)high=v;else if(v<high-swing){rising=false;low=v;swells++;}}
+    else if(v<low)low=v;else if(v>low+swing){rising=true;high=v;}
+  }
+  return {depth:at(.95)-at(.05),rate:swells/(loud.length*window||1)};
+}
+// Peak over average, in decibels: about 5 for an even hiss, far more for separate drops.
+export const crest=samples=>20*Math.log10(peak(samples)/(rms(samples)||1e-12)||1e-12);
+// The part of the time that is all but silent: hundredths of a second some 30 dB below the
+// loudest ones. Between separate drops there are gaps; in a hiss there are none.
+export function gaps(samples,rate){
+  const loud=envelope(samples,rate,.01),sorted=[...loud].sort((p,q)=>p-q),top=sorted[Math.floor(.99*sorted.length)]??0;
+  let quiet=0;
+  for(const v of loud)if(v<top/30)quiet++;
+  return loud.length?quiet/loud.length:0;
+}
+// Everything that tells weather from white noise, for one channel of a rendered sound.
+// `heard` repeats two of the measures with each frequency weighed as the ear weighs it, because
+// a rumble too low to hear, or for a laptop to play, hides how hissy the rest is.
+export function weatherMeasures(samples,rate){
+  const {power,hertzPerBin}=averagePower(samples,rate),moves=swell(samples,rate);
+  const sums=weight=>{
+    let total=0,weighed=0,over2=0,over6=0;
+    for(let i=1;i<power.length;i++){
+      const f=i*hertzPerBin,p=power[i]*(weight?earWeight(f):1);
+      total+=p;weighed+=p*f;if(f>2000)over2+=p;if(f>6000)over6+=p;
+    }
+    return {centre:total?weighed/total:0,above2k:total?over2/total:0,above6k:total?over6/total:0};
+  };
+  const level=rms(samples),plain=sums(false),ear=sums(true);
+  return {rmsDb:20*Math.log10(level||1e-12),peakDb:20*Math.log10(peak(samples)||1e-12),flatness:evenness(power,hertzPerBin,false),...plain,
+    depthDb:moves.depth,swellsPerSecond:moves.rate,crestDb:crest(samples),gaps:gaps(samples,rate),
+    heard:{flatness:evenness(power,hertzPerBin,true),centre:ear.centre,above2k:ear.above2k}};
+}
+// What the tests and tools/dev/sound-check.mjs hold twenty seconds of wind or rain to, so that
+// neither can go back to being a hiss. Each entry is [least, most] for a measure above.
+export const weatherLimits={
+  // Open ground: low, with next to nothing above 2 kHz even as the ear weighs it, and moving
+  // by 8 dB or more between lull and gust, a gust every few seconds.
+  wind:{flatness:[0,.02],centre:[80,700],above2k:[0,.02],above6k:[0,.002],depthDb:[8,60],swellsPerSecond:[.08,.6],'heard.above2k':[0,.12]},
+  // Near trees in leaf the rustle adds a quieter, higher layer, and it gusts with the rest.
+  windInLeaf:{flatness:[0,.02],centre:[80,1200],above2k:[.005,.2],above6k:[0,.01],depthDb:[8,60],swellsPerSecond:[.08,.6],'heard.above2k':[.03,.5]},
+  // Drops: far peakier than a hiss (whose crest is about 13 dB), and not bright.
+  rain:{flatness:[0,.2],centre:[500,3200],above6k:[0,.06],crestDb:[17,60]},
+  // In a light rain most of the time is the silence between single drops; in a heavy one they run together.
+  lightRain:{gaps:[.5,1],crestDb:[24,60]},
+  heavyRain:{gaps:[0,.1]}
+};
+// Twenty seconds of each of these is rendered and held to the limits named. weather is what
+// the campus clock would report (a wind in km/h, a kind, the words of the report), place is
+// what differs from an open lawn, and season decides whether the trees are in leaf.
+export const weatherSamples=[
+  // A clear day from the Menu: no wind is reported, so the breeze is a light one.
+  {name:'wind-light',weather:null,limits:['wind']},
+  {name:'wind-breezy',weather:{wind:20},limits:['wind']},
+  {name:'wind-gusty',weather:{wind:38},limits:['wind']},
+  {name:'wind-gusty-under-trees',weather:{wind:38},place:{woods:1},limits:['windInLeaf']},
+  {name:'rain-light',weather:{kind:'rain',label:'Light Rain',wind:0},limits:['rain','lightRain']},
+  // The Menu's rain.
+  {name:'rain-steady',weather:{kind:'rain',label:'Rain',wind:0},limits:['rain']},
+  {name:'rain-heavy',weather:{kind:'rain',label:'Heavy Rain',wind:0},limits:['rain','heavyRain']},
+  {name:'rain-on-the-lake',weather:{kind:'rain',label:'Rain',wind:0},place:{shore:2,water:2,lake:2},limits:['rain']},
+  {name:'rain-under-trees',weather:{kind:'rain',label:'Rain',wind:0},place:{woods:1},limits:['rain']}
+];
+// Holds measures to limits. Returns what is wrong, empty when everything is inside.
+export function outside(measures,limits){
+  const wrong=[];
+  for(const [name,[least,most]] of Object.entries(limits)){
+    const value=name.split('.').reduce((from,key)=>from?.[key],measures);
+    if(!(value>=least&&value<=most))wrong.push(`${name} ${Math.round(value*10000)/10000} is outside ${least} to ${most}`);
+  }
+  return wrong;
+}
+
 // A 16-bit WAV file of the channels, as bytes.
 export function wav(channels,rate){
   const frames=channels[0].length,count=channels.length,bytes=Buffer.alloc(44+frames*count*2);
@@ -162,6 +275,8 @@ export function judge(kind,channels,rate,facts,loop=false){
   if(facts.centre)within('centre',centre(mono,rate),facts.centre);
   if(facts.share)within('share',share(mono,rate,facts.share[0],facts.share[1]),[facts.share[2],1]);
   if(facts.steady)within('unevenness',unevenness(mono,rate),[0,facts.steady]);
+  // No more than a set part of the power lies above a frequency: [hertz, most].
+  if(facts.above)within('above',share(mono,rate,facts.above[0],rate/2),[0,facts.above[1]]);
   if(facts.between&&found.length>1)for(let i=1;i<found.length;i++)within('gap'+i,found[i].start-found[i-1].start,facts.between);
   if(facts.drop&&found.length===2){
     const first=found[0],second=found[1];

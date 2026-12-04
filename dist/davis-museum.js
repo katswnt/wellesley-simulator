@@ -1,6 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {davisPassageOffset,davisPassagePoint,davisSoffit,davisStair} from './arts-campus-walk.js';
-import {Batch,triangles} from './landscape-kit.js';
+import {Batch,seeded,triangles} from './landscape-kit.js';
+import {outsidePaving} from './paving-junction.js';
+import {davisDoorStation} from './davis-entry-site.js';
+import {davisPavingLift,davisPavingPoint,davisPavingRows,davisPlantingIsland,davisReturnGlass} from './davis-plaza-site.js';
 
 // Moneo's Davis Museum, opened 1993. The staff's courtyard photograph shows
 // the blind brick gallery, projecting oriel, inscribed limestone and glass.
@@ -39,13 +42,25 @@ function atlas(){
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map;
 }
 
+function aggregateSurface(){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+  const ctx=canvas.getContext('2d'),random=seeded(133);
+  ctx.fillStyle='#f1eee6';ctx.fillRect(0,0,128,128);
+  for(let i=0;i<1600;i++){
+    const c=208+Math.floor(random()*44);
+    ctx.fillStyle='rgb('+c+','+(c-2)+','+(c-5)+')';
+    ctx.fillRect(random()*128,random()*128,.4+random()*1.5,.4+random()*1.5);
+  }
+  return canvas;
+}
+
 export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
   const p=building.poly,g=building.volumes?.[0];
   if(!g||p.length!==15)return false;
-  const glass=new Batch(),origin=g.poly[0],axis=g.poly[1],l=Math.hypot(axis[0]-origin[0],axis[1]-origin[1]);
+  const glass=new Batch(),plinth=new Batch(),origin=g.poly[0],axis=g.poly[1],l=Math.hypot(axis[0]-origin[0],axis[1]-origin[1]);
   const ux=(axis[0]-origin[0])/l,uz=(axis[1]-origin[1])/l;
   const point=(u,y,v)=>[origin[0]+ux*u-uz*v,y,origin[1]+uz*u+ux*v];
-  const atGrade=(u,v)=>{const a=point(u,0,v);a[1]=ground(a[0],a[2])+.175;return a;};
+  const atGrade=(u,v)=>{const a=point(u,0,v);a[1]=ground(a[0],a[2])+davisPavingLift;return a;};
   const floor=Math.min(...p.map(q=>ground(...q)))-.24;
   function face(a,b,normal=1){
     const len=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/len,dz=(b[1]-a[1])/len;
@@ -79,6 +94,61 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     wall.rect(trim,x,r,y,y+.095,'#a9aaa1',.109);
     wall.rect(trim,x,r,h-.09,h,'#cccec4',.109);
   }
+  // The raised concrete base belongs to the fixed panes. Its bottom meets
+  // the plaza, while the glazing itself sits above an exposed, jointed edge.
+  const glassFoot=.08,baseFace=.153,glassHead=45.25;
+  function foot(wall,station,out=baseFace){
+    const [x,,z]=wall.at(station,0,out);
+    return ground(x,z)+davisPavingLift;
+  }
+  function fixedPanes(wall,begin,end){
+    const bays=Math.ceil((end-begin)/1.17);
+    const sill=x=>foot(wall,x)+.205;
+    for(let i=0;i<bays;i++){
+      const x=begin+(end-begin)*i/bays,r=begin+(end-begin)*(i+1)/bays;
+      const a=sill(x),b=sill(r);
+      const render=(station,y)=>wall.at(station,y,glassFoot);
+      glass.quad(render(x,a),render(r,b),render(r,glassHead),render(x,glassHead),'#e7e8df',paneUV);
+      plinth.quad(wall.at(x,a-.31,baseFace),wall.at(r,b-.31,baseFace),wall.at(r,b,baseFace),wall.at(x,a,baseFace),'#d8d4c8');
+      plinth.quad(wall.at(x,a,baseFace),wall.at(r,b,baseFace),render(r,b),render(x,a),'#dedbd0');
+      if(i>0)plinth.quad(wall.at(x-.008,a-.205,.154),wall.at(x+.008,a-.205,.154),
+        wall.at(x+.008,a,.154),wall.at(x-.008,a,.154),'#ada99d');
+      wall.rect(trim,x-.034,x+.034,a,glassHead,'#c5c9c2',.102);
+    }
+    wall.rect(trim,end-.034,end+.034,sill(end),glassHead,'#c5c9c2',.102);
+    wall.rect(trim,begin,end,glassHead-.075,glassHead,'#c9ccc3',.102);
+  }
+  function vestibule(wall){
+    const left=davisDoorStation-1.08,right=davisDoorStation+1.08;
+    const start=left-.62,display=right+.17,end=display+1.22;
+    const height=44.77,leaf=foot(wall,davisDoorStation,0);
+    const threshold=(x,out)=>wall.at(x,foot(wall,x,out)+.005,out);
+    wall.rect(trim,0,start,floor,glassHead,'#59584e',-.28);
+    wall.rect(trim,start,display,height,glassHead,'#807f73',-.13);
+    // Glazed left splay, door pair, and the solid presentation bay at the turn.
+    glass.quad(threshold(start,.34),threshold(left,0),wall.at(left,height,0),
+      wall.at(start,height,.34),'#969e90',paneUV);
+    glass.quad(threshold(left,0),threshold(right,0),wall.at(right,height,0),
+      wall.at(left,height,0),'#a3a89d',paneUV);
+    for(const x of [left,davisDoorStation,right]){
+      wall.rect(trim,x-.041,x+.041,foot(wall,x,0),height,'#babcaf',.029);
+    }
+    wall.rect(trim,left,right,44.68,height,'#c4c6ba',.032);
+    wall.rect(trim,left,right,leaf+.88,leaf+.936,'#b5b6aa',.035);
+    for(const x of [davisDoorStation-.18,davisDoorStation+.15]){
+      wall.rect(trim,x,x+.045,leaf+.81,leaf+1.22,'#c7c7b9',.063);
+    }
+    const splay=(x,y,out)=>wall.at(x,y,out);
+    glass.quad(threshold(right,0),threshold(display,.23),splay(display,height,.23),
+      splay(right,height,0),'#afb5ac',paneUV);
+    wall.rect(trim,display,end,foot(wall,display)+.19,glassHead,'#736a5c',.225);
+    wall.rect(trim,display+.055,end-.055,foot(wall,display)+.33,glassHead-.11,'#8b8273',.233);
+    wall.rect(trim,display-.035,display+.035,foot(wall,display)+.19,glassHead,'#c4c6ba',.247);
+    wall.rect(trim,end-.035,end+.035,foot(wall,end)+.19,glassHead,'#c4c6ba',.247);
+    plinth.quad(threshold(display,.255),threshold(end,.255),wall.at(end,foot(wall,end)+.19,.255),
+      wall.at(display,foot(wall,display)+.19,.255),'#d8d4c8');
+    fixedPanes(wall,end,wall.len);
+  }
   function panels(wall,bottom,top){
     wall.rect(trim,0,wall.len,bottom,top,stone,.13);
     const rows=Math.ceil((top-bottom)/1.36);
@@ -104,19 +174,20 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       f.rect(bricks,0,left,floor,top,brick);
       f.rect(bricks,right,n,floor,top,brick);
       f.rect(bricks,left,right,davisSoffit,top,brick);
+    }else if(i===4||i===5){
+      f.rect(bricks,0,n,floor,45.26,brick,-.49);
+      f.rect(bricks,0,n,45.26,top,brick);
     }else f.rect(bricks,0,n,i===0?45.42:floor,top,brick);
     f.rect(trim,0,n,top-.16,top+.025,'#ae8c7b',.05);
     if(i===4||i===5){
-      curtain(f,0,n,42.05,45.25,1.48);
       panels(f,45.26,i===4?52.05:49.78);
-      if(i===4){
-        for(const x of [3.4,6.4]){
-          f.rect(trim,x,x+2.4,44.47,44.56,'#b7c1bb',.115);
-          f.rect(trim,x+1.14,x+1.22,42.1,44.49,'#b9c3bc',.119);
-          for(const pull of [x+.95,x+1.40])f.rect(trim,pull,pull+.055,42.94,43.43,'#ced0c3',.128);
+      if(i===4)vestibule(f);
+      else{
+        fixedPanes(f,0,davisReturnGlass);
+        f.rect(trim,davisReturnGlass,n,floor,45.27,stone,.13);
+        for(let x=davisReturnGlass+2.4;x<n-.30;x+=2.4){
+          f.rect(trim,x,x+.015,floor,45.26,seam,.146);
         }
-      }
-      if(i===5){
         curtain(f,.40,n-2.20,49.80,51.14,1.48);
         f.rect(trim,.22,n-2.07,51.14,51.34,stone,.22);
       }
@@ -229,12 +300,44 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
   }
   // The staff photograph looks across this light aggregate forecourt toward
   // the low glazing. It ends before Jewett's raised gallery and stairs.
-  const edge=(v)=>21.25+4.6*Math.min(1,Math.max(0,(v-33)/8));
-  const paving=(i,v)=>atGrade(edge(v)+(44-edge(v))*i/7,v);
-  for(let i=0;i<7;i++)for(let j=0;j<7;j++){
-    const v=18.6+3.5*j;
-    trim.quad(paving(i,v),paving(i+1,v),paving(i+1,v+3.5),paving(i,v+3.5),'#b9b5a9');
+  const aggregate=new Batch(),random=seeded(1993);
+  const paved=([x,z],rise=0)=>[x,ground(x,z)+davisPavingLift+rise,z];
+  const pave=(i,j)=>davisPavingPoint(i/7,davisPavingRows[j]);
+  for(let i=0;i<7;i++)for(let j=0;j<davisPavingRows.length-1;j++){
+    const face=[pave(i,j),pave(i+1,j),pave(i+1,j+1),pave(i,j+1)].map(p=>paved(p));
+    for(const part of outsidePaving(face,davisPlantingIsland)){
+      for(let k=1;k<part.length-1;k++)aggregate.tri(part[0],part[k],part[k+1],'#c8c2b3',
+        [part[0],part[k],part[k+1]].map(([x,,z])=>[x/1.84,z/1.84]));
+    }
+    for(const [a,b] of [[face[0],face[1]],[face[0],face[3]]]){
+      const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),w=.012;
+      const band=[[a[0]+dz/l*w,a[1]+.003,a[2]-dx/l*w],[b[0]+dz/l*w,b[1]+.003,b[2]-dx/l*w],
+        [b[0]-dz/l*w,b[1]+.003,b[2]+dx/l*w],[a[0]-dz/l*w,a[1]+.003,a[2]+dx/l*w]];
+      for(const part of outsidePaving(band,davisPlantingIsland)){
+        for(let k=1;k<part.length-1;k++)trim.tri(part[0],part[k],part[k+1],'#a8a397');
+      }
+    }
   }
+  const cx=davisPlantingIsland.reduce((sum,p)=>sum+p[0],0)/davisPlantingIsland.length;
+  const cz=davisPlantingIsland.reduce((sum,p)=>sum+p[1],0)/davisPlantingIsland.length;
+  const bed=([x,z])=>[x,ground(x,z)+.103,z];
+  for(let j=0;j<davisPlantingIsland.length;j++){
+    const a=davisPlantingIsland[j],b=davisPlantingIsland[(j+1)%davisPlantingIsland.length];
+    trim.tri(bed([cx,cz]),bed(a),bed(b),j%3===0?'#777c51':'#777850');
+    trim.quad(bed(a),bed(b),paved(b),paved(a),'#a69c85');
+  }
+  // Small, low groundcover sits inside the planting island's paving edge.
+  for(let j=0;j<225;j++){
+    const r=Math.sqrt(random())*.93,phi=random()*Math.PI*2;
+    const edge=davisPlantingIsland[Math.floor(phi/(Math.PI/10))];
+    const x=cx+(edge[0]-cx)*r,z=cz+(edge[1]-cz)*r,y=ground(x,z)+.104;
+    const width=.035+random()*.16,height=.075+random()*.105;
+    trim.tri([x-width,y,z],[x+.12,y+height,z+.04],[x+width,y,z+.05],j%3===0?'#566c40':'#76824d');
+  }
+  const aggregateMap=new T.CanvasTexture(aggregateSurface());
+  aggregateMap.colorSpace=T.SRGBColorSpace;
+  aggregateMap.wrapS=aggregateMap.wrapT=T.RepeatWrapping;
+  aggregateMap.anisotropy=4;
   // Low round granite bollards mark the approach in the museum photograph.
   for(let i=0;i<4;i++){
     const cx=28.4+i*3.9,cz=32.9-i*.4,c=atGrade(cx,cz),top=c[1]+.34,r=.32;
@@ -245,5 +348,7 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }
   }
   const mesh=glass.mesh(scene,atlas());mesh.material.alphaTest=.30;mesh.name='Davis Museum · courtyard glass and incised inscription';
+  aggregate.mesh(scene,aggregateMap).name='Davis Museum · aggregate plaza';
+  plinth.mesh(scene).name='Davis Museum · fixed glass plinth';
   return true;
 }

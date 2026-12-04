@@ -15,6 +15,8 @@ import {continuingEducationWalk} from './continuing-education-site.js';
 import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
 import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
+import {davisIslandTrees,davisPlazaPaving} from './davis-plaza-site.js';
+import {addDavisReturnClimber} from './davis-plaza-planting.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
@@ -269,7 +271,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  const treeRows=clubBridge?[...geo.trees,clubBridgeTree]:geo.trees;
+  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees];
+  const dressDavisClimber=addDavisReturnClimber(scene,hAt);
   for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
     const gardenOak=observation?.[0]==='garden'&&observation[1]===classroomOak.inventoryId;
@@ -277,9 +280,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // A mapped public stem takes precedence over an approximate road width.
     // An inferred peak can overhang a path. In that case the measured crown
     // centroid is a second plausible stem anchor that preserves the canopy.
-    const mappedStem=observation?.[0]==='town'||gardenOak||tree===clubBridgeTree;
+    const davisIsland=davisIslandTrees.includes(tree);
+    const mappedStem=observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||davisIsland;
     let row=tree;
-    if(isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
+    if(davisPlazaPaving(x,z)||isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
     if(!mappedStem&&nearWalk(x,z,.3)){
       const cx=x+tree[8],cz=z+tree[9];
       if(nearWalk(cx,cz,.3)||isSolid(cx,cz,.55)||isWet(cx,cz))continue;
@@ -341,7 +345,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
       const tip=y+.25+rng()*.34;
-      if(!onWangRamp&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
+      if(!onWangRamp&&!davisPlazaPaving(x+dx,z+dz)&&!davisPlazaPaving(x+dx+.12,z+dz+.08)&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
         blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }
@@ -419,6 +423,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     }
     updateGardens.setSeason?.(progress);
     lakeside.setSeason(progress);
+    dressDavisClimber(progress);
     // Bare crowns throw a thin shade, and the tufts follow the meadow.
     for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
     // Yellow-green already, they need only half the meadow's turn to go to straw.

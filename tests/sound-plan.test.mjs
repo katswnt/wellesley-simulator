@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {soundPlan,footing,stepsPerSecond,seasonOf,campusDate,serviceOn,trainsBetween,beds,callers} from '../dist/sound-plan.js';
+import {soundPlan,footing,stepsPerSecond,seasonOf,campusDate,serviceOn,trainsBetween,windStrength,rainStrength,beds,callers} from '../dist/sound-plan.js';
 import {trainTimes,trainStation} from '../dist/train-times.js';
 
 // An open lawn far from water, woods and roads, where nobody took a reading.
@@ -14,7 +14,10 @@ test('every bed and every caller has a number in every plan',()=>{
     const made=plan({phase,season,weather,hour:undefined});
     for(const kind of beds)assert.ok(made.beds[kind]>=0&&made.beds[kind]<=1.1,`${kind} in ${season} ${phase} ${weather}`);
     for(const kind of callers)assert.ok(made.calls[kind]>=0&&made.calls[kind]<60,`${kind} in ${season} ${phase} ${weather}`);
+    for(const value of [made.wind,made.leaves,made.rain,made.rainfall,made.drops.water,made.drops.leaves])assert.ok(value>=0&&value<=1,`the weather in ${season} ${phase} ${weather}`);
+    assert.ok(made.drops.water+made.drops.leaves<=1);
   }
+  assert.ok(!beds.includes('leaves')&&!beds.includes('wind'),'the wind and its leaves are not beds: they come in gusts');
 });
 
 test('songbirds sing by day, most of all at dawn, and not at night',()=>{
@@ -101,17 +104,67 @@ test('water laps only within a few metres of a shore',()=>{
 
 test('rain sounds when it rains and sends the birds to cover',()=>{
   const dry=plan({}),wet=plan({weather:'rain'});
-  assert.equal(dry.beds.rain,0);
-  assert.equal(wet.beds.rain,1);
-  assert.equal(plan({weather:'snow'}).beds.rain,0,'snow falls silently');
+  assert.deepEqual([dry.rain,dry.rainfall,dry.beds.rain],[0,0,0]);
+  assert.equal(wet.rain,1,'in the open all of the rain is heard');
+  assert.ok(wet.rainfall>.5&&wet.rainfall<1,'the Menu’s rain is a steady one, not a downpour');
+  assert.deepEqual([plan({weather:'snow'}).rain,plan({weather:'snow'}).beds.rain],[0,0],'snow falls silently');
   for(const kind of songbirds)assert.ok(wet.calls[kind]<=dry.calls[kind]/3,kind);
 });
 
-test('leaves move in the woods and hardly at all on bare winter branches',()=>{
+test('the wash under the drops is all but absent in a light rain and full only in a downpour',()=>{
+  const wash=rainfall=>plan({weather:'rain',rainfall}).beds.rain;
+  assert.ok(wash(.3)<.2,'single drops are heard in a light rain: '+wash(.3));
+  assert.ok(wash(.3)<wash(.7)&&wash(.7)<wash(1));
+  assert.equal(wash(1),1);
+});
+
+test('how hard it rains comes from the words of the report',()=>{
+  const rain=label=>rainStrength({kind:'rain',label});
+  assert.equal(rainStrength(null),0);assert.equal(rainStrength({kind:'snow',label:'Heavy Snow'}),0);
+  assert.ok(rain('Light Rain')<rain('Rain')&&rain('Rain')<rain('Heavy Rain'));
+  assert.equal(rain('Light Rain'),rain('Drizzle'));
+  assert.equal(rain('Thunderstorms and Heavy Rain'),1);
+  assert.equal(rain(undefined),rain('Rain'),'a rain with no words is a steady one');
+});
+
+test('the wind is as strong as the weather station says, and silent in a calm',()=>{
+  assert.equal(windStrength({wind:0}),0);assert.equal(windStrength({wind:4}),0,'light air moves no sound');
+  assert.ok(windStrength({wind:12})>.1&&windStrength({wind:12})<.25,'a gentle breeze');
+  assert.ok(windStrength({wind:20})<windStrength({wind:38}));
+  assert.equal(windStrength({wind:60}),1);assert.equal(windStrength({wind:120}),1);
+  assert.equal(windStrength({kind:'rain',wind:0}),0,'a reported calm is believed even in the rain');
+  // A weather chosen from the Menu reports no wind, so it goes by its kind, as the swaying trees do.
+  assert.ok(windStrength(null)>.2&&windStrength(null)<.4,'a clear day has a light breeze');
+  assert.ok(windStrength({kind:'rain'})>windStrength(null),'rain brings gusts');
+  assert.ok(windStrength({kind:'snow'})<windStrength(null),'snow falls on a quiet day');
+  assert.ok(windStrength({kind:'rain',wind:null})===windStrength({kind:'rain'}));
+  assert.equal(plan({wind:.6}).wind,.6);
+  assert.equal(plan({}).wind,windStrength(null));
+  assert.ok(plan({wind:.6,indoors:true}).wind<.3,'a wall shuts most of it out');
+  assert.equal(plan({wind:.6,underwater:true}).wind,0,'and the lake all of it');
+});
+
+test('leaves rustle near trees in leaf, and not at all on bare winter branches or an open lawn',()=>{
   const woods={...lawn,woods:1};
-  assert.ok(plan({place:woods,season:'summer'}).beds.leaves>=1);
-  assert.ok(plan({place:woods,season:'winter'}).beds.leaves<.2);
-  assert.ok(plan({place:{...lawn,woods:0},season:'summer'}).beds.leaves===0,'no rustle on an open lawn');
+  assert.equal(plan({place:woods,season:'summer'}).leaves,1);
+  assert.ok(plan({place:woods,season:'spring'}).leaves>.5);
+  assert.equal(plan({place:woods,season:'autumn'}).leaves,1);
+  assert.equal(plan({place:woods,season:'winter'}).leaves,0);
+  assert.equal(plan({place:{...lawn,woods:0},season:'summer'}).leaves,0,'no rustle on an open lawn');
+  assert.ok(plan({place:woods,season:'summer',weather:'rain'}).leaves<1,'wet leaves are quieter');
+  assert.equal(plan({place:woods,season:'summer',underwater:true}).leaves,0);
+});
+
+test('rain lands on the lake at its edge, on leaves under trees in leaf, and otherwise on the ground',()=>{
+  const drops=options=>plan({weather:'rain',season:'summer',...options}).drops;
+  assert.deepEqual(drops({place:{...lawn,woods:0}}),{water:0,leaves:0});
+  assert.ok(drops({place:shoreOf(2)}).water>=.6,'at the water’s edge most drops are heard on the water');
+  assert.ok(drops({place:shoreOf(10)}).water>0&&drops({place:shoreOf(10)}).water<drops({place:shoreOf(2)}).water);
+  assert.equal(drops({place:shoreOf(30)}).water,0);
+  assert.ok(drops({afloat:true}).water>.8,'a swimmer hears little else');
+  assert.ok(drops({place:{...lawn,woods:1}}).leaves>=.6);
+  assert.equal(drops({place:{...lawn,woods:1},season:'winter'}).leaves,0,'bare branches catch nothing');
+  assert.deepEqual(drops({place:{...shoreOf(2),woods:1},indoors:true}),{water:0,leaves:0},'through a roof it is all one patter');
 });
 
 test('traffic hums near the main roads and where the survey found it loud',()=>{
@@ -126,7 +179,8 @@ test('traffic hums near the main roads and where the survey found it loud',()=>{
 test('indoors the birds and the lake are shut out and the rain is faint',()=>{
   const inside=plan({indoors:true,weather:'rain',place:{...shoreOf(2),woods:1,road:10}});
   for(const kind of callers)assert.equal(inside.calls[kind],0,kind);
-  assert.equal(inside.beds.water,0);assert.equal(inside.beds.leaves,0);
+  assert.equal(inside.beds.water,0);assert.equal(inside.leaves,0);
+  assert.equal(inside.rain,.5);
   assert.ok(inside.beds.rain>0&&inside.beds.rain<.5);
 });
 
@@ -138,7 +192,7 @@ test('under the water no bird is heard and the lapping gives way to a low rumble
   assert.equal(under.beds.deep,1);assert.equal(under.beds.water,0);
   for(const kind of callers)assert.equal(under.calls[kind],0,kind);
   assert.equal(under.beds.peepers,swimming.beds.peepers,'the frogs’ chorus carries on above, to be muffled');
-  assert.equal(plan({weather:'rain',underwater:true}).beds.rain,1);
+  assert.equal(plan({weather:'rain',underwater:true}).rain,1,'the rain goes on above, to be muffled');
 });
 
 test('a fixed light stands for the hour its clock label shows',()=>{
