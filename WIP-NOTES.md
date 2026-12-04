@@ -29,4 +29,4 @@ All of it is written up in SURVEY-REBUILD.md, "After the merge: every hand-built
 
 ## Still wrong (also in SURVEY-REBUILD.md)
 
-President's House and Lake House sills under the lawn; one Pendleton east-wing window; Davis and Collins entry bases; Global Flora spike and pavilion plinth; Munger court corner; Acorns terrace not walked; ten walk-through-ray cells not classified; Tower Court window heads over their wall. The golf course and the sport grounds were not looked at on screen on the 2 m ground.
+President's House and Lake House sills under the lawn; one Pendleton east-wing window; Davis and Collins entry bases; Global Flora spike and pavilion plinth; Acorns terrace not walked; ten walk-through-ray cells not classified; Tower Court window heads over their wall. The golf course and the sport grounds were not looked at on screen on the 2 m ground.

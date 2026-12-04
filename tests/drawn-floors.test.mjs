@@ -24,7 +24,6 @@ const ceilings={
   'Jewett Arts Center'                            :[8, 32.9, 0,    0],
   'Lulu Chow Wang Campus Center'                  :[1,  3.4, 0,    0],
   'Modular buildings'                             :[4, 53.2, 2, 26.1],
-  'Munger Hall'                                   :[7,   17, 0,    0],
   'Pendleton East / Pendleton West'               :[1,  1.7, 3, 30.8],
   'Physical Plant'                                :[1,  1.1, 0,    0],
   'President’s House'                             :[3,  3.7, 0,    0],
@@ -55,7 +54,7 @@ test('no building draws more floor that a walker passes through, or more slab ov
 test('a listed building still has what its line allows for',()=>{
   // A line for a building that is now clean must go, so the list only shrinks.
   assert.deepEqual(Object.keys(ceilings).filter(building=>!measured.has(building)),[]);
-  assert.ok(Object.keys(ceilings).length<=19,'a new line needs a repair, not a place in the list');
+  assert.ok(Object.keys(ceilings).length<=18,'a new line needs a repair, not a place in the list');
 });
 
 test('Slater’s portico, where this began, is clean',()=>{

@@ -31,18 +31,39 @@ test('the residential refinements preserve the survey roofs and finite original 
   assert.equal(parts.roofs.pos.length/9,roofs);
   for(const b of Object.values(parts))assert.ok(b.pos.every(Number.isFinite));
 });
-test('Munger’s two photographed stair flights reach the raised courtyard, with the middle wall closed',()=>{
-  const h=(x,z)=>sampleGrid(geo.dem,x,z),p=(u,s)=>[-46.8+.99967*u-.0258*s,-261.30-.0258*u-.99967*s];
-  for(const u of [-7.1,7.1]){
-    let prev=-Infinity;
-    for(let s=-7.0;s<=2;s+=.125){
-      const [x,z]=p(u,s),y=mungerCourtHeight(x,z,h);assert.ok(y>=prev-1e-5);
-      assert.equal(mungerCourtBarrier(x,z,y),false);prev=y;
+test('Munger’s court stair climbs beside each pavilion, turns inward and meets over the closed door wall',()=>{
+  const h=(x,z)=>sampleGrid(geo.dem,x,z),p=(u,s)=>[-46.8+.99967*u-.0258*s,-261.30-.0258*u-.99967*s],axis=.61;
+  const walk=campusCollision(h);
+  for(const side of [-1,1]){
+    // Up the lower flight, across the corner landing, up the inward flight, then onto the court.
+    const route=[[3.8,2.4],[3.8,7.5],[0,7.5],[0,11]];
+    let prev=h(...p(axis+side*3.8,2.4)),steps=0;
+    for(let leg=1;leg<route.length;leg++){
+      const [a0,s0]=route[leg-1],[a1,s1]=route[leg],n=Math.ceil(Math.hypot(a1-a0,s1-s0)/.05);
+      for(let i=1;i<=n;i++){
+        const [x,z]=p(axis+side*(a0+(a1-a0)*i/n),s0+(s1-s0)*i/n),y=walk.hAt(x,z);
+        assert.ok(y>=prev-.02&&y-prev<.2,`a tread of ${(y-prev).toFixed(2)} m at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+        assert.equal(walk.canTraverse(x,z,y),true);
+        if(y-prev>.05)steps++;
+        prev=y;
+      }
     }
-    assert.ok(Math.abs(prev-44.88)<.001);
+    assert.equal(steps,18);
+    assert.ok(Math.abs(prev-45.78)<.001);
+    // The foot stands on the lawn and the head on the surveyed court.
+    assert.ok(Math.abs(mungerCourtHeight(...p(axis+side*3.8,3.31),h)-h(...p(axis+side*3.8,3.2)))<.2);
+    assert.ok(Math.abs(mungerCourtHeight(...p(axis+side*3,14.19),h)-h(...p(axis+side*3,14.3)))<.03);
+    // Stringers, the pavilion and the court's edge keep a walker from stepping through a wall.
+    const flight=mungerCourtHeight(...p(axis+side*3.8,5),h);
+    assert.ok(mungerCourtBarrier(...p(axis+side*2.7,5),flight));
+    assert.ok(mungerCourtBarrier(...p(axis+side*4.9,4.5),flight));
+    assert.ok(mungerCourtBarrier(...p(axis+side*8,8),42.8)&&mungerCourtBarrier(...p(axis+side*8,11.9),45.78));
+    assert.equal(mungerCourtBarrier(...p(axis+side*8,9),46.52),false);
+    assert.ok(mungerCourtBarrier(...p(axis+side*3.8,8.6),44.6)&&mungerCourtBarrier(...p(axis+side*3,8.6),45.78));
   }
-  assert.ok(mungerCourtBarrier(...p(0,0),42.4));
-  assert.equal(mungerCourtHeight(...p(0,-3),h),null);
+  assert.ok(mungerCourtBarrier(...p(axis,6.4),42.9));
+  assert.equal(mungerCourtHeight(...p(axis,5),h),null);
+  assert.equal(mungerCourtBarrier(...p(axis,8.6),45.78),false);
 });
 
 test('Dower’s front stairs lead onto a raised porch while its side rail stops walkers',()=>{

@@ -53,7 +53,7 @@ export function build(ground=terrain){
 }
 
 // All drawn triangles in world space, binned on a 4 m plan grid for level rays.
-function triangleIndex({scene,made,shared}){
+export function triangleIndex({scene,made,shared}){
   const byMesh=new Map(made.filter(([,m])=>m).map(([b,m])=>[m,b])),chunks=[],sources=[];
   let total=0;
   scene.traverse(o=>{

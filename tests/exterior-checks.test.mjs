@@ -13,7 +13,7 @@ import {exteriorChecks,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs'
 // window heads above their wall, sills in the ground, worst entrance-to-door gap in metres.
 const ceilings={
   'campus-center'                           :[0,   36,  57, 13,  0,  0,     0],
-  'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0, 36,     0],
+  'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0,  0,     0],
   'global-flora'                            :[0,  6.6,  97, 31,  0,  0,     0],
   'pomeroy-hall'                            :[0,   45,   0,  1, 13,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 35,  6, 51,     0],

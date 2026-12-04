@@ -357,6 +357,12 @@ export function addCampusStairs(batch,ground) {
           batch.quad(face[1],cap[1],top(cap[1]),top(face[1]),'#96998e');
         }
       }
+      // A flight's two ends are closed like its sides. Wang's south-west landing stood 2.6 m over the
+      // ground at its head with nothing under it. A cut flight's ends are closed by its seam above.
+      if(!p.cut)for(const [s,t] of [...(i===1?[[a[0],0]]:[]),...(i===p.rows.length-1?[[b[0],1]]:[])]){
+        const l=vertex(s,-half,t),r=vertex(s,half,t),under=q=>[q[0],ground(q[0],q[2])-.10,q[2]];
+        if(Math.max(l[1]-ground(l[0],l[2]),r[1]-ground(r[0],r[2]))>.05)batch.quad(l,r,under(r),under(l),p.sides);
+      }
       for(let j=0;j<n;j++){
         const t=j/n,u=(j+1)/n,s=a[0]+(b[0]-a[0])*t,end=a[0]+(b[0]-a[0])*u;
         const t0=steps?(t+u)/2:t,t1=steps?t0:u;
