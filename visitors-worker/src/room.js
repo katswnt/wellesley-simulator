@@ -81,7 +81,12 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
   headCount(except){
     if(this.countDue)return;
     const wait=this.countSent+countGap-this.now();
-    if(wait<=0){this.countSent=this.now();this.broadcast(JSON.stringify({t:'n',n:this.here().length}),except);return;}
+    if(wait<=0){
+      // A first visitor arriving to an empty room has nobody to tell, and does not use up the second.
+      const here=this.here();
+      if(here.some(ws=>ws!==except)){this.countSent=this.now();this.broadcast(JSON.stringify({t:'n',n:here.length}),except);}
+      return;
+    }
     this.countDue=true;
     this.later(()=>{
       this.countDue=false;this.countSent=this.now();
