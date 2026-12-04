@@ -21,4 +21,20 @@ export function addStudyEntry(batch,ground){
   const q=(t,d)=>p(t,d,land(t,d)+.025);
   batch.quad(q(l,2.65),q(r,2.65),q(r,3.15),q(l,3.15),'#777a73');
  }
+ // Two threshold planters visible in the photo. Fronds are illustrative and
+ // sit outside the central doorway's walking space.
+ const floor=base+.72;
+ for(const t of [studyMid-1.75,studyMid+1.75]){
+  const d=-.26, pot='#524c3a';
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+   const q=(angle,r,h)=>p(t+Math.cos(angle)*r,d+Math.sin(angle)*r,floor+h);
+   batch.quad(q(a,.17,.01),q(b,.17,.01),q(b,.24,.28),q(a,.24,.28),pot);
+   for(let j=0;j<2;j++){
+    const angle=a+j*.21,dx=Math.cos(angle),dz=Math.sin(angle),color=j?'#718b50':'#557746';
+    batch.tri(p(t,d,floor+.25),p(t+dx*.50-dz*.08,d+dz*.50+dx*.08,floor+.48),p(t+dx*.16+dz*.08,d+dz*.16-dx*.08,floor+.74),color);
+   }
+  }
+ }
+
 }
