@@ -1,5 +1,7 @@
 import {triangles} from './landscape-kit.js';
-import {keohaneBridges,keohaneHalfWidth,keohanePoint,keohaneStation,keohaneStair,keohaneTreadHeight} from './keohane-walk.js';
+import {outsidePaving} from './paving-junction.js';
+import {createPavementSurface} from './path-surface.js';
+import {keohaneBridges,keohaneHalfWidth,keohanePoint,keohaneStation,keohaneStair,keohaneStairSections,keohanePavingLift} from './keohane-walk.js';
 
 // Keep the original measured roof, generic facades outside the courtyard, and
 // all their UVs. Cut two rectangular passages in the four exterior wall planes
@@ -89,41 +91,63 @@ function furnishBridge(batch,zone,endFaces,ground){
   }
 }
 
-function paveCourt(batch,ring,ground){
-  const point=q=>[q[0],ground(...q)+.081,q[1]];
+const floors=new WeakMap();
+export function createKeohaneFloor(ground,court){
+  if(!court)return {height:()=>null};
+  const cached=floors.get(ground);
+  if(cached?.court===court)return cached;
+  const {start,end,left,right}=keohaneStair;
+  const ring=[[start,left],[end,left],[end,right],[start,right]].map(([s,v])=>{
+    const [x,,z]=keohanePoint(s,0,v);return [x,z];
+  });
+  const paving=[],steps=keohaneStairSections(ground),surface=createPavementSurface();
+  const point=([x,z])=>[x,ground(x,z)+keohanePavingLift,z];
   function tessellate(a,b,c){
     const corners=[a,b,c],ds=corners.map((q,i)=>Math.hypot(q[0]-corners[(i+1)%3][0],q[1]-corners[(i+1)%3][1]));
     const longest=Math.max(...ds);
-    if(longest<=2.2){batch.tri(point(a),point(b),point(c),'#aba398');return;}
+    if(longest<=1.55){
+      // Resample new edge points so the adjoining pavement meets the stair.
+      for(const piece of outsidePaving(corners.map(([x,z])=>[x,0,z]),ring)){
+        const poly=piece.map(([x,,z])=>point([x,z]));
+        for(let i=1;i<poly.length-1;i++)paving.push([poly[0],poly[i],poly[i+1]]);
+      }
+      return;
+    }
     const i=ds.indexOf(longest),l=corners[i],r=corners[(i+1)%3],k=corners[(i+2)%3];
     const mid=[(l[0]+r[0])/2,(l[1]+r[1])/2];tessellate(l,mid,k);tessellate(mid,r,k);
   }
-  for(const tri of triangles(ring))tessellate(...tri);
+  for(const tri of triangles(court))tessellate(...tri);
+  for(const t of paving)surface.triangle(...t);
+  for(const face of steps)surface.quad(...face);
+  const height=(x,z)=>x> -471&&x< -441&&z> -249&&z< -229?surface.groundAt(x,z):null;
+  const floor={court,paving,steps,height};
+  floors.set(ground,floor);
+  return floor;
 }
 
-function furnishSteps(batch,ground){
-  const {start,end,count,left,right}=keohaneStair,depth=(end-start)/count;
-  const color='#b3a795',rail='#54534f';
+function furnishSteps(batch,steps,ground){
+  const color='#b3a795',rail='#54534f',riser='#918675';
+  const {left}=keohaneStair;
   function post(s,bot,top){
     const v=left+.11,w=.031;
     const a=keohanePoint(s-w,bot,v-w),b=keohanePoint(s+w,bot,v-w),c=keohanePoint(s+w,bot,v+w),d=keohanePoint(s-w,bot,v+w);
     const raised=q=>[q[0],top,q[2]];
     for(const [x,y] of [[a,b],[b,c],[c,d],[d,a]])batch.quad(x,y,raised(y),raised(x),rail);
   }
-  const railPoints=[];
-  for(let i=0;i<count;i++){
-    const s=start+i*depth,next=s+depth;
-    const at=(pos,v)=>keohanePoint(pos,keohaneTreadHeight(ground,i,v),v);
-    const a=at(s,left),b=at(s,right),c=at(next,right),d=at(next,left);
+  const railPoints=[],base=([x,,z])=>[x,ground(x,z)-.10,z];
+  steps.forEach(([a,b,c,d],i)=>{
     batch.quad(a,b,c,d,color);
-    const bottom=v=>{const q=keohanePoint(next,0,v);q[1]=ground(q[0],q[2])-.04;return q;};
-    batch.quad(d,c,bottom(right),bottom(left),'#918675');
-    if(i%2===0||i===count-1){
-      const v=left+.11,station=i===count-1?next-.14:s+.12,pt=keohanePoint(station,0,v);
-      const top=ground(pt[0],pt[2])+1.03;post(station,keohaneTreadHeight(ground,i,v),top);
-      railPoints.push([station,top]);
+    batch.quad(a,d,base(d),base(a),riser);
+    batch.quad(c,b,base(b),base(c),riser);
+    if(i<steps.length-1){
+      const [e,f]=steps[i+1];
+      batch.quad(d,c,f,e,riser);
     }
-  }
+    if(i%3!==1&&i!==steps.length-2)return;
+    const [s]=keohaneStation((a[0]+d[0])/2,(a[2]+d[2])/2);
+    const bottom=(a[1]+d[1])/2,top=bottom+.94;
+    post(s,bottom,top);railPoints.push([s,top]);
+  });
   for(let i=1;i<railPoints.length;i++){
     const [a,y]=railPoints[i-1],[b,z]=railPoints[i],v=left+.11;
     const ring=(s,h)=>[[-.035,-.035],[.035,-.035],[.035,.035],[-.035,.035]].map(([dv,dy])=>keohanePoint(s,h+dy,v+dv));
@@ -140,7 +164,8 @@ export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,
     const edge=(r,i)=>[r[i],r[(i+1)%r.length]],outside=building.poly,court=building.holes[0];
     furnishBridge(trim,keohaneBridges[0],[edge(outside,16),edge(court,10)],ground);
     furnishBridge(trim,keohaneBridges[1],[edge(outside,10),edge(court,16)],ground);
-    paveCourt(trim,court,ground);
-    furnishSteps(trim,ground);
+    const {paving,steps}=createKeohaneFloor(ground,court);
+    for(const [a,b,c] of paving)trim.tri(a,b,c,'#aba398');
+    furnishSteps(trim,steps,ground);
   };
 }

@@ -20,7 +20,8 @@ import {dowerPorchHeight,dowerPorchBarrier,dowerPorchPaving} from './dower-porch
 import {createInsteadPorch,insteadPaving} from './instead-porch-site.js';
 import {garageEntryHeight,garageEntryPocket,garageEntryBarrier,garageEntryPaving} from './davis-garage-entry.js';
 import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
-import {keohanePassage,keohaneCourtPaving,keohaneStairHeight} from './keohane-walk.js';
+import {keohanePassage,keohaneCourtPaving} from './keohane-walk.js';
+import {createKeohaneFloor} from './keohane-court.js';
 import {davisStairPassage} from './arts-campus-walk.js';
 import {davisEntrancePassage} from './modeled-entrances.js';
 import {createFoundersWestStair,foundersWestPaving} from './founders-west-stair.js';
@@ -159,8 +160,9 @@ function atmosphere(scene) {
 export function campusCollision(ground,houseStanding=()=>false) {
   const slater=createSlaterEntry(ground),ridgeway=createRidgewayEntry(ground),lakeHouse=createLakeHouseEntry(ground),lakeHouseEast=createLakeHouseEastApproach(ground),mungerNorth=createMungerNorthEntry(ground);
   const instead=createInsteadPorch(ground);
+  const keohane=createKeohaneFloor(ground,geo.buildings.find(b=>b.name==='Keohane Sports Center')?.holes?.[0]);
   const hay=createHayAmphitheater(ground),harris=createHarrisStair(ground),westStair=createFoundersWestStair(ground);
-  const hAt=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??batesCourtyardHeight(x,z,ground)??acornsTerraceHeight(x,z,ground)??slater.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??continuingEducationHeight(ground,x,z)??zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??mungerCourtHeight(x,z,ground)??keohaneStairHeight(ground,x,z)??clappApproachHeight(ground,x,z)??wangNorthHeight(x,z)??wangNorthApronHeight(x,z,ground)??wangApproachHeight(x,z)??studyHeight(x,z,ground)??harambeeEntryHeight(x,z,ground)??instead.height(x,z)??dowerPorchHeight(x,z,ground)??garageEntryHeight(x,z,ground)??porchHeight(x,z,ground)??wabanPorchHeight(x,z,ground)??peacePlazaHeight(ground,x,z)??campusStairOrForecourtHeight(ground,x,z);
+  const hAt=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??batesCourtyardHeight(x,z,ground)??acornsTerraceHeight(x,z,ground)??slater.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??continuingEducationHeight(ground,x,z)??zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??mungerCourtHeight(x,z,ground)??keohane.height(x,z)??clappApproachHeight(ground,x,z)??wangNorthHeight(x,z)??wangNorthApronHeight(x,z,ground)??wangApproachHeight(x,z)??studyHeight(x,z,ground)??harambeeEntryHeight(x,z,ground)??instead.height(x,z)??dowerPorchHeight(x,z,ground)??garageEntryHeight(x,z,ground)??porchHeight(x,z,ground)??wabanPorchHeight(x,z,ground)??peacePlazaHeight(ground,x,z)??campusStairOrForecourtHeight(ground,x,z);
   const greenDrive=createGreenDrive(geo.paths,hAt,ground);
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>zetaPorticoPassage(x,z)||(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||wabanPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangNorthPassage(x,z,feet)||wangApproachPassage(x,z,feet)||garageEntryPocket(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet)||mcafeeCourtPassage(x,z,feet);

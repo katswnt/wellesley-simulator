@@ -7,27 +7,30 @@ export const keohaneBridges=[
   {lo:.2,hi:11.0,ceiling:51.55,outer:2.15,inner:8.71},
   {lo:32.0,hi:40.7,ceiling:49.62,outer:38.89,inner:34.36},
 ];
-// The visible court steps reconcile the terrain survey with the clearly
-// stepped public entry shown in the architectural photographs. Tread count
-// and rail placement are illustrative rather than measured.
-export const keohaneStair={start:12.2,end:30.4,count:10,left:-2.02,right:.70};
-const tread=(keohaneStair.end-keohaneStair.start)/keohaneStair.count;
+// The ground photo shows a regular flight below a paved upper court. Fit
+// its risers to the survey's falling section, leaving the level court open.
+export const keohaneStair={start:23.1,end:30.60,left:-2.02,right:.70};
+const risers=[23.78,24.66,25.20,25.72,26.24,26.94,27.62,28.12,28.62,29.14,30.20];
+export const keohanePavingLift=.081;
 export function keohaneCourtPaving(x,z){
   if(x< -471||x> -441||z< -244||z> -235)return false;
   const [s,v]=keohaneStation(x,z);
   return s>=8.8&&s<=34.3&&v>=-1.45&&v<=1.45;
 }
-export function keohaneStairHeight(ground,x,z){
-  if(x< -466||x> -445||z< -243||z> -237)return null;
-  const [s,v]=keohaneStation(x,z),a=keohaneStair;
-  if(s<a.start||s>a.end||v<a.left||v>a.right)return null;
-  return keohaneTreadHeight(ground,Math.min(a.count-1,Math.floor((s-a.start)/tread)),v);
-}
-export function keohaneTreadHeight(ground,i,v){
-  const {start,left,right}=keohaneStair,station=start+i*tread;
-  const a=keohanePoint(station,0,left),b=keohanePoint(station,0,right);
-  const low=ground(a[0],a[2]),high=ground(b[0],b[2]);
-  return low+(high-low)*(v-left)/(right-left)+.14;
+export function keohaneStairSections(ground){
+  const {start,end,left,right}=keohaneStair;
+  const survey=(s,v)=>{const [x,,z]=keohanePoint(s,0,v);return ground(x,z);};
+  const join=s=>[survey(s,left)+keohanePavingLift,survey(s,right)+keohanePavingLift];
+  const level=s=>Math.max(...join(s),survey(s,0)+keohanePavingLift)+.022;
+  const high=level(start),low=level(end),rise=(high-low)/risers.length;
+  const spans=risers.map((s,i)=>[i===0?start+.25:risers[i-1],s,high-i*rise,high-i*rise]);
+  spans.unshift([start,start+.25,join(start),high]);
+  spans.push([risers.at(-1),end-.18,low,low],[end-.18,end,low,join(end)]);
+  const heights=y=>Array.isArray(y)?y:[y,y];
+  return spans.map(([a,b,ya,yb])=>{
+    const [al,ar]=heights(ya),[bl,br]=heights(yb);
+    return [keohanePoint(a,al,left),keohanePoint(a,ar,right),keohanePoint(b,br,right),keohanePoint(b,bl,left)];
+  });
 }
 export const keohaneHalfWidth=1.76;
 export const keohaneCoveredTraces=keohaneBridges.map(b=>[b.outer,b.inner].map(s=>{

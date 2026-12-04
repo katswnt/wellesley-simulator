@@ -5,8 +5,8 @@ import {geo} from '../dist/map-data.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addSurveyWalls,addSurveyRoof} from '../dist/survey-roof.js';
-import {beginKeohaneCourt} from '../dist/keohane-court.js';
-import {keohaneBridges,keohanePoint,keohanePassage,keohaneStair,keohaneStairHeight,keohaneTreadHeight} from '../dist/keohane-walk.js';
+import {beginKeohaneCourt,createKeohaneFloor} from '../dist/keohane-court.js';
+import {keohaneBridges,keohanePoint,keohanePassage,keohaneStair} from '../dist/keohane-walk.js';
 
 const building=geo.buildings.find(b=>b.name==='Keohane Sports Center');
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -57,11 +57,29 @@ test('Keohane’s measured walls have true line-of-sight openings, roof overhead
     assert.ok(Math.abs(up[0].point.y-bridge.ceiling)<.02);
     assert.ok(up.at(-1).point.y>bridge.ceiling+1.7);
   }
-  const {start,end,count}=keohaneStair,depth=(end-start)/count;
-  for(let i=0;i<count;i++){
-    const s=start+(i+.5)*depth,{x,z}=point(s),height=keohaneTreadHeight(ground,i,0);
-    assert.ok(Math.abs(keohaneStairHeight(ground,x,z)-height)<1e-7);
-    const tread=through(point(s,height+.2),point(s,height-.02));
-    assert.ok(Math.abs(tread[0].point.y-height)<.005,JSON.stringify([i,height,tread.map(v=>v.point.y)]));
+  const {steps,height}=createKeohaneFloor(ground,building.holes[0]);
+  for(const [a,b,c,d] of steps){
+    const mid=[a,b,c,d].reduce((sum,q)=>sum.add(new THREE.Vector3(...q)),new THREE.Vector3()).multiplyScalar(.25);
+    const top=height(mid.x,mid.z);
+    const tread=through(mid.clone().setY(top+.05),mid.clone().setY(top-.05));
+    assert.ok(tread.length&&Math.abs(tread[0].point.y-top)<.005);
+  }
+});
+
+test('Keohane court stairs meet both landings at ordinary riser heights and the upper court stays continuous',()=>{
+  const {height}=createKeohaneFloor(ground,building.holes[0]);
+  const {start,end}=keohaneStair;
+  const at=(s,v)=>{
+    const {x,z}=point(s,0,v);
+    return Math.max(height(x,z)??-Infinity,ground(x,z));
+  };
+  for(const v of [-1.8,-.6,.5]){
+    for(let s=start-.4;s<end+.35;s+=.01){
+      assert.ok(Math.abs(at(s,v)-at(s+.01,v))<.20,`large riser at station ${s}, across ${v}`);
+    }
+    assert.ok(at(start-.1,v)-at(end+.1,v)>1.85);
+  }
+  for(let v=-4;v<.55;v+=.02){
+    assert.ok(Math.abs(at(17.3,v)-at(17.3,v+.02))<.04,`upper court seam at ${v}`);
   }
 });
