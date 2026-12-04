@@ -13,7 +13,7 @@ import {makeNameTag,labelOpacity,nameRange} from './visitor-label.js';
 const drawLimit=8,drawRange=160,trackLength=6,waveSeconds=2;
 
 // Pass a link made on the title screen, or an address to make one here.
-export function createVisitors({link:given,address,scene,ground=()=>null,calm=()=>false,names=()=>true,
+export function createVisitors({link:given,address,scene,camera=null,ground=()=>null,calm=()=>false,names=()=>true,
   open,clock=()=>performance.now()}){
   const link=given??createVisitorLink({address,open,clock});
   const group=new THREE.Group();group.name='Other visitors';scene.add(group);
@@ -116,8 +116,30 @@ export function createVisitors({link:given,address,scene,ground=()=>null,calm=()
       peer.tag??=makeNameTag(peer.name);
       if(!peer.tag.sprite.parent)group.add(peer.tag.sprite);
       peer.tag.sprite.position.set(at.x,at.y+(riding?2.35:swimming?.9:2.1),at.z);
+      clearOwnHead(peer.tag);
       peer.tag.sprite.material.opacity=shown;peer.tag.sprite.visible=true;
     }else if(peer.tag)peer.tag.sprite.visible=false;
+  }
+  // The camera sits just behind this visitor's own explorer, so somebody standing straight ahead
+  // has their label hidden behind our own head. Such a label is lifted until it clears it.
+  const head=new THREE.Vector3(),side=new THREE.Vector3(),seen=new THREE.Vector3();
+  function clearOwnHead(tag){
+    if(!camera||!local)return;
+    const sprite=tag.sprite;
+    head.set(local.x,local.y+2,local.z);
+    // A point a hat's width to the side, as the camera sees sideways.
+    side.setFromMatrixColumn(camera.matrixWorld,0).multiplyScalar(.2).add(head).project(camera);
+    head.project(camera);
+    if(head.z>1||head.z<-1)return;
+    const headHalf=Math.max(.02,Math.abs(side.x-head.x));
+    const units=2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
+    const labelHalf=sprite.scale.x/units/Math.max(.1,camera.aspect);
+    for(let lift=0;lift<24;lift++){
+      seen.copy(sprite.position).project(camera);
+      if(seen.z>1||Math.abs(seen.x-head.x)>labelHalf+headHalf||seen.y>head.y+.03)return;
+      // Below the top of our own head (bobble included) and overlapping it: up a little and look again.
+      sprite.position.y+=.35;
+    }
   }
   return {
     link,report(state){local=state;link.report(state);},update,

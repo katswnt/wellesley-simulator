@@ -645,7 +645,7 @@ async function startVisitors(){
   if(!shared||visitors||!inGame)return;
   try{
     const {createVisitors}=await import('./visitors.js');
-    visitors??=createVisitors({link:shared,scene:world.scene,ground:game.groundAt,calm:()=>reducedMotion.matches,names:()=>namesOn});
+    visitors??=createVisitors({link:shared,scene:world.scene,camera:world.camera,ground:game.groundAt,calm:()=>reducedMotion.matches,names:()=>namesOn});
     visitors.setPresent(visibleScreen()==='play');
   }catch(e){console.warn('Other visitors unavailable',e);}
 }

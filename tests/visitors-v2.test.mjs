@@ -359,3 +359,28 @@ test('the day’s budget holds on a busy day with names, waves and the count',()
   assert.ok(10*60*1000/waveGap<10*60*2);
   assert.ok(dailyBudget<100_000);
 });
+
+test('the walker’s own explorer waves as the game animates it, and under reduced motion only raises the arm',async()=>{
+  const {createFigure}=await import('../dist/explorer.js');
+  const arm=figure=>{let found=0;figure.root.traverse(n=>{if(n.isGroup&&Math.abs(n.rotation.z)>Math.abs(found))found=n.rotation.z;});return found;};
+  // The game passes its climbing state as `hold`, which is 'air' while simply walking.
+  const lively=createFigure(outfit),calm=createFigure(outfit),swimmer=createFigure(outfit),rider=createFigure(outfit);
+  const lifts=[],still=[];
+  for(let i=0;i<60;i++){
+    const wave=i/60;
+    lively.pose(1/30,{speed:0,hold:'air',wave});lifts.push(arm(lively));
+    calm.pose(1/30,{speed:0,hold:'air',wave,calm:true});still.push(arm(calm));
+    swimmer.pose(1/30,{swimming:true,wave});
+    rider.pose(1/30,{riding:true,speed:3,crank:i/5,wave});
+  }
+  assert.ok(Math.abs(lifts[30])>2,'the arm is up mid-wave');
+  const swing=Math.max(...lifts.slice(10))-Math.min(...lifts.slice(10));
+  assert.ok(swing>.3,'and swings side to side: '+swing.toFixed(2));
+  const held=Math.max(...still.slice(15))-Math.min(...still.slice(15));
+  assert.ok(Math.abs(still[30])>2&&held<.01,'reduced motion: raised and held still');
+  assert.ok(Math.abs(arm(swimmer))<2,'a swimmer does not wave');
+  assert.ok(Math.abs(arm(rider))>2,'a rider waves with one hand');
+  for(let i=0;i<30;i++)lively.pose(1/30,{speed:0,hold:'air'});
+  assert.ok(Math.abs(arm(lively))<.2,'down again when the wave is over');
+  for(const f of [lively,calm,swimmer,rider])f.dispose();
+});
