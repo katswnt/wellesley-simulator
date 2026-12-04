@@ -305,6 +305,24 @@ function garage(f,trim,ground,top,entry=false){
     }
     if(hi>garageEntry.lintel)f.rect(l,r,Math.max(lo,garageEntry.lintel),hi,tone,d);
   };
+  if(entry){
+    // Two ground photographs show smoked reddish glazing with slender silver
+    // horizontal divisions, rather than the generic slatted parking screen.
+    // The dark vertical recess is visual only; it is not a mapped doorway.
+    rect(0,f.len,base,top-.12,'#3c3433',.08);
+    const glassTop=top-.16;
+    for(let y=garageEntry.lintel;y<glassTop;y+=.78){
+      const hi=Math.min(y+.73,glassTop);
+      f.rect(0,f.len,y,hi,(Math.round((y-garageEntry.lintel)/.78)%2?'#543a38':'#624442'),.32);
+      f.rect(0,f.len,hi-.045,hi,'#aaa9a0',.35);
+    }
+    for(let t=0;t<f.len;t+=5.3)f.rect(t-.025,t+.025,garageEntry.lintel,glassTop,'#827e76',.36);
+    const l=6.3,r=8.6;
+    f.rect(l,r,base,glassTop-.14,'#272c2d',.40);
+    f.rect(l,l+.14,base,glassTop-.14,'#776c60',.42);
+    f.rect(r-.14,r,base,glassTop-.14,'#776c60',.42);
+    return;
+  }
   rect(0,f.len,base,top-.12,'#444849',.08);
   const decks=Math.max(1,Math.round((top-base)/3.05)),height=(top-base)/decks;
   for(let j=0;j<decks;j++){
@@ -358,6 +376,18 @@ function garagePocket(trim,ground){
     }
   }
   trim.quad(floor(start,-depth),floor(end,-depth),p(end,-depth,lintel),p(start,-depth,lintel),'#343739');
+  // The two ground photographs also show a dark louvered roof tower to the
+  // right of the bays. Its dimensions are approximate; no source pixels used.
+  const towerLeft=4.2,towerRight=9.6,front=-2.1,back=-5.2,lo=51.0,hi=54.1;
+  for(const t of [towerLeft,towerRight]){
+    trim.quad(p(t,front,lo),p(t,back,lo),p(t,back,hi),p(t,front,hi),'#343a39');
+  }
+  trim.quad(p(towerLeft,front,lo),p(towerRight,front,lo),p(towerRight,front,hi),p(towerLeft,front,hi),'#303738');
+  for(let y=lo+.25;y<hi-.12;y+=.39){
+    trim.quad(p(towerLeft,front+.035,y),p(towerRight,front+.035,y),p(towerRight,front+.035,y+.12),p(towerLeft,front+.035,y+.12),'#89918a');
+    trim.quad(p(towerRight+.035,front,y),p(towerRight+.035,back,y),p(towerRight+.035,back,y+.12),p(towerRight+.035,front,y+.12),'#79817c');
+  }
+  trim.quad(p(towerLeft-.18,front+.15,hi),p(towerRight+.18,front+.15,hi),p(towerRight+.18,back-.15,hi),p(towerLeft-.18,back-.15,hi),'#747871');
   // The photographed control arm occupies the left vehicle lane; the right
   // lane remains open for entering and leaving the deck on foot.
   const armStart=divider+.45,armEnd=end-.9,d=.55;
