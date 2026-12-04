@@ -144,5 +144,15 @@ export const approachBeds=plantingBeds({
     ['westNeedles',-62.58,69.14,2.56,1.57,-33],
     ['rhododendron',-61.88,65.79,2.48,2.10,-41],
     ['rhododendron',-62.27,71.09,2.65,1.66,-26]
+  ],
+  // NIOST and Town driveway photographs show low masses beside the porch
+  // and the front bay; individual plants and species are approximate.
+  'Waban House':[
+    ['leafyShrub',230.8,733.0,1.05,.8,12],
+    ['leafyShrub',231.3,739.7,1.2,1.0,-20],
+    ['leafyShrub',231.5,742.2,1.2,1.1,8],
+    ['leafyShrub',232.2,745.0,1.2,1.1,20],
+    ['leafyShrub',235.1,748.4,1.35,.85,-10],
+    ['leafyShrub',238.0,748.6,1.25,.85,8]
   ]
 });

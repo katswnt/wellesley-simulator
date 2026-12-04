@@ -44,6 +44,11 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   assert.ok(ridgeway?.userData.plantCount>10&&ridgeway.userData.plantCount<100);
   const weston=scene.getObjectByName('Approach planting · Weston west');
   assert.ok(weston?.userData.plantCount>0&&weston.userData.plantCount<35);
+  const waban=scene.getObjectByName('Approach planting · Waban House');
+  assert.ok(waban?.userData.plantCount>0&&waban.userData.plantCount<60,'bounded Waban foundation planting');
+  t.diagnostic(`Waban shrubs: ${waban.userData.plantCount}`);
+  const positions=waban.geometry.getAttribute('position');
+  for(let i=0;i<positions.count;i++)assert.ok(!(positions.getX(i)>232.1&&positions.getX(i)<235.1&&positions.getZ(i)>733.4&&positions.getZ(i)<738.35),'porch opening remains clear');
   assert.ok(botanicBeds.length>=40);
   update(-500,400,94);assert.equal(urls.length,0);assert.equal(plants.filter(p=>p.visible).length,0);
   assert.equal(scene.getObjectByName(mirrorPondCherry.name),undefined);
@@ -67,6 +72,8 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   update(635,272,94);assert.equal(cedar.visible,true);
   update(725,-21.5,94);assert.equal(ridgeway.visible,true);
   update(591,-147,94);assert.equal(weston.visible,true);
+  update(217.5,750.8,94);assert.equal(waban.visible,true);
+  update(-500,400,94);assert.equal(waban.visible,false);
   update(-500,400,94);assert.equal(ridgeway.visible,false);assert.equal(cedar.visible,false);
   assert.equal(weston.visible,false);
   const cherry=scene.getObjectByName(mirrorPondCherry.name);

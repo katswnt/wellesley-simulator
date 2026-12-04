@@ -133,7 +133,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     const normals=new Float32Array(b.pos.length);
     for(let i=0;i<normals.length;i+=3)normals[i+1]=1;
     geom.setAttribute('normal',new T.BufferAttribute(normals,3));geom.computeBoundingSphere();
-    const mesh=new T.Mesh(geom,name==='Tower lake bank'?bankMaterial:material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
+    const mesh=new T.Mesh(geom,['Tower lake bank','Waban House'].includes(name)?bankMaterial:material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
     scene.add(mesh);
     const cover=[mesh,b.soil.mesh(scene),b.stones.mesh(scene)].filter(Boolean);
     // The collection is one visibility unit. Keep its own surface batches out
