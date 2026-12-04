@@ -9,3 +9,15 @@ export function edgeDistance(poly,x,z) {
   }
   return Math.sqrt(d);
 }
+
+export function triangleFanHeight(x,z,face){
+  const [ax,ay,az]=face[0];
+  for(let i=1;i+1<face.length;i++){
+    const [bx,by,bz]=face[i],[cx,cy,cz]=face[i+1];
+    const dx=x-ax,dz=z-az,den=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
+    if(Math.abs(den)<1e-9)continue;
+    const u=(dx*(cz-az)-dz*(cx-ax))/den,v=((bx-ax)*dz-(bz-az)*dx)/den;
+    if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)return ay+u*(by-ay)+v*(cy-ay);
+  }
+  return null;
+}

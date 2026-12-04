@@ -30,6 +30,7 @@ import {campusStairs} from '../dist/campus-stairs.js';
 import {carveGround} from '../dist/terrain.js';
 import {slaterPavingPlan} from '../dist/slater-entry-site.js';
 import {lakeHousePaving} from '../dist/lake-house-entry-site.js';
+import {harrisStairPaving} from '../dist/harris-stair.js';
 import {hayGroundCutContains} from '../dist/hay-amphitheater-site.js';
 
 export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6};
@@ -59,7 +60,7 @@ const raisedKind=/landing|stair row|row after|stair head|\btop\b|deck|bridge|ram
 const groundKind=/foot|lower landing|bottom landing|lowest|walk$|^walk|plaza|path|approach|grass|lawn/i;
 // A flight marked cut is laid in a trench: the drawn ground is removed over it.
 const cuts=campusStairs.filter(p=>p.cut);
-const inCut=(x,z)=>hayGroundCutContains(x,z)||lakeHousePaving(x,z)||cuts.some(p=>{
+const inCut=(x,z)=>hayGroundCutContains(x,z)||harrisStairPaving(x,z)||lakeHousePaving(x,z)||cuts.some(p=>{
   const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
   return s>=p.rows[0][0]-.5&&s<=p.rows.at(-1)[0]+.5&&Math.abs(v)<=p.width/2+.5;
 });

@@ -45,7 +45,7 @@ function glazing(){
 export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
   const {bricks,roofs,trim}=batches;
   const windows=new Batch(),survey=b.roofSurvey;
-  const arches=buildDriveArches(poly,createGreenDrive(paths,hAt),trim);
+  const arches=buildDriveArches(poly,createGreenDrive(paths,hAt),trim,bricks);
   const level=surveyEaves(survey);
   const bottom=lowestGround(poly,hAt)-.45;
   const faces=poly.map((a,i)=>{

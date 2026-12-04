@@ -22,6 +22,8 @@ import {addDavisReturnClimber} from './davis-plaza-planting.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
+import {addHarrisStair} from './harris-stair-mesh.js';
+import {harrisStairRibbon,harrisStairPaving,harrisLowerPlanting} from './harris-stair.js';
 import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
 import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge} from './path-look.js';
@@ -70,7 +72,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const inTheWay=(x,z)=>hasPaving(x,z)||isSolid(x,z,0);
   for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk]) {
     if(p.points.length<2)continue;
-    const look=pathLook(p,facts.get(p));
+    const look=pathLook(p,facts.get(p)),harrisSteps=harrisStairRibbon(p);
     const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
     // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
     const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
@@ -98,6 +100,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
       const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
       const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
+      if(harrisSteps)continue;
       if(p.osmWay===clubBridgeWay){
         if(i===1)addClubCrossing(walks,clubMasonry,surface,hAt);
         continue;
@@ -116,7 +119,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const onChapel=onHoughtonPaving(x,z)||peacePlazaPaving(x,z);
         const onJewett=onJewettLanding(x,z);
         // Ridgeway’s separate paved approach tapers into the existing road surface.
-        const base=p===continuingEducationWalk||onChapel||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
+        const base=p===continuingEducationWalk||onChapel||harrisStairPaving(x,z)||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
@@ -223,6 +226,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   addQuadForecourts(paint,surface,landHeight);
   addCampusFixtures(paint,highways,walks,hAt,surface,[trails]);
   addCampusStairs(walks,landHeight);
+  addHarrisStair(walks,paint,surface,landHeight);
   addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(trails,dockLevel,landHeight);
@@ -292,7 +296,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...harrisLowerPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
