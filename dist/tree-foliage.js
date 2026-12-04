@@ -3,21 +3,31 @@ import {seeded} from './landscape-kit.js';
 
 // The texture is drawn from leaf and twig shapes. Clear gaps remain between
 // sprays, so sky can be seen through a branch as well as around its outline.
-function leafSpray() {
+function leafSpray(broad=false) {
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=256;
   const ctx=canvas.getContext('2d'),random=seeded(6417);
+  const spread=broad?.88:1,bladeScale=broad?1.38:1;
   function leaves(x,y,rad,count,tone) {
     for(let k=0;k<count;k++) {
       const a=random()*Math.PI*2,d=Math.sqrt(random())*rad;
-      const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.78;
-      const length=2.3+random()*3.8,angle=a+random()*.9;
+      const px=x+Math.cos(a)*d*spread,py=y+Math.sin(a)*d*.78*spread;
+      const length=(2.3+random()*3.8)*bladeScale,angle=a+random()*.9;
       const dx=Math.cos(angle)*length,dy=Math.sin(angle)*length;
       const l=Math.round(tone+random()*37);
+      // Near a broadleaf spray, seven fuller blades make a cluster with
+      // larger gaps between it and the next. Keep the same twig positions.
+      if(broad&&k%2===1&&k!==7)continue;
       ctx.fillStyle='rgb('+l+','+l+','+Math.round(l*.94)+')';
       ctx.beginPath();ctx.moveTo(px-dx,py-dy);
-      ctx.quadraticCurveTo(px-dy*.57,py+dx*.57,px+dx,py+dy);
-      ctx.quadraticCurveTo(px+dy*.57,py-dx*.57,px-dx,py-dy);ctx.fill();
+      if(broad){
+        ctx.bezierCurveTo(px-dx*.7-dy*.48,py-dy*.7+dx*.48,px+dx*.21-dy*.62,py+dy*.21+dx*.62,px+dx,py+dy);
+        ctx.bezierCurveTo(px+dx*.42+dy*.42,py+dy*.42-dx*.42,px-dx*.5+dy*.51,py-dy*.5-dx*.51,px-dx,py-dy);
+      }else{
+        ctx.quadraticCurveTo(px-dy*.57,py+dx*.57,px+dx,py+dy);
+        ctx.quadraticCurveTo(px+dy*.57,py-dx*.57,px-dx,py-dy);
+      }
+      ctx.fill();
     }
   }
   for(let j=0;j<27;j++) {
@@ -137,6 +147,13 @@ export const treeBlendWidth=17;
 function coverage(material,near,radius,leaves=false,season=null) {
   material.onBeforeCompile=shader=>{
     shader.uniforms.treeDetailRadius=radius;
+    if(near&&leaves){
+      shader.uniforms.broadMap=season.broadMap;
+      shader.vertexShader='attribute float broadleaf; varying float broadShare;\n'+shader.vertexShader
+        .replace('#include <project_vertex>',`#include <project_vertex>
+        broadShare=broadleaf*smoothstep(.28,.72,leaf)*(1.-smoothstep(16.,32.,length((modelViewMatrix*instanceMatrix[3]).xyz)));`);
+      shader.fragmentShader='uniform sampler2D broadMap; varying float broadShare;\n'+shader.fragmentShader;
+    }
     if(leaves) {
       shader.uniforms.twigMap=season.twigMap;shader.uniforms.twigTint=season.twigTint;
       shader.uniforms.windTime=season.wind.time;shader.uniforms.windStrength=season.wind.strength;
@@ -164,7 +181,14 @@ function coverage(material,near,radius,leaves=false,season=null) {
       `);
       shader.fragmentShader='uniform sampler2D twigMap; varying float vLeaf; varying vec3 vTwig;\n'+shader.fragmentShader
         .replace('#include <map_fragment>',`
-        vec4 leafTexel=texture2D(map,vMapUv),twigTexel=texture2D(twigMap,vMapUv);
+        vec4 twigTexel=texture2D(twigMap,vMapUv);
+        ${near?`
+          vec4 leafTexel;
+          if(broadShare>=1.)leafTexel=texture2D(broadMap,vMapUv);
+          else {
+            leafTexel=texture2D(map,vMapUv);
+            if(broadShare>0.)leafTexel=mix(leafTexel,texture2D(broadMap,vMapUv),broadShare);
+          }`:'vec4 leafTexel=texture2D(map,vMapUv);'}
         float twigCover=1.;
         float patchOfLeaves=fract(sin(dot(floor(vMapUv*22.),vec2(12.9898,78.233)))*43758.5453);
         bool inLeaf=patchOfLeaves<vLeaf*1.02-.01&&leafTexel.a>=${material.alphaTest.toFixed(2)};
@@ -176,6 +200,9 @@ function coverage(material,near,radius,leaves=false,season=null) {
           float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+vec2(37.,17.),vec2(.06711056,.00583715))));
           diffuseColor.rgb*=twigTexel.rgb*vTwig;
           twigCover=clamp(twigTexel.a*1.25+(grain-.5)*.24,0.,1.)*leafCoverage;
+          // In a leafed-out nearby broadleaf, the fine interior twigs sit
+          // behind the blades. Bare forks keep their full winter coverage.
+          ${near?'twigCover*=1.-.38*broadShare;':''}
           diffuseColor.a=twigCover<.11?0.:1./max(leafCoverage,.001);
         }
       `).replace('#include <dithering_fragment>',`
@@ -217,13 +244,16 @@ function coverage(material,near,radius,leaves=false,season=null) {
 
 export function createTreeFoliage() {
   const texture=leafSpray(),bark=barkTexture(),radius={value:115};
-  const season={twigMap:{value:twigSpray()},twigTint:{value:new T.Color('#8d8073')},wind:{time:{value:0},strength:{value:0}}};
+  const season={broadMap:{value:leafSpray(true)},twigMap:{value:twigSpray()},twigTint:{value:new T.Color('#8d8073')},wind:{time:{value:0},strength:{value:0}}};
   function foliage(near) {
     const material=new T.MeshLambertMaterial({map:texture,vertexColors:true,alphaTest:.27,side:near?T.FrontSide:T.DoubleSide});
     // Lets the twig haze cover part of a pixel. Leaves are still cut out whole.
     material.alphaToCoverage=true;
     material.userData.weatherSurface='canopy';
-    material.addEventListener('dispose',()=>season.twigMap.value.dispose());
+    material.addEventListener('dispose',()=>{
+      season.twigMap.value.dispose();
+      if(near)season.broadMap.value.dispose();
+    });
     return coverage(material,near,radius,true,season);
   }
   return {wind:season.wind,nearGeometry:sprays(false),farGeometry:sprays(true),nearMaterial:foliage(true),farMaterial:foliage(false),

@@ -242,16 +242,17 @@ test('the ground greens in spring, bleaches in winter, and the lake ices only in
 
 test('whatever is kept for each tree instance moves with it when instances are culled',()=>{
   const count=6,matrices=new Float32Array(count*16),colors=new Float32Array(count*3);
-  const leaf=new Float32Array(count),slots=new Uint32Array(count);
+  const leaf=new Float32Array(count),slots=new Uint32Array(count),broadleaf=Uint8Array.from({length:count},(_,i)=>i%2);
   for(let i=0;i<count;i++){matrices[i*16+12]=i*100;colors[i*3]=i;leaf[i]=i/10;slots[i]=i;}
   const attribute={needsUpdate:false};
-  const mesh={instanceMatrix:{array:matrices,count},instanceColor:{array:colors},userData:{perInstance:[{array:leaf,attribute},{array:slots}]}};
+  const mesh={instanceMatrix:{array:matrices,count},instanceColor:{array:colors},userData:{perInstance:[{array:leaf,attribute},{array:slots},{array:broadleaf}]}};
   // Only the trees at x = 300, 400 and 500 are near the camera.
   limitTreeInstances(mesh,400,0,150);
   assert.equal(mesh.count,3);assert.ok(attribute.needsUpdate);
   for(let i=0;i<count;i++){
     const tree=matrices[i*16+12]/100;
     assert.equal(colors[i*3],tree);assert.equal(slots[i],tree);near(leaf[i],tree/10,1e-6);
+    assert.equal(broadleaf[i],tree%2);
   }
   assert.deepEqual([...slots.slice(0,3)].sort(),[3,4,5]);
 });

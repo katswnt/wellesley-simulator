@@ -383,6 +383,15 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const inst=new Instances(geometry,group.material);inst.items=items;
       const mesh=inst.mesh(scene);
       if(leafy)mesh.userData.perInstance=[{array:leaf.array,attribute:leaf},{array:Uint32Array.from(slots)}];
+      if(group===clusters){
+        const types=Uint8Array.from(slots,slot=>{
+          const tree=crownDress[slot]?.tree.appearance;
+          return Boolean(tree&&!tree.evergreen&&tree.form!=='spire'&&tree.form!=='pine');
+        });
+        const broadleaf=new T.InstancedBufferAttribute(types,1);
+        broadleaf.setUsage(T.DynamicDrawUsage);geometry.setAttribute('broadleaf',broadleaf);
+        mesh.userData.perInstance.push({array:types,attribute:broadleaf});
+      }
       tiles.push({x,z,mesh});
     }
     return tiles;
