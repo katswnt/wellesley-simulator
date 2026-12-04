@@ -10,9 +10,9 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain,iceMargin} from '../dist/terrain.js';
 import {groundTint,tintTurf,turfTint} from '../dist/season-tint.js';
+import {addLakesidePlanting} from '../dist/lakeside-scenery.js';
 import {addGolfCourse} from '../dist/golf-course-3d.js';
 import {createUnderwater} from '../dist/underwater.js';
-import {addLakesidePlanting} from '../dist/lakeside-scenery.js';
 import {addBotanicPlanting,herbaceousTiles} from '../dist/botanic-planting.js';
 
 const near=(value,expected,slack)=>assert.ok(Math.abs(value-expected)<=slack,value+' is not within '+slack+' of '+expected);
@@ -458,13 +458,16 @@ test('daffodils, bed flowers and cattails keep to their months',()=>{
 test('Daffodil Hill, the cattails and the garden beds take the season from the grounds',()=>{
   const scene=new T.Scene(),flat=()=>0,no=()=>false;
   const lakeside=addLakesidePlanting(scene,geo,flat,no,no,no);
-  const blooms=scene.getObjectByName('Weaver Hill daffodils'),leaves=scene.getObjectByName('Weaver Hill daffodil leaves');
-  const flowers=scene.getObjectByName('Weaver Hill daffodils in spring bloom'),cattails=scene.getObjectByName('Paintshop Pond cattails');
-  assert.ok(flowers.parent===blooms&&leaves.children.length===1,'leaves and flowers are separate meshes in their own groups');
-  assert.ok(flowers.geometry.getAttribute('position').count>10000);
+  const blooms=scene.getObjectByName('Weaver Hill daffodils in spring bloom'),leaves=scene.getObjectByName('Weaver Hill daffodil leaves');
+  const cattails=scene.getObjectByName('Paintshop Pond cattails');
+  // White and yellow stands, each an instanced flower and an instanced pair of leaf blades at the same places.
+  assert.ok(blooms.children.length===2&&leaves.children.length===2,'leaves and flowers are separate meshes in their own groups');
+  const stands=group=>group.children.reduce((n,mesh)=>n+mesh.count,0);
+  assert.ok(stands(blooms)>2000&&stands(leaves)===stands(blooms));
   const shown=(month,day)=>{lakeside.setSeason(progressOn(month,day));return [leaves.visible,blooms.visible];};
   assert.deepEqual(shown(4,28),[true,true]);
-  assert.deepEqual(shown(4,1),[true,false],'leaves before flowers');
+  assert.deepEqual(shown(4,1),[true,true],'the flowers are out on the first of April, as the College photographed them');
+  assert.deepEqual(shown(3,28),[true,false],'leaves before flowers');
   assert.deepEqual(shown(5,20),[true,false],'leaves after flowers');
   for(const [month,day] of [[7,16],[10,16],[1,24],[12,3]])assert.deepEqual(shown(month,day),[false,false],'no daffodils on '+month+'/'+day);
   // Cattail blades dry to tan through a tint only green takes; the brown seed heads keep theirs.
@@ -505,4 +508,22 @@ test('Daffodil Hill, the cattails and the garden beds take the season from the g
   // The grounds pass the season on to both.
   const grounds=readFileSync(new URL('../dist/campus-grounds.js',import.meta.url),'utf8');
   assert.match(grounds,/updateGardens\.setSeason\?\.\(progress\);\s*lakeside\.setSeason\(progress\);/);
+});
+
+test('Daffodil Hill reversibly follows spring bloom without hiding the lakeside reeds',()=>{
+  const group=new T.Group(),{setSeason:setBloom}=addLakesidePlanting(group,geo,()=>0,()=>false,()=>false,()=>false);
+  const flowers=group.getObjectByName('Weaver Hill daffodils in spring bloom');
+  const reeds=group.getObjectByName('Paintshop Pond cattails');
+  assert.ok(flowers&&reeds);
+  for(const [season,expected] of [['spring',true],['summer',false],['autumn',false],['winter',false],['spring',true]]){
+    setBloom(seasonLook(season).progress);
+    assert.equal(flowers.visible,expected,season);
+    assert.equal(reeds.visible,true);
+  }
+  setBloom(progressOn(3,20));assert.equal(flowers.visible,false);
+  setBloom(seasonLook('today',new Date('2025-04-01T04:00:00Z')).progress);
+  assert.equal(flowers.visible,true);
+  setBloom(progressOn(5,15));assert.equal(flowers.visible,true);
+  setBloom(seasonLook('today',new Date('2025-05-16T04:00:00Z')).progress);
+  assert.equal(flowers.visible,false);
 });

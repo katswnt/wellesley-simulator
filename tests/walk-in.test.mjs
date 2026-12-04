@@ -10,7 +10,7 @@ test('each doorway can be crossed on foot without opening while walking past or 
     const local=(depth,side=0)=>({x:x+(depth*dx+side*dz)/len,z:z+(depth*dz-side*dx)/len,move:'ground'});
     const check=(a,b,value)=>assert.equal(crossesThreshold(portal,a,b),value,portal.building.name);
     const depth=portal.walkInDepth??1.42;
-    check(local(depth+.43),local(depth-.23),true);
+    check(local(depth+.43),local(depth-.23),!portal.exteriorOnly);
     check(local(1.05),local(1.4),false);
     check(local(1.30,-.8),local(1.30,.25),false);
     check(local(1.80,2.4),local(1.05,2.4),false);

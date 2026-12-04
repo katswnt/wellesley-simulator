@@ -79,7 +79,7 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
     for(let j=1;j<n;j++){const t=l+(r-l)*j/n;f.rect(t-.019,t+.019,lo,hi,d+.018,'#6c6254');}
     for(let h=lo+1.32;h<hi-.17;h+=1.32)f.rect(l,r,h,h+.032,d+.017,'#6d6454');
   }
-  function glass(f,l,r,lo,hi,n,d=.085){
+  function glass(f,l,r,lo,hi,n,d=.085,segments=n>2?6:2){
     const q=.057,gray=['#8ba6a7','#89a5a1','#8a9f9c','#8aa2a3'];
     f.rect(l-.06,r+.06,lo-.075,hi+.07,d,iron);
     for(let i=0;i<n;i++){
@@ -92,7 +92,6 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
       };
       // Two continuous, irregular tree lines reflect across the panes. The
       // brighter distant canopy sits behind the darker growth near the path.
-      const segments=n>2?6:2;
       for(let j=0;j<segments;j++){
         const left=a+(b-a)*j/segments,right=a+(b-a)*(j+1)/segments;
         for(let layer=0;layer<2;layer++){
@@ -120,7 +119,19 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
     const westward=Math.abs(a[0]-b[0])<.02&&b[1]>a[1];
     const upperEntry=Math.abs(b[1]-19.35)<.01&&Math.abs(a[1]-19.35)<.01;
     if(westward||upperEntry)continue;
-    if(f.len>20){
+    if(a[1]===0&&b[1]===0){
+      // Ewing's completed-building photograph registers this long elevation
+      // between the stair enclosure and the taller glazed lobby return.
+      // https://www.bowdoinconstruction.com/experiences/wellesley-college-vivian-a-kao-04-health-counseling-center/
+      panel(f,0,f.len,44.02,high-.12);
+      for(const [l,r,n] of [[5.45,6.72,1],[7.90,9.19,1],[12.00,13.32,1],[14.61,15.67,1],
+        [18.71,19.96,1],[22.03,23.25,1],[26.22,28.35,1],[30.55,33.36,2]]){
+        glass(f,l,r,45.08,47.72,n);
+      }
+      for(const [l,r,n] of [[6.78,7.94,1],[10.91,12.14,1],[15.61,16.85,1],[19.84,23.18,2],[28.42,33.36,3]]){
+        glass(f,l,r,l>28?41.10:41.74,43.96,n,.085,2);
+      }
+    }else if(f.len>20){
       panel(f,0,f.len,mid+.04,high-.12);
       for(let x=1.75;x<f.len-1;x+=3.35){glass(f,x-.5,x+.5,mid+.8,high-.64,1);glass(f,x-.45,x+.45,41.47,43.34,1);}
     }else if(f.len>7){

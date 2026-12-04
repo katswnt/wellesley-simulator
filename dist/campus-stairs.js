@@ -1,3 +1,4 @@
+import {childrensCenterGuardTop} from './childrens-center-porch-site.js';
 import {houghtonWestStair,chapelWestRailTop} from './houghton-west-stair.js';
 import {quadForecourtHeight} from './quad-forecourts.js';
 import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
@@ -6,6 +7,7 @@ import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} fro
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
 import {contains} from './campus-passages.js';
+import {addGreenQuadEntry,greenQuadEntryHeight,greenQuadGuardTop} from './green-quad-entry.js';
 
 // Class-2 USGS 2021 ground medians in a small strip around the photographed
 // stair (metres, campus x/z). The campus-wide DEM is 15 m per cell and blurs
@@ -164,7 +166,16 @@ export const houghtonApproaches={
 };
 const houghtonFlights=Object.values(houghtonApproaches);
 campusStairs.push(...houghtonFlights);
+// Operator approach photos: six broad white steps lead to a level covered
+// porch. Approximate datum fitted to local terrain, not a surveyed threshold.
+export const childrensCenterStair=flight('Children’s Center porch',532.35,-197.35,0,-1,6.0,[
+  [0,51.53,0],[4.05,51.53,0],[6.75,50.47,6],[7.15,null,0]
+],{cut:true,surface:'#e3e2d8',sides:'#cbcabe'});
+campusStairs.push(childrensCenterStair);
+
 const point=(p,s,v)=>[p.x+p.dx*s-p.dz*v,p.z+p.dz*s+p.dx*v];
+export const childrensCenterPlan=[point(childrensCenterStair,0,-3),point(childrensCenterStair,7.15,-3),point(childrensCenterStair,7.15,3),point(childrensCenterStair,0,3)];
+export const childrensCenterTreads=Array.from({length:7},(_,i)=>[point(childrensCenterStair,4.05+i*.45,-3),point(childrensCenterStair,4.05+i*.45,3)]);
 export const cedarPorchPlan=[point(cedarPorchStair,-.32,-.86),point(cedarPorchStair,1.85,-.86),
   point(cedarPorchStair,1.85,.86),point(cedarPorchStair,-.32,.86)];
 export const cedarPorchTreads=Array.from({length:4},(_,i)=>{
@@ -245,6 +256,8 @@ function foundersRailTopAt(ground,x,z){
 // A player descending onto a rail or coping can land at its top. A walker
 // approaching its side still has to clear the full height before entering.
 export function stairGuardTop(ground,x,z){
+  if(x>528&&x<537&&z>-205&&z<-201)return childrensCenterGuardTop(x,z);
+  if(x>-6&&x<1&&z>19&&z<27)return greenQuadGuardTop(x,z);
   if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
   if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
@@ -285,7 +298,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===cedarPorchStair||p===beebeQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===cedarPorchStair||p===childrensCenterStair||p===beebeQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -303,7 +316,7 @@ export function campusStairHeight(ground,x,z) {
 
 export function campusStairOrForecourtHeight(ground,x,z) {
   const forecourt=quadForecourtHeight(x,z);
-  return forecourt===null||campusStairPaving(x,z)?campusStairHeight(ground,x,z):forecourt;
+  return greenQuadEntryHeight(ground,x,z)??(forecourt===null||campusStairPaving(x,z)?campusStairHeight(ground,x,z):forecourt);
 }
 
 // The 15 m terrain DEM bridges over the recessed Jewett court. The surveyed
@@ -323,6 +336,7 @@ export const stairTerrainCut=cutRoutes.map(p=>{
 }).join('\n');
 
 export function addCampusStairs(batch,ground) {
+  addGreenQuadEntry(batch,ground);
   for(const p of campusStairs){
     const half=p.width/2;
     if(p.cut){

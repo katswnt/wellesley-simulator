@@ -129,18 +129,34 @@ function fountainSpray(scene,level){
     }
   }
   tube([x,level-.027,z],[x,level+.059,z],.157,.147,'#7a7c6b');
+  // The reopening photo shows one tall white plume, with finer spray
+  // falling out to either side and small patches of foam where it lands.
+  const foam=[];
   for(let j=0;j<10;j++){
-    const angle=j*2.4+.2*rand(),spread=j===0?.16:.70+1.25*rand(),high=j===0?1.88:.90+.81*rand();
+    const angle=j*2.4+.2*rand(),core=j<4;
+    const spread=core?.12+.25*rand():.85+1.25*rand();
+    const high=core?1.68+.25*rand():.68+.59*rand();
     const point=t=>[x+Math.cos(angle)*spread*t,level+.055+high*4*t*(1-t),z+Math.sin(angle)*spread*t];
-    for(let i=0;i<6;i++){
-      const t=i*.065; tube(point(t),point(t+.065),.022-i*.0022,.021-i*.0022,'#c4d6ce');
+    const stem=core?.062:.026;
+    for(let i=0;i<4;i++){
+      const t=i*.08;
+      tube(point(t),point(t+.08),stem*(1-2*t),stem*(1-2*(t+.08)),core?'#e4eeea':'#b9cbc7');
     }
-    for(let i=0;i<58;i++){
-      const t=.28+.71*rand(),p=point(t),fuzz=.018+.110*t;
+    for(let i=0;i<76;i++){
+      const t=.08+.91*rand(),p=point(t);
+      const fuzz=(core?.12:.08)+(.17+.29*t)*Math.sin(Math.PI*t);
       p[0]+=(rand()-.5)*fuzz;p[2]+=(rand()-.5)*fuzz;p[1]+=(rand()-.5)*fuzz;
-      const size=.008+.014*rand(),stretch=.011+.033*Math.abs(t-.5);
+      const size=.011+.020*rand(),stretch=.018+.05*Math.abs(t-.5);
       tri([p[0]-size,p[1],p[2]],[p[0]+size,p[1],p[2]],[p[0],p[1]+stretch,p[2]+size],i%4?'#c9dcda':'#f2f5f0');
-      if(i%3===0)tri([p[0],p[1],p[2]-size],[p[0],p[1],p[2]+size],[p[0]+size,p[1]+stretch,p[2]],'#e7f0ed');
+      if(i%4===0)tri([p[0],p[1],p[2]-size],[p[0],p[1],p[2]+size],[p[0]+size,p[1]+stretch,p[2]],'#e7f0ed');
+    }
+    if(!core)foam.push(point(1));
+  }
+  for(const [cx,,cz] of foam){
+    for(let i=0;i<28;i++){
+      const a=rand()*2*Math.PI,r=.27*Math.sqrt(rand()),w=.025+.031*rand();
+      const px=cx+r*Math.cos(a),pz=cz+r*Math.sin(a),y=level+.018;
+      tri([px-w,y,pz],[px+w,y,pz],[px,y+.015+rand()*.055,pz+w],i%3?'#c8d3ce':'#f3f5ef');
     }
   }
   // Ripples around the impact points break the otherwise calm sheet.

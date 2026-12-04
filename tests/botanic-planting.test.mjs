@@ -5,6 +5,7 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {addBotanicPlanting} from '../dist/botanic-planting.js';
 import {botanicBeds,botanicCollections,mirrorPondCherry} from '../dist/botanic-beds.js';
 import {nearbyBotanicCollection} from '../dist/botanic-map.js';
+import {chapelDellMulch,chapelDellPlanting,chapelDellTree} from '../dist/chapel-dell-site.js';
 import {geo} from '../dist/map-data.js';
 import {contains,edgeDistance,Grid,extent} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
@@ -37,6 +38,10 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   assert.ok(ceUV.array.some((v,i)=>i%2===0&&Math.abs(v-summer[i]+.5)<.0001),'summer blooms use the leafy atlas tile in winter');
   update.setSeason(.57);
   assert.ok(ceUV.array.every((v,i)=>Math.abs(v-summer[i])<.0001),'summer blooms return');
+  const dell=scene.getObjectByName('Approach planting · '+chapelDellPlanting);
+  assert.ok(dell?.userData.plantCount>15&&dell.userData.plantCount<80,'bounded shrub masses at the fork');
+  assert.ok(chapelDellMulch.every(ring=>ring.every(point=>!onPath(...point,0))),'the mulch follows the outside of the walks');
+  assert.equal(onPath(...chapelDellTree.slice(0,2),.5),false,'the new trunk clears the walks');
   const cedar=scene.getObjectByName('Approach planting · Cedar Lodge');
   assert.ok(cedar?.userData.plantCount>0);
   t.diagnostic(`Cedar shrubs: ${cedar.userData.plantCount}`);

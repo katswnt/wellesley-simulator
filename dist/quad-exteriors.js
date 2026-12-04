@@ -1,6 +1,7 @@
 // Hazard Quadrangle. Turret centres and deck levels come from local class-6
 // USGS returns. The four college housing photographs identify the court faces.
 import {addBeebeQuadDoor,beebeThreshold} from './beebe-quad-door.js';
+import {addBeebeRoadDoor} from './beebe-road-exterior.js';
 import {addDoorwayLettering} from './doorway-lettering.js';
 import {addBeebeCourtBay,addShaferCourtBay} from './quad-court-bays.js';
 import {addShaferQuadDoor,shaferThreshold} from './shafer-quad-door.js';
@@ -279,7 +280,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       for(let floor=0;floor<4;floor++)main.sash(t+side*.91,grade+.65+floor*floorStep,1.13,1.74,.12);
     }
   }
-  if(beebe)addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
+  if(beebe){
+    addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
+    addBeebeRoadDoor(trim,plainWindows,hAt);
+  }
   else if(!north){
     addShaferQuadDoor(main,model.door,{bricks,trim,doors});
     if(scene){

@@ -277,7 +277,10 @@ function stateUpdate(state){
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
-  const place=(waterAction&&state.waterName)||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name})||'Wellesley College';
+  // An entrance shown from outside only (no rooms yet) is named by its approach.
+  const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:null;
+  const place=(waterAction&&state.waterName)||approachName||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name,
+    approach:roomDirectory?.exteriorApproachAt?.(state.x,state.z)?.name})||'Wellesley College';
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
@@ -415,7 +418,7 @@ function updateEntrance(state){
   if(!historicalWhitinHouse&&portal?.building.id==='whitin-house')portal=null;
   atDoor=portal?.building??null;
   nearPortal=canEnter?portal:null;
-  world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
+  world?.setEntrancePortal?.(interiorsOpen&&!nearPortal?.exteriorOnly?nearPortal:null);
   const candidate=nearPortal?.building??null;
   const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
   priorWalk=canEnter?{x:state.x,z:state.z}:null;
@@ -427,9 +430,10 @@ function updateEntrance(state){
     // The notice stays until the walker leaves the door that prompted it.
     if(nearDoor)$('interiorsSoon').hidden=true;
     nearDoor=candidate;
-    $('nearbyDoor').hidden=!candidate||!interiorsOpen;
     if(candidate)$('nearbyDoor').textContent='Enter '+candidate.name;
   }
+  const button=$('nearbyDoor'),hidden=!candidate||!interiorsOpen||Boolean(nearPortal?.exteriorOnly);
+  if(button.hidden!==hidden)button.hidden=hidden;
   if(crossing)$('interiorsSoon').hidden=false;
 }
 function dismissDirectory(){
@@ -467,7 +471,7 @@ $('arcadeDoor').onclick=()=>{
   const {point,yaw}=arcadeDoorDestination(arcadeDoorSide);
   game.teleport(...point,yaw);
 };
-$('nearbyDoor').onclick=()=>{if(nearDoor)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
+$('nearbyDoor').onclick=()=>{if(nearDoor&&!nearPortal?.exteriorOnly)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
 
 function enterAtRoomDoor(building,roomId){
   const portal=roomDirectory?.roomEntrance(building.id,roomId);
@@ -553,7 +557,7 @@ function startAmbience(){
     soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);ambience.setIndoors(Boolean(indoorBuilding));
     soundscape.attach(ambience);
     // The animals on the ground are the ones heard: a goose that takes off honks from where it is.
-    world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
+    if(world.wildlife)world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
   }).catch(e=>console.warn('Campus sounds unavailable',e));
 }
 // Inside a building the campus frame loop is stopped, so the soundscape is stepped from here:
@@ -580,12 +584,15 @@ function toggleSound(){
 }
 $('sound').onclick=$('soundMenu').onclick=toggleSound;
 $('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};
-$('volume').value=String(Math.round(sound.volume*100));
-$('volume').oninput=()=>{
-  sound.setVolume($('volume').value/100);
-  $('volume').setAttribute('aria-valuetext',$('volume').value+'%');
-};
-$('volume').setAttribute('aria-valuetext',$('volume').value+'%');
+function soundSlider(id,initial,set,describe){
+  const input=$(id);
+  input.value=String(Math.round(initial*100));
+  const describeValue=()=>input.setAttribute('aria-valuetext',describe(input.valueAsNumber));
+  input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
+  describeValue();
+}
+soundSlider('volume',sound.volume,sound.setVolume,value=>value+'%');
+soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
 showSound();
 sizeArt();
 

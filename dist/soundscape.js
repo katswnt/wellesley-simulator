@@ -4,7 +4,7 @@
 // walker moves; calls (birds, owl, bullfrog, the train) come at random from places around
 // them; and the rain, drop by drop, is made by sound-weather.js.
 import {voices,renderVoice} from './sound-voices.js';
-import {soundPlan,footing,stepsPerSecond,seasonOf,trainsBetween,rainStrength,beds as bedKinds,callers} from './sound-plan.js';
+import {soundPlan,footing,stepsPerSecond,seasonOf,trainsBetween,rainStrength,beds as bedKinds,birdCalls,callers} from './sound-plan.js';
 import {createRain} from './sound-weather.js';
 import {trainStation} from './train-times.js';
 
@@ -34,7 +34,10 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
   let rain=null;
   // A footfall and the water around a diver's head are close by. Everything else is a sound of
   // the open air, which the engine muffles for someone indoors or under water.
-  const out=kind=>kind==='deep'||kind.startsWith('step-')?engine.input:engine.outdoors;
+  function output(kind){
+    if(kind==='deep'||kind.startsWith('step-'))return engine.input;
+    return birdCalls.includes(kind)?engine.birdOutput:engine.outdoors;
+  }
   const shelter=()=>engine.setShelter(listener.under?'underwater':indoors?'indoors':null);
 
   function bufferFor(context,kind){
@@ -61,7 +64,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     let last=source.connect(level);
     if(dull){const far=context.createBiquadFilter();far.type='lowpass';far.frequency.value=dull;last=last.connect(far);}
     if(context.createStereoPanner){const side=context.createStereoPanner();side.pan.value=clamp(pan,-1,1);last=last.connect(side);}
-    last.connect(out(kind));
+    last.connect(output(kind));
     const start=Math.max(when,now);
     ends[slot]=start+buffer.duration/speed;
     source.onended=()=>last.disconnect();
@@ -77,6 +80,12 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
   const ready=()=>engine.running;
   function voice(kind,x,z,{gain=1,when=0}={}){
     if(!ready()||!voices[kind]||voices[kind].loop||!(kind in callLevel))return false;
+    // Scheduled song and calls from wildlife both enter here. Thin the
+    // encounters while preserving the level of each bird that is heard.
+    if(birdCalls.includes(kind)){
+      const activity=engine.birdActivity;
+      if(engine.muted||activity===0||(activity<1&&random()>=activity))return false;
+    }
     const heard=from(x,z);
     return play(kind,{gain:gain*callLevel[kind]*heard.gain,pan:heard.pan,when,speed:.98+.04*random()});
   }
@@ -92,7 +101,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
         if(freeSlot(now)<0)return;
         const source=context.createBufferSource(),level=context.createGain();
         source.buffer=bufferFor(context,kind);source.loop=true;level.gain.value=0;
-        source.connect(level).connect(out(kind));
+        source.connect(level).connect(output(kind));
         source.start(now,random()*source.buffer.duration);
         running.set(kind,playing={source,level,target:0,until:0});
       }

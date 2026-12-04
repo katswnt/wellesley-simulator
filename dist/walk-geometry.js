@@ -1,3 +1,9 @@
+export function foot(x,z,a,b) {
+  const dx=b[0]-a[0], dz=b[1]-a[1];
+  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));
+  return [a[0]+t*dx,a[1]+t*dz];
+}
+
 export const walkingClearance=.35;
 
 export function edgeDistance(poly,x,z) {

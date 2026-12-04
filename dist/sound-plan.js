@@ -31,8 +31,8 @@ export function rainStrength(weather){
 
 // The clock a fixed light stands for, matching the label the campus clock shows.
 const hourOfPhase={day:15.5,dusk:18.75,night:22};
-const birds=['robin','chickadee','cardinal','dove','goose','hawk'];
-export const callers=[...birds,'owl','bullfrog'];
+export const birdCalls=['robin','chickadee','cardinal','dove','goose','hawk','owl'];
+export const callers=[...birdCalls,'bullfrog'];
 export const beds=['rain','water','traffic','peepers','crickets','deep'];
 // How much of the year's foliage is out to catch the rain: spring, summer, autumn, winter.
 const foliage=[.75,1,1,0];

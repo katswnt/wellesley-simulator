@@ -1,0 +1,59 @@
+// The short returns immediately south of the western sanctuary gable, shown
+// in Daderot's 2011 DSC09615. Widths and elevations are estimated from the
+// photograph. These raised openings have no registered player route.
+export function addHoughtonPeaceFlank(trim,edge,{vert,rect,len},floor){
+  const stone='#d7cfba',light='#e1dac4',shade='#928977',lead='#5e6059';
+  function pointed(t,bottom,half,spring,rise,fill){
+    const l=t-half,r=t+half,y=floor+bottom,shoulder=y+spring;
+    const offset=half*.34,radius=half+offset;
+    const scale=rise/Math.sqrt(radius*radius-offset*offset);
+    const vertical=(x,y0,y1,c,d)=>rect(trim,x-.04,x+.04,y0,y1,c,d);
+    rect(trim,l,r,y,shoulder,fill,.085);
+    for(const x of [l,r]){
+      vertical(x,y,shoulder,shade,.102);
+      vertical(x+Math.sign(x-t)*.09,y,shoulder,stone,.155);
+    }
+    const height=u=>shoulder+scale*Math.sqrt(Math.max(0,radius*radius-(Math.abs(u)+offset)**2));
+    for(let i=0;i<16;i++){
+      const a=half*(i/8-1),b=half*((i+1)/8-1),ya=height(a),yb=height(b);
+      trim.quad(vert(t+a,shoulder,.085),vert(t+b,shoulder,.085),
+        vert(t+b,yb,.085),vert(t+a,ya,.085),fill);
+      const at=(u,level,d)=>vert(t+u,level,d);
+      trim.quad(at(a,ya,.090),at(b,yb,.090),at(b,yb+.085,.150),at(a,ya+.085,.150),shade);
+      trim.quad(at(a,ya+.085,.150),at(b,yb+.085,.150),at(b,yb+.19,.151),at(a,ya+.19,.151),stone);
+    }
+    for(const x of [l-.12,r+.12])rect(trim,x-.09,x+.09,shoulder-.075,shoulder+.04,light,.176);
+  }
+  function sill(t,y,half){
+    rect(trim,t-half-.15,t+half+.15,y-.10,y,light,.174);
+    trim.quad(vert(t-half-.15,y,.174),vert(t+half+.15,y,.174),
+      vert(t+half+.15,y+.045,.061),vert(t-half-.15,y+.045,.061),stone);
+  }
+  if(edge===3){
+    for(const [i,fraction] of [.32,.69].entries()){
+      const t=len*fraction,bottom=3.86,y=floor+bottom;
+      pointed(t,bottom,.49,2.61,.66,i?'#566674':'#57697a');
+      const colours=['#697794','#7174a0','#9a756d','#778e8d','#849ab0'];
+      for(let row=0;row<4;row++)for(let col=0;col<3;col++){
+        const l=t-.41+col*.273,base=y+.14+row*.574;
+        rect(trim,l,l+.249,base,base+.543,colours[(col+row*2+i*3)%colours.length],.096);
+      }
+      sill(t,y,.49);
+    }
+    // The divided basement light faces the existing plaza, left of its arch.
+    const t=len*.81,y=floor+.26,half=.47,head=y+1.45;
+    rect(trim,t-half-.07,t+half+.07,y-.035,head+.09,stone,.123);
+    rect(trim,t-half,t+half,y,head,'#454d48',.135);
+    rect(trim,t-.026,t+.026,y,head,lead,.147);
+    for(const h of [.45,.94])rect(trim,t-half,t+half,y+h,y+h+.052,lead,.147);
+    sill(t,y,half);
+    return;
+  }
+  const door=len*.45,window=len*.75,windowBottom=3.54;
+  pointed(door,2.98,.51,1.91,.48,'#4b4e47');
+  rect(trim,door-.035,door+.035,floor+3.02,floor+4.88,'#615f52',.100);
+  rect(trim,door+.22,door+.286,floor+3.90,floor+4.00,'#9c8c68',.114);
+  pointed(window,windowBottom,.44,1.46,.38,'#53605b');
+  rect(trim,window-.435,window+.435,floor+4.27,floor+4.33,lead,.102);
+  sill(window,floor+windowBottom,.44);
+}

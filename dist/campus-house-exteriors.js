@@ -8,6 +8,7 @@ import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
 import {weaverEntry} from './weaver-entry-site.js';
 import {createSlaterEntry,slaterEntry,slaterColumns} from './slater-entry-site.js';
+import {createSimpsonPorch,simpsonPorch,simpsonStairBands,simpsonStairFoot,simpsonWalkRows} from './simpson-porch-site.js';
 
 const cream='#e4ded0', warmWhite='#d9d9c9', slate='#797c80', timber='#715746', brick='#ad7566';
 const active=new Map([[63,'slater'],[69,'weaver'],[77,'simpson']]);
@@ -243,8 +244,40 @@ function weaver(f,i,y,eTop){
   for(const t of [.075,f.len-.075])f.rect(t-.06,t+.06,y-.25,top-.08,.077,'#dddbcf');
 }
 
-function simpsonFront(f,y){
-  const entry=3.76,split=y+3.20,creamwood='#bba280',dark='#6b5140',pale='#bdaa8e';
+function simpsonSteps(f,entry,{base,rise,rows,railTop}){
+  const {half,rail,landing,walkHalf}=simpsonPorch;
+  const l=entry-half,r=entry+half;
+  for(const {start,end,rises} of simpsonStairBands){
+    const y=base+rise*rises;
+    f.quad([[l,y,start],[r,y,start],[r,y,end],[l,y,end]],'#5c7869');
+    f.rect(l,r,y-rise,y,end,'#4b6457');
+    for(const t of [l,r])f.quad([[t,base-.28,start],[t,base-.28,end],[t,y,end],[t,y,start]],'#536756');
+  }
+  for(let i=1;i<simpsonWalkRows.length;i++){
+    const a=simpsonWalkRows[i-1],b=simpsonWalkRows[i];
+    for(const [j,l,r] of [[0,entry-walkHalf,entry],[1,entry,entry+walkHalf]]){
+      f.quad([[l,rows[i-1][j],a],[r,rows[i-1][j+1],a],[r,rows[i][j+1],b],[l,rows[i][j],b]],'#a5a69b');
+    }
+  }
+  for(const side of [-1,1]){
+    const t=entry+side*rail,metal='#424743';
+    const front=simpsonStairFoot+.055;
+    for(const [a,b] of [[.24,landing],[landing,front]]){
+      const lo=railTop(a),hi=railTop(b);
+      f.quad([[t-.022,lo,a],[t+.022,lo,a],[t+.022,hi,b],[t-.022,hi,b]],metal);
+      f.quad([[t,lo-.043,a],[t,hi-.043,b],[t,hi,b],[t,lo,a]],metal);
+    }
+    for(const d of [.25,.67,1.08,landing,1.69,1.97,front]){
+      const floor=d>=simpsonStairFoot?base:base+rise*simpsonStairBands.find(step=>d<step.end).rises;
+      const w=d===front||d<=.25?.023:.016,y=railTop(d);
+      f.rect(t-w,t+w,floor,y,d,metal);
+      f.quad([[t,floor,d-w],[t,floor,d+w],[t,y,d+w],[t,y,d-w]],metal);
+    }
+  }
+}
+
+function simpsonFront(f,y,porch){
+  const entry=simpsonPorch.center,split=y+3.20,creamwood='#bba280',dark='#6b5140',pale='#bdaa8e';
   function timberBay(l,r,at,top,depth,number){
     f.box(l,r,split,top,-.05,depth,pale);
     for(let j=0;j<=number;j++){
@@ -275,19 +308,18 @@ function simpsonFront(f,y){
     sash(f,at,y+.68,1.00,1.72,.105,dark,2,4);fanlight(f,at,y+2.4,.49,.125,dark);
   }
   const w=3.70,front=1.43,header=y+2.68;
-  entranceDoor(f,entry,y+.23,1.18,2.18,.12,dark,'#594334',true);
-  for(let n=0;n<3;n++)f.box(entry-w*.45,entry+w*.45,y-.15,y+.03+n*.09,.05,2.18-n*.24,'#546f60');
+  entranceDoor(f,entry,porch.sill,1.18,2.18,.12,dark,'#594334',true);
+  simpsonSteps(f,entry,porch);
   for(const k of [-1,1]){
     const t=entry+k*(w*.5-.22);f.box(t-.19,t+.19,y+.12,y+.92,.95,front+.10,creamwood);
     for(const d of [front-.12,.31])column(f,t,d,y+.91,header-.10,.125,creamwood);
   }
   gable(f,entry,w+.13,header,.68,front+.19,.04,'#806e54',creamwood);
   for(let k=-3;k<=3;k++)f.bar([entry,header+.025],[entry+k*.36,header+.57-Math.abs(k)*.122],.064,front+.23,creamwood);
-  approach(f,entry,w*.47,2.12,8.10,'#a5a69b');
   for(const [t,w,h] of [[-.17,1.36,1.18],[.72,.78,.75],[6.34,.69,.60],[12.17,1.11,.85],[13.51,1.52,1.21],[14.77,1.17,.94]])shrub(f,t,.84,y-.17,w,h,Math.abs(Math.round(t+36)));
 }
-function simpson(f,i,y,eTop){
-  if(i===6){simpsonFront(f,y);return;}
+function simpson(f,i,y,eTop,porch){
+  if(i===simpsonPorch.face){simpsonFront(f,y,porch);return;}
   const cottage=i>=4&&i<=12,minTop=Math.min(...eTop),start=cottage?45.37:41.4,split=48.52;
   if(cottage){
     const top=Math.min(minTop-.15,54.35);
@@ -310,6 +342,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
   const slaterFront=createSlaterEntry(hAt);
   return building=>{
     const style=buildings.get(building);if(!style||!building.roofSurvey)return false;
+    const simpsonEntry=style==='simpson'?createSimpsonPorch(hAt):null;
     const poly=building.poly,roof=building.roofSurvey,eave=surveyEaves(roof),base=lowestGround(poly,hAt)-.45;
     const orientation=Math.sign(poly.reduce((n,p,i)=>{const q=poly[(i+1)%poly.length];return n+p[0]*q[1]-q[0]*p[1];},0));
     const faces=poly.map((a,i)=>makeFace(a,poly[(i+1)%poly.length],orientation,trim));
@@ -350,7 +383,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
       f.ground=(t,d)=>{const q=f.p(t,0,d);return hAt(q[0],q[2]);};
       f.top=t=>{const pt=f.p(t,0);return eave(pt[0],pt[2],base+4);};
       const eTop=[f.top(.01),f.top(f.len-.01)];
-      if(style==='slater')slater(f,i,y,eTop,slaterFront);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop);
+      if(style==='slater')slater(f,i,y,eTop,slaterFront);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop,simpsonEntry);
     });
     return true;
   };

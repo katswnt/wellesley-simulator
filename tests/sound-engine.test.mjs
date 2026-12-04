@@ -106,10 +106,10 @@ test('the volume, the mute and turning sound off are remembered between visits',
   assert.equal(again.input.gain.value,0,'a remembered mute silences the first sound of the next visit');
   again.setMuted(false);
   assert.ok(Math.abs(again.input.gain.set.at(-1)-gainFor(.8))<1e-9);
-  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:true});
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:true,birdActivity:.30});
   again.setEnabled(false);
   assert.equal(again.running,false);
-  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:false});
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:false,birdActivity:.30});
   let made=0;
   const third=createSoundEngine({makeContext:()=>{made++;return fakeContext();},store,page:fakePage()});
   assert.equal(third.enabled,false,'sound turned off stays off on the next visit');
@@ -121,7 +121,7 @@ test('the volume, the mute and turning sound off are remembered between visits',
 });
 
 test('a damaged or missing setting falls back to the default: on, at the middle, unmuted',()=>{
-  const fresh={volume:.5,muted:false,on:true};
+  const fresh={volume:.5,muted:false,on:true,birdActivity:.30};
   assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'loud','wellesley.muted':'yes','wellesley.sound':'maybe'})),fresh);
   assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'7'})),{...fresh,volume:1});
   assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'0'})),{...fresh,volume:0},'a slider left at nothing is a choice');
@@ -198,4 +198,21 @@ test('a module can ask for a voice before the soundscape exists',()=>{
   assert.deepEqual(asked,[['goose',12,-40,undefined]]);
   soundscape.attach(null);
   assert.equal(soundscape.voice('goose',0,0),false);
+});
+
+test('bird activity is remembered independently of volume and mute',()=>{
+  const store=fakeStore(),make=()=>createSoundEngine({makeContext:fakeContext,store,page:fakePage()});
+  const engine=make();
+  assert.equal(engine.birdActivity,.30);
+  engine.setBirdActivity(0);
+  assert.equal(engine.context,null,'the slider works before audio is unlocked');
+  const again=make();assert.equal(again.birdActivity,0);
+  again.setEnabled(true);
+  assert.equal(again.birdOutput.gain.value,0);assert.deepEqual(again.birdOutput.to,[again.outdoors]);
+  again.setMuted(true);again.setBirdActivity(.5);
+  assert.equal(again.birdOutput.gain.value,1,'admitted calls keep their own level');
+  assert.equal(again.input.gain.set.at(-1),0,'the master still mutes the bus');
+  again.setEnabled(false);assert.equal(again.birdOutput.gain.value,0);
+  assert.equal(make().birdActivity,.5);
+  assert.equal(readSoundSettings(fakeStore({'wellesley.birdActivity':'bird'})).birdActivity,.3);
 });

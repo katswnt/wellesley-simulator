@@ -1,5 +1,5 @@
-// Original painted foliage for the greenhouse canopy. Five cells hold camellia,
-// palm, upright shrub the pointed rosettes of the dry biome, and climbing foliage.
+// Original foliage cards share a texture with the Visitor Center door sign.
+// Five cells hold camellia, palm, upright shrub, rosettes, and climbing leaves.
 import * as T from './vendor/three.module.min.js';
 import { seeded } from './landscape-kit.js';
 
@@ -11,7 +11,7 @@ export function leafCard(batch,slot,p,angle,width,height,color) {
 }
 
 export function plantingTexture(batch) {
-  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=256;
+  const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=256;
   const c=canvas.getContext('2d'),rand=seeded(1879);
   c.fillStyle='#ffffff';c.fillRect(0,0,10,10);
   function line(x,y,u,v,color,width) {
@@ -92,11 +92,21 @@ export function plantingTexture(batch) {
     }
   }
   c.restore();
+  c.fillStyle='#f4f1dd';
+  c.fillRect(1280,0,256,256);
+  c.fillStyle='#495f4a';
+  c.textAlign='center';
+  c.font='600 22px system-ui';
+  c.fillText('Wellesley College',1408,40);
+  c.fillText('Botanic Gardens',1408,69);
+  c.font='bold 56px system-ui';
+  c.fillText('Visitor',1408,146);
+  c.fillText('Center',1408,220);
   for(let i=0;i<batch.uv.length;i+=2){
     const u=batch.uv[i];
-    if(u<2){batch.uv[i]=.004;batch.uv[i+1]=.981;continue;}
+    if(u<2){batch.uv[i]=5/canvas.width;batch.uv[i+1]=.981;continue;}
     const slot=Math.floor(u)-2,s=u-Math.floor(u);
-    batch.uv[i]=(slot+(s*.95+.025))/5;
+    batch.uv[i]=(slot+(s*.95+.025))/6;
     batch.uv[i+1]=.015+.97*batch.uv[i+1];
   }
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return map;

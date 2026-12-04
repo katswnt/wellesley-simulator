@@ -102,6 +102,25 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     facade(batch,r,n,l,n,lo,hi,color,useBrick);facade(batch,l,n,l,s,lo,hi,color,useBrick);
     quad(batch,[[l,hi,s],[r,hi,s],[r,hi,n],[l,hi,n]],color);
   }
+  // Separate Davis–Jewett link over the east parking drive. July 2017
+  // reciprocal street views show brick sides and exposed pale steel below;
+  // the adjacent survey roof dips to roughly 52.4 m at this station. The
+  // span and soffit are estimates, fitted to the two modeled facing walls.
+  const link={u:-3.55,v:-56.9,w:6.1,d:4.0,soffit:48.95,top:52.48};
+  block(link.u,link.v,link.w,link.d,49.48,link.top,red,bricks);
+  block(link.u,link.v,link.w,link.d,49.20,49.48,precast);
+  block(link.u,link.v,link.w,link.d,49.14,49.20,shadow);
+  quad(trim,[[link.u-link.w/2,49.14,link.v-link.d/2],
+    [link.u+link.w/2,49.14,link.v-link.d/2],
+    [link.u+link.w/2,49.14,link.v+link.d/2],
+    [link.u-link.w/2,49.14,link.v+link.d/2]],shadow);
+  for(const v of [link.v-1.80,link.v+1.80])
+    block(link.u,v,link.w,.22,link.soffit,49.20,precast);
+  for(let i=0;i<12;i++)
+    block(link.u-2.8+i*.51,link.v,.07,3.45,49.04,49.14,shadow);
+  // Each side has one small dark window near the Jewett end.
+  for(const v of [link.v-2.012,link.v+2.012])
+    facade(trim,-1.85,v,-.95,v,50.48,51.68,glass);
   function lid(poly,y,color=roof,holes=[]){
     for(const face of triangles(poly,holes)){
       const vertices=face.map(([u,v])=>point(u,y,v));

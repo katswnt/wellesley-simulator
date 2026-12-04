@@ -1,6 +1,8 @@
+import {chapelDellPlanting} from './chapel-dell-site.js';
 import {studyPoint,studyMid} from './child-study-entry-site.js';
 import {continuingEducationPoint} from './continuing-education-site.js';
 import {ridgewayEntry,ridgewayPoint} from './ridgeway-entry-site.js';
+import {distributionFrontPoint} from './distribution-front-site.js';
 
 // Original planting masses in local metres. The state aerial locates the
 // teaching garden islands and paths. The College's guides identify each
@@ -88,6 +90,10 @@ export const approachBeds=plantingBeds({
     ['rhododendron',-27.5,84.6,4.9,1.6,19]
   ],
   // Rounded masses frame the photographed steps; species are not resolved.
+  'Wellesley Community Children’s Center':[
+    ['leafyShrub',526.9,-199.2,1.1,.8,0],
+    ['leafyShrub',537.4,-199.2,1.1,.8,0]
+  ],
   'Child Study Center':[
     ['leafyShrub',...studyPoint(-1.5,1.7),1.1,.9,0],
     ['leafyShrub',...studyPoint(2*studyMid+1.5,1.7),1.1,.9,0]
@@ -154,5 +160,19 @@ export const approachBeds=plantingBeds({
     ['leafyShrub',232.2,745.0,1.2,1.1,20],
     ['leafyShrub',235.1,748.4,1.35,.85,-10],
     ['leafyShrub',238.0,748.6,1.25,.85,8]
-  ]
+  ],
+  // Near-door shrub and low wall-side strip in the College road photograph.
+  'Distribution Center': [
+    ['leafyShrub',...distributionFrontPoint(6.8,.8),1.25,.58,-14],
+    ['leafyShrub',...distributionFrontPoint(14,.55),3.8,.34,-14]
+  ],
+  // The two 2017 views locate a mulched inside wedge and a lower bed
+  // below the projecting crown. Keep the grass shoulder beside the lane.
+  [chapelDellPlanting]: [
+    ['leafyShrub',13.35,107.1,2.35,3.15,25],
+    ['floweringShrub',14.45,105.15,1.04,2.28,8],
+    ['strappyLeaves',15.0,109.55,.83,1.85,-36],
+    ['leafyShrub',20.1,106.45,1.65,1.76,10],
+    ['strappyLeaves',19.21,110.26,1.05,1.72,21]
+  ],
 });

@@ -22,7 +22,7 @@ export function stoneDavisEntryPoint(u,d){
   return [portal[0]+ux*u+uz*d,portal[1]+uz*u-ux*d];
 }
 function local(x,z){
-  if(x<198||x>211||z<201||z>218)return null;
+  if(x<198||x>212||z<201||z>218)return null;
   const dx=x-portal[0],dz=z-portal[1];
   return [dx*ux+dz*uz,dx*uz-dz*ux];
 }
@@ -46,7 +46,7 @@ export function stoneDavisEntryPaving(x,z){
   if(d<-.08||d>apronEnd)return false;
   return Math.abs(u)<=(d<front?halfWidth:stoneDavisApronHalfWidth(d));
 }
-export const stoneDavisSteps={halfWidth,landing,run,rise,steps,front};
+export const stoneDavisSteps={halfWidth,landing,run,rise,steps,front,apronEnd};
 
 
 // The map surfaces use the same entry frame and stair dimensions as the 3D approach.
@@ -55,6 +55,17 @@ export const stoneDavisEntryPavingPolys=[
   [...cross(-.08,halfWidth),...cross(front,halfWidth).reverse()],
   [...cross(front,stoneDavisApronHalfWidth(front)),...cross(apronEnd,stoneDavisApronHalfWidth(apronEnd)).reverse()]
 ];
+export const stoneDavisEntryBounds=[198,201,212,218];
+// Leave a narrow overlap under the slabs to hide the terrain edge at every
+// mesh resolution. The cut stops at the road end of the concrete.
+export const stoneDavisTerrainCut=`
+  vec2 stoneDelta=p-vec2(${portal.join(',')});
+  float stoneU=dot(stoneDelta,vec2(${ux.toFixed(9)},${uz.toFixed(9)}));
+  float stoneD=dot(stoneDelta,vec2(${uz.toFixed(9)},${(-ux).toFixed(9)}));
+  if(stoneD>.01&&stoneD<${(apronEnd-.06).toFixed(3)}&&
+    abs(stoneU)<(stoneD<${front}? ${halfWidth-.045}: ${halfWidth+.105}+(stoneD-${front})*.12))discard;
+`;
+
 export const stoneDavisTreadLines=Array.from({length:steps},(_,i)=>cross(landing+run*i,halfWidth));
 export const stoneDavisRailLines=[-halfWidth+.10,halfWidth-.10].map(u=>[
   stoneDavisEntryPoint(u,.40),stoneDavisEntryPoint(u,front)

@@ -4,6 +4,7 @@
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
 import {addZetaAlpha} from './zeta-alpha-exterior.js';
+import {createShakespearePorch,shakespeareEast} from './shakespeare-porch-site.js';
 
 const wood='#4b3933',woodEdge='#68564a',plaster=new T.Color('#fff0d8').multiplyScalar(1.45),foundation='#a08e7d';
 const brick='#b87962',brickEdge='#c58d77',shutter='#784b40',windowFrame='#cbc2a5';
@@ -12,8 +13,9 @@ function surfaceTexture(kind) {
   const size=128, pixels=new Uint8Array(size*size*4),random=seeded(1898);
   const slate=[[103,110,120],[139,133,125],[112,119,132],[133,118,119],[110,127,133],[151,144,137],[142,127,112],[133,132,135]];
   const clay=[[170,119,97],[186,133,108],[171,123,107],[154,112,97],[176,132,114],[172,125,108]];
-  const swatches=kind==='slate'?slate:clay;
-  const rowH=kind==='slate'?6.4:5.12, tileW=kind==='slate'?11.64:9.85;
+  const brickPaving=[[157,109,88],[150,103,86],[166,117,97],[169,126,107],[149,111,94],[159,113,101]];
+  const swatches=kind==='slate'?slate:kind==='paving'?brickPaving:clay;
+  const rowH=kind==='slate'?6.4:kind==='paving'?12.8:5.12, tileW=kind==='slate'?11.64:kind==='paving'?25.6:9.85;
   const tiles=Array.from({length:26},()=>Array.from({length:26},()=>swatches[Math.floor(random()*swatches.length)]));
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const i=(y*size+x)*4,row=Math.floor(y/rowH),sx=x+(row%2)*tileW*.5;
@@ -98,7 +100,7 @@ function windowGlass(m,f,t,y,w,h,n,style='leaded',depth=.14) {
   f.rect(m.trim,x-.12,x+w+.12,y-.10,y-.045,timber?woodEdge:windowFrame,depth+.035);
 }
 
-function shakespeare(m) {
+function shakespeare(m,east) {
   const {trim,bricks,wall,roofFace}=m,eave=45.86,crest=50.53,base=40.43;
   const left=.42,right=19.17,back=1.64,front=9.8,ridge=5.74;
   const long=(z,n)=>wall([left,z],[right,z],[0,n]);
@@ -161,11 +163,15 @@ function shakespeare(m) {
       }
     }
   }
-  function porch(l,r,zBack,zFront,ceiling) {
-    const w=r-l,deck=Math.max(base+.05,m.terrain((l+r)/2,zFront)+.21);
+  function porch(l,r,zBack,zFront,ceiling,steps) {
+    const w=r-l,deck=steps?.deck??Math.max(base+.05,m.terrain((l+r)/2,zFront)+.21);
     const f=wall([l,zFront],[r,zFront],[0,1]);
-    m.block(l-.07,r+.07,zBack,zFront+.15,deck-.34,deck,'#847a6c',trim);
-    m.block(l+.07,r-.07,zFront+.12,zFront+.46,deck-.27,deck-.14,'#948b78',trim);
+    m.block(l-.07,r+.07,zBack,zFront+.15,deck-(steps?.68:.34),deck,'#847a6c',trim);
+    if(steps){
+      const {stairLeft,stairRight,edge,tread,count}=shakespeareEast;
+      for(let i=1;i<count;i++)m.block(stairLeft,stairRight,edge+(i-1)*tread,edge+i*tread,
+        steps.foot-.12,deck-i*steps.rise,'#827b70',trim);
+    }else m.block(l+.07,r-.07,zFront+.12,zFront+.46,deck-.27,deck-.14,'#948b78',trim);
     m.quad(trim,[l,ceiling,zBack],[r,ceiling,zBack],[r,ceiling,zFront],[l,ceiling,zFront],'#805f44');
     for(const t of [.1,w-.1])m.box(trim,l+t,zFront-.04,.18,.22,deck,ceiling,wood);
     f.rect(trim,0,w,ceiling-.2,ceiling,wood,.08);
@@ -207,7 +213,8 @@ function shakespeare(m) {
   }
   for(const cx of [9.0,13.1])crossGable(cx,2.52,back-.08,-1,eave+1.04,48.27);
   // The second front entrance is beneath a long sloping tiled hood.
-  porch(15.05,18.96,front,11.48,base+2.58);
+  const {left:eastLeft,right:eastRight,front:eastFront}=shakespeareEast;
+  porch(eastLeft,eastRight,front,eastFront,base+2.58,east);
   roofFace([[14.93,base+2.68,11.66],[19.10,base+2.68,11.66],[19.10,eave+.32,front-.17],[14.93,eave+.32,front-.17]],'#fff9f2');
   windowGlass(m,near,10.72-left,base+.92,5.95,1.46,6,'rect');
   for(const t of [3.8,10.0,15.3])windowGlass(m,far,t,base+.84,2.7,1.44,4,'rect');
@@ -217,9 +224,9 @@ function shakespeare(m) {
   // Low planting beds frame the photographed porch. Tiny crown facets are
   // independent of the mapped tall-tree inventory.
   const random=seeded(909);
-  for(const [lo,hi] of [[1.0,2.0],[7.8,14.5],[18.95,19.45]]){
+  for(const [lo,hi] of [[1.0,2.0],[7.8,9.38],[10.85,11.65],[13.55,14.5],[18.98,19.58]]){
     for(let x=lo;x<=hi;x+=.42+random()*.34){
-      const z=front+.8+random()*.63,y=m.terrain(x,z),w=.34+random()*.32,h=.28+random()*.49;
+      const z=front+.6+random()*.57,y=m.terrain(x,z),w=.34+random()*.32,h=.35+random()*.56;
       // Overlapping rounded leaf clusters keep the clipped hedge from reading as cones.
       for(let tuft=0;tuft<5;tuft++){
         const a=tuft*2.399,xx=x+Math.cos(a)*w*.48,zz=z+Math.sin(a)*w*.33,ww=w*(.53+random()*.23),hh=h*(.63+random()*.37);
@@ -324,7 +331,13 @@ export function addSocietyExterior(scene,building,ground,batches){
   if(building.name!=='Shakespeare'&&building.name!=='Tau Zeta Epsilon (TZE) House')return false;
   const shakes=building.name==='Shakespeare',tile=new Batch(),glass=new Batch();
   const m=modelFrame(building,ground,{...batches,tile,glass});
-  if(shakes)shakespeare(m);else tauZetaEpsilon(m);
+  if(shakes){
+    const east=createShakespearePorch(ground),paving=new Batch();
+    shakespeare(m,east);
+    for(const face of east.walkFaces)paving.quad(...face.map(p=>p.slice(0,3)),'#ffffff',
+      face.map(p=>[p[3]/1.1,p[4]/1.1]));
+    paving.mesh(scene,surfaceTexture('paving')).name='Shakespeare House brick porch walk';
+  }else tauZetaEpsilon(m);
   const mesh=tile.mesh(scene,surfaceTexture(shakes?'clay':'slate'));
   mesh.name=shakes?'Shakespeare House clay tile roofs':'Tau Zeta Epsilon polychrome slate roofs';
   mesh.userData.walkableRoof=true;
