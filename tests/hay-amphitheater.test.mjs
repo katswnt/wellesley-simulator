@@ -61,4 +61,11 @@ test('Hay brick fronts, stone seating, aisle treads and landing agree with walki
     assert.ok(hayHardscape(...point),'the added trunk stands in the pictured upper terrace');
     assert.ok(Math.abs(pick(point)-rules.hAt(...point))<.035,'trunk foot follows the new platform');
   }
+  const eastWalk=[[-381.52,-143.86],[-369.99,-138.99],[-361.1,-133.38],[-356.03,-135.96],[-351,-137.25]];
+  for(const point of eastWalk){
+    assert.ok(hayHardscape(...point),'side path keeps grass out to the mapped footway');
+    assert.ok(Math.abs(pick(point)-rules.hAt(...point))<.055,'side path follows the walking surface');
+  }
+  const route=[...eastWalk,[-350.2,-137.5]]; // centre of the adjoining 3.3 m footway
+  assert.ok(walk(route).open&&walk(route.toReversed()).open);
 });

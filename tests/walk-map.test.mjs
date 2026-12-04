@@ -12,6 +12,7 @@ import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
+import {wangNorthEntry,wangNorthDoorDistance} from '../dist/wang-north-entry.js';
 import {wangEdge,wangPiers,wangRamp} from '../dist/campus-passages.js';
 import {garageEntryPoint} from '../dist/davis-garage-entry.js';
 import {arcade,arcadeGate,arcadePoint,pavilions} from '../dist/quad-plan.js';
@@ -278,7 +279,8 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
 
 test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the south prow',t=>{
   const {world,game}=mapBrowser(t),edge=wangEdge(16);
-  const routes=[wangRamp.map(([x,,z])=>[x,z]),[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
+  const north=[-3.5,.3,6,10,wangNorthDoorDistance-.40].map(d=>wangNorthEntry.at(0,d));
+  const routes=[wangRamp.map(([x,,z])=>[x,z]),north,[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
   for(const route of routes)for(const points of [route,route.slice().reverse()]){
     game.start({x:points[0][0],z:points[0][1],yaw:0});
     for(const [tx,tz] of points.slice(1)){
@@ -292,6 +294,9 @@ test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the so
     }
   }
   assert.equal(world.canWalk(...edge.at(12,-5.4)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(-1.22,6)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(1.22,6)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(0,wangNorthDoorDistance+.25)),false);
   for(const [x,z] of wangPiers)assert.equal(world.canWalk(x,z),false);
 });
 
