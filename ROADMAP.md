@@ -167,7 +167,7 @@ In order:
 
 ### Campus systems
 
-- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the wind, the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with gusting wind and rain made of separate drops.
+- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with rain made of separate drops. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
 - [ ] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck.
 
@@ -244,7 +244,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
 - [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. This trial covered only those checked junctions; other campus junctions still use the original mapped ribbons.
 - [ ] Review other overlapping paving junctions before extending the Clapp approach. In the preview, two paths that meet end to end are drawn as one ribbon (134 of 147 such joins were torn; `dist/path-joins.js`). Where two surfaces overlap, which one is drawn on top can still flip, near (−35, 29) and (556, −293).
-- [x] The in-game Menu has sound controls on desktop and phones. It shares the ambient wind setting with the atlas, and one volume and one mute govern all sound. The preview turns sound on by default.
+- [x] The in-game Menu has sound controls on desktop and phones. It shares the campus sounds setting with the atlas, and one volume and one mute govern all sound. The preview turns sound on by default.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
 
@@ -283,7 +283,7 @@ Built in the December 3 work and not listed above when it was planned.
 
 ### In the preview (pull request 82)
 
-- [ ] Wind with irregular gusts, and rain made of separate drops that differs on open ground, under trees and on the lake (`dist/sound-weather.js`).
+- [ ] Rain made of separate drops that differs on open ground, under trees and on the lake (`dist/sound-weather.js`). The wind sound that came with it was removed at the owner’s request on 3 December 2026.
 - [ ] Court fences, nets and the soccer goal stop the walker, with a gate on each long fence side (`dist/sport-barriers.js`).
 - [ ] The location card names the building you stand at (`dist/place-name.js`), and path ends are joined (`dist/path-joins.js`).
 - [ ] The Munger court stair is rebuilt solid in its surveyed place; Slater's portico columns are solid.
@@ -303,7 +303,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.
 - [ ] 21 buildings still stand over their published exterior-check ceilings since the surveyed ground, each listed in `sinceSurvey` in `tests/exterior-checks.test.mjs`. Among them: President's House 13 sills, Jewett 13 sills, Shepard 73 walk-through rays.
-- [ ] Nobody has listened to the new wind and rain; they were tuned by measurement.
+- [ ] Nobody has listened to the new rain; it was tuned by measurement.
 - [ ] Seeing other live visitors: being built on `wip/visitors`, not yet on `main` or the preview.
 - [ ] Waiting on the owner: licences for the class noise survey, the sky survey and the MBTA timetable; the softball, fence, gate and court-colour assumptions; Houghton's date (1898 or 1899); Slater's wall colour; how to refit the roofs against the outline offset.
 

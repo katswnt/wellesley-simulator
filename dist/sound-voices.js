@@ -72,8 +72,8 @@ function hiss(rate,seconds,random){
   for(let i=0;i<x.length;i++)x[i]=random()*2-1;
   return x;
 }
-// Noise as strong in every octave, where a hiss is as strong in every hertz: it is what moving
-// air and far-off water are made of. A hiss weighed down by three slow filters comes close.
+// Noise as strong in every octave, where a hiss is as strong in every hertz: it is what the far
+// wash of rain is made of. A hiss weighed down by three slow filters comes close.
 function pink(rate,seconds,random){
   const x=new Float32Array(Math.round(rate*seconds));
   let a=0,b=0,c=0;
@@ -317,12 +317,6 @@ export const voices={
     for(const side of sides)lay(side,endlessHiss(rate,seconds,random,x=>filter(x,rate,'low',500)),rate,0,.06);
     return level(sides);
   }},
-  // The air the wind is made of: soft noise with nothing bright in it, the same strength all the
-  // way round. It is never heard like this: sound-weather.js gives it its gusts and its tone.
-  air:{rate:16000,loop:true,facts:{centre:[150,700],seconds:[11,11],above:[2000,.02]},make(random){
-    const rate=this.rate,seconds=11;
-    return level([0,1].map(()=>endlessHiss(rate,seconds,random,x=>filter(filter(filter(x,rate,'high',70),rate,'low',1500),rate,'low',1500),pink)));
-  }},
   // Rain falling everywhere but here: a soft, dark wash far under the drops, which are separate
   // voices. A steady hiss with drops laid in it was the old rain, and it sounded like a radio.
   rain:{rate:16000,loop:true,facts:{centre:[150,800],seconds:[10,10],above:[2000,.06]},make(random){
@@ -355,24 +349,6 @@ export const voices={
     for(let i=0;i<out.length;i++)out[i]+=.25*Math.exp(-i/rate/.0012)*tick[i];
     // A ringing note carries further than a splat of the same height, so it is kept lower.
     return level([out],.6)[0];
-  }},
-  // Leaves in moving air: hundreds of separate flicks and scrapes, bunched as a gust bunches
-  // them, and no steady hiss between. sound-weather.js raises and lowers it with the wind.
-  leaves:{rate:32000,loop:true,facts:{centre:[1700,3800],seconds:[10,10],above:[6000,.06]},make(random){
-    const rate=this.rate,seconds=10,sides=[new Float32Array(rate*seconds),new Float32Array(rate*seconds)];
-    // A flick is a short piece cut from one of four strips of noise, each in its own band.
-    const strips=[1500,2100,2900,3900].map(hertz=>filter(filter(hiss(rate,2,random),rate,'band',hertz,1.4),rate,'low',5200));
-    for(let bunch=0;bunch<70;bunch++){
-      const middle=random()*seconds,spread=between(random,.08,.5),loud=.3+.7*random();
-      for(let flick=whole(random,6,20);flick>0;flick--){
-        const strip=strips[whole(random,0,3)],count=Math.round(between(random,.012,.07)*rate),from=whole(random,0,strip.length-count-1);
-        const piece=new Float32Array(count),rise=between(random,.002,.01)*rate,fade=count/between(random,3,5);
-        for(let i=0;i<count;i++)piece[i]=strip[from+i]*Math.min(1,i/rise)*Math.exp(-i/fade);
-        const amp=loud*(.15+.85*random()**2),[l,r]=across(random()),at=middle+spread*(random()+random()-1);
-        lay(sides[0],piece,rate,at,amp*l,true);lay(sides[1],piece,rate,at,amp*r,true);
-      }
-    }
-    return level(sides);
   }},
   // Traffic on a road some way off: a low rumble, and a car passing now and then.
   traffic:{rate:16000,loop:true,facts:{centre:[40,520],seconds:[12,12]},make(random){

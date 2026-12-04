@@ -540,7 +540,7 @@ function showSound(){
   for(const id of ['sound','soundMenu'])$(id).setAttribute('aria-pressed',String(on));
   $('sound').title=on?'Turn campus sounds off':'Turn campus sounds on';
   $('sound').innerHTML=icon(on?'audio':'mute');
-  $('windStatus').textContent=on?'On':'Off';
+  $('soundStatus').textContent=on?'On':'Off';
   $('muteMenu').textContent=sound.muted?'Unmute all sound':'Mute all sound';
   $('muteMenu').setAttribute('aria-pressed',String(sound.muted));
 }

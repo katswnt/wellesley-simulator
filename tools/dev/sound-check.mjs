@@ -4,8 +4,8 @@
 //
 // Every voice is played through the real sound engine into an OfflineAudioContext and judged
 // against the facts beside it in dist/sound-voices.js: pitch, length, rhythm, no clipping. Then
-// twenty seconds of each wind and each rain in tools/sound-analysis.mjs is rendered and held to
-// the limits there, which tell weather from a hiss. Then five half-minute scenes (three in the
+// twenty seconds of each rain in tools/sound-analysis.mjs is rendered and held to the limits
+// there, which tell rain from a hiss. Then five half-minute scenes (three in the
 // open, one indoors, one under the lake) are rendered with the real soundscape choosing what
 // plays. Each render is saved as a WAV file in the folder, for a person to listen to:
 // voice-<name>.wav, weather-<name>.wav and scene-<name>.wav at the level the site plays them
@@ -38,7 +38,7 @@ await page.goto('https://campus.test/');
 
 // In the page: helpers that render and hand back the samples as text.
 await page.evaluate(async()=>{
-  const [{createSoundEngine},{createSoundscape,bedLevel,variants},{buildSoundPlaces},{buildWaterQuery},{geo},{voices,renderVoice,seeded},{createWind,createRain},{soundPlan,windStrength,rainStrength}]=await Promise.all(
+  const [{createSoundEngine},{createSoundscape,bedLevel,variants},{buildSoundPlaces},{buildWaterQuery},{geo},{voices,renderVoice,seeded},{createRain},{soundPlan,rainStrength}]=await Promise.all(
     ['sound-engine','soundscape','sound-places','swimming','map-data','sound-voices','sound-weather','sound-plan'].map(name=>import('/'+name+'.js')));
   const rate=48000;
   const packed=buffer=>Array.from({length:buffer.numberOfChannels},(_,c)=>{
@@ -69,11 +69,11 @@ await page.evaluate(async()=>{
     delete context.resume;
     return engine;
   };
-  // Wind or rain alone: the browser's own rendering of what tools/weather-render.mjs renders for the tests.
+  // The rain alone: the browser's own rendering of what tools/weather-render.mjs renders for the tests.
   window.renderWeather=async(sample,seconds,seed)=>{
     const context=new OfflineAudioContext(2,seconds*rate,rate),engine=await woken(context);
     const open={shore:400,water:400,lake:400,road:6000,woods:0,loud:null},weather=sample.weather??null;
-    const plan=soundPlan({place:{...open,...sample.place},weather:weather?.kind??null,wind:windStrength(weather),rainfall:rainStrength(weather),season:sample.season??'summer'});
+    const plan=soundPlan({place:{...open,...sample.place},weather:weather?.kind??null,rainfall:rainStrength(weather),season:sample.season??'summer'});
     const random=seeded(seed),voice=seeded(seed+1),made=new Map();
     const buffer=kind=>{
       if(!made.has(kind))made.set(kind,Array.from({length:variants(kind)},()=>{
@@ -85,7 +85,6 @@ await page.evaluate(async()=>{
       return list[Math.floor(voice()*list.length)];
     };
     let drops=0,most=0;
-    const wind=plan.wind>.01?createWind({context,out:engine.outdoors,buffer,random}):null;
     const rain=plan.rain>0?createRain({context,out:engine.outdoors,buffer,random,onDrop:()=>drops++}):null;
     if(plan.beds.rain>0){
       const wash=context.createBufferSource(),level=context.createGain();
@@ -94,7 +93,7 @@ await page.evaluate(async()=>{
     }
     const frame=()=>{
       const now=context.currentTime;
-      wind?.steer(now,plan.wind,plan.leaves);rain?.steer(now,plan.rainfall,plan.rain,plan.drops);
+      rain?.steer(now,plan.rainfall,plan.rain,plan.drops);
       if(rain)most=Math.max(most,rain.live(now));
     };
     for(let k=1;k<seconds*30;k++)context.suspend(k/30).then(()=>{frame();context.resume();});
@@ -153,20 +152,23 @@ for(const kind of voiceKinds){
 }
 
 // The open-air path must change nothing in the open, and must dull the sound for someone sheltered.
+// The lapping water is a bed with much of its power high enough to show the dulling, and the
+// crickets, the brightest bed, show the loss of loudness.
 {
-  const [direct,open,inside,below]=await Promise.all([['input',null],['outdoors',null],['outdoors','indoors'],['outdoors','underwater']]
-    .map(([through,shelter])=>page.evaluate(([t,s])=>window.renderOne('leaves',2026,t,s),[through,shelter]).then(c=>unpack(c[0]))));
+  const shelters=[['input',null],['outdoors',null],['outdoors','indoors'],['outdoors','underwater']];
+  const heard=kind=>Promise.all(shelters.map(([through,shelter])=>page.evaluate(([k,t,s])=>window.renderOne(k,2026,t,s),[kind,through,shelter]).then(c=>unpack(c[0]))));
+  const [[direct,open,inside,below],[chirps,,chirpsInside,chirpsBelow]]=await Promise.all([heard('water'),heard('crickets')]);
   let apart=0;
   for(let i=0;i<direct.length;i++)apart=Math.max(apart,Math.abs(direct[i]-open[i]));
-  const middle=[direct,inside,below].map(c=>Math.round(centre(c,48000))),loud=[direct,inside,below].map(c=>Math.round(rms(c)*1000)/1000),wrong=[];
+  const middle=[direct,inside,below].map(c=>Math.round(centre(c,48000))),loud=[chirps,chirpsInside,chirpsBelow].map(c=>Math.round(rms(c)*1000)/1000),wrong=[];
   if(apart>1e-6)wrong.push('the open filter changes the sound by '+apart);
-  // The rustle of leaves is the brightest of the beds, so it shows the muffling best.
-  if(!(middle[1]<middle[0]/2&&middle[2]<middle[1]&&loud[1]<loud[0]/3&&loud[2]<loud[1]))wrong.push('a shelter does not dull and quieten the leaves');
+  if(!(middle[1]<middle[0]*.6&&middle[2]<middle[1]))wrong.push('a shelter does not dull the water');
+  if(!(loud[1]<loud[0]/3&&loud[2]<loud[1]))wrong.push('a shelter does not quieten the crickets');
   failed+=wrong.length;
-  console.log(JSON.stringify({check:'shelter',ok:!wrong.length,openDiffersBy:apart,leavesCentreHz:{open:middle[0],indoors:middle[1],underwater:middle[2]},leavesRms:{open:loud[0],indoors:loud[1],underwater:loud[2]},...(wrong.length?{wrong}:{})}));
+  console.log(JSON.stringify({check:'shelter',ok:!wrong.length,openDiffersBy:apart,waterCentreHz:{open:middle[0],indoors:middle[1],underwater:middle[2]},cricketsRms:{open:loud[0],indoors:loud[1],underwater:loud[2]},...(wrong.length?{wrong}:{})}));
 }
 
-// The weather alone: wind in gusts and rain in drops, held to the limits that a hiss fails.
+// The rain alone, in drops, held to the limits that a hiss fails.
 for(const sample of weatherSamples){
   const result=await page.evaluate(([s,seconds,seed])=>window.renderWeather(s,seconds,seed),[sample,20,2026]),channels=result.channels.map(unpack);
   const measures=weatherMeasures(channels[0],48000),wrong=sample.limits.flatMap(name=>outside(measures,weatherLimits[name]));
@@ -220,5 +222,5 @@ for(const scene of scenes){
 }
 await browser.close();
 if(errors.length){console.log('Page errors: '+errors.join(' | '));failed++;}
-console.log(failed?`FAILED: ${failed} problem(s).`:`All ${voiceKinds.length} voices, ${weatherSamples.length} winds and rains and ${scenes.length} scenes measured as described. WAV files are in ${resolve(out)}`);
+console.log(failed?`FAILED: ${failed} problem(s).`:`All ${voiceKinds.length} voices, ${weatherSamples.length} rains and ${scenes.length} scenes measured as described. WAV files are in ${resolve(out)}`);
 process.exit(failed?1:0);

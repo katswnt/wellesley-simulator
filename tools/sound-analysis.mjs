@@ -110,9 +110,9 @@ export function unevenness(samples,rate){
   return Math.sqrt(spread/loud.length)/(mean||1);
 }
 
-// The measures below are for weather. Wind and rain are noise, so pitch and rhythm say nothing
-// about them; what tells a gust from a hiss is how the power is spread over frequency and how
-// the loudness moves in time.
+// The measures below are for weather. Rain is noise, so pitch and rhythm say nothing about it;
+// what tells rain from a hiss is how the power is spread over frequency and how the loudness
+// moves in time.
 
 // The power at each frequency, averaged over the whole sound in overlapping pieces, so that one
 // piece's chance ups and downs do not pass for the shape of the sound: {power, hertzPerBin}.
@@ -183,14 +183,9 @@ export function weatherMeasures(samples,rate){
     depthDb:moves.depth,swellsPerSecond:moves.rate,crestDb:crest(samples),gaps:gaps(samples,rate),
     heard:{flatness:evenness(power,hertzPerBin,true),centre:ear.centre,above2k:ear.above2k}};
 }
-// What the tests and tools/dev/sound-check.mjs hold twenty seconds of wind or rain to, so that
-// neither can go back to being a hiss. Each entry is [least, most] for a measure above.
+// What the tests and tools/dev/sound-check.mjs hold twenty seconds of rain to, so that it
+// cannot go back to being a hiss. Each entry is [least, most] for a measure above.
 export const weatherLimits={
-  // Open ground: low, with next to nothing above 2 kHz even as the ear weighs it, and moving
-  // by 8 dB or more between lull and gust, a gust every few seconds.
-  wind:{flatness:[0,.02],centre:[80,700],above2k:[0,.02],above6k:[0,.002],depthDb:[8,60],swellsPerSecond:[.08,.6],'heard.above2k':[0,.12]},
-  // Near trees in leaf the rustle adds a quieter, higher layer, and it gusts with the rest.
-  windInLeaf:{flatness:[0,.02],centre:[80,1200],above2k:[.005,.2],above6k:[0,.01],depthDb:[8,60],swellsPerSecond:[.08,.6],'heard.above2k':[.03,.5]},
   // Drops: far peakier than a hiss (whose crest is about 13 dB), and not bright.
   rain:{flatness:[0,.2],centre:[500,3200],above6k:[0,.06],crestDb:[17,60]},
   // In a light rain most of the time is the silence between single drops; in a heavy one they run together.
@@ -198,20 +193,15 @@ export const weatherLimits={
   heavyRain:{gaps:[0,.1]}
 };
 // Twenty seconds of each of these is rendered and held to the limits named. weather is what
-// the campus clock would report (a wind in km/h, a kind, the words of the report), place is
-// what differs from an open lawn, and season decides whether the trees are in leaf.
+// the campus clock would report (a kind and the words of the report), place is what differs
+// from an open lawn, and season decides whether the trees are in leaf.
 export const weatherSamples=[
-  // A clear day from the Menu: no wind is reported, so the breeze is a light one.
-  {name:'wind-light',weather:null,limits:['wind']},
-  {name:'wind-breezy',weather:{wind:20},limits:['wind']},
-  {name:'wind-gusty',weather:{wind:38},limits:['wind']},
-  {name:'wind-gusty-under-trees',weather:{wind:38},place:{woods:1},limits:['windInLeaf']},
-  {name:'rain-light',weather:{kind:'rain',label:'Light Rain',wind:0},limits:['rain','lightRain']},
+  {name:'rain-light',weather:{kind:'rain',label:'Light Rain'},limits:['rain','lightRain']},
   // The Menu's rain.
-  {name:'rain-steady',weather:{kind:'rain',label:'Rain',wind:0},limits:['rain']},
-  {name:'rain-heavy',weather:{kind:'rain',label:'Heavy Rain',wind:0},limits:['rain','heavyRain']},
-  {name:'rain-on-the-lake',weather:{kind:'rain',label:'Rain',wind:0},place:{shore:2,water:2,lake:2},limits:['rain']},
-  {name:'rain-under-trees',weather:{kind:'rain',label:'Rain',wind:0},place:{woods:1},limits:['rain']}
+  {name:'rain-steady',weather:{kind:'rain',label:'Rain'},limits:['rain']},
+  {name:'rain-heavy',weather:{kind:'rain',label:'Heavy Rain'},limits:['rain','heavyRain']},
+  {name:'rain-on-the-lake',weather:{kind:'rain',label:'Rain'},place:{shore:2,water:2,lake:2},limits:['rain']},
+  {name:'rain-under-trees',weather:{kind:'rain',label:'Rain'},place:{woods:1},limits:['rain']}
 ];
 // Holds measures to limits. Returns what is wrong, empty when everything is inside.
 export function outside(measures,limits){

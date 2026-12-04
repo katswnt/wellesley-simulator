@@ -1,5 +1,5 @@
 // One audio context for everything the simulator plays. The carillon and the campus soundscape
-// (wind, rain, water, birds, footsteps) all feed one master gain, so one volume and one mute
+// (rain, water, birds, footsteps) all feed one master gain, so one volume and one mute
 // govern them, and the page falls silent while it is hidden. Nothing here is a recording: every
 // sound is worked out in code.
 //

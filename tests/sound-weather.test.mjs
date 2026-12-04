@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGusts,windFrame,nextDrop,dropsPerSecond,dropLevels,dropPans,maxDrops} from '../dist/sound-weather.js';
+import {nextDrop,dropsPerSecond,dropLevels,dropPans,maxDrops} from '../dist/sound-weather.js';
 import {createSoundEngine,gainFor} from '../dist/sound-engine.js';
 import {createCarillon,carry} from '../dist/carillon.js';
 import {callLevel} from '../dist/soundscape.js';
@@ -57,50 +57,6 @@ test('the offline context plays buffers, gains, pans, filters and ramps as a bro
   assert.ok(second.channels()[0][47000]>.99);
 });
 
-test('gusts swell and fall over several seconds, at no fixed interval, with lulls between',()=>{
-  for(const strength of [.3,.8]){
-    const gust=createGusts(seeded(4)),values=[];
-    for(let t=0;t<600;t+=.1)values.push(gust(t,strength));
-    assert.ok(values.every(v=>v>=0&&v<=1));
-    // A gust is a rise above .5 from a lull below .3.
-    const starts=[];
-    let low=true;
-    values.forEach((v,i)=>{if(low&&v>.5){starts.push(i*.1);low=false;}else if(v<.3)low=true;});
-    const apart=starts.slice(1).map((t,i)=>t-starts[i]),mean=apart.reduce((a,b)=>a+b,0)/apart.length;
-    const spread=Math.sqrt(apart.reduce((a,b)=>a+(b-mean)**2,0)/apart.length);
-    assert.ok(mean>4&&mean<12,`a gust every ${mean.toFixed(1)} s at strength ${strength}`);
-    assert.ok(spread/mean>.25,'irregular: the gaps between gusts vary by '+(spread/mean).toFixed(2)+' of their mean');
-    assert.ok(Math.min(...apart)>2&&Math.max(...apart)>2.5*Math.min(...apart));
-    assert.ok(values.filter(v=>v<.25).length/values.length>.2,'a fifth of the time or more is lull');
-    assert.ok(values.filter(v=>v>.6).length/values.length>.08,'and gusts reach well up');
-    // No step is a jump: a tenth of a second never moves it by more than a sixth.
-    assert.ok(values.every((v,i)=>i===0||Math.abs(v-values[i-1])<.16));
-  }
-  const again=createGusts(seeded(4)),other=createGusts(seeded(5)),first=createGusts(seeded(4));
-  const run=g=>Array.from({length:200},(_,i)=>g(i*.2,.5));
-  assert.deepEqual(run(again),run(first),'the same seed gives the same gusts');
-  assert.notDeepEqual(run(other),run(createGusts(seeded(4))));
-  // A hard wind leaves shorter lulls than a light one.
-  const lull=strength=>{const g=createGusts(seeded(9));let n=0;for(let t=0;t<900;t+=.1)if(g(t,strength)<.2)n++;return n;};
-  assert.ok(lull(1)<lull(.1));
-});
-
-test('a moment of wind: silent in a calm, louder and higher at the top of a gust, moaning only when strong',()=>{
-  assert.deepEqual([windFrame(0,1,1).body,windFrame(0,1,1).howl,windFrame(0,1,1).rustle],[0,0,0],'no wind, no sound, not even in the trees');
-  for(const strength of [.2,.5,1]){
-    const lull=windFrame(strength,0,1),half=windFrame(strength,.5,1),top=windFrame(strength,1,1);
-    assert.ok(lull.body<half.body&&half.body<top.body&&top.body<=1);
-    assert.ok(lull.body<top.body/3.5,'a lull is far quieter than a gust');
-    assert.ok(lull.hertz<half.hertz&&half.hertz<top.hertz,'the tone rises as the gust builds');
-    assert.ok(lull.hertz>=150&&top.hertz<=1050,'and stays low: '+top.hertz);
-    assert.ok(lull.rustle<top.rustle/10,'leaves answer a gust and are all but still between');
-    assert.equal(windFrame(strength,1,0).rustle,0,'no leaves, no rustle');
-  }
-  assert.ok(windFrame(1,1).body>3*windFrame(.3,1).body,'a gale is far louder than a breeze');
-  assert.equal(windFrame(.3,1).howl,0);
-  assert.ok(windFrame(1,1).howl>0&&windFrame(1,.3).howl<windFrame(1,1).howl/20,'the moan belongs to the tops of hard gusts');
-});
-
 test('a drop is chosen by where it lands, and most drops are faint',()=>{
   assert.equal(dropsPerSecond(0),0);
   assert.ok(dropsPerSecond(.3)>5&&dropsPerSecond(.3)<15,'a light rain: single drops');
@@ -124,26 +80,23 @@ test('a drop is chosen by where it lands, and most drops are faint',()=>{
   assert.ok(Math.min(...ground.speeds)>=.8&&Math.max(...ground.speeds)<=1.25&&new Set(ground.speeds).size>3900,'each at its own pitch');
 });
 
-test('twenty seconds of each wind and each rain measure as weather, not as a hiss',()=>{
+test('twenty seconds of each rain measure as weather, not as a hiss',()=>{
   for(const sample of weatherSamples){
     const {measures}=sound(sample.name),wrong=sample.limits.flatMap(name=>outside(measures,weatherLimits[name]));
     assert.deepEqual(wrong,[],sample.name+' measured '+JSON.stringify(measures));
   }
 });
 
-test('the measures tell a hiss from weather: the old steady wind and the old rain both fail them',()=>{
-  // The old wind: random steps pulled back toward zero, at one level. The old rain: a hiss from 1.2 to 8.5 kHz.
-  const rate=48000,random=seeded(1),wind=new Float32Array(rate*20),rain=new Float32Array(rate*20);
-  let was=0,a=0,b=0;
-  for(let i=0;i<wind.length;i++){
-    was=(was+random()*.05-.025)/1.022;wind[i]=was*.28;
+test('the measures tell a hiss from rain: the old hissing rain fails them',()=>{
+  // The old rain: a hiss from 1.2 to 8.5 kHz.
+  const rate=48000,random=seeded(1),rain=new Float32Array(rate*20);
+  let a=0,b=0;
+  for(let i=0;i<rain.length;i++){
     const w=random()*2-1;
     a+=.67*(w-a);b+=.15*(a-b);rain[i]=(a-b)*.04;
   }
-  const oldWind=weatherMeasures(wind,rate),oldRain=weatherMeasures(rain,rate);
+  const oldRain=weatherMeasures(rain,rate);
   const failed=(measures,limits)=>outside(measures,limits).map(line=>line.split(' ')[0]);
-  assert.deepEqual(failed(oldWind,weatherLimits.wind),['flatness','above2k','above6k','depthDb','swellsPerSecond','heard.above2k']);
-  assert.ok(oldWind.depthDb<2&&oldWind.swellsPerSecond===0,'it never moved');
   const rainFails=failed(oldRain,{...weatherLimits.rain,...weatherLimits.lightRain});
   for(const name of ['centre','above6k','crestDb','gaps'])assert.ok(rainFails.includes(name),'a hiss fails on '+name+': '+JSON.stringify(oldRain));
   assert.ok(oldRain.crestDb<15&&oldRain.gaps===0&&oldRain.depthDb<1);
@@ -153,24 +106,18 @@ test('the measures tell a hiss from weather: the old steady wind and the old rai
   for(const sample of weatherSamples)assert.ok(sound(sample.name).measures.flatness<.05,sample.name);
 });
 
-test('a calm is silent, and the wind is louder the harder it blows',()=>{
-  const calm=renderWeather({weather:{wind:2}},{seconds:5});
-  assert.equal(peak(calm.channels[0]),0,'not a quiet hiss: nothing');
-  const level=name=>sound(name).measures.rmsDb;
-  assert.ok(level('wind-light')<level('wind-breezy')&&level('wind-breezy')<level('wind-gusty')-5);
-  assert.ok(level('wind-light')<-42,'a clear day’s breeze is faint: '+level('wind-light'));
+test('a dry day renders no weather at all: not a quiet hiss, nothing',()=>{
+  for(const weather of [null,{kind:'snow'},{kind:null,wind:38}])assert.equal(peak(renderWeather({weather},{seconds:5}).channels[0]),0,JSON.stringify(weather));
 });
 
 test('the same seed renders the same weather, and both ears hear it differently',()=>{
   const first=renderWeather(weatherSamples.find(s=>s.name==='rain-steady'),{seconds:4,seed:5}),again=renderWeather(weatherSamples.find(s=>s.name==='rain-steady'),{seconds:4,seed:5});
   assert.deepEqual(first.channels[0],again.channels[0]);
-  for(const name of ['wind-gusty','rain-heavy']){
-    const [left,right]=sound(name).channels;
-    let both=0,l=0,r=0;
-    for(let i=0;i<left.length;i++){both+=left[i]*right[i];l+=left[i]*left[i];r+=right[i]*right[i];}
-    assert.ok(Math.abs(both)/Math.sqrt(l*r)<.6,name+' is not the same on both sides');
-    assert.ok(Math.abs(db(Math.sqrt(l/r)))<3,name+' leans to neither side');
-  }
+  const [left,right]=sound('rain-heavy').channels;
+  let both=0,l=0,r=0;
+  for(let i=0;i<left.length;i++){both+=left[i]*right[i];l+=left[i]*left[i];r+=right[i]*right[i];}
+  assert.ok(Math.abs(both)/Math.sqrt(l*r)<.6,'a heavy rain is not the same on both sides');
+  assert.ok(Math.abs(db(Math.sqrt(l/r)))<3,'and leans to neither side');
 });
 
 test('rain is made of drops: a few a second when light, running together when heavy, over a wash far quieter than they are',()=>{
@@ -200,30 +147,28 @@ test('rain sounds different on the lake and under trees in leaf',()=>{
   assert.ok(ringing('plink')>ringing('drop'),'the ring of a bubble outlasts a splat');
 });
 
-test('at the default volume the weather is gentle and leaves room for birds, footsteps and the carillon',()=>{
+test('at the default volume the rain is gentle and leaves room for birds, footsteps and the carillon',()=>{
   assert.equal(gainFor(.5),1);
-  const gusty=sound('wind-gusty'),heavy=sound('rain-heavy'),steady=sound('rain-steady');
-  assert.ok(gusty.measures.rmsDb<-32&&gusty.measures.peakDb<-14,'a strong wind: '+gusty.measures.rmsDb+' dB, peaks '+gusty.measures.peakDb);
+  const heavy=sound('rain-heavy'),steady=sound('rain-steady');
   assert.ok(heavy.measures.rmsDb<-38&&heavy.measures.peakDb<-17,'a heavy rain: '+heavy.measures.rmsDb+' dB, peaks '+heavy.measures.peakDb);
   assert.ok(steady.measures.rmsDb<-42);
   // At the top of the slider nothing clips.
-  const loudest=Math.max(gusty.measures.peakDb,heavy.measures.peakDb)+db(gainFor(1));
+  const loudest=heavy.measures.peakDb+db(gainFor(1));
   assert.ok(loudest<-4,'full volume peaks at '+loudest+' dB');
   // A robin forty metres off, as the soundscape plays it, against the part of each sound in the robin's own range.
   const robin=renderVoice('robin',seeded(3))[0],sung=notes(robin,voices.robin.rate,{gap:.15});
   const song=db(rms(robin.subarray(Math.round(sung[0].start*32000),Math.round(sung[0].end*32000)))*callLevel.robin*25/(25+40));
   const inRange=made=>made.measures.rmsDb+10*Math.log10(share(made.channels[0],made.rate,1700,4200)||1e-12);
   assert.ok(song>inRange(heavy)+6,`a robin (${song.toFixed(1)} dB) stands clear of a heavy rain in its range (${inRange(heavy).toFixed(1)} dB)`);
-  assert.ok(song>inRange(gusty)+30,'and the wind leaves a bird’s range empty: '+inRange(gusty));
-  // A footfall on a path against the wind and the rain between its drops.
+  // A footfall on a path against the rain between its drops.
   const step=db(peak(renderVoice('step-path',seeded(3))[0])*callLevel['step-path']);
-  assert.ok(step>gusty.measures.rmsDb+6&&step>heavy.measures.rmsDb+10,'a footfall ('+step.toFixed(1)+' dB) is not lost');
-  // The carillon from 150 metres, its first four notes, against a strong wind.
+  assert.ok(step>heavy.measures.rmsDb+10,'a footfall ('+step.toFixed(1)+' dB) is not lost');
+  // The carillon from 150 metres, its first four notes, against a heavy rain.
   const context=createOfflineContext(4),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
   const carillon=createCarillon({tower:{x:0,z:0},makeContext:engine.unlock,output:()=>engine.outdoors});
   carillon.play();carillon.hear(150,0);
   for(let t=0;t<4;t+=.05){carillon.hear(150,0);context.advance(.05);}
   const bells=db(rms(context.channels()[0].subarray(48000)));
   assert.ok(carry(150)<.35);
-  assert.ok(bells>gusty.measures.rmsDb+6,`the bells at 150 m (${bells.toFixed(1)} dB) carry over a strong wind (${gusty.measures.rmsDb.toFixed(1)} dB)`);
+  assert.ok(bells>heavy.measures.rmsDb+6,`the bells at 150 m (${bells.toFixed(1)} dB) carry over a heavy rain (${heavy.measures.rmsDb.toFixed(1)} dB)`);
 });

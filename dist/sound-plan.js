@@ -22,13 +22,6 @@ export function seasonOf(date=new Date()){
   return {name,early:month===first||(month===first%12+1&&day<=15)};
 }
 
-// How hard the wind blows for the ear, from 0 (calm) to 1 (a gale). A weather station's wind, in
-// kilometres an hour, is used when there is one: under 4 is calm and is silent. A weather the
-// visitor chose has no figure, so it matches the trees: a light breeze on a clear day, gusts with rain.
-export function windStrength(weather){
-  if(Number.isFinite(weather?.wind))return clamp((weather.wind-4)/46,0,1);
-  return weather?.kind==='rain'?.5:weather?.kind==='snow'?.2:.3;
-}
 // How hard it rains, from 0 (not at all) to 1 (a downpour), from the words of the report.
 export function rainStrength(weather){
   if(weather?.kind!=='rain')return 0;
@@ -41,7 +34,7 @@ const hourOfPhase={day:15.5,dusk:18.75,night:22};
 const birds=['robin','chickadee','cardinal','dove','goose','hawk'];
 export const callers=[...birds,'owl','bullfrog'];
 export const beds=['rain','water','traffic','peepers','crickets','deep'];
-// How much of the year's foliage is out to rustle and to catch the rain: spring, summer, autumn, winter.
+// How much of the year's foliage is out to catch the rain: spring, summer, autumn, winter.
 const foliage=[.75,1,1,0];
 // Calls a minute on a fine day, by season: spring, summer, autumn, winter.
 const calls={
@@ -52,15 +45,13 @@ const near=(metres,reach)=>1/(1+(Math.max(0,metres)/reach)**2);
 
 // place is {shore, water, lake, road, woods, loud} from sound-places.js; phase is the campus
 // light ('day', 'dusk' or 'night'); hour is the clock in Wellesley, when it is known;
-// weather is 'rain', 'snow' or nothing; wind is windStrength of that weather and rainfall is its
-// rainStrength; season is one of `seasons`. indoors is inside a building, afloat is wading or
-// swimming, and underwater is with the head below the surface.
+// weather is 'rain', 'snow' or nothing; rainfall is rainStrength of that weather; season is one
+// of `seasons`. indoors is inside a building, afloat is wading or swimming, and underwater is
+// with the head below the surface.
 // Fills and returns `out`: `beds`, each bed's strength from 0 to 1; `calls`, each caller's calls
-// a minute; `wind`, the wind's strength where the walker stands, and `leaves`, how much foliage
-// is near to rustle in it; `rain`, how much of the rain is heard, `rainfall`, how hard it
-// falls, and `drops`, the part of it that lands on `water` and on `leaves`, the rest landing
-// on the ground.
-export function soundPlan({place,phase='day',hour,weather=null,wind=windStrength({kind:weather}),rainfall=rainStrength({kind:weather}),season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
+// a minute; `rain`, how much of the rain is heard, `rainfall`, how hard it falls, and `drops`,
+// the part of it that lands on `water` and on `leaves`, the rest landing on the ground.
+export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStrength({kind:weather}),season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
   const clock=Number.isFinite(hour)?hour:hourOfPhase[phase]??hourOfPhase.day,index=Math.max(0,seasons.indexOf(season));
   const night=phase==='night',dusk=phase==='dusk',morning=clock<12,evening=dusk&&!morning;
   const rain=weather==='rain',snow=weather==='snow',warm=season==='spring'||season==='summer';
@@ -74,10 +65,6 @@ export function soundPlan({place,phase='day',hour,weather=null,wind=windStrength
   out.rainfall=rain?clamp(rainfall,0,1):0;
   out.rain=out.rainfall>0?(indoors?.5:1):0;
   b.rain=out.rain*out.rainfall**1.5;
-  // The wind is all but shut out by a wall and is not heard under the lake. Leaves rustle only
-  // where there are trees and only while they are in leaf; wet leaves are quieter.
-  out.wind=underwater?0:wind*(indoors?.4:1);
-  out.leaves=outside*(underwater?0:1)*place.woods*foliage[index]*(rain?.7:1);
   // Where the rain lands: on water for someone in the lake or at its edge, on leaves under trees
   // in leaf, and otherwise on the ground. Through a roof it is all one patter.
   const drops=out.drops??={};

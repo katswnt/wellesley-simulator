@@ -50,7 +50,7 @@ test('a first visit plays at the middle of the slider, through one master gain',
   assert.deepEqual(master.to,[context.destination],'only the master gain reaches the speakers');
   assert.equal(engine.input,master);
   assert.equal(master.gain.value,1,'the middle of the slider leaves every sound at the level it was balanced at');
-  assert.equal(context.made.filter(n=>n.kind==='source').length,0,'the engine plays nothing of its own: the wind belongs to the soundscape');
+  assert.equal(context.made.filter(n=>n.kind==='source').length,0,'the engine plays nothing of its own: the campus sounds belong to the soundscape');
   assert.equal(engine.outdoors,outdoors);
   assert.deepEqual(outdoors.to,[context.filter]);assert.deepEqual(context.filter.to,[master]);
   assert.equal(outdoors.gain.value,1);
