@@ -10,6 +10,7 @@ import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} f
 import {golfPorchPassage} from './golf-porch-site.js';
 import {wabanPorchPassage,wabanPorchHeight} from './waban-site.js';
 import {addWhitinHouseSite} from './whitin-house.js';
+import {createSimpsonPorch,simpsonPorchPaving} from './simpson-porch-site.js';
 import {createWhitinWestEntry,whitinWestPaving} from './whitin-west-entry.js';
 import {currentBuildingFootprint} from './kao-site.js';
 import {scienceCourtWalkingFootprint} from './science-court-bay.js';
@@ -163,10 +164,10 @@ function atmosphere(scene) {
 // collision the game does. ground is the terrain before stairs and ramps.
 export function campusCollision(ground,houseStanding=()=>false) {
   const slater=createSlaterEntry(ground),ridgeway=createRidgewayEntry(ground),lakeHouse=createLakeHouseEntry(ground),lakeHouseEast=createLakeHouseEastApproach(ground),mungerNorth=createMungerNorthEntry(ground);
-  const instead=createInsteadPorch(ground),stoneApron=createStoneDavisApron(ground),whitinWest=createWhitinWestEntry(ground);
+  const instead=createInsteadPorch(ground),stoneApron=createStoneDavisApron(ground),whitinWest=createWhitinWestEntry(ground),simpson=createSimpsonPorch(ground);
   const keohane=createKeohaneFloor(ground,geo.buildings.find(b=>b.name==='Keohane Sports Center')?.holes?.[0]);
   const hay=createHayAmphitheater(ground),harris=createHarrisStair(ground),westStair=createFoundersWestStair(ground);
-  const hAt=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??batesCourtyardHeight(x,z,ground)??acornsTerraceHeight(x,z,ground)??slater.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??continuingEducationHeight(ground,x,z)??zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??stoneApron.height(x,z)??mungerCourtHeight(x,z,ground)??keohane.height(x,z)??clappApproachHeight(ground,x,z)??wangNorthHeight(x,z)??wangNorthApronHeight(x,z,ground)??wangApproachHeight(x,z)??studyHeight(x,z,ground)??harambeeEntryHeight(x,z,ground)??instead.height(x,z)??whitinWest.height(x,z)??dowerPorchHeight(x,z,ground)??garageEntryHeight(x,z,ground)??porchHeight(x,z,ground)??wabanPorchHeight(x,z,ground)??peacePlazaHeight(ground,x,z)??campusStairOrForecourtHeight(ground,x,z);
+  const hAt=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??batesCourtyardHeight(x,z,ground)??acornsTerraceHeight(x,z,ground)??slater.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??continuingEducationHeight(ground,x,z)??zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??stoneApron.height(x,z)??mungerCourtHeight(x,z,ground)??keohane.height(x,z)??clappApproachHeight(ground,x,z)??wangNorthHeight(x,z)??wangNorthApronHeight(x,z,ground)??wangApproachHeight(x,z)??studyHeight(x,z,ground)??harambeeEntryHeight(x,z,ground)??instead.height(x,z)??simpson.height(x,z)??whitinWest.height(x,z)??dowerPorchHeight(x,z,ground)??garageEntryHeight(x,z,ground)??porchHeight(x,z,ground)??wabanPorchHeight(x,z,ground)??peacePlazaHeight(ground,x,z)??campusStairOrForecourtHeight(ground,x,z);
   const greenDrive=createGreenDrive(geo.paths,hAt,ground);
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>whitinWest.passage(x,z,feet)||zetaPorticoPassage(x,z)||(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||wabanPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangNorthPassage(x,z,feet)||wangApproachPassage(x,z,feet)||garageEntryPocket(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet)||mcafeeCourtPassage(x,z,feet);
@@ -177,7 +178,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
   }
   function solid(x,z,margin=walkingClearance,feet) {
     if((feet??-Infinity)<westStair.guardTop(x,z)||harris.guard(x,z,feet,margin)||hay.barrier(x,z,feet,margin)||peacePlazaBarrier(x,z,margin)||slater.barrier(x,z,feet)||ridgewayEntryBarrier(x,z,feet)||lakeHouseRailBarrier(x,z,feet)||lakeHouseEastGuard(x,z,feet))return true;
-    if(wangNorthGuard(x,z,feet)||clubBridgeBarrier(x,z,margin,feet)||batesCourtyardBarrier(x,z,margin,feet)||acornsTerraceBarrier(x,z,feet,ground)||harambeeEntryBarrier(x,z,feet,ground)||instead.guard(x,z,feet)||whitinWest.guard(x,z,feet)||dowerPorchBarrier(x,z,feet,ground)||garageEntryBarrier(x,z,feet)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet,ground)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin)||mcafeePierBarrier(x,z,margin))return true;
+    if(wangNorthGuard(x,z,feet)||clubBridgeBarrier(x,z,margin,feet)||batesCourtyardBarrier(x,z,margin,feet)||acornsTerraceBarrier(x,z,feet,ground)||harambeeEntryBarrier(x,z,feet,ground)||instead.guard(x,z,feet)||simpson.guard(x,z,feet)||whitinWest.guard(x,z,feet)||dowerPorchBarrier(x,z,feet,ground)||garageEntryBarrier(x,z,feet)||stoneDavisEntryBarrier(x,z,feet)||pendletonGuard(x,z,feet,ground)||mungerCourtBarrier(x,z,feet)||longfellowBasinContains(x,z)||persephoneBlocks(x,z,margin)||eastLodgeBlocks(x,z,margin)||mcafeePierBarrier(x,z,margin))return true;
     if(x> -321&&x< -271&&z>149&&z<166&&spoonholders.some(site=>
       site.railAt(x,z)&&(feet??-Infinity)<hAt(...site.a)+1.24))return true;
     if(passageAt(x,z,feet))return false;
@@ -189,7 +190,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
     return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,walkingClearance,feet)&&!stairBarrier(ground,x,z,feet);
   }
   // Trees, props and grass keep out of covered floors as they do out of walls.
-  const rooted=(x,z,margin)=>childrensCenterTreeClearance(x,z,margin)||solid(x,z,margin)||foundersWestPaving(x,z)||harrisStairPaving(x,z)||batesCourtyardPaving(x,z)||acornsTerracePaving(x,z)||slaterPaving(x,z)||ridgewayPaving(x,z)||lakeHousePaving(x,z)||lakeHouseEastPaving(x,z)||mungerNorthPaving(x,z)||peacePlazaPaving(x,z)||harambeeEntryPlanting(x,z)||studyPaving(x,z)||harambeeEntryPaving(x,z)||insteadPaving(x,z)||whitinWestPaving(x,z)||dowerPorchPaving(x,z)||garageEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||persephoneCourtContains(x,z,margin)||quadFloor(x,z,ground)!==null||quadForecourtHeight(x,z)!==null||jewettColonnade(x,z)||porchPassage(x,z)||wabanPorchPassage(x,z)||mcafeeCourtPassage(x,z)||wangNorthPaving(x,z)||wangUndercroft(x,z);
+  const rooted=(x,z,margin)=>childrensCenterTreeClearance(x,z,margin)||solid(x,z,margin)||foundersWestPaving(x,z)||harrisStairPaving(x,z)||batesCourtyardPaving(x,z)||acornsTerracePaving(x,z)||slaterPaving(x,z)||ridgewayPaving(x,z)||lakeHousePaving(x,z)||lakeHouseEastPaving(x,z)||mungerNorthPaving(x,z)||peacePlazaPaving(x,z)||harambeeEntryPlanting(x,z)||studyPaving(x,z)||harambeeEntryPaving(x,z)||insteadPaving(x,z)||simpsonPorchPaving(x,z)||whitinWestPaving(x,z)||dowerPorchPaving(x,z)||garageEntryPaving(x,z)||stoneDavisEntryPaving(x,z)||persephoneCourtContains(x,z,margin)||quadFloor(x,z,ground)!==null||quadForecourtHeight(x,z)!==null||jewettColonnade(x,z)||porchPassage(x,z)||wabanPorchPassage(x,z)||mcafeeCourtPassage(x,z)||wangNorthPaving(x,z)||wangUndercroft(x,z);
   return {hAt,passageAt,walkingGeo,solid,rooted,canTraverse,westRailTop:westStair.guardTop};
 }
 

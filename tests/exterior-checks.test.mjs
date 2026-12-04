@@ -97,7 +97,6 @@ const sinceSurvey={
   'shafer-hall':[[3,3,'the column of sash drawn astride the south-west corner, older than the swap']],
   'jewett-arts-center':[[5,13,datum+': two more than before']],
   'clapp-library':[[5,1,datum+': one pane at 37.09 m, 0.39 m under']],
-  'stone-center+health-services':[[3,6,walked]],
   'presidents-house':[[5,13,datum+': one row at 39.62 m, up to 0.62 m under']],
   'keohane-sports-center':[[3,16,walked]],
   'pendleton-east+pendleton-west':[[5,1,datum+': one window of the low east wing at 44.65 m, 0.55 m under']],

@@ -53,6 +53,7 @@ import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
 import {addClassroomOak,classroomOak,classroomOakRow} from './classroom-oak.js';
 import {harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
+import {simpsonPorchPaving,simpsonStairPlan} from './simpson-porch-site.js';
 import {mungerNorthHedges} from './munger-north-entry.js';
 import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
@@ -140,7 +141,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const onChapel=onHoughtonPaving(x,z)||peacePlazaPaving(x,z);
         const onJewett=onJewettLanding(x,z);
         // Ridgeway’s separate paved approach tapers into the existing road surface.
-        const base=p===continuingEducationWalk||onChapel||harrisStairPaving(x,z)||westSteps||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
+        const base=p===continuingEducationWalk||onChapel||harrisStairPaving(x,z)||westSteps||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z)||simpsonPorchPaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
@@ -160,6 +161,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         // Fit the Clapp forecourt and the adjacent service-road junction to the mapped paths.
         const [lw,ln,le,ls]=lakeHouseEntryBounds,reach=width/2+kerb+(u-t)*len/2;
         const atLakeHouse=road&&midX+reach>lw&&midX-reach<le&&midZ+reach>ln&&midZ-reach<ls;
+        const atSimpson=road&&midX+reach>322&&midX-reach<329&&midZ+reach>49&&midZ-reach<54;
         const atClapp=!p.bridge&&midX>-80&&midX<5&&midZ>137&&midZ<183;
         const atSchneider=(schneiderWalk||road&&midX> -20&&midX< -6)&&midZ>224&&midZ<253;
         // Use one surface where the library forecourt or Schneider walk meets the road.
@@ -169,10 +171,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
           if((atClapp||atSchneider)&&obj!==paint){
             const priority=edge?0:road?2:1;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
-          }else if(chapelJunction||atLakeHouse||westSteps){
+          }else if(chapelJunction||atLakeHouse||atSimpson||westSteps){
             let pieces=[[a,b,c1],[a,c1,d]];
             if(chapelJunction)pieces=pieces.flatMap(outsideHoughton);
-            else for(const ring of westSteps?foundersWestRibbonMask:lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
+            else for(const ring of westSteps?foundersWestRibbonMask:atSimpson?[simpsonStairPlan]:lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
             for(const piece of pieces)
               for(let k=1;k<piece.length-1;k++){
                 obj.tri(piece[0],piece[k],piece[k+1],c);
