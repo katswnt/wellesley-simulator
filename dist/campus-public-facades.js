@@ -89,8 +89,8 @@ function classical(f,batch,ground,top,kind){
   const spring=Math.min(top-.65,base+(harambee?4.6:4.3)),peak=spring+f.len*.19,offset=harambee?-1.28:-.61;
   f.rect(0,f.len,floor-.38,spring,white,offset);
   if(harambee){
-    // College's wide view shows a narrow diamond sash beside the door; its
-    // 2022 close photograph shows a white paneled door behind the stair. The
+    // College's 2018 reunion photograph shows matching diamond sashes on
+    // either side of the door; its 2022 close view shows the paneled door. The
     // exact stations and active entry are not established, so these are
     // visual details on the existing wall and do not move the mapped portal.
     const t=f.len/2,doorW=1.22,lo=floor+.04,head=lo+2.46,d=offset+.025;
@@ -98,7 +98,9 @@ function classical(f,batch,ground,top,kind){
     f.rect(t-doorW/2+.09,t+doorW/2-.09,lo+.15,head-.12,'#d6d2c3',d+.012);
     f.rect(t-doorW/2+.17,t+doorW/2-.17,lo+.24,head-.20,'#ebe8da',d+.023);
     f.rect(t-doorW*.34,t-doorW*.29,lo+1.00,lo+1.08,'#6e6658',d+.035);
+    f.rect(t-doorW/2+.08,t+doorW/2-.08,head+.06,head+.34,glass,d+.014);
     diamondSash(f,t-1.90,lo+.15,.62,2.10,white,d);
+    diamondSash(f,t+1.90,lo+.15,.62,2.10,white,d);
   }else {
     // The photographed doors are visual details; the mapped entry remains on the side.
     const t=f.len/2,d=offset+.025,lo=floor+.04;
