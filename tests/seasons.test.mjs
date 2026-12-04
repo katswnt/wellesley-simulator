@@ -343,7 +343,8 @@ test('fairways, greens and tees turn with the lawn while sand, chalk and cloth k
 test('under the ice the surface from below is an even, still roof',()=>{
   const scene=new T.Scene(),camera=new T.PerspectiveCamera();
   let iced=false;
-  const world={scene,camera,waterSample:()=>({surface:10,bed:0}),groundHeight:()=>0,get lakeIced(){return iced;}};
+  const lakeIceMap={iceSheet:{value:new T.Texture()},iceBounds:{value:new T.Vector4(-100,-100,200,200)}};
+  const world={scene,camera,lakeIceMap,waterSample:()=>({surface:10,bed:0}),groundHeight:()=>0,get lakeIced(){return iced;}};
   const view=createUnderwater(world),ceiling=scene.getObjectByName('Water surface from below'),bed=scene.getObjectByName('Lake bed near the diver');
   camera.position.set(0,8,0);
   assert.equal(view.update(1),true);assert.equal(ceiling.material.uniforms.iced.value,0);
@@ -352,7 +353,9 @@ test('under the ice the surface from below is an even, still roof',()=>{
   assert.equal(ceiling.material.uniforms.iced.value,1);
   assert.ok(bed.material.uniforms.light.value<light,'a little less light comes through the ice');
   // The ripple is switched off by the ice, whatever the clock says.
-  assert.match(ceiling.material.fragmentShader,/float ripple=\(1\.-iced\)\*/);
+  assert.equal(ceiling.material.uniforms.iceSheet,lakeIceMap.iceSheet);
+  assert.match(ceiling.material.fragmentShader,/localIce\*=iceCoverage\(p\)/);
+  assert.match(ceiling.material.fragmentShader,/float ripple=\(1\.-localIce\)\*/);
   iced=false;view.update(3);assert.equal(ceiling.material.uniforms.iced.value,0);
   view.dispose();
 });

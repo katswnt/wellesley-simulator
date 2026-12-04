@@ -76,9 +76,9 @@ export function soundPlan({place,phase='day',hour,weather=null,season='summer',e
   return out;
 }
 
-// What is underfoot for a footstep: lying snow covers everything outdoors.
+// After a snowfall, cleared paths sound different from the snowy grass.
 export function footing({surface='grass',weather=null,indoors=false}){
-  return indoors?'indoors':surface==='boards'?'boards':weather==='snow'?'snow':surface;
+  return indoors?'indoors':surface==='boards'?'boards':weather==='snow'||weather==='after-snow'&&surface==='grass'?'snow':surface;
 }
 // Footfalls per second at a walking or running speed, matching the figure's stride: one full
 // stride, two steps, every 2.2 metres at a walk and every 3.2 at a run.

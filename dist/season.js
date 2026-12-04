@@ -95,5 +95,5 @@ export function groundSeason(progress){
   if(next<1)next=1;
   const a=groundYear[next-1],b=groundYear[next],t=rise(a[0],b[0],day);
   const blend=k=>a[k].map((v,i)=>+(v+(b[k][i]-v)*t).toFixed(4));
-  return {lawn:blend(1),meadow:blend(2),lakeIced:day>=iceSeason[0]&&day<=iceSeason[1],ice:'#c9dde9'};
+  return {lawn:blend(1),meadow:blend(2),lakeIced:day>=iceSeason[0]&&day<=iceSeason[1],ice:'#b5d9f1'};
 }

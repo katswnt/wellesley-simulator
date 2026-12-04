@@ -222,6 +222,7 @@ export function createTreeFoliage() {
     const material=new T.MeshLambertMaterial({map:texture,vertexColors:true,alphaTest:.27,side:near?T.FrontSide:T.DoubleSide});
     // Lets the twig haze cover part of a pixel. Leaves are still cut out whole.
     material.alphaToCoverage=true;
+    material.userData.weatherSurface='canopy';
     material.addEventListener('dispose',()=>season.twigMap.value.dispose());
     return coverage(material,near,radius,true,season);
   }

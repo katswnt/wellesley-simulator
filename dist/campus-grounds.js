@@ -62,7 +62,7 @@ function scatterShade() {
 
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
-  const clubMasonry=new Batch(),walks=new Batch(),highways=new Batch(),paint=new Batch();
+  const clubMasonry=new Batch(),walks=new Batch(),trails=new Batch(),highways=new Batch(),paint=new Batch();
   const paths=[],props=[],surface=createPavementSurface();
   const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
@@ -76,7 +76,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
     const width=lampInWalk?look.mapped:look.width,widened=width>look.mapped;
     if(lampInWalk)narrowed.push({path:p,lamp:true});
-    const batch=road?highways:walks;
+    const unpaved=soft||boardwalk||spoonholder||p.kind==='track'||p.name?.includes('Waban');
+    const batch=road?highways:unpaved?trails:walks;
     // Join successive sides with a bisector to keep the pavement continuous at bends.
     const normals=p.points.map(([x,z],i)=>{
       const a=p.points[Math.max(0,i-1)],b=p.points[Math.min(p.points.length-1,i+1)];
@@ -102,7 +103,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         continue;
       }
       if(spoonholder){
-        addSpoonholder(walks,surface,p,hAt);
+        addSpoonholder(trails,surface,p,hAt);
         continue;
       }
       const angle=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
@@ -220,12 +221,16 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
   addPeacePlaza(paint,surface,landHeight);
   addQuadForecourts(paint,surface,landHeight);
-  addCampusFixtures(paint,highways,walks,hAt,surface);
+  addCampusFixtures(paint,highways,walks,hAt,surface,[trails]);
   addCampusStairs(walks,landHeight);
   addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
-  if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
-  highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
+  if(dockLevel!=null)addButlerDocks(trails,dockLevel,landHeight);
+  for(const pavement of [highways,walks,paint]){
+    const mesh=pavement.mesh(scene);
+    if(mesh)mesh.material.userData.weatherSurface='pavement';
+  }
+  trails.mesh(scene);
   if(clubMasonry.pos.length)clubMasonry.mesh(scene,clubStoneTexture());
   const nearWalk=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
     const q=foot(x,z,s.a,s.b);

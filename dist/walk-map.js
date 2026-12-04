@@ -1,3 +1,6 @@
+import {seasonLook} from './season.js';
+import {iceMargin} from './lake-ice.js';
+import {mapCanopy,walkingSeason} from './walk-map-season.js';
 import {studyHeight,studyPavingPlan,studyTreadPlan} from './child-study-entry-site.js';
 import {createHayAmphitheater,haySeatTrace,hayStairTrace,hayTerraceTrace} from './hay-amphitheater-site.js';
 import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
@@ -202,6 +205,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const valleyBeds=[...valleyMeadows,valleyMarsh].map(feature);
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
+  const canopy=mapCanopy(geo);
   const mapGround=geo.dem?.heights?{...geo.dem,heights:Float32Array.from(geo.dem.heights)}:geo.dem;
   if(mapGround?.heights)gradeQuadForecourts(mapGround);
   const contour=contourPath(coarseGrid(mapGround,10)), waterAt=buildWaterQuery(geo);
@@ -220,6 +224,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   let dragId=null,lastX=0,camX=x,camZ=z;
   let rightPad=0, forwardPad=0, bikeSpeed=0;
   let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
+  let progress=seasonLook('summer').progress,palette=walkingSeason(palettes.day,progress,null);
   let hoopOverlay=null;
   let entrance=null,entryShapes=[],walkingTrail=null;
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
@@ -388,13 +393,25 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     for(const [features,color] of [[greens,p.green],[woods,p.woods]]){
       ctx.fillStyle=color;for(const f of features)if(visible(f))ctx.fill(f.path);
     }
+    for(const trees of canopy)if(visible(trees)){
+      if(p.leaf>.03){ctx.fillStyle=p.deciduous;ctx.globalAlpha=.36*p.leaf;ctx.fill(trees.deciduous);}
+      ctx.fillStyle=p.evergreen;ctx.globalAlpha=.41;ctx.fill(trees.evergreen);
+    }
+    ctx.globalAlpha=1;
     ctx.strokeStyle=p.contour;ctx.lineWidth=.32;ctx.globalAlpha=.54;ctx.stroke(contour);ctx.globalAlpha=1;
     for(const bed of valleyBeds)if(visible(bed)){
       ctx.fillStyle=bed.poly===valleyMarsh.poly?(time==='night'?'#485b49':'#9eae80'):(time==='night'?'#5c604e':'#c3bf88');
       ctx.fill(bed.path);
     }
     for(const w of water)if(visible(w)){
-      ctx.fillStyle=p.water;ctx.fill(w.path);ctx.save();ctx.clip(w.path);ctx.strokeStyle=p.wave;
+      ctx.fillStyle=p.ice??p.water;ctx.fill(w.path,'evenodd');ctx.save();ctx.clip(w.path,'evenodd');
+      if(p.ice){
+        ctx.strokeStyle=p.water;
+        for(const [margin,alpha] of [[iceMargin.solid,.35],[iceMargin.open,1]]){
+          ctx.lineWidth=2*margin;ctx.globalAlpha=alpha;ctx.stroke(w.path);
+        }
+      }
+      ctx.strokeStyle=p.wave;
       for(const n of [11,5,1]){ctx.globalAlpha=.23;ctx.lineWidth=n;ctx.stroke(w.path);}ctx.restore();
     }
     if(visible(springPlanting)){
@@ -549,7 +566,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   }
   function render(){
     resize();if(!dirty||width<2||height<2)return;dirty=false;
-    const p=palettes[time], scale=clamp(Math.min(width,height)/250,1.25,3.3)*zoomFactor;
+    const p=palette, scale=clamp(Math.min(width,height)/250,1.25,3.3)*zoomFactor;
     frameScale=scale;
     const midX=width/2,midY=height/2+6,angle=yaw-Math.PI,co=Math.cos(angle),si=Math.sin(angle);
     const clipRadius=Math.hypot(width,height)/(2*scale)+35;
@@ -731,6 +748,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       if(entrance===portal)return;
       entrance=portal;entryShapes=(entranceInlay(portal)??[]).map(points=>makePath(points));dirty=true;
     },findSpawn,canWalk:dryAt,waterAt,groundHeight(){return 0;},
-    setTime(value){if(palettes[value]){time=value;dirty=true;}},titleView(){}};
+    setTime(value,conditions={}){
+      if(!palettes[value])return;
+      time=value;
+      progress=conditions.yearProgress??(conditions.season?seasonLook(conditions.season).progress:progress);
+      palette=walkingSeason(palettes[time],progress,conditions.weather);dirty=true;
+    },get lakeIced(){return Boolean(palette.ice);},titleView(){}};
   return {game,world};
 }

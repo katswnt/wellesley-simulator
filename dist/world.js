@@ -69,6 +69,7 @@ import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWa
 
 const white=new T.Color(1,1,1);
 // cloud tints the clouds: the side away from the sun, then the side towards it.
+const snowBounce=new T.Color('#cad9ed');
 const palettes={
   day:{top:0x6fabdc,horizon:0xdfe6d8,fog:0xdbe1d2,sky:0xfff1d2,shade:0xcbb096,light:0xffe5b5,intensity:1.84,ambient:1.24,sun:[-.50,.70,.45],cloud:[0xffffff,0xffffff]},
   dusk:{top:0x7a70a6,horizon:0xffbd8c,fog:0xedb99c,sky:0xffdfbc,shade:0x9a7f93,light:0xffb676,intensity:1.57,ambient:1.1,sun:[-.80,.17,.35],cloud:[0xe6bcc4,0xffd6a3]},
@@ -329,7 +330,13 @@ export function createWorld(container, context) {
       }
     }else sky.uniforms.moonDir.value.set(0,-1,0);
     const weather=conditions.weather;
-    precipitation.set(weather?.kind??null);
+    const weatherGround=weather?.ground??weather?.kind??null;
+    precipitation.set(weather?.kind??null,weatherGround);
+    // Snow bounces pale skylight back onto the paths and lower branches.
+    if(time==='day'&&(weatherGround==='snow'||weatherGround==='after-snow')){
+      sun.color.lerp(white,.86);hemi.color.lerp(white,.92);
+      hemi.groundColor.lerp(snowBounce,.79);
+    }
     if(weather?.kind){
       // Rain and snow fall from a grey sky, darker after dusk.
       const dim=time==='night'?.22:time==='dusk'?.6:1,grey=new T.Color(weather.kind==='snow'?0xc8ced5:0x8a949e).multiplyScalar(dim);
@@ -440,5 +447,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>stairGuardTop(terrain.groundHeight,x,z),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
 }
