@@ -138,14 +138,23 @@ function westLodge(b,hAt,{trim,roofs,stone}){
       for(const a of [0,l])f.bar([a-.09,eave],[mid,ridge+.05],.17,.13,wood);
       f.rect(.03,l-.03,eave-.12,eave+.025,.075,dark);
       if(i===0){
-        const lx=mid-1.90,rx=mid+1.90,front=.89,lo=y+.36,hi=y+2.95;
-        f.box(lx+.24,rx-.24,lo,hi,.03,front,tone);
+        // July 2017 campus-side view shows a pale upper oriel, with rough
+        // stone continuing below. Faceted sides and underside project from
+        // the gable; dimensions are estimated from the photograph.
+        const lo=y+3.28,hi=y+5.54,front=1.03,half=.66,outer=1.16;
+        f.box(mid-half,mid+half,lo,hi,.03,front,wood);
         for(const k of [-1,1]){
-          const edge=mid+k*1.66;f.quad([[edge,lo,front],[edge+k*.39,lo,.04],[edge+k*.39,hi,.04],[edge,hi,front]],tone);
+          const inner=mid+k*half,edge=mid+k*outer;
+          f.quad([[inner,lo,front],[edge,lo,.04],[edge,hi,.04],[inner,hi,front]],wood);
+          // Inset glazing follows the angled side rather than the wall plane.
+          f.quad([[inner+k*.10,lo+.39,front-.13],[edge-k*.10,lo+.39,.18],
+            [edge-k*.10,hi-.23,.18],[inner+k*.10,hi-.23,front-.13]],'#697a76');
+          f.bar([inner,lo+.33],[inner,hi-.12],.08,front+.03,wood);
         }
-        for(const k of [-1,0,1])sash(f,mid+k*.96,lo+.13,.72,2.05,front+.042,wood,2,3);
-        f.quad([[lx-.12,hi,.99],[rx+.12,hi,.99],[rx+.22,hi+.50,-.03],[lx-.22,hi+.50,-.03]],slate);
-        for(const k of [-1,1])sash(f,mid+k*.44,eave+.22,.63,1.10,.12,wood,2,2);
+        f.quad([[mid-half,lo,front],[mid+half,lo,front],[mid+outer,lo+.22,.04],[mid-outer,lo+.22,.04]],wood);
+        f.quad([[mid-half-.08,hi,front+.08],[mid+half+.08,hi,front+.08],
+          [mid+outer+.10,hi+.42,.02],[mid-outer-.10,hi+.42,.02]],slate);
+        sash(f,mid,lo+.40,1.03,1.60,front+.045,wood,1,2);
         // The pierced panel under the bargeboards appears in the archive view.
         const loPanel=ridge-1.29;f.tri([mid-.97,loPanel,.11],[mid+.97,loPanel,.11],[mid,ridge,.11],wood);
         for(const [cx,cy,r] of [[mid,loPanel+.61,.15],[mid-.34,loPanel+.24,.15],[mid+.34,loPanel+.24,.15]]){

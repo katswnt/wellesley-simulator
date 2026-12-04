@@ -97,6 +97,18 @@ test('the three chapel landings line up with the photographed gable ends and rea
   }
 });
 
+test('the west chapel stair descends the lower bank with a jumpable centre rail and two clear lanes',()=>{
+  const p=houghtonApproaches[2],foot=at(p,8.6);
+  assert.ok(surface(...at(p,1.5))-surface(...foot)>1.5);
+  assert.ok(Math.abs(raw(...foot)-37.59)<.12);
+  for(const s of [1.8,3.9,6.25,8.5]){
+    const xy=at(p,s),floor=surface(...xy);
+    assert.equal(stairBarrier(ground,...xy,floor),true);
+    assert.equal(stairBarrier(ground,...xy,floor+1.25),false);
+    for(const side of [-1,1])assert.equal(stairBarrier(ground,...at(p,s,side),floor),false);
+  }
+});
+
 test('Houghton thresholds, treads, and aprons use the rendered triangle heights',()=>{
   const batch=new Batch(),drawn=createPavementSurface();
   addCampusStairs(batch,ground);

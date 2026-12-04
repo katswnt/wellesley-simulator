@@ -33,8 +33,8 @@ export function addHoughtonSteeple(trim,roofs){
 
 // The north, west and east gables photographed from the walks have a single large
 // traceried window over the doors. The limestone buttresses rise in stages.
-export function addHoughtonEntrance({vert,rect,len,threshold,top,trim,doors}){
-  const mid=len/2,y=threshold,peak=top(mid),sand='#cabb9f',sill='#d7c9af',shade='#9b8e78';
+export function addHoughtonEntrance({vert,rect,len,threshold,top,trim}){
+  const mid=len/2,y=threshold,peak=top(mid),sand='#d7cdb8',sill='#e9e3d1',shade='#a49c88';
   const point=(x,h,d)=>vert(mid+x,y+h,d);
   const panel=(l,r,lo,hi,c,d)=>rect(trim,mid+l,mid+r,y+lo,y+hi,c,d);
   // Two circular segments meet at the point of a Gothic arch.
@@ -56,15 +56,70 @@ export function addHoughtonEntrance({vert,rect,len,threshold,top,trim,doors}){
   const half=2.75,glass='#465451',spring=7.95,rise=2.65;
   arch(0,half+.14,4.0,spring,rise+.25,.17,shade,sand);
   arch(0,half,4.2,spring,rise,.205,glass,sill);
-  for(let i=0;i<5;i++){
-    const x=(i-2)*1.04,archSpring=7.75+1.38*(1-Math.abs(i-2)/2);
-    arch(x,.46,4.3,archSpring,.62,.235,i%2?'#40514e':'#56635c',sand);
-    panel(x-.45,x+.45,6.35,6.40,'#303c38',.26);
+  // Five lower lights under a tier of cusps. The central light is wider
+  // and carries the four-lobed opening in the crown (DSC09617).
+  function moulding(path,width,depth,color){
+    for(let i=1;i<path.length;i++){
+      const [x0,h0]=path[i-1],[x1,h1]=path[i],length=Math.hypot(x1-x0,h1-h0);
+      const dx=width*(h1-h0)/(2*length),dy=width*(x0-x1)/(2*length);
+      trim.quad(point(x0-dx,h0-dy,depth),point(x1-dx,h1-dy,depth),
+        point(x1+dx,h1+dy,depth),point(x0+dx,h0+dy,depth),color);
+    }
+  }
+  const divisions=[-2.63,-1.64,-.70,.70,1.64,2.63];
+  for(let i=1;i<divisions.length;i++){
+    const a=divisions[i-1],b=divisions[i],w=(b-a)/2,x=(a+b)/2;
+    const head=7.42+(i===3?.18:0);
+    arch(x,w-.035,4.24,head,.50,.23,i%2?'#526965':'#495d60',sand);
+    for(const side of [-1,1]){
+      moulding([[x+side*w,head-.07],[x+side*w*.77,head+.09],
+        [x+side*w*.49,head+.11],[x+side*w*.47,head+.28],[x,head+.50]],.058,.271,sill);
+    }
+    panel(a+.07,b-.07,5.53,5.555,'#374645',.26);
+    if(i!==divisions.length-1){
+      const upper= Math.abs(b)<1?9.68:9.09;
+      panel(b-.061,b+.061,4.24,upper,sand,.268);
+    }
+  }
+  for(const side of [-1,1]){
+    for(const [offset,high] of [[.36,8.88],[1.16,9.56],[1.95,8.89]]){
+      const x=side*offset;
+      moulding([[x-.29,7.98],[x-.29,high-.30],[x-.18,high-.11],
+        [x,high],[x+.18,high-.11],[x+.29,high-.30],[x+.29,7.98]],.074,.273,sill);
+    }
+  }
+  // Boundary of four intersecting round lobes. Each arc runs between
+  // neighbouring cusps and the inner field stays open to the glazing.
+  for(let lobe=0;lobe<4;lobe++){
+    const angle=lobe*Math.PI/2,r=.355,arcPoints=[];
+    for(let j=0;j<13;j++){
+      const arc=angle-Math.PI/2+j*Math.PI/12;
+      arcPoints.push([r*(Math.cos(angle)+Math.cos(arc)),9.59+r*(Math.sin(angle)+Math.sin(arc))]);
+    }
+    moulding(arcPoints,.11,.281,sill);
   }
   panel(-half-.16,half+.16,4.00,4.22,sill,.28);
-  arch(0,half-.1,0,2.35,1.35,.17,'#373c35',sand);
-  rect(doors,mid-half+.24,mid+half-.24,y+.03,y+2.28,'#71664f',.20);
-  for(let i=0;i<4;i++)panel((i-1.5)*1.18-.018,(i-1.5)*1.18+.018,.05,2.25,'#b4a68c',.22);
+
+  const doorHalf=half-.18,wood='#514d44',rail='#797365',pane='#485856';
+  arch(0,doorHalf,0,2.36,1.24,.18,pane,sand);
+  for(let i=0;i<4;i++){
+    const leaf=doorHalf/2,l=-doorHalf+i*leaf,r=l+leaf;
+    panel(l+.027,r-.027,.035,2.30,wood,.215);
+    for(const mid of [l+leaf*.29,l+leaf*.71]){
+      arch(mid,leaf*.145,1.14,1.95,.16,.236,pane,wood);
+    }
+    panel(l+.16,r-.16,.19,.97,'#686254',.232);
+    panel(l+.19,r-.19,.22,.93,wood,.245);
+    const pull=i%2?l+.11:r-.11;
+    panel(pull-.022,pull+.022,1.02,1.26,'#ac9d77',.261);
+  }
+  panel(-doorHalf,doorHalf,2.28,2.40,rail,.253);
+  for(let i=-5;i<=5;i++){
+    const x=i*doorHalf/6;
+    const t=(Math.abs(x)+doorHalf*.42)/(doorHalf*1.42);
+    const head=2.36+1.24*Math.sqrt(1-t*t)/Math.sqrt(1-(.42/1.42)**2);
+    panel(x-.019,x+.019,2.39,head-.055,wood,.248);
+  }
   for(const side of [-1,1]){
     const x=side*(half+.64);
     for(const [lo,hi,w,d] of [[0,3.1,.58,.43],[3.1,7.2,.47,.33],[7.2,10.3,.36,.25]]){

@@ -28,7 +28,7 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   const update=addBotanicPlanting(scene,geo,(x,z)=>sampleGrid(geo.dem,x,z),solid,wet,onPath);
   const plants=scene.children.filter(m=>m.userData.plantCount);
   assert.equal(plants.filter(p=>p.name.startsWith('Garden planting')).length,6);
-  for(const name of ['Founders Dell','Continuing Education']){
+  for(const name of ['Founders Dell','Continuing Education','Houghton Chapel']){
     const approach=scene.getObjectByName('Approach planting · '+name);
     assert.ok(approach?.userData.plantCount>10,name);
   }
@@ -37,6 +37,9 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   assert.ok(ceUV.array.some((v,i)=>i%2===0&&Math.abs(v-summer[i]+.5)<.0001),'summer blooms use the leafy atlas tile in winter');
   update.setSeason(.57);
   assert.ok(ceUV.array.every((v,i)=>Math.abs(v-summer[i])<.0001),'summer blooms return');
+  const cedar=scene.getObjectByName('Approach planting · Cedar Lodge');
+  assert.ok(cedar?.userData.plantCount>0);
+  t.diagnostic(`Cedar shrubs: ${cedar.userData.plantCount}`);
   const ridgeway=scene.getObjectByName('Approach planting · Ridgeway Apartments');
   assert.ok(ridgeway?.userData.plantCount>10&&ridgeway.userData.plantCount<100);
   const weston=scene.getObjectByName('Approach planting · Weston west');
@@ -51,9 +54,10 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
     assert.ok(part.geometry.getAttribute('position').count/3<20000,b.id);
   }
   assert.deepEqual(urls,['./assets/garden-planting.webp']);
+  update(635,272,94);assert.equal(cedar.visible,true);
   update(725,-21.5,94);assert.equal(ridgeway.visible,true);
   update(591,-147,94);assert.equal(weston.visible,true);
-  update(-500,400,94);assert.equal(ridgeway.visible,false);
+  update(-500,400,94);assert.equal(ridgeway.visible,false);assert.equal(cedar.visible,false);
   assert.equal(weston.visible,false);
   const cherry=scene.getObjectByName(mirrorPondCherry.name);
   update(218.1,-267.63,94);

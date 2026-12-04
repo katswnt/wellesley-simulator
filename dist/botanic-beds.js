@@ -104,5 +104,23 @@ export const approachBeds=plantingBeds({
     ['leafyShrub',751.0,-33.57,5.0,.85,-48],
     ['leafyShrub',...ridgewayPoint(.65,5.7),.75,1.0,-48],
     ['leafyShrub',...ridgewayPoint(ridgewayEntry.width-.65,5.7),.75,1.0,-48]
+  ],
+  // Foundation shrubs at the east door, paired masses around the west stair.
+  // The leafy ground photographs establish their position and approximate spread.
+  'Houghton Chapel':[
+    ['leafyShrub',93.12,204.60,2.2,1.05,109],
+    ['leafyShrub',55.30,189.80,2.8,1.4,19],
+    ['leafyShrub',58.10,181.98,2.8,1.4,19]
+  ],
+  // Low leafy understory at the wooded side of the Cedar drive (2012 view).
+  // Its exact species and individual plant positions are not resolved.
+  'Cedar Lodge':[
+    ['leafyShrub',644.9,277.7,1.6,.9,-30],
+    ['leafyShrub',645.8,284.1,1.5,.9,-30]
+  ],
+  // The west ground photos show a low flowering border by the plaza edge.
+  'Houghton Peace Plaza':[
+    ['flowers',58.95,203.66,.64,1.12,23],
+    ['floweringShrub',60.6,205.10,1.12,1.06,19]
   ]
 });
