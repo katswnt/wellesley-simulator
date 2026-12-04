@@ -1,7 +1,9 @@
 // The message format shared by the page and the room on Cloudflare. A visitor's state is one JSON
-// array of fourteen numbers and nothing else: no names, no text, no address. The room relays only
-// what readState() lets through, so the same rules run on both ends.
+// array of fourteen numbers and nothing else: no text, no address. Besides states a page may send
+// two small messages: a wave, which carries nothing, and the name its visitor chose, if any. The
+// room relays only what readMessage() lets through, so the same rules run on both ends.
 import {colourKeys,builds,seasons,hairStyles,defaultOutfit} from './explorer-outfit.js';
+import {cleanName} from './visitor-names.js';
 
 // geo.bounds in map-data.js: west, north, east, south in campus metres.
 export const mapBounds=[-1020,-510,930,1200];
@@ -42,6 +44,9 @@ export function readState(text){
   if(typeof text!=='string'||text.length>maxMessageBytes)return null;
   let value;
   try{value=JSON.parse(text);}catch{return null;}
+  return checkState(value);
+}
+function checkState(value){
   if(!Array.isArray(value)||value.length!==stateLength||!value.every(n=>typeof n==='number'&&Number.isFinite(n)))return null;
   const [x,y,z,heading,speed,mode]=value,colours=value.slice(6,13),shape=value[13];
   if(!Number.isInteger(mode)||mode<0||mode>3||!Number.isInteger(shape)||shape<0||shape>31)return null;
@@ -62,5 +67,30 @@ export function spend(bucket,now,{burst,perSecond}=rateLimit){
   bucket.t=now;
   if(tokens<1){bucket.k=tokens;return false;}
   bucket.k=tokens-1;return true;
+}
+// Version 2 added the wave, the name and the count notice for pages on the title screen. The room
+// says which version it speaks in its greeting; a page sends a wave or a name only to a room that
+// says 2 or more, since an older room cuts off anything but fourteen numbers.
+export const protocolVersion=2;
+// The room relays one wave every two seconds from each visitor, takes one name change every ten
+// seconds, and tells everyone the head count at most once a second.
+export const waveGap=2000,nameGap=10000,countGap=1000;
+// A name is at most sixteen characters once tidied; this bound only stops a long message early.
+const nameBytes=64;
+export const encodeWave=()=>'{"t":"w"}';
+export const encodeName=name=>JSON.stringify({t:'nm',v:name||''});
+// What a page sent, cleaned: {t:'s',s} for a state, {t:'w'} for a wave, {t:'nm',v} for a name, where
+// v is null when the visitor chose none or the name breaks a rule. Null means the message itself
+// breaks the format and its sender should be cut off.
+export function readMessage(text){
+  if(typeof text!=='string'||text.length>maxMessageBytes)return null;
+  let value;
+  try{value=JSON.parse(text);}catch{return null;}
+  if(Array.isArray(value)){const s=checkState(value);return s&&{t:'s',s};}
+  if(!value||typeof value!=='object')return null;
+  const keys=Object.keys(value).sort().join();
+  if(value.t==='w'&&keys==='t')return {t:'w'};
+  if(value.t==='nm'&&keys==='t,v'&&typeof value.v==='string'&&value.v.length<=nameBytes)return {t:'nm',v:cleanName(value.v)};
+  return null;
 }
 export const utcDay=now=>Math.floor(now/86400000);

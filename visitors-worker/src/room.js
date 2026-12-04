@@ -1,8 +1,10 @@
 // The one room every visitor shares. Sockets are accepted through the Hibernation API, so the
 // room sleeps, and costs nothing, while nobody is moving. Everything a socket needs survives a
-// sleep in its attachment: its id, its last state, its message count and its rate-limit bucket.
-// Nothing here logs, and nothing about a visitor is ever written to storage.
-import {readState,paceFor,spend,utcDay,dailyBudget} from '../../dist/visitors-protocol.js';
+// sleep in its attachment: its id, its last state, its message count, its rate-limit bucket, the
+// name its visitor chose (if any) and when it last waved or changed name.
+// Nothing here logs, and nothing about a visitor is ever written to storage: a name lives only in
+// that socket's attachment, in memory, and goes when the socket closes.
+import {readMessage,paceFor,spend,utcDay,dailyBudget,protocolVersion,waveGap,nameGap,countGap} from '../../dist/visitors-protocol.js';
 
 export const roomCap=60;
 // The day's count is written every so many messages, and when a socket closes, so a sleep or a
@@ -14,23 +16,27 @@ function newId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>(b%36).toString(36)).join('');
 }
 
-export const makeRoom=Base=>class Room extends Base{
+// `now` and `later` are the clock and timer; tests pass their own.
+export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}={})=>class Room extends Base{
   constructor(ctx,env){
     super(ctx,env);
-    this.ctx=ctx;this.env=env;
+    this.ctx=ctx;this.env=env;this.now=now;this.later=later;
+    this.countDue=false;this.countSent=-Infinity;
     this.budget=Number(env?.DAILY_BUDGET)||dailyBudget;
     const saved=ctx.storage.kv.get('budget');
-    const today=utcDay(Date.now());
+    const today=utcDay(this.now());
     this.day=saved?.day===today?saved.day:today;
     this.used=saved?.day===today?saved.used:0;
     this.pace=paceFor(this.used,this.budget);
   }
   open(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===OPEN);}
+  // The sockets still open, less any whose visitor is on the way out.
+  here(){return this.open().filter(ws=>!ws.deserializeAttachment()?.gone);}
   broadcast(text,except){for(const ws of this.open())if(ws!==except)try{ws.send(text);}catch{}}
   persist(){this.ctx.storage.kv.put('budget',{day:this.day,used:this.used});}
   // Counts one request against the day, and tells everyone when the pace changes.
   count(){
-    const today=utcDay(Date.now());
+    const today=utcDay(this.now());
     if(today!==this.day){this.day=today;this.used=0;}
     this.used++;
     if(this.used%persistEvery===0)this.persist();
@@ -52,31 +58,61 @@ export const makeRoom=Base=>class Room extends Base{
     if(here.length>=roomCap)return false;
     const id=newId();
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({id,s:null,c:0,k:null,t:null});
-    const others=here.map(other=>other.deserializeAttachment()).filter(a=>a?.s).map(a=>({id:a.id,s:a.s}));
-    ws.send(JSON.stringify({t:'hi',id,n:here.length+1,ms:this.pace,others}));
-    this.broadcast(JSON.stringify({t:'n',n:here.length+1}),ws);
+    ws.serializeAttachment({id,s:null,c:0,k:null,t:null,n:null,w:null,nt:null});
+    const present=here.map(other=>other.deserializeAttachment()).filter(a=>a&&!a.gone);
+    const others=present.filter(a=>a.s).map(a=>({id:a.id,s:a.s}));
+    // A newcomer learns the names of everybody already here, standing or not yet seen.
+    const names=present.filter(a=>a.n).map(a=>[a.id,a.n]);
+    ws.send(JSON.stringify({t:'hi',id,n:here.length+1,ms:this.pace,v:protocolVersion,others,names}));
+    this.headCount(ws);
     return true;
+  }
+  // Everyone is told how many are here when that changes, at most once a second: a burst of
+  // arrivals and departures becomes one notice, sent once the second is up, with the count as it
+  // then stands. Outgoing messages are free; this costs the room no requests.
+  headCount(except){
+    if(this.countDue)return;
+    const wait=this.countSent+countGap-this.now();
+    if(wait<=0){this.countSent=this.now();this.broadcast(JSON.stringify({t:'n',n:this.here().length}),except);return;}
+    this.countDue=true;
+    this.later(()=>{
+      this.countDue=false;this.countSent=this.now();
+      this.broadcast(JSON.stringify({t:'n',n:this.here().length}));
+    },wait);
   }
   webSocketMessage(ws,message){
     this.count();
     const a=ws.deserializeAttachment();
     if(!a)return ws.close(1008,'rules');
     // A visitor told to stop who keeps sending, one who floods, or one who sends anything but
-    // fourteen numbers is cut off.
-    const state=this.pace&&spend(a,Date.now())?readState(message):null;
-    if(!state){this.drop(ws,a);return ws.close(1008,'rules');}
-    a.s=state;a.c++;
-    ws.serializeAttachment(a);
-    this.broadcast('{"t":"s","id":"'+a.id+'","s":'+JSON.stringify(state)+'}',ws);
+    // fourteen numbers, a wave or a name is cut off.
+    const now=this.now();
+    const read=this.pace&&spend(a,now)?readMessage(message):null;
+    if(!read){this.drop(ws,a);return ws.close(1008,'rules');}
+    if(read.t==='s'){
+      a.s=read.s;a.c++;
+      ws.serializeAttachment(a);
+      this.broadcast('{"t":"s","id":"'+a.id+'","s":'+JSON.stringify(read.s)+'}',ws);
+    }else if(read.t==='w'){
+      // A wave carries nothing; the room says only who waved, and only to the others.
+      if(now-(a.w??-Infinity)<waveGap){ws.serializeAttachment(a);return;}
+      a.w=now;ws.serializeAttachment(a);
+      this.broadcast('{"t":"w","id":"'+a.id+'"}',ws);
+    }else{
+      // A name too soon after the last is ignored. One that breaks the rules leaves its visitor unnamed.
+      if(now-(a.nt??-Infinity)<nameGap){ws.serializeAttachment(a);return;}
+      a.nt=now;
+      const changed=a.n!==read.v;
+      a.n=read.v;ws.serializeAttachment(a);
+      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:read.v}),ws);
+    }
   }
   drop(ws,a=ws.deserializeAttachment()){
     if(!a||a.gone)return;
     a.gone=true;try{ws.serializeAttachment(a);}catch{}
     this.persist();
-    const left=this.open().filter(other=>other!==ws);
     this.broadcast(JSON.stringify({t:'x',id:a.id}),ws);
-    this.broadcast(JSON.stringify({t:'n',n:left.length}),ws);
+    this.headCount(ws);
   }
   webSocketClose(ws,code){
     this.drop(ws);

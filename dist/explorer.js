@@ -260,6 +260,13 @@ export function createFigure(initial){
       if(speed<.2&&alive)idle();
     }
     if(!s.swimming)crawl=0;
+    // A wave to another visitor: s.wave runs from 0 to 1 over its two seconds. The right arm goes up
+    // beside the head and swings side to side; under reduced motion it is only held up. On the
+    // bicycle the left mitten stays on the handlebar. A swimmer, a climber or a jumper does not wave.
+    if(s.wave>=0&&s.wave<1&&!s.swimming&&!s.hold&&!s.airborne){
+      const swing=s.calm?0:Math.sin(s.wave*tau*4);
+      want.armR=s.riding?-.35:-.15;want.outR=2.45+.32*swing;want.elbowR=-.45;
+    }
     const k=ease(quick,dt);
     for(const key of poseKeys)now[key]+=(want[key]-now[key])*k;
     const {hipL,hipR,kneeL,kneeR,armL,armR,elbowL,elbowR}=limbs;
@@ -322,7 +329,7 @@ export function createExplorer({scene,ground=()=>0,footing=ground,spotFree=()=>t
       const {pos,facing=0}=state;
       if(riding){
         cycle.root.position.copy(pos);figure.root.position.copy(pos);figure.root.rotation.copy(cycle.root.rotation);
-        figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank});
+        figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank,wave:state.wave,calm:state.calm});
       }else{
         figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);
         figure.pose(dt,{...state,footing});

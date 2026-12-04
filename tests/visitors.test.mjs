@@ -90,18 +90,25 @@ function fakeRoom(env={}){
   const kv=new Map(),sockets=[],writes={count:0};
   const ctx={storage:{kv:{get:k=>kv.get(k),put:(k,v)=>{writes.count++;kv.set(k,structuredClone(v));}}},
     getWebSockets:()=>sockets.filter(ws=>ws.readyState===1),acceptWebSocket:ws=>sockets.push(ws)};
-  const Room=makeRoom(class{constructor(){}});
+  // A clock and timers the test moves by hand.
+  const time={now:Date.now(),timers:[]};
+  const Room=makeRoom(class{constructor(){}},{now:()=>time.now,later:(f,ms)=>time.timers.push({at:time.now+ms,f})});
   const make=()=>new Room(ctx,env);
+  const pass=ms=>{
+    time.now+=ms;
+    for(const timer of time.timers.filter(t=>t.at<=time.now)){time.timers.splice(time.timers.indexOf(timer),1);timer.f();}
+  };
   const socket=()=>({readyState:1,inbox:[],attachment:null,closed:null,
     send(text){this.inbox.push(JSON.parse(text));},serializeAttachment(a){this.attachment=structuredClone(a);},
     deserializeAttachment(){return structuredClone(this.attachment);},close(code){this.closed=code;this.readyState=3;}});
-  return {room:make(),make,socket,kv,writes};
+  return {room:make(),make,socket,kv,writes,pass,time};
 }
 
 test('the room relays to everyone else, counts heads and says who left',()=>{
-  const {room,socket}=fakeRoom();
+  const {room,socket,pass}=fakeRoom();
   const a=socket(),b=socket();
   assert.ok(room.join(a));assert.ok(room.join(b));
+  pass(1000);
   assert.deepEqual(a.inbox.map(m=>m.t),['hi','n']);assert.equal(a.inbox[1].n,2);
   assert.equal(b.inbox[0].n,2);assert.equal(b.inbox[0].ms,500);
   room.webSocketMessage(a,encodeState(walker));
@@ -109,7 +116,9 @@ test('the room relays to everyone else, counts heads and says who left',()=>{
   assert.equal(b.inbox.at(-1).t,'s');assert.equal(b.inbox.at(-1).id,a.attachment.id);
   const c=socket();room.join(c);
   assert.deepEqual(c.inbox[0].others.map(o=>o.id),[a.attachment.id],'a newcomer sees where the others last stood');
+  pass(1000);
   room.webSocketClose(a,1000);a.readyState=3;
+  pass(1000);
   assert.deepEqual(b.inbox.slice(-2),[{t:'x',id:a.attachment.id},{t:'n',n:2}]);
 });
 
@@ -117,7 +126,7 @@ test('the room closes a socket that breaks the rules or floods',()=>{
   const {room,socket}=fakeRoom();
   const a=socket(),b=socket();room.join(a);room.join(b);
   room.webSocketMessage(a,'{"name":"hello"}');
-  assert.equal(a.closed,1008);assert.equal(b.inbox.at(-2).t,'x');
+  assert.equal(a.closed,1008);assert.equal(b.inbox.at(-1).t,'x');
   const c=socket();room.join(c);
   for(let i=0;i<10;i++)room.webSocketMessage(c,encodeState(walker));
   assert.equal(c.closed,1008,'more than a burst in an instant is a flood');

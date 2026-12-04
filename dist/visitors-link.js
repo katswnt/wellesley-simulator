@@ -1,0 +1,165 @@
+// The page's one connection to the room, with nothing to draw: it is loaded on the title screen so
+// the head count can show there, and the explorers (visitors.js) hang off it once the campus loads.
+// It sends fourteen numbers per update only while moving with company, one wave when asked, and
+// the visitor's chosen name once per connection (and again only if it changes), and only when
+// somebody else is there to see it. Every failure is quiet: the others fade and the walk carries on.
+import {encodeState,readState,modes,protocolVersion,encodeWave,encodeName,waveGap,nameGap} from './visitors-protocol.js';
+import {cleanName} from './visitor-names.js';
+
+const minute=60000;
+const goodId=id=>typeof id==='string'&&id.length>0&&id.length<=16;
+
+// status is one of: off, connecting, connected, retrying, full, limit (the day's allowance is
+// spent) or refused (the room cut this page off for breaking its rules).
+export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()=>performance.now(),
+  onCount=()=>{},onStatus=()=>{},later=(f,ms)=>setTimeout(f,ms),cancel=id=>clearTimeout(id)}){
+  const listeners=new Set(),known=new Map(),stats={sent:0,received:0,connections:0};
+  let ws=null,timer=0,backoff=30000,enabled=false,resumeAt=0,status='off';
+  let count=0,pace=500,owed=false,due=0,lastLook='',wasMoving=false,sentAway=true,local=null,openedAt=0;
+  // What the room has been told this connection, and when; version 1 rooms are told neither.
+  let version=1,myName=null,roomName=null,nameAt=-Infinity,nameTimer=0,waveAt=-Infinity;
+
+  const emit=(...args)=>{for(const listener of listeners)listener(...args);};
+  const company=()=>ws?.readyState===1&&count>1;
+  const ready=()=>company()&&pace>0;
+  function setStatus(next){if(status!==next){status=next;onStatus(next);}}
+  function setCount(n){count=n;onCount(ws?count:0);if(count>1)sendName();}
+  function send(text){
+    try{ws.send(text);stats.sent++;return true;}catch{return false;}
+  }
+  function sendState(state){send(encodeState(state));}
+  // The chosen name goes once a connection has company, and again only when it changes, never
+  // more than once every ten seconds: a quicker change waits, and only the latest is sent.
+  function sendName(){
+    cancel(nameTimer);nameTimer=0;
+    if(!ready()||version<2||myName===roomName)return;
+    const wait=nameAt+nameGap-clock();
+    if(wait>0){nameTimer=later(sendName,wait+50);return;}
+    if(send(encodeName(myName))){roomName=myName;nameAt=clock();}
+  }
+  function schedule(wait){
+    cancel(timer);
+    // A quarter either way, so a room that drops everyone is not rejoined by everyone at once.
+    if(enabled)timer=later(connect,wait*(.75+Math.random()*.5));
+  }
+  function lose(){
+    known.clear();emit('lost');
+  }
+  function connect(){
+    cancel(timer);
+    if(!enabled||ws)return;
+    const wait=resumeAt-Date.now();
+    if(wait>0){timer=later(connect,wait);return;}
+    if(status!=='retrying'&&status!=='full')setStatus('connecting');
+    try{ws=open(address);}catch{ws=null;setStatus('retrying');schedule(backoff);backoff=Math.min(backoff*2,30*minute);return;}
+    stats.connections++;openedAt=clock();
+    version=1;roomName=null;nameAt=-Infinity;waveAt=-Infinity;
+    const socket=ws;
+    socket.onerror=()=>{};
+    socket.onmessage=event=>{if(socket===ws)receive(event.data);};
+    socket.onclose=event=>{
+      if(socket!==ws)return;
+      ws=null;setCount(0);lose();
+      // A connection that held for a minute starts the back-off over; a refusal or a quick drop doubles it.
+      if(clock()-openedAt>minute)backoff=30000;
+      if(event.code===1008){setStatus('refused');return;}
+      if(event.code===4001){setStatus('full');schedule(10*minute);return;}
+      setStatus('retrying');schedule(backoff);backoff=Math.min(backoff*2,30*minute);
+    };
+  }
+  function disconnect(){
+    cancel(timer);cancel(nameTimer);
+    const socket=ws;ws=null;setCount(0);
+    if(socket)try{socket.close(1000);}catch{}
+  }
+  function hear(id,s){
+    const peer=known.get(id)??{s:null,name:null};
+    peer.s=s;known.set(id,peer);emit('state',id,s);
+  }
+  function name(id,v){
+    const peer=known.get(id)??{s:null,name:null};
+    peer.name=cleanName(v);known.set(id,peer);emit('name',id,peer.name);
+  }
+  function receive(text){
+    let message;
+    try{message=JSON.parse(text);}catch{return;}
+    if(!message||typeof message!=='object')return;
+    stats.received++;
+    if(message.t==='hi'){
+      setStatus('connected');
+      pace=message.ms;version=Number.isInteger(message.v)?message.v:1;
+      for(const {id,s} of Array.isArray(message.others)?message.others:[]){const clean=readState(JSON.stringify(s));if(clean&&goodId(id))hear(id,clean);}
+      for(const pair of Array.isArray(message.names)?message.names:[])if(Array.isArray(pair)&&goodId(pair[0]))name(pair[0],pair[1]);
+      owed=message.n>1;
+      setCount(message.n);
+    }else if(message.t==='n'){
+      // Someone arrived while this visitor was alone: they need one state to see where we stand.
+      if(message.n>1&&count<=1)owed=true;
+      if(Number.isInteger(message.n))setCount(message.n);
+    }else if(message.t==='p'){
+      pace=message.ms;
+      if(!pace){
+        // The day's budget is spent. Leave, and come back a little after midnight UTC.
+        disconnect();lose();setStatus('limit');
+        resumeAt=Math.ceil(Date.now()/86400000)*86400000+Math.random()*15*minute;
+        connect();
+      }
+    }else if(message.t==='s'){
+      const clean=readState(JSON.stringify(message.s));
+      if(clean&&goodId(message.id))hear(message.id,clean);
+    }else if(message.t==='x'){
+      if(goodId(message.id)){known.delete(message.id);emit('leave',message.id);}
+    }else if(message.t==='w'){
+      if(goodId(message.id))emit('wave',message.id);
+    }else if(message.t==='nm'){
+      if(goodId(message.id))name(message.id,message.v);
+    }
+  }
+  // Called with the game's state several times a second while walking.
+  function report(state){
+    local=state;
+    if(!ready())return;
+    const mode=state.swimming?modes.swim:state.riding?modes.ride:modes.walk;
+    const speed=Math.abs(state.speed||0),moving=speed>.15;
+    const look=mode+JSON.stringify(state.outfit);
+    const now=clock();
+    if(owed||sentAway||look!==lastLook||moving&&now>=due||!moving&&wasMoving){
+      sendState({x:state.x,y:state.y,z:state.z,heading:state.facing,speed:moving?speed:0,mode,outfit:state.outfit});
+      // Due times step by the pace rather than from each send, so the game's report interval does
+      // not round two a second down to one every 0.6 s; a long gap starts the steps again.
+      due=now-due<pace?due+pace:now+pace;
+      owed=sentAway=false;lastLook=look;wasMoving=moving;
+    }
+  }
+  function setPresent(on){
+    // Going indoors or back to the title is one message, sent only if somebody is there to see it.
+    if(!on&&!sentAway&&local&&ready()){
+      sendState({x:local.x,y:local.y,z:local.z,heading:local.facing,speed:0,mode:modes.away,outfit:local.outfit});
+      sentAway=true;wasMoving=false;
+    }
+  }
+  return {
+    report,setPresent,
+    // True when the wave may start: at most one every two seconds. It reaches the room only when
+    // somebody else is there to see it and the room understands waves.
+    wave(){
+      const now=clock();
+      if(now-waveAt<waveGap)return false;
+      waveAt=now;
+      if(ready()&&version>=2)send(encodeWave());
+      return true;
+    },
+    setName(next){myName=cleanName(next);sendName();},
+    setEnabled(on){
+      enabled=on;
+      if(on){backoff=30000;connect();}
+      else{disconnect();lose();setStatus('off');}
+    },
+    subscribe(listener){listeners.add(listener);return ()=>listeners.delete(listener);},
+    // The others the room has told this page about: id → {s, name}.
+    get known(){return known;},
+    get count(){return ws?count:0;},get pace(){return pace;},get status(){return status;},get version(){return version;},
+    get stats(){return {...stats};},
+    dispose(){enabled=false;disconnect();listeners.clear();known.clear();}
+  };
+}
