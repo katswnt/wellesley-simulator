@@ -12,15 +12,17 @@ export function addAcornsLakeside(f,ground,trim,roofs){
   };
   // The paved platform carries over the falling lawn, with a visible stone edge.
   quad(.02,site.length-.02,.03,site.front,floor,'#a9a89e');
-  beam(.02,site.length-.02,site.front-.09,site.front+.09,floor-.26,floor-.025,'#898b83');
-  // The slab had nothing under it: where the lawn falls away it showed up to 1.6 m of open air. A plain
-  // wall under the front edge and both ends carries it to the ground. Its real base is not photographed.
-  // One quad to each run, its foot level under the lowest ground along it: the scenery batches are near full.
-  const carry=(s0,d0,s1,d1,y0,y1=y0,tone='#7f817a')=>{
+  // The slab had only an edge beam under it: where the lawn falls away it showed up to 1.6 m of open air.
+  // The stone edge now runs down to the ground along the front and both ends. The real base is not
+  // photographed. One quad to each run, its foot level under the lowest ground along it, and the beam's
+  // hidden inner face is given up for them: the merged scenery batches are within a few triangles of full.
+  const edge=site.front+.09,stone='#898b83';
+  const carry=(s0,d0,s1,d1)=>{
     const foot=Math.min(...[0,.25,.5,.75,1].map(k=>ground(...acornsPoint(s0+(s1-s0)*k,d0+(d1-d0)*k))))-.2;
-    trim.quad(at(s0,d0,foot),at(s1,d1,foot),at(s1,d1,y1),at(s0,d0,y0),tone);
+    trim.quad(at(s0,d0,foot),at(s1,d1,foot),at(s1,d1,floor-.025),at(s0,d0,floor-.025),stone);
   };
-  carry(.02,.03,.02,site.front,floor-.26);carry(.02,site.front,site.length-.02,site.front,floor-.26);carry(site.length-.02,site.front,site.length-.02,.03,floor-.26);
+  carry(.02,edge,site.length-.02,edge);carry(.02,.03,.02,edge);carry(site.length-.02,edge,site.length-.02,.03);
+  quad(.02,site.length-.02,site.front-.09,edge,floor-.025,stone);
   for(let s=.2;s<site.length;s+=1.52)
     quad(s,Math.min(s+.025,site.length-.05),.07,site.front-.1,floor+.012,'#85877f');
   for(let d=.12;d<site.front;d+=1.12)
@@ -33,8 +35,6 @@ export function addAcornsLakeside(f,ground,trim,roofs){
     quad(site.stairLeft,site.stairRight,d0,d1,y,'#b2b0a5');
     trim.quad(at(site.stairLeft,d1,y-.13),at(site.stairRight,d1,y-.13),at(site.stairRight,d1,y),at(site.stairLeft,d1,y),'#888982');
   }
-  // A stringer closes each side of the treads, from the platform to the lowest tread.
-  for(const s of [site.stairLeft,site.stairRight])carry(s,site.front,s,site.stairEnd,floor-site.rise/4,floor-site.rise,'#888982');
   const metal='#59615e',wire='#8c9892';
   const post=(s,d,lo,hi,r=.055)=>{
     trim.quad(at(s-r,d,lo),at(s+r,d,lo),at(s+r,d,hi),at(s-r,d,hi),metal);

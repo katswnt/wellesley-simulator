@@ -2,17 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
-import {Batch} from '../dist/landscape-kit.js';
+import {Batch,contains} from '../dist/landscape-kit.js';
 import {entrancePortals,walkInRoom} from '../dist/room-directory.js';
 import {addDavisMuseum} from '../dist/davis-museum.js';
+import {davisDoorStation,davisFacade,davisPublicEntrance} from '../dist/davis-entry-site.js';
+import {davisIslandTrees,davisPavingLift,davisPlantingIsland,davisPlazaPaving,davisReturnGlass} from '../dist/davis-plaza-site.js';
+import {crossesThreshold} from '../dist/walk-in.js';
 
-function makeMuseum(){
+function makeMuseum(ground=()=>42){
   const scene=new T.Scene(),walls={bricks:new Batch(),trim:new Batch(),roofs:new Batch()};
   const building=geo.buildings.find(p=>p.name==='Davis Museum');
   const paint=new Proxy({},{get:()=>()=>paint}),doc=globalThis.document;
   try{
     globalThis.document={createElement:()=>({getContext:()=>paint})};
-    assert.equal(addDavisMuseum(scene,building,()=>42,walls),true);
+    assert.equal(addDavisMuseum(scene,building,ground,walls),true);
   }finally{globalThis.document=doc;}
   return {scene,walls,building};
 }
@@ -67,4 +70,63 @@ test('Collins faces the courtyard with inset glass, a deep pier and a signed bri
   const sign=hit(length-.36,52.73);
   assert.equal(sign.object,glass,'mounted sign uses the existing atlas');
   assert.ok(sign.uv.x>.5&&sign.uv.y<.49&&glass.material.alphaTest>0,'transparent sign cell leaves brick visible');
+});
+
+test('Davis fixed panes sit above a grade-following pale plinth and a paved approach',()=>{
+  const ground=(x,z)=>42.46+.012*(x+145)-.018*(z+46);
+  const {scene,walls}=makeMuseum(ground);
+  const plinth=scene.getObjectByName('Davis Museum · fixed glass plinth');
+  const paving=scene.getObjectByName('Davis Museum · aggregate plaza');
+  const glass=scene.getObjectByName('Davis Museum · courtyard glass and incised inscription');
+  const trim=walls.trim.mesh(scene),brick=walls.bricks.mesh(scene);
+  const hits=(wall,x,y)=>{
+    const [a,b]=wall.point(x,.6),[u,v]=wall.point(x);
+    return new T.Raycaster(new T.Vector3(a,y,b),new T.Vector3(u-a,0,v-b).normalize())
+      .intersectObjects([glass,plinth,trim,brick]);
+  };
+  for(const [index,stations] of [[4,[7.22,8.63,10.40,11.78]],[5,[.38,2.87,5.11,8.74,10.38]]]){
+    const wall=davisFacade(index);
+    for(const station of stations){
+      const [x,z]=wall.point(station,.22),grade=ground(x,z)+davisPavingLift;
+      assert.ok(davisPlazaPaving(x,z),'paving mask reaches the lower wall');
+      const deck=new T.Raycaster(new T.Vector3(x,grade+.9,z),new T.Vector3(0,-1,0)).intersectObject(paving)[0];
+      assert.ok(deck&&Math.abs(deck.point.y-grade)<.006,'paving reaches the base at plaza grade');
+      assert.ok(hits(wall,station,grade+.085)[0]?.object===plinth,'visible concrete in front of the pane');
+      assert.ok(hits(wall,station,grade+.77)[0]?.object===glass,'window above concrete at '+index+':'+station);
+    }
+  }
+  const face=davisFacade(4);
+  const [x,z]=face.point(davisDoorStation,.24),grade=ground(x,z)+davisPavingLift;
+  assert.ok(davisPlazaPaving(x,z),'paved right to the door');
+  assert.ok(!hits(face,davisDoorStation-.54,grade+.085).some(hit=>hit.object===plinth),
+    'raised edge stops beside the flush vestibule');
+  const leaf=hits(face,davisDoorStation-.54,grade+.65)[0];
+  const [leafX,leafZ]=face.point(davisDoorStation-.54);
+  assert.ok(leaf?.object===glass&&Math.hypot(leaf.point.x-leafX,leaf.point.z-leafZ)<.006,
+    'public door plane matches its registered threshold');
+  const far=davisFacade(5);
+  const [u,v]=far.point(davisReturnGlass+1,.20);
+  assert.ok(hits(far,davisReturnGlass+1,ground(u,v)+1.16)[0]?.object===trim,'solid pale planting backdrop');
+  for(const [tx,tz] of davisIslandTrees){
+    assert.ok(contains(davisPlantingIsland,tx,tz));
+    assert.ok(!davisPlazaPaving(tx,tz));
+    assert.equal(new T.Raycaster(new T.Vector3(tx,45,tz),new T.Vector3(0,-1,0)).intersectObject(paving).length,0,
+      'aggregate stops at the planted island');
+  }
+});
+
+test('one public Davis threshold uses the proven Walk-in position beside Collins',()=>{
+  const portals=entrancePortals.filter(portal=>portal.building.id==='davis-museum');
+  assert.equal(portals.length,1);
+  const [portal]=portals,face=davisFacade(4);
+  assert.deepEqual(portal.door,davisPublicEntrance.door);
+  assert.deepEqual(portal.arrival,davisPublicEntrance.arrival);
+  assert.equal(portal.building.mapRamp,'Wheelchair access 7');
+  const state=(station,depth)=>{
+    const [x,z]=face.point(station,depth);
+    return {x,z,move:'ground'};
+  };
+  assert.ok(crossesThreshold(portal,state(davisDoorStation,1.55),state(davisDoorStation,1.25)));
+  assert.ok(!crossesThreshold(portal,state(7.6,1.55),state(7.6,1.25)));
+  assert.ok(!crossesThreshold(portal,state(9.83,1.55),state(9.83,1.25)));
 });

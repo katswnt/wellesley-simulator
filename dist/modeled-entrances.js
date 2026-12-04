@@ -8,7 +8,7 @@ import {cornerEntrances} from './quad-corner-porches.js';
 import {lakeHousePortal} from './lake-house-entry-site.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
-// science-exteriors.js, wang-campus-center.js and davis-museum.js. Door and
+// science-exteriors.js and wang-campus-center.js. Door and
 // arrival are [east,south] metres in the shared map reference frame. College
 // ramp pins remain separate entrances; one building can be entered from either.
 export const modeledEntrances=[
@@ -40,18 +40,6 @@ export const modeledEntrances=[
   {buildingId:'science-center',door:[249.17,-115.86],arrival:[251.32,-118.23]},
   {buildingId:'science-center',door:[276.97,-70.03],arrival:[279.20,-72.32]},
   {buildingId:'campus-center',door:[-249.88,-145.47],arrival:[-246.75,-144.52]},
-  {buildingId:'davis-museum',door:[-146.70,-45.58],arrival:[-143.65,-44.61]},
-  {buildingId:'davis-museum',door:[-145.79,-48.44],arrival:[-142.74,-47.47]},
 ];
 
-// The lower entrance curtain wall runs from [-148.1,-41.2] to [-144.4,-52.8].
-// The upper gallery projects over this part of the plaza, with its modeled
-// soffit at 51.32 m. Release ONLY the open space outboard of the glazing and
-// below the soffit; keep the player's normal radius at the wall and roof above.
-const glassLength=Math.hypot(3.7,11.6),tx=3.7/glassLength,tz=-11.6/glassLength;
-export function davisEntrancePassage(x,z,feet=-Infinity){
-  if(x< -148.5||x> -140.40||z< -53||z> -39.0||feet>49.45)return false;
-  const dx=x+148.1,dz=z+41.2;
-  const along=dx*tx+dz*tz,out=-dx*tz+dz*tx;
-  return along>=2.1&&along<=11.18&&out>=.39&&out<=3.65;
-}
+export {davisEntrancePassage} from './davis-entry-site.js';
