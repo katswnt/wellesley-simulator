@@ -1,3 +1,4 @@
+import {addChildrensWalk,isChildrensWalkEnd} from './childrens-center-porch-site.js';
 import {hayTerraceTrees} from './hay-amphitheater.js';
 import {hayHardscape} from './hay-amphitheater-site.js';
 import {addPeacePlaza,peacePlazaPaving,peacePlazaPlans,peacePlazaShrubs} from './houghton-peace-plaza.js';
@@ -115,6 +116,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
       const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
       const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
+      if(isChildrensWalkEnd(a,b)){
+        addChildrensWalk(walks,surface,landHeight);
+        continue;
+      }
       if(harrisSteps)continue;
       const westSteps=foundersWestRibbon(a,b);
       if(p.osmWay===clubBridgeWay){

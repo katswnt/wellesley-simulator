@@ -1,6 +1,8 @@
+import {porchRailFootZ,porchRailHeadZ,porchRailTop,porchRailX} from './childrens-center-porch-site.js';
+
 // Operator's undated public approach photos show a gray gabled porch,
-// white posts and dense plants framing the entrance. Its depth and floor
-// datum are estimated: no stair or change to the entry collision is implied.
+// white posts and dense plants framing the entrance. The porch depth and
+// floor datum are estimated from the wall and the approach grade.
 export function addChildrensCenterPorch(batch,ground){
  const wall=-197.14,front=-201.40, left=528.65,right=535.65;
  const floor=ground(532.35,wall), eave=floor+2.20, peak=eave+1.30;
@@ -25,12 +27,12 @@ export function addChildrensCenterPorch(batch,ground){
   quad(p(x1,y1,front),p(x1,y1,wall),p(x2,y2,wall),p(x2,y2,front),'#737b75');
  }
  // Estimated white stair rails follow the six-tread profile.
- for(const x of [529.43,535.27]){
+ for(const x of porchRailX){
   for(let i=0;i<5;i++){
    const z=-201.50-i*.62,y=51.53-i*.245;
    box(x-.035,x+.035,y,y+.88,z-.035,z+.035,white);
   }
-  const z0=-201.50,z1=-204.10,y0=52.41,y1=51.39;
+  const z0=porchRailHeadZ,z1=porchRailFootZ,y0=porchRailTop(z0)-.09,y1=porchRailTop(z1)-.09;
   for(const dx of [-.04,.04])quad(p(x+dx,y0,z0),p(x+dx,y1,z1),p(x+dx,y1+.09,z1),p(x+dx,y0+.09,z0),white);
  }
  // A visual door and side lights; the documented door colour has changed.

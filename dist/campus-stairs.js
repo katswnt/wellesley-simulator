@@ -1,3 +1,4 @@
+import {childrensCenterGuardTop} from './childrens-center-porch-site.js';
 import {houghtonWestStair,chapelWestRailTop} from './houghton-west-stair.js';
 import {quadForecourtHeight} from './quad-forecourts.js';
 import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
@@ -255,6 +256,7 @@ function foundersRailTopAt(ground,x,z){
 // A player descending onto a rail or coping can land at its top. A walker
 // approaching its side still has to clear the full height before entering.
 export function stairGuardTop(ground,x,z){
+  if(x>528&&x<537&&z>-205&&z<-201)return childrensCenterGuardTop(x,z);
   if(x>-6&&x<1&&z>19&&z<27)return greenQuadGuardTop(x,z);
   if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);

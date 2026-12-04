@@ -1,4 +1,4 @@
-import {childrensCenterPierBarrier} from './childrens-center-porch-site.js';
+import {childrensCenterPierBarrier,childrensWalkPlan} from './childrens-center-porch-site.js';
 import {seasonLook} from './season.js';
 import {iceMargin} from './lake-ice.js';
 import {mapCanopy,walkingSeason} from './walk-map-season.js';
@@ -193,6 +193,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const ridgewayRailLines=ridgewayRails.map(points=>makePath(points,false));
   const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
   const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
+  const childrenWalk=feature({poly:childrensWalkPlan});
   const childrenPorch=feature({poly:childrensCenterPlan}),childrenTreads=childrensCenterTreads.map(points=>makePath(points,false));
   const cedarPorch=feature({poly:cedarPorchPlan});
   const cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
@@ -487,6 +488,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.rim;ctx.lineWidth=.28;
       for(const line of stoneDavisRails)ctx.stroke(line);
     }
+    if(visible(childrenWalk)){ctx.fillStyle=p.road;ctx.fill(childrenWalk.path);}
     if(visible(childrenPorch)){
       ctx.fillStyle=p.road;ctx.fill(childrenPorch.path);ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const line of childrenTreads)ctx.stroke(line);
     }
