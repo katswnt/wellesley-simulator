@@ -124,7 +124,7 @@ function soundSeason([,conditions]){
   ambience?.setSeason(conditions.season,(day-seasonStart[conditions.season]+365)%365<45);
 }
 const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
-const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),seasonChoice:$('season'),active:()=>inGame});
+const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),initialWeather:launchParams.get('weather'),seasonChoice:$('season'),active:()=>inGame});
 createVisitorCount({labels:[$('titleVisitors'),$('hudVisitors')]});
 const visibleScreen=()=>document.body.dataset.screen;
 

@@ -32,7 +32,7 @@ WASD or arrow keys move, Shift runs, Space jumps, and B toggles the bicycle. Dra
 
 The campus map drops a pin and travels to any walkable point. Its tree mode identifies 115 surveyed specimens by botanical name, finds the one nearest you and shows its inventory record. Each field-guide landmark links to a daytime walking view, the campus map and its sources. [Campus checklist](https://wellesleysimulator.katswint.com/field-guide/structures/#checklist) · [Campus walks](https://wellesleysimulator.katswint.com/field-guide/#campus-walks)
 
-The default clock and sun follow the time in Wellesley. The Menu rings the carillon in Galen Stone Tower, which plays “America the Beautiful” on synthesised bells. It also offers fixed lighting and a choice of weather: clear, rain, snow, or the latest National Weather Service observation from nearby Norwood Memorial Airport. Rain darkens and snow whitens the lawns, paths, trees and roofs. Choosing the live observation requests the same public station for every visitor.
+The default clock and sun follow the time in Wellesley. The Menu rings the carillon in Galen Stone Tower, which plays “America the Beautiful” on synthesised bells. It also offers fixed lighting and a choice of weather: clear, rain, snow, after snow, or the latest National Weather Service observation from nearby Norwood Memorial Airport. After snow gives a clear sky, covered lawns, dusted branches and patches of glaze on cleared paths. A shared scene can set a weather preset for that visit with, for example, `?season=winter&weather=after-snow`. Choosing the live observation requests the same public station for every visitor.
 
 ## Hosting
 

@@ -10,6 +10,8 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 ## Release status
 
+On December 3, the approved campus playtest went live at main revision `7727682`. It includes the 2 m terrain, seasonal trees, lake diving, opt-in sound, Jewett’s bike route and the shared outfit palettes. The Vercel production domain serves that revision. [Play the release](https://wellesleysimulator.katswint.com/) · [Release PR #81](https://github.com/katswnt/wellesley-simulator/pull/81)
+
 On December 3, pull request 81 put the 2 m surveyed terrain, sound, wildlife, seasons and the night sky, the measured lake bed and diving, path surfaces and car parks, the golf course and courts, the commuter train and building repairs on `main`. Pull request 82 (`preview/next`) holds the playtest fixes made since and is awaiting the owner's review. See [Built on December 3](#built-on-december-3) and [Known open faults](#known-open-faults). Seeing other live visitors is being built on the local branch `wip/visitors` and is on neither.
 
 ## Release 1: exterior preview

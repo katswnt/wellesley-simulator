@@ -15,13 +15,14 @@ const ceilings={
   'Clapp Library'                                 :[1,    1, 2,  3.3],
   // 213.4 before the plaza vestibule and glazing base were modelled (4fedef5), which drew
   // 5.9 m² more floor that the walker is not yet given. The repair is footing under them.
-  'Collins Cinema / Davis Museum'                 :[2,219.3, 2,  3.8],
+  // Lowered from [2,219.3,2,3.8] when the merge of Codex's December 3 work into staging measured it.
+  'Collins Cinema / Davis Museum'                 :[1,219.3, 1,  2.3],
   'Founders Hall / Green Hall'                    :[7, 15.5, 3, 12.7],
   'Global Flora Conservatory'                     :[5,176.1, 2,  2.7],
   'Homestead and Instead (historic)'              :[2,  7.9, 0,    0],
   // 32.5 before the walks' joined ends: the mitred end of the walk at (-134, -25) lies over
-  // 0.4 m² more of a floor the walk already crossed. The repair is the floor under that walk.
-  'Jewett Arts Center'                            :[8, 32.9, 0,    0],
+  // 0.3 m² more of a floor the walk already crossed. The repair is the floor under that walk.
+  'Jewett Arts Center'                            :[8, 32.8, 0,    0],
   'Lulu Chow Wang Campus Center'                  :[1,  3.4, 0,    0],
   'Modular buildings'                             :[4, 53.2, 2, 26.1],
   'Pendleton East / Pendleton West'               :[1,  1.7, 3, 30.8],

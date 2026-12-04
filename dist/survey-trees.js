@@ -122,10 +122,8 @@ export function shadeOnGround(hAt,x,z,length,width,angle){
   return [x,y,z,length,1,width,0xffffff,angle,slope(along,length),-slope(across,width)];
 }
 
-export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrowns,fineWood},treeTops,evergreenHere=false) {
-  const [x,z,height,major,minor,degrees,base,taper,offsetX,offsetZ]=row;
-  const y=hAt(x,z),cx=x+offsetX,cz=z+offsetZ,angle=degrees*Math.PI/180;
-  const sin=Math.sin(angle),cos=Math.cos(angle),depth=height-base;
+export function surveyTreeAppearance(row,taxon,evergreenHere){
+  const [x,z]=row,taper=row[7];
   // The leaf-on view of West Lodge published in January 2014 and the 2025
   // leaf-off orthophoto show an evergreen at this measured east-lawn crown.
   // Its genus is unrecorded. A field inventory observation takes precedence.
@@ -133,7 +131,14 @@ export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrow
   // The College photo shows broad leaves on the bay-side stem and the
   // Wellesley News photo shows the same stem bare. Its species is unrecorded.
   const shaferBayDeciduous=!taxon&&x===-150.8&&z===-206.2;
-  const appearance=westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper,evergreenHere&&!shaferBayDeciduous),{form,colors}=appearance;
+  return westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper,evergreenHere&&!shaferBayDeciduous);
+}
+
+export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrowns,fineWood},treeTops,evergreenHere=false) {
+  const [x,z,height,major,minor,degrees,base,taper,offsetX,offsetZ]=row;
+  const y=hAt(x,z),cx=x+offsetX,cz=z+offsetZ,angle=degrees*Math.PI/180;
+  const sin=Math.sin(angle),cos=Math.cos(angle),depth=height-base;
+  const appearance=surveyTreeAppearance(row,taxon,evergreenHere),{form,colors}=appearance;
   const hash=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453);
   const seed=hash%1,tint=colors[Math.floor(seed*colors.length)];
   const conifer=form==='spire'||form==='pine',birch=taxon.startsWith('Betula ');

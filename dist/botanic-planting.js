@@ -11,7 +11,7 @@ const palettes={
   leafyShrub:[0,0,0,13],floweringShrub:[0,2,2,2],
   orchard:[0,0,1,12,13,14], edibles:[12,12,0,1,11,14], berries:[1,1,1,12,14],
   herbs:[12,12,12,13,8,9,11], flowers:[8,8,9,9,10,11,12], pollinator:[8,8,10,10,9,11],
-  conifers:[4,4,5,6,7,7],juniper:[6,6,7,4,5],native:[0,0,1,13,13],
+  conifers:[4,4,5,6,7,7],juniper:[6,6,7,4,5],westNeedles:[6,6,6,7],native:[0,0,1,13,13],
   hydrangea:[2,2,2,0],deutzia:[0,0,0,13],smoke:[3,3,3,0],holly:[0,0,0,1],
   perennial:[10,10,11,12,13,8],rhododendron:[0,0,0,0,13],azalea:[0,0,0,3,13],wetland:[15,15,11,13]
 };
@@ -55,14 +55,37 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
   };
   material.customProgramCacheKey=()=>'garden-season';
   const tint=new T.Color();
+  // Local to this bank: the same alpha-cutout sprays darken in winter and
+  // receive light snow only when the ground weather says snow has settled.
+  // The bank keeps the garden's own season patch (bloom and dormancy) and adds
+  // its winter look after it, so both apply to the bank's herbaceous tiles.
+  const bankWinter={value:0},bankSnow={value:0};
+  const bankMaterial=material.clone();
+  const gardenSeasonPatch=material.onBeforeCompile;
+  bankMaterial.onBeforeCompile=(shader,renderer)=>{
+    gardenSeasonPatch(shader,renderer);
+    shader.uniforms.bankWinter=bankWinter;shader.uniforms.bankSnow=bankSnow;
+    shader.fragmentShader='uniform float bankWinter; uniform float bankSnow;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+      vec4 sampledDiffuseColor=texture2D(map,vMapUv);
+      float shade=dot(sampledDiffuseColor.rgb,vec3(.299,.587,.114));
+      sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb,vec3(shade)*vec3(.72,.76,.70),bankWinter*.86);
+      float cap=smoothstep(.22,.70,fract(vMapUv.y*4.0))*bankSnow*bankWinter;
+      sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb,vec3(.88,.91,.88),cap*.95*(.58+.42*shade));
+      diffuseColor*=sampledDiffuseColor;
+    #endif`);
+  };
+  bankMaterial.customProgramCacheKey=()=> 'tower-bank-snow-garden-season-v1';
+  bankMaterial.userData.bankWinter=bankWinter;bankMaterial.userData.bankSnow=bankSnow;
+
   function vertex(batch,p,uv,color,herb){batch.pos.push(...p);batch.uv.push(...uv);batch.col.push(color.r,color.g,color.b);batch.herb.push(herb);}
-  function spray(batch,x,y,z,w,h,angle,tile,brightness){
+  function spray(batch,x,y,z,w,h,angle,tile,brightness,needleBank){
     const dx=Math.cos(angle)*w/2,dz=Math.sin(angle)*w/2,lean=(rng()-.5)*w*.11;
     if(!batch)return;
     const a=[x-dx,y,z-dz],b=[x+dx,y,z+dz],c=[x+dx+lean,y+h,z+dz],d=[x-dx+lean,y+h,z-dz];
     const u=(tile%4)/4,v=1-(Math.floor(tile/4)+1)/4,margin=.0011;
     const left=u+margin,right=u+.25-margin,lo=v+margin,hi=v+.25-margin;
-    const color=tint.setRGB(brightness,brightness,brightness),herb=herbaceousTiles.includes(tile)?1:0;
+    const color=tint.setRGB(brightness*(needleBank?1.19:1),brightness,brightness*(needleBank?.68:1)),herb=herbaceousTiles.includes(tile)?1:0;
     for(const [p,uv] of [[a,[left,lo]],[b,[right,lo]],[d,[left,hi]],[b,[right,lo]],[c,[right,hi]],[d,[left,hi]]])vertex(batch,p,uv,color,herb);
   }
   const safe=(x,z,r)=>!isSolid(x,z,r)&&!isWet(x,z)&&!nearPath(x,z,r);
@@ -71,10 +94,11 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     const {collection,kind,poly,rx,rz}=bed,area=Math.PI*rx*rz;
     if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],herb:[],summerFlowers:[],plants:0,soil:new Batch(),stones:new Batch()});
     const batch=groups.get(collection),{soil,stones}=batch,species=palettes[kind];
-    const conifer=kind==='conifers'||kind==='juniper';
+    const westStair=collection==='Founders west stair';
+    const conifer=kind==='conifers'||kind==='juniper'||kind==='westNeedles';
     // Each bed is sampled in square metres, independently of the camera.
     // Grasses and herbaceous perennials form drifts; woody plants are spaced further apart.
-    const density=conifer?.36:['flowers','herbs','pollinator','perennial','wetland'].includes(kind)?3.2:1.12;
+    const density=westStair&&conifer?2.1:conifer?.36:['flowers','herbs','pollinator','perennial','wetland'].includes(kind)?3.2:1.12;
     const spots=[];
     for(let i=0;i<Math.ceil(area*density*2);i++){
       const a=rng()*Math.PI*2,r=Math.sqrt(rng()),u=rx*r*Math.cos(a),v=rz*r*Math.sin(a);
@@ -82,9 +106,9 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       const drift=kind==='flowers'||kind==='pollinator';
       const index=drift&&rng()<.77?Math.floor((u+rx)*1.25+Math.floor((v+rz)*.57)*2.0)%species.length:Math.floor(rng()*species.length);
       const tile=species[index],scale=(.80+rng()*.41)*(collection==='Founders Dell'?1.23:1);
-      const w=plantSize[tile][0]*scale*(.85+rng()*.36),h=plantSize[tile][1]*scale;
-      if(!contains(poly,x,z)||!safe(x,z,w*.38+.10))continue;
-      const spacing=conifer?w*.72:w*.45;
+      const w=plantSize[tile][0]*scale*(.85+rng()*.36),h=plantSize[tile][1]*scale*(kind==='westNeedles'?1.45:1);
+      if(!contains(poly,x,z)||!safe(x,z,w*(westStair?.30:.38)+.10))continue;
+      const spacing=conifer?w*(westStair?.49:.72):w*.45;
       if(spots.some(p=>(p[0]-x)**2+(p[1]-z)**2<spacing*spacing))continue;
       spots.push([x,z]);
       const base=hAt(x,z),turn=rng()*Math.PI;
@@ -96,14 +120,14 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       for(let j=0;j<n;j++){
         const angle=turn+Math.PI*j/n+(rng()-.5)*.17;
         const off=w*(.03+.14*rng()),dx=Math.cos(angle),dz=Math.sin(angle);
-        spray(visible?batch:null,x-dz*off,base-.018,z+dx*off,w*(.88+.22*rng()),h*(.84+.18*rng()),angle,tile,.84+.31*rng());
+        spray(visible?batch:null,x-dz*off,base-.018,z+dx*off,w*(.88+.22*rng()),h*(.84+.18*rng()),angle,tile,.84+.31*rng(),kind==='westNeedles');
       }
       if(visible)batch.plants++;
       if(visible&&kind==='floweringShrub'&&tile===2)batch.summerFlowers.push([firstVertex,batch.pos.length/3]);
     }
     // Scatter low, warm soil between stems only. A tessellated patch cannot
     // cross a mapped path or sloped lawn simply because its centre was clear.
-    if(collection==='edible'||collection==='creighton'||collection==='molly'){
+    if(westStair||collection==='edible'||collection==='creighton'||collection==='molly'){
       const rmax=Math.max(rx,rz)*1.11,step=.72;
       for(let x=bed.x-rmax;x<bed.x+rmax;x+=step)for(let z=bed.z-rmax;z<bed.z+rmax;z+=step){
         const corners=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]];
@@ -136,7 +160,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     const normals=new Float32Array(b.pos.length);
     for(let i=0;i<normals.length;i+=3)normals[i+1]=1;
     geom.setAttribute('normal',new T.BufferAttribute(normals,3));geom.computeBoundingSphere();
-    const mesh=new T.Mesh(geom,material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
+    const mesh=new T.Mesh(geom,name==='Tower lake bank'?bankMaterial:material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
     scene.add(mesh);
     const cover=[mesh,b.soil.mesh(scene),b.stones.mesh(scene)].filter(Boolean);
     // The collection is one visibility unit. Keep its own surface batches out
@@ -152,9 +176,11 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       if(season!==null)cherry.userData.setSeason(season);
     }
     if(cherry)cherry.visible=showCherry;
-    for(const {cover,ball} of tiles){
+    for(const tile of tiles){
+      const {cover,ball}=tile;
       const shown=(x-ball.center.x)**2+(z-ball.center.z)**2<(ball.radius+range)**2;
       for(const part of cover)part.visible=shown;
+
       if(shown)loadAtlas();
     }
   };
@@ -165,6 +191,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     season=progress;cherry?.userData.setSeason(progress);
     const year=plantingSeason(progress);
     bloom.value=year.bedBloom;dormant.value=year.bedDormant;
+    bankWinter.value=progress<.20||progress>=.92?1:0;
     const flowering=progress>=.37&&progress<.67;
     if(flowering===flowersVisible)return;
     // Atlas tiles 0 and 2 have the same size: leafy and flowering broadleaf sprays.
@@ -175,5 +202,6 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     flowersVisible=flowering;
   };
   update.season={bloom,dormant};
+  update.setBankWeather=ground=>{bankSnow.value=ground==='snow'||ground==='after-snow'?1:0;};
   return update;
 }

@@ -339,3 +339,22 @@ test('the Canvas Quad and Green passages match the 3D ground routes and solid wa
     }
   }
 });
+
+test('the walking map separates seasonal ice, winter canopy and the current ground cover',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  game.start({x:-264,z:148,yaw:0});
+  const frame=(season,weather)=>{
+    world.setTime('day',{season,weather});render();
+    return new Set(fills.filter(f=>f.shape).map(f=>f.color));
+  };
+  const winter=frame('winter',null);
+  assert.equal(world.lakeIced,true);
+  const snow=frame('winter',{kind:null,ground:'after-snow'});
+  assert.equal(world.lakeIced,true);
+  const summer=frame('summer',null);
+  assert.equal(world.lakeIced,false);
+  assert.notDeepEqual(winter,snow);assert.notDeepEqual(summer,winter);
+  frame('summer',{kind:'snow'});
+  assert.equal(world.lakeIced,false,'a snow shower does not set the lake ice date');
+  const lawn=frame('winter',null);assert.deepEqual(lawn,winter);
+});

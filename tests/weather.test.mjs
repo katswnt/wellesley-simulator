@@ -60,3 +60,45 @@ test('snow covers sky-facing surfaces and clears again, without touching glass o
   for(let i=0;i<900;i++)weather.update(1/60,i/60,camera);
   assert.ok(!weather.points.visible&&weather.uniforms.wet.value<.01,'the air clears and the ground dries');
 });
+
+test('settled snow and freezing rain affect paths independently of the falling particles',()=>{
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera();
+  const surfaces=['pavement','canopy','exposed'].map(surface=>{
+    const m=new T.MeshLambertMaterial();m.userData.weatherSurface=surface;
+    scene.add(new T.Mesh(new T.BufferGeometry(),m));return m;
+  });
+  const cover=createWeather(scene),settle=()=>cover.update(20,20,camera);
+  cover.set(null,'after-snow');settle();
+  assert.equal(cover.kind,null);assert.equal(cover.points.visible,false);
+  assert.ok(cover.uniforms.snow.value>.99&&cover.uniforms.ice.value>.99);
+  const shaders=surfaces.map(m=>{
+    const s={uniforms:{},vertexShader:'#include <project_vertex>',fragmentShader:'#include <normal_fragment_maps>'};m.onBeforeCompile(s);return s;
+  });
+  assert.equal(shaders[0].uniforms.weatherIce,cover.uniforms.ice);
+  assert.match(shaders[0].fragmentShader,/vWeatherSite.xz/);
+  assert.ok(!shaders[1].uniforms.weatherIce&&!shaders[2].uniforms.weatherIce);
+  assert.equal(new Set(surfaces.map(m=>m.customProgramCacheKey())).size,3);
+  cover.set('rain','freezing-rain');settle();
+  assert.ok(cover.points.visible&&cover.uniforms.snow.value<.001&&cover.uniforms.ice.value>.99);
+  cover.set('rain');settle();assert.ok(cover.uniforms.ice.value<.001);
+  cover.set(null);settle();assert.equal(cover.points.visible,false);
+});
+
+test('a shared post-storm scene leaves the stored weather choice intact and uses a clear sky',()=>{
+  const store=new Map([['wellesley.weather','rain']]),original=globalThis.localStorage;
+  globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  try{
+    let wx;const weatherChoice={},world={setTime:(phase,conditions)=>{wx=conditions.weather;}};
+    const args={world:()=>world,mode:{value:'day'},clockLabel:{},weatherLabel:{},weatherChoice,active:()=>true};
+    createCampusClock({...args,initialWeather:'after-snow'}).tick(true);
+    assert.equal(weatherChoice.value,'after-snow');assert.equal(wx.kind,null);assert.equal(wx.ground,'after-snow');
+    assert.equal(wx.clouds,0);assert.equal(store.get('wellesley.weather'),'rain');
+    for(const invalid of ['live','invalid','toString']){
+      createCampusClock({...args,initialWeather:invalid}).tick(true);assert.equal(weatherChoice.value,'rain');
+    }
+    const observation=textDescription=>readObservation({properties:{timestamp:new Date().toISOString(),textDescription}});
+    assert.equal(observation('Light Freezing Rain').ground,'freezing-rain');
+    assert.equal(observation('Light Rain').ground,undefined);
+    assert.equal(observation('Clear').ground,undefined);
+  }finally{if(original)globalThis.localStorage=original;else delete globalThis.localStorage;}
+});

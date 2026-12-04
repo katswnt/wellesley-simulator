@@ -54,6 +54,16 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
     assert.ok(part.geometry.getAttribute('position').count/3<20000,b.id);
   }
   assert.deepEqual(urls,['./assets/garden-planting.webp']);
+  const bank=scene.getObjectByName('Approach planting · Tower lake bank');
+  assert.ok(bank?.userData.plantCount>0&&bank.userData.plantCount<60,'bounded bank shrubs');
+  bank.geometry.computeBoundingBox();
+  assert.ok(bank.geometry.boundingBox.max.x< -267.5,'foliage stays outside the stair edge');
+  update(-269,135,94);update.setSeason(.57);assert.equal(bank.visible,true,'leaf-on bank visible nearby');
+  update.setSeason(.05);assert.equal(bank.visible,true,'bank keeps its local winter treatment');
+  assert.equal(bank.material.userData.bankWinter.value,1);
+  update.setBankWeather('after-snow');assert.equal(bank.material.userData.bankSnow.value,1);
+  update.setBankWeather(null);assert.equal(bank.material.userData.bankSnow.value,0,'dry winter does not get a snow cap');
+  update.setSeason(.57);assert.equal(bank.material.userData.bankWinter.value,0);update(-500,400,94);assert.equal(bank.visible,false,'bank culled at distance');
   update(635,272,94);assert.equal(cedar.visible,true);
   update(725,-21.5,94);assert.equal(ridgeway.visible,true);
   update(591,-147,94);assert.equal(weston.visible,true);

@@ -1,3 +1,5 @@
+import {hayTerraceTrees} from './hay-amphitheater.js';
+import {hayHardscape} from './hay-amphitheater-site.js';
 import {addPeacePlaza,peacePlazaPaving,peacePlazaPlans,peacePlazaShrubs} from './houghton-peace-plaza.js';
 import {addChapelWestRail} from './houghton-west-stair.js';
 import {ridgewayPaving} from './ridgeway-entry-site.js';
@@ -19,7 +21,11 @@ import {davisIslandTrees,davisPlazaPaving} from './davis-plaza-site.js';
 import {addDavisReturnClimber} from './davis-plaza-planting.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
+import {addFoundersWestStair} from './founders-west-stair-mesh.js';
+import {foundersWestRibbon,foundersWestRibbonMask} from './founders-west-stair.js';
 import {greenDriveAprons} from './green-drive.js';
+import {addHarrisStair} from './harris-stair-mesh.js';
+import {harrisStairRibbon,harrisStairPaving,harrisLowerPlanting} from './harris-stair.js';
 import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
 import {endJoins,joinTaper} from './path-joins.js';
@@ -61,7 +67,7 @@ function scatterShade() {
 
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
-  const clubMasonry=new Batch(),walks=new Batch(),highways=new Batch(),paint=new Batch();
+  const clubMasonry=new Batch(),walks=new Batch(),trails=new Batch(),highways=new Batch(),paint=new Batch();
   const paths=[],props=[],ends=[],surface=createPavementSurface();
   const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
@@ -90,8 +96,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const joins=endJoins(ways);
   for(const [index,way] of ways.entries()) {
     const {p,look,width,clear,kind}=way,[from,to]=joins[index],last=p.points.length-1;
-    const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
-    const batch=road?highways:walks;
+    const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look,harrisSteps=harrisStairRibbon(p);
+    const unpaved=soft||boardwalk||spoonholder||p.kind==='track'||p.name?.includes('Waban');
+    const batch=road?highways:unpaved?trails:walks;
     // Join successive sides with a bisector to keep the pavement continuous at bends,
     // and across the node where this way meets the next one end to end.
     const normals=p.points.map((point,i)=>{
@@ -111,12 +118,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
       const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
       const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
+      if(harrisSteps)continue;
+      const westSteps=foundersWestRibbon(a,b);
       if(p.osmWay===clubBridgeWay){
         if(i===1)addClubCrossing(walks,clubMasonry,surface,hAt);
         continue;
       }
       if(spoonholder){
-        addSpoonholder(walks,surface,p,hAt);
+        addSpoonholder(trails,surface,p,hAt);
         continue;
       }
       const angle=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);
@@ -129,11 +138,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const onChapel=onHoughtonPaving(x,z)||peacePlazaPaving(x,z);
         const onJewett=onJewettLanding(x,z);
         // Ridgeway’s separate paved approach tapers into the existing road surface.
-        const base=p===continuingEducationWalk||onChapel||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
+        const base=p===continuingEducationWalk||onChapel||harrisStairPaving(x,z)||westSteps||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
-      const n=Math.max(1,Math.ceil(len/(boardwalk?.235:meetsStair?.4:gardenWalk?1.55:4)));
+      const n=Math.max(1,Math.ceil(len/(boardwalk?.235:westSteps||meetsStair?.4:gardenWalk?1.55:4)));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n;
         // A centerline keeps its navigation connectivity through a stair,
@@ -154,10 +163,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
           if(atClapp&&obj!==paint){
             const priority=edge?0:road?2:1;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
-          }else if(chapelJunction||atLakeHouse){
+          }else if(chapelJunction||atLakeHouse||westSteps){
             let pieces=[[a,b,c1],[a,c1,d]];
             if(chapelJunction)pieces=pieces.flatMap(outsideHoughton);
-            else for(const ring of lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
+            else for(const ring of westSteps?foundersWestRibbonMask:lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
             for(const piece of pieces)
               for(let k=1;k<piece.length-1;k++){
                 obj.tri(piece[0],piece[k],piece[k+1],c);
@@ -239,12 +248,18 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
   addPeacePlaza(paint,surface,landHeight);
   addQuadForecourts(paint,surface,landHeight);
-  addCampusFixtures(paint,highways,walks,hAt,surface);
+  addCampusFixtures(paint,highways,walks,hAt,surface,[trails]);
   addCampusStairs(walks,landHeight);
+  addHarrisStair(walks,paint,surface,landHeight);
+  addFoundersWestStair(walks,paint,surface,landHeight);
   addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
-  if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
-  highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
+  if(dockLevel!=null)addButlerDocks(trails,dockLevel,landHeight);
+  for(const pavement of [highways,walks,paint]){
+    const mesh=pavement.mesh(scene);
+    if(mesh)mesh.material.userData.weatherSurface='pavement';
+  }
+  trails.mesh(scene);
   if(clubMasonry.pos.length)clubMasonry.mesh(scene,clubStoneTexture());
   const nearWalk=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
     const q=foot(x,z,s.a,s.b);
@@ -271,7 +286,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees];
+  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees];
   const dressDavisClimber=addDavisReturnClimber(scene,hAt);
   for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
@@ -306,7 +321,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
@@ -318,6 +333,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const {x,z,angle}=p; if(isWet(x,z)||isSolid(x,z,1)||x<-650||x>650||z>500)continue;
     const y=hAt(x,z);
     if(p.bench) {
+      // The photographed stair and its lower landing need a clear corridor.
+      if(Math.hypot(x+67.82,z-74.45)<3.5)continue;
       if(Math.hypot(x-beebeRoadLamp.x,z-beebeRoadLamp.z)<9)continue;
       if(entries.some(([door,approach])=>{
         const point=foot(x,z,door,approach);return Math.hypot(x-point[0],z-point[1])<3;
@@ -345,7 +362,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
       const tip=y+.25+rng()*.34;
-      if(!onWangRamp&&!davisPlazaPaving(x+dx,z+dz)&&!davisPlazaPaving(x+dx+.12,z+dz+.08)&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
+      if(!onWangRamp&&!davisPlazaPaving(x+dx,z+dz)&&!davisPlazaPaving(x+dx+.12,z+dz+.08)&&
+        !hayHardscape(x+dx,z+dz)&&!hayHardscape(x+dx+.12,z+dz+.08)&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
         blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }
@@ -392,6 +410,15 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const inst=new Instances(geometry,group.material);inst.items=items;
       const mesh=inst.mesh(scene);
       if(leafy)mesh.userData.perInstance=[{array:leaf.array,attribute:leaf},{array:Uint32Array.from(slots)}];
+      if(group===clusters){
+        const types=Uint8Array.from(slots,slot=>{
+          const tree=crownDress[slot]?.tree.appearance;
+          return Boolean(tree&&!tree.evergreen&&tree.form!=='spire'&&tree.form!=='pine');
+        });
+        const broadleaf=new T.InstancedBufferAttribute(types,1);
+        broadleaf.setUsage(T.DynamicDrawUsage);geometry.setAttribute('broadleaf',broadleaf);
+        mesh.userData.perInstance.push({array:types,attribute:broadleaf});
+      }
       tiles.push({x,z,mesh});
     }
     return tiles;
@@ -459,5 +486,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,pathEnds:ends,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,wind:foliage.wind};
+  return {surface,paths,pathGrid,pathEnds:ends,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,setBankWeather:updateGardens.setBankWeather,wind:foliage.wind};
 }

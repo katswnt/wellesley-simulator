@@ -1,3 +1,6 @@
+import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
+import {addHayAmphitheater} from './hay-amphitheater.js';
+import {iceMargin,iceCoverageShader} from './lake-ice.js';
 import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
 import {gradeClubBanks} from './college-club-site.js';
@@ -5,6 +8,8 @@ import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
+import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
+import {foundersWestBounds,foundersWestTerrainCut} from './founders-west-stair.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
@@ -147,7 +152,7 @@ export function paintGround(geo,size=2048) {
 // Where ice lies in deep winter: white over each lake and pond, falling to
 // black within a few metres of every shore and island, where the water stays
 // open. Map metres, north at the top, like the ground paint.
-export const iceMargin={open:2.5,solid:7};
+export {iceMargin} from './lake-ice.js';
 export function paintIce(geo,outlines,size=1024) {
   if(typeof document==='undefined')return null;
   const [west,north,east,south]=geo.bounds,k=size/(east-west);
@@ -421,7 +426,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -430,13 +435,17 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
   }
   // Every tile starts at its coarsest level, so the ground is whole before the first frame.
   for(const tile of tiles)draw(tile,coarsest);
+  const hayLawn=lawnMaterial.clone();
+  hayLawn.side=T.DoubleSide;
+  hayLawn.onBeforeCompile=shader=>shadeLawn(shader,'');
+  addHayAmphitheater(scene,groundHeight,hayLawn);
   const seen=new T.Vector3(Infinity,Infinity,Infinity);
   function refine(eye) {
     // Tiles are 128 m across: a few metres of travel cannot change which level one needs.
@@ -490,12 +499,13 @@ export function buildTerrain(scene,geo) {
   const iced={value:0},iceTone={value:new T.Color('#c9dde9')};
   const sheet={value:paintIce(geo,shores)??new T.DataTexture(new Uint8Array([255,255,255,255]),1,1)};
   sheet.value.needsUpdate=true;
+  const [left,top,right,bottom]=geo.bounds;
+  const lakeIceMap={iceSheet:sheet,iceBounds:{value:new T.Vector4(left,top,right-left,bottom-top)}};
   waterMaterial.addEventListener('dispose',()=>sheet.value.dispose());
   waterMaterial.onBeforeCompile=shader=>{
     positionVarying(shader);
-    const [left,top,right,bottom]=geo.bounds;
-    Object.assign(shader.uniforms,{lakeTime:time,lakeIced:iced,iceTone,iceSheet:sheet,iceBounds:{value:new T.Vector4(left,top,right-left,bottom-top)}});
-    shader.fragmentShader='uniform float lakeTime,lakeIced;\nuniform vec3 iceTone;\nuniform sampler2D iceSheet;\nuniform vec4 iceBounds;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    Object.assign(shader.uniforms,{lakeTime:time,lakeIced:iced,iceTone,...lakeIceMap});
+    shader.fragmentShader='uniform float lakeTime,lakeIced;\nuniform vec3 iceTone;\n'+iceCoverageShader+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 p=vCampusPosition.xz;
       float phase=p.y*1.76+p.x*.12+1.5*sin(p.x*.17+p.y*.11)+lakeTime*.62;
@@ -512,9 +522,8 @@ export function buildTerrain(scene,geo) {
         // Wind-swept snow dust and darker clear ice drift across the sheet.
         float dust=sin(p.x*.031+p.y*.047+2.*sin(p.y*.013))*sin(p.x*.011-p.y*.019);
         float grain=sin(p.x*.41+p.y*.23)*sin(p.x*.17-p.y*.37);
-        float cover=texture2D(iceSheet,(p-iceBounds.xy)/iceBounds.zw).r+.09*grain;
-        float ice=lakeIced*smoothstep(.34,.6,cover);
-        vec3 pale=iceTone*(1.+.07*dust+.03*grain)+.05*ice*(1.-smoothstep(.6,.8,cover));
+        float ice=lakeIced*iceCoverage(p);
+        vec3 pale=iceTone*(1.+.07*dust+.03*grain)+.05*ice*(1.-ice);
         diffuseColor.rgb=mix(diffuseColor.rgb,pale,ice);
       }
     `);
@@ -534,6 +543,6 @@ export function buildTerrain(scene,geo) {
     waterMaterial.specular.set(ice?frozen.specular:open.specular);
     waterMaterial.shininess=ice?frozen.shininess:open.shininess;
   }
-  return {groundHeight,waterAt,waterSample,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,setSeason,get lakeIced(){return iced.value>0;},
+  return {groundHeight,waterAt,waterSample,lakeIceMap,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,setSeason,get lakeIced(){return iced.value>0;},
     tiles,update:(elapsed,camera)=>{time.value=elapsed;if(camera)refine(camera.position);}};
 }

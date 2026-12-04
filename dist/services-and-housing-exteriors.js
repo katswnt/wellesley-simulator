@@ -59,6 +59,20 @@ function services(building,ground,{trim,roofs}) {
       w.slab(-.05,l+.05,.01,1.45,eave-.45,'#665345');
       w.rect(-.05,l+.05,eave-.83,eave+.09,'#755343',1.45);
       for(let row=0;row<4;row++)w.rect(-.05,l+.05,eave-.77+row*.22,eave-.74+row*.22,'#49382f',1.47);
+      if(i===1){
+        // College yard view: the long loading wing's parapet rises toward
+        // its near (north) end. Height is estimated; keep the surveyed roof
+        // plane and garage/portal collision unchanged behind this fascia.
+        const rise=1.5,at=(s,y,n)=>w.point(s,y,n),low=eave+.09;
+        trim.tri(at(0,low,1.45),at(l,low,1.45),at(l,low+rise,1.45),'#755343');
+        trim.tri(at(0,low,.01),at(l,low+rise,.01),at(l,low,.01),'#674a3c');
+        trim.quad(at(0,low,.01),at(l,low+rise,.01),at(l,low+rise,1.45),at(0,low,1.45),'#5c483e');
+        trim.quad(at(l,low,.01),at(l,low,1.45),at(l,low+rise,1.45),at(l,low+rise,.01),'#654b3d');
+        for(let h=.23;h<rise;h+=.23){
+          const from=l*h/rise;
+          w.rect(from,l,low+h,low+h+.018,'#49382f',1.47);
+        }
+      }
       const bays=i===1?[.23,.50,.75]:[.34,.63];
       for(const x of bays.map(f=>f*l)) {
         const y=w.sill(x)+.06, hw=1.78;

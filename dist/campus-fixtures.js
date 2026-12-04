@@ -94,7 +94,8 @@ function addShaferRack(paint) {
   }
 }
 
-export function addCampusFixtures(paint,roads,walks,ground,surface) {
-  for(const row of crossings)addCrossing(paint,row,[roads,walks],ground,surface);
+export function addCampusFixtures(paint,roads,walks,ground,surface,otherPavement=[]) {
+  const pavements=[roads,walks,...otherPavement];
+  for(const row of crossings)addCrossing(paint,row,pavements,ground,surface);
   addShaferRack(paint);
 }

@@ -207,6 +207,8 @@ test('footsteps follow what is underfoot, the snow and the pace',()=>{
   assert.equal(footing({surface:'boards'}),'boards');
   assert.equal(footing({surface:'path',weather:'snow'}),'snow');
   assert.equal(footing({surface:'grass',weather:'snow'}),'snow');
+  assert.equal(footing({surface:'grass',weather:'after-snow'}),'snow');
+  assert.equal(footing({surface:'path',weather:'after-snow'}),'path');
   assert.equal(footing({surface:'boards',weather:'snow'}),'boards','a dock still sounds like a dock');
   assert.equal(footing({surface:'grass',weather:'rain'}),'grass');
   assert.equal(footing({surface:'grass',weather:'snow',indoors:true}),'indoors');

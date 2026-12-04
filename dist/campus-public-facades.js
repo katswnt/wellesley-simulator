@@ -16,6 +16,7 @@ import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
+import {hayFaceStations} from './hay-amphitheater-site.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -304,6 +305,24 @@ function garage(f,trim,ground,top,entry=false){
     }
     if(hi>garageEntry.lintel)f.rect(l,r,Math.max(lo,garageEntry.lintel),hi,tone,d);
   };
+  if(entry){
+    // Two ground photographs show smoked reddish glazing with slender silver
+    // horizontal divisions, rather than the generic slatted parking screen.
+    // The dark vertical recess is visual only; it is not a mapped doorway.
+    rect(0,f.len,base,top-.12,'#3c3433',.08);
+    const glassTop=top-.16;
+    for(let y=garageEntry.lintel;y<glassTop;y+=.78){
+      const hi=Math.min(y+.73,glassTop);
+      f.rect(0,f.len,y,hi,(Math.round((y-garageEntry.lintel)/.78)%2?'#543a38':'#624442'),.32);
+      f.rect(0,f.len,hi-.045,hi,'#aaa9a0',.35);
+    }
+    for(let t=0;t<f.len;t+=5.3)f.rect(t-.025,t+.025,garageEntry.lintel,glassTop,'#827e76',.36);
+    const l=6.3,r=8.6;
+    f.rect(l,r,base,glassTop-.14,'#272c2d',.40);
+    f.rect(l,l+.14,base,glassTop-.14,'#776c60',.42);
+    f.rect(r-.14,r,base,glassTop-.14,'#776c60',.42);
+    return;
+  }
   rect(0,f.len,base,top-.12,'#444849',.08);
   const decks=Math.max(1,Math.round((top-base)/3.05)),height=(top-base)/decks;
   for(let j=0;j<decks;j++){
@@ -357,6 +376,18 @@ function garagePocket(trim,ground){
     }
   }
   trim.quad(floor(start,-depth),floor(end,-depth),p(end,-depth,lintel),p(start,-depth,lintel),'#343739');
+  // The two ground photographs also show a dark louvered roof tower to the
+  // right of the bays. Its dimensions are approximate; no source pixels used.
+  const towerLeft=4.2,towerRight=9.6,front=-2.1,back=-5.2,lo=51.0,hi=54.1;
+  for(const t of [towerLeft,towerRight]){
+    trim.quad(p(t,front,lo),p(t,back,lo),p(t,back,hi),p(t,front,hi),'#343a39');
+  }
+  trim.quad(p(towerLeft,front,lo),p(towerRight,front,lo),p(towerRight,front,hi),p(towerLeft,front,hi),'#303738');
+  for(let y=lo+.25;y<hi-.12;y+=.39){
+    trim.quad(p(towerLeft,front+.035,y),p(towerRight,front+.035,y),p(towerRight,front+.035,y+.12),p(towerLeft,front+.035,y+.12),'#89918a');
+    trim.quad(p(towerRight+.035,front,y),p(towerRight+.035,back,y),p(towerRight+.035,back,y+.12),p(towerRight+.035,front,y+.12),'#79817c');
+  }
+  trim.quad(p(towerLeft-.18,front+.15,hi),p(towerRight+.18,front+.15,hi),p(towerRight+.18,back-.15,hi),p(towerLeft-.18,back-.15,hi),'#747871');
   // The photographed control arm occupies the left vehicle lane; the right
   // lane remains open for entering and leaving the deck on foot.
   const armStart=divider+.45,armEnd=end-.9,d=.55;
@@ -478,6 +509,37 @@ function alumnae(f,trim,ground,bricks,roofs,brick){
   addAlumnaeClimbers(f,trim,y);
   plants(f,trim,ground,[[mid-9.5,.97,.76,.6],[mid+9.5,.95,.83,.72]]);
 }
+// Ground views from the Hay lawn show a vertical stack of glazed arches,
+// pedimented mullioned sashes and circular windows on the south elevation.
+function alumnaeHayWall(f,trim,base,top){
+  const first=hayFaceStations[0],last=hayFaceStations.at(-1),sill=base+.025;
+  const cornice=Math.min(top-.08,base+13.22),oculus=Math.min(cornice-.94,base+11.68);
+  f.rect(first-2,last+2,base+4.20,base+4.37,limestone,.112);
+  f.rect(first-2,last+2,cornice-.05,cornice+.06,limestone,.115);
+  function circle(x,y,r,color,d){
+    const rim=Array.from({length:8},(_,i)=>f.p(x+r*Math.cos(i*Math.PI/4),y+r*Math.sin(i*Math.PI/4),d));
+    for(let i=1;i<rim.length-1;i++)trim.tri(rim[0],rim[i],rim[i+1],color);
+  }
+  for(const x of hayFaceStations){
+    const spring=sill+2.28,radius=1.25;
+    // Two pale door stiles and a fanlight over the glazed double leaf.
+    f.rect(x-radius-.17,x+radius+.17,sill,spring,pale,.098);
+    f.rect(x-radius,x+radius,sill,spring-.055,dark,.104);
+    f.rect(x-.047,x+.047,sill,spring,pale,.108);
+    for(let i=0;i<6;i++){
+      const point=(j,r,d)=>f.p(x+r*Math.cos(j*Math.PI/6),spring+r*Math.sin(j*Math.PI/6),d);
+      trim.tri(f.p(x,spring,.104),point(i,radius,.104),point(i+1,radius,.104),glass);
+      trim.quad(point(i,radius,.113),point(i,radius+.17,.113),point(i+1,radius+.17,.113),point(i+1,radius,.113),pale);
+    }
+    for(const side of [-1,1])f.tri(x-.027,spring,x+.027,spring,x+side*.67,spring+1.03,pale,.118);
+    sash(f,x,base+5.23,1.94,3.53,pale,.105,3,2);
+    f.tri(x-1.20,base+8.94,x+1.20,base+8.94,x,base+9.46,limestone,.114);
+    circle(x,oculus,.69,pale,.108);circle(x,oculus,.515,'#536367',.116);
+  }
+  for(const x of [2.0,4.6,f.len-4.6,f.len-2.0]){
+    for(const y of [.72,4.77,8.26])f.rect(x-.60,x+.60,base+y,base+y+1.74,glass,.104);
+  }
+}
 // Distribution Center road (north) wall, in metres from its north-west corner. The College's
 // September 2024 campus-map photograph looks west along it from the main entrance: tall
 // dark-framed windows with obscured upper lights between brick piers, a blank run of brick and
@@ -570,6 +632,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         continue;
       }
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
+      if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       const levels=Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));

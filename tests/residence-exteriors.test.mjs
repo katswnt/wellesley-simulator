@@ -95,3 +95,15 @@ test('Slater and Weaver retain their complete surveyed roof meshes',()=>{
   assert.equal(parts.roofs.pos.length/3,houses.reduce((sum,b)=>sum+b.roofSurvey.t.length,0));
   for(const batch of Object.values(parts))assert.ok(batch.pos.every(Number.isFinite));
 });
+
+test('Dower photographed long side retains a second row under its eave',()=>{
+  const parts=Object.fromEntries(['bricks','trim','roofs','gothicWindows','roundWindows','plainWindows'].map(key=>[key,new Batch()]));
+  createResidenceExteriors(geo,(x,z)=>sampleGrid(geo.dem,x,z),parts)(geo.buildings[70]);
+  const [a,b]=[geo.buildings[70].poly[6],geo.buildings[70].poly[7]],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  const pane=parts.trim.tint('#70878a');let vertices=0;
+  for(let i=0;i<parts.trim.pos.length;i+=3){
+    const [x,y,z]=parts.trim.pos.slice(i,i+3),t=((x-a[0])*dx+(z-a[1])*dz)/len,dist=Math.abs((x-a[0])*dz-(z-a[1])*dx)/len;
+    if(t>1&&t<len-1&&dist<.2&&Math.abs(y-42.20)<.001&&Math.abs(parts.trim.col[i]-pane.r)<1e-8&&Math.abs(parts.trim.col[i+1]-pane.g)<1e-8&&Math.abs(parts.trim.col[i+2]-pane.b)<1e-8)vertices++;
+  }
+  assert.ok(vertices>=12,'upper side glazing appears at multiple bays');
+});

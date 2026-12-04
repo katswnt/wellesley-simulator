@@ -28,7 +28,7 @@ export const variants=kind=>voices[kind].loop?1:kind.startsWith('step-')?4:kind=
 // onSound, if given, is told each call as it is played: its kind and when, in the context's seconds.
 export function createSoundscape({engine,places,random=Math.random,clock=()=>Date.now(),season=null,onSound=null}){
   const listener={x:0,z:0,yaw:0,speed:0,move:'ground',known:false,under:false};
-  const sky={phase:'day',hour:undefined,weather:null,wind:windStrength(null),rainfall:0};
+  const sky={phase:'day',hour:undefined,weather:null,ground:null,wind:windStrength(null),rainfall:0};
   const place={},plan={beds:{},calls:{}},made=new Map(),running=new Map(),due={},ends=new Float64Array(maxVoices);
   let year=season??seasonOf(new Date(clock())),fixedSeason=Boolean(season),indoors=false;
   let stride=.6,leftFoot=false,sinceTick=1,trainsCheckedAt=clock(),seasonCheckedAt=clock(),lastUpdate=0,watch=0,indoorStepAt=0;
@@ -154,7 +154,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
     }
   }
   function step(context,landing=false){
-    const kind='step-'+footing({surface:places.surface(listener.x,listener.z),weather:sky.weather,indoors});
+    const kind='step-'+footing({surface:places.surface(listener.x,listener.z),weather:sky.ground,indoors});
     leftFoot=!leftFoot;
     play(kind,{gain:callLevel[kind]*(landing?1.5:listener.speed>5?1.25:1)*(.85+.3*random()),pan:leftFoot?-.12:.12,when:context.currentTime+.01,speed:.94+.12*random()});
   }
@@ -198,7 +198,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
   }
   return {update,hear,voice,rest,
     // weather is what the campus clock shows: its kind, a station's wind when there is one, and the words of the report.
-    setTime(phase,{weather=null,hour}={}){sky.phase=phase;sky.hour=hour;sky.weather=weather?.kind??null;sky.wind=windStrength(weather);sky.rainfall=rainStrength(weather);},
+    setTime(phase,{weather=null,hour}={}){sky.phase=phase;sky.hour=hour;sky.weather=weather?.kind??null;sky.ground=weather?.ground??sky.weather;sky.wind=windStrength(weather);sky.rainfall=rainStrength(weather);},
     // The season by name, and whether it is the season's first six weeks. Null goes back to today's date.
     setSeason(name,early=true){fixedSeason=name!=null;year=fixedSeason?{name,early}:seasonOf(new Date(clock()));},
     setIndoors,walkIndoors,

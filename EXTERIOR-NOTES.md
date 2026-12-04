@@ -9,6 +9,16 @@ under `~/Documents/wellesley-refs/<building id>/`, each folder with a
 `sources.txt` giving every image's address, date and licence. The addresses
 below are enough to find any of them again.
 
+## Tower Court lake stair planting
+
+The owner's winter photographs look down to the columns and back up the flight. In the reverse view, low woody planting fills the bank behind the wall and around the mature trunks. Four irregular shrub groups now frame the west side of the upper stair. Their spread and species are approximate. The dry winter view retains dark foliage, and the settled-snow view picks out the upper leaves. A touch-emulated phone descended the 15 m approach and returned using the on-screen movement pad. The photographed bank is denser and includes taller saplings.
+
+## Harris lower stair and Davis garage approach
+
+At Harris, the July 2017 lower view shows a short stone flight between low stone cheeks before the turn into the brick-lined, covered stair. The model now has both flights, the wall rail and low planting along the retained edge. The measured path sets the endpoints. Riser heights and the planting extent are estimates. The path from the lower junction to the upper walk passed in both directions in first-person and third-person WebGL and on the Canvas map. [Lower Street View station](https://www.google.com/maps/@?api=1&map_action=pano&pano=2NDwV2Np6f2ARKI_xQSj_g&heading=313&pitch=3&fov=86)
+
+At Davis Parking, the owner's view from the drive and the College photograph show dark reddish glass in horizontal bands, two vehicle bays, a tall narrow recess to their right and rooftop louvers. The model depicts the recess and louver tower in approximate dimensions. The right vehicle lane and the approach to the left lane were each walked out and back in WebGL and Canvas. The planted banks, curb edges and public pedestrian route still need work. [College photograph](https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_parking_facility.jpg?w=740&h=494&q=90&auto=format&fit=min&dm=1709138663&s=cd57d111be1239f9818d444c09d17623)
+
 ## December 3 service courts and College Club bridge
 
 **French Carriage House.** From across the shared driveway, three narrow upper sash turn the corner on the southeast wall. The northeast wall has narrower loft doors over broad carriage doors, with upper sash and paired low windows to either side. The game arrival faces those doors. The current resident entrance and rear are unverified. Compare the simulated view from (675, 537) toward (666, 546) with the [March 2025 Dover Road view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=267&pitch=0&fov=36).
