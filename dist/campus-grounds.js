@@ -1,3 +1,4 @@
+import {addChapelWestRail} from './houghton-west-stair.js';
 import {ridgewayPaving} from './ridgeway-entry-site.js';
 import {lakeHouseEntryBounds,lakeHouseEntryPlan,lakeHousePaving} from './lake-house-entry-site.js';
 import {joinPaving,outsidePaving} from './paving-junction.js';
@@ -208,6 +209,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
   addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
+  addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
   highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);

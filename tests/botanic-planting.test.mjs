@@ -28,7 +28,7 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   const update=addBotanicPlanting(scene,geo,(x,z)=>sampleGrid(geo.dem,x,z),solid,wet,onPath);
   const plants=scene.children.filter(m=>m.userData.plantCount);
   assert.equal(plants.filter(p=>p.name.startsWith('Garden planting')).length,6);
-  for(const name of ['Founders Dell','Continuing Education']){
+  for(const name of ['Founders Dell','Continuing Education','Houghton Chapel']){
     const approach=scene.getObjectByName('Approach planting · '+name);
     assert.ok(approach?.userData.plantCount>10,name);
   }

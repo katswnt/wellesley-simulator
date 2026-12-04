@@ -1,3 +1,4 @@
+import {houghtonWestStair,chapelWestRailTop} from './houghton-west-stair.js';
 import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
 import {shaferQuadEntrance,shaferWall} from './quad-plan.js';
 import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
@@ -144,12 +145,12 @@ campusStairs.push(shaferQuadStair);
 // The broad north landing joins the two ends of the mapped chapel walk.
 // The 2025 state aerial locates the paving. Riser count and levels are estimated
 // from the street photographs and DEM. Outer ends meet the existing paths.
-// The levels were moved to the surveyed 2 m ground with the riser counts kept:
+// The levels use surveyed 2 m ground beside each entrance:
 // each foot is the ground it stands on, and the east landing is the measured
 // terrace before that door (39.9 to 40.0 m).
 export const houghtonApproaches={
-  2:flight('Houghton west entrance',60,187.45,-14.7,-5,4.8,[[-.1,39.35,0],[1.7,39.35,0],[3.4,39.06,2],[4.6,null,0]]),
-  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]]),
+  2:houghtonWestStair,
+  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]],{cut:true}),
   11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[6.6,null,0]])
 };
 const houghtonFlights=Object.values(houghtonApproaches);
@@ -223,6 +224,7 @@ function foundersRailTopAt(ground,x,z){
 // A player descending onto a rail or coping can land at its top. A walker
 // approaching its side still has to clear the full height before entering.
 export function stairGuardTop(ground,x,z){
+  if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
   if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
   return jewettStairGuardTop(x,z);
@@ -335,10 +337,13 @@ export function addCampusStairs(batch,ground) {
         const al=vertex(s,-half,t0),ar=vertex(s,half,t0),bl=vertex(end,-half,t1),br=vertex(end,half,t1);
         batch.quad(al,ar,br,bl,upperJewett?'#797873':p.surface);
         if(steps){
-          const lowL=vertex(s,-half,t),lowR=vertex(s,half,t);
+          // One riser joins neighbouring tread centres. Only the last tread
+          // needs a second face where it meets the landing.
+          const previous=j?(j-.5)/n:t;
+          const lowL=vertex(s,-half,previous),lowR=vertex(s,half,previous);
           batch.quad(lowL,al,ar,lowR,upperJewett?'#62625e':p.sides);
           const highL=vertex(end,-half,u),highR=vertex(end,half,u);
-          batch.quad(bl,highL,highR,br,upperJewett?'#62625e':p.sides);
+          if(j===n-1)batch.quad(bl,highL,highR,br,upperJewett?'#62625e':p.sides);
           if(p===foundersTerraceStair||p===foundersTerraceDoorStair){
             // A shallow pale edge on the visible riser stays legible from
             // the south path, where the horizontal nosing is foreshortened.

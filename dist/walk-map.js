@@ -1,3 +1,4 @@
+import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
 import {cornerStairPlans,cornerTreads} from './quad-corner-porches.js';
 import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
@@ -166,6 +167,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const jewettPaving=[jewettUpperPaving,jewettUpperFlight].map(poly=>feature({poly}));
   const jewettSteps=jewettTreads.map(line=>makePath(line,false)),jewettWalls=jewettCheeks.map(line=>makePath(line,false));
   const towerLakePaving=towerLakePlans.map(poly=>feature({poly}));
+  const chapelWestBounds=feature({poly:houghtonPaving[0]});
+  const chapelStepLines=chapelWestTreads.map(points=>makePath(points,false));
+  const chapelRailLine=makePath(chapelWestRail,false);
   const towerLakeStepLines=towerLakeTreads.map(points=>makePath(points,false));
   const towerLakeRailLines=towerLakeRails.map(points=>makePath(points,false));
   const zetaSteps=zetaTreadLines.map(points=>makePath(points,false));
@@ -422,6 +426,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of foundersTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.14;
       for(const line of foundersRails)ctx.stroke(line);
+    }
+    if(visible(chapelWestBounds)){
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.13;for(const line of chapelStepLines)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.14;ctx.stroke(chapelRailLine);
     }
     if(jewettPaving.some(visible)){
       ctx.fillStyle=p.road;for(const f of jewettPaving)ctx.fill(f.path);
