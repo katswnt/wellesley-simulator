@@ -7,7 +7,7 @@ import {lowestGround} from './landscape-kit.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
 import {weaverEntry} from './weaver-entry-site.js';
-import {createSlaterEntry,slaterEntry} from './slater-entry-site.js';
+import {createSlaterEntry,slaterEntry,slaterColumns} from './slater-entry-site.js';
 
 const cream='#e4ded0', warmWhite='#d9d9c9', slate='#797c80', timber='#715746', brick='#ad7566';
 const active=new Map([[63,'slater'],[69,'weaver'],[77,'simpson']]);
@@ -118,9 +118,8 @@ function slater(f,i,y,top,entry){
   }
   f.box(x-1.31,x+1.31,floor+3.60,floor+3.74,.048,.18,porchWhite);
   f.box(x-1.40,x+1.40,floor+3.73,floor+3.82,.040,.204,porchWhite);
-  for(const d of [.43,1.67])for(const side of [-1,1]){
-    const c=x+side*(d>1?2.05:1.63);
-    column(f,c,d,floor,header-.16,.256,porchWhite);
+  for(const {s:c,d,radius} of slaterColumns){
+    column(f,c,d,floor,header-.16,radius,porchWhite);
     f.box(c-.30,c+.30,header-.42,header-.33,d-.30,d+.30,moulding);
     f.box(c-.35,c+.35,header-.34,header-.26,d-.35,d+.35,porchWhite);
   }

@@ -20,7 +20,8 @@ const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
 
 // Every exterior draws through Batch. Each triangle is tagged with the footprint
 // buildCampus was on when it was drawn and, sampled, the module that drew it.
-export function build(){
+// ground is what the buildings are seated on: the source grid here, the carved lawn in tools/audit-drawn-floors.mjs.
+export function build(ground=terrain){
   const previous=globalThis.document,paint=new Proxy({},{get:()=>()=>paint});
   globalThis.document={createElement:()=>({getContext:()=>paint})};
   const {appendTriangle,quad,mesh}=Batch.prototype,made=[],drawnBy=new Map();
@@ -41,8 +42,8 @@ export function build(){
   const list=[...geo.buildings],scene=new T.Scene();
   list.entries=function*(){for(let i=0;i<list.length;i++){current=i;yield [i,list[i]];}current=-1;};
   try{
-    cleanSurveys(geo.buildings,terrain);
-    buildCampus(scene,{...geo,buildings:list},terrain);
+    cleanSurveys(geo.buildings,ground);
+    buildCampus(scene,{...geo,buildings:list},ground);
   }finally{Object.assign(Batch.prototype,{appendTriangle,quad,mesh});globalThis.document=previous;}
   scene.updateMatrixWorld(true);
   // buildCampus meshes its shared batches last, in a fixed order around the town massing.
