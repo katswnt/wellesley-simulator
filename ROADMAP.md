@@ -210,7 +210,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### People and animals
 
-- [ ] Multiplayer: visitors see one another on campus. A live count of visitors is on `main` (#61, `dist/visitor-count.js`). Seeing other visitors is being built on the local branch `wip/visitors`, as one shared room on Cloudflare; it is on neither `main` nor the preview. The earlier peer-to-peer spike at `e1fa3e9` exposed visitors' addresses and is not to be reused. The earlier copied implementation was removed in December 2026.
+- [ ] Multiplayer: visitors see one another on campus. On the preview, awaiting review: other visitors walk as explorers through one shared room on Cloudflare (`visitors-worker/`), with the live count from that room, a wave, and an optional name above each explorer, checked on the page and again in the room by `dist/visitor-names.js`. Nothing personal is stored; a name lives only as long as its connection. The earlier peer-to-peer spike at `e1fa3e9` exposed visitors' addresses and is not to be reused.
 - [ ] Professors and other students on campus.
 - [ ] Townies among them, who shout at the explorer for running past.
 - [x] More flora and fauna. Wildlife is live (`dist/wildlife-rules.js`): Canada geese, mute swans, mallards, a great blue heron, gray squirrels, robins, a red-tailed hawk, cottontails, wild turkeys, fireflies and frogs (heard, not seen), each by hour and season. More planting is under Grounds.

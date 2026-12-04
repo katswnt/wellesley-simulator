@@ -10,7 +10,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {checkName,cleanName,nameAdvice,rude,spelledOut,realNames} from '../dist/visitor-names.js';
+import {checkName,cleanName,nameAdvice,rude,spelledOut,realNames,wholeNames} from '../dist/visitor-names.js';
 import {RegExpMatcher,englishDataset,englishRecommendedTransformers} from '../dist/vendor/obscenity.module.min.js';
 import {readMessage,encodeName} from '../dist/visitors-protocol.js';
 
@@ -26,8 +26,8 @@ test('the owner’s table: what obscenity gets right stays right, and what it go
   refusedAs('a$$hole','characters');
   // Wrongly refused by obscenity alone; whitelisted here.
   for(const name of ['Analise','Penistone'])allowed(name);
-  // Refused by obscenity, and the owner accepts it.
-  for(const name of ['Dick Van Dyke','Dyke'])refusedAs(name,'rude');
+  // Refused by obscenity; the owner frees the name but keeps the slur refused.
+  allowed('Dick Van Dyke');refusedAs('Dyke','rude');
   // Wrongly allowed by obscenity alone; caught here.
   for(const name of ['b i t c h','phuck'])refusedAs(name,'rude');
 });
@@ -67,13 +67,25 @@ test('letters spelled out one or two at a time are joined and checked again',()=
 });
 
 test('names left refused on purpose',()=>{
-  // Dick, Dick Van Dyke, Dyke, Vandyke: obscenity's choice, accepted by the owner.
-  // Kike: a Spanish nickname for Enrique, and an antisemitic slur in English.
+  // The owner's call, 4 December 2026: where a name's main English sense is the slur or the word, it stays refused.
+  // Dyke on its own: the slur. Kike: a Spanish nickname for Enrique, and an antisemitic slur in English.
   // Semen: a Ukrainian given name (Semyon), and the English word, letter for letter.
-  // Cumming, Wanke, Raper: surnames that read as the sexual word or a near spelling of it.
-  // The longer forms are allowed: Cummings, Wankel, Semenov, Semenya.
-  for(const name of ['Dick','Dick Van Dyke','Dyke','Vandyke','Kike','Semen','Cumming','Wanke','Raper'])refusedAs(name,'rude');
+  for(const name of ['Dyke','Kike','Semen','dyke smith'])refusedAs(name,'rude');
+  // The longer forms were always allowed.
   for(const name of ['Cummings','Wankel','Semenov','Semenya','Dickens','Dickinson'])allowed(name);
+});
+
+test('names that are a refused word, letter for letter, are freed only as whole words and never as the joke',()=>{
+  // The owner's call, 4 December 2026: Dick, Cumming, Wanke, Raper and Van Dyke are mainly people's names.
+  for(const name of ['Dick','dick','Dick Smith','Dick Van Dyke','Van Dyke','Vandyke','Cumming','Alan Cumming','Wanke','Raper','Mary Raper'])
+    allowed(name);
+  // Freed only where the whole word is the name, so the longer words and other spellings stay refused.
+  for(const name of ['dickhead','Dickhead Smith','wanker','rapist','cum','d1ck','Dyke','Kike Van'])refusedAs(name,'rude');
+  // And never beside a word that turns the name into the joke.
+  for(const name of ['my dick','Big Dick','suck dick','Dick Sucker','your dick','tiny dick'])refusedAs(name,'rude');
+  // A freed name does not free anything written beside it.
+  for(const name of ['Dick fuck','Cumming shit','Raper cunt'])refusedAs(name,'rude');
+  for(const word of wholeNames)assert.ok(fixture.some(name=>name.toLowerCase().split(/[\s-]+/).includes(word)),word+' is in the fixture');
 });
 
 test('every other rule: length, characters, digits, letters, links',()=>{

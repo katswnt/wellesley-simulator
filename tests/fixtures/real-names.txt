@@ -254,3 +254,10 @@ Pornprapa
 Pornsiri
 Pakistan
 Slutsk
+# Names that are a refused word letter for letter, freed as whole words (owner, 4 December 2026)
+Dick
+Dick Van Dyke
+Vandyke
+Alan Cumming
+Wanke
+Raper

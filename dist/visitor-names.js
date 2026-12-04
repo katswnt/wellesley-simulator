@@ -103,8 +103,28 @@ export function spelledOut(name){
   if(run)out.push(run);
   return out.join(' ');
 }
+// Real names that are, letter for letter, a word obscenity refuses. These are freed only as a whole
+// word of their own ("Dick", "Alan Cumming", "Dick Van Dyke"), never inside a longer word: obscenity's
+// whitelist would free "dick" inside "dickhead" too. Dyke is freed only straight after "Van".
+// Dyke on its own, Kike and Semen stay refused: their main English sense is the slur or the word.
+export const wholeNames=new Set(['dick','cumming','wanke','raper','vandyke']);
+// Beside a freed name, these make it the joke rather than the name: "my dick", "big dick".
+const jokeWords=new Set(['my','your','his','her','big','huge','small','tiny','little','long','hard','fat',
+  'suck','sucks','sucker','sucking','eat','eats','lick','licks','pull','pulls','show','shows']);
+const wordPattern=/[^\s'’\-.‌‍]+/gu;
+function freedAsName(name,found){
+  const words=[...name.matchAll(wordPattern)].map(w=>({start:w.index,end:w.index+w[0].length,word:w[0].toLowerCase()}));
+  const freed=found.every(match=>{
+    const at=words.findIndex(w=>w.start<=match.startIndex&&match.endIndex<w.end);
+    if(at<0)return false;
+    const {word}=words[at];
+    return wholeNames.has(word)||(word==='dyke'&&words[at-1]?.word==='van');
+  });
+  return freed&&!words.some(w=>jokeWords.has(w.word));
+}
 export function rude(name){
-  if(matcher.hasMatch(name))return true;
+  const found=matcher.getAllMatches(name);
+  if(found.length&&!freedAsName(name,found))return true;
   const joined=spelledOut(name);
   return joined!==name&&matcher.hasMatch(joined);
 }
