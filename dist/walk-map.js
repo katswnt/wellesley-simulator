@@ -159,6 +159,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const ridgewayRailLines=ridgewayRails.map(points=>makePath(points,false));
   const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
   const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
+  const cedarPorch=feature({poly:cedarPorchPlan});
+  const cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
   const quadForecourts=quadForecourtPlans.map(poly=>feature({poly}));
   const quadStairs=[beebeStairPlan,shaferStairPlan].map(poly=>feature({poly}));
   const quadTreads=[...beebeTreadLines,...shaferTreadLines].map(points=>makePath(points,false));
