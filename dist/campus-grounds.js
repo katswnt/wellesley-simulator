@@ -11,7 +11,8 @@ import {addValleyPlanting} from './valley-planting.js';
 import {wangApproachHeight} from './campus-passages.js';
 import {addButlerDocks} from './butler-docks.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
-import {quadResidenceWalks} from './quad-plan.js';
+import {addQuadForecourts,quadForecourtHeight} from './quad-forecourts.js';
+import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
@@ -104,6 +105,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
+        const shaferApron=p===shaferQuadWalk?quadForecourtHeight(x,z):null;
+        if(shaferApron!==null)return [x,shaferApron-.01,z];
         const onChapel=onHoughtonPaving(x,z);
         const onJewett=onJewettLanding(x,z);
         // Ridgeway’s separate paved approach tapers into the existing road surface.
@@ -209,6 +212,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const lots=parkingFaces((x,z)=>x>630&&x<637&&z>282&&z<288?landHeight(x,z):hAt(x,z),hasPaving);
   for(const face of lots.faces){highways.tri(...face,parkingColor);surface.triangle(...face);}
   for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
+  addQuadForecourts(paint,surface,landHeight);
   addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
   addChapelWestRail(paint);

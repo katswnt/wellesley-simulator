@@ -120,10 +120,11 @@ test('the canted Beebe bay faces the court and only closes the glass projection 
     ray.set(new Vector3(-201,y,z),new Vector3(-1,0,0));
     return ray.intersectObjects(scene.children,false)[0];
   };
-  const center=hit(47.25,-202.40),north=hit(47.25,-204.48),south=hit(47.25,-199.60);
+  const center=hit(50.25,-202.40),north=hit(50.25,-204.48),south=hit(50.25,-199.60);
   for(const h of [center,north,south])assert.equal(h?.object.name,'plainWindows','three glazed faces');
   assert.ok(center.point.x>north.point.x+.30&&center.point.x>south.point.x+.22,'canted returns project behind central glass');
-  assert.equal(hit(46.15,-202.4).object.name,'trim');
+  assert.equal(hit(49.02,-202.4).object.name,'trim','paneled base above the paved grade');
+  assert.equal(hit(51.92,-202.4).object.name,'trim','cap at the pale first-storey belt');
 });
 
 test('the Beebe cartouche and divided fanlight clear the brickwork above its walkable front steps',async()=>{

@@ -1,4 +1,5 @@
 import {houghtonWestStair,chapelWestRailTop} from './houghton-west-stair.js';
+import {quadForecourtHeight} from './quad-forecourts.js';
 import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
 import {shaferQuadEntrance,shaferWall} from './quad-plan.js';
 import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
@@ -139,9 +140,10 @@ export const foundersTerraceLawn=[[-15.2,77.7],[-23,74.3],[-38.5,68.5],[-39,71.3
 export const foundersTerraceLawnHeight=(x,z)=>contains(foundersTerraceLawn,x,z)?43.64:null;
 // The alumni photograph shows a short buff-stone stair between two handrails.
 // The relative rise and tread lengths are estimated against the double door.
-campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
-  [-.1,48.89,0],[.55,48.89,0],[1.55,48.44,3],[1.90,null,0]
-],{surface:'#c6bba7',sides:'#a39784'}));
+export const beebeQuadStair=flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
+  [-.1,48.89-.025,0],[.66,48.89-.025,0],[1.55,48.44,3],[1.90,null,0]
+],{cut:true,surface:'#c6bba7',sides:'#a39784'});
+campusStairs.push(beebeQuadStair);
 
 // The College's west elevation shows three pale steps to the arched Shafer door.
 export const shaferQuadStair=flight('Shafer Quad doorway',shaferWall,shaferQuadEntrance.door[1],-1,0,shaferStairWidth,[
@@ -181,6 +183,13 @@ export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
 });
 const shaferPlanPoint=(distance,side)=>point(shaferQuadStair,distance,side*shaferStairWidth/2);
 export const shaferStairPlan=[shaferPlanPoint(0,-1),shaferPlanPoint(2.1,-1),shaferPlanPoint(2.1,1),shaferPlanPoint(0,1)];
+const beebePlanPoint=(s,side)=>point(beebeQuadStair,s,side*beebeQuadStair.width/2);
+export const beebeStairPlan=[beebePlanPoint(-.1,-1),beebePlanPoint(1.9,-1),beebePlanPoint(1.9,1),beebePlanPoint(-.1,1)];
+const [,[beebeHead],[beebeFoot,,beebeRises]]=beebeQuadStair.rows;
+export const beebeTreadLines=Array.from({length:beebeRises+1},(_,i)=>{
+  const d=beebeHead+(beebeFoot-beebeHead)*i/beebeRises;
+  return [beebePlanPoint(d,-1),beebePlanPoint(d,1)];
+});
 export const shaferTreadLines=[.53,.53+1/3,.53+2/3,1.53].map(d=>[shaferPlanPoint(d,-1),shaferPlanPoint(d,1)]);
 export const foundersTerraceStairPlan=(()=>{
   const p=foundersTerraceStair,w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
@@ -276,7 +285,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===cedarPorchStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===cedarPorchStair||p===beebeQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -290,6 +299,11 @@ export function campusStairHeight(ground,x,z) {
     return g>=f?a*(1-g)+b*(g-f)+c*f:a*(1-f)+c*g+d*(f-g);
   }
   return h+(elevation(p,hi,v,ground)-h)*fraction;
+}
+
+export function campusStairOrForecourtHeight(ground,x,z) {
+  const forecourt=quadForecourtHeight(x,z);
+  return forecourt===null||campusStairPaving(x,z)?campusStairHeight(ground,x,z):forecourt;
 }
 
 // The 15 m terrain DEM bridges over the recessed Jewett court. The surveyed

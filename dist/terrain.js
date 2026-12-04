@@ -1,3 +1,4 @@
+import {gradeQuadForecourts} from './quad-forecourts.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
@@ -376,6 +377,7 @@ export function buildTerrain(scene,geo) {
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
   gradeCheeverApproach(grid);
+  gradeQuadForecourts(grid);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the

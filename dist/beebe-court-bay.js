@@ -1,6 +1,6 @@
 // The east-facing canted bay between Beebe's two lawn-side turret shafts.
-// Its outline follows the public 2018 first-floor drawing, aligned to the
-// 2021 low-sill return band at 46.2 m. Cap and moulding depths are estimates.
+// The 2018 floor plan locates the projection. In the College's Quad photo the
+// cap meets the pale first-storey belt and the paneled apron meets the forecourt.
 const front=[[-214.23,-205.12],[-212.86,-203.91],[-212.57,-200.15],[-213.98,-198.86]];
 
 export function beebeBayFootprint(poly){
@@ -15,7 +15,7 @@ export function beebeBayFootprint(poly){
 }
 
 export function addBeebeCourtBay(along,{trim,plainWindows},groundHeight){
-  const sill=46.2,top=49.52,base=Math.min(...front.map(p=>groundHeight(...p)))-.25;
+  const sill=49.10,top=51.91,base=Math.min(...front.map(p=>groundHeight(...p)))-.25;
   const stone='#cbbc9d',lip='#e1d7bb',frame='#c7c1a8';
   for(let i=0;i<3;i++){
     const [f,len]=along(front[i],front[i+1]),lights=i===1?4:1;
