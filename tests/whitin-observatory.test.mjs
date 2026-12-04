@@ -7,7 +7,11 @@ import {buildWhitinDome} from '../dist/whitin-domes.js';
 import {roomBuilder} from '../dist/indoor-kit.js';
 import {addWhitinObservatory} from '../dist/whitin-exterior.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
-import {sampleGrid} from '../dist/swimming.js';
+import {buildWaterQuery,sampleGrid} from '../dist/swimming.js';
+import {carveGround} from '../dist/terrain.js';
+import {campusCollision} from '../dist/world.js';
+import {nearestPortal} from '../dist/room-directory.js';
+import {createWhitinWestEntry,whitinWestBands,whitinWestPoint,whitinWestSteps} from '../dist/whitin-west-entry.js';
 import {exteriorLookouts,portraitLookouts} from '../dist/exterior-lookouts.js';
 
 test('both south lookout compositions fit the three dome silhouettes on their walking screens',()=>{
@@ -102,4 +106,42 @@ test('a visitor can pass between the instruments and drum, beneath a real cut in
     const ray=new T.Raycaster(origin,centroid.sub(origin).normalize());
     assert.equal(ray.intersectObjects([sky,shell])[0]?.object,sky);
   }
+});
+
+test('Whitin’s recessed west doorstep has matching treads and stops at its closed leaf',()=>{
+  const b=geo.buildings[73],scene=new T.Scene();
+  const {grid}=carveGround(geo.dem,buildWaterQuery(geo));
+  const ground=(x,z)=>sampleGrid(grid,x,z);
+  const entry=createWhitinWestEntry(ground),collision=campusCollision(ground);
+  const paint=new Proxy({},{get:()=>()=>paint}),doc=globalThis.document;
+  try{
+    globalThis.document={createElement:()=>({getContext:()=>paint})};
+    addWhitinObservatory(scene,b,ground);
+  }finally{globalThis.document=doc;}
+  const stone=scene.children.find(mesh=>mesh.name.includes('marble wings'));
+  const down=new T.Vector3(0,-1,0);
+  for(const [d,y] of [[1.6,entry.apronHeight(0,1.6)],
+    ...whitinWestBands.map(({start,end,rises})=>[(start+end)/2,entry.base+rises*whitinWestSteps.rise])]){
+    for(const s of [-.48,0,.48]){
+      const [x,z]=whitinWestPoint(s,d),height=collision.hAt(x,z);
+      const hit=new T.Raycaster(new T.Vector3(x,height+.10,z),down).intersectObject(stone)[0];
+      assert.ok(hit&&Math.abs(hit.point.y-height)<.012,`paving and tread face at s=${s}, d=${d} match the walk floor (rendered ${hit?.point.y}, floor ${height})`);
+      if(d<1.5)assert.equal(height,y);
+      assert.ok(collision.canTraverse(x,z,height));
+    }
+  }
+  const [x,z]=whitinWestPoint(0,2),[a,c]=whitinWestPoint();
+  const wallHit=new T.Raycaster(new T.Vector3(x,entry.sill+1.25,z),new T.Vector3(a-x,0,c-z).normalize()).intersectObject(stone)[0];
+  assert.ok(wallHit.distance>2.48&&wallHit.distance<2.59,'leaf is behind the wall plane');
+  assert.ok(collision.canTraverse(...whitinWestPoint(0,-.23),entry.sill),'the threshold is reachable');
+  assert.ok(!collision.canTraverse(...whitinWestPoint(0,-.38),entry.sill),'the closed leaf blocks passage');
+  assert.ok(!collision.canTraverse(...whitinWestPoint(1.4,-.10),entry.sill),'the bay has solid jambs');
+  for(const s of [-whitinWestSteps.rail,whitinWestSteps.rail])
+    for(const d of [.11,.63,1.19])assert.ok(!collision.canTraverse(...whitinWestPoint(s,d),entry.base));
+  assert.equal(collision.rooted(...whitinWestPoint(0,1.55),0),true);
+  assert.equal(collision.rooted(...whitinWestPoint(2.0,1.55),0),false,'adjacent greenspace remains available');
+  const departure=nearestPortal(234.51,-200.62);
+  assert.equal(departure.building.id,'whitin-observatory');
+  assert.deepEqual(departure.arrival,[234.51,-200.62]);
+  assert.deepEqual(departure.door,[237.71,-200.64]);
 });
