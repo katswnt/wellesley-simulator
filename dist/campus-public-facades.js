@@ -253,6 +253,18 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
+  // July 2017 campus-side ground view shows an exposed gray foundation
+  // below the clapboards. Height is approximate; basement openings are
+  // omitted because foliage and perspective do not fix their stations.
+  if(edge===5){
+    const sections=Math.ceil(len/2);
+    for(let i=0;i<sections;i++){
+      const a=len*i/sections,b=len*(i+1)/sections;
+      const y=t=>{const p=f.p(t,0);return ground(p[0],p[2]);};
+      const ya=y(a),yb=y(b);
+      trim.quad(f.p(a,ya-.05,.055),f.p(b,yb-.05,.055),f.p(b,yb+.37,.055),f.p(a,ya+.37,.055),'#898982');
+    }
+  }
   const mansard=[3,4,5,6,7].includes(edge),cornice=55.60;
   const eave=s=>{const v=f.p(s,0);return topAt(v[0],v[2],base+5);};
   const sectionCount=Math.max(1,Math.ceil(len/2.3));
