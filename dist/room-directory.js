@@ -3,13 +3,14 @@ import {visitorRooms} from './additional-visitor-rooms.js';
 import {campusRooms} from './campus-rooms.js';
 import {buildingStudies} from './building-studies.js';
 import {exteriorViews} from './exterior-views.js';
-import {roomBuildings} from './room-buildings.js';
+import {roomBuildingById,roomBuildings} from './room-buildings.js';
 import {academicRooms} from './room-catalog.js';
 import {residenceRooms} from './residence-rooms.js';
 import {gardenRooms} from './garden-rooms.js';
 import {societyRooms} from './society-rooms.js';
 import {interiorsOpen} from './release.js';
-export {nearbyAlumnaeNorthDrive} from './alumnae-north-site.js';
+import {nearbyAlumnaeNorthDrive} from './alumnae-north-site.js';
+import {shakespearePaving} from './shakespeare-porch-site.js';
 
 const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const byName=(a,b)=>collator.compare(a.name,b.name);
@@ -21,6 +22,11 @@ for(const room of [...academicRooms,...residenceRooms,...gardenRooms,...societyR
 for(const group of roomGroups.values())group.sort((a,b)=>Number(!!b.preferredEntry)-Number(!!a.preferredEntry)||byName(a,b));
 export const buildings=roomBuildings.filter(b=>roomGroups.has(b.id)).sort(byName);
 export const roomsIn=id=>roomGroups.get(id)||[];
+export function exteriorApproachAt(x,z){
+  if(shakespearePaving(x,z))return roomBuildingById.get('shakespeare-house');
+  return nearbyAlumnaeNorthDrive(x,z);
+}
+
 
 // When the visitor actually walks across a threshold, start in a documented
 // shared room where one is available. The room chooser retains its own order.

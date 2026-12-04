@@ -6,6 +6,7 @@ import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addSocietyExterior} from '../dist/society-exteriors.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
+import {exteriorApproachAt} from '../dist/room-directory.js';
 import {campusCollision} from '../dist/world.js';
 import {
   createShakespearePorch, shakespeareEast, shakespeareFoot, shakespearePaving, shakespearePoint,
@@ -96,6 +97,9 @@ test('Shakespeare House has a continuous brick walk and two supported treads at 
     }
   }
   const [grassX,grassZ]=shakespearePoint(12.7,14.9);
+  assert.equal(exteriorApproachAt(...shakespearePoint(12.8,12.7))?.id,'shakespeare-house');
+  assert.equal(exteriorApproachAt(...shakespearePoint(17.3,10.3))?.id,'shakespeare-house');
+  assert.equal(exteriorApproachAt(grassX,grassZ),null);
   assert.equal(shakespearePaving(grassX,grassZ),false);
   assert.equal(walk.hAt(grassX,grassZ),ground(grassX,grassZ));
   const [wallX,wallZ]=shakespearePoint(17.30,9.6);

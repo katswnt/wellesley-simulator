@@ -271,7 +271,7 @@ function stateUpdate(state){
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
   const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:null;
-  const place=(waterAction&&state.waterName)||approachName||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||roomDirectory?.nearbyAlumnaeNorthDrive(state.x,state.z)?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
+  const place=(waterAction&&state.waterName)||approachName||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||roomDirectory?.exteriorApproachAt(state.x,state.z)?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
