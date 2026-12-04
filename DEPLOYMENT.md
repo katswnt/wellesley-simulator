@@ -28,6 +28,33 @@ vercel install upstash/upstash-kv --name wellesley-simulator-visitors --billing-
 
 The local preview server has no Functions, so the count never appears on `localhost`. The tests in [visitor-count.test.mjs](tests/visitor-count.test.mjs) cover the Function and the page against a stand-in for Redis.
 
+## Other visitors
+
+Other people walking the campus at the same moment appear as explorers in their own outfits, on foot, on the bicycle or swimming. It is off, with the Menu control hidden and no request made, while `visitorsAddress` in `dist/visitors-config.js` is empty.
+
+- **Where.** A Cloudflare Worker named `campus-visitors` on the free plan, in [visitors-worker/](visitors-worker/), with one SQLite-backed Durable Object that is the single room for the whole campus. It is not part of the Vercel build: `tools/build.mjs` bundles only `dist/`.
+- **What is sent.** Only while the page is in the campus and someone else is there: fourteen numbers per update. Position, height, heading and speed, whether the explorer is on foot, riding, swimming or away (indoors, on the title screen or the atlas), the seven outfit colours, and one number for build, clothes, hair style and backpack. A visitor alone sends nothing. With company, a visitor sends twice a second while moving, one last state on stopping, and nothing while standing still. The room gives each connection a random six-letter id, relays each state to the others and tells everyone how many are connected.
+- **What is not sent or kept.** No name, no chat, no text of any kind. The room stores nothing about a visitor: each connection's last state lives in memory on that connection and goes when it closes. The only thing written to storage is the day's message count. The Worker writes no logs, and `observability` is off in its config. Unlike the old peer-to-peer prototype, visitors never connect to each other, so nobody's network address reaches anyone else.
+- **Rules the room enforces.** An upgrade is accepted only from this site's production origin, this project's Vercel previews, or, for a Worker running under `wrangler dev`, `localhost`; anything else gets a 403 or 404. An Origin header can be forged outside a browser, so the other rules are what count: a message must be fourteen finite numbers under 200 bytes, positions are clamped to the map, a connection may send a burst of six and then three a second, and one that breaks a rule is closed. The room holds 60 at once and turns the 61st away.
+- **Free plan limits, and how the room stays under them.** The free plan allows 100,000 Durable Object requests a day, reset at 00:00 UTC; every connection and every incoming message is one. The room counts them and holds 5,000 back, so its own budget is 95,000. It tells pages the pace: two updates a second, one a second once a quarter of the budget is left, one every two seconds in the last twentieth, and stop at the budget, when pages disconnect and come back after midnight UTC. The count is kept in memory and written to storage every 200 messages and when a connection closes, well under the 100,000 rows a day the free plan allows. The sockets use the Hibernation API, so the room is asleep, and uses no duration, whenever nobody is moving. Two people walking for ten minutes cost about 2,400 requests.
+- **When it fails.** A refused, dropped or stopped connection makes the others fade, and the walk carries on. The page tries again after 30 seconds, then doubles the wait up to 30 minutes; a full room waits 10 minutes. A visitor can turn **Other visitors** off in the Menu, which closes the connection; the choice is kept in the browser like the other Menu choices.
+
+To run it locally, with no account:
+
+```sh
+cd visitors-worker && npm install && npx wrangler dev --port 8787
+```
+
+Then set `visitorsAddress` to `ws://127.0.0.1:8787/room` and add `ws://127.0.0.1:8787` to `connect-src` in `dist/index.html` for the session, and do not commit either. The tests in [visitors.test.mjs](tests/visitors.test.mjs) cover the message format, the room, the pace and the page against stand-ins, with no network.
+
+To deploy, with a Workers-only API token in the environment:
+
+```sh
+cd visitors-worker && npx wrangler deploy
+```
+
+The account needs a `workers.dev` subdomain first; its name is public, so the owner chooses it. Then set `visitorsAddress` to `wss://campus-visitors.<subdomain>.workers.dev/room`, and add `wss://campus-visitors.<subdomain>.workers.dev` to `connect-src` in both `vercel.json` and `dist/index.html`. The test checks the two policies list exactly the configured room and nothing else new.
+
 ## Before every deploy
 
 Two checks stand between a change and the public site.
