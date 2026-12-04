@@ -1,3 +1,4 @@
+import {childrensCenterPierBarrier} from './childrens-center-porch-site.js';
 import {seasonLook} from './season.js';
 import {iceMargin} from './lake-ice.js';
 import {mapCanopy,walkingSeason} from './walk-map-season.js';
@@ -280,7 +281,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz,feet=-Infinity){
-    if(feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet)||lakeHouseEastGuard(px,pz,feet)||instead.guard(px,pz,feet)||whitinWest.guard(px,pz,feet))return false;
+    if(childrensCenterPierBarrier(px,pz,.3)||feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet)||lakeHouseEastGuard(px,pz,feet)||instead.guard(px,pz,feet)||whitinWest.guard(px,pz,feet))return false;
     if(wangNorthGuard(px,pz)||wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&

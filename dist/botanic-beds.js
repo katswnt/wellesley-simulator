@@ -89,6 +89,10 @@ export const approachBeds=plantingBeds({
     ['rhododendron',-27.5,84.6,4.9,1.6,19]
   ],
   // Rounded masses frame the photographed steps; species are not resolved.
+  'Wellesley Community Children’s Center':[
+    ['leafyShrub',526.9,-199.2,1.1,.8,0],
+    ['leafyShrub',537.4,-199.2,1.1,.8,0]
+  ],
   'Child Study Center':[
     ['leafyShrub',...studyPoint(-1.5,1.7),1.1,.9,0],
     ['leafyShrub',...studyPoint(2*studyMid+1.5,1.7),1.1,.9,0]

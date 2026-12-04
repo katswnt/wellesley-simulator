@@ -1,3 +1,4 @@
+import {addChildrensCenterPorch} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
 import {addStudyEntry} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
@@ -619,6 +620,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
+      if(kind==='children'&&(i===22||i===23))continue;
       if(kind==='plant'&&plantServiceWall(f,i,ground,eaves,trim))continue;
       if(kind==='continuing'){
         const rect=(_batch,l,r,lo,hi,tone,d)=>f.rect(l,r,lo,hi,tone,d);
@@ -651,6 +653,9 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
         if(h>.55)sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
       }
+    }
+    if(kind==='children'){
+      addChildrensCenterPorch(trim,ground);
     }
     if(kind==='plant')addPlantYard(bricks,trim,ground);
     if(kind==='garage')garagePocket(trim,ground);
