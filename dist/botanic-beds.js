@@ -1,3 +1,4 @@
+import {chapelDellPlanting} from './chapel-dell-site.js';
 import {studyPoint,studyMid} from './child-study-entry-site.js';
 import {continuingEducationPoint} from './continuing-education-site.js';
 import {ridgewayEntry,ridgewayPoint} from './ridgeway-entry-site.js';
@@ -164,5 +165,14 @@ export const approachBeds=plantingBeds({
   'Distribution Center': [
     ['leafyShrub',...distributionFrontPoint(6.8,.8),1.25,.58,-14],
     ['leafyShrub',...distributionFrontPoint(14,.55),3.8,.34,-14]
+  ],
+  // The two 2017 views locate a mulched inside wedge and a lower bed
+  // below the projecting crown. Keep the grass shoulder beside the lane.
+  [chapelDellPlanting]: [
+    ['leafyShrub',13.35,107.1,2.35,3.15,25],
+    ['floweringShrub',14.45,105.15,1.04,2.28,8],
+    ['strappyLeaves',15.0,109.55,.83,1.85,-36],
+    ['leafyShrub',20.1,106.45,1.65,1.76,10],
+    ['strappyLeaves',19.21,110.26,1.05,1.72,21]
   ],
 });

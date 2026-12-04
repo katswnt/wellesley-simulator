@@ -1,3 +1,4 @@
+import {chapelDellBlend,chapelDellPaving,chapelDellTree} from './chapel-dell-site.js';
 import {alumnaeNorthPlanting} from './alumnae-north-site.js';
 import {addChildrensWalk,isChildrensWalkEnd} from './childrens-center-porch-site.js';
 import {hayTerraceTrees} from './hay-amphitheater.js';
@@ -129,6 +130,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       }
       if(harrisSteps)continue;
       const westSteps=foundersWestRibbon(a,b);
+      const dellPaving=chapelDellPaving(p,a,b),flagstone=dellPaving?.flagstone;
       if(p.osmWay===clubBridgeWay){
         if(i===1)addClubCrossing(walks,clubMasonry,surface,hAt);
         continue;
@@ -153,7 +155,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const onBank=bankTrail&&Math.max(a[0],b[0])>-341&&Math.min(a[0],b[0])< -278;
       const fineWalk=onBank||valleyFootway;
-      const spacing=boardwalk?.235:westSteps||meetsStair?.4:schneiderWalk?.75:fineWalk?1:gardenWalk?1.55:4;
+      const spacing=flagstone&&Math.max(a[1],b[1])>=105.7?.72:boardwalk?.235:westSteps||meetsStair?.4:schneiderWalk?.75:fineWalk?1:gardenWalk?1.55:4;
       const n=Math.max(1,Math.ceil(len/spacing));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n;
@@ -202,7 +204,12 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         }
         const h0=halfAt(a,b,t,len),h1=halfAt(a,b,u,len);
         const dirt=onBank&&bankTrail==='lower';
-        const treadColor=dirt?surfaceLooks.unpaved.color:color,edgeColor=dirt?surfaceLooks.unpaved.edge:look.edge;
+        const dellShade=dellPaving?chapelDellBlend(midX,midZ):0;
+        let treadColor=dirt?surfaceLooks.unpaved.color:color,edgeColor=dirt?surfaceLooks.unpaved.edge:look.edge;
+        if(dellShade){
+          treadColor=new T.Color(treadColor).lerp(new T.Color(dellPaving.top),dellShade);
+          edgeColor=new T.Color(edgeColor).lerp(new T.Color(dellPaving.edge),dellShade);
+        }
         const treadBatch=dirt?trails:batch;
         if(fineWalk){
           ribbon(treadBatch,-h0,0,dy,dy,treadColor,false,-h1,0);
@@ -213,6 +220,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
             const s0=distance+len*t+side*7,s1=distance+len*u+side*7;
             ribbon(treadBatch,side*h0,side*(h0+verge(s0)),dy,0,edgeColor,true,side*h1,side*(h1+verge(s1)));
           }else ribbon(batch,side*h0,side*(h0+kerb),dy-.011,p.bridge?dy-.011:0,look.edge,true,side*h1,side*(h1+kerb));
+        }
+        if(flagstone&&dellShade>.96&&Math.max(a[1],b[1])>=105.7){
+          const gap=.011/len,split=j%2===0?.30:-.39;
+          const end=Math.min(u,t+gap*2);
+          if(j>0||i>1)paint.quad(cross(t,-h0,dy+.005),cross(t,h0,dy+.005),
+            cross(end,h0,dy+.005),cross(end,-h0,dy+.005),'#777d79');
+          paint.quad(cross(t,split-.009,dy+.004),cross(t,split+.009,dy+.004),
+            cross(u,split+.009,dy+.004),cross(u,split-.009,dy+.004),'#777d79');
         }
         if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){
           const jointHeight=dy+.005,half=.014/len;
@@ -304,7 +319,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory,...schneiderEntryTrees,...kaoVergeTrees,...beebeRoadTrees];
+  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory,...schneiderEntryTrees,...kaoVergeTrees,...beebeRoadTrees,chapelDellTree];
   const dressDavisClimber=addDavisReturnClimber(scene,hAt);
   for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
@@ -315,8 +330,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // centroid is a second plausible stem anchor that preserves the canopy.
     const davisIsland=davisIslandTrees.includes(tree);
     const keohaneTree=tree===keohaneDoorTree;
-    const fountainTree=tree===longfellowUnderstory,deciduousSiteTree=kaoVergeTrees.includes(tree)||beebeRoadTrees.includes(tree);
-    const mappedStem=keohaneTree||fountainTree||observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||davisIsland;
+    const fountainTree=tree===longfellowUnderstory,deciduousSiteTree=kaoVergeTrees.includes(tree)||beebeRoadTrees.includes(tree)||tree===chapelDellTree;
+    const mappedStem=keohaneTree||fountainTree||observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||tree===chapelDellTree||davisIsland;
     let row=tree;
     if(davisPlazaPaving(x,z)||davisAccessPaving(x,z)||!keohaneTree&&isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
     if(!mappedStem&&nearWalk(x,z,.3)){
