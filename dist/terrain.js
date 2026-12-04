@@ -1,3 +1,5 @@
+import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
+import {gradeQuadForecourts} from './quad-forecourts.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
@@ -8,6 +10,7 @@ import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-a
 import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {gradeAcornsApproach} from './acorns-lakeside-site.js';
+import {lakeHouseEntryBounds,lakeHouseTerrainCut} from './lake-house-entry-site.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
 import {groundTint as seasonTint,setGroundTint} from './season-tint.js';
 
@@ -347,6 +350,21 @@ export function tileLevel(errors,distance) {
   return level;
 }
 
+// A raised patch in the 2 m surface blocks the photographed drive-side view
+// of Cheever House. Join the intact lawn and drive grades on either side.
+function gradeCheeverApproach(grid) {
+  const west=156,east=166,north=1040,south=1050;
+  const {x,z,step,cols,rows,heights}=grid;
+  for(let row=Math.max(0,Math.floor((north-z)/step)+1);row<rows&&z+row*step<south;row++){
+    const station=z+row*step;
+    const low=gridSample(grid,west,station),high=gridSample(grid,east,station);
+    for(let col=Math.max(0,Math.floor((west-x)/step)+1);col<cols&&x+col*step<east;col++){
+      const t=(x+col*step-west)/(east-west),i=row*cols+col;
+      heights[i]=Math.min(heights[i],low+(high-low)*t);
+    }
+  }
+}
+
 export function buildTerrain(scene,geo) {
   const source=geo.dem;
   // The carved grid is filled in below. The water query only needs the ground once it is asked.
@@ -359,6 +377,8 @@ export function buildTerrain(scene,geo) {
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
+  gradeCheeverApproach(grid);
+  gradeQuadForecourts(grid);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
@@ -395,12 +415,13 @@ export function buildTerrain(scene,geo) {
     `);
   };
   const stairLawn=lawnMaterial.clone();
+  const peacePlazaCut=peacePlazaTerrainCut(groundHeight);
   // Survey ground reaches the paving surface at the glazed entrance. Mask it
   // only above the mortar bed on the flat part of the podium.
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -409,7 +430,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);

@@ -1,3 +1,5 @@
+import {houghtonWestStair,chapelWestRailTop} from './houghton-west-stair.js';
+import {quadForecourtHeight} from './quad-forecourts.js';
 import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
 import {shaferQuadEntrance,shaferWall} from './quad-plan.js';
 import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
@@ -69,6 +71,13 @@ campusStairs.push(flight('Wang lower plaza',bendX,bendZ,endX-bendX,endZ-bendZ,2.
   [-1.0,39.21,0],[2.1,39.18,0],[approachLength,null,0]
 ],{surface:'#aaa99d'}));
 campusStairs.push(davisStair);
+// Cedar's assessor photograph shows three shallow steps to the screened
+// porch. The DEM at the door is 45.71 m; the former 45.68 m door was buried.
+// 46.23 m is an estimated porch floor, not a surveyed threshold elevation.
+export const cedarPorchStair=flight('Cedar Lodge porch',635.02993,285.62298,-.61527,-.78832,1.72,[
+  [-.32,46.23,0],[.12,46.23,0],[1.18,45.80,3],[1.85,null,0]
+],{cut:true,surface:'#aaa49a',sides:'#9d796d'});
+campusStairs.push(cedarPorchStair);
 // The 2017 panorama and registered College plan put the long flight at the
 // east edge of Founders Terrace. Class-2 USGS ground returns measure 38.2 m
 // on the lower path, 42.23 m at the stair head, and 42.29 m on its landing.
@@ -97,9 +106,13 @@ campusStairs.push(foundersTerraceTurn,foundersTerraceDoorStair);
 const terraceStations=[[-1.55,84,42.29],[-4,86,42.33],[-15,80,43.60],[-23,77,43.63],[-39,71,43.62],[-50,67,43.60]];
 export const foundersTerraceWalks=terraceStations.slice(1).map(([x,z,y],i)=>{
   const [sx,sz,sy]=terraceStations[i],length=Math.hypot(x-sx,z-sz);
-  return flight('Founders Terrace bluestone walk '+(i+1),sx,sz,x-sx,z-sz,2.7,[
-    [-.42,sy,0],[length+.42,y,0]
-  ],{cut:true,surface:'#a5a6a3',sides:'#858780'});
+  // Finish the western slab against the existing ground over its last two
+  // metres. This is an edge transition, not a new route to the lower Dell.
+  const rows=i===terraceStations.length-2
+    ? [[-.42,sy,0],[length-1.58,sy+(y-sy)*(length-1.16)/(length+.84),0],[length+.42,null,0]]
+    : [[-.42,sy,0],[length+.42,y,0]];
+  return flight('Founders Terrace bluestone walk '+(i+1),sx,sz,x-sx,z-sz,2.7,rows,
+    {cut:true,surface:'#a5a6a3',sides:'#858780'});
 });
 campusStairs.push(...foundersTerraceWalks);
 // The owner's paired winter photographs look from Tower Court toward Lake
@@ -127,9 +140,10 @@ export const foundersTerraceLawn=[[-15.2,77.7],[-23,74.3],[-38.5,68.5],[-39,71.3
 export const foundersTerraceLawnHeight=(x,z)=>contains(foundersTerraceLawn,x,z)?43.64:null;
 // The alumni photograph shows a short buff-stone stair between two handrails.
 // The relative rise and tread lengths are estimated against the double door.
-campusStairs.push(flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
-  [-.1,48.89,0],[.55,48.89,0],[1.55,48.44,3],[1.90,null,0]
-],{surface:'#c6bba7',sides:'#a39784'}));
+export const beebeQuadStair=flight('Beebe Quad doorway',-212.48,-211.7,1,0,2.78,[
+  [-.1,48.89-.025,0],[.66,48.89-.025,0],[1.55,48.44,3],[1.90,null,0]
+],{cut:true,surface:'#c6bba7',sides:'#a39784'});
+campusStairs.push(beebeQuadStair);
 
 // The College's west elevation shows three pale steps to the arched Shafer door.
 export const shaferQuadStair=flight('Shafer Quad doorway',shaferWall,shaferQuadEntrance.door[1],-1,0,shaferStairWidth,[
@@ -140,17 +154,22 @@ campusStairs.push(shaferQuadStair);
 // The broad north landing joins the two ends of the mapped chapel walk.
 // The 2025 state aerial locates the paving. Riser count and levels are estimated
 // from the street photographs and DEM. Outer ends meet the existing paths.
-// The levels were moved to the surveyed 2 m ground with the riser counts kept:
+// The levels use surveyed 2 m ground beside each entrance:
 // each foot is the ground it stands on, and the east landing is the measured
 // terrace before that door (39.9 to 40.0 m).
 export const houghtonApproaches={
-  2:flight('Houghton west entrance',60,187.45,-14.7,-5,4.8,[[-.1,39.35,0],[1.7,39.35,0],[3.4,39.06,2],[4.6,null,0]]),
-  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]]),
+  2:houghtonWestStair,
+  8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]],{cut:true}),
   11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[6.6,null,0]])
 };
 const houghtonFlights=Object.values(houghtonApproaches);
 campusStairs.push(...houghtonFlights);
 const point=(p,s,v)=>[p.x+p.dx*s-p.dz*v,p.z+p.dz*s+p.dx*v];
+export const cedarPorchPlan=[point(cedarPorchStair,-.32,-.86),point(cedarPorchStair,1.85,-.86),
+  point(cedarPorchStair,1.85,.86),point(cedarPorchStair,-.32,.86)];
+export const cedarPorchTreads=Array.from({length:4},(_,i)=>{
+  const s=.12+i*(1.06/3);return [point(cedarPorchStair,s,-.86),point(cedarPorchStair,s,.86)];
+});
 export function onHoughtonPaving(x,z,margin=0){
   if(x<50-margin||x>110+margin||z<163-margin||z>206+margin)return false;
   return houghtonFlights.some(p=>{
@@ -164,6 +183,13 @@ export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
 });
 const shaferPlanPoint=(distance,side)=>point(shaferQuadStair,distance,side*shaferStairWidth/2);
 export const shaferStairPlan=[shaferPlanPoint(0,-1),shaferPlanPoint(2.1,-1),shaferPlanPoint(2.1,1),shaferPlanPoint(0,1)];
+const beebePlanPoint=(s,side)=>point(beebeQuadStair,s,side*beebeQuadStair.width/2);
+export const beebeStairPlan=[beebePlanPoint(-.1,-1),beebePlanPoint(1.9,-1),beebePlanPoint(1.9,1),beebePlanPoint(-.1,1)];
+const [,[beebeHead],[beebeFoot,,beebeRises]]=beebeQuadStair.rows;
+export const beebeTreadLines=Array.from({length:beebeRises+1},(_,i)=>{
+  const d=beebeHead+(beebeFoot-beebeHead)*i/beebeRises;
+  return [beebePlanPoint(d,-1),beebePlanPoint(d,1)];
+});
 export const shaferTreadLines=[.53,.53+1/3,.53+2/3,1.53].map(d=>[shaferPlanPoint(d,-1),shaferPlanPoint(d,1)]);
 export const foundersTerraceStairPlan=(()=>{
   const p=foundersTerraceStair,w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
@@ -219,6 +245,7 @@ function foundersRailTopAt(ground,x,z){
 // A player descending onto a rail or coping can land at its top. A walker
 // approaching its side still has to clear the full height before entering.
 export function stairGuardTop(ground,x,z){
+  if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
   if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
   return jewettStairGuardTop(x,z);
@@ -258,7 +285,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===cedarPorchStair||p===beebeQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);
@@ -272,6 +299,11 @@ export function campusStairHeight(ground,x,z) {
     return g>=f?a*(1-g)+b*(g-f)+c*f:a*(1-f)+c*g+d*(f-g);
   }
   return h+(elevation(p,hi,v,ground)-h)*fraction;
+}
+
+export function campusStairOrForecourtHeight(ground,x,z) {
+  const forecourt=quadForecourtHeight(x,z);
+  return forecourt===null||campusStairPaving(x,z)?campusStairHeight(ground,x,z):forecourt;
 }
 
 // The 15 m terrain DEM bridges over the recessed Jewett court. The surveyed
@@ -331,10 +363,13 @@ export function addCampusStairs(batch,ground) {
         const al=vertex(s,-half,t0),ar=vertex(s,half,t0),bl=vertex(end,-half,t1),br=vertex(end,half,t1);
         batch.quad(al,ar,br,bl,upperJewett?'#797873':p.surface);
         if(steps){
-          const lowL=vertex(s,-half,t),lowR=vertex(s,half,t);
+          // One riser joins neighbouring tread centres. Only the last tread
+          // needs a second face where it meets the landing.
+          const previous=j?(j-.5)/n:t;
+          const lowL=vertex(s,-half,previous),lowR=vertex(s,half,previous);
           batch.quad(lowL,al,ar,lowR,upperJewett?'#62625e':p.sides);
           const highL=vertex(end,-half,u),highR=vertex(end,half,u);
-          batch.quad(bl,highL,highR,br,upperJewett?'#62625e':p.sides);
+          if(j===n-1)batch.quad(bl,highL,highR,br,upperJewett?'#62625e':p.sides);
           if(p===foundersTerraceStair||p===foundersTerraceDoorStair){
             // A shallow pale edge on the visible riser stays legible from
             // the south path, where the horizontal nosing is foreshortened.
