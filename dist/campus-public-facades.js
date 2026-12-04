@@ -13,6 +13,8 @@ import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
+import {addSchneiderEntry} from './schneider-entry-exterior.js';
+import {schneiderEntryStation} from './schneider-entry-site.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
@@ -641,6 +643,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
         const x=(n+.5)*len/count;
         if(kind==='plant'&&i===3&&x<14)continue;
+        if(kind==='music'&&i===7&&j===0&&Math.abs(x-schneiderEntryStation)<2.95)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
@@ -660,6 +663,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
+      addSchneiderEntry(faces[7],trim,ground);
     }
     if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;

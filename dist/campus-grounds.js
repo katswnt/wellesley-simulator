@@ -22,6 +22,7 @@ import {addValleyPlanting} from './valley-planting.js';
 import {wangNorthPaving,wangNorthPlanting} from './wang-north-entry.js';
 import {wangApproachHeight} from './campus-passages.js';
 import {addButlerDocks} from './butler-docks.js';
+import {schneiderEntryWalks,schneiderEntryPlanting,schneiderEntryTrees} from './schneider-entry-site.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
 import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
 import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
@@ -81,9 +82,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
   const facts=pathFactsFor(geo.paths),narrowed=[];
   const inTheWay=(x,z)=>hasPaving(x,z)||onGreenQuadEntry(x,z)||isSolid(x,z,0);
-  for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk]) {
+  for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks]) {
     if(p.points.length<2)continue;
-    const look=pathLook(p,facts.get(p)),harrisSteps=harrisStairRibbon(p);
+    const look=pathLook(p,facts.get(p)),harrisSteps=harrisStairRibbon(p),schneiderWalk=schneiderEntryWalks.includes(p);
     const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
     // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
     const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
@@ -140,7 +141,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const onBank=bankTrail&&Math.max(a[0],b[0])>-341&&Math.min(a[0],b[0])< -278;
       const fineWalk=onBank||valleyFootway;
-      const spacing=boardwalk?.235:westSteps||meetsStair?.4:fineWalk?1:gardenWalk?1.55:4;
+      const spacing=boardwalk?.235:westSteps||meetsStair?.4:schneiderWalk?.75:fineWalk?1:gardenWalk?1.55:4;
       const n=Math.max(1,Math.ceil(len/spacing));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n;
@@ -155,11 +156,12 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const [lw,ln,le,ls]=lakeHouseEntryBounds,reach=width/2+kerb+(u-t)*len/2;
         const atLakeHouse=road&&midX+reach>lw&&midX-reach<le&&midZ+reach>ln&&midZ-reach<ls;
         const atClapp=!p.bridge&&midX>-80&&midX<5&&midZ>137&&midZ<183;
-        // The joined forecourt keeps one height for every walk that enters it.
+        const atSchneider=(schneiderWalk||road&&midX> -20&&midX< -6)&&midZ>224&&midZ<253;
+        // Use one surface where the library forecourt or Schneider walk meets the road.
         const dy=(road?roadLift:walkLift)+(atClapp?0:look.lift);
         const ribbon=(obj,l,r,left,right,c,edge=false,l2=l,r2=r)=>{
           const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r2,right),d=cross(u,l2,left);
-          if(atClapp&&obj!==paint){
+          if((atClapp||atSchneider)&&obj!==paint){
             const priority=edge?0:road?2:1;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
           }else if(chapelJunction||atLakeHouse||westSteps){
@@ -288,7 +290,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory];
+  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory,...schneiderEntryTrees];
   const dressDavisClimber=addDavisReturnClimber(scene,hAt);
   for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
@@ -315,6 +317,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       :addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',
         keohaneTree?(u,v)=>hAt(u,v)+keohanePlanterHeight:hAt,treeParts,treeTops,!keohaneTree&&!fountainTree&&evergreenAt(...site));
     if(fountainTree)dressed.appearance.colors=longfellowUnderstoryFoliage;
+    if(schneiderEntryTrees.includes(tree))dressed.appearance.late=-11;
     for(let i=start;i<clusters.items.length;i++){crownSites.push(site);crownDress[i]={tree:dressed,lobe:i-start};}
     for(let i=farStart;i<distantCrowns.items.length;i++)farDress[i]={tree:dressed,lobe:0};
   }
@@ -327,7 +330,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover,...schneiderEntryPlanting].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);

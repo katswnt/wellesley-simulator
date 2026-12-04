@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../dist/map-data.js';
 import {butlerRoof} from '../dist/butler-roof.js';
-import {Batch} from '../dist/landscape-kit.js';
+import {Batch,foot} from '../dist/landscape-kit.js';
+import * as THREE from '../dist/vendor/three.module.min.js';
+import {schneiderDoor,schneiderArrival,schneiderEntryWalks,schneiderEntryPlanting} from '../dist/schneider-entry-site.js';
+import {nearestPortal} from '../dist/room-directory.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
@@ -262,5 +265,27 @@ test('the service courts connect to their entries and the north plant yard has o
   for(let i=0;i<=40;i++){
     const u=i/40,x=686+(carriage.arrival[0]-686)*u,z=544+(carriage.arrival[1]-544)*u;
     assert.ok(parkingAt(x,z)&&walk.canTraverse(x,z,ground(x,z)),'continuous forecourt from shared drive');
+  }
+});
+
+test('the lakeside Schneider walks lead to the rendered glass door through clear planting',()=>{
+  const building=geo.buildings[64],ground=(x,z)=>sampleGrid(geo.dem,x,z);
+  const batches=Object.fromEntries(['trim','bricks','roofs'].map(k=>[k,new Batch()]));
+  assert.ok(createCampusPublicExteriors(geo,ground,batches)(building));
+  const scene=new THREE.Scene(),meshes=Object.values(batches).map(b=>b.mesh(scene));
+  const [dx,dz]=schneiderDoor,[ax,az]=schneiderArrival,y=ground(dx,dz)+1.15;
+  const ray=new THREE.Raycaster(new THREE.Vector3(ax,y,az),new THREE.Vector3(dx-ax,0,dz-az).normalize());
+  const hit=ray.intersectObjects(meshes)[0];
+  assert.ok(hit&&Math.hypot(hit.point.x-dx,hit.point.z-dz)<.14);
+  const portal=nearestPortal(ax,az);
+  assert.equal(portal.building.id,'schneider-center');
+  assert.deepEqual(portal.door,schneiderDoor);
+  assert.deepEqual(schneiderEntryWalks[0].points.at(-1),schneiderDoor);
+  assert.deepEqual(schneiderEntryWalks[0].points[3],schneiderEntryWalks[1].points.at(-1));
+  for(const [x,z,rx,rz] of schneiderEntryPlanting){
+    for(const {points,width} of schneiderEntryWalks)for(let i=1;i<points.length;i++){
+      const [u,v]=foot(x,z,points[i-1],points[i]);
+      assert.ok(Math.hypot(x-u,z-v)>width/2+Math.min(rx,rz)*.7,[x,z].join(','));
+    }
   }
 });
