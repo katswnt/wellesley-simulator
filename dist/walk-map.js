@@ -6,6 +6,8 @@ import {createHayAmphitheater,hayEastWalk,haySeatTrace,hayStairTrace,hayTerraceT
 import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
+import {smoothAlumnaeValley} from './alumnae-valley.js';
+import {gradeTowerBankTrails} from './tower-court-bank.js';
 import {gradeQuadForecourts,quadForecourtPlans} from './quad-forecourts.js';
 import {cornerStairPlans,cornerTreads} from './quad-corner-porches.js';
 import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
@@ -219,7 +221,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
   const canopy=mapCanopy(geo);
   const mapGround=geo.dem?.heights?{...geo.dem,heights:Float32Array.from(geo.dem.heights)}:geo.dem;
-  if(mapGround?.heights)gradeQuadForecourts(mapGround);
+  if(mapGround?.heights){
+    gradeQuadForecourts(mapGround);
+    smoothAlumnaeValley(mapGround,geo.paths);
+    gradeTowerBankTrails(mapGround,geo.paths);
+  }
   const contour=contourPath(coarseGrid(mapGround,10)), waterAt=buildWaterQuery(geo);
   const rawGround=(x,z)=>sampleGrid(mapGround,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);

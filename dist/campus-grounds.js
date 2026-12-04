@@ -10,6 +10,7 @@ import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-st
 import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
+import {towerBankTrail,towerBankWeight} from './tower-court-bank.js';
 import {addValleyPlanting} from './valley-planting.js';
 import {wangNorthPaving,wangNorthPlanting} from './wang-north-entry.js';
 import {wangApproachHeight} from './campus-passages.js';
@@ -29,7 +30,7 @@ import {addHarrisStair} from './harris-stair-mesh.js';
 import {harrisStairRibbon,harrisStairPaving,harrisLowerPlanting} from './harris-stair.js';
 import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
-import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge} from './path-look.js';
+import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge,surfaceLooks} from './path-look.js';
 import {parkingAt,parkingColor,parkingEdge,parkingFaces} from './parking.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
@@ -79,6 +80,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
     // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
     const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
+    const bankTrail=towerBankTrail(p);
+    const valleyFootway=p.kind==='footway'&&(p.osmWay===43840586||p.points.some(([x,z])=>x===-370.2&&z===-20.1));
     const width=lampInWalk?look.mapped:look.width,widened=width>look.mapped;
     if(lampInWalk)narrowed.push({path:p,lamp:true});
     const unpaved=soft||boardwalk||spoonholder||p.kind==='track'||p.name?.includes('Waban');
@@ -91,6 +94,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // The mapped half-width wherever the measured one would meet a stair, a doorstep or a wall.
     let pinched=false;
     const halfAt=(a,b,t,len)=>{
+      if(bankTrail==='lower')return width/2-.3*towerBankWeight(a[0]+(b[0]-a[0])*t);
       if(!widened)return width/2;
       const half=clearHalfWidth(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/len,(b[1]-a[1])/len,look.mapped,width,kerb,inTheWay);
       if(half<width/2)pinched=true;
@@ -127,7 +131,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
-      const n=Math.max(1,Math.ceil(len/(boardwalk?.235:westSteps||meetsStair?.4:gardenWalk?1.55:4)));
+      const onBank=bankTrail&&Math.max(a[0],b[0])>-341&&Math.min(a[0],b[0])< -278;
+      const fineWalk=onBank||valleyFootway;
+      const spacing=boardwalk?.235:westSteps||meetsStair?.4:fineWalk?1:gardenWalk?1.55:4;
+      const n=Math.max(1,Math.ceil(len/spacing));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n;
         // A centerline keeps its navigation connectivity through a stair,
@@ -172,11 +179,17 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
           continue;
         }
         const h0=halfAt(a,b,t,len),h1=halfAt(a,b,u,len);
-        ribbon(batch,-h0,h0,dy,dy,color,false,-h1,h1);
+        const dirt=onBank&&bankTrail==='lower';
+        const treadColor=dirt?surfaceLooks.unpaved.color:color,edgeColor=dirt?surfaceLooks.unpaved.edge:look.edge;
+        const treadBatch=dirt?trails:batch;
+        if(fineWalk){
+          ribbon(treadBatch,-h0,0,dy,dy,treadColor,false,-h1,0);
+          ribbon(treadBatch,0,h0,dy,dy,treadColor,false,0,h1);
+        }else ribbon(batch,-h0,h0,dy,dy,treadColor,false,-h1,h1);
         if(!onDriveApron(midX,midZ))for(const side of [-1,1]){
-          if(soft&&!p.bridge){
+          if((dirt||soft)&&!p.bridge){
             const s0=distance+len*t+side*7,s1=distance+len*u+side*7;
-            ribbon(batch,side*h0,side*(h0+verge(s0)),dy,0,look.edge,true,side*h1,side*(h1+verge(s1)));
+            ribbon(treadBatch,side*h0,side*(h0+verge(s0)),dy,0,edgeColor,true,side*h1,side*(h1+verge(s1)));
           }else ribbon(batch,side*h0,side*(h0+kerb),dy-.011,p.bridge?dy-.011:0,look.edge,true,side*h1,side*(h1+kerb));
         }
         if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){

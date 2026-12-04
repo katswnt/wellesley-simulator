@@ -58,13 +58,7 @@ export function contains(poly,x,z) {
   return inside;
 }
 
-export function foot(x,z,a,b) {
-  const dx=b[0]-a[0], dz=b[1]-a[1];
-  const t=T.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
-  return [a[0]+t*dx,a[1]+t*dz];
-}
-
-export {edgeDistance} from './walk-geometry.js';
+export {edgeDistance,foot} from './walk-geometry.js';
 
 // Small spatial bins keep collision and placement queries local to a campus block.
 export class Grid {
