@@ -109,13 +109,17 @@ export class Batch {
     this.appendTriangle(a,b,c,tint,uv[0],uv[1],uv[2]);
     this.appendTriangle(a,c,d,tint,uv[0],uv[2],uv[3]);
   }
-  mesh(scene,map=null) {
-    if(!this.pos.length) return;
-    const geom=new T.BufferGeometry();geom.userData.campusBatch=true;
+  geometry() {
+    const geom=new T.BufferGeometry();
     geom.setAttribute('position',new T.Float32BufferAttribute(this.pos,3));
     geom.setAttribute('color',new T.Float32BufferAttribute(this.col,3));
     geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2)); geom.computeVertexNormals();
-    const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    return geom;
+  }
+  mesh(scene,map=null) {
+    if(!this.pos.length) return;
+    const geom=this.geometry(),mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    geom.userData.campusBatch=true;
     const mesh=new T.Mesh(geom,mat); mesh.receiveShadow=true; scene.add(mesh);
     return mesh;
   }
