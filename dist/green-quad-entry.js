@@ -69,14 +69,14 @@ export function addGreenQuadEntry(batch,ground){
   }
   function row(d){
     const [l,r]=span(d);
-    return Array.from({length:9},(_,i)=>{
-      const s=l+(r-l)*i/8,[x,z]=greenQuadPoint(d,s);
+    return Array.from({length:4},(_,i)=>{
+      const s=l+(r-l)*i/3,[x,z]=greenQuadPoint(d,s);
       return [x,apronHeight(ground,x,z,d),z];
     });
   }
   let previous=row(toe);
   for(let k=1;k<stations.length;k++){
-    const a=stations[k-1][0],b=stations[k][0],n=Math.ceil((b-a)/.5);
+    const a=stations[k-1][0],b=stations[k][0],n=Math.ceil((b-a)/2);
     for(let j=1;j<=n;j++){
       const current=row(j===n?b:a+(b-a)*j/n);
       for(let i=1;i<current.length;i++)batch.quad(previous[i-1],previous[i],current[i],current[i-1],'#96958d');
