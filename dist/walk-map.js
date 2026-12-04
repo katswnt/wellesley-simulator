@@ -1,3 +1,4 @@
+import {studyHeight,studyPavingPlan,studyTreadPlan} from './child-study-entry-site.js';
 import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
@@ -135,6 +136,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const stoneDavisEntry=stoneDavisEntryPavingPolys.map(poly=>feature({poly}));
   const stoneDavisTreads=stoneDavisTreadLines.map(points=>makePath(points,false));
   const stoneDavisRails=stoneDavisRailLines.map(points=>makePath(points,false));
+  const studyEntry=feature({poly:studyPavingPlan}),studyTreads=studyTreadPlan.map(points=>makePath(points,false));
   const harambeeEntry=harambeePavingPlan.map(poly=>feature({poly}));
   const harambeeTreads=harambeeTreadPlan.map(points=>makePath(points,false));
   const harambeeRails=harambeeRailPlan.map(points=>makePath(points,false));
@@ -203,7 +205,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const rawGround=(x,z)=>sampleGrid(mapGround,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
   const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain),mungerNorth=createMungerNorthEntry(terrain);
-  const stairFloor=(x,z)=>ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
+  const stairFloor=(x,z)=>ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -484,6 +486,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.rim;ctx.lineWidth=.21;for(const bay of garageBays)ctx.stroke(bay.path);
     }
     if(visible(garageApron)){ctx.fillStyle=p.road;ctx.fill(garageApron.path);}
+    if(visible(studyEntry)){ctx.fillStyle=p.road;ctx.fill(studyEntry.path);ctx.strokeStyle=p.edge;ctx.lineWidth=.19;for(const line of studyTreads)ctx.stroke(line);}
     if(harambeeEntry.some(visible)){
       ctx.fillStyle=p.road;
       for(const a of harambeeEntry)ctx.fill(a.path);

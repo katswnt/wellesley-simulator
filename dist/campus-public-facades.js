@@ -1,3 +1,5 @@
+import {studyBase,studyRise} from './child-study-entry-site.js';
+import {addStudyEntry} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
 import {addHarambeeEntry} from './harambee-entry-exterior.js';
 import {harambeeDeckBase,harambeeDeckRise} from './harambee-entry-site.js';
@@ -78,7 +80,7 @@ function plants(f,batch,ground,positions){
 function classical(f,batch,ground,top,kind){
   const harambee=kind==='harambee',n=harambee?4:2,white=harambee?'#ebe8da':'#e2d8bf';
   const [x,,z]=f.p(f.len/2,0),base=ground(x,z)+.34;
-  const floor=harambee?harambeeDeckBase(ground)+harambeeDeckRise:base;
+  const floor=harambee?harambeeDeckBase(ground)+harambeeDeckRise:studyBase(ground)+studyRise;
   const spring=Math.min(top-.65,base+(harambee?4.6:4.3)),peak=spring+f.len*.19,offset=harambee?-1.28:-.61;
   f.rect(0,f.len,floor-.38,spring,white,offset);
   if(harambee){
@@ -92,7 +94,18 @@ function classical(f,batch,ground,top,kind){
     f.rect(t-doorW/2+.17,t+doorW/2-.17,lo+.24,head-.20,'#ebe8da',d+.023);
     f.rect(t-doorW*.34,t-doorW*.29,lo+1.00,lo+1.08,'#6e6658',d+.035);
     diamondSash(f,t-1.90,lo+.15,.62,2.10,white,d);
-  }else sash(f,f.len/2,floor+.04,1.45,2.46,white,offset+.015,2,3);
+  }else {
+    // The photographed doors are visual details; the mapped entry remains on the side.
+    const t=f.len/2,d=offset+.025,lo=floor+.04;
+    f.rect(t-.91,t+.91,lo,lo+2.85,white,d);
+    f.rect(t-.76,t+.76,lo+.09,lo+2.65,'#c5bea9',d+.012);
+    for(const x of [t-.38,t+.38]){
+      f.rect(x-.29,x+.29,lo+.48,lo+1.96,glass,d+.025);
+      f.rect(x-.05,x+.05,lo+.97,lo+1.05,'#766c57',d+.035);
+    }
+    f.rect(t-.76,t+.76,lo+2.16,lo+2.65,glass,d+.025);
+    for(const x of [t-.25,t+.25])f.rect(x-.025,x+.025,lo+2.16,lo+2.65,white,d+.04);
+  }
   for(let j=0;j<n;j++){
     const u=n===2?(j?.72:.28):.07+j*.86/3,x=f.len*u,r=kind==='harambee'?.21:.25;
     ring(batch,f,x,.03,floor,spring-.20,r,r*.78,white);
@@ -104,7 +117,7 @@ function classical(f,batch,ground,top,kind){
   f.beam(-.27,spring+.22,f.len/2,peak+.25,.16,limestone,.24);
   f.beam(f.len/2,peak+.25,f.len+.27,spring+.22,.16,limestone,.24);
   if(harambee)addHarambeeEntry(batch,ground);
-  else plants(f,batch,ground,[[-.85,.96,.62,.74],[f.len+.8,1.02,.71,.68]]);
+  else { addStudyEntry(batch,ground); plants(f,batch,ground,[[-.85,1.5,.8,.8],[f.len+.8,1.5,.85,.8]]); }
 }
 function musicHall(f,bricks,trim,roofs,ground){
   const mid=f.len/2,q=f.p(mid,0),floor=ground(q[0],q[2]);

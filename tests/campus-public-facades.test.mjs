@@ -67,9 +67,9 @@ test('public architectural studies render each roof’s measured or photograph-g
     if(index===golfHouseIndex)assert.equal(roofs.pos.length,survey.t.length*3,'the entire four-plane hip is represented once');
     if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
   }
-  // 18,795 on the 2 m ground: the parking facility, Physical Plant, Campus Police and the Child Study
-  // Center draw more trim where the surveyed ground steps along their walls (18,489 on the 15 m grid).
-  assert.ok(totalTriangles<19000,'all 16 studies fit within the merged scenery batches');
+  // The photo-backed Child Study stair and door add geometry to the prior
+  // 18,795-triangle 2 m baseline for these merged studies.
+  assert.ok(totalTriangles<19200,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{

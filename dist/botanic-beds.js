@@ -1,3 +1,4 @@
+import {studyPoint,studyMid} from './child-study-entry-site.js';
 import {continuingEducationPoint} from './continuing-education-site.js';
 import {ridgewayEntry,ridgewayPoint} from './ridgeway-entry-site.js';
 
@@ -85,6 +86,11 @@ export const approachBeds=plantingBeds({
     ['rhododendron',-33,78.0,5.7,2.4,22],['rhododendron',-24,82.2,5.5,2,22],
     ['rhododendron',-16,86.5,5.4,2.15,25],['rhododendron',-42.3,79.2,3.8,1.7,20],
     ['rhododendron',-27.5,84.6,4.9,1.6,19]
+  ],
+  // Rounded masses frame the photographed steps; species are not resolved.
+  'Child Study Center':[
+    ['leafyShrub',...studyPoint(-1.5,1.7),1.1,.9,0],
+    ['leafyShrub',...studyPoint(2*studyMid+1.5,1.7),1.1,.9,0]
   ],
   'Continuing Education':[
     ['leafyShrub',...continuingEducationPoint(.18,3.85),1.16,1.60,-28],
