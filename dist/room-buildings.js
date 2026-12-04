@@ -3,6 +3,7 @@ import {cornerEntrances} from './quad-corner-porches.js';
 import {towerRearDoor} from './tower-court-passages.js';
 import {additionalBuildings} from './additional-buildings.js';
 import {mungerNorthDoor,mungerNorthArrival} from './munger-north-entry.js';
+import {wangNorthEntry} from './wang-north-entry.js';
 import {davisPublicEntrance} from './davis-entry-site.js';
 // Building wings, residence pins and ramp locations come from Wellesley's campus map.
 // Coordinates use the simulator's surveyed footprint mesh (east / south metres).
@@ -45,7 +46,7 @@ const academicBuildings = [
   ["pendleton-east", "Pendleton East", 48, [13.97, -73.02], [13.65, -82.07], [15.21, -84.86], "pendleton-hall", "Wheelchair access 18"],
   ["pendleton-west", "Pendleton West", 48, [-52.6, -88.73], [-68.84, -82.62], [-72.04, -82.6], "pendleton-hall", "Wheelchair access 29"],
   ["science-center", "Science Center", 75, [219.03, -73.25], [241.17, -29.63], [243.43, -31.89], "science-center", "Wheelchair access 14"],
-  ["campus-center", "Lulu Chow Wang Campus Center", 43, [-280.65, -148.62], [-300.28, -175.33], [-300.72, -178.5], "lulu-chow-wang-campus-center", "Wheelchair access 36"],
+  ["campus-center", "Lulu Chow Wang Campus Center", 43, [-280.65, -148.62], wangNorthEntry.door, wangNorthEntry.arrival, "lulu-chow-wang-campus-center", "Wheelchair access 36"],
   ["whitin-observatory", "Whitin Observatory", 73, [242.73, -199.88], [237.71, -200.64], [234.51, -200.62], "whitin-observatory", "Wheelchair access 16"],
 ];
 

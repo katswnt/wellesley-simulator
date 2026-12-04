@@ -63,6 +63,7 @@ import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha
 import {continuingEducationColumns,continuingEducationWalk,continuingEducationHeight} from './continuing-education-site.js';
 import {buildWaterQuery,sampleGrid,waterShoreline,waterSpeed} from './swimming.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
+import {wangNorthDeck,wangNorthApronPlan,wangNorthPassage,wangNorthGuard} from './wang-north-entry.js';
 import {jewettPassage,porchPassage,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -203,6 +204,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const wangOutline=buildings.find(b=>b.name==='Lulu Chow Wang Campus Center');
   const wangLower=makePath(wangGroundStorey),wangPierPlans=wangBlocks.map(b=>makePath(b.poly));
   const wangRampPlan=makePath([...wangDeck.map(pair=>pair[0]),...wangDeck.map(pair=>pair[1]).reverse()].map(([x,,z])=>[x,z]));
+  const wangNorthPlan=makePath([...wangNorthDeck.map(pair=>pair[0]),...wangNorthDeck.map(pair=>pair[1]).reverse()].map(([x,,z])=>[x,z]));
+  const wangNorthApron=makePath(wangNorthApronPlan);
   const garageBays=garageEntryMap.map(poly=>feature({poly}));
   const garageApron=feature({poly:garageEntryApron});
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
@@ -254,7 +257,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz,feet=-Infinity){
     if(feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet))return false;
-    if(wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
+    if(wangNorthGuard(px,pz)||wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
@@ -264,7 +267,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       !(shape.name==='Jewett Arts Center'&&jewettPassage(px,pz))&&
       !(shape.name==='Green Hall and Founders Hall'&&drive.canPass(px,pz))&&
       !(shape.name==='Tower Court / Claflin Hall / Severance Hall'&&towerPassages.canPass(px,pz))&&
-      !(shape.name==='Lulu Chow Wang Campus Center'&&(wangApproachPassage(px,pz)||wangUndercroft(px,pz))));
+      !(shape.name==='Lulu Chow Wang Campus Center'&&(wangNorthPassage(px,pz)||wangApproachPassage(px,pz)||wangUndercroft(px,pz))));
   }
   function dryAt(px,pz){return openAt(px,pz)&&!waterAt(px,pz);}
   function findSpawn(px,pz){
@@ -604,6 +607,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle=p.roof;ctx.fill(wangLower);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.25;ctx.stroke(wangLower);
       ctx.fillStyle=p.road;ctx.fill(wangRampPlan);ctx.stroke(wangRampPlan);
+      ctx.fill(wangNorthApron);ctx.fill(wangNorthPlan);ctx.stroke(wangNorthPlan);
       ctx.fillStyle=p.ink;
       for(const pier of wangPierPlans)ctx.fill(pier);
     }
