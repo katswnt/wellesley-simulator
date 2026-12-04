@@ -80,7 +80,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       for(let k=0;k<levels;k++){
         // The Dower photo shows two rows below the side eaves. Its upper
         // floor sill sits lower than the former uniform 2.54 m spacing.
-        const y=base+.78+k*step-(kind==='dower'&&i===0&&k===1?.53:0),h=isFrench?1.31:1.51,w=isFrench?1.28:.92;
+        const y=base+.78+k*step-(kind==='dower'&&i===6&&k===1?.53:0),h=isFrench?1.31:1.51,w=isFrench?1.28:.92;
         if(y+h>f.wallTop(t,w+.5)-.17||y+.45<floor)continue;
         if(isFrench&&i===4&&!k&&Math.abs(t-(f.len-frenchDoor))<2.1)continue;
         if(cover)for(const side of [-1,1]){
