@@ -10,7 +10,7 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 ## Release status
 
-On December 2, the public app, world and 2D race bundles matched commit `2dd75bd` (through #55): the Canvas hoop race (#54) and Galen Stone Tower parapet (#55) were live. Houghton (#53), sound controls (#56), Cheever House (#57) and the Clapp junction trial (#58) have since merged on `main`; Vercel rate limiting delayed their deployment. Check the deployed build before describing them as live.
+On December 3, the approved campus playtest went live at main revision `7727682`. It includes the 2 m terrain, seasonal trees, lake diving, opt-in sound, Jewett’s bike route and the shared outfit palettes. The Vercel production domain serves that revision. [Play the release](https://wellesleysimulator.katswint.com/) · [Release PR #81](https://github.com/katswnt/wellesley-simulator/pull/81)
 
 ## Release 1: exterior preview
 
