@@ -1,3 +1,5 @@
+import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
+import {addHayAmphitheater} from './hay-amphitheater.js';
 import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
 import {gradeClubBanks} from './college-club-site.js';
@@ -421,7 +423,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -430,13 +432,17 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
   }
   // Every tile starts at its coarsest level, so the ground is whole before the first frame.
   for(const tile of tiles)draw(tile,coarsest);
+  const hayLawn=lawnMaterial.clone();
+  hayLawn.side=T.DoubleSide;
+  hayLawn.onBeforeCompile=shader=>shadeLawn(shader,'');
+  addHayAmphitheater(scene,groundHeight,hayLawn);
   const seen=new T.Vector3(Infinity,Infinity,Infinity);
   function refine(eye) {
     // Tiles are 128 m across: a few metres of travel cannot change which level one needs.
