@@ -20,6 +20,12 @@ const shafer=forecourt([
   [rackZ+.05,rackX-1.26,rackX+.81],[rackZ+2.04,rackX-1.26,rackX+.81]
 ],48.46,3.1,'side');
 const sites=[beebe,shafer];
+// The photographed tree and the plinth share a planted shelf behind the low
+// brick edge. Read the lawn outside it from the terrain survey.
+const shaferBayBed=forecourt([[-209.20,-151.46,-147],[-202.01,-151.54,-146.5]],48.46,3);
+export const shaferBayPlanting=[
+  [-148.93,-209.26,.43,.49,.62],[-149.36,-208.84,.38,.45,.51],[-148.70,-208.88,.37,.40,.48]
+];
 export const quadForecourtPlans=sites.map(site=>site.poly);
 export const shaferRackHeight=shafer.height;
 
@@ -36,7 +42,7 @@ export function quadForecourtHeight(x,z){
 // 2 m surveyed points untouched here creates a 3 m cut next to each bay.
 export function gradeQuadForecourts(grid){
   const {x,z,step,cols,rows,heights}=grid;
-  for(const site of sites){
+  for(const site of [...sites,shaferBayBed]){
     const {poly,bounds,height,taper}=site,[w,n,e,s]=bounds;
     for(let row=Math.max(0,Math.ceil((n-taper-z)/step));row<rows&&z+row*step<=s+taper;row++){
       for(let col=Math.max(0,Math.ceil((w-taper-x)/step));col<cols&&x+col*step<=e+taper;col++){
@@ -52,6 +58,7 @@ export function gradeQuadForecourts(grid){
 }
 
 export function addQuadForecourts(paint,surface,ground){
+  addShaferBayEdge(paint,surface,ground);
   for(const {rows,height,curb} of sites){
     const point=(x,z,y=height)=>[x,y,z];
     const face=(a,b)=>{
@@ -77,5 +84,24 @@ export function addQuadForecourts(paint,surface,ground){
         paint.quad(point(left,v-.15,height+.005),point(left,v,height+.005),
           point(right,v,height+.005),point(right,v-.15,height+.005),'#bcb29e');
     }
+  }
+}
+
+function addShaferBayEdge(paint,surface,ground){
+  // The published view fixes the brick edge next to the stand. Blend its
+  // far end down with the bank where the photographs lose sight of it.
+  const n=18,start=-209.06,end=-202.01;
+  const point=(i,side,lift)=>{
+    const t=i/n,x=-151.59-.08*t+side,z=start+(end-start)*t;
+    const height=ground(x,z);
+    return [x,height+lift*Math.min(1,(n-i)/3),z];
+  };
+  for(let i=0;i<n;i++){
+    const a=point(i,-.12,.28),b=point(i+1,-.12,.28),
+      c=point(i+1,.12,.28),d=point(i,.12,.28);
+    paint.quad(a,b,c,d,'#a49885');
+    surface?.quad(a,b,c,d);
+    for(const [side,l,r] of [[-.12,a,b],[.12,d,c]])
+      paint.quad(l,r,point(i+1,side,-.1),point(i,side,-.1),i%3===1?'#795a4e':'#876a59');
   }
 }

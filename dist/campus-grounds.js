@@ -11,7 +11,7 @@ import {addValleyPlanting} from './valley-planting.js';
 import {wangApproachHeight} from './campus-passages.js';
 import {addButlerDocks} from './butler-docks.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
-import {addQuadForecourts,quadForecourtHeight} from './quad-forecourts.js';
+import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
 import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
@@ -278,7 +278,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
