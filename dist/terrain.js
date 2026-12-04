@@ -1,3 +1,4 @@
+import {stoneDavisEntryBounds,stoneDavisTerrainCut} from './stone-davis-site.js';
 import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
 import {addHayAmphitheater} from './hay-amphitheater.js';
 import {iceMargin,iceCoverageShader} from './lake-ice.js';
@@ -438,7 +439,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -447,7 +448,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
