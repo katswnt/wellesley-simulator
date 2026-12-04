@@ -191,8 +191,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const valleyBeds=[...valleyMeadows,valleyMarsh].map(feature);
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
-  const mapGround={...geo.dem,heights:Float32Array.from(geo.dem.heights)};
-  gradeQuadForecourts(mapGround);
+  const mapGround=geo.dem?.heights?{...geo.dem,heights:Float32Array.from(geo.dem.heights)}:geo.dem;
+  if(mapGround?.heights)gradeQuadForecourts(mapGround);
   const contour=contourPath(coarseGrid(mapGround,10)), waterAt=buildWaterQuery(geo);
   const rawGround=(x,z)=>sampleGrid(mapGround,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
