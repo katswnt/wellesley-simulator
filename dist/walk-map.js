@@ -105,7 +105,7 @@ function contourPath(dem) {
   return path;
 }
 
-export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {}) {
+export function createMapGame(container, geo, {onState,onBikeChange,onPause,keysHost} = {}) {
   const canvas=document.createElement('canvas');
   const {bindings}=loadMovementSettings();
   const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
@@ -218,17 +218,21 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   let entrance=null,entryShapes=[],walkingTrail=null;
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
   const touch=createTouchInput({
-    canvas,signal,active:()=>screen==='play',
+    canvas,signal,keysHost,active:()=>screen==='play',
     move(right,forward){rightPad=right;forwardPad=forward;},
     sprint(on){touchRun=on;},look:rotate,
     zoom(factor){zoomFactor=clamp(zoomFactor/factor,.55,2.4);dirty=true;},
-    actions:[{id:'jump',label:()=>waterHere?.deep?'Climb out':'Jump',down(){jump();}}]
+    // The same two keys as the 3D walk, so the page's own Bicycle button gives way to them here too.
+    actions:[
+      {id:'jump',label:()=>waterHere?.deep&&shoreAhead()?'Climb out':'Jump',disabled:()=>Boolean(waterHere)&&!shoreAhead(),down(){jump();}},
+      {id:'bike',label:()=>riding?'Dismount':'Bicycle',disabled:()=>Boolean(waterHere),up(){toggleBike();}}
+    ]
   });
   function resetInput(){held.clear();touch.reset();rightPad=forwardPad=0;touchRun=false;dragId=null;}
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
     const move=swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
-    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
+    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
@@ -273,20 +277,27 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     if(riding)facing=yaw;
     onBikeChange?.(riding);dirty=true;notify();
   }
+  // Dry ground within reach ahead of someone in the water, or null. The jump key hops out onto it.
+  function shoreAhead(){
+    if(!waterHere)return null;
+    const dx=Math.sin(facing),dz=Math.cos(facing);
+    for(let d=.2;d<=1.61;d+=.2){
+      const sx=x+dx*d,sz=z+dz*d;
+      if(!openAt(sx,sz))break;
+      if(waterAt(sx,sz))continue;
+      const deck=waterAt.deckAt(sx,sz);
+      if(deck!==null&&deck>waterHere.surface+1.0)break;
+      return [sx,sz];
+    }
+    return null;
+  }
   function jump(){
     if(screen!=='play'||airborne||vY)return;
     if(waterHere){
-      const dx=Math.sin(facing),dz=Math.cos(facing);
-      for(let d=.2;d<=1.61;d+=.2){
-        const sx=x+dx*d,sz=z+dz*d;
-        if(!openAt(sx,sz))break;
-        if(waterAt(sx,sz))continue;
-        const deck=waterAt.deckAt(sx,sz);
-        if(deck!==null&&deck>waterHere.surface+1.0)break;
-        ripples.push({x,z,start:elapsed,splash:true});
-        x=sx;z=sz;waterHere=null;speed=0;elevation=.12;vY=2.3;airborne=true;dirty=true;notify();return;
-      }
-      return;
+      const out=shoreAhead();
+      if(!out)return;
+      ripples.push({x,z,start:elapsed,splash:true});
+      [x,z]=out;waterHere=null;speed=0;elevation=.12;vY=2.3;airborne=true;dirty=true;notify();return;
     }
     walkingJump=!riding;
     vY=riding?3.8:jumpSpeed;airborne=true;dirty=true;
