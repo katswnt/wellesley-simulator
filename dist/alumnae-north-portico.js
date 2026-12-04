@@ -1,19 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {Batch} from './landscape-kit.js';
-import {geo} from './map-data.js';
+import {alumnaeNorth} from './alumnae-north-site.js';
+export {alumnaeNorth,alumnaeNorthPlanting} from './alumnae-north-site.js';
 
-// The north porte cochere is the five-bay enclosed portico in Ann Beha's
-// finished project and July 2017 north Street View. The low roof edge and
-// wings fix the span. The individual stone dimensions are photo estimates.
-// https://www.architectmagazine.com/project-gallery/wellesley-college-diana-chapman-walsh-alumnae-hall/
-export const alumnaeNorth={face:0,start:7.0,end:26.55,height:4.57};
 const width=(alumnaeNorth.end-alumnaeNorth.start)/5,radius=1.52,archSpring=2.55;
-const [a,b]=geo.buildings[44].poly.slice(0,2),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len;
-export const alumnaeNorthPlanting=[
-  [3.05,.80,.55,.37,.68],[4.25,1.40,.72,.47,.76],[5.25,.70,.56,.44,.55],
-  [27.45,.79,.54,.43,.46],[28.35,1.30,.67,.54,.68],[29.65,1.55,.85,.61,.93],[30.80,1.75,.62,.53,.72]
-].map(([s,d,...form])=>[a[0]+ux*s+uz*d,a[1]+uz*s-ux*d,...form]);
 export const alumnaeNorthFloor=(f,ground)=>{
   const [x,,z]=f.p((alumnaeNorth.start+alumnaeNorth.end)/2,0);
   return ground(x,z)+.035;

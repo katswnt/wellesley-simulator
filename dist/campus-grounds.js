@@ -1,4 +1,4 @@
-import {alumnaeNorthPlanting} from './alumnae-north-portico.js';
+import {alumnaeNorthPlanting} from './alumnae-north-site.js';
 import {addChildrensWalk,isChildrensWalkEnd} from './childrens-center-porch-site.js';
 import {hayTerraceTrees} from './hay-amphitheater.js';
 import {hayHardscape} from './hay-amphitheater-site.js';

@@ -9,6 +9,7 @@ import {residenceRooms} from './residence-rooms.js';
 import {gardenRooms} from './garden-rooms.js';
 import {societyRooms} from './society-rooms.js';
 import {interiorsOpen} from './release.js';
+export {nearbyAlumnaeNorthDrive} from './alumnae-north-site.js';
 
 const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const byName=(a,b)=>collator.compare(a.name,b.name);

@@ -8,7 +8,7 @@ import {schneiderDoor,schneiderArrival,schneiderEntryWalks,schneiderEntryPlantin
 import {nearestPortal} from '../dist/room-directory.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
-import {alumnaeNorth} from '../dist/alumnae-north-portico.js';
+import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
 import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
@@ -69,6 +69,14 @@ test('Alumnae Hall has five glazed north arches over a deep recess and a closed 
     assert.ok(walk.canTraverse(x,z,walk.hAt(x,z)),'the exterior remains walkable');
     const [backX,backZ]=at(station,-.5);
     assert.equal(walk.canTraverse(backX,backZ,walk.hAt(backX,backZ)),false,'the exterior study leaves the building solid');
+  }
+});
+test('the north arcade and its drive identify Alumnae Hall up to the far curb',()=>{
+  for(const [x,z] of [[-382.9,-201.8],[-381.6,-193.1],[-378.3,-187.4],[-369.2,-183.7],[-359.1,-183.3]]){
+    assert.equal(nearbyAlumnaeNorthDrive(x,z)?.name,'Alumnae Hall');
+  }
+  for(const [x,z] of [[-277,-144],[-363,-190],[-394.75,-214.6]]){
+    assert.equal(nearbyAlumnaeNorthDrive(x,z),null);
   }
 });
 test('public architectural studies render each roof’s measured or photograph-guided surface',()=>{
