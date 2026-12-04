@@ -348,6 +348,21 @@ export function tileLevel(errors,distance) {
   return level;
 }
 
+// A raised patch in the 2 m surface blocks the photographed drive-side view
+// of Cheever House. Join the intact lawn and drive grades on either side.
+function gradeCheeverApproach(grid) {
+  const west=156,east=166,north=1040,south=1050;
+  const {x,z,step,cols,rows,heights}=grid;
+  for(let row=Math.max(0,Math.floor((north-z)/step)+1);row<rows&&z+row*step<south;row++){
+    const station=z+row*step;
+    const low=gridSample(grid,west,station),high=gridSample(grid,east,station);
+    for(let col=Math.max(0,Math.floor((west-x)/step)+1);col<cols&&x+col*step<east;col++){
+      const t=(x+col*step-west)/(east-west),i=row*cols+col;
+      heights[i]=Math.min(heights[i],low+(high-low)*t);
+    }
+  }
+}
+
 export function buildTerrain(scene,geo) {
   const source=geo.dem;
   // The carved grid is filled in below. The water query only needs the ground once it is asked.
@@ -360,6 +375,7 @@ export function buildTerrain(scene,geo) {
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
+  gradeCheeverApproach(grid);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
