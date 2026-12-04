@@ -34,9 +34,18 @@ const runs=[
   {name:'phone',viewport:{width:390,height:844},isMobile:true,hasTouch:true},
   {name:'phone without WebGL',viewport:{width:390,height:844},isMobile:true,hasTouch:true,webgl:false}
 ];
-const frames=(page,count)=>page.evaluate(count=>new Promise(done=>{
+// Waits for the page to draw `count` frames. A frame in software rendering can take two seconds,
+// so a page that draws none for a minute is stuck, and the check says so instead of waiting forever.
+const deadline=(promise,seconds,what)=>{
+  let timer;
+  const late=new Promise((_,fail)=>{timer=setTimeout(()=>fail(new Error(what+' did not finish within '+seconds+' seconds.')),seconds*1000);});
+  return Promise.race([promise,late]).finally(()=>clearTimeout(timer));
+};
+const frames=(page,count)=>deadline(page.evaluate(count=>new Promise(done=>{
   const tick=()=>--count<0?done():requestAnimationFrame(tick);tick();
-}),count);
+}),count),60,'Drawing '+count+' frames');
+// One device takes under a minute locally and two on CI; past this its page is closed and the run fails.
+const deviceSeconds=360;
 
 async function boot(browser,base,{name,webgl=true,...device}){
   const context=await browser.newContext({...device,deviceScaleFactor:1}),page=await context.newPage(),problems=[],origin=new URL(base).origin;
@@ -60,6 +69,9 @@ async function boot(browser,base,{name,webgl=true,...device}){
     HTMLCanvasElement.prototype.getContext=function(kind,...rest){return /^(experimental-)?webgl/.test(kind)?null:original.call(this,kind,...rest);};
   });
   page.setDefaultTimeout(120000);
+  // Closing the page rejects whatever is still waiting on it, so a stuck device ends the run.
+  let overdue=false;
+  const watchdog=setTimeout(()=>{overdue=true;context.close().catch(()=>{});},deviceSeconds*1000);
   try{
     await page.goto(base,{waitUntil:'load'});
     await page.waitForLoadState('networkidle');
@@ -118,9 +130,9 @@ async function boot(browser,base,{name,webgl=true,...device}){
     }
     console.log(name+': '+(problems.length?'FAILED':'entered the campus')+' '+JSON.stringify(view));
   }catch(error){
-    problems.push(error.message.split('\n')[0]);
+    problems.push(overdue?'did not finish within '+deviceSeconds+' seconds; the page is stuck or far too slow':error.message.split('\n')[0]);
     console.log(name+': FAILED');
-  }finally{await context.close();}
+  }finally{clearTimeout(watchdog);await context.close();}
   return problems.map(problem=>name+': '+problem);
 }
 
