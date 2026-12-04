@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../dist/map-data.js';
-import {treeAppearance,addSurveyTree} from '../dist/survey-trees.js';
+import {treeAppearance,addSurveyTree,seasonalFoliage} from '../dist/survey-trees.js';
 
 test('crown dimensions, survey matches and source identifiers survive the offline export',()=>{
   const ids=new Set(),sources=new Set();
@@ -26,6 +26,17 @@ test('recorded taxa and anonymous crowns determine rendered form',()=>{
   assert.equal(treeAppearance('Salix babylonica').form,'weeping');
   assert.equal(treeAppearance('',.42).form,'tapered');
   assert.equal(treeAppearance('',.9).form,'spreading');
+});
+
+test('the surveyed tree in front of the Shafer bay loses its canopy in winter',()=>{
+  const row=geo.trees.find(([x,z])=>x===-150.8&&z===-206.2);
+  assert.ok(row);
+  const tops=[],parts={clusters:{add(){}},shadows:{add(){}}};
+  const {appearance,seed}=addSurveyTree(row,'',()=>48.3,parts,tops,true);
+  assert.equal(appearance.form,'spreading');
+  assert.equal(seasonalFoliage(appearance,.55,seed).leaf,1);
+  assert.equal(seasonalFoliage(appearance,.04,seed).leaf,0);
+  assert.deepEqual(tops,[[row[0]+row[8],48.3+row[2],row[1]+row[9]]]);
 });
 
 test('each form ends at its measured height and records a matching swing anchor',()=>{

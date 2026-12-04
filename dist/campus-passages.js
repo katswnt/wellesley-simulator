@@ -24,7 +24,9 @@ export function jewettPassage(x,z,feet=-Infinity){
 
 // Centreline fitted to the architects' College Road level plan. The approach
 // climbs gently from the College Road path to the east entrance.
-export const wangRamp=[[-213.55,40.48,-126.02],[-222.9,40.83,-130.40],[-231.9,41.25,-134.55],
+// Keep the two low stations just above the rise in the sampled ground so the
+// approach stays paved across its full width from the College Road end.
+export const wangRamp=[[-213.55,40.67,-126.02],[-222.9,41.03,-130.40],[-231.9,41.25,-134.55],
   [-239.0,41.64,-138.82],[-244.55,41.98,-143.00],[-247.95,42.20,-145.23],[-249.74,42.24,-145.47]];
 export const wangRampHalfWidth=1.68;
 export function wangApproachHeight(x,z){
