@@ -3,7 +3,7 @@
 // https://www.wellesley.edu/whitin-observatory
 // https://www.designlabarch.com/whitin-observatory
 import * as T from './vendor/three.module.min.js';
-import {Batch,seeded} from './landscape-kit.js';
+import {Batch,seeded,lowestGround} from './landscape-kit.js';
 import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
 
 // White Georgia marble. The daylight is warm, so the stone is drawn slightly blue to read as white, not cream.
@@ -241,7 +241,7 @@ export function addWhitinObservatory(scene,b,hAt){
   if(b.name!=='Whitin Observatory')return false;
   b=whitinObservatoryFootprint(b);
   const poly=b.poly,stone=new Batch(),glass=new Batch(),roof=new Batch(),metal=new Batch();
-  const bottom=Math.min(...poly.map(p=>hAt(...p)))-.30;
+  const bottom=lowestGround(poly,hAt)-.30;
   const d=b.domes;
   const surveyed=b.roofSurvey,vertices=[];
   for(let i=0;i<surveyed.v.length;i+=3){

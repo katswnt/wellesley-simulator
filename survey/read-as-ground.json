@@ -1,0 +1,117 @@
+{
+ "note": "Places where the 2021 survey classes a roof as ground. tools/build-terrain.py leaves the nodes inside each outline unmeasured, so they are filled from the ground around it like any other gap. Map metres, east and south. The staged grid in this folder has had these outlines refilled once (python tools/build-terrain.py --refill survey); the fill cannot be undone by removing an entry, only by rebuilding from the survey.",
+ "sites": [
+  {
+   "name": "Stone-Davis dining rooms",
+   "why": "The 1964 dining addition is not in the mapped outline and its flat roofs (45.9 m) are classed as ground; the lawn beside it is at 43 to 45 m. Outline: the drawn rotundas and link, 3.5 to 4 m out.",
+   "outline": [
+    [
+     218.2,
+     223.6
+    ],
+    [
+     218.9,
+     209.3
+    ],
+    [
+     219.3,
+     206.5
+    ],
+    [
+     220.4,
+     203.9
+    ],
+    [
+     222.1,
+     201.7
+    ],
+    [
+     224.3,
+     200
+    ],
+    [
+     226.9,
+     198.9
+    ],
+    [
+     229.7,
+     198.5
+    ],
+    [
+     232.4,
+     198.9
+    ],
+    [
+     235,
+     200
+    ],
+    [
+     247.5,
+     208.3
+    ],
+    [
+     249.8,
+     210
+    ],
+    [
+     251.5,
+     212.3
+    ],
+    [
+     252.6,
+     214.9
+    ],
+    [
+     253,
+     217.8
+    ],
+    [
+     252.6,
+     220.6
+    ],
+    [
+     251.5,
+     223.3
+    ],
+    [
+     249.8,
+     225.5
+    ],
+    [
+     247.5,
+     227.3
+    ],
+    [
+     232.9,
+     234
+    ]
+   ]
+  },
+  {
+   "name": "Stone-Davis, east of the dining link",
+   "why": "A level surface at 45.5 to 45.8 m continues from the dining roofs to a 3.7 m drop along x 246 and z 233. It was taken to be roof because it is flat, joins the dining roofs and ends in a wall-high step; nobody has checked it on site or against a photograph.",
+   "outline": [
+    [
+     230,
+     223.5
+    ],
+    [
+     247.2,
+     223.5
+    ],
+    [
+     247.2,
+     234.8
+    ],
+    [
+     238,
+     234.8
+    ],
+    [
+     231,
+     231
+    ]
+   ]
+  }
+ ]
+}

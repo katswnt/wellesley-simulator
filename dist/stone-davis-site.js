@@ -26,7 +26,8 @@ function local(x,z){
   const dx=x-portal[0],dz=z-portal[1];
   return [dx*ux+dz*uz,dx*uz-dz*ux];
 }
-export const stoneDavisThreshold=44.48;
+// Seven risers above the surveyed ground at the foot of the flight (43.15 m).
+export const stoneDavisThreshold=44.16;
 const tread=d=>stoneDavisThreshold-rise*Math.min(steps,Math.max(0,Math.ceil((d-landing)/run-1e-9)));
 export function stoneDavisEntryHeight(x,z){
   const p=local(x,z);if(!p)return null;

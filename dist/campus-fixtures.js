@@ -1,4 +1,5 @@
 import {crossings,drivewayAprons,shaferRack} from './fixture-data.js';
+import {shaferRackHeight} from './quad-forecourts.js';
 
 // Ribbons interpolate the elevations at their two curbs, which can sit above
 // the bare-earth DEM on sloping streets. Fit paint to the visible pavement.
@@ -70,13 +71,8 @@ function addCrossing(paint,row,pavements,ground,surface) {
   }
 }
 
-function addShaferRack(paint,ground,surface) {
-  const [x,z]=shaferRack;
-  const pad=(u,v)=>[x+u,ground(x+u,z+v)+.15,z+v];
-  const padCorners=[pad(-1.25,-2.05),pad(-1.25,2.05),pad(.8,2.05),pad(.8,-2.05)];
-  paint.quad(...padCorners,'#b7b1a2');
-  surface?.quad(...padCorners);
-  const y=ground(x,z)+.15;
+function addShaferRack(paint) {
+  const [x,z]=shaferRack,y=shaferRackHeight;
   // Galvanized parking rail alongside Shafer's west wall. The photographic
   // record locates the stand; its tubing and usable capacity are approximate.
   const rail='#a4aaa5';
@@ -100,5 +96,5 @@ function addShaferRack(paint,ground,surface) {
 
 export function addCampusFixtures(paint,roads,walks,ground,surface) {
   for(const row of crossings)addCrossing(paint,row,[roads,walks],ground,surface);
-  addShaferRack(paint,ground,surface);
+  addShaferRack(paint);
 }

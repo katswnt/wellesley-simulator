@@ -2,11 +2,11 @@
 // USGS returns. The four college housing photographs identify the court faces.
 import {addBeebeQuadDoor,beebeThreshold} from './beebe-quad-door.js';
 import {addDoorwayLettering} from './doorway-lettering.js';
-import {addBeebeCourtBay} from './beebe-court-bay.js';
+import {addBeebeCourtBay,addShaferCourtBay} from './quad-court-bays.js';
 import {addShaferQuadDoor,shaferThreshold} from './shafer-quad-door.js';
 import {quadCornerPorches,cornerPoint} from './quad-corner-porches.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
-import {contains} from './landscape-kit.js';
+import {contains,lowestGround} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
 import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
@@ -15,10 +15,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
   const {centers,deck,cap,front,north}=model;
-  const beebe=building.name==='Beebe Hall',brick=beebe?'#995e52':'#996e5c';
+  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
   const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
-  const base=Math.min(...building.poly.map(p=>hAt(...p)))-.38;
+  const base=lowestGround(building.poly,hAt)-.38;
   const grade=north?49.42:48.72;
   const floorStep=3.22,courtEave=grade+9.05,courtPitch=.98,roofSill=grade+.65+3*floorStep;
   const heightAt=surveyEaves(survey);
@@ -206,6 +206,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       for(const t of [.30,.70])for(let y=grade+10.94;y<deck-1.2;y+=3.42)f.sash(t*l,y,1.09,1.6);
     }else{
       for(let y=grade+.65;y+1.7<deck-.43;y+=3.42)for(const k of [.34,.66]){
+        if(shafer&&j===3&&y<52)continue; // The bay takes the ground-floor openings.
         if(beebe)beebeSash(f,k*l,y,.91,1.76,masonry);else f.sash(k*l,y,1.05,1.65);
       }
     }
@@ -288,6 +289,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
   }
   if(beebe)addBeebeCourtBay(along,masonry,hAt);
+  if(shafer)addShaferCourtBay(along,masonry,hAt);
   if(building.name==='Pomeroy Hall'){
     // The plan locates the single exit. The leaf and trim are illustrative.
     const [x,z]=pomeroyWingEntrance.door,lo=hAt(x,z);

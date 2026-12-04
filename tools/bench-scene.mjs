@@ -10,6 +10,8 @@ import { buildCampus } from '../dist/campus-buildings.js';
 import { makeGrounds } from '../dist/campus-grounds.js';
 import {createCampusBatchCulling} from '../dist/campus-batch-culling.js';
 import { Grid, contains, edgeDistance, extent } from '../dist/landscape-kit.js';
+import {addWildlife} from '../dist/wildlife.js';
+import {addCommuterTrain} from '../dist/commuter-train.js';
 
 // Texture paint commands leave mesh topology unchanged.
 const paint = new Proxy({}, {get: () => () => paint});
@@ -31,10 +33,20 @@ function solid(x,z,margin = .35) {
 }
 const grounds = makeGrounds(scene,geo,terrain.groundHeight,solid,terrain.waterAt);
 const cullBatches=createCampusBatchCulling(scene);
+// Wildlife on a summer afternoon, when the most kinds are out, at the highest graphics level.
+const before=new Set(scene.children);
+const wildlife=addWildlife(scene,{geo,ground:terrain.groundHeight,water:terrain.waterSample,blocked:solid,paths:grounds.paths,season:'summer',reducedMotion:true});
+wildlife.setTime('day');
+const wild=new Set(scene.children.filter(o=>!before.has(o)));
+// The railway at the most it ever draws: a weekday morning when two trains meet at the station.
+const wildDone=performance.now(),beforeRailway=new Set(scene.children);
+const railway=addCommuterTrain(scene,{ground:terrain.groundHeight,deck:terrain.bridgeHeight,bounds:geo.bounds,clock:()=>Date.parse('2026-12-09T06:50:40-05:00'),reducedMotion:false});
+railway.update(0,0);
+const rail=new Set(scene.children.filter(o=>!beforeRailway.has(o)));
 const finished = performance.now();
 console.log('Construction (CPU, ms)', {
   terrain: Math.round(landed-started), buildings: Math.round(built-landed),
-  plantingAndPaths: Math.round(finished-built), total: Math.round(finished-started)
+  plantingAndPaths: Math.round(wildDone-built), railway: Math.round(finished-wildDone), total: Math.round(finished-started)
 });
 let meshes=0;
 scene.traverse(o=>{
@@ -56,16 +68,22 @@ for (const l of geo.landmarks.filter(p=>['galen-stone-tower','lake-waban','davis
   grounds.updateTrees(x,z);
   camera.position.set(x,terrain.groundHeight(x,z)+2.3,z);
   camera.lookAt(l.x,camera.position.y+(l.id==='galen-stone-tower'?14:1.5),l.z);
+  // The ground is drawn in tiles whose detail follows the camera.
+  terrain.update(0,camera);scene.updateMatrixWorld(true);
   camera.updateMatrixWorld(true);cullBatches(camera);
   frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  let calls=0,triangles=0;
+  wildlife.update(0,0,camera,{x,z},'high');
+  let calls=0,triangles=0,wildCalls=0,wildTriangles=0,railCalls=0,railTriangles=0;
   scene.traverseVisible(mesh=>{
     if (!mesh.isMesh || (mesh.frustumCulled && !frustum.intersectsObject(mesh))) return;
     calls++;
     const count=mesh.geometry.index?.count??mesh.geometry.attributes.position.count;
-    triangles+=Math.min(count,mesh.geometry.drawRange.count)/3*(mesh.count??1);
+    const drawn=Math.min(count,mesh.geometry.drawRange.count)/3*(mesh.count??1);
+    triangles+=drawn;
+    if(wild.has(mesh)){wildCalls++;wildTriangles+=drawn;}
+    if(rail.has(mesh)){railCalls++;railTriangles+=drawn;}
   });
-  stats.push({view:l.id,calls,triangles});
+  stats.push({view:l.id,calls,triangles,wildlifeCalls:wildCalls,wildlifeTriangles:wildTriangles,railwayCalls:railCalls,railwayTriangles:railTriangles});
 }
 console.table(stats);
 if(process.argv.includes('--route')){

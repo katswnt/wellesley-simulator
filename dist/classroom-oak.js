@@ -13,7 +13,7 @@ export function classroomOakRow(row){
 export function addClassroomOak(row,hAt,parts,treeTops){
   // Keep the surveyed canopy, and draw the photographed low fork over its
   // measured stem. Branch dimensions and directions are approximate.
-  addSurveyTree(row,'Quercus alba',hAt,{...parts,timber:null,fineWood:null},treeTops);
+  const dressed=addSurveyTree(row,'Quercus alba',hAt,{...parts,timber:null,fineWood:null},treeTops);
   const [x,z]=row,y=hAt(x,z);
   const trunk=[[0,0,0],[-.06,2.63,.14],[-.37,4.24,.20]];
   const limbs=[
@@ -35,4 +35,5 @@ export function addClassroomOak(row,hAt,parts,treeTops){
     segment(parts.fineWood,a,b,radius*.60,'#756e61');
     segment(parts.fineWood,b,c,radius*.38,'#7f786b');
   }
+  return dressed;
 }

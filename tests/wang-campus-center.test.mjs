@@ -6,7 +6,7 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addWangCampusCenter,wangApproachHeight,wangApproachPassage} from '../dist/wang-campus-center.js';
 import {campusCollision} from '../dist/world.js';
-import {wangEdge,wangEntrance,wangSetback,wangUndercroft,wangPiers,wangRamp} from '../dist/campus-passages.js';
+import {wangDeck,wangEdge,wangEntrance,wangSetback,wangUndercroft,wangPiers,wangRamp} from '../dist/campus-passages.js';
 
 test('Wang retains the survey topology, corrects two undercroft returns and builds separate glazed curtain walls',()=>{
   const building=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center');
@@ -42,7 +42,7 @@ test('Wang retains the survey topology, corrects two undercroft returns and buil
 });
 
 test('the Wang ramp joins College Road to the east doorway and remains solid above the entry',()=>{
-  const route=[[-213.55,-126.02,40.48],[-222.9,-130.40,40.83],[-231.9,-134.55,41.25],
+  const route=[[-213.55,-126.02,40.67],[-222.9,-130.40,41.03],[-231.9,-134.55,41.25],
     [-239,-138.82,41.64],[-244.55,-143,41.98],[-247.95,-145.23,42.20],[-249.74,-145.47,42.24]];
   for(let i=1;i<route.length;i++){
     const a=route[i-1],b=route[i];
@@ -57,6 +57,21 @@ test('the Wang ramp joins College Road to the east doorway and remains solid abo
   assert.equal(wangApproachPassage(-249,-145.44,46),false);
   assert.equal(wangApproachPassage(-225,-131),false);
   assert.equal(wangApproachHeight(-239,-147),null);
+});
+
+test('the lower Wang ramp deck clears the terrain across its width',()=>{
+  for(let i=1;i<=2;i++){
+    const [left,right]=wangDeck[i-1], [nextLeft,nextRight]=wangDeck[i];
+    for(let row=0;row<=20;row++){
+      const t=row/20;
+      const a=left.map((value,j)=>value+(nextLeft[j]-value)*t);
+      const b=right.map((value,j)=>value+(nextRight[j]-value)*t);
+      for(let column=0;column<=6;column++){
+        const [x,y,z]=a.map((value,j)=>value+(b[j]-value)*column/6);
+        assert.ok(y>sampleGrid(geo.dem,x,z), `ramp pavement is below ground at ${x}, ${z}`);
+      }
+    }
+  }
 });
 
 // Everything the module draws, and the nearest of it a level ray meets.
@@ -95,7 +110,8 @@ test('a walker steps under the Wang overhang and stops at the drawn ground-store
     let s=0;
     for(;s<9;s+=.05){const [x,z]=e.at(t,3-s-.05);if(!rules.canTraverse(x,z,rules.hAt(x,z)))break;}
     const [x,z]=e.at(t,3);
-    return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,.5))+1.2,z,-e.nx,-e.nz,12)};
+    // Waist height where the walker stops: the surveyed ground climbs under the overhang.
+    return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,3-s))+1.2,z,-e.nx,-e.nz,12)};
   };
   for(const [i,part] of [[0,.5],[1,.62],[2,.4],[3,.5],[4,.5],[5,.5],[6,.6],[8,.6],[9,.6],[10,.5],[11,.5],[12,.5],[13,.32],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[21,.8],[22,.6],[23,.7],[24,.5]]){
     const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part);

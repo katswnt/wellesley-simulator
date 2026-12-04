@@ -90,11 +90,17 @@ test('a long way tagged as a bridge is a deck only where it crosses water',()=>{
   const walk=geo.paths.find(p=>p.osmWay===43840572);
   assert.ok(walk?.bridge&&walk.deckElevation==null);
   assert.equal(deck(...walk.points.at(-2)),null,'the far end of the walk lies on the ground');
-  for(const path of geo.paths.filter(p=>p.bridge&&p.deckElevation==null))for(let i=1;i<path.points.length;i++){
-    const a=path.points[i-1],b=path.points[i],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));
-    for(let s=0;s<=steps;s++){
-      const x=a[0]+(b[0]-a[0])*s/steps,z=a[1]+(b[1]-a[1])*s/steps,top=deck(x,z);
-      if(top!==null&&!terrain.waterSample.waterBody(x,z))assert.ok(top-ground(x,z)<1.3,`way ${path.osmWay} stands ${(top-ground(x,z)).toFixed(2)} m above dry ground at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+  for(const path of geo.paths.filter(p=>p.bridge&&p.deckElevation==null)){
+    // A way of a few metres is a bridge from end to end. The 2 m survey shows the unmapped channel
+    // such a bridge spans (1.4 m deep under way 9335497), which is ground, not mapped water.
+    const length=path.points.slice(1).reduce((sum,b,i)=>sum+Math.hypot(b[0]-path.points[i][0],b[1]-path.points[i][1]),0);
+    const clearance=length<25?2:1.3;
+    for(let i=1;i<path.points.length;i++){
+      const a=path.points[i-1],b=path.points[i],steps=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));
+      for(let s=0;s<=steps;s++){
+        const x=a[0]+(b[0]-a[0])*s/steps,z=a[1]+(b[1]-a[1])*s/steps,top=deck(x,z);
+        if(top!==null&&!terrain.waterSample.waterBody(x,z))assert.ok(top-ground(x,z)<clearance,`way ${path.osmWay} stands ${(top-ground(x,z)).toFixed(2)} m above dry ground at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+      }
     }
   }
 });

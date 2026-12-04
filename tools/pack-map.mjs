@@ -54,6 +54,24 @@ function predict(a,i,width){
   return a[i-1]+(i>=width?a[i-width]-a[i-width-1]:0);
 }
 
+// A 2 m grid has 835,000 nodes, so each one is a single character: its difference from that
+// trend in whole decimetres or centimetres, moved into the printable range and past the two
+// characters a string has to escape. "!" marks a node whose difference does not fit (a wall, a
+// quarry face, a signed zero); those are read in order from `other`.
+function packHeights({heights,cols}){
+  const scale=[10,100].find(s=>heights.every(v=>quantizes(v,s)));
+  if(!scale)return heights;
+  const a=heights.map(v=>Math.round(v*scale)),other=[],text=[];
+  for(let i=0;i<a.length;i++){
+    const d=a[i]-predict(a,i,cols);
+    if(Math.abs(d)>45||Object.is(heights[i],-0)){text.push(33);other.push(signed(heights[i],d));}
+    else text.push(d+(d>=12?81:80));
+  }
+  let joined='';
+  for(let i=0;i<text.length;i+=8192)joined+=String.fromCharCode(...text.slice(i,i+8192));
+  return {scale,text:joined,other};
+}
+
 function restore(geo,scales,mapLines,predict){
   function sum(encoded,previous){return encoded===null?-0:(encoded+previous||0);}
   for(const {roofSurvey:r} of geo.buildings){
@@ -81,10 +99,13 @@ function restore(geo,scales,mapLines,predict){
       geo.trees[i]=row;n++;
     }
   }
-  if(geo.dem?.heights?.deltas){
-    const a=geo.dem.heights.deltas;geo.dem.heights=a;
-    for(let i=0;i<a.length;i++)a[i]=sum(a[i],predict(a,i,geo.dem.cols));
-    for(let i=0;i<a.length;i++)a[i]/=10;
+  if(geo.dem?.heights?.text){
+    const {scale,text,other}=geo.dem.heights,a=geo.dem.heights=new Array(text.length),cols=geo.dem.cols;
+    for(let i=0,next=0;i<a.length;i++){
+      const c=text.charCodeAt(i);
+      a[i]=c===33?sum(other[next++],predict(a,i,cols)):c-(c>92?81:80)+predict(a,i,cols);
+    }
+    for(let i=0;i<a.length;i++)a[i]/=scale;
   }
   mapLines(geo,points=>{
     if(typeof points[0]!=='number')return points;
@@ -109,10 +130,7 @@ export function packMap(source){
     r.t=differences(r.t,1);
   }
   if(geo.trees)geo.trees=packTrees(geo.trees);
-  if(geo.dem?.heights.every(v=>quantizes(v,10))){
-    const a=geo.dem.heights.map(v=>Math.round(v*10));
-    geo.dem.heights={deltas:a.map((n,i)=>signed(n,n-predict(a,i,geo.dem.cols)))};
-  }
+  if(geo.dem)geo.dem.heights=packHeights(geo.dem);
   mapLines(geo,packPoints);
   const json=JSON.stringify(geo,(_key,value)=>Object.is(value,-0)?JSON.rawJSON('-0'):value);
   return source.slice(0,offset)+declaration+'JSON.parse('+JSON.stringify(json)+');\n'+

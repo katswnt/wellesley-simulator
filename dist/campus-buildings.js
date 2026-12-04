@@ -29,7 +29,7 @@ import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-e
 import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
 import * as T from './vendor/three.module.min.js';
-import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles } from './landscape-kit.js';
+import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround } from './landscape-kit.js';
 import { makeTower } from './tower.js';
 import { buildScienceHill } from './science-exteriors.js';
 import {addWestonTerrace} from './weston-terrace.js';
@@ -203,7 +203,7 @@ export function buildCampus(scene,geo,hAt) {
     const stoneColors=['#989180','#999286','#968e82','#a69988'];
     const modernColors=['#a28d79','#bdad95','#aaa596','#aa8b74'];
     const wallColor=/tower court|claflin|severance/i.test(name)?'#985b47':/davis museum/i.test(name)?'#a36153':(gray?stoneColors:modern?modernColors:brickColors)[Math.floor(random()*(gray||modern?4:5))];
-    const base=Math.min(...poly.map(p=>hAt(...p)))-.3;
+    const base=lowestGround(poly,hAt)-.3;
     const h=Math.max(3.8,Number(b.height)||(!small?11:5));
     const eaves=poly.reduce((sum,p)=>sum+hAt(...p),0)/poly.length+h;
     const chapel=name==='Houghton Chapel';
@@ -225,7 +225,7 @@ export function buildCampus(scene,geo,hAt) {
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     if(index===48)addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);
     const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors});
-    if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#c3b69a':wallColor,modern?'#a4a29a':'#aaa08f');
+    if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f');
     let longest=0, longestSide=null;
     const floors=Math.max(1,Math.round((h-1.5)/(modern?4.2:3.65)));
     const rise=(h-1.1)/floors,glazing=Math.max(1.2,Math.min(3.2,rise-1.1)),width=modern?2.75:1.54;
@@ -251,7 +251,7 @@ export function buildCampus(scene,geo,hAt) {
         if(ring===facadePoly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
         const groundAt=t=>hAt(a[0]+ux*t,a[1]+uz*t),topAt=t=>heightAtEave(a[0]+ux*t,a[1]+uz*t,eaves);
         if(chapel&&ring===facadePoly&&houghtonApproaches[i]){
-          addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim,doors});
+          addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim});
           continue;
         }
         // The original straight and angled Quad facades have a photographed
@@ -295,7 +295,7 @@ export function buildCampus(scene,geo,hAt) {
       }
     }
     if(lakeside)addLakesideWing(poly,hAt,{wall,trim,roofs},wallColor,roofColor);
-    if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor,greenhouse||lakeside?null:{wall,color:chapel?'#c3b69a':wallColor});
+    if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor,greenhouse||lakeside?null:{wall,color:chapel?'#e7e2cd':wallColor});
     else if(greenhouse) roofMesh(poly,b.holes||[],eaves+.06,.7,glassRoof,'#adc5bd');
     else roofMesh(poly,b.holes||[],eaves+.06,modern?0:1,roofs,roofColor);
     // Measured upper roof footprints capture raised gallery volumes.

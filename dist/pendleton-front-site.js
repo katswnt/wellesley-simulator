@@ -14,17 +14,21 @@ export const middleEntrance={door:middleBay.point(0,.84),arrival:middleBay.point
 export const upperDoorPosition=21.8;
 export const upperEntrance={door:eastRange.point(upperDoorPosition,.16),arrival:eastRange.point(upperDoorPosition,1.85)};
 export const frontSteps={start:14.95,tread:.35,count:16,end:23.2,inner:.08,outer:2.44};
-export function upperStepLevel(t,ground){
+// The door stands on the first floor of the range, 0.9 m under its window sills.
+// The flight is counted down from it: sixteen risers reached the lawn of the
+// 15 m grid. On the surveyed ground the lowest treads lie in the bank that
+// falls from the upper lawn, and the ground covers them.
+export const upperDoorLevel=48.71;
+export function upperStepLevel(t){
   const {start,tread,count}=frontSteps;
-  const bottom=ground(...eastRange.point(start,1.45));
   const step=Math.min(count,Math.max(1,Math.floor((t-start)/tread)+1));
-  return bottom+step*.166;
+  return upperDoorLevel-(count-step)*.166;
 }
 export function pendletonFrontHeight(x,z,ground){
   if(x<-.5||x>9.5||z< -70||z> -61)return null;
   const [t,d]=eastRange.local(x,z),s=frontSteps;
   if(t<s.start||t>s.end||d<s.inner||d>s.outer)return null;
-  return upperStepLevel(t,ground);
+  return Math.max(upperStepLevel(t),ground(x,z));
 }
 export function pendletonFrontBarrier(x,z,feet=-Infinity,ground){
   if(x>=-17.5&&x<=-6.8&&z>=-77.5&&z<=-73.1){
@@ -36,5 +40,5 @@ export function pendletonFrontBarrier(x,z,feet=-Infinity,ground){
   const [t,d]=eastRange.local(x,z),s=frontSteps;
   const side=t>=s.start&&t<=s.end&&Math.abs(d-s.outer)<.24;
   const end=Math.abs(t-s.end)<.20&&d>s.inner&&d<=s.outer;
-  return (side||end)&&(!ground||feet<upperStepLevel(Math.min(t,s.end),ground)+.62);
+  return (side||end)&&(!ground||feet<Math.max(upperStepLevel(Math.min(t,s.end)),ground(x,z))+.62);
 }

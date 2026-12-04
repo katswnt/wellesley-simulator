@@ -1,6 +1,7 @@
 import {isTzeMember,setTzeMember} from './society-affiliation.js';
 import {interiorsOpen} from './release.js';
-import {cleanOutfit,loadOutfit,saveOutfit,defaultOutfit,skinTones,coatColours,hatColours,hairColours,legColours,shoeColours,bagColours,builds,seasons,hairStyles} from './explorer-outfit.js';
+import {cleanOutfit,loadOutfit,saveOutfit,defaultOutfit,builds,seasons,hairStyles} from './explorer-outfit.js';
+import {outfitColours} from './outfit-colours.js';
 
 // The outfitting desk: a paper card in the campus map's ink and type, with the
 // figure on the left and one labelled row of swatches per garment on the right.
@@ -21,11 +22,6 @@ dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:n
 .outfit-desk legend{padding:0 0 7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
 .outfit-desk button{min-height:40px;padding:0 14px;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;color:#0f3d8c;font:500 14px "DM Sans",Arial,sans-serif;cursor:pointer}
 .outfit-desk button[aria-pressed=true]{background:#0f3d8c;color:#f8f5e9}
-.outfit-desk .od-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
-.outfit-desk .od-swatch{min-height:38px;padding:0;aspect-ratio:1}
-.outfit-desk .od-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #f8f5e9,0 0 0 4px #0f3d8c}
-.outfit-desk .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font:400 13px "DM Sans",Arial,sans-serif;letter-spacing:0;text-transform:none}
-.outfit-desk .od-own input{width:46px;height:32px;padding:0;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;cursor:pointer}
 .outfit-desk .od-pair{display:flex;gap:7px}.outfit-desk .od-pair button{flex:1}
 .outfit-desk .od-pair [data-key=hairStyle]{padding-inline:6px}
 .outfit-desk .od-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#0f3d8c}
@@ -72,7 +68,7 @@ export function openCharacter({game,onClose}={}){
   const form=el('div','od-form'),controls=[],pickers=[];
   function sync(){
     for(const control of controls)control.setAttribute('aria-pressed',String(String(outfit[control.dataset.key])===control.dataset.value));
-    for(const {input,key} of pickers)input.value=outfit[key];
+    for(const {setValue,key} of pickers)setValue(outfit[key]);
   }
   function apply(changes){
     if(closed)return;
@@ -84,21 +80,9 @@ export function openCharacter({game,onClose}={}){
     b.dataset.key=key;b.dataset.value=String(value);
     b.onclick=()=>apply({[key]:value});controls.push(b);return b;
   }
-  function swatches(label,key,palette,own=true){
-    const field=el('fieldset'),items=el('div','od-swatches');
-    for(const [colour,name] of palette){
-      const b=choice(button('','od-swatch'),key,colour);
-      b.style.backgroundColor=colour;b.setAttribute('aria-label',label+': '+name);b.title=name;
-      items.append(b);
-    }
-    field.append(el('legend','',label),items);
-    if(own){
-      const row=el('label','od-own','Or mix your own'),input=el('input');
-      input.type='color';input.setAttribute('aria-label','Your own '+label.toLowerCase()+' colour');
-      input.oninput=()=>apply({[key]:input.value});
-      row.append(input);field.append(row);pickers.push({input,key});
-    }
-    form.append(field);
+  function swatches(label,key){
+    const {field,setValue}=outfitColours(label,key,outfit[key],colour=>apply({[key]:colour}));
+    form.append(field);pickers.push({setValue,key});
   }
   // One row of buttons for a choice that changes the figure's shape.
   function options(label,key,list){
@@ -107,11 +91,11 @@ export function openCharacter({game,onClose}={}){
     field.append(el('legend','',label),row);form.append(field);
   }
   options('Build','build',builds);options('Dressed for','season',seasons);
-  swatches('Skin tone','skin',skinTones);
-  options('Hair style','hairStyle',hairStyles);swatches('Hair','hair',hairColours);
-  swatches('Coat or top','coat',coatColours);swatches('Hat and scarf','hat',hatColours);
-  swatches('Trousers or shorts','legs',legColours);swatches('Boots or shoes','shoes',shoeColours);
-  swatches('Backpack colour','bag',bagColours);
+  swatches('Skin tone','skin');
+  options('Hair style','hairStyle',hairStyles);swatches('Hair','hair');
+  swatches('Coat or top','coat');swatches('Hat and scarf','hat');
+  swatches('Trousers or shorts','legs');swatches('Boots or shoes','shoes');
+  swatches('Backpack colour','bag');
   const carry=el('fieldset'),carried=el('div','od-pair');
   carried.append(choice(button('Carry it'),'pack',true),choice(button('Leave it behind'),'pack',false));
   carry.append(el('legend','','Backpack'),carried);form.append(carry);

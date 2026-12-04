@@ -30,7 +30,12 @@ test('the separate Mirror Pond stem remains identifiable beside the matched gink
   assert.equal(cherry.visitUrl,'?visit=mirror-pond-cherry&light=day');
   assert.match(cherry.position,/trunk in August 2022/);
   assert.match(cherry.heightNote,/5\.9 m.*lidar/);
-  assert.equal(nearestTree(records,204.8,-281.2,1).name,'Ginkgo biloba');
+  // The ginkgo is a crown from the survey, so a rebuild moves it. Find it by its garden record.
+  const ginkgo=records.find(r=>r.source==='garden'&&r.id===579);
+  assert.equal(ginkgo.name,'Ginkgo biloba');
+  const apart=Math.hypot(ginkgo.x-site.x,ginkgo.z-site.z);
+  assert.ok(apart>site.radius&&apart<12,`the ginkgo stands ${apart.toFixed(1)} m from the cherry`);
+  assert.equal(nearestTree(records,ginkgo.x,ginkgo.z,1),ginkgo);
   assert.equal(nearbyBotanicCollection(218.1,-267.63).id,site.id);
   assert.equal(nearbyBotanicCollection(191,-274).id,'mirror');
 });

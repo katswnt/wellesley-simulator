@@ -1,7 +1,7 @@
 // Hazard Quadrangle in plan: where the four halls stand, for drawing and for
 // walking. Kept free of Three.js so the Canvas walk reads the same outlines.
 // Turret centres and deck levels come from local class-6 USGS returns.
-import {beebeBayFootprint} from './beebe-court-bay.js';
+import {beebeBayFootprint,shaferBayFootprint} from './quad-court-bays.js';
 import {shaferDoorDepth} from './shafer-quad-door.js';
 import {quadCornerPorches,cornerHeight} from './quad-corner-porches.js';
 
@@ -65,7 +65,7 @@ export function arcade(front){
 // that runs into a shaft likewise turns in to the corner beside it.
 const outlines={
   'Beebe Hall':(p,c,f,on,e,j)=>beebeBayFootprint([p[0],[f,p[1][1]],[f,e],j,c[1],c[2],c[3],[c[3][0]-flat,c[3][1]+cant],on(2,c[3][0]-flat),p[3],p[4],p[5]]),
-  'Shafer Hall':(p,c,f,on,e,j)=>[p[0],on(0,c[2][0]),c[3],c[0],j,[f,e],[f,p[2][1]],p[3],p[4],c[1],[c[1][0]+flat,c[1][1]-cant],on(4,c[1][0]+flat),p[5]],
+  'Shafer Hall':(p,c,f,on,e,j)=>[p[0],on(0,c[2][0]),c[3],...shaferBayFootprint(c[3],c[0]),c[0],j,[f,e],[f,p[2][1]],p[3],p[4],c[1],[c[1][0]+flat,c[1][1]-cant],on(4,c[1][0]+flat),p[5]],
   'Cazenove Hall':(p,c,f,on)=>[[f,p[1][1]],[f,p[2][1]],...p.slice(3,9),c[1],c[2],on(10,c[2][0])],
   'Pomeroy Hall':(p,c,f,on,e,j,join)=>[c[0],c[1],on(0,c[1][0]+2.12),...p.slice(1,7),[f,p[7][1]],[f,join],on(10,c[3][0])]
 };

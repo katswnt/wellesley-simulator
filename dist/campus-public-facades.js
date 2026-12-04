@@ -5,6 +5,8 @@ import {addGolfPorch} from './golf-porch.js';
 // Original exterior studies. Source photographs and remaining uncertainties
 // appear alongside each building in tools/campus-exterior-review-a.mjs.
 // Measured eaves are used wherever a reference does not resolve the roof.
+import {addPlantYard,plantServiceWall} from './physical-plant-exterior.js';
+import {physicalPlantFootprint} from './physical-plant-site.js';
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
@@ -457,7 +459,9 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
   const keyed=new Map([...studies].filter(([i])=>geo.buildings[i]).map(([i,v])=>[geo.buildings[i],v]));
   return building=>{
     const style=keyed.get(building);if(!style||!building.roofSurvey)return false;
-    const [kind,color]=style,poly=building.poly;
+    const [kind,color]=style;
+    if(kind==='plant')building=physicalPlantFootprint(building);
+    const poly=building.poly;
     const measured=building.roofSurvey;
     const survey=kind==='fiske'?fiskeRoofSurvey(measured):kind==='music'&&!measured.cleaned?schneiderRoofSurvey(measured,poly):measured;
     if(kind==='boat'){addButlerExterior(ground,trim,roofs,scene);return true;}
@@ -465,7 +469,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     const sign=Math.sign(poly.reduce((sum,[x,z],i)=>{const q=poly[(i+1)%poly.length];return sum+x*q[1]-z*q[0];},0));
     const eaves=surveyEaves(survey),wall=brickKinds.has(kind)?bricks:trim;
     const faces=poly.map((a,i)=>facade(a,poly[(i+1)%poly.length],sign,trim));
-    if(kind==='carriage'){addFrenchCarriageHouse(building,ground,trim,roofs);return true;}
+    if(kind==='carriage'){addFrenchCarriageHouse(building,ground,trim,roofs,faces);return true;}
     const portico=kind==='harambee'?4:kind==='study'?5:-1;
     const wallRings=kind==='music'?survey.edges:[survey.edges[0]];
     const shellSpans=wallRings.flatMap(ring=>ring.map((n,j,ids)=>{
@@ -499,6 +503,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
+      if(kind==='plant'&&plantServiceWall(f,i,ground,eaves,trim))continue;
       if(kind==='continuing'){
         const rect=(_batch,l,r,lo,hi,tone,d)=>f.rect(l,r,lo,hi,tone,d);
         const groundAt=t=>{const [x,,z]=f.p(t,0);return ground(x,z);};
@@ -514,6 +519,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(road)distributionRoadWall(f,trim,ground,base);
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
         const x=(n+.5)*len/count;
+        if(kind==='plant'&&i===3&&x<14)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
@@ -522,6 +528,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         if(h>.55)sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
       }
     }
+    if(kind==='plant')addPlantYard(bricks,trim,ground);
     if(kind==='garage')garagePocket(trim,ground);
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){

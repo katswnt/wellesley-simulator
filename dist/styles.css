@@ -114,7 +114,11 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
 .hud-options-list :is(#muteMenu,#soundMenu){min-height:44px}
 .hud-options-list button:hover{background:#ecebd9}
-.hud-options-list #light{min-height:32px;margin-left:8px;padding:3px 8px;background:#fcf9ef;border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
+.hud-options-list :is(#light,#season){min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
+.hud-options-list label[for=volume]{min-height:44px}
+.hud-options-list #volume{flex:1;min-width:0;max-width:150px;height:34px;margin:0 0 0 12px;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
+.hud-options-list #volume:focus-visible{outline:3px solid #c47838;outline-offset:2px}
+@media(any-pointer:coarse){.hud-options-list #volume{height:44px}}
 
 
 #mapCard{position:absolute;right:calc(14px + var(--pad-r));bottom:calc(14px + var(--pad-b));display:grid;gap:5px;width:198px;padding:6px}
@@ -153,6 +157,7 @@ body[data-screen="play"] #osmCredit{margin:0;font:500 10px/1.2 var(--sans);point
   #play .actions #jump{display:inline-flex}
   #play .walk-directions{top:calc(28px + var(--pad-t))}
   body[data-screen="play"] #atlasFooter{left:50%;top:calc(5px + var(--pad-t));bottom:auto;transform:translateX(-50%)}
+  .hud-options-list :is(#light,#season){min-height:44px;font-size:16px}
 }
 @media(max-width:700px){
   #mapCard{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b));width:158px;padding:5px;gap:4px}
@@ -244,6 +249,12 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .exterior-thumb.facade-houghton,.exterior-thumb.facade-pendleton-east{background-size:100% 100%;background-position:center}
 .exterior-thumb.facade-houghton{background-image:url(assets/facade-houghton.webp)}
 .exterior-thumb.facade-pendleton-east{background-image:url(assets/facade-pendleton-east.webp)}
+:is(#review-slater-international-center,#review-acorns-house,#review-pendleton-west,#review-physical-plant,#review-french-carriage-house) .exterior-thumb{background-size:100% 100%;background-position:center}
+#review-slater-international-center .exterior-thumb{background-image:url(assets/facade-slater.webp)}
+#review-acorns-house .exterior-thumb{background-image:url(assets/facade-acorns.webp)}
+#review-pendleton-west .exterior-thumb{background-image:url(assets/facade-pendleton-west.webp)}
+#review-physical-plant .exterior-thumb{background-image:url(assets/facade-physical-plant.webp)}
+#review-french-carriage-house .exterior-thumb{background-image:url(assets/facade-french-carriage-house.webp)}
 #panel .exterior-thumb{width:min(100%,400px);margin:1rem auto}
 
 .exterior-thumb{background-position:var(--facade-x,0%) var(--facade-y,0%)}
@@ -350,3 +361,20 @@ body[data-screen="interior"] #atlasFooter{display:none}
 #bugReport form[data-state=done] .bug-fields{display:none}
 #bugReport form[data-state=done] #bugDone{display:block}
 @media (prefers-reduced-motion:no-preference){#bugReport button{transition:background .15s}}
+/* Water depth under a swimmer, shown in the map card. The Dive touch key appears only in swimming water. */
+#waterDepth{display:block;padding:0 3px;font:500 12px/1.35 var(--sans);font-variant-numeric:tabular-nums;color:#445145;white-space:pre-line}
+#waterDepth[hidden],.touch-key[data-key="dive"]:disabled{display:none}
+/* On a short screen the map card covers the lower keys, so Dive sits beside the top key instead. */
+@media(max-height:460px){.touch-key[data-key="dive"]{position:absolute;right:76px;top:0}}
+
+/* The outfitting desk and the in-game settings share one colour palette. */
+.outfit-colours .od-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
+.outfit-colours button.od-swatch{min-height:38px;padding:0;aspect-ratio:1;border:1px solid var(--ink);border-radius:3px;cursor:pointer}
+.outfit-colours .od-swatch[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.outfit-colours .od-own{display:flex;align-items:center;gap:9px;margin-top:9px;font:400 13px "DM Sans",Arial,sans-serif;letter-spacing:0;text-transform:none}
+.outfit-colours .od-own input{width:46px;height:32px;padding:0;border:1px solid var(--ink);border-radius:3px;background:var(--paper);cursor:pointer}
+.colour-preference summary{cursor:pointer;list-style:none}
+.colour-preference summary::-webkit-details-marker{display:none}
+.preference-chip{width:52px;height:35px;border:4px solid var(--paper);outline:1px solid var(--line);outline-offset:-1px;border-radius:3px}
+.colour-preference fieldset{min-width:0;margin:0;padding:4px 4px 13px;border:0}
+.colour-preference legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

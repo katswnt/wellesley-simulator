@@ -1,5 +1,6 @@
 // Shafer's main west entrance, from the College housing photograph.
-export const shaferThreshold=46.77;
+// Three risers above the surveyed court, which lies at 48.42 m at the foot of the stair.
+export const shaferThreshold=48.91;
 export const shaferDoorDepth=-.11;
 export const shaferStairWidth=2.76;
 

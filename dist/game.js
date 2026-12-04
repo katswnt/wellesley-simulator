@@ -6,8 +6,9 @@ import {createTouchInput} from './touch-input.js';
 import {bikeControls} from './bike-input.js';
 import {createParkour} from './parkour.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
-import {createWaterState,waterSpeed} from './swimming.js';
+import {createWaterState,waterSpeed,headUnder} from './swimming.js';
 import {createWaterTrail} from './water-trail.js';
+import {createUnderwater} from './underwater.js';
 import {loadMovementSettings, saveMovementSettings, movementDefaults, assignBinding} from './movement-settings.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -42,6 +43,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   const settings = loadMovementSettings();
   const waterState=createWaterState(),waterTrail=createWaterTrail(world.scene);
   const waterAt=world.waterSample??(()=>null);
+  const calm=globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const underwater=createUnderwater(world,{reducedMotion:()=>Boolean(calm?.matches)});
   const pos = new THREE.Vector3(), velocity = new THREE.Vector3();
   let roofContact = false;
   // On open ground the wheels sample many tyre contacts per frame. Roof queries
@@ -70,6 +73,10 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   let touchRun = false, airborne = false, jumpVelocity = 0, frameElapsed = 0;
   let lastReport = -1, dragId = null, lastX = 0, lastY = 0, manualOrbit = 0;
   let lastRiding = false, launched = false;
+  // Diving: the drop key or the Dive touch key swims down, the jump key swims back up.
+  // A tap or a keyboard press of a touch key counts as one short stroke.
+  let touchDive = false, touchRise = false, diveStroke = 0, riseStroke = 0, cameraUnder = false;
+  const headIsUnder = () => waterState.swimming && waterState.under > headUnder;
   const pressed = action => held.has(settings.bindings[action]) || held.has(arrowKeys[action]);
   function look(dx,dy) {
     yaw -= dx*.005;
@@ -82,9 +89,12 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     sprint(on){touchRun=on;},look,
     zoom(factor){zoom=clamp(zoom*factor,.48,2.1);},
     actions:[
-      {id:'jump',label:()=>waterState.swimming?'Climb out':'Jump',down(){jump();}},
+      {id:'jump',label:()=>headIsUnder()?'Surface':waterState.swimming?'Climb out':'Jump',
+        down(){touchRise=headIsUnder();jump();},up(){touchRise=false;},cancel(){touchRise=false;}},
       {id:'bike',label:()=>avatar.riding?'Dismount':'Bicycle',disabled:()=>waterState.swimming||waterState.wading,up(){toggleBike();}}
       ,{id:'hoop',label:()=>hoopKey?.label()??'Hoop',disabled:()=>!hoopKey?.label(),up(){hoopKey?.press();}}
+      ,{id:'dive',label:'Dive',disabled:()=>!waterState.swimming,
+        down(){touchDive=true;diveStroke=.5;},up(){touchDive=false;},cancel(){touchDive=false;}}
     ]
   });
   function refreshVisibility() {
@@ -95,6 +105,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   function currentState() {
     return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, pitch, riding:avatar.riding, active:screen === 'play',
       swimming:waterState.swimming,wading:waterState.wading,waterName:waterState.water?.body.name||undefined,
+      underwater:headIsUnder(),diveDepth:waterState.under,waterDepth:waterState.water?.depth,
       move:waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
       touchInput:touch.detected, airborne, traversal:parkour.mode, speed:avatar.riding ? avatar.speed : Math.hypot(velocity.x,velocity.z),
       vy:jumpVelocity, outfit:avatar.outfit, cameraMode};
@@ -110,7 +121,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   function resetInput() {
     held.clear();
     dragId = null;
-    touchRun = false;
+    touchRun = touchDive = touchRise = false; diveStroke = riseStroke = 0;
     touch.reset();touchRight=touchForward=0;
   }
   function setScreen(next) {
@@ -120,6 +131,11 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     notify();
   }
   function moveCamera(snap, dt) {
+    // The view follows the head through the surface in one cut, so the water's
+    // skin never slices the picture. A small margin keeps it from flickering.
+    const surface=waterState.water?.surface??-Infinity, wasUnder=cameraUnder;
+    cameraUnder=waterState.swimming&&waterState.under>headUnder-(cameraUnder?.2:0);
+    if(cameraUnder!==wasUnder)snap=true;
     const freeVertical=airborne||waterState.swimming||parkour.mode==='ledge'||parkour.mode==='climb';
     const floorShift=followCameraHeight(cameraFloor,pos.y,freeVertical?pos.y-previous.y:0,dt,snap);
     const view = views[cameraMode];
@@ -129,7 +145,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     }
     if (cameraMode === 'first-person') {
       const headHeight = avatar.riding ? 1.65 : 1.58;
-      camera.position.set(pos.x, Math.max(cameraFloor.y+headHeight,(waterState.water?.surface??-Infinity)+.17),pos.z);
+      const head=cameraFloor.y+headHeight;
+      camera.position.set(pos.x, cameraUnder?Math.min(head,surface-.3):Math.max(head,surface+.17),pos.z);
       camera.lookAt(target.set(pos.x + Math.sin(yaw)*Math.cos(pitch), camera.position.y-Math.sin(pitch), pos.z+Math.cos(yaw)*Math.cos(pitch)));
       return;
     }
@@ -140,13 +157,16 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     // Keep the view on the player's side of a wall when backing up against it.
     let arm = back;
     for (let i = 0.5; i < back; i += 0.55) {
-      if (!parkour.canOccupy(pos.x + dx*i,pos.z + dz*i,target.y+Math.sin(pitch)*i)) {
+      const x=pos.x + dx*i, z=pos.z + dz*i, y=target.y+Math.sin(pitch)*i;
+      // Under water the view also stops short of a bank too shallow to hold it.
+      if (!parkour.canOccupy(x,z,y) || (cameraUnder && parkour.support(x,z,Math.max(y,target.y))+.45>surface-.3)) {
         arm = Math.max(0.35, i-0.45);
         break;
       }
     }
     eye.set(pos.x + dx*arm, target.y + Math.sin(pitch)*arm, pos.z + dz*arm);
     eye.y = Math.max(eye.y, parkour.support(eye.x,eye.z,Math.max(eye.y,target.y)) + 0.45);
+    if (cameraUnder) eye.y = Math.min(eye.y, Math.max(surface-.3, parkour.support(eye.x,eye.z,eye.y)+.1));
     if (snap) camera.position.copy(eye);
     else {
       // Translate the eye and its aim together. Lagging only the eye makes
@@ -154,7 +174,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
       camera.position.y+=floorShift;
       camera.position.lerp(eye,blend(19,dt));
     }
-    if(waterState.water){
+    if(cameraUnder&&eye.y<=surface-.3)camera.position.y=Math.min(camera.position.y,surface-.3);
+    else if(waterState.water){
       const under=waterAt(camera.position.x,camera.position.z,camera.position.y);
       if(under)camera.position.y=Math.max(camera.position.y,under.surface+.17);
     }
@@ -215,6 +236,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   function jump() {
     if (screen !== 'play') return;
     if(waterState.swimming){
+      // Below the surface the same key swims up instead.
+      if(waterState.under>.25){riseStroke=.5;return;}
       // Space/tap can pull the swimmer onto a low deck or a firm shore ahead.
       const surface=waterState.water.surface;
       for(let d=.35;d<=1.75;d+=.2){
@@ -300,7 +323,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   },{passive:false,signal});
 
   function update(delta, elapsed) {
-    if (screen === 'title') {world.titleView(elapsed); return;}
+    if (screen === 'title') {underwater.surface(); world.titleView(elapsed); return;}
     if (screen !== 'play') return;
     const dt = Math.min(Math.max(0,delta),0.06);
     frameElapsed += dt;
@@ -369,7 +392,9 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
         } else if(!waterState.swimming)pos.y=floor;
         const water=waterAt(pos.x,pos.z,pos.y);
         const wasSwimming=waterState.swimming;
-        waterState.step(water,pos,jumpVelocity,dt);
+        diveStroke=Math.max(0,diveStroke-dt);riseStroke=Math.max(0,riseStroke-dt);
+        const sink=Number(pressed('drop')||touchDive||diveStroke>0)-Number(pressed('jump')||touchRise||riseStroke>0);
+        waterState.step(water,pos,jumpVelocity,dt,sink);
         if(waterState.swimming){
           if(!wasSwimming){velocity.x*=.65;velocity.z*=.65;parkour.reset();}
           airborne=launched=false;jumpVelocity=waterState.vy;
@@ -392,6 +417,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
       swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth});
     waterTrail.update(pos,facing,speed,waterState,dt);
     moveCamera(false,dt);
+    underwater.update(elapsed);
     if (frameElapsed-lastReport > 0.12 || lastRiding !== avatar.riding) notify();
   }
   refreshVisibility();
@@ -406,7 +432,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     setRun(run) {touchRun = Boolean(run);},
     get state() {return currentState();},
     dispose() {
-      abort.abort(); touch.dispose(); waterTrail.dispose();
+      abort.abort(); touch.dispose(); waterTrail.dispose(); underwater.dispose();
       avatar.dispose();
     }
   };

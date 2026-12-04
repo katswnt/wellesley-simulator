@@ -1,6 +1,6 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
-import {jewettStair,jewettPosts,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
+import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
 import {Batch,triangles} from './landscape-kit.js';
 import {jewettPoint as point,passageTop,passageLeft,passageRight} from './campus-passages.js';
@@ -76,7 +76,7 @@ function addQuadStairWalls(bricks,trim){
     const base=47.625;
     for(let i=0;i<8;i++){
       const at=(j,r,y)=>{const angle=Math.PI*(j+.5)/4;return [x+r*Math.cos(angle),y,z+r*Math.sin(angle)];};
-      const a=at(i,.158,base),b=at(i+1,.158,base),c=at(i+1,.139,base+.82),d=at(i,.139,base+.82);
+      const a=at(i,jewettPostRadius,base),b=at(i+1,jewettPostRadius,base),c=at(i+1,.139,base+.82),d=at(i,.139,base+.82);
       trim.quad(a,b,c,d,i%3===0?'#8b8880':'#99978e');
       trim.tri(d,c,[x,base+.86,z],'#afaca2');
     }
@@ -102,8 +102,11 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     facade(batch,r,n,l,n,lo,hi,color,useBrick);facade(batch,l,n,l,s,lo,hi,color,useBrick);
     quad(batch,[[l,hi,s],[r,hi,s],[r,hi,n],[l,hi,n]],color);
   }
-  function lid(poly,y,color=roof){
-    for(const [a,b,c] of triangles(poly))roofs.tri(point(a[0],y,a[1]),point(b[0],y,b[1]),point(c[0],y,c[1]),color);
+  function lid(poly,y,color=roof,holes=[]){
+    for(const face of triangles(poly,holes)){
+      const vertices=face.map(([u,v])=>point(u,y,v));
+      roofs.tri(...vertices,color,vertices.map(([x,,z])=>[x/3.5,z/3.5]));
+    }
   }
   function wallRing(ring,lo,hi,color){
     for(let i=0;i<ring.length;i++){
@@ -118,13 +121,15 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   const asBuilt=b.roofSurvey;
   const music=[[-.78,-41.42],[-.73,-81.2],[18.23,-85.92],[37.3,-81.22],[37.21,-41.87]];
   wallRing(music,bottom,53.42,red);
-  if(!asBuilt)lid(music,53.42);
   // The clerestory surrounds the taller closed performance volume. Classified
   // roof returns put this crown 4.6 m above the surrounding practice rooms.
   const auditorium=[[5.1,-76.6],[15.8,-80.5],[20.0,-80.5],[29.0,-76.6],
     [29.0,-50.2],[19.1,-45.9],[15.3,-45.9],[5.1,-49.7]];
   wallRing(auditorium,53.4,57.97,redDark);
-  if(!asBuilt)lid(auditorium,57.97,'#7b7d79');
+  // The practice rooms meet a vertical auditorium wall. Triangulating between
+  // returns on the two decks drapes steep triangles down the brickwork.
+  lid(music,53.42,roof,[auditorium]);
+  lid(auditorium,57.97,'#7b7d79');
   for(let i=0;i<auditorium.length;i++){
     const a=auditorium[i],c=auditorium[(i+1)%auditorium.length];
     facade(trim,...a,...c,57.78,58.0,precast);
@@ -226,9 +231,24 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     quad(trim,[[l,yl+.70,side-.15],[r,yr+.70,side-.15],[r,yr+.70,side+.15],[l,yl+.70,side+.15]],precast);
   }
   if(asBuilt){
+    // Keep the surveyed gallery and studio roofs, clipping faces that cross
+    // the music wing's gallery-facing wall exactly at the join.
+    const [u0,v0]=music[0],[u1,v1]=music.at(-1);
+    const [x0,,z0]=point(u0,0,v0),[x1,,z1]=point(u1,0,v1);
+    const gallerySide=([x,,z])=>(x1-x0)*(z-z0)-(z1-z0)*(x-x0);
     const vert=i=>asBuilt.v.slice(i*3,i*3+3).map(n=>n/10);
-    for(let i=0;i<asBuilt.t.length;i+=3)
-      roofs.tri(vert(asBuilt.t[i]),vert(asBuilt.t[i+1]),vert(asBuilt.t[i+2]),roof);
+    for(let i=0;i<asBuilt.t.length;i+=3){
+      const face=asBuilt.t.slice(i,i+3).map(vert),clipped=[];
+      for(let j=0;j<3;j++){
+        const a=face[j],b=face[(j+1)%3],da=gallerySide(a),db=gallerySide(b);
+        if(da>=0)clipped.push(a);
+        if((da<0&&db>0)||(da>0&&db<0)){
+          const t=da/(da-db);
+          clipped.push(a.map((coord,k)=>coord+t*(b[k]-coord)));
+        }
+      }
+      for(let j=1;j+1<clipped.length;j++)roofs.tri(clipped[0],clipped[j],clipped[j+1],roof);
+    }
   }
   const lattice=screen.mesh(scene,grilleMaterial());
   lattice.name='Jewett Arts Center · suspended porcelain-enamel screens';

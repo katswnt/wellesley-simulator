@@ -5,7 +5,7 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {createPavementSurface} from '../dist/path-surface.js';
-import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
+import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceWalks,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
 import {jewettLandingHeight} from '../dist/jewett-stair-site.js';
 import {createGame} from '../dist/game.js';
@@ -14,6 +14,14 @@ const raw=(x,z)=>sampleGrid(geo.dem,x,z),ground=(x,z)=>foundersTerrainHeight(raw
 const surface=(x,z)=>campusStairHeight(ground,x,z);
 const at=(p,s,v=0)=>[p.x+s*p.dx-v*p.dz,p.z+s*p.dz+v*p.dx];
 const [jewett,east,wang]=campusStairs;
+
+test('western terrace walk meets existing ground at its end',()=>{
+  const p=foundersTerraceWalks.at(-1),end=p.rows.at(-1)[0];
+  for(const v of [-1,0,1]){
+    const before=at(p,end-.001,v),after=at(p,end+.001,v);
+    assert.ok(Math.abs(surface(...before)-ground(...after))<.01);
+  }
+});
 
 test('walking-map passages keep the head and side clearances of the building models',()=>{
   const [x,,z]=jewettPoint(18,0,-29);
@@ -33,8 +41,11 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
     [jewett,47,42.92],[east,0,44.18],[east,11.21,46.5],[wang,2.45,41.23],[wang,6.60,39.25]]){
     assert.ok(Math.abs(surface(...at(route,station))-height)<.002);
   }
-  const deep=at(jewett,16);
+  // The open court shows in the 2 m survey. Under the gallery the survey has no ground returns
+  // and spans the passage from the lawns on either side, so the stair still has to cut through it.
+  const deep=at(jewett,24.4);
   assert.ok(raw(...deep)-surface(...deep)>2.4);
+  assert.ok(Math.abs(raw(...at(jewett,11.84))-surface(...at(jewett,11.84)))<.3,'the surveyed court floor');
   for(const p of [jewett,east])for(const row of [p.rows[0],p.rows.at(-1)]){
     const q=at(p,row[0]);
     const expected=p===jewett&&row===p.rows[0]?jewettLandingHeight(ground,...q):raw(...q);
@@ -52,7 +63,10 @@ test('Founders Terrace main flight follows the 2021 ground profile and reaches t
   const p=foundersTerraceStair;
   for(const [s,y] of [[-3,38.20],[0,38.33],[14.1,42.232],[17,42.29]])
     assert.ok(Math.abs(surface(...at(p,s))-y-.025)<.002,'measured profile at '+s);
-  assert.ok(Math.abs(raw(...at(p,-4.99))-surface(...at(p,-4.99)))<.03);
+  // The foot stands a 3 cm lip above the ground a walker meets it on, which is still the bank
+  // patch there, and within a few centimetres of the 2 m survey.
+  assert.ok(Math.abs(ground(...at(p,-4.99))-surface(...at(p,-4.99)))<.04);
+  assert.ok(Math.abs(raw(...at(p,-4.99))-surface(...at(p,-4.99)))<.08);
   assert.deepEqual(foundersTerraceEntrance.door,[3.5,75]);
   assert.ok(surface(...foundersTerraceEntrance.arrival)>43.8);
   assert.ok(contains(foundersTerraceStairPlan,...at(p,8)));
@@ -80,6 +94,18 @@ test('the three chapel landings line up with the photographed gable ends and rea
     assert.ok(houghtonPaving.some(poly=>contains(poly,...landing)));
     const end=at(route,route.rows.at(-1)[0]-.001);
     assert.ok(Math.abs(surface(...end)-raw(...end))<.04);
+  }
+});
+
+test('the west chapel stair descends the lower bank with a jumpable centre rail and two clear lanes',()=>{
+  const p=houghtonApproaches[2],foot=at(p,8.6);
+  assert.ok(surface(...at(p,1.5))-surface(...foot)>1.5);
+  assert.ok(Math.abs(raw(...foot)-37.59)<.12);
+  for(const s of [1.8,3.9,6.25,8.5]){
+    const xy=at(p,s),floor=surface(...xy);
+    assert.equal(stairBarrier(ground,...xy,floor),true);
+    assert.equal(stairBarrier(ground,...xy,floor+1.25),false);
+    for(const side of [-1,1])assert.equal(stairBarrier(ground,...at(p,s,side),floor),false);
   }
 });
 

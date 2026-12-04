@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {geo} from './map-data.js';
-import {triangles} from './landscape-kit.js';
+import {triangles,lowestGround} from './landscape-kit.js';
 import {sampleGrid} from './swimming.js';
 import {campusRoomKit} from './campus-room-kit.js';
 
@@ -8,7 +8,7 @@ function scaleModel(group,building){
   const xs=building.poly.map(p=>p[0]),zs=building.poly.map(p=>p[1]);
   const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),bottom=Math.max(...zs);
   const cx=(r+l)/2,cz=(t+bottom)/2;
-  const base=Math.min(...building.poly.map(([x,z])=>sampleGrid(geo.dem,x,z)))-.25;
+  const base=lowestGround(building.poly,(x,z)=>sampleGrid(geo.dem,x,z))-.25;
   const survey=building.roofSurvey,pos=[],col=[];
   let height=survey?0:building.height;
   if(survey)for(let i=1;i<survey.v.length;i+=3)height=Math.max(height,survey.v[i]/10-base);

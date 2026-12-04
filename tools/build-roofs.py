@@ -596,7 +596,7 @@ def main():
             f="geojson",
             where=f"STRUCT_ID IN ({ids})",
             outFields="STRUCT_ID",
-            outSR=4326,
+            outSR=4269,  # NAD83, the layer's own datum. See degrees_frame in build-trees.py.
         )
     )
     features = json.loads(

@@ -4,6 +4,7 @@ import {pendletonFrontHeight,pendletonFrontBarrier} from './pendleton-front-site
 // https://kierantimberlake.com/work/pendleton-west/
 const rect=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
 export const pendletonTerraceLevel=44.47;
+export const pendletonDeckBounds=[-73.08,-100.70,-52.24,-93.03];
 export const pendletonBlocks=[
   {name:'Pendleton West rehearsal hall',poly:rect(-92.45,-103.4,-79.95,-87.05),roofY:60.39},
   {name:'Pendleton West glazed circulation',poly:rect(-79.98,-101.9,-73.08,-86.98),roofY:56.65},

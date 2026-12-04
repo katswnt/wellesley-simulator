@@ -2,7 +2,8 @@
 // The door centre is the existing walk-in target. Profiles and finish colours
 // are estimated from the photo. A former resident places the pirate flag on a
 // pole fixed to the wall above the name stone; its sizes are estimates.
-export const beebeThreshold=47.25;
+// Three risers above the surveyed court, which lies at 48.44 m at the foot of the stair.
+export const beebeThreshold=48.89;
 
 export function addBeebeQuadDoor(f,station,{bricks,trim,doors}){
   const point=(u,y,d=0)=>f.at(station-u,beebeThreshold+y,d);
