@@ -309,8 +309,8 @@ test('indoors the open air is muffled, nothing calls and the rain is faint',()=>
   assert.equal(s.engine.shelter,'indoors','muffled at once, not at the next footstep');
   const before=s.played().length;
   s.run(60);
-  assert.equal(s.scape.plan.rain,.3);
-  assert.ok(Math.abs(rain.gain.set.at(-1)-.3*outside*bedLevel.rain)<1e-9,'the rain on the roof is fainter');
+  assert.equal(s.scape.plan.rain,.5);
+  assert.ok(Math.abs(rain.gain.set.at(-1)-.5*outside*bedLevel.rain)<1e-9,'the rain on the roof is fainter');
   for(const kind of ['water','peepers','crickets'])assert.equal(s.scape.plan.beds[kind],0,kind+' does not come through the wall');
   assert.equal(s.scape.plan.leaves,0,'nor do the leaves');
   assert.equal(s.played().length,before,'in a minute at dawn no bird calls, and standing still makes no footfall');
@@ -521,7 +521,7 @@ test('the wind and the rain stop when the weather clears, when sound is turned o
   s.scape.dispose();
 });
 
-test('indoors the wind is fainter, and the drops on the roof are a third as loud',()=>{
+test('indoors the wind is fainter, and the drops on the roof are half as loud',()=>{
   const s=scene();
   s.engine.wake();s.scape.setTime('day',{weather:{kind:'rain',wind:30},hour:13});s.stand();
   s.run(20);
@@ -530,7 +530,7 @@ test('indoors the wind is fainter, and the drops on the roof are a third as loud
   s.scape.setIndoors(true);
   s.run(20);
   assert.ok(Math.max(...wind.level.gain.ramps.slice(ramps+10).map(([v])=>v))<outside*.5);
-  assert.ok(Math.abs(send.gain.set.at(-1)-.3*rainLevel)<1e-9);
+  assert.ok(Math.abs(send.gain.set.at(-1)-.5*rainLevel)<1e-9);
   assert.equal(s.engine.shelter,'indoors');
   s.scape.dispose();
 });

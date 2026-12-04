@@ -180,7 +180,7 @@ test('indoors the birds and the lake are shut out and the rain is faint',()=>{
   const inside=plan({indoors:true,weather:'rain',place:{...shoreOf(2),woods:1,road:10}});
   for(const kind of callers)assert.equal(inside.calls[kind],0,kind);
   assert.equal(inside.beds.water,0);assert.equal(inside.leaves,0);
-  assert.equal(inside.rain,.3);
+  assert.equal(inside.rain,.5);
   assert.ok(inside.beds.rain>0&&inside.beds.rain<.5);
 });
 

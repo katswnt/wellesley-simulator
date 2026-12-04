@@ -194,7 +194,8 @@ for(const scene of scenes){
   const result=await page.evaluate(s=>window.renderScene({seconds:30,...s}),scene),channels=result.channels.map(unpack),drops={drop:0,drip:0,plink:0};
   const top=Math.max(...channels.map(peak)),level=rms(channels[0]),wrong=[];
   if(top>=.98)wrong.push('clips');
-  if(!(level>.002))wrong.push('is all but silent');
+  // Indoors on a wet night is the quietest of the scenes: rain on the roof and the visitor's own steps.
+  if(!(level>.0015))wrong.push('is all but silent');
   if(result.most>12)wrong.push('more than twelve voices sounded at once');
   if(result.mostDrops>maxDrops)wrong.push(`more than ${maxDrops} drops waited or sounded at once`);
   // Raindrops are counted apart from the calls and the footsteps.
