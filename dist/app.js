@@ -101,7 +101,8 @@ const sound=createSoundEngine();
 let ambience=null,ambienceLoading=null,sky=['day',{}],soundDue=false;
 function startSound(){
   soundDue=true;
-  if(sound.enabled&&!sound.running&&(navigator.userActivation?.isActive??true))sound.wake();
+  // A phone call or another app can stop the audio after it has started; the next gesture restarts it.
+  if(sound.enabled&&(!sound.running||sound.context.state!=='running')&&(navigator.userActivation?.isActive??true))sound.wake();
 }
 for(const type of ['pointerdown','pointerup','keydown','touchend'])
   document.addEventListener(type,()=>{if(soundDue)startSound();},{capture:true,passive:true});
