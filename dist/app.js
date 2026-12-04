@@ -270,7 +270,8 @@ function stateUpdate(state){
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
-  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
+  const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:null;
+  const place=(waterAction&&state.waterName)||approachName||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
@@ -395,7 +396,7 @@ function updateEntrance(state){
   if(arcadeDoorSide)$('arcadeDoor').textContent=arcadeDoorSide==='street'?'Open door to Central Street':'Open door to Hazard Quad';
   nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
   if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
-  world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
+  world?.setEntrancePortal?.(interiorsOpen&&!nearPortal?.exteriorOnly?nearPortal:null);
   const candidate=nearPortal?.building??null;
   const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
   priorWalk=canEnter?{x:state.x,z:state.z}:null;
@@ -407,9 +408,10 @@ function updateEntrance(state){
     // The notice stays until the walker leaves the door that prompted it.
     if(nearDoor)$('interiorsSoon').hidden=true;
     nearDoor=candidate;
-    $('nearbyDoor').hidden=!candidate||!interiorsOpen;
     if(candidate)$('nearbyDoor').textContent='Enter '+candidate.name;
   }
+  const button=$('nearbyDoor'),hidden=!candidate||!interiorsOpen||Boolean(nearPortal?.exteriorOnly);
+  if(button.hidden!==hidden)button.hidden=hidden;
   if(crossing)$('interiorsSoon').hidden=false;
 }
 function dismissDirectory(){
@@ -447,7 +449,7 @@ $('arcadeDoor').onclick=()=>{
   const {point,yaw}=arcadeDoorDestination(arcadeDoorSide);
   game.teleport(...point,yaw);
 };
-$('nearbyDoor').onclick=()=>{if(nearDoor)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
+$('nearbyDoor').onclick=()=>{if(nearDoor&&!nearPortal?.exteriorOnly)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
 
 function enterAtRoomDoor(building,roomId){
   const portal=roomDirectory?.roomEntrance(building.id,roomId);

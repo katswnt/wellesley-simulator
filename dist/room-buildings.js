@@ -6,6 +6,7 @@ import {mungerNorthDoor,mungerNorthArrival} from './munger-north-entry.js';
 import {wangNorthEntry} from './wang-north-entry.js';
 import {lakeHouseEastPortal} from './lake-house-east-site.js';
 import {davisPublicEntrance} from './davis-entry-site.js';
+import {floraVisitorCenter} from './global-flora-visitor-site.js';
 // Building wings, residence pins and ramp locations come from Wellesley's campus map.
 // Coordinates use the simulator's surveyed footprint mesh (east / south metres).
 // A portal is a simulated approach. The exterior point remains outside collision
@@ -37,7 +38,7 @@ const residences = [
 ];
 
 const academicBuildings = [
-  ["global-flora", "Global Flora Conservatory", 76, [283.02, -28.18], [311.65, -57.42], [312.51, -60.51], null, null],
+  ["global-flora", "Global Flora Conservatory", 76, [283.02, -28.18], floraVisitorCenter.door, floraVisitorCenter.arrival, null, null],
   ["collins-cinema", "Collins Cinema", 46, [-160.99, -31.63], [-149.25, -35.32], [-146.19, -34.38], "collins", "Wheelchair access 7"],
   ["clapp-library", "Clapp Library", 57, [-80.93, 185.85], [-61.70, 160.45], [-60.63, 157.43], "margaret-clapp-library", null],
   ["davis-museum", "Davis Museum", 46, [-147.43, -58.9], davisPublicEntrance.door, davisPublicEntrance.arrival, "davis-museum", "Wheelchair access 7"],
@@ -70,6 +71,7 @@ function makeBuilding(category, [id, name, footprint, center, door, arrival, map
   return {
     id, name, category, footprint, center, door, arrival, mapFeature, mapRamp,
     ...(walkInDepth===undefined?{}:{walkInDepth}),
+    ...(id==='global-flora'?{approach:floraVisitorCenter}:{}),
     source: additionalSources[id] || buildingMapSource,
     yaw: Math.atan2(door[0] - arrival[0], door[1] - arrival[1])
   };

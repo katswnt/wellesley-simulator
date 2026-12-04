@@ -11,7 +11,7 @@ test('every active threshold inlay straddles the working entry depth and points 
   assert.equal(entranceInlay({door:[0,0],arrival:[0,0]}),null);
   const scene=new T.Scene(),slope=(x,z)=>30+.04*x-.02*z,setDoor=addEntranceInlay(scene,slope);
   const [mesh]=scene.children;assert.equal(mesh.visible,false);
-  for(const portal of entrancePortals){
+  for(const portal of entrancePortals.filter(portal=>!portal.exteriorOnly)){
     setDoor(portal);assert.equal(mesh.visible,true);
     const shapes=entranceInlay(portal),middle=poly=>poly.reduce(([x,z],[u,v])=>[x+u/poly.length,z+v/poly.length],[0,0]);
     const [x,z]=middle(shapes[0]),[px,pz]=middle([shapes[1][0],shapes[2][1]]);
