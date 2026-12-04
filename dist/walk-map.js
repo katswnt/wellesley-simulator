@@ -23,7 +23,7 @@ import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {createWhitinWestEntry,whitinWestApron,whitinWestPlan,whitinWestRails,whitinWestRecess,whitinWestTreads} from './whitin-west-entry.js';
-import {cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
+import {childrensCenterPlan,childrensCenterTreads,cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
@@ -193,6 +193,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const ridgewayRailLines=ridgewayRails.map(points=>makePath(points,false));
   const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
   const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
+  const childrenPorch=feature({poly:childrensCenterPlan}),childrenTreads=childrensCenterTreads.map(points=>makePath(points,false));
   const cedarPorch=feature({poly:cedarPorchPlan});
   const cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
   const hayTerrace=feature({poly:hayTerraceTrace});
@@ -485,6 +486,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of stoneDavisTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.28;
       for(const line of stoneDavisRails)ctx.stroke(line);
+    }
+    if(visible(childrenPorch)){
+      ctx.fillStyle=p.road;ctx.fill(childrenPorch.path);ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const line of childrenTreads)ctx.stroke(line);
     }
     if(visible(cedarPorch)){
       ctx.fillStyle=p.road;ctx.fill(cedarPorch.path);
