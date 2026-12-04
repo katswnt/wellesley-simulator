@@ -205,7 +205,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const landingLevel=(x,z)=>jewettLandingHeight(landHeight,x,z);
   for(const face of triangles(jewettUpperPaving))apronTriangle(...face,landingLevel,'#888780');
   // Car parks follow the ground and are footing, as the ribbons are.
-  const lots=parkingFaces(hAt,hasPaving);
+  // Do not project the raised Cedar treads across adjacent forecourt faces.
+  const lots=parkingFaces((x,z)=>x>630&&x<637&&z>282&&z<288?landHeight(x,z):hAt(x,z),hasPaving);
   for(const face of lots.faces){highways.tri(...face,parkingColor);surface.triangle(...face);}
   for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
   addCampusFixtures(paint,highways,walks,hAt,surface);

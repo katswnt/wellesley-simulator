@@ -70,6 +70,13 @@ campusStairs.push(flight('Wang lower plaza',bendX,bendZ,endX-bendX,endZ-bendZ,2.
   [-1.0,39.21,0],[2.1,39.18,0],[approachLength,null,0]
 ],{surface:'#aaa99d'}));
 campusStairs.push(davisStair);
+// Cedar's assessor photograph shows three shallow steps to the screened
+// porch. The DEM at the door is 45.71 m; the former 45.68 m door was buried.
+// 46.23 m is an estimated porch floor, not a surveyed threshold elevation.
+export const cedarPorchStair=flight('Cedar Lodge porch',635.02993,285.62298,-.61527,-.78832,1.72,[
+  [-.32,46.23,0],[.12,46.23,0],[1.18,45.80,3],[1.85,null,0]
+],{cut:true,surface:'#aaa49a',sides:'#9d796d'});
+campusStairs.push(cedarPorchStair);
 // The 2017 panorama and registered College plan put the long flight at the
 // east edge of Founders Terrace. Class-2 USGS ground returns measure 38.2 m
 // on the lower path, 42.23 m at the stair head, and 42.29 m on its landing.
@@ -156,6 +163,11 @@ export const houghtonApproaches={
 const houghtonFlights=Object.values(houghtonApproaches);
 campusStairs.push(...houghtonFlights);
 const point=(p,s,v)=>[p.x+p.dx*s-p.dz*v,p.z+p.dz*s+p.dx*v];
+export const cedarPorchPlan=[point(cedarPorchStair,-.32,-.86),point(cedarPorchStair,1.85,-.86),
+  point(cedarPorchStair,1.85,.86),point(cedarPorchStair,-.32,.86)];
+export const cedarPorchTreads=Array.from({length:4},(_,i)=>{
+  const s=.12+i*(1.06/3);return [point(cedarPorchStair,s,-.86),point(cedarPorchStair,s,.86)];
+});
 export function onHoughtonPaving(x,z,margin=0){
   if(x<50-margin||x>110+margin||z<163-margin||z>206+margin)return false;
   return houghtonFlights.some(p=>{
@@ -264,7 +276,7 @@ export function campusStairHeight(ground,x,z) {
   const {p,s,v}=hit;
   const i=Math.max(1,p.rows.findIndex(row=>row[0]>=s)),lo=p.rows[i-1],hi=p.rows[i];
   const h=elevation(p,lo,v,ground),fraction=(s-lo[0])/(hi[0]-lo[0]);
-  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
+  if((p===jewettStair&&i===3)||houghtonFlights.includes(p)||p===shaferQuadStair||p===cedarPorchStair||p===foundersTerraceStair||p===foundersTerraceDoorStair||p===towerLakeStair||p===towerLakeLowerStair){
     // Use the precise section emitted by addCampusStairs, including the
     // diagonal on the apron triangles and the rise at each tread edge.
     const n=sectionCount(lo,hi);

@@ -13,3 +13,12 @@ test('Cedar forecourt joins the approach without covering the building or nearby
     assert.equal(contains(cedarForecourt,x,z)&&contains(geo.buildings[229].poly,x,z),false);
   }
 });
+
+test('Cedar stair follows the estimated raised porch and reaches the existing ground',async()=>{
+  const {cedarPorchStair,campusStairHeight,cedarPorchPlan,cedarPorchTreads}=await import('../dist/campus-stairs.js');
+  const p=cedarPorchStair,at=(s)=>[p.x+p.dx*s,p.z+p.dz*s],ground=()=>45.70;
+  assert.equal(p.rows[2][2],3);
+  assert.ok(Math.abs(campusStairHeight(ground,...at(0))-46.255)<.001);
+  assert.ok(Math.abs(campusStairHeight(ground,...at(1.85))-45.725)<.001);
+  assert.equal(cedarPorchPlan.length,4);assert.equal(cedarPorchTreads.length,4);
+});

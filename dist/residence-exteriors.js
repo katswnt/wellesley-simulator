@@ -158,7 +158,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     }
     if(i===2||i===3||i===4){
       if(i!==3)return;
-      const lo=level+.12,head=level+2.43;
+      // The assessor photo shows the porch above three shallow steps. The
+      // old floor was below the current terrain; this rise is photo-estimated.
+      const lo=level+.67,head=level+2.98;
       box(f,f.len/2,.14,f.len+.17,.65,head,head+.14,'#826c56');
       f.rect(trim,.07,f.len-.07,lo,head,.10,'#9d9f83');
       for(const [l,r]of [[.18,1.39],[1.52,2.70],[2.84,3.52]]){
@@ -168,7 +170,6 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       const t=f.len-.85;
       f.rect(trim,t-.60,t+.60,lo,head-.10,.15,'#646c59');
       for(const a of [-1,1]){const c=t+a*.27;f.rect(trim,c-.24,c+.24,lo+1.0,head-.22,.16,'#4d6052');f.rect(trim,c-.23,c+.23,lo+.14,lo+.87,.16,'#858e77');}
-      for(let j=0;j<3;j++)box(f,t,.64-.13*j,1.72,.51,level-.13,level-.04+.077*j,'#a39883');
       return;
     }
     const n=Math.floor((f.len+.49)/3.04);

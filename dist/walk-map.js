@@ -9,7 +9,7 @@ import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridg
 import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
-import {houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairHeight,foundersTerrainHeight,stairGuardTop,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
+import {cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairHeight,foundersTerrainHeight,stairGuardTop,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
@@ -160,6 +160,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
   const shaferStair=feature({poly:shaferStairPlan});
   const shaferTreads=shaferTreadLines.map(points=>makePath(points,false));
+  const cedarPorch=feature({poly:cedarPorchPlan}),cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
   const foundersUpper=foundersTerraceUpperPlans.map(poly=>feature({poly}));
   const foundersTreads=foundersTerraceTreads.map(points=>makePath(points,false));
@@ -414,6 +415,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of stoneDavisTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.28;
       for(const line of stoneDavisRails)ctx.stroke(line);
+    }
+    if(visible(cedarPorch)){
+      ctx.fillStyle=p.road;ctx.fill(cedarPorch.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const line of cedarTreads)ctx.stroke(line);
     }
     if(visible(shaferStair)){
       ctx.fillStyle=p.road;ctx.fill(shaferStair.path);

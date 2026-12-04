@@ -111,5 +111,11 @@ export const approachBeds=plantingBeds({
     ['leafyShrub',93.12,204.60,2.2,1.05,109],
     ['leafyShrub',55.30,189.80,2.8,1.4,19],
     ['leafyShrub',58.10,181.98,2.8,1.4,19]
+  ],
+  // Low leafy understory at the wooded side of the Cedar drive (2012 view).
+  // Its exact species and individual plant positions are not resolved.
+  'Cedar Lodge':[
+    ['leafyShrub',644.9,277.7,1.6,.9,-30],
+    ['leafyShrub',645.8,284.1,1.5,.9,-30]
   ]
 });
