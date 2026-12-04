@@ -201,6 +201,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### The explorer and getting around
 
+- [ ] Photo mode for taking pictures around campus.
 - [ ] Class colour. A visitor picks a way to show their class year's colour: purple, yellow, green or red.
 - [ ] More hair styles (also in the walker's next pass, above).
 - [ ] More speed options than there are now.
