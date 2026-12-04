@@ -132,6 +132,39 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       f.pt(bay+1.02,hi+.20,-.02),f.pt(bay,hi+.84,-.02),'#666963');
 
   }
+  // On the College Club side, the 2017 photograph shows four paired sash
+  // windows above a paneled knee wall and a low lattice skirt.
+  function insteadSunroom(f,floor){
+    const ivory='#e8e4d8',shadow='#6c6b61',pane='#586c70';
+    const left=.12,right=f.len-.12,bay=(right-left)/4;
+    const panel=(l,r,b,t,depth,tone)=>f.rect(trim,l,r,floor+b,floor+t,depth,tone);
+    panel(left,right,.025,.48,.08,shadow);
+    for(const direction of [-1,1]){
+      for(let start=left-.45;start<=right+.45;start+=.20){
+        const lo=Math.max(left,start),hi=Math.min(right,start+.45);
+        if(hi-lo<.025)continue;
+        const y=x=>floor+.025+(direction>0?x-start:.45-x+start);
+        trim.quad(f.pt(lo,y(lo),.092),f.pt(hi,y(hi),.092),
+          f.pt(hi,y(hi)+.033,.092),f.pt(lo,y(lo)+.033,.092),ivory);
+      }
+    }
+    panel(left,right,.48,2.71,.083,ivory);
+    for(let i=0;i<4;i++){
+      const l=left+i*bay+.13,r=left+(i+1)*bay-.13,mid=(l+r)/2;
+      panel(l,r,.57,1.12,.095,'#a9a69a');
+      for(let t=l+.09;t<r;t+=.15)panel(t-.016,t+.016,.57,1.12,.103,ivory);
+      for(const [a,b] of [[l,mid-.035],[mid+.035,r]]){
+        panel(a,b,1.20,2.59,.101,pane);
+        panel((a+b)/2-.013,(a+b)/2+.013,1.20,2.59,.11,ivory);
+        for(let row=1;row<5;row++){
+          const rail=1.20+1.39*row/5;
+          panel(a,b,rail-.014,rail+.014,.112,ivory);
+        }
+      }
+    }
+    box(f,f.len/2,.09,f.len,.25,floor+2.67,floor+2.82,ivory);
+    box(f,f.len/2,.09,f.len+.10,.34,floor+2.82,floor+2.89,'#665f53');
+  }
   function house(f,i,kind,floor,top){
     const isFrench=kind==='french',cover=kind==='casa'||kind==='homestead',horiz=kind==='homestead'||kind==='casa'||kind==='dower';
     // Narrow horizontal clapboards with a modest bevel and shadow line.
@@ -151,6 +184,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         const y=base+.78+k*step-(kind==='dower'&&i===6&&k===1?.53:0),h=isFrench?1.31:1.51,w=isFrench?1.28:.92;
         if(y+h>f.wallTop(t,w+.5)-.17||y+.45<floor)continue;
         if(isFrench&&i===4&&!k&&Math.abs(t-(f.len-frenchDoor))<2.1)continue;
+        if(kind==='homestead'&&i===7&&k===0)continue;
         if(kind==='homestead'&&i===insteadWall&&Math.abs(t-(insteadStation-(k?2.46:0)))<1.38)continue;
         if(cover)for(const side of [-1,1]){
           const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,kind==='casa'?'#435b4a':'#384f46');
@@ -172,7 +206,8 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       door(f,t,floor+.05,1.37,'#897154');
     }
     if(kind==='homestead'&&i===insteadWall)insteadEntry(f);
-    if(kind==='homestead'&&(i===3||i===7)){
+    if(kind==='homestead'&&i===7)insteadSunroom(f,floor);
+    if(kind==='homestead'&&i===3){
       const t=f.len*.5,w=f.len-.18;
       box(f,t,.40,w,.86,floor+.18,floor+.41,'#b9b5a6');
       box(f,t,.40,w+.14,.98,floor+2.66,floor+2.88,'#e3dfd0');
