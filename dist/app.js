@@ -532,7 +532,7 @@ function startAmbience(){
     soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);ambience.setIndoors(Boolean(indoorBuilding));
     soundscape.attach(ambience);
     // The animals on the ground are the ones heard: a goose that takes off honks from where it is.
-    world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
+    if(world.wildlife)world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
   }).catch(e=>console.warn('Campus sounds unavailable',e));
 }
 // Inside a building the campus frame loop is stopped, so the soundscape is stepped from here:
@@ -561,12 +561,15 @@ async function toggleSound(){
 }
 $('sound').onclick=$('soundMenu').onclick=toggleSound;
 $('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};
-$('volume').value=String(Math.round(sound.volume*100));
-$('volume').oninput=()=>{
-  sound.setVolume($('volume').value/100);
-  $('volume').setAttribute('aria-valuetext',$('volume').value+'%');
-};
-$('volume').setAttribute('aria-valuetext',$('volume').value+'%');
+function soundSlider(id,initial,set,describe){
+  const input=$(id);
+  input.value=String(Math.round(initial*100));
+  const describeValue=()=>input.setAttribute('aria-valuetext',describe(input.valueAsNumber));
+  input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
+  describeValue();
+}
+soundSlider('volume',sound.volume,sound.setVolume,value=>value+'%');
+soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
 showSound();
 sizeArt();
 

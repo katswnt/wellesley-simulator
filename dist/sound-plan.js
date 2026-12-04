@@ -24,8 +24,8 @@ export function seasonOf(date=new Date()){
 
 // The clock a fixed light stands for, matching the label the campus clock shows.
 const hourOfPhase={day:15.5,dusk:18.75,night:22};
-const birds=['robin','chickadee','cardinal','dove','goose','hawk'];
-export const callers=[...birds,'owl','bullfrog'];
+export const birdCalls=['robin','chickadee','cardinal','dove','goose','hawk','owl'];
+export const callers=[...birdCalls,'bullfrog'];
 export const beds=['rain','leaves','water','traffic','peepers','crickets','deep'];
 // Calls a minute on a fine day, by season: spring, summer, autumn, winter.
 const calls={

@@ -115,10 +115,10 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list :is(#muteMenu,#soundMenu){min-height:44px}
 .hud-options-list button:hover{background:#ecebd9}
 .hud-options-list :is(#light,#season){min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
-.hud-options-list label[for=volume]{min-height:44px}
-.hud-options-list #volume{flex:1;min-width:0;max-width:150px;height:34px;margin:0 0 0 12px;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
-.hud-options-list #volume:focus-visible{outline:3px solid #c47838;outline-offset:2px}
-@media(any-pointer:coarse){.hud-options-list #volume{height:44px}}
+.hud-options-list label:has(input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) 59%;gap:8px;min-height:44px}
+.hud-options-list input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
+.hud-options-list input[type=range]:focus-visible{outline:3px solid #c47838;outline-offset:2px}
+@media(any-pointer:coarse){.hud-options-list input[type=range]{height:44px}}
 
 
 #mapCard{position:absolute;right:calc(14px + var(--pad-r));bottom:calc(14px + var(--pad-b));display:grid;gap:5px;width:198px;padding:6px}

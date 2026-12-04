@@ -76,14 +76,14 @@ test('the volume and the mute are remembered between visits',()=>{
   assert.equal(again.input.gain.value,0,'a remembered mute silences the first sound of the next visit');
   again.setMuted(false);
   assert.ok(Math.abs(again.input.gain.set.at(-1)-.64)<1e-9);
-  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false});
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,birdActivity:.30});
 });
 
 test('a damaged or missing setting falls back to full volume, unmuted',()=>{
-  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'loud','wellesley.muted':'yes'})),{volume:1,muted:false});
-  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'7'})),{volume:1,muted:false});
-  assert.deepEqual(readSoundSettings(null),{volume:1,muted:false});
-  assert.deepEqual(readSoundSettings({getItem(){throw new Error('blocked');}}),{volume:1,muted:false});
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'loud','wellesley.muted':'yes'})),{volume:1,muted:false,birdActivity:.30});
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'7'})),{volume:1,muted:false,birdActivity:.30});
+  assert.deepEqual(readSoundSettings(null),{volume:1,muted:false,birdActivity:.30});
+  assert.deepEqual(readSoundSettings({getItem(){throw new Error('blocked');}}),{volume:1,muted:false,birdActivity:.30});
   const engine=createSoundEngine({makeContext:fakeContext,store:{getItem:()=>null,setItem(){throw new Error('full');}},page:fakePage()});
   engine.setVolume(.3);
   assert.equal(engine.volume,.3,'a store that cannot be written still changes the volume');
@@ -153,4 +153,21 @@ test('a module can ask for a voice before the soundscape exists',()=>{
   assert.deepEqual(asked,[['goose',12,-40,undefined]]);
   soundscape.attach(null);
   assert.equal(soundscape.voice('goose',0,0),false);
+});
+
+test('bird activity is remembered independently of volume and mute',()=>{
+  const store=fakeStore(),make=()=>createSoundEngine({makeContext:fakeContext,store,page:fakePage()});
+  const engine=make();
+  assert.equal(engine.birdActivity,.30);
+  engine.setBirdActivity(0);
+  assert.equal(engine.context,null,'the slider works before audio is unlocked');
+  const again=make();assert.equal(again.birdActivity,0);
+  again.setEnabled(true);
+  assert.equal(again.birdOutput.gain.value,0);assert.deepEqual(again.birdOutput.to,[again.outdoors]);
+  again.setMuted(true);again.setBirdActivity(.5);
+  assert.equal(again.birdOutput.gain.value,1,'admitted calls keep their own level');
+  assert.equal(again.input.gain.set.at(-1),0,'the master still mutes the bus');
+  again.setEnabled(false);assert.equal(again.birdOutput.gain.value,0);
+  assert.equal(make().birdActivity,.5);
+  assert.equal(readSoundSettings(fakeStore({'wellesley.birdActivity':'bird'})).birdActivity,.3);
 });

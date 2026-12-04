@@ -30,17 +30,18 @@ function chain(source,master){
   return found;
 }
 const lawn={shore:400,water:400,lake:400,road:600,woods:.2,loud:null};
-function scene({place=lawn,surface='path',seed=7,start=Date.UTC(2026,11,9,8)}={}){
+function scene({place=lawn,surface='path',seed=7,birdActivity=1,start=Date.UTC(2026,11,9,8)}={}){
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
-  const world={place,surface,now:start};
-  const scape=createSoundscape({engine,random:seeded(seed),clock:()=>world.now,season:{name:'spring',early:false},
+  engine.setBirdActivity(birdActivity);
+  const heard=[],world={place,surface,now:start};
+  const scape=createSoundscape({engine,onSound:kind=>heard.push(kind),random:seeded(seed),clock:()=>world.now,season:{name:'spring',early:false},
     places:{at(x,z,out){return Object.assign(out,world.place);},surface:()=>world.surface}});
   // Runs the soundscape for some seconds at sixty frames a second.
   const run=(seconds,step=1/60)=>{for(let t=0;t<seconds;t+=step){context.currentTime+=step;world.now+=step*1000;scape.update(step);}};
   const stand=(more={})=>scape.hear({x:0,z:0,yaw:0,speed:0,move:'ground',active:true,...more});
   // Everything started so far except the wind, which the engine owns.
   const played=()=>context.sources.slice(1);
-  return {context,engine,scape,world,run,stand,played};
+  return {context,engine,scape,world,run,stand,played,heard};
 }
 // A footfall's surface shows in the length of its buffer at 32 kHz.
 const stepLength={4480:'path',6400:'grass',10240:'boards',8320:'snow',12800:'indoors'};
@@ -349,4 +350,27 @@ test('leaving the walk under water or indoors does not leave the air muffled',()
   s.engine.setEnabled(false);s.run(.1);
   assert.equal(s.engine.shelter,null);
   s.scape.dispose();
+});
+
+test('the bird slider changes encounter frequency for ambient song and wildlife honks',()=>{
+  function encounters(activity){
+    const s=scene({birdActivity:activity,place:{...lawn,woods:1}});
+    try{
+      s.engine.setEnabled(true);s.scape.setTime('day',{hour:6});s.stand();
+      s.run(120, .25);
+      const birds=s.heard.filter(k=>['robin','chickadee','cardinal','dove','goose','hawk','owl'].includes(k)).length;
+      let flock=0;
+      for(let i=0;i<100;i++){
+        s.context.currentTime+=10;
+        if(s.scape.voice('goose',5,0))flock++;
+      }
+      assert.equal(s.scape.voice('bullfrog',5,0),true,'a frog remains audible at every bird setting');
+      return {birds,flock};
+    }finally{s.scape.dispose();}
+  }
+  const off=encounters(0),quiet=encounters(.30),full=encounters(1);
+  assert.deepEqual(off,{birds:0,flock:0});
+  assert.ok(quiet.birds>0&&quiet.birds<full.birds);
+  assert.ok(quiet.flock>10&&quiet.flock<50);
+  assert.equal(full.flock,100);
 });
