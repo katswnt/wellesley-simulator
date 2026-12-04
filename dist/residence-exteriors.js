@@ -1,6 +1,7 @@
 // Exterior studies from the College's October 2017 housing photographs. The
 // survey roof and outline remain the architectural reference for each model.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
+import {cedarGabledEntry} from './cedar-gabled-site.js';
 import {addStoneDavisSteps} from './stone-davis-exterior.js';
 import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
@@ -188,11 +189,11 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       // 2012 road panorama and assessor image: the separate low gabled
       // entrance lies on the long wall beyond the screened porch. The exact
       // station and dimensions are estimated; it is not a mapped portal.
-      const t=f.len*.5,w=3.35,base=Math.max(level+.14,floor+.12),head=level+2.48,front=1.38;
+      const {center:t,width:w,front,pierWidth,pierDepth}=cedarGabledEntry,base=Math.max(level+.14,floor+.12),head=level+2.48;
       glass(f,t,level+3.30,4.65,1.08,5,{frame,pane:'#74867c',divider:true});
       box(f,t,.26,4.95,.56,level+4.40,level+4.55,'#6e6b62');
       door(f,t,base,1.08,'#565c51',frame);
-      for(const side of [-1,1])box(f,t+side*(w/2-.18),front-.15,.36,.40,base-.04,head,'#94705d');
+      for(const side of [-1,1])box(f,t+side*(w/2-.18),front-.15,pierWidth,pierDepth,base-.04,head,'#94705d');
       box(f,t,front/2,w+.24,front+.20,head-.12,head+.05,'#81796e');
       trim.tri(f.pt(t-w/2-.12,head+.02,front),f.pt(t+w/2+.12,head+.02,front),f.pt(t,head+.73,front),'#84694f');
       trim.quad(f.pt(t-w/2-.20,head+.03,front+.08),f.pt(t,head+.76,front+.08),

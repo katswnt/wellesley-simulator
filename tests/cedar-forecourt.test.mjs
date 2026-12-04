@@ -41,3 +41,25 @@ test('Cedar gabled entrance apron stays outside the shell and joins the approach
   }
   assert.ok(canopy>4,'projecting gabled canopy exists at the identified wall');
 });
+
+test('Cedar canopy piers block movement while their middle remains open',async()=>{
+  const {cedarGabledEntry,cedarGabledPoint,cedarGabledPiers,cedarGabledPierBarrier}=await import('../dist/cedar-gabled-site.js');
+  const {campusCollision}=await import('../dist/world.js');
+  const {sampleGrid}=await import('../dist/swimming.js');
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),rules=campusCollision(ground);
+  const {center,front,width}=cedarGabledEntry;
+  for(const [s,corner] of [[0,geo.buildings[229].poly[1]],[center*2,geo.buildings[229].poly[2]]]){
+    assert.ok(Math.hypot(...cedarGabledPoint(s,0).map((v,i)=>v-corner[i]))<1e-7,'pier geometry follows the mapped wall');
+  }
+  for(const side of [-1,1]){
+    const p=cedarGabledPoint(center+side*(width/2-.18),front-.15);
+    assert.ok(cedarGabledPierBarrier(...p));
+    assert.ok(rules.solid(...p,0,ground(...p)),`pier ${side} is solid`);
+  }
+  for(const d of [.6,1.2,1.8]){
+    const p=cedarGabledPoint(center,d);
+    assert.equal(cedarGabledPierBarrier(...p,.35),false);
+    assert.equal(rules.canTraverse(...p,ground(...p)),true,'covered centre stays walkable');
+  }
+  assert.equal(cedarGabledPiers.length,2);
+});
