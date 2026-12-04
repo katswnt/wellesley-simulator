@@ -93,10 +93,18 @@ let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=fals
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
 let carillon=null,carillonTimer=0;
-// One engine carries the wind, the carillon and the campus soundscape. Sound stays off until
-// the visitor turns it on, and that click is what lets the browser start it.
+// One engine carries the carillon and the campus soundscape. Sound is on, at the middle of its
+// volume, unless the visitor has turned it off or muted it. A browser lets it start only from a
+// click, tap or key press: the one that enters the campus starts it, and if the browser still
+// holds it back, or the campus was opened by a link with no click at all, the next one does.
 const sound=createSoundEngine();
-let ambience=null,ambienceLoading=null,sky=['day',{}];
+let ambience=null,ambienceLoading=null,sky=['day',{}],soundDue=false;
+function startSound(){
+  soundDue=true;
+  if(sound.enabled&&!sound.running&&(navigator.userActivation?.isActive??true))sound.wake();
+}
+for(const type of ['pointerdown','pointerup','keydown','touchend'])
+  document.addEventListener(type,()=>{if(soundDue)startSound();},{capture:true,passive:true});
 const directory=$('buildingDirectory');
 if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
@@ -304,6 +312,7 @@ async function prepareScene(){
 }
 async function enter(resume=false,building=null,view=null){
   if(loading)return;
+  startSound();
   minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
   loadBar.start();
@@ -462,6 +471,7 @@ async function startAtDoor(building,roomId){
 async function visitInterior(building,roomId,approach=null,initialView=null){
   if(loading||visibleScreen()==='interior')return;
   if(!interiorsOpen)return startAtDoor(building,roomId);
+  startSound();
   const visit=++indoorVisit;
   const controller=new AbortController();
   indoorAbort=controller;returnPortal=approach??roomDirectory?.roomEntrance(building.id,roomId);priorWalk=null;
@@ -523,7 +533,7 @@ function showSound(){
   $('muteMenu').textContent=sound.muted?'Unmute all sound':'Mute all sound';
   $('muteMenu').setAttribute('aria-pressed',String(sound.muted));
 }
-// The birds, water, weather and footsteps load the first time sound is on during a walk.
+// The birds, water, weather and footsteps load on the first frame of a walk with sound on.
 function startAmbience(){
   if(ambience||ambienceLoading||!geo||!game)return;
   ambienceLoading=Promise.all([import('./soundscape.js'),import('./sound-places.js'),import('./swimming.js')]).then(([scape,place,swim])=>{
@@ -551,13 +561,11 @@ function soundIndoors(on){
   };
   indoorSoundFrame=requestAnimationFrame(step);
 }
-async function toggleSound(){
-  try{
-    await sound.setEnabled(!sound.enabled);
-    showSound();
-  }catch{
-    for(const id of ['sound','soundMenu'])$(id).title='Campus sounds unavailable';
-  }
+// The buttons show the visitor's choice at once. They do not wait for the browser to start the
+// audio, which it may put off, and a browser with no audio leaves them working and silent.
+function toggleSound(){
+  sound.setEnabled(!sound.enabled);
+  showSound();
 }
 $('sound').onclick=$('soundMenu').onclick=toggleSound;
 $('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSoundEngine,readSoundSettings,gainFor,windLevel,shelters,soundscape} from '../dist/sound-engine.js';
+import {createSoundEngine,readSoundSettings,gainFor,defaultVolume,shelters,soundscape} from '../dist/sound-engine.js';
 import {createCarillon} from '../dist/carillon.js';
 
 // A stand-in audio context that records what was built and where it was connected.
@@ -26,64 +26,107 @@ function fakePage(){
   return {hidden:false,addEventListener(type,fn){heard[type]=fn;},removeEventListener(){},show(hidden){this.hidden=hidden;heard.visibilitychange();}};
 }
 
-test('no audio context is made until the visitor asks for sound, and then only one',()=>{
+test('sound is on by default, and no audio context is made until a gesture wakes it, and then only one',()=>{
   let made=0;
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>{made++;return context;},store:fakeStore(),page:fakePage()});
-  assert.equal(made,0);
-  assert.equal(engine.enabled,false,'sound starts off');
+  assert.equal(made,0,'a page may not start audio by itself');
+  assert.equal(engine.enabled,true,'a first visit has sound on');
+  assert.equal(engine.running,false,'but nothing can play until a click, tap or key press');
   assert.equal(engine.context,null);
-  engine.setEnabled(true);engine.unlock();engine.setEnabled(false);engine.setEnabled(true);
+  engine.wake();
   assert.equal(made,1);
-  assert.equal(engine.enabled,true);
+  assert.equal(engine.running,true);
+  engine.wake();engine.unlock();engine.setEnabled(false);engine.setEnabled(true);
+  assert.equal(made,1);
+  assert.deepEqual(context.calls,[],'a context that is running is not asked to resume');
 });
 
-test('the wind plays at its old level through one master gain',()=>{
+test('a first visit plays at the middle of the slider, through one master gain',()=>{
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>context,store:fakeStore(),page:fakePage()});
-  engine.setEnabled(true);
-  const [master,outdoors,source,wind]=context.made;
+  assert.deepEqual([engine.volume,engine.muted,engine.enabled],[.5,false,true]);
+  assert.equal(defaultVolume,.5);
+  engine.wake();
+  const [master,outdoors]=context.made;
   assert.deepEqual(master.to,[context.destination],'only the master gain reaches the speakers');
   assert.equal(engine.input,master);
-  assert.equal(master.gain.value,1,'full volume leaves the sound as it was');
-  assert.ok(source.loop&&source.started);
-  assert.deepEqual(wind.to,[outdoors],'the wind is a sound of the open air');
+  assert.equal(master.gain.value,1,'the middle of the slider leaves every sound at the level it was balanced at');
+  assert.equal(context.made.filter(n=>n.kind==='source').length,0,'the engine plays nothing of its own: the wind belongs to the soundscape');
   assert.equal(engine.outdoors,outdoors);
   assert.deepEqual(outdoors.to,[context.filter]);assert.deepEqual(context.filter.to,[master]);
   assert.equal(outdoors.gain.value,1);
   assert.equal(context.filter.type,'lowpass');
   assert.equal(context.filter.frequency.value,context.sampleRate/2,'in the open the filter sits at the top of its range, where it passes everything');
-  assert.equal(wind.gain.set.at(-1),windLevel);
-  assert.equal(windLevel,.28);
-  engine.setEnabled(false);
-  assert.equal(wind.gain.set.at(-1),0);
-  assert.equal(context.made.filter(n=>n.kind==='source').length,1,'turning sound on again reuses the wind');
 });
 
-test('the volume and the mute are remembered between visits',()=>{
+test('the slider is heard evenly: each halving is ten decibels, and the top adds as much',()=>{
+  const db=volume=>20*Math.log10(gainFor(volume));
+  assert.equal(gainFor(.5),1);assert.equal(gainFor(0),0);
+  assert.ok(Math.abs(db(1)-10.03)<.01&&Math.abs(db(.25)+10.03)<.01&&Math.abs(db(.125)+20.07)<.01);
+  assert.ok(gainFor(1)<3.2,'full volume cannot push a single voice past full scale');
+  assert.equal(gainFor(7),gainFor(1));assert.equal(gainFor(-1),0);
+});
+
+test('a browser that holds the audio back is tried again at the next gesture, and nothing plays meanwhile',async()=>{
+  const context=fakeContext();
+  let allow=null;
+  context.state='suspended';
+  context.resume=function(){this.calls.push('resume');return new Promise(done=>{allow=()=>{this.state='running';done();};});};
+  const engine=createSoundEngine({makeContext:()=>context,store:fakeStore(),page:fakePage()});
+  engine.wake();
+  assert.equal(engine.running,false,'the browser has not let the context run');
+  assert.equal(engine.enabled,true,'and the visitor’s choice still reads as on');
+  engine.wake();
+  assert.deepEqual(context.calls,['resume','resume'],'each gesture asks again');
+  allow();await null;await null;
+  assert.equal(engine.running,true);
+  const refused=createSoundEngine({makeContext:()=>{throw new Error('no audio here');},store:fakeStore(),page:fakePage()});
+  assert.doesNotThrow(()=>refused.wake());
+  assert.doesNotThrow(()=>refused.setEnabled(true));
+  assert.equal(refused.running,false);assert.equal(refused.enabled,true,'the control is not dead: it shows the choice');
+  const hidden=fakePage();hidden.hidden=true;
+  const later=fakeContext(),behind=createSoundEngine({makeContext:()=>later,store:fakeStore(),page:hidden});
+  later.state='suspended';behind.wake();
+  assert.deepEqual(later.calls,[],'a hidden page starts nothing');
+});
+
+test('the volume, the mute and turning sound off are remembered between visits',()=>{
   const store=fakeStore(),context=fakeContext();
   const engine=createSoundEngine({makeContext:()=>context,store,page:fakePage()});
-  assert.deepEqual([engine.volume,engine.muted],[1,false],'a first visit is at full volume and not muted');
-  engine.setEnabled(true);
-  engine.setVolume(.5);
-  assert.equal(context.made[0].gain.set.at(-1),gainFor(.5));
-  assert.equal(gainFor(.5),.25,'half way on the slider is a quarter of the gain');
+  engine.wake();
+  assert.deepEqual([...store.kept],[],'starting by default stores nothing: only a choice is kept');
+  engine.setVolume(.25);
+  assert.equal(context.made[0].gain.set.at(-1),gainFor(.25));
   engine.setMuted(true);
   assert.equal(context.made[0].gain.set.at(-1),0);
   engine.setVolume(.8);
   assert.equal(context.made[0].gain.set.at(-1),0,'moving the slider does not undo a mute');
   const again=createSoundEngine({makeContext:fakeContext,store,page:fakePage()});
-  assert.deepEqual([again.volume,again.muted],[.8,true]);
-  again.setEnabled(true);
+  assert.deepEqual([again.volume,again.muted,again.enabled],[.8,true,true]);
+  again.wake();
   assert.equal(again.input.gain.value,0,'a remembered mute silences the first sound of the next visit');
   again.setMuted(false);
-  assert.ok(Math.abs(again.input.gain.set.at(-1)-.64)<1e-9);
-  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false});
+  assert.ok(Math.abs(again.input.gain.set.at(-1)-gainFor(.8))<1e-9);
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:true});
+  again.setEnabled(false);
+  assert.equal(again.running,false);
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:false});
+  let made=0;
+  const third=createSoundEngine({makeContext:()=>{made++;return fakeContext();},store,page:fakePage()});
+  assert.equal(third.enabled,false,'sound turned off stays off on the next visit');
+  third.wake();
+  assert.equal(made,0,'and the gesture that enters the campus starts nothing');
+  third.setEnabled(true);
+  assert.equal(third.running,true);assert.equal(made,1);
+  assert.equal(readSoundSettings(store).on,true);
 });
 
-test('a damaged or missing setting falls back to full volume, unmuted',()=>{
-  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'loud','wellesley.muted':'yes'})),{volume:1,muted:false});
-  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'7'})),{volume:1,muted:false});
-  assert.deepEqual(readSoundSettings(null),{volume:1,muted:false});
-  assert.deepEqual(readSoundSettings({getItem(){throw new Error('blocked');}}),{volume:1,muted:false});
+test('a damaged or missing setting falls back to the default: on, at the middle, unmuted',()=>{
+  const fresh={volume:.5,muted:false,on:true};
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'loud','wellesley.muted':'yes','wellesley.sound':'maybe'})),fresh);
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'7'})),{...fresh,volume:1});
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'0'})),{...fresh,volume:0},'a slider left at nothing is a choice');
+  assert.deepEqual(readSoundSettings(null),fresh);
+  assert.deepEqual(readSoundSettings({getItem(){throw new Error('blocked');}}),fresh);
   const engine=createSoundEngine({makeContext:fakeContext,store:{getItem:()=>null,setItem(){throw new Error('full');}},page:fakePage()});
   engine.setVolume(.3);
   assert.equal(engine.volume,.3,'a store that cannot be written still changes the volume');
@@ -94,7 +137,7 @@ test('a hidden page suspends the sound and a shown one resumes it',()=>{
   page.show(true);
   assert.deepEqual(context.calls,[],'nothing to suspend before sound exists');
   page.show(false);
-  engine.setEnabled(true);
+  engine.wake();
   context.calls.length=0;
   page.show(true);
   assert.deepEqual(context.calls,['suspend']);
@@ -108,8 +151,10 @@ test('a hidden page suspends the sound and a shown one resumes it',()=>{
 test('the carillon rings through the engine, so the volume and the mute govern it',()=>{
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>context,store:fakeStore(),page:fakePage()});
   const carillon=createCarillon({tower:{x:16.6,z:26},makeContext:engine.unlock,output:()=>engine.outdoors});
+  engine.setEnabled(false);
   assert.ok(carillon.play());
-  assert.equal(engine.enabled,false,'ringing the bells does not turn the campus sounds on');
+  assert.equal(engine.enabled,false,'ringing the bells does not turn the campus sounds back on');
+  assert.equal(engine.running,false);
   const [master,outdoors,bells]=context.made;
   assert.equal(engine.context,context);
   assert.deepEqual(bells.to,[outdoors],'the bells are heard through a wall or the lake like any sound of the open air');
@@ -120,7 +165,7 @@ test('the carillon rings through the engine, so the volume and the mute govern i
 
 test('a wall or the lake muffles the open air, and coming out restores it exactly',()=>{
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>context,store:fakeStore(),page:fakePage()});
-  engine.setEnabled(true);
+  engine.wake();
   const outdoors=engine.outdoors,veil=context.filter,open=context.sampleRate/2;
   assert.equal(engine.shelter,null);
   engine.setShelter('indoors');
