@@ -275,16 +275,20 @@ function fiskeWing(f,edge,ground,topAt,trim){
   const commonTop=Math.min(...tops,mansard?cornice:Infinity);
   let firstPartial=base+.25;
   while(firstPartial<commonTop-.03){f.rect(0,len,firstPartial,firstPartial+.023,'#bebfa9',.023);firstPartial+=.23;}
+  let corniceStart=0;
   for(let j=0;j<sectionCount;j++){
     const l=j*len/sectionCount,r=(j+1)*len/sectionCount;
     const hl=tops[j],hr=tops[j+1],wallTop=Math.min(hl,hr,mansard?cornice:Infinity);
     for(let h=firstPartial;h<wallTop-.03;h+=.23)
       f.rect(l,r,h,h+.023,'#bebfa9',.023);
-    if(!mansard||Math.min(hl,hr)<cornice+.20)continue;
+    if(!mansard||Math.min(hl,hr)<cornice+.20){corniceStart=r;continue;}
     trim.quad(f.p(l,cornice,.34),f.p(r,cornice,.34),f.p(r,hr,.035),f.p(l,hl,.035),'#b5a596');
     f.beam(l,hl,r,hr,.14,'#555a59',.082);
-    f.rect(l,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
-    f.rect(l,r,cornice-.055,cornice+.07,'#eff0df',.40);
+    // The two level strips can span adjoining sections of the same wall.
+    if(j+1===sectionCount||tops[j+2]<cornice+.20){
+      f.rect(corniceStart,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
+      f.rect(corniceStart,r,cornice-.055,cornice+.07,'#eff0df',.40);
+    }
     // Offset alternating shingle courses along the slope, following the
     // surveyed eaves at both ends even where a roof return crosses the face.
     for(let t=0;t<1;t+=.10){
