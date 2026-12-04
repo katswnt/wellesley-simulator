@@ -21,6 +21,8 @@ import {davisIslandTrees,davisPlazaPaving} from './davis-plaza-site.js';
 import {addDavisReturnClimber} from './davis-plaza-planting.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
+import {addFoundersWestStair} from './founders-west-stair-mesh.js';
+import {foundersWestRibbon,foundersWestRibbonMask} from './founders-west-stair.js';
 import {greenDriveAprons} from './green-drive.js';
 import {addHarrisStair} from './harris-stair-mesh.js';
 import {harrisStairRibbon,harrisStairPaving,harrisLowerPlanting} from './harris-stair.js';
@@ -101,6 +103,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const box=[Math.min(a[0],b[0])-width-3,Math.min(a[1],b[1])-width-3,Math.max(a[0],b[0])+width+3,Math.max(a[1],b[1])+width+3];
       const seg={a,b,width,road};pathGrid.add(seg,box);paths.push(seg);
       if(harrisSteps)continue;
+      const westSteps=foundersWestRibbon(a,b);
       if(p.osmWay===clubBridgeWay){
         if(i===1)addClubCrossing(walks,clubMasonry,surface,hAt);
         continue;
@@ -119,11 +122,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const onChapel=onHoughtonPaving(x,z)||peacePlazaPaving(x,z);
         const onJewett=onJewettLanding(x,z);
         // Ridgeway’s separate paved approach tapers into the existing road surface.
-        const base=p===continuingEducationWalk||onChapel||harrisStairPaving(x,z)||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
+        const base=p===continuingEducationWalk||onChapel||harrisStairPaving(x,z)||westSteps||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
-      const n=Math.max(1,Math.ceil(len/(boardwalk?.235:meetsStair?.4:gardenWalk?1.55:4)));
+      const n=Math.max(1,Math.ceil(len/(boardwalk?.235:westSteps||meetsStair?.4:gardenWalk?1.55:4)));
       for(let j=0;j<n;j++) {
         const t=j/n,u=(j+1)/n;
         // A centerline keeps its navigation connectivity through a stair,
@@ -144,10 +147,10 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
           if(atClapp&&obj!==paint){
             const priority=edge?0:road?2:1;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
-          }else if(chapelJunction||atLakeHouse){
+          }else if(chapelJunction||atLakeHouse||westSteps){
             let pieces=[[a,b,c1],[a,c1,d]];
             if(chapelJunction)pieces=pieces.flatMap(outsideHoughton);
-            else for(const ring of lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
+            else for(const ring of westSteps?foundersWestRibbonMask:lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
             for(const piece of pieces)
               for(let k=1;k<piece.length-1;k++){
                 obj.tri(piece[0],piece[k],piece[k+1],c);
@@ -227,6 +230,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   addCampusFixtures(paint,highways,walks,hAt,surface,[trails]);
   addCampusStairs(walks,landHeight);
   addHarrisStair(walks,paint,surface,landHeight);
+  addFoundersWestStair(walks,paint,surface,landHeight);
   addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(trails,dockLevel,landHeight);
@@ -308,6 +312,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const {x,z,angle}=p; if(isWet(x,z)||isSolid(x,z,1)||x<-650||x>650||z>500)continue;
     const y=hAt(x,z);
     if(p.bench) {
+      // The photographed stair and its lower landing need a clear corridor.
+      if(Math.hypot(x+67.82,z-74.45)<3.5)continue;
       if(Math.hypot(x-beebeRoadLamp.x,z-beebeRoadLamp.z)<9)continue;
       if(entries.some(([door,approach])=>{
         const point=foot(x,z,door,approach);return Math.hypot(x-point[0],z-point[1])<3;

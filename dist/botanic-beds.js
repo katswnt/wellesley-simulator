@@ -136,5 +136,13 @@ export const approachBeds=plantingBeds({
     ['leafyShrub',-271.1,132.4,1.35,1.25,-20],
     ['leafyShrub',-270.3,135.2,1.05,1.5,12],
     ['leafyShrub',-271.5,137.5,1.30,1.05,-25]
+  ],
+  'Founders west stair':[
+    ['westNeedles',-68.98,69.73,4.05,1.63,-52],
+    ['westNeedles',-65.01,72.15,4.15,1.74,-51],
+    ['westNeedles',-65.15,66.43,2.62,1.54,-31],
+    ['westNeedles',-62.58,69.14,2.56,1.57,-33],
+    ['rhododendron',-61.88,65.79,2.48,2.10,-41],
+    ['rhododendron',-62.27,71.09,2.65,1.66,-26]
   ]
 });
