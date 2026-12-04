@@ -9,6 +9,10 @@ under `~/Documents/wellesley-refs/<building id>/`, each folder with a
 `sources.txt` giving every image's address, date and licence. The addresses
 below are enough to find any of them again.
 
+## Tower Court lake stair planting
+
+The owner's winter photographs look down to the columns and back up the flight. In the reverse view, low woody planting fills the bank behind the wall and around the mature trunks. Four irregular shrub groups now frame the west side of the upper stair. Their spread and species are approximate. The dry winter view retains dark foliage, and the settled-snow view picks out the upper leaves. A touch-emulated phone descended the 15 m approach and returned using the on-screen movement pad. The photographed bank is denser and includes taller saplings.
+
 ## Harris lower stair and Davis garage approach
 
 At Harris, the July 2017 lower view shows a short stone flight between low stone cheeks before the turn into the brick-lined, covered stair. The model now has both flights, the wall rail and low planting along the retained edge. The measured path sets the endpoints. Riser heights and the planting extent are estimates. The path from the lower junction to the upper walk passed in both directions in first-person and third-person WebGL and on the Canvas map. [Lower Street View station](https://www.google.com/maps/@?api=1&map_action=pano&pano=2NDwV2Np6f2ARKI_xQSj_g&heading=313&pitch=3&fov=86)
