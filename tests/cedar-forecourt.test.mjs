@@ -22,3 +22,22 @@ test('Cedar stair follows the estimated raised porch and reaches the existing gr
   assert.ok(Math.abs(campusStairHeight(ground,...at(1.85))-45.725)<.001);
   assert.equal(cedarPorchPlan.length,4);assert.equal(cedarPorchTreads.length,4);
 });
+
+test('Cedar gabled entrance apron stays outside the shell and joins the approach',async()=>{
+  const {cedarGabledApron}=await import('../dist/service-courts.js');
+  assert.ok(parkingAt(625,294));
+  for(let x=619;x<630;x+=.2)for(let z=288;z<299;z+=.2){
+    assert.equal(contains(cedarGabledApron,x,z)&&contains(geo.buildings[229].poly,x,z),false);
+  }
+  const {Batch}=await import('../dist/landscape-kit.js');
+  const {createResidenceExteriors}=await import('../dist/residence-exteriors.js');
+  const trim=new Batch(),roofs=new Batch(),bricks=new Batch(),b=geo.buildings[229];
+  assert.equal(createResidenceExteriors(geo,()=>45.73,{trim,roofs,bricks})(b),true);
+  const [a,c]=[b.poly[1],b.poly[2]],dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);
+  let canopy=0;
+  for(let k=0;k<trim.pos.length;k+=3){
+    const x=trim.pos[k]-a[0],z=trim.pos[k+2]-a[1],s=(x*dx+z*dz)/len,n=(x*dz-z*dx)/len;
+    if(Math.abs(s-len/2)<2&&n>1.2&&trim.pos[k+1]>47.8)canopy++;
+  }
+  assert.ok(canopy>4,'projecting gabled canopy exists at the identified wall');
+});

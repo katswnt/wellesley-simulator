@@ -10,4 +10,7 @@ export const plantWestApron=[[-274.9,-86.8],[-253.4,-75.3],[-250.3,-81.3],[-234.
 // 2012 street view shows its drive and forecourt. Outer boundary is estimated.
 export const cedarForecourt=[[628,282],[632,276],[639.5,278.2],[641.5,280.5],
   [641,283.6],[637,286.8],[635.7,285.1],[631.6,288.3]];
-export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt].map(poly=>({poly}));
+// Short estimated apron at the separately photographed gabled entrance;
+// its outer edge overlaps the existing mapped drive, not a new portal.
+export const cedarGabledApron=[[623.43,297.84],[628.91,293.48],[625.20,288.83],[619.72,293.19]];
+export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron].map(poly=>({poly}));

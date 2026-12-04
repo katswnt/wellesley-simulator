@@ -177,9 +177,28 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       const t=(j+.5)*f.len/n,top=f.wallTop(t,1.03);
       for(const lo of [level+.66,level+3.26]){
         if(lo+1.23>top-.24||lo+.40<floor)continue;
+        // The street-facing gabled entrance has a grouped upper light and
+        // canopy instead of the generic evenly spaced windows.
+        if(i===1&&Math.abs(t-f.len*.5)<(lo>level+2?3.5:2.0))continue;
         glass(f,t,lo,.85,1.21,2,{frame,pane:'#74867c',divider:true});
       }
       if(top>level+6.10&&j===Math.floor(n/2))glass(f,t,level+5.48,.49,.52,2,{frame,pane:'#858b7b'});
+    }
+    if(i===1){
+      // 2012 road panorama and assessor image: the separate low gabled
+      // entrance lies on the long wall beyond the screened porch. The exact
+      // station and dimensions are estimated; it is not a mapped portal.
+      const t=f.len*.5,w=3.35,base=Math.max(level+.14,floor+.12),head=level+2.48,front=1.38;
+      glass(f,t,level+3.30,4.65,1.08,5,{frame,pane:'#74867c',divider:true});
+      box(f,t,.26,4.95,.56,level+4.40,level+4.55,'#6e6b62');
+      door(f,t,base,1.08,'#565c51',frame);
+      for(const side of [-1,1])box(f,t+side*(w/2-.18),front-.15,.36,.40,base-.04,head,'#94705d');
+      box(f,t,front/2,w+.24,front+.20,head-.12,head+.05,'#81796e');
+      trim.tri(f.pt(t-w/2-.12,head+.02,front),f.pt(t+w/2+.12,head+.02,front),f.pt(t,head+.73,front),'#84694f');
+      trim.quad(f.pt(t-w/2-.20,head+.03,front+.08),f.pt(t,head+.76,front+.08),
+        f.pt(t,head+.76,-.07),f.pt(t-w/2-.20,head+.03,-.07),'#6b6761');
+      trim.quad(f.pt(t,head+.76,front+.08),f.pt(t+w/2+.20,head+.03,front+.08),
+        f.pt(t+w/2+.20,head+.03,-.07),f.pt(t,head+.76,-.07),'#6b6761');
     }
     if(i===1)for(const t of [.19,.32,.67,.84])shrub(f,t*f.len,level-.21,.72,.54+random()*.40,.44+random()*.33,random);
   }
