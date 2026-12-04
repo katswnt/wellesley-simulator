@@ -273,7 +273,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const nearPath=(x,z,margin)=>parkingAt(x,z)||nearWalk(x,z,margin);
   const clubBridge=clubMasonry.pos.length>0;
   if(clubBridge)addClubBanksidePlants(scene,landHeight,isWet,nearPath);
-  addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
+  const dressLakeside=addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
   const updateValley=addValleyPlanting(scene,landHeight,nearPath,isWet);
   const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
   const matte=new T.MeshLambertMaterial({flatShading:true});
@@ -459,6 +459,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     }
     updateGardens.setSeason?.(progress);
     dressDavisClimber(progress);
+    dressLakeside(progress);
     // Bare crowns throw a thin shade, and the tufts follow the meadow.
     for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
     // Yellow-green already, they need only half the meadow's turn to go to straw.

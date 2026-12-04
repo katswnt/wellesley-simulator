@@ -10,6 +10,7 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain,iceMargin} from '../dist/terrain.js';
 import {groundTint,tintTurf,turfTint} from '../dist/season-tint.js';
+import {addLakesidePlanting} from '../dist/lakeside-scenery.js';
 import {addGolfCourse} from '../dist/golf-course-3d.js';
 import {createUnderwater} from '../dist/underwater.js';
 
@@ -387,4 +388,22 @@ test('ground tiles built or redrawn later, at any level of detail, share the sea
   assert.deepEqual(groundTint.meadow.value.toArray(),winter.meadow);
   terrain.setSeason(groundSeason(progressOn(7,16)));
   assert.deepEqual(hills.material.color.toArray(),[1,1,1]);
+});
+
+test('Daffodil Hill reversibly follows spring bloom without hiding the lakeside reeds',()=>{
+  const group=new T.Group(),setBloom=addLakesidePlanting(group,geo,()=>0,()=>false,()=>false,()=>false);
+  const flowers=group.getObjectByName('Weaver Hill daffodils in spring bloom');
+  const reeds=group.getObjectByName('Paintshop Pond cattails');
+  assert.ok(flowers&&reeds);
+  for(const [season,expected] of [['spring',true],['summer',false],['autumn',false],['winter',false],['spring',true]]){
+    setBloom(seasonLook(season).progress);
+    assert.equal(flowers.visible,expected,season);
+    assert.equal(reeds.visible,true);
+  }
+  setBloom(progressOn(3,20));assert.equal(flowers.visible,false);
+  setBloom(seasonLook('today',new Date('2025-04-01T04:00:00Z')).progress);
+  assert.equal(flowers.visible,true);
+  setBloom(progressOn(5,15));assert.equal(flowers.visible,true);
+  setBloom(seasonLook('today',new Date('2025-05-16T04:00:00Z')).progress);
+  assert.equal(flowers.visible,false);
 });

@@ -14,7 +14,7 @@ import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPost
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
 import {clubTerraceCore} from './club-terrace-site.js';
 import {distributionFrontPaving} from './distribution-front-site.js';
-import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
+import {daffodilHill,daffodilsInBloom,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
@@ -446,7 +446,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.wave;
       for(const n of [11,5,1]){ctx.globalAlpha=.23;ctx.lineWidth=n;ctx.stroke(w.path);}ctx.restore();
     }
-    if(visible(springPlanting)){
+    if(daffodilsInBloom(progress)&&visible(springPlanting)){
       ctx.fillStyle=time==='night'?'#8c7952':'#d5c269';
       ctx.globalAlpha=.64;ctx.fill(springPlanting.path);ctx.globalAlpha=1;
     }

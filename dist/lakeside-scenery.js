@@ -1,5 +1,5 @@
 import {Batch,contains,seeded} from './landscape-kit.js';
-import {daffodilHill,isPaintshopBoardwalk,spoonholderLayout} from './lakeside-sites.js';
+import {daffodilHill,daffodilsInBloom,isPaintshopBoardwalk,spoonholderLayout} from './lakeside-sites.js';
 
 const timber=['#97846a','#8a7860','#9f8a70','#a69178','#938067'];
 
@@ -98,5 +98,6 @@ export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
   const wetland=reeds.mesh(scene);
   if(wetland)wetland.name='Paintshop Pond cattails';
   const hill=flowers.mesh(scene);
-  if(hill)hill.name='Weaver Hill daffodils in spring bloom';
+  if(hill){hill.name='Weaver Hill daffodils in spring bloom';hill.visible=false;}
+  return progress=>{if(hill)hill.visible=daffodilsInBloom(progress);};
 }
