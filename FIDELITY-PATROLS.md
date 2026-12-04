@@ -55,6 +55,7 @@ The patrol covers 72 unique College footprints, grouped from the room directory 
 
 ## Next approaches
 
+- On the Quad, compare the projecting glazed bay beyond Shafer’s turret. On the lodge route, locate Cedar’s separate gabled entrance from the drive and verify which door the paved approach serves. Each can proceed independently.
 - Locate Hay Amphitheater’s circular-window wall and seating, and register the signed Campus Center approach to its door.
 - Recheck the Harris narrow stair’s lower exit and the Founders Terrace west end from above and below. Then compare the Chapel Lawn–Rhododendron Dell junction.
 - Verify the east Weston Terrace eave and path elevations at the photographed approach. Check both rows’ ends and recheck the French Carriage House court from the road.
