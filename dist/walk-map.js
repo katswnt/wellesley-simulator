@@ -27,7 +27,7 @@ import {createWhitinWestEntry,whitinWestApron,whitinWestPlan,whitinWestRails,whi
 import {childrensCenterPlan,childrensCenterTreads,cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
-import {currentBuildingFootprint} from './kao-site.js';
+import {currentBuildingFootprint,kaoVergeTrees} from './kao-site.js';
 import {scienceCourtWalkingFootprint} from './science-court-bay.js';
 import {keohaneDoorHull,keohanePlanter} from './keohane-door-site.js';
 import {shepardGroundFloor,shepardWalkingFootprint} from './shepard-house-site.js';
@@ -243,7 +243,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const valleyBeds=[...valleyMeadows,valleyMarsh].map(feature);
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
-  const canopy=mapCanopy(geo);
+  const canopy=mapCanopy(geo,kaoVergeTrees);
   const mapGround=geo.dem?.heights?{...geo.dem,heights:Float32Array.from(geo.dem.heights)}:geo.dem;
   if(mapGround?.heights){
     gradeQuadForecourts(mapGround);

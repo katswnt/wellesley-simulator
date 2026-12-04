@@ -53,6 +53,7 @@ import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
 import {addClassroomOak,classroomOak,classroomOakRow} from './classroom-oak.js';
 import {harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
+import {kaoVergeShrubs,kaoVergeTrees} from './kao-site.js';
 import {simpsonPorchPaving,simpsonStairPlan} from './simpson-porch-site.js';
 import {mungerNorthHedges} from './munger-north-entry.js';
 import {limitTreeInstances} from './tree-instance-culling.js';
@@ -297,7 +298,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory,...schneiderEntryTrees];
+  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory,...schneiderEntryTrees,...kaoVergeTrees];
   const dressDavisClimber=addDavisReturnClimber(scene,hAt);
   for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
@@ -308,7 +309,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // centroid is a second plausible stem anchor that preserves the canopy.
     const davisIsland=davisIslandTrees.includes(tree);
     const keohaneTree=tree===keohaneDoorTree;
-    const fountainTree=tree===longfellowUnderstory;
+    const fountainTree=tree===longfellowUnderstory,kaoTree=kaoVergeTrees.includes(tree);
     const mappedStem=keohaneTree||fountainTree||observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||davisIsland;
     let row=tree;
     if(davisPlazaPaving(x,z)||!keohaneTree&&isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
@@ -322,7 +323,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // The inventory names a few trees. The rest are evergreen where the land cover says the canopy is.
     const dressed=gardenOak?addClassroomOak(row,hAt,treeParts,treeTops)
       :addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',
-        keohaneTree?(u,v)=>hAt(u,v)+keohanePlanterHeight:hAt,treeParts,treeTops,!keohaneTree&&!fountainTree&&evergreenAt(...site));
+        keohaneTree?(u,v)=>hAt(u,v)+keohanePlanterHeight:hAt,treeParts,treeTops,!keohaneTree&&!fountainTree&&!kaoTree&&evergreenAt(...site));
     if(fountainTree)dressed.appearance.colors=longfellowUnderstoryFoliage;
     if(schneiderEntryTrees.includes(tree))dressed.appearance.late=-11;
     for(let i=start;i<clusters.items.length;i++){crownSites.push(site);crownDress[i]={tree:dressed,lobe:i-start};}
@@ -337,7 +338,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover,...schneiderEntryPlanting].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover,...schneiderEntryPlanting,...kaoVergeShrubs].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);

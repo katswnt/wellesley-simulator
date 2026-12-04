@@ -37,6 +37,23 @@ export const kaoLobby={door:kaoPoint(kaoWestLobbyU,10.35),arrival:kaoPoint(kaoWe
 // approach reaches the near side of the entry rather than crossing its wall.
 export const kaoUpperEntrance={door:kaoPoint(5.72,19.35),arrival:kaoPoint(5.72,22.5)};
 
+// Young deciduous trees and low shrubs on the road verge in the contractor's
+// ground photograph. Stations are estimated from the nearby facade bays.
+const northwestVerge=(station,depth)=>kaoPoint(34.45-station,-depth);
+export const kaoVergeTrees=[
+  [3.45,4.67,3.05,.72,.64,26,.77,.62,0,0],
+  [7.70,4.45,3.55,.97,.79,42,1.01,.72,.05,-.08],
+  [13.45,3.85,3.80,1.18,.95,14,1.16,.72,-.08,.06],
+  [30.55,3.75,3.62,1.02,.83,32,1.05,.70,.08,0]
+].map(([station,depth,...form])=>[...northwestVerge(station,depth),...form]);
+export const kaoVergeShrubs=[
+  [16.55,5.32,.48,.36],[17.80,3.65,.63,.44],[18.75,5.65,.47,.38],
+  [20.05,4.25,.60,.55],[21.60,2.95,.70,.62],[23.10,3.78,.40,.39],
+  [25.50,4.05,.62,.55],[26.15,3.55,.52,.47],[27.26,4.40,.40,.37],
+  [31.80,3.40,.52,.57],[32.75,2.70,.50,.53]
+].map(([station,depth,width,height])=>[...northwestVerge(station,depth),width,width*.80,height]);
+
+
 // Keep the source inventory intact. Both renderers use this same present-day
 // ground outline for doors, collision and player movement.
 export function currentBuildingFootprint(building,index){
