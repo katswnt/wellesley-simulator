@@ -8,6 +8,7 @@ import {schneiderDoor,schneiderArrival,schneiderEntryWalks,schneiderEntryPlantin
 import {nearestPortal} from '../dist/room-directory.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
+import {alumnaeNorth} from '../dist/alumnae-north-portico.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
 import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
@@ -39,6 +40,36 @@ test('Davis garage admits an approach into its two entry bays without opening a 
   const blocked=[at(16,-8.7),at(35,-4),at(16,-25),at(25,.54)];
   for(const p of blocked)assert.equal(walk.canTraverse(...p,walk.hAt(...p)),false,'rear, flank and barrier stay solid');
   assert.ok(garageEntryBarrier(...at(25,.54),ground(...at(25,.54))));
+});
+test('Alumnae Hall has five glazed north arches over a deep recess and a closed facade',()=>{
+  const b=geo.buildings[44],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
+  const scene=new THREE.Scene();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene)(b);
+  const glass=scene.getObjectByName('Alumnae Hall north portico glazing');
+  const details=scene.getObjectByName('Alumnae Hall north portico balusters and glazing details');
+  assert.equal(glass.geometry.attributes.position.count/3,50);
+  assert.equal(glass.material.transparent,true);
+  const {data,width,height}=details.material.map.image;
+  const alpha=(x,y)=>data[4*(y*width+x)+3];
+  assert.equal(alpha(Math.floor(width*.875),Math.floor(height*.33)),0,'the front wall has an opening through its center');
+  assert.equal(alpha(Math.floor(width*.995),Math.floor(height*.33)),255,'brick persists at the jamb');
+  const [a,edge]=b.poly;
+  const len=Math.hypot(edge[0]-a[0],edge[1]-a[1]),ux=(edge[0]-a[0])/len,uz=(edge[1]-a[1])/len;
+  const at=(s,d)=>[a[0]+s*ux+d*uz,a[1]+s*uz-d*ux];
+  const {start,end}=alumnaeNorth,mid=(start+end)/2,walk=campusCollision(ground);
+  const solid=[bricks.mesh(scene),trim.mesh(scene),roofs.mesh(scene)];
+  scene.updateMatrixWorld(true);
+  for(let i=0;i<5;i++){
+    const station=start+(i+.5)*(end-start)/5+.42;
+    const [x,z]=at(station,1.5),y=ground(...at(mid,0))+1.8;
+    const ray=new THREE.Raycaster(new THREE.Vector3(x,y,z),new THREE.Vector3(-uz,0,ux));
+    const [pane]=ray.intersectObject(glass),[inner]=ray.intersectObjects(solid);
+    assert.ok(Math.abs(pane?.distance-1.776)<.002,'glazing is within the stone arch reveal');
+    assert.ok(inner?.distance>3.7,'the original shell does not obscure the inner leaf');
+    assert.ok(walk.canTraverse(x,z,walk.hAt(x,z)),'the exterior remains walkable');
+    const [backX,backZ]=at(station,-.5);
+    assert.equal(walk.canTraverse(backX,backZ,walk.hAt(backX,backZ)),false,'the exterior study leaves the building solid');
+  }
 });
 test('public architectural studies render each roof’s measured or photograph-guided surface',()=>{
   let totalTriangles=0;

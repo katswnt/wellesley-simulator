@@ -12,6 +12,7 @@ import {addPlantYard,plantServiceWall} from './physical-plant-exterior.js';
 import {physicalPlantFootprint} from './physical-plant-site.js';
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
+import {addAlumnaeNorthPortico,alumnaeNorth,alumnaeNorthFloor} from './alumnae-north-portico.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {addSchneiderEntry} from './schneider-entry-exterior.js';
@@ -605,26 +606,30 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const id=ids[(j+1)%ids.length],vertex=k=>[survey.v[k*3]/10,survey.v[k*3+1]/10,survey.v[k*3+2]/10];
       return [vertex(n),vertex(id)];
     }));
+    const northFace=kind==='alumnae'?faces[alumnaeNorth.face]:null;
+    const northLintel=northFace?alumnaeNorthFloor(northFace,ground)+alumnaeNorth.height:0;
     for(const [a,b] of shellSpans){
       const nearEdge=f=>{
         const q=f.p(f.len/2,0),dx=b[0]+a[0]-q[0]*2,dz=b[2]+a[2]-q[2]*2,p=f.p(0,0),n=f.p(0,0,1),ux=(q[0]-p[0])*2/f.len,uz=(q[2]-p[2])*2/f.len;
         return Math.abs(dx*(n[0]-p[0])+dz*(n[2]-p[2]))<.36&&Math.abs(dx*ux+dz*uz)<=f.len+.3;
       };
       if(portico>=0&&nearEdge(faces[portico]))continue;
-      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]);
-      const f=faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
+      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]),north=northFace&&nearEdge(northFace);
+      const f=north?northFace:faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
       const ta=(a[0]-origin[0])*ux+(a[2]-origin[2])*uz,tb=(b[0]-origin[0])*ux+(b[2]-origin[2])*uz;
       const splits=[0,1];
-      if(entry&&Math.abs(tb-ta)>.001)for(const edge of [garageEntry.start,garageEntry.end]){
+      const cut=entry?garageEntry:north?alumnaeNorth:null;
+      if(cut&&Math.abs(tb-ta)>.001)for(const edge of [cut.start,cut.end]){
         const u=(edge-ta)/(tb-ta);if(u>0&&u<1)splits.push(u);
       }
       splits.sort((u,v)=>u-v);
       for(let i=1;i<splits.length;i++){
         const interpolate=u=>a.map((value,j)=>value+(b[j]-value)*u),p=interpolate(splits[i-1]),q=interpolate(splits[i]);
         const midpoint=(ta+tb)*.5+(splits[i-1]+splits[i]-1)*(tb-ta)*.5;
-        const open=entry&&midpoint>=garageEntry.start&&midpoint<=garageEntry.end;
-        const lowP=[p[0],open?garageEntry.lintel:ground(p[0],p[2])-.19,p[2]];
-        const lowQ=[q[0],open?garageEntry.lintel:ground(q[0],q[2])-.19,q[2]];
+        const open=cut&&midpoint>=cut.start&&midpoint<=cut.end;
+        const lintel=entry?garageEntry.lintel:northLintel;
+        const lowP=[p[0],open?(north?Math.min(lintel,p[1]):lintel):ground(p[0],p[2])-.19,p[2]];
+        const lowQ=[q[0],open?(north?Math.min(lintel,q[1]):lintel):ground(q[0],q[2])-.19,q[2]];
         const len=Math.hypot(p[0]-q[0],p[2]-q[2]);
         wall.quad(lowP,lowQ,q,p,color,[[0,0],[len/3.5,0],[len/3.5,(q[1]-lowQ[1])/3.5],[0,(p[1]-lowP[1])/3.5]]);
       }
@@ -648,6 +653,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         continue;
       }
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
+      if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
