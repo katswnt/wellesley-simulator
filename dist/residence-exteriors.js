@@ -217,6 +217,16 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       }
     }
     if(kind==='dower'&&i===7){
+      // The College ground view shows a narrow arched attic light immediately
+      // below the gable peak. Position and size are estimated from the image.
+      const x=f.len*.50, aw=.58, top=f.wallTop(x,aw), lo=top-1.08, spring=lo+.60;
+      f.rect(trim,x-aw/2-.06,x+aw/2+.06,lo-.06,spring,.09,'#e6e5d8');
+      f.rect(trim,x-aw/2,x+aw/2,lo,spring,.105,'#657875');
+      for(let k=0;k<12;k++){
+        const arc=(j,r,d)=>f.pt(x+r*Math.cos(Math.PI*j/12),spring+r*Math.sin(Math.PI*j/12),d);
+        trim.tri(f.pt(x,spring,.105),arc(k,aw/2,.105),arc(k+1,aw/2,.105),'#657875');
+        trim.quad(arc(k,aw/2,.11),arc(k,(aw/2)+.06,.11),arc(k+1,(aw/2)+.06,.11),arc(k+1,aw/2,.11),'#e6e5d8');
+      }
       const {center:t,width:w,depth,stairWidth,rise}=dowerPorch,white='#e9e9dd';
       const floor=dowerPorchBase(hAt);
       // The College's 2017 Dower photo shows a deep upper balcony carried by
