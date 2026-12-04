@@ -85,6 +85,54 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     edges.push([t+width/2,y]);
     for(let i=0;i<edges.length-1;i++)trim.tri(base,f.pt(...edges[i],depth),f.pt(...edges[i+1],depth),color);
   }
+  function harrisSouthWindows(f){
+    // The inner south return in the College's Harris Courtyard photographs:
+    // three-light stone stacks alternate with narrower pairs in the brick.
+    const lower=44.36,upper=47.27,width=2.93,stone='#cbbfaf',recess='#9d9183';
+    function light(t,y,h,w){
+      const head=y+h,spring=head-.36;
+      const point=(i,depth,offset=0)=>{
+        const u=i/8;
+        return f.pt(t+(u-.5)*w,spring+.36*Math.sin(Math.PI*u)**.80+offset,depth);
+      };
+      f.rect(windows,t-w/2,t+w/2,y,head,.097,0xffffff,[[.006,.006],[.244,.006],[.244,.992],[.006,.992]]);
+      for(let i=0;i<8;i++){
+        const a=point(i,.145),b=point(i+1,.145);
+        const top=head+.11;
+        trim.quad(a,b,[b[0],top,b[2]],[a[0],top,a[2]],stone);
+        trim.quad(point(i,.112,-.065),point(i+1,.112,-.065),b,a,recess);
+      }
+      for(const edge of [t-w/2,t+w/2])f.rect(trim,edge-.055,edge+.055,y,spring,.158,stone);
+    }
+    for(const fraction of [.20,.50,.80]){
+      const t=f.len*fraction;
+      f.rect(trim,t-width/2,t+width/2,lower-.18,upper+2.64,.084,stone);
+      block(f,t,lower-.18,width+.18,.15,.193,limestone,.12);
+      block(f,t,upper-.10,width+.11,.105,.164,limestone,.08);
+      for(const side of [-1,1]){
+        const u=t+side*(width/2-.07);
+        block(f,u,lower-.03,.15,5.56,.155,limestone,.08);
+      }
+      for(const shift of [-.84,0,.84]){
+        const u=t+shift;
+        light(u,lower,2.04,.68);
+        light(u,upper,2.48,.68);
+        // The spandrel relief is shallow. A small pointed blind panel and
+        // a raised diamond suggest the carved stone without inventing arms.
+        const c=upper-.54;
+        arch(f,u,c-.28,.42,.56,.113,recess);
+        arch(f,u,c-.26,.33,.48,.123,stone);
+        trim.quad(f.pt(u-.104,c,.145),f.pt(u,c+.13,.151),f.pt(u+.104,c,.145),f.pt(u,c-.11,.146),limestone);
+      }
+      for(const shift of [-.42,.42])block(f,t+shift,lower,.105,5.40,.168,stone,.07);
+    }
+    for(const fraction of [.35,.65]){
+      const t=f.len*fraction;
+      window(f,t,lower+.15,1.24,1.91,2);
+      window(f,t,upper+.18,1.24,2.12,2);
+      window(f,t,50.82,1.60,1.76,2);
+    }
+  }
   function buttress(f,t,y,height){
     for(const [w,bottom,h,d,color] of [[.74,0,.31,.78,shade],[.61,.30,height*.58,.64,limestone],
       [.49,height*.60,height*.22,.55,shade],[.34,height*.82,height*.14,.45,limestone]]){
@@ -262,6 +310,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
         f.rect(trim,t,u,bottom,lower,.021,ashlar);
       }
     }
+    if(i===4){harrisSouthWindows(f);continue;}
     if(i===40){foundersNorth(f);continue;}
     addFoundersClimbers(f,trim);
     const quad=i===32||i===34,mainCourt=i===10,founders=i===46;
