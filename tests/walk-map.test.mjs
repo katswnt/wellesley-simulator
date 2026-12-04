@@ -10,6 +10,7 @@ import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
+import {beebeRoadPathPlans,beebeRoadPathRail,beebeRoadPoint} from '../dist/beebe-road-site.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
 import {shakespearePoint,shakespeareWalkPlan} from '../dist/shakespeare-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
@@ -78,6 +79,15 @@ function mapBrowser(t) {
 }
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
+
+test('the drawn Beebe road path reaches the quad and the wood landing without crossing a rail',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  const [x,z]=[-219.62,-180.24];
+  for(const p of [[x,z],[-213.0,-176.98],[-199.6,-192.9],[-193.28,-211.05],beebeRoadPoint(0,.56)])assert.ok(world.canWalk(...p));
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(.80,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
+  game.start({x,z,yaw:0});render();
+  for(const ring of beebeRoadPathPlans)assert.ok(fills.some(f=>f.start?.every((value,i)=>value===ring[0][i])));
+});
 
 test('the drawn Shakespeare walk reaches the secondary porch without entering the house',t=>{
   const {world,game,fills,render}=mapBrowser(t),at=d=>shakespearePoint(17.3,d);
