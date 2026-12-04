@@ -97,6 +97,8 @@ test('all street-level views start outdoors and face the advertised campus featu
     }
     if(id==='daffodil-hill'){
       assert.ok(contains(daffodilHill,...target),id+' faces the daffodils');
+      assert.ok(contains(daffodilHill,192,308),'spring planting fills the uphill verge');
+      assert.ok(!contains(daffodilHill,192,314),'the lake side of the footway remains lawn');
       continue;
     }
     if(kind==='garden'){

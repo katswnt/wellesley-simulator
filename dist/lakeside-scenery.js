@@ -101,7 +101,6 @@ export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
     const along=((x-west[0])*dx+(z-west[1])*dz)/length;
     const uphill=((x-west[0])*dz-(z-west[1])*dx)/length;
     const besideWalk=along>=0&&along<=length;
-    if(besideWalk&&uphill<0)continue;
     if(i>=5900&&(!besideWalk||uphill>8))continue;
     if(nearPath(x,z,.25)||isWet(x,z)||isSolid(x,z,.7))continue;
     if(Math.sin(x*.62+z*.42)*Math.sin(x*.23-z*.36)<-.37&&rng()<.64)continue;
