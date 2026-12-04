@@ -11,6 +11,7 @@ import {clappApronFaces,clappApproachHeight} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
 import {addClubTerrace,clubTerraceCore} from './club-terrace-site.js';
+import {longfellowUnderstory,longfellowUnderstoryFoliage,longfellowGroundcover} from './longfellow-fountain-planting.js';
 import {keohaneDoorTree,keohanePlanterHeight} from './keohane-door-site.js';
 import {greenQuadPlanting,onGreenQuadEntry} from './green-quad-entry.js';
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
@@ -285,7 +286,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
   // Which tree, and which part of its crown, each piece of foliage belongs to.
   const crownDress=[],farDress=[];
-  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree];
+  const treeRows=[...geo.trees,...(clubBridge?[clubBridgeTree]:[]),...davisIslandTrees,...hayTerraceTrees,keohaneDoorTree,longfellowUnderstory];
   const dressDavisClimber=addDavisReturnClimber(scene,hAt);
   for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
@@ -296,7 +297,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // centroid is a second plausible stem anchor that preserves the canopy.
     const davisIsland=davisIslandTrees.includes(tree);
     const keohaneTree=tree===keohaneDoorTree;
-    const mappedStem=keohaneTree||observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||davisIsland;
+    const fountainTree=tree===longfellowUnderstory;
+    const mappedStem=keohaneTree||fountainTree||observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||davisIsland;
     let row=tree;
     if(davisPlazaPaving(x,z)||!keohaneTree&&isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
     if(!mappedStem&&nearWalk(x,z,.3)){
@@ -309,7 +311,8 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     // The inventory names a few trees. The rest are evergreen where the land cover says the canopy is.
     const dressed=gardenOak?addClassroomOak(row,hAt,treeParts,treeTops)
       :addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',
-        keohaneTree?(u,v)=>hAt(u,v)+keohanePlanterHeight:hAt,treeParts,treeTops,!keohaneTree&&evergreenAt(...site));
+        keohaneTree?(u,v)=>hAt(u,v)+keohanePlanterHeight:hAt,treeParts,treeTops,!keohaneTree&&!fountainTree&&evergreenAt(...site));
+    if(fountainTree)dressed.appearance.colors=longfellowUnderstoryFoliage;
     for(let i=start;i<clusters.items.length;i++){crownSites.push(site);crownDress[i]={tree:dressed,lobe:i-start};}
     for(let i=farStart;i<distantCrowns.items.length;i++)farDress[i]={tree:dressed,lobe:0};
   }
@@ -322,7 +325,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting].entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
