@@ -5,6 +5,8 @@
 // Nothing here logs, and nothing about a visitor is ever written to storage: a name lives only in
 // that socket's attachment, in memory, and goes when the socket closes.
 import {readMessage,paceFor,spend,utcDay,dailyBudget,protocolVersion,waveGap,nameGap,countGap} from '../../dist/visitors-protocol.js';
+// The page's own name rules, the same file, so whatever the page refuses the room drops.
+import {cleanName} from '../../dist/visitor-names.js';
 
 export const roomCap=60;
 // The day's count is written every so many messages, and when a socket closes, so a sleep or a
@@ -115,9 +117,9 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
       // A name too soon after the last is ignored. One that breaks the rules leaves its visitor unnamed.
       if(now-(a.nt??-Infinity)<nameGap){ws.serializeAttachment(a);return;}
       a.nt=now;
-      const changed=a.n!==read.v;
-      a.n=read.v;ws.serializeAttachment(a);
-      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:read.v}),ws,true);
+      const name=cleanName(read.v),changed=a.n!==name;
+      a.n=name;ws.serializeAttachment(a);
+      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:name}),ws,true);
     }
   }
   drop(ws,a=ws.deserializeAttachment()){

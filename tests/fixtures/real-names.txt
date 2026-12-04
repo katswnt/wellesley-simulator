@@ -1,0 +1,256 @@
+# Real given names, surnames and places, one per line, that a visitor might type as their name.
+# Gathered for this project's name check: common names from many languages, and names that hold a
+# word on obscenity's list or this project's supplement inside them. Every one must be allowed,
+# except the few listed in tests/visitor-names.test.mjs as refused on purpose.
+# Given names, English and European
+Analise
+Annalise
+Annaliese
+Analia
+Analía
+Anala
+Analee
+Analeigh
+Annalisa
+Anneliese
+Cassandra
+Cassidy
+Cassius
+Titus
+Tito
+Titian
+Titania
+Sextus
+Dickon
+Shitij
+Assunta
+Asa
+Assia
+Assaf
+Nigel
+Nigella
+Penelope
+Penny
+Fanny
+Gaylord
+Hilary
+Wanda
+Butch
+Randy
+Rod
+Cumberbatch
+Arsène
+Arsenio
+Arseniy
+Semyon
+Vanja
+Ваня
+Анна
+Наташа
+Дмитрий
+Αθηνά
+Γιώργος
+Zoë
+Søren
+José
+Joaquín
+Ngozi
+Chidi
+Abou
+Aboubacar
+Abolfazl
+Abosede
+Abood
+Assefa
+Cuma
+Cumali
+Cumhur
+Fukuda
+Fumiko
+Kumiko
+Shitara
+Shitaye
+Nazir
+Nazia
+Nazim
+Nazih
+Spicer
+Hancock
+Peacock
+Babcock
+Cockburn
+Alcock
+Hitchcock
+Wilcox
+Glasscock
+Woodcock
+Dickens
+Dickinson
+Dickerson
+Dickson
+Dickey
+Dickman
+Dickins
+Emily Dickinson
+Cummings
+Cumbernauld
+Cumnock
+Fagan
+Fagin
+Fagundes
+Fagerström
+Fagnani
+Pissarro
+Wankel
+Semenov
+Semenya
+Semenko
+Slutsky
+Hooker
+Prickett
+Arsenault
+Sexton
+Essex
+Sussex
+Middlesex
+Wessex
+Scunthorpe
+Penistone
+Phuket
+Phagan
+Pornchai
+Pornthip
+Porntip
+Pornpimol
+Pornsak
+Pornpan
+Pornsawan
+Pornwipa
+Rapee
+Rapeepat
+Rapeeporn
+Matsushita
+Shitake
+Shiitake
+Kuntz
+Coonley
+Kunz
+Fuchs
+Fick
+Hoa
+Nguyễn Thị Hoa
+Nguyễn Thị Hà
+Phúc
+Phuc
+Phuoc
+Phuong
+Phan
+Phat
+Thanh
+Dung
+Fu
+Wang Fu
+Fu Mingxia
+Fu Xi
+Fukushima
+Fukui
+Fukunaga
+Fukuyama
+Fukuoka
+Fukuzawa
+Kung Fu
+Wu
+Li Na
+Xi
+Yu
+Ho
+Vu
+Do
+Ha
+Ng
+Mo
+Bo
+Ka
+Le
+Su
+An
+Oh
+Ko
+Hu
+王小明
+さくら
+김민지
+प्रियंका
+محمد
+שרה
+ศิริพร
+Ifeoma
+Oluwaseun
+Chukwuemeka
+Nkechi
+Siobhán
+Niamh
+Aoife
+Saoirse
+Tadhg
+Dermot
+Bronagh
+Mairéad
+Seán
+Ruairí
+Gráinne
+Bastien
+Bastian
+Sebastian
+Basti
+Hore
+Horace
+Hooper
+Peniston
+Hell
+Clitheroe
+Cockermouth
+Assington
+Wankum
+Pussay
+Janus
+Marianus
+Silvanus
+Urbanus
+Romanus
+Albanus
+Seamus
+Analise Smith
+Anna Lise
+Ana Lopez
+Ana Luisa
+Ana Lucía
+Ana Lima
+Alan Albert
+Andy Kee
+Kat
+Kat Swint
+Mary-Jane O’Neil
+J. R. R. Tolkien
+St. Clair
+D’Arcy
+Class of 1880
+Ella Fitzgerald
+Cox
+Benedick
+Jizan
+Jizelle
+Bimbo
+Cumbria
+Cumberland
+
+Assyria
+Assyrian
+Pornchanok
+Pornthep
+Pornpun
+Pornpen
+Pornprapa
+Pornsiri
+Pakistan
+Slutsk

@@ -1,6 +1,13 @@
 // The rules for a name a visitor may choose to show above their explorer. The page checks a name
 // as it is typed; the room on Cloudflare imports this same file and is the one that decides: a name
 // that fails here is dropped there, and that visitor is shown unnamed. Pure, with no state.
+//
+// The word check is obscenity 0.4.6 (MIT, vendored in ./vendor), with a few words of our own on top
+// and a list of real names and places it would otherwise refuse.
+import {DataSet,RegExpMatcher,englishDataset,parseRawPattern,englishRecommendedWhitelistMatcherTransformers,
+  resolveConfusablesTransformer,resolveLeetSpeakTransformer,toAsciiLowerCaseTransformer,collapseDuplicatesTransformer}
+  from './vendor/obscenity.module.min.js';
+
 export const nameMax=16,digitMax=4;
 
 // Letters and their marks in any script, digits, space, apostrophe, hyphen and full stop. The
@@ -44,36 +51,60 @@ export function cleanName(raw){
   return name&&!problem?name:null;
 }
 
-// The rude-word check. It exists so a stranger's name floating over the campus is never a slur or
-// strong profanity. It is short on purpose: every word added risks refusing somebody's real name.
-//
-// The name is copied, lower-cased, stripped of accents, and look-alike characters are folded (0→o,
-// 1→i or l, 3→e, 4→a, 5→s, 7→t, $→s, @→a, and Cyrillic or Greek letters that look Latin). Each
-// listed word then allows any letter of it to be repeated ("fuuuck"), but never fewer than it has,
-// so "nigger" does not catch the country Niger.
-//
-// `anywhere` words are caught inside longer words and across spaces ("f u c k"); they are chosen
-// because no ordinary name or word contains them. `whole` words are caught only as a whole word,
-// or as the whole name once spaces are taken out, because they hide inside real names: Scunthorpe,
-// Dickinson, Hancock, Cassandra, Matsushita, Shitake, Pissarro, Spicer, Wankel, Nazir, Pornchai.
-// Dick Van Dyke is refused (the word "dick" stands alone) and that is accepted as the cost.
-const anywhere=['fuck','nigger','nigga','faggot','asshole','bitch','whore','cocksucker','motherfucker','retard','wetback','tranny','jizz','hitler','kkk'];
-const whole=['cunt','cunts','shit','shits','shitty','shite','shithead','bullshit','dick','dicks','dickhead','cock','cocks',
-  'pussy','ass','arse','slut','sluts','twat','wank','wanker','porn','nazi','nazis','fag','fags','spic','chink','kike',
-  'gook','paki','rape','rapist','piss'];
-const spelled=word=>word.replace(/(.)\1*/g,run=>run[0]+(run.length>1?`{${run.length},}`:'+'));
-const anywherePattern=new RegExp(anywhere.map(spelled).join('|'));
-const wholePattern=new RegExp('^(?:'+whole.map(spelled).join('|')+')$');
-const lookAlike={0:'o',3:'e',4:'a',5:'s',7:'t',$:'s','@':'a',
-  а:'a',е:'e',о:'o',р:'p',с:'c',у:'y',х:'x',к:'k',і:'i',ѕ:'s',ј:'j',α:'a',ο:'o',ε:'e',ι:'i',κ:'k',ν:'v',τ:'t',υ:'u',ρ:'p'};
-function folded(name,one){
-  return name.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'')
-    .replace(/[0-9$@аеорсухкіѕјαοειχκντυρ]/gu,c=>c==='1'?one:lookAlike[c]??c).replace(/1/g,one);
+// Words obscenity's English list does not have, from this project's earlier list. A `|` marks a
+// word edge, so "|nazi|" refuses the word but not Nazir or Nazia.
+const supplement=['|wetback','hitler','|kkk|','|nazi|','|nazis|','|spic|','|spics|','|gook|','|gooks|','|paki|','|pakis|',
+  // "ph" for "f", which obscenity does not read. Not as a general rule: that would refuse Phuket and Phagan.
+  'ph[u]ck','|phuk|','|phuks|','|phuking'];
+
+// Real names and places that obscenity refuses, found by running some 27,000 names and a million
+// and a half first-and-last pairs through both passes below (tests/visitor-names.test.mjs lists the
+// sources). Each is obscenity's own whitelist: matched lower-cased inside the name, it frees only the
+// part of the name it covers, so "Analise Fuck" is still refused. "fuku" frees Fukuda, Fukushima and
+// the rest; "fu" frees the surname Fu but not anything longer. Names left refused on purpose, and
+// why, are in the tests.
+export const realNames=[
+  // given names
+  'anali','analí','annal','anala','analee','analeigh','dickon','shitij','arsène','assef','cuma','cumhur','rapee','rapeeporn',
+  'pornchai','pornchanok','pornthip','porntip','pornthep','pornpimol','pornpan','pornpun','pornpen','pornprapa',
+  'pornsak','pornsawan','pornsiri','pornwipa','fu','silvanus','urbanus','marianus','albanus',
+  // surnames
+  'dickins','dickerson','dickson','dickey','dickman','cummings','fuku','fagan','fagin','fagund','fagerstr','fagnan',
+  'pissarro','wankel','semenov','semenya','semenko','slutsk','shitara','shitaye','hooker',
+  // places and peoples
+  'peniston','cumnock','wankum','assyri','shiitake'
+];
+
+// The same as obscenity's recommended English transformers, except that two or three of a letter
+// are kept for k and z, so "kkk" and "jizz" can be matched at all (with every letter collapsed to
+// one, as recommended, neither ever is).
+const blacklistMatcherTransformers=[
+  resolveConfusablesTransformer(),resolveLeetSpeakTransformer(),toAsciiLowerCaseTransformer(),
+  collapseDuplicatesTransformer({defaultThreshold:1,
+    customThresholds:new Map([['b',2],['e',2],['o',2],['l',2],['s',2],['g',2],['k',3],['z',2]])})
+];
+const words=new DataSet().addAll(englishDataset)
+  .addPhrase(phrase=>supplement.reduce((p,word)=>p.addPattern(parseRawPattern(word)),phrase.setMetadata({originalWord:'(this project’s own)'})))
+  .addPhrase(phrase=>realNames.reduce((p,name)=>p.addWhitelistedTerm(name),phrase.setMetadata({originalWord:'(real names)'})));
+const matcher=new RegExpMatcher({...words.build(),blacklistMatcherTransformers,
+  whitelistMatcherTransformers:englishRecommendedWhitelistMatcherTransformers});
+
+// Letters spelled out one or two at a time and joined again: "b i t c h", "f.u.c.k", "Fu-ck". Only
+// runs of such short pieces are joined; whole words are left apart, because joining every word
+// refuses real people ("Alan Albert", "Andy Kee"). Repeated letters are left for obscenity, which
+// collapses them letter by letter (it keeps the double s of "ass").
+const separators=/[\s'’\-.‌‍]+/u;
+export function spelledOut(name){
+  const out=[];let run='';
+  for(const piece of name.split(separators).filter(Boolean)){
+    if([...piece].length<=2)run+=piece;
+    else{if(run)out.push(run);run='';out.push(piece);}
+  }
+  if(run)out.push(run);
+  return out.join(' ');
 }
 export function rude(name){
-  for(const one of ['i','l']){
-    const words=folded(name,one).split(/[\s'’\-.‌‍]+/u).filter(Boolean),joined=words.join('');
-    if(anywherePattern.test(joined)||wholePattern.test(joined)||words.some(word=>wholePattern.test(word)))return true;
-  }
-  return false;
+  if(matcher.hasMatch(name))return true;
+  const joined=spelledOut(name);
+  return joined!==name&&matcher.hasMatch(joined);
 }

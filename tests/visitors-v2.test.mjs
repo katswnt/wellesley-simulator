@@ -5,8 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import * as THREE from '../dist/vendor/three.module.min.js';
 import {encodeState,readMessage,encodeName,encodeWave,modes,dailyBudget,waveGap,nameGap} from '../dist/visitors-protocol.js';
-import {checkName,cleanName,nameAdvice,rude} from '../dist/visitor-names.js';
-import {createVisitorLink} from '../dist/visitors-link.js';
+import {createVisitorLink,loadNameRules} from '../dist/visitors-link.js';
 import {createVisitors} from '../dist/visitors.js';
 import {clearSpot} from '../dist/visitors-spot.js';
 import {createCountLine,visitorLabel} from '../dist/visitor-count.js';
@@ -17,6 +16,9 @@ import {makeRoom as makeOldRoom} from './fixtures/visitors-v1/room.js';
 import {createVisitors as createOldVisitors} from './fixtures/visitors-v1/visitors.js';
 
 const here=import.meta.dirname;
+// The page loads the name rules only once a name is in play (tests/visitor-names.test.mjs checks
+// that); here they are loaded up front so every step below happens in the order it is written.
+await loadNameRules();
 const outfit={...defaultOutfit};
 const walker={x:10,y:30,z:-40,heading:0,speed:3.8,mode:modes.walk,outfit};
 
@@ -82,52 +84,6 @@ test('a wave goes to the others only, carries nothing, and is limited to one eve
   for(const bad of ['{"t":"w","v":"hello"}','{"t":"w","id":"someone"}','{"t":"W"}','{"t":"w","t":"w","x":1}']){
     const s=socket();room.join(s,2);room.webSocketMessage(s,bad);
     assert.equal(s.closed,1008,'a wave with anything in it is refused: '+bad);
-  }
-});
-
-const goodNames=['Kat','Mary-Jane O’Neil','J. R. R. Tolkien','St. Clair','Zoë','Søren','José','Nguyễn Thị Hà','王小明','さくら','김민지',
-  'Анна','Αθηνά','प्रियंका','محمد','שרה','ศิริพร','Ngozi','Class of 1880','D’Arcy','  Kat   Swint  '];
-const refused={
-  long:['abcdefghijklmnopq','Kat Swint of Wellesley'],
-  characters:['Kat😀','Kat!','a‮b','Kat_Swint','Kat#1'],
-  digits:['Agent 00007','12345 Kat'],
-  letter:['1234','...','- -'],
-  link:['kat.com','x.io','bob@x','@kat','http://x','kat/swint','<b>Kat</b>','www.kat.org'],
-  rude:['fuck','FUCK','fuuuuck','f u c k','Fu-ck','fück','ｆｕｃｋ','fuсk','sh1t','5hit','s.h.i.t','Bullshit','big shit','cunt','nigger','niiigger','asshole','B1tch','Dick']
-};
-// Ordinary names and words that hold a listed word inside them, and what the rules decide.
-const falsePositives={allowed:['Scunthorpe','Cassandra','Sussex','Essex','Matsushita','Shitake','Shiitake','Dickinson','Emily Dickinson',
-  'Hancock','Peacock','Pissarro','Spicer','Wankel','Nazir','Pornchai','Niger','Nigel','Fukuda','Assisi','Glasgow','Raper'],refused:['Dick Van Dyke']};
-
-test('names: real names in many scripts pass, tidied',()=>{
-  for(const name of goodNames)assert.equal(checkName(name).problem,null,name);
-  assert.equal(cleanName('  Kat   Swint  '),'Kat Swint');
-  assert.equal(cleanName('é'),'é','composed, so the same name always reads the same');
-  assert.deepEqual(checkName('   '),{name:'',problem:null},'an empty name is no name, not an error');
-  assert.equal(cleanName(''),null);assert.equal(cleanName(42),null);
-});
-
-test('names: each kind of refusal, with plain advice',()=>{
-  for(const [problem,names] of Object.entries(refused))
-    for(const name of names)assert.equal(checkName(name).problem,problem,name);
-  for(const text of Object.values(nameAdvice))assert.ok(text.length<70&&!text.includes('...'),text);
-});
-
-test('names: the rude-word check leaves ordinary names alone, with Dick Van Dyke the accepted loss',()=>{
-  for(const name of falsePositives.allowed)assert.equal(checkName(name).problem,null,name);
-  for(const name of falsePositives.refused)assert.equal(checkName(name).problem,'rude',name);
-  assert.equal(rude('Matsu shita'),false,'joining the words does not make a whole-word match');
-});
-
-test('the page and the room use the one set of name rules',async()=>{
-  const [protocol,room,app]=await Promise.all(['../dist/visitors-protocol.js','../visitors-worker/src/room.js','../dist/app.js'].map(p=>readFile(here+'/'+p,'utf8')));
-  assert.match(protocol,/import \{cleanName\} from '\.\/visitor-names\.js';/);
-  assert.match(room,/from '\.\.\/\.\.\/dist\/visitors-protocol\.js';/,'the room imports the page’s own module, not a copy');
-  assert.match(app,/from '\.\/visitor-names\.js';/);
-  // And they decide alike: whatever the page refuses, the room drops.
-  for(const name of [...goodNames,...Object.values(refused).flat(),...falsePositives.allowed,...falsePositives.refused]){
-    const read=readMessage(encodeName(name));
-    assert.equal(read.v,cleanName(name),name);
   }
 });
 

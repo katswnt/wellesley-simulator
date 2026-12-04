@@ -4,7 +4,14 @@
 // the visitor's chosen name once per connection (and again only if it changes), and only when
 // somebody else is there to see it. Every failure is quiet: the others fade and the walk carries on.
 import {encodeState,readState,modes,protocolVersion,encodeWave,encodeName,waveGap,nameGap} from './visitors-protocol.js';
-import {cleanName} from './visitor-names.js';
+
+// The name rules carry a word list (obscenity, some 13 KB), so they load only once a name is in
+// play: this visitor's own, when there is somebody to send it to, or another visitor's, when it arrives.
+let rules=null,loading=null;
+export function loadNameRules(){
+  return loading??=import('./visitor-names.js').then(module=>rules=module);
+}
+export const nameRulesLoaded=()=>rules!==null;
 
 const minute=60000;
 const goodId=id=>typeof id==='string'&&id.length>0&&id.length<=16;
@@ -17,7 +24,7 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
   let ws=null,timer=0,backoff=30000,enabled=false,resumeAt=0,status='off';
   let count=0,pace=500,owed=false,due=0,lastLook='',wasMoving=false,sentAway=true,local=null,openedAt=0;
   // What the room has been told this connection, and when; version 1 rooms are told neither.
-  let version=1,myName=null,roomName=null,nameAt=-Infinity,nameTimer=0,waveAt=-Infinity;
+  let version=1,generation=0,wanted=null,myName=null,roomName=null,nameAt=-Infinity,nameTimer=0,waveAt=-Infinity;
 
   const emit=(...args)=>{for(const listener of listeners)listener(...args);};
   const company=()=>ws?.readyState===1&&count>1;
@@ -32,7 +39,10 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
   // more than once every ten seconds: a quicker change waits, and only the latest is sent.
   function sendName(){
     cancel(nameTimer);nameTimer=0;
-    if(!ready()||version<2||myName===roomName)return;
+    if(!ready()||version<2)return;
+    if(wanted&&!rules){const at=generation;loadNameRules().then(()=>{if(at===generation)sendName();},()=>{});return;}
+    myName=wanted&&rules.cleanName(wanted);
+    if(myName===roomName)return;
     const wait=nameAt+nameGap-clock();
     if(wait>0){nameTimer=later(sendName,wait+50);return;}
     if(send(encodeName(myName))){roomName=myName;nameAt=clock();}
@@ -43,7 +53,7 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
     if(enabled)timer=later(connect,wait*(.75+Math.random()*.5));
   }
   function lose(){
-    known.clear();emit('lost');
+    generation++;known.clear();emit('lost');
   }
   function connect(){
     cancel(timer);
@@ -54,7 +64,7 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
     // ?v=2 tells the room this page understands names and waves; an older room ignores it.
     try{ws=open(address+(address.includes('?')?'&':'?')+'v='+protocolVersion);}catch{ws=null;setStatus('retrying');schedule(backoff);backoff=Math.min(backoff*2,30*minute);return;}
     stats.connections++;openedAt=clock();
-    version=1;roomName=null;nameAt=-Infinity;waveAt=-Infinity;
+    version=1;generation++;roomName=null;nameAt=-Infinity;waveAt=-Infinity;
     const socket=ws;
     socket.onerror=()=>{};
     socket.onmessage=event=>{if(socket===ws)receive(event.data);};
@@ -78,8 +88,13 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
     peer.s=s;known.set(id,peer);emit('state',id,s);
   }
   function name(id,v){
+    if(typeof v==='string'&&v&&!rules){
+      const at=generation;
+      loadNameRules().then(()=>{if(at===generation)name(id,v);},()=>{});
+      return;
+    }
     const peer=known.get(id)??{s:null,name:null};
-    peer.name=cleanName(v);known.set(id,peer);emit('name',id,peer.name);
+    peer.name=typeof v==='string'&&v?rules.cleanName(v):null;known.set(id,peer);emit('name',id,peer.name);
   }
   function receive(text){
     let message;
@@ -150,7 +165,7 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
       if(ready()&&version>=2)send(encodeWave());
       return true;
     },
-    setName(next){myName=cleanName(next);sendName();},
+    setName(next){wanted=typeof next==='string'&&next.trim()?next:null;sendName();},
     setEnabled(on){
       enabled=on;
       if(on){backoff=30000;connect();}

@@ -1,9 +1,9 @@
 // The message format shared by the page and the room on Cloudflare. A visitor's state is one JSON
 // array of fourteen numbers and nothing else: no text, no address. Besides states a page may send
 // two small messages: a wave, which carries nothing, and the name its visitor chose, if any. The
-// room relays only what readMessage() lets through, so the same rules run on both ends.
+// room relays only what readMessage() lets through. A name's own rules are in visitor-names.js, which
+// the room applies to what readMessage() returns and the page loads only once a name is in play.
 import {colourKeys,builds,seasons,hairStyles,defaultOutfit} from './explorer-outfit.js';
-import {cleanName} from './visitor-names.js';
 
 // geo.bounds in map-data.js: west, north, east, south in campus metres.
 export const mapBounds=[-1020,-510,930,1200];
@@ -79,8 +79,8 @@ export const waveGap=2000,nameGap=10000,countGap=1000;
 const nameBytes=64;
 export const encodeWave=()=>'{"t":"w"}';
 export const encodeName=name=>JSON.stringify({t:'nm',v:name||''});
-// What a page sent, cleaned: {t:'s',s} for a state, {t:'w'} for a wave, {t:'nm',v} for a name, where
-// v is null when the visitor chose none or the name breaks a rule. Null means the message itself
+// What a page sent: {t:'s',s} for a state, cleaned; {t:'w'} for a wave; {t:'nm',v} for a name, where v
+// is the text as sent, for the room to pass through cleanName(). Null means the message itself
 // breaks the format and its sender should be cut off.
 export function readMessage(text){
   if(typeof text!=='string'||text.length>maxMessageBytes)return null;
@@ -90,7 +90,7 @@ export function readMessage(text){
   if(!value||typeof value!=='object')return null;
   const keys=Object.keys(value).sort().join();
   if(value.t==='w'&&keys==='t')return {t:'w'};
-  if(value.t==='nm'&&keys==='t,v'&&typeof value.v==='string'&&value.v.length<=nameBytes)return {t:'nm',v:cleanName(value.v)};
+  if(value.t==='nm'&&keys==='t,v'&&typeof value.v==='string'&&value.v.length<=nameBytes)return {t:'nm',v:value.v};
   return null;
 }
 export const utcDay=now=>Math.floor(now/86400000);

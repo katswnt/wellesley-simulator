@@ -14,7 +14,6 @@ import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
 import {visitorsAddress} from './visitors-config.js';
-import {checkName,cleanName,nameAdvice} from './visitor-names.js';
 import {clearSpot} from './visitors-spot.js';
 
 const $ = id => document.getElementById(id);
@@ -612,7 +611,7 @@ sizeArt();
 // The explorers load with the 3D walk. The choices are kept like the other Menu choices.
 const visitorsKey='wellesley.visitors',nameKey='wellesley.visitorName',namesKey='wellesley.visitorNames';
 let visitorsOn=true,namesOn=true,myName='';
-try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';namesOn=localStorage.getItem(namesKey)!=='off';myName=cleanName(localStorage.getItem(nameKey)??'')??'';}catch{}
+try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';namesOn=localStorage.getItem(namesKey)!=='off';myName=(localStorage.getItem(nameKey)??'').slice(0,64);}catch{}
 let link=null,linkReady=null,linkStatus='connecting',arrivalCheck=0;
 // What the Menu says about the connection, in a few words. No dialogs: the walk carries on regardless.
 const visitorsWords={connecting:'Connecting…',connected:'Connected',retrying:'Trying again…',full:'Full, trying later',limit:'Today’s limit reached',refused:'Unavailable'};
@@ -672,10 +671,17 @@ $('namesMenu').onclick=()=>{
   showVisitors();
 };
 $('wave').onclick=()=>game?.wave?.();
-// The name is checked when it is saved (Enter, the Save button, or leaving the field), never while typing.
+// The name is checked when it is saved (Enter, the Save button, or leaving the field), never while
+// typing. The rules (with their word list) load when the field is first used. A saved name was
+// checked when it was saved, and the link checks it again before sending it.
 const nameField=$('visitorName'),nameNote=$('visitorNameNote'),nameHelp=nameNote.textContent;
 nameField.value=myName;
-function saveName(){
+const nameRules=()=>import('./visitor-names.js');
+nameField.addEventListener('focus',()=>nameRules().catch(()=>{}),{once:true});
+async function saveName(){
+  let rules;
+  try{rules=await nameRules();}catch{nameNote.textContent='Names can’t be checked right now. Try again in a moment.';return;}
+  const {checkName,nameAdvice}=rules;
   const {name,problem}=checkName(nameField.value);
   nameNote.classList.toggle('error',Boolean(problem));
   if(problem){
