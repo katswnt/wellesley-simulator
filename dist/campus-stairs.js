@@ -6,6 +6,7 @@ import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} fro
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
 import {contains} from './campus-passages.js';
+import {addGreenQuadEntry,greenQuadEntryHeight,greenQuadGuardTop} from './green-quad-entry.js';
 
 // Class-2 USGS 2021 ground medians in a small strip around the photographed
 // stair (metres, campus x/z). The campus-wide DEM is 15 m per cell and blurs
@@ -245,6 +246,7 @@ function foundersRailTopAt(ground,x,z){
 // A player descending onto a rail or coping can land at its top. A walker
 // approaching its side still has to clear the full height before entering.
 export function stairGuardTop(ground,x,z){
+  if(x>-6&&x<1&&z>19&&z<27)return greenQuadGuardTop(x,z);
   if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
   if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
@@ -303,7 +305,7 @@ export function campusStairHeight(ground,x,z) {
 
 export function campusStairOrForecourtHeight(ground,x,z) {
   const forecourt=quadForecourtHeight(x,z);
-  return forecourt===null||campusStairPaving(x,z)?campusStairHeight(ground,x,z):forecourt;
+  return greenQuadEntryHeight(ground,x,z)??(forecourt===null||campusStairPaving(x,z)?campusStairHeight(ground,x,z):forecourt);
 }
 
 // The 15 m terrain DEM bridges over the recessed Jewett court. The surveyed
@@ -323,6 +325,7 @@ export const stairTerrainCut=cutRoutes.map(p=>{
 }).join('\n');
 
 export function addCampusStairs(batch,ground) {
+  addGreenQuadEntry(batch,ground);
   for(const p of campusStairs){
     const half=p.width/2;
     if(p.cut){

@@ -32,6 +32,7 @@ import {stoneDavisDiningBlocks,stoneDavisEntryBarrier,stoneDavisEntryPavingPolys
 import {harambeeEntryBarrier,harambeePavingPlan,harambeeTreadPlan,harambeeRailPlan} from './harambee-entry-site.js';
 import {dowerPorchBarrier,dowerPorchMap,dowerPorchTreads} from './dower-porch-site.js';
 import {createInsteadPorch,insteadWalkPlan,insteadStairPlan,insteadTreads,insteadRails} from './instead-porch-site.js';
+import {greenQuadPlan,greenQuadRail,greenQuadTreads} from './green-quad-entry.js';
 import {acornsTerraceBarrier,acornsTerraceMap,acornsTerraceTreads,acornsTerraceRails,acornsScreenLine} from './acorns-lakeside-site.js';
 import {plantYardParts} from './physical-plant-site.js';
 import {serviceCourts} from './service-courts.js';
@@ -157,6 +158,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const harambeeTreads=harambeeTreadPlan.map(points=>makePath(points,false));
   const harambeeRails=harambeeRailPlan.map(points=>makePath(points,false));
   const insteadWalk=feature({poly:insteadWalkPlan}),insteadStair=feature({poly:insteadStairPlan});
+  const greenQuadApron=feature({poly:greenQuadPlan}),greenQuadHandrail=makePath(greenQuadRail,false);
+  const greenQuadRisers=greenQuadTreads.map(points=>makePath(points,false));
   const insteadTreadLines=insteadTreads.map(points=>makePath(points,false));
   const insteadRailLines=insteadRails.map(points=>makePath(points,false));
   const dowerEntry=dowerPorchMap.map(poly=>feature({poly}));
@@ -561,6 +564,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of insteadTreadLines)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.12;
       for(const line of insteadRailLines)ctx.stroke(line);
+    }
+    if(visible(greenQuadApron)){
+      ctx.fillStyle=p.path;ctx.fill(greenQuadApron.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.14;
+      for(const line of greenQuadRisers)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.stroke(greenQuadHandrail);
     }
     if(dowerEntry.some(visible)){
       ctx.fillStyle=p.road;
