@@ -8,6 +8,7 @@ import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
+import {wangApproachHeight} from './campus-passages.js';
 import {addButlerDocks} from './butler-docks.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
 import {quadResidenceWalks} from './quad-plan.js';
@@ -307,10 +308,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const x=-660+rng()*1300,z=-390+rng()*900;
     if(isSolid(x,z)||isWet(x,z)||nearPath(x,z,.6)||onHoughtonPaving(x,z,.45))continue;
     const y=hAt(x,z),rad=.018+rng()*.047,tint=leafTints[Math.floor(rng()*leafTints.length)];
+    const onWangRamp=wangApproachHeight(x,z)!==null;
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
       const tip=y+.25+rng()*.34;
-      if(clappApproachHeight(landHeight,x+dx,z+dz)===null)
+      if(!onWangRamp&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
         blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }
