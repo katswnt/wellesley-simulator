@@ -13,6 +13,7 @@ import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
+import {visitorsAddress} from './visitors-config.js';
 
 const $ = id => document.getElementById(id);
 // The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
@@ -87,6 +88,7 @@ art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
 let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 let resumeOnClose=false;
+let visitors=null,visitorsLoading=false;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
@@ -130,6 +132,7 @@ const visibleScreen=()=>document.body.dataset.screen;
 
 function screen(name){
   if(name!=='play')carillon?.stop();
+  visitors?.setPresent(name==='play');
   document.body.dataset.screen=name;
   titleScreen.hidden=name!=='title';
   atlas.hidden=name!=='atlas';
@@ -190,6 +193,7 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
+  visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
   if(carillon){
     carillon.hear(game.state.x,game.state.z);
@@ -259,6 +263,7 @@ function stateUpdate(state){
   $('houseHistory').hidden=!historicalWhitinHouse&&!atHouseSite;
   minimap?.update(state);
   ambience?.hear(state);
+  visitors?.report(state);
   updateEntrance(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
   const jumpLabel=state.climbOut?'Climb out':'Jump';
@@ -378,6 +383,7 @@ async function enter(resume=false,building=null,view=null){
     $('play').setAttribute('aria-label',fallback?'Campus walking map':'3D campus');
     cancelAnimationFrame(frame);last=performance.now();paint();
     $('settings').hidden=fallback;
+    startVisitors();
     stateUpdate(game.state);
     if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
     // The control is hidden by now, so its focus moves to the view. With no control, focusing the view
@@ -583,6 +589,34 @@ $('volume').setAttribute('aria-valuetext',$('volume').value+'%');
 showSound();
 sizeArt();
 
+// Other visitors, drawn as explorers in their own outfits. Off entirely, with no request made and
+// the Menu control hidden, until a room address is configured. The room is joined on the first
+// walk in 3D, never from the title screen, and the choice is kept like the other Menu choices.
+const visitorsKey='wellesley.visitors';
+let visitorsOn=true;
+try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';}catch{}
+function showVisitors(){
+  $('visitorsMenu').setAttribute('aria-pressed',String(visitorsOn));
+  $('visitorsStatus').textContent=visitorsOn?'On':'Off';
+}
+async function startVisitors(){
+  if(!visitorsAddress||fallback||!game?.groundAt||visitors||visitorsLoading)return;
+  visitorsLoading=true;
+  try{
+    const {createVisitors}=await import('./visitors.js');
+    visitors=createVisitors({address:visitorsAddress,scene:world.scene,ground:game.groundAt,calm:()=>reducedMotion.matches});
+    visitors.setPresent(visibleScreen()==='play');visitors.setEnabled(visitorsOn);
+  }catch(e){console.warn('Other visitors unavailable',e);}
+  finally{visitorsLoading=false;}
+}
+$('visitorsMenu').hidden=!visitorsAddress;
+$('visitorsMenu').onclick=()=>{
+  visitorsOn=!visitorsOn;
+  try{localStorage.setItem(visitorsKey,visitorsOn?'on':'off');}catch{}
+  showVisitors();visitors?.setEnabled(visitorsOn);
+};
+showVisitors();
+
 $('settings').onclick=()=>{
   if(!game?.setAppearance)return;
   showPanel('Explorer settings','<div id="preferences"></div>');
@@ -632,7 +666,7 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu)'))$('hudOptions').open=false});
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu,#visitorsMenu)'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;

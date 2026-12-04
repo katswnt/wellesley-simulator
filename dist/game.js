@@ -445,6 +445,8 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keys
     setTouchMove(right,forward) {touchRight=clamp(right,-1,1); touchForward=clamp(forward,-1,1);},
     setRun(run) {touchRun = Boolean(run);},
     get state() {return currentState();},
+    // The surface under a point as this walker would stand on it, roofs and bridge decks included.
+    groundAt(x,z,ref) {return parkour.support(x,z,ref);},
     dispose() {
       abort.abort(); touch.dispose(); waterTrail.dispose(); underwater.dispose();
       avatar.dispose();

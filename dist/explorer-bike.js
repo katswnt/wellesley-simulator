@@ -133,6 +133,12 @@ export function createCycle({ground=()=>0,spotFree=()=>true}={}){
       show();
     },
     hop(){if(aloft||parked)return false;aloft=true;rise=4.8;return true;},
+    // Another visitor's bicycle goes where their updates put it; only the wheels and pedals turn here.
+    glide(dt,pos,facing,rate){
+      heading=facing;speed=rate;bar=slope=0;parked=aloft=false;used=true;
+      spin+=rate*dt/wheelRadius;if(rate>.3)turn+=Math.max(1.2,rate)*dt/wheelRadius/2.3;
+      root.position.copy(pos);root.visible=true;show();
+    },
     stow(){parked=true;used=false;speed=bar=0;aloft=false;root.visible=false;},
     dispose(){
       root.removeFromParent();
