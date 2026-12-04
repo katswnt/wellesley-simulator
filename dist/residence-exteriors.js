@@ -5,8 +5,9 @@ import {cedarGabledEntry} from './cedar-gabled-site.js';
 import {addStoneDavisSteps} from './stone-davis-exterior.js';
 import {stoneDavisThreshold} from './stone-davis-site.js';
 import {addMungerCourt} from './munger-court.js';
-import {addLakeHouseEntry} from './lake-house-entry.js';
+import {addLakeHouseEastEntry,addLakeHouseEntry} from './lake-house-entry.js';
 import {lakeHouseEntry} from './lake-house-entry-site.js';
+import {lakeHouseEastWall,lakeHouseEastStation,createLakeHouseEastApproach} from './lake-house-east-site.js';
 import {addMungerNorthDoor,addMungerNorthGable,mungerNorthEdge,mungerNorthGableHalf,mungerNorthStation,mungerNorthWallSurvey} from './munger-north-entry.js';
 import {seeded,lowestGround} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
@@ -253,7 +254,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(f.len<1.6)return;
     const lake=kind==='lake',munger=kind==='munger',mungerNorth=munger&&i===mungerNorthEdge;
     const step=lake?2.98:munger?3.28:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?4.45:4.72)));
-    const westLake=lake&&i===lakeHouseEntry.wall;
+    const westLake=lake&&i===lakeHouseEntry.wall,eastLake=lake&&i===lakeHouseEastWall;
     const base=lake?40.35:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
     for(let j=0;j<n;j++){
       const t=(j+.5)*f.len/n;
@@ -267,11 +268,11 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
           if(y<hAt(x,z)+.15)continue;
         }
         if(westLake&&k<=1&&Math.abs(t-lakeHouseEntry.center)<1.79)continue;
-        if(lake&&i===1&&Math.abs(t-f.len*.51)<2.05&&y<floor+3.0)continue;
+        if(eastLake&&Math.abs(t-lakeHouseEastStation-1.10)<4.86&&k>=1)continue;
         // On the rising drive, the east facade's first visible row is k=1.
         // The College's road photograph shows round-headed sash on this row.
         if(lake&&k===0){const w=1.52;f.rect(gothicWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
-        else if(lake&&i===1&&k===1){const w=1.18;f.rect(roundWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
+        else if(eastLake&&k===1){const w=1.18;f.rect(roundWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
         else if(munger||lake){const w=munger?1.25:1.08;f.rect(plainWindows,t-w/2,t+w/2,y,y+h,.072,'#ffffff');}
         else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }
@@ -283,10 +284,17 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       f.rect(trim,0,f.len,40.41,40.54,.081,'#cfc8b6');
       addLakeHouseEntry(trim,hAt);
     }
-    if(lake&&i===1){
-      const t=f.len*.51;
-      box(f,t,-.105,2.78,.26,floor-.06,floor+3.18,'#d8cdaf');
-      door(f,t,floor+.04,1.75,'#625e4c');
+    if(eastLake){
+      const {sill}=createLakeHouseEastApproach(hAt);
+      const window=(u,y,w,h,panes)=>glass(f,lakeHouseEastStation+u,sill+y,w,h,panes,{pane:'#718781',divider:true});
+      // The glazed leaf has a single sash stacked above it. The wider
+      // three-light group lies south on each floor, beyond the porch edge.
+      for(const [u,w,panes] of [[-2.70,1.09,2],[2.90,2.44,3],[5.25,1.08,2]]){
+        window(u,.61+(panes===3?.22:0),w,1.55,panes);
+        window(u,3.56+(panes===3?.22:0),w,1.55,panes);
+      }
+      window(0,3.56,1.12,1.61,2);
+      addLakeHouseEastEntry(trim,hAt);
       f.rect(trim,0,f.len,base+.19,base+.38,.095,'#c9bca0');
     }
     if(portal){

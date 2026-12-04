@@ -4,6 +4,7 @@ import {towerRearDoor} from './tower-court-passages.js';
 import {additionalBuildings} from './additional-buildings.js';
 import {mungerNorthDoor,mungerNorthArrival} from './munger-north-entry.js';
 import {wangNorthEntry} from './wang-north-entry.js';
+import {lakeHouseEastPortal} from './lake-house-east-site.js';
 import {davisPublicEntrance} from './davis-entry-site.js';
 // Building wings, residence pins and ramp locations come from Wellesley's campus map.
 // Coordinates use the simulator's surveyed footprint mesh (east / south metres).
@@ -24,7 +25,7 @@ const residences = [
   ["pomeroy-hall", "Pomeroy Hall", 42, [-153.87, -287.15], pomeroyWingEntrance.door, pomeroyWingEntrance.arrival, "pomeroy-hall", null],
   ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], shaferQuadEntrance.door, shaferQuadEntrance.arrival, "shafer-hall", null],
   ["claflin-hall", "Claflin Hall", 51, [-311.67, 102.85], [-320.58, 112.66], [-323.78, 112.56], "claflin-hall", "Wheelchair access 49"],
-  ["lake-house", "Lake House", 50, [-364.8, 85.05], [-356.8, 74.16], [-353.6, 74.34], "lake-house", "Wheelchair access 50"],
+  ["lake-house", "Lake House", 50, [-364.8, 85.05], lakeHouseEastPortal.door, lakeHouseEastPortal.arrival, "lake-house", "Wheelchair access 50", lakeHouseEastPortal.walkInDepth],
   ["severance-hall", "Severance Hall", 51, [-219.39, 79.04], [-228.92, 43.2], [-228.83, 40.0], "severance-hall", "Wheelchair access 47"],
   ["tower-court", "Tower Court", 51, [-283.82, 65.91], towerRearDoor.door, towerRearDoor.arrival, "tower-court", "Wheelchair access 48", towerRearDoor.walkInDepth],
   ["bates-hall", "Bates Hall", 72, [432.77, 169.22], [436.44, 129.24], [435.99, 126.07], "bates-hall", null],
