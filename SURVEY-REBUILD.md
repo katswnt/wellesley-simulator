@@ -276,7 +276,7 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 - **Zeta Alpha.** The landing is the survey's own return on it, 38.68 m (was 38.27), with its two risers and the house floor.
 - **Weaver.** The sill is five risers above the surveyed drive, 43.40 m (was 43.75).
 
-**Left (25 rows).** The reason for each is in the allowances file; the ones that need a decision or a fact:
+**Left (23 rows).** The reason for each is in the allowances file; the ones that need a decision or a fact:
 
 | Building | Feature | On the 15 m grid | On the surveyed ground, before | Now |
 |---|---|---|---|---|
@@ -293,7 +293,6 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 | Jewett Arts Center | window sills in the ground (window sills) | 1 buried, deepest −0.77 | 1 buried, deepest −1.55 | 1 buried, deepest −1.55 |
 | Jewett Arts Center | window sills in the ground (window sills) | 11 buried, deepest −1.29 | 13 buried, deepest −1.64 | 13 buried, deepest −1.64 |
 | Lake House | window sills in the ground (window sills) | 6 buried, deepest −1.05 | 13 buried, deepest −1.49 | 13 buried, deepest −1.49 |
-| Munger Hall | footing off the ground, 552 m² (walker's footing) | +0.03 to +2.57 | −0.97 to +2.45 | −0.97 to +2.45 |
 | Munger Hall | window sills in the ground (window sills) | 9 buried, deepest −0.81 | 6 buried, deepest −0.78 | 6 buried, deepest −0.78 |
 | Pendleton Hall | window sills in the ground (window sills) | – | 28 buried, deepest −1.16 | 1 buried, deepest −0.55 |
 | Physical Plant | window sills in the ground (window sills) | 3 buried, deepest −1.58 | 4 buried, deepest −1.76 | 4 buried, deepest −1.76 |
@@ -303,7 +302,6 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 | Stone Center/Simpson Infirmary | window sills in the ground (window sills) | 5 buried, deepest −1.14 | 1 buried, deepest −1.32 | 1 buried, deepest −1.32 |
 | Stone-Davis dining rotunda | rotunda base (floor = base+0.28) (hand-set height) | −0.47 | −0.81 | −0.81 |
 | Tau Zeta Epsilon House | entry floor minimum (floor=max(34.7,grid)+0.05) (hand-set height) | −0.46 | −0.40 | −0.40 |
-| Tower Court / Claflin Hall / Severance Hall | window sills in the ground (window sills) | 34 buried, deepest −1.36 | 35 buried, deepest −1.88 | 35 buried, deepest −1.88 |
 | Weaver House | window sills in the ground (window sills) | 11 buried, deepest −0.38 | 2 buried, deepest −0.73 | 2 buried, deepest −0.73 |
 
 - **President's House, Lake House.** Whole rows of sills were set flush with the 15 m grid and are 0.6 m under the surveyed lawn. Each house's floor has to rise, and its eaves are surveyed, so the storey heights need a photograph of the elevation.
@@ -311,8 +309,9 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 - **Beebe and Shafer doors** against their sash: the same photograph question.
 - **Davis and Collins** were held out, as Codex asked. The entry bases are 0.3 and 0.6 m under the surveyed plaza.
 - **Global Flora.** A 3 m spike in the survey at (294, −34) is unexplained and the camellia pavilion's plinth is 0.57 m under the ground beside it.
-- **Munger court.** At (−40, −274) the surveyed ground stands 0.97 m over the deck.
-- **Acorns terrace** was not walked.
+- **Munger court** is rebuilt and off the list. The old deck (44.88 m) was 0.9 m under the surveyed court (45.78 m) and its stair stood 6 to 13 m south of the real one; the court, corner landings (44.60 m) and pavilion terraces (46.50 m) are now the survey’s. Its footing is 180 m², −0.07 to +3.91 m, with a way up.
+- **Tower Court’s sills** are off the list: 35 were buried, none is. A bay of the brick wings has a window only where its sill clears the ground at both jambs. The ceiling for that cell fell from 36 to 0.
+- **Acorns terrace** was not walked. Its platform was a slab over open air and now stands on a plain wall; its level is unchanged.
 
 **The ceilings.** The 30 raised cells, by group:
 
