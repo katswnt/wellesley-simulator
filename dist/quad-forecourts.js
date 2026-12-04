@@ -1,4 +1,5 @@
-import {contains,edgeDistance} from './landscape-kit.js';
+import {contains} from './campus-passages.js';
+import {edgeDistance} from './walk-geometry.js';
 import {shaferRack} from './fixture-data.js';
 
 // The College's Quad photographs show both stair feet meeting paved frontage,
