@@ -37,6 +37,33 @@ function leafSpray() {
   return result;
 }
 
+// The same sprays in winter: the twigs alone, forking finer towards the tips,
+// so a bare crown keeps its outline and the sky shows through it.
+function twigSpray() {
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d'),random=seeded(6417);
+  ctx.lineCap='round';
+  function twig(x,y,angle,length,width,depth) {
+    const bend=(random()-.5)*.5,mx=x+Math.cos(angle+bend)*length*.55,my=y+Math.sin(angle+bend)*length*.55;
+    const tx=x+Math.cos(angle)*length,ty=y+Math.sin(angle)*length,l=Math.round(196+random()*52-depth*7);
+    ctx.strokeStyle='rgb('+l+','+Math.round(l*.97)+','+Math.round(l*.93)+')';ctx.lineWidth=width;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(mx,my,tx,ty);ctx.stroke();
+    if(depth>=3)return;
+    const forks=depth?2+Math.floor(random()*2):3;
+    for(let k=0;k<forks;k++) {
+      const t=.35+.65*(k+random()*.6)/forks,side=k%2?1:-1;
+      twig(x+(tx-x)*t,y+(ty-y)*t,angle+side*(.35+random()*.5),length*(.42+random()*.2),Math.max(.7,width*.62),depth+1);
+    }
+  }
+  for(let j=0;j<27;j++) {
+    const angle=(j*.61803398875+random()*.10)*Math.PI*2;
+    twig(128,140,angle,46+random()*58,2.5,0);
+  }
+  const result=new T.CanvasTexture(canvas);result.colorSpace=T.SRGBColorSpace;
+  return result;
+}
+
 function barkTexture() {
   const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;
   const ctx=canvas.getContext('2d'),random=seeded(8314);
@@ -101,9 +128,61 @@ export const treeBlendWidth=17;
 
 // The fine and coarse versions overlap through a transition band. Complementary
 // coverage masks avoid an abrupt whole-block cut when the camera crosses a tile.
-function coverage(material,near,radius,leaves=false) {
+//
+// Leaves also carry the season and the wind. Each crown part has a leaf
+// attribute from 1 (in full leaf) to 0 (bare): leaves drop out patch by patch
+// as it falls and the twig texture shows in their place, on the same
+// triangles, so a bare tree costs what a leafy one does. The wind leans each
+// crown and stirs each spray, and is still when its strength is 0.
+function coverage(material,near,radius,leaves=false,season=null) {
   material.onBeforeCompile=shader=>{
     shader.uniforms.treeDetailRadius=radius;
+    if(leaves) {
+      shader.uniforms.twigMap=season.twigMap;shader.uniforms.twigTint=season.twigTint;
+      shader.uniforms.windTime=season.wind.time;shader.uniforms.windStrength=season.wind.strength;
+      shader.vertexShader='attribute float leaf; uniform vec3 twigTint; uniform float windTime,windStrength; varying float vLeaf; varying vec3 vTwig;\n'+shader.vertexShader
+        .replace('#include <color_vertex>',`
+        #include <color_vertex>
+        vLeaf=leaf;
+        vTwig=color.rgb*twigTint;
+        #ifdef USE_INSTANCING_COLOR
+          vTwig=color.rgb*mix(instanceColor.rgb,twigTint,step(.004,leaf));
+        #endif
+      `).replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        #ifdef USE_INSTANCING
+          if(windStrength>0.) {
+            vec3 crown=instanceMatrix[3].xyz;
+            float gust=windTime*1.15+crown.x*.045+crown.z*.031;
+            float lean=sin(gust)+.45*sin(gust*2.3+1.7);
+            float stir=sin(windTime*2.9+dot(sprayDirection,vec3(7.,5.,9.))+crown.x*.7+crown.z*.3);
+            vec3 push=windStrength*(vec3(.20,0.,.12)*lean+vec3(.06,.03,-.06)*stir)*(.6+.4*position.y);
+            mat3 swayAxes=mat3(instanceMatrix);
+            transformed+=vec3(dot(swayAxes[0],push)/dot(swayAxes[0],swayAxes[0]),dot(swayAxes[1],push)/dot(swayAxes[1],swayAxes[1]),dot(swayAxes[2],push)/dot(swayAxes[2],swayAxes[2]));
+          }
+        #endif
+      `);
+      shader.fragmentShader='uniform sampler2D twigMap; varying float vLeaf; varying vec3 vTwig;\n'+shader.fragmentShader
+        .replace('#include <map_fragment>',`
+        vec4 leafTexel=texture2D(map,vMapUv),twigTexel=texture2D(twigMap,vMapUv);
+        float twigCover=1.;
+        float patchOfLeaves=fract(sin(dot(floor(vMapUv*22.),vec2(12.9898,78.233)))*43758.5453);
+        bool inLeaf=patchOfLeaves<vLeaf*1.02-.01&&leafTexel.a>=${material.alphaTest.toFixed(2)};
+      `).replace('#include <color_fragment>',`
+        if(inLeaf){diffuseColor*=leafTexel;diffuseColor.rgb*=vColor;}
+        else {
+          // Far twigs blur into a haze. Each pixel is covered by as much as the
+          // twigs fill it, with a little grain where the screen cannot do that.
+          float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+vec2(37.,17.),vec2(.06711056,.00583715))));
+          diffuseColor.rgb*=twigTexel.rgb*vTwig;
+          twigCover=clamp(twigTexel.a*1.25+(grain-.5)*.24,0.,1.)*leafCoverage;
+          diffuseColor.a=twigCover<.11?0.:1./max(leafCoverage,.001);
+        }
+      `).replace('#include <dithering_fragment>',`
+        #include <dithering_fragment>
+        gl_FragColor.a=twigCover;
+      `);
+    }
     shader.vertexShader='uniform float treeDetailRadius; varying float canopyDetail;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>
@@ -138,10 +217,14 @@ function coverage(material,near,radius,leaves=false) {
 
 export function createTreeFoliage() {
   const texture=leafSpray(),bark=barkTexture(),radius={value:115};
+  const season={twigMap:{value:twigSpray()},twigTint:{value:new T.Color('#8d8073')},wind:{time:{value:0},strength:{value:0}}};
   function foliage(near) {
     const material=new T.MeshLambertMaterial({map:texture,vertexColors:true,alphaTest:.27,side:near?T.FrontSide:T.DoubleSide});
-    return coverage(material,near,radius,true);
+    // Lets the twig haze cover part of a pixel. Leaves are still cut out whole.
+    material.alphaToCoverage=true;
+    material.addEventListener('dispose',()=>season.twigMap.value.dispose());
+    return coverage(material,near,radius,true,season);
   }
-  return {nearGeometry:sprays(false),farGeometry:sprays(true),nearMaterial:foliage(true),farMaterial:foliage(false),
+  return {wind:season.wind,nearGeometry:sprays(false),farGeometry:sprays(true),nearMaterial:foliage(true),farMaterial:foliage(false),
     barkMaterial:new T.MeshLambertMaterial({map:bark}),twigMaterial:coverage(new T.MeshLambertMaterial({map:bark}),true,radius),radius};
 }

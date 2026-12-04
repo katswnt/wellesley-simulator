@@ -4,7 +4,7 @@ import {zetaTreads} from './zeta-alpha-site.js';
 export function addZetaAlpha(m) {
   const {trim, tile, quad, tri, block, wall} = m;
   const white = '#fffaf0', shade = '#dfdcd3', roof = '#665e59', glass = '#536369';
-  const floor = 38.27, eave = 43.52, crest = 45.60, center = 4.28;
+  const floor = zetaTreads.at(-1).top, eave = 43.52, crest = 45.60, center = 4.28;
   const front = wall([0, 0], [8.56, 0], [0, -1]);
   const inner = wall([0, 1.8], [8.56, 1.8], [0, -1]);
   function sash(face, x, y, w, h, cols, rows) {

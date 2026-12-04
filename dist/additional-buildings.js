@@ -1,5 +1,8 @@
 import {golfEntrance} from './golf-porch-site.js';
 import {kaoLobby} from './kao-site.js';
+import {slaterDoor,slaterArrival} from './slater-entry-site.js';
+import {continuingEducationDoor,continuingEducationArrival} from './continuing-education-site.js';
+import {ridgewayDoor,ridgewayArrival} from './ridgeway-entry-site.js';
 
 // Entries reviewed against College and Town maps, with walkable virtual approaches.
 // Coordinates describe the simulation. Unnamed source footprints retain their map index.
@@ -9,7 +12,7 @@ export const additionalBuildings=[
   ["keohane-sports-center","Keohane Sports Center",53,[-501.37,-254.0],[-485.98,-241.2],[-485.59,-238.02],"keohane-sports-center","Wheelchair access 30"],
   ["butler-boathouse","Butler Boathouse",56,[-404.46,69.14],[-393.97,68.62],[-390.80,68.21],"boathouse",null],
   ["harambee-house","Harambee House",62,[-95.6,255.05],[-90.5,250.5],[-89.33,247.52],"harambee-house","Wheelchair access 3"],
-  ["slater-international-center","Slater International Center",63,[-120.24,283.98],[-125.81,285.5],[-128.84,286.53],"slater-international-center","Wheelchair access 46"],
+  ["slater-international-center","Slater International Center",63,[-120.24,283.98],slaterDoor,slaterArrival,"slater-international-center","Wheelchair access 46"],
   ["shakespeare-house","Shakespeare Society House",287,[-207.36,-22.27],[-206.57,-29.67],[-208.38,-32.31],"shakespeare-house",null],
   ["college-club","Wellesley College Club",67,[343.09,382.06],[354.02,380.32],[357.14,379.6],"wellesley-college-club","Wheelchair access 11"],
   ["zeta-alpha","Zeta Alpha House",61,[-62.83,274.89],[-59.87,279.71],[-58.49,282.60],"zeta-alpha-house",null],
@@ -17,7 +20,7 @@ export const additionalBuildings=[
   ["billings-hall","Billings Hall",64,[25.41,216.71],[23.14,210.54],[24.2,207.52],"billings","Wheelchair access 22"],
   ["schneider-center","Schneider Center",64,[11.17,236.01],[0.47,246.43],[-2.55,245.37],"schneider","Wheelchair access 45"],
   ["davis-garage","Davis Parking Facility",38,[-355.2,-263.7],[-333.0,-248.93],[-332.4,-245.78],"davis-parking-facility","Wheelchair access 21"],
-  ["continuing-education","Continuing Education",60,[-96.06,291.49],[-88.95,295.05],[-87.42,297.86],"continuing-education","Wheelchair access 4"],
+  ["continuing-education","Continuing Education",60,[-96.06,291.49],continuingEducationDoor,continuingEducationArrival,"continuing-education","Wheelchair access 4"],
   ["physical-plant","Physical Plant",45,[-231.6,-90.06],[-258.77,-78.17],[-260.28,-75.35],"physical-plant-building",null],
   ["services-building","Services Building",54,[-716.66,-235.49],[-720.42,-207.55],[-719.76,-204.42],"service-building",null],
   ["distribution-center","Distribution Center",55,[-713.33,-173.58],[-725.02,-193.19],[-725.79,-196.3],"distribution-center","Wheelchair access 26"],
@@ -33,7 +36,7 @@ export const additionalBuildings=[
   ["science-modulars","Modular buildings",310,[392.99,-37.2],[413.93,-29.9],[417.11,-29.52],"modulars",null],
   ["nehoiden-golf-house","Nehoiden Golf House",263,[466.82,461.71],golfEntrance.door,golfEntrance.arrival,null,null,.23],
   ["nehoiden-house","Nehoiden House",311,[891.06,972.22],[887.74,976.55],[887.04,979.67],null,null],
-  ["french-carriage-house","French House Carriage House",222,[662.9,548.97],[668.75,547.2],[671.04,544.97],null,null],
+  ["french-carriage-house","French House Carriage House",222,[662.9,548.97],[666.8,545.2],[669.09,542.97],null,null],
   ["cheever-house","Cheever House",16,[182.28,1046.58],[173.68,1045.4],[170.62,1044.43],null,"Wheelchair access 13"],
   ["waban-house","Waban House",15,[241.78,734.62],[235.1,735.9],[231.9,735.9],null,null],
   ["whitin-house","Whitin House",74,[260.11,-155.42],[253.0,-155.35],[249.8,-155.35],null,null],
@@ -41,7 +44,7 @@ export const additionalBuildings=[
   ["horton-house","Horton House",218,[671.61,246.08],[692.75,234.35],[695.15,232.24],null,null],
   ["shepard-house","Shepard House",206,[708.92,262.14],[712.49,256.25],[714.18,254.87],null,null],
   ["hallowell-house","Hallowell House",181,[721.04,306.23],[708.02,320.28],[705.6,322.37],null,null],
-  ["ridgeway-apartments","Ridgeway Apartments",159,[751.35,-20.16],[740.45,-20.62],[738.07,-22.76],null,null],
+  ["ridgeway-apartments","Ridgeway Apartments",159,[751.35,-20.16],ridgewayDoor,ridgewayArrival,null,null],
   ["structure-35","Lakeside · mapped structure 35",35,[-692.37,905.03],[-694.35,900.57],[-695.74,897.69],null,null],
   ["structure-238","Weston Terrace · west row",238,[580.54,-139.35],[588.0,-141.29],[588.76,-144.4],null,null],
   ["structure-284","Observatory Hill · mapped structure 284",284,[136.26,-117.87],[133.82,-114.33],[133.72,-111.13],null,null],

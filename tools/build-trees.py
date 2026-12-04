@@ -117,20 +117,36 @@ def ept_points(folder, bounds, max_depth=9, classification=None, omit_withheld=F
         return np.hstack(list(executor.map(read, tiles)))
 
 
+WGS84 = {4326, 3857, 102100}
+
+
+def degrees_frame(layer):
+    """The code to ask an ArcGIS layer for longitude and latitude in, given its metadata.
+
+    The survey is in NAD83 and the map treats NAD83 and WGS84 degrees as the same. A
+    layer kept in State Plane (NAD83) and asked for WGS84 is moved by the server:
+    the Town's comes back 0.96 m north. Ask such a layer for NAD83 degrees (4269).
+    """
+    native = layer["extent"]["spatialReference"]
+    return 4326 if WGS84 & {native.get("wkid"), native.get("latestWkid")} else 4269
+
+
 def inventory(folder, name, url, fields):
+    frame = degrees_frame(json.loads(cache_file(folder, name + ".layer.json", url + "?f=json").read_text()))
     query = {
         "f": "geojson",
         "where": "1=1",
         "geometry": "-71.318,42.282,-71.294,42.299",
         "geometryType": "esriGeometryEnvelope",
         "inSR": 4326,
-        "outSR": 4326,
+        "outSR": frame,
         "spatialRel": "esriSpatialRelIntersects",
         "outFields": fields,
         "returnGeometry": "true",
     }
+    # The frame is in the cache name so a fetch made in the wrong one is not reused.
     response = json.loads(
-        cache_file(folder, name + ".geojson", url + "/query?" + urlencode(query)).read_text()
+        cache_file(folder, f"{name}-{frame}.geojson", url + "/query?" + urlencode(query)).read_text()
     )
     if response.get("exceededTransferLimit"):
         raise ValueError(f"{name} query clipped. Fetch remaining pages before using it.")

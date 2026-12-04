@@ -111,7 +111,8 @@ function releaseGroup(root){
   root.removeFromParent();
 }
 
-export async function createInteriorSession(container,{place,rooms,initialRoomId,initialView,onExit,onRoomChange,signal}={}){
+// onMove, if given, is told the visitor's pace in metres a second on every frame drawn while they walk or turn.
+export async function createInteriorSession(container,{place,rooms,initialRoomId,initialView,onExit,onRoomChange,onMove,signal}={}){
   signal?.throwIfAborted();
   let building=place,inventory=[],layout=null,meshRoot=null,current=null;
   let special=null,specialUnits=null,renderPublicRoom=null,version=0;
@@ -288,7 +289,7 @@ export async function createInteriorSession(container,{place,rooms,initialRoomId
     const f=sz+Number(held('forward','ArrowUp'))-Number(held('back','ArrowDown'));
     const r=sx+Number(held('right','ArrowRight'))-Number(held('left','ArrowLeft'));
     const turn=Number(held('lookLeft'))-Number(held('lookRight'));
-    const moving=Math.abs(f)+Math.abs(r)+Math.abs(turn)>.005;
+    const moving=Math.abs(f)+Math.abs(r)+Math.abs(turn)>.005,fromX=x,fromZ=z;
     if(moving){
       yaw+=turn*dt*1.8;
       const speed=(held('run')?3.8:2.1)*dt/Math.max(1,Math.hypot(f,r));
@@ -299,6 +300,7 @@ export async function createInteriorSession(container,{place,rooms,initialRoomId
         exiting=false;
       }
     }
+    onMove?.(Math.hypot(x-fromX,z-fromZ)/dt);
     if(moving||dirty){updateCamera();graphics.render();dirty=false;}
     if(moving)request();else last=0;
   }

@@ -78,7 +78,8 @@ const stations={
   'french-carriage-house':[686.13,532.4,663.8,548.3,-.07],
   'fiske-house':[538,-253,509,-253,-.13],
   'west-lodge':[-607.01,-291.6,-618.32,-279.5,-.091],
-  'ridgeway-apartments':[727.9,-2.6,740.5,-8.9,-.22], 'shepard-house':[729,245.4,710.5,260.9,-.10],
+  'continuing-education':[-88.13,308.34,-94.75,296,-.09],
+  'ridgeway-apartments':[733.25,-36.22,749.65,-21.55,-.15], 'shepard-house':[729,245.4,710.5,260.9,-.10],
   'cheever-house':[149.7,1043.6,172.48,1049.23,-.159], 'hallowell-house':[743.24,322.3,727.4,305.6,-.107],
   'horton-house':[658.9,220.5,670.2,234.63,-.161],
   'butler-boathouse':[-419.71,57.23,-412.53,70.40,-.055],
@@ -87,7 +88,7 @@ const stations={
   // Southwest lawn: NIOST's oblique photo shows the west gable, north porch and south bay together.
   'waban-house':[217.5,750.8,238.4,742.6,-.115],
   'cedar-lodge':[635,271.9,633.35,290.5,-.08],
-  'slater-international-center':[-135.1,289.5,-125.4,286.2,-.1], 'weaver-house':[263.1,266.9,263.7,282.9,-.14],
+  'slater-international-center':[-136.83706,290.0342,-125.69063,286.26021,-.13], 'weaver-house':[263.1,266.9,263.7,282.9,-.14],
   'stone-center':[333.05,66.4,326.36,47.4,-.15], 'health-services':[282.45,29.55,295.4,24.4,-.16],
   'munger-hall':[-39.5,-250.2,-46.7,-273.5,-.12],
   'dower-orchard':[328,246,372,224,-.07], 'homestead-instead':[418,346,440,340,-.13],

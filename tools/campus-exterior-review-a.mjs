@@ -58,10 +58,10 @@ export const campusExteriorReviewA=[
     'Joshua Dorin’s 2013 street photograph identifies the former Hunnewell School, Massachusetts historic inventory WEL.97. A shallow dark cap tops a steep, patterned shingle mansard with narrow sash windows and a brick chimney above pale clapboards.',
     'A mature evergreen canopy rises behind the roof. Bare deciduous trees and the separately inventoried College gate frame the winter view.',
     'The exterior study follows the measured footprint and roof. Its upper window trim, shingle courses and chimney proportions follow the photograph.'),
-  {...entry('french-carriage-house','https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfr3wwAB1_q&heading=242&pitch=0&fov=45',
+  {...entry('french-carriage-house','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=267&pitch=0&fov=36',
     'Two March 2025 views from Dover Road show the detached carriage house at 33R beyond the drive, to the right of the main villa at 33 Dover. Pale walls and dark-framed upper openings sit under a hipped roof with a small square louvered cap.',
     'Tall pine trunks and dense evergreen shrubs frame the driveway and partially screen the carriage house.',
-    'The model follows the 2021 surveyed perimeter, hip and central roof rise. Its pale wall finish is approximate: the shared Town property card lists stucco. The loft opening and roof vents are visible from the road. Their dimensions, the lower frontage and the rear remain unverified.','partial'),
+    'Across the shared paved court, broad carriage doors sit below narrower loft doors. Dark sash flank them and continue around the corner. The survey sets the hipped roof and the height of the louvered cap. The simulator arrival faces the carriage doors. The current residential entrance and rear elevation still need a ground photo.','partial'),
     photoDate:'Dover Road panorama · March 2025',
     positionProof:'The two mapped building centers lie on different bearings from both viewpoints. From the northern station the carriage house is 39 m southwest at 225°, while the main villa is farther south at 190°. The state address points distinguish 33R from 33 on the shared Town parcel.',
     parcel:'https://wellesley.jfryan.net/PRCResidential.aspx?PropID=6090',
@@ -93,8 +93,8 @@ export const campusExteriorReviewA=[
     'The College identifies Nehoiden House as the Investment Office. The club course diagram places it near the first tee and Fuller Brook, separate from the Golf House on the sixth fairway.',
     'The mapped ground and tree survey support the setting. Street-level planting remains unconfirmed.',
     'The address point falls inside the large, stepped footprint. The Town assessment covers the whole golf parcel and its photo link is unavailable. The Investment Office page supplies no identified exterior image.','unverified'),
-  entry('physical-plant',drawer('physical-plant'),
-    'Low red-brick utility wings frame a tall cylindrical chimney with a light-colored masonry shaft.',
-    'A lawn and trees meet the service frontage, with shrubs near the wall.',
-    'The plant and chimney remain visible in the simulation. Smaller utility openings and trees are approximate.')
+  entry('physical-plant','https://www.google.com/maps/@?api=1&map_action=pano&pano=mYp6c5awBiKmqqwg9VryDg&heading=66&pitch=0&fov=90',
+    'Three sloped metal hoods shade the broad west windows. A shorter hood shelters the paired service doors, beside the glazed wing below the chimney.',
+    'The paved north yard has a low brick screen and exposed units in front of the roofed brick building.',
+    'The west frontage follows the July 2017 street view. Yard massing follows that view from the north and the spring 2025 aerial. The equipment details after the refit and the northeast recess still need a closer view.')
 ];

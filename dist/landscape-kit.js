@@ -19,6 +19,17 @@ export function extent(poly) {
 // A shoreline may have hundreds of vertices. Only edges spanning the
 // query latitude can cross its ray; cache them once for each immutable ring.
 const ringBands=new WeakMap();
+// The lowest ground along an outline. The 2 m survey can dip between two corners, and a
+// wall whose foot was taken from the corners alone would hang over the dip.
+export function lowestGround(poly,ground,spacing=2) {
+  let low=Infinity;
+  for(let i=0;i<poly.length;i++) {
+    const [ax,az]=poly[i],[bx,bz]=poly[(i+1)%poly.length],n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/spacing));
+    for(let k=0;k<n;k++)low=Math.min(low,ground(ax+(bx-ax)*k/n,az+(bz-az)*k/n));
+  }
+  return low;
+}
+
 export function contains(poly,x,z) {
   let edges;
   if(poly.length>32) {

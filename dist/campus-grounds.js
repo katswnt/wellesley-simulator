@@ -1,37 +1,44 @@
+import {addChapelWestRail} from './houghton-west-stair.js';
+import {ridgewayPaving} from './ridgeway-entry-site.js';
+import {lakeHouseEntryBounds,lakeHouseEntryPlan,lakeHousePaving} from './lake-house-entry-site.js';
 import {joinPaving,outsidePaving} from './paving-junction.js';
-import {clappApronFaces} from './library-and-sculpture.js';
+import {clappApronFaces,clappApproachHeight} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
-import {addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
-import {clubBridgeWay} from './college-club-site.js';
-import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
+import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
+import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {addValleyPlanting} from './valley-planting.js';
+import {wangApproachHeight} from './campus-passages.js';
 import {addButlerDocks} from './butler-docks.js';
-import {quadResidenceWalks} from './quad-plan.js';
+import {continuingEducationWalk} from './continuing-education-site.js';
+import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
+import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
 import {greenDriveAprons} from './green-drive.js';
 import {addCampusStairs,campusStairPaving,houghtonPaving,onHoughtonPaving} from './campus-stairs.js';
 import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
+import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge} from './path-look.js';
+import {parkingAt,parkingColor,parkingEdge,parkingFaces} from './parking.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
 import {exteriorViews} from './exterior-views.js';
 import {addCampusFixtures} from './campus-fixtures.js';
-import { addSurveyTree } from './survey-trees.js';
+import { addSurveyTree, seasonalFoliage } from './survey-trees.js';
+import {evergreenAt} from './evergreen-mask.js';
+import {foliageAt,groundSeason} from './season.js';
 import {createTreeFoliage,treeBlendWidth} from './tree-foliage.js';
 import {addBeebeFoundationPlanting} from './beebe-pavilion.js';
 import {addClassroomOak,classroomOak,classroomOakRow} from './classroom-oak.js';
-import {harrisCourtyardWalk,harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
+import {harrisPlanting,harrisStoneSeat} from './harris-courtyard.js';
+import {mungerNorthHedges} from './munger-north-entry.js';
 import {limitTreeInstances} from './tree-instance-culling.js';
 import { Batch, Grid, Instances, contains, foot, seeded, triangles } from './landscape-kit.js';
 
-const driveColor='#88847d';
-const boardwalkPlanks=['#a68e70','#9b8467','#ad9476','#9a8368','#a28b6e'];
 const apronLift=.118;
 const onDriveApron=(x,z)=>x>22&&x<87&&z> -40&&z<73&&greenDriveAprons.some(poly=>contains(poly,x,z));
-const roads=new Set(['primary','secondary','tertiary','secondary_link','residential','unclassified','service']);
 // Keep the existing mapped ribbon wherever it projects outside the stone
 // aprons, including when its centerline runs inside an apron.
 function outsideHoughton(points) {
@@ -54,20 +61,32 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const paths=[],props=[],surface=createPavementSurface();
   const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   const hasPaving=(x,z)=>pavedAt?.(x,z)||campusStairPaving(x,z);
-  for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks]) {
+  const facts=pathFactsFor(geo.paths),narrowed=[];
+  const inTheWay=(x,z)=>hasPaving(x,z)||isSolid(x,z,0);
+  for(const p of [...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk]) {
     if(p.points.length<2)continue;
-    const boardwalk=isPaintshopBoardwalk(p),spoonholder=isSpoonholder(p);
-    const width=spoonholder?spoonholderWidth:p.width||2.3,road=roads.has(p.kind),carriage=road&&width>4.5;
-    const collegeRoad=p.name==='College Road';
-    const quadWalk=p.osmWay===543827734||p.points.some(([x,z])=>x===-62.6&&z===-5.7);
-    const gardenWalk=harrisCourtyardWalk(p);
-    const color=quadWalk?'#898782':gardenWalk?'#c3bdb0':p.greenDrive&&road?driveColor:collegeRoad?'#686969':carriage?'#888a88':road?'#aba999':p.aerialWalk?'#b5b1a5':p.kind==='track'?'#bbad8c':p.name?.includes('Waban')?'#bbab86':'#d7cbb1';
+    const look=pathLook(p,facts.get(p));
+    const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look;
+    // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
+    const lampInWalk=look.width>look.mapped&&postInWalk(p.points,look.width,lanternSites);
+    const width=lampInWalk?look.mapped:look.width,widened=width>look.mapped;
+    if(lampInWalk)narrowed.push({path:p,lamp:true});
     const batch=road?highways:walks;
     // Join successive sides with a bisector to keep the pavement continuous at bends.
     const normals=p.points.map(([x,z],i)=>{
       const a=p.points[Math.max(0,i-1)],b=p.points[Math.min(p.points.length-1,i+1)];
       const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1;return [dz/len,-dx/len];
     });
+    // The mapped half-width wherever the measured one would meet a stair, a doorstep or a wall.
+    let pinched=false;
+    const halfAt=(a,b,t,len)=>{
+      if(!widened)return width/2;
+      const half=clearHalfWidth(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/len,(b[1]-a[1])/len,look.mapped,width,kerb,inTheWay);
+      if(half<width/2)pinched=true;
+      return half;
+    };
+    // An unpaved edge wanders a little, as worn ground does.
+    const verge=s=>softVerge*(.72+.28*Math.sin(s*.83)+.16*Math.sin(s*2.17+1.3));
     let distance=0,nextProp=20+rng()*70;
     for(let i=1;i<p.points.length;i++) {
       const a=p.points[i-1],b=p.points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<.1)continue;
@@ -86,15 +105,18 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
         const deck=p.bridge?bridgeHeight?.(x,z,.5):null;
+        const shaferApron=p===shaferQuadWalk?quadForecourtHeight(x,z):null;
+        if(shaferApron!==null)return [x,shaferApron-.01,z];
         const onChapel=onHoughtonPaving(x,z);
         const onJewett=onJewettLanding(x,z);
-        const base=onChapel?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
+        // Ridgeway’s separate paved approach tapers into the existing road surface.
+        const base=p===continuingEducationWalk||onChapel||road&&(ridgewayPaving(x,z)||lakeHousePaving(x,z))?landHeight(x,z):onJewett?landHeight(x,z)-.20:hAt(x,z);
         return [x,(deck??base)+(!onChapel&&hasPaving(x,z)?-.30:dy),z];
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const n=Math.max(1,Math.ceil(len/(boardwalk?.235:meetsStair?.4:gardenWalk?1.55:4)));
       for(let j=0;j<n;j++) {
-        const t=j/n,u=(j+1)/n,dy=road?roadLift:walkLift;
+        const t=j/n,u=(j+1)/n;
         // A centerline keeps its navigation connectivity through a stair,
         // while the surveyed treads replace the generic path pavement.
         const mid=(t+u)/2;
@@ -102,14 +124,21 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const chapelJunction=onHoughtonPaving(midX,midZ,width/2+kerb+(u-t)*len/2);
         if(!road&&!chapelJunction&&campusStairPaving(midX,midZ))continue;
         // Fit the Clapp forecourt and the adjacent service-road junction to the mapped paths.
+        const [lw,ln,le,ls]=lakeHouseEntryBounds,reach=width/2+kerb+(u-t)*len/2;
+        const atLakeHouse=road&&midX+reach>lw&&midX-reach<le&&midZ+reach>ln&&midZ-reach<ls;
         const atClapp=!p.bridge&&midX>-80&&midX<5&&midZ>137&&midZ<183;
-        const ribbon=(obj,l,r,left,right,c,edge=false)=>{
-          const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r,right),d=cross(u,l,left);
+        // The joined forecourt keeps one height for every walk that enters it.
+        const dy=(road?roadLift:walkLift)+(atClapp?0:look.lift);
+        const ribbon=(obj,l,r,left,right,c,edge=false,l2=l,r2=r)=>{
+          const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r2,right),d=cross(u,l2,left);
           if(atClapp&&obj!==paint){
             const priority=edge?0:road?2:1;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
-          }else if(chapelJunction){
-            for(const tri of [[a,b,c1],[a,c1,d]])for(const piece of outsideHoughton(tri))
+          }else if(chapelJunction||atLakeHouse){
+            let pieces=[[a,b,c1],[a,c1,d]];
+            if(chapelJunction)pieces=pieces.flatMap(outsideHoughton);
+            else for(const ring of lakeHouseEntryPlan)pieces=pieces.flatMap(face=>outsidePaving(face,ring));
+            for(const piece of pieces)
               for(let k=1;k<piece.length-1;k++){
                 obj.tri(piece[0],piece[k],piece[k+1],c);
                 if(obj!==paint)surface.triangle(piece[0],piece[k],piece[k+1],p.bridge);
@@ -128,9 +157,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
           for(const side of [-1,1])ribbon(paint,side*(width/2-.09),side*width/2,dy+.054,dy+.054,'#786a54');
           continue;
         }
-        ribbon(batch,-width/2,width/2,dy,dy,color);
-        if(!onDriveApron(midX,midZ))for(const side of [-1,1])
-          ribbon(batch,side*width/2,side*(width/2+kerb),dy-.011,p.bridge?dy-.011:0,quadWalk?'#908f87':gardenWalk?'#aaa395':p.greenDrive&&road?'#a7a197':carriage?'#b4afa0':'#baad93',true);
+        const h0=halfAt(a,b,t,len),h1=halfAt(a,b,u,len);
+        ribbon(batch,-h0,h0,dy,dy,color,false,-h1,h1);
+        if(!onDriveApron(midX,midZ))for(const side of [-1,1]){
+          if(soft&&!p.bridge){
+            const s0=distance+len*t+side*7,s1=distance+len*u+side*7;
+            ribbon(batch,side*h0,side*(h0+verge(s0)),dy,0,look.edge,true,side*h1,side*(h1+verge(s1)));
+          }else ribbon(batch,side*h0,side*(h0+kerb),dy-.011,p.bridge?dy-.011:0,look.edge,true,side*h1,side*(h1+kerb));
+        }
         if(gardenWalk&&j>0&&!onDriveApron(midX,midZ)){
           const jointHeight=dy+.005,half=.014/len;
           paint.quad(cross(t-half,-width/2,jointHeight),cross(t-half,width/2,jointHeight),
@@ -147,6 +181,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       }
       distance+=len;
     }
+    if(pinched)narrowed.push({path:p});
   }
   joinPaving(forecourt,landHeight,({batch,color},a,b,c)=>{
     batch.tri(a,b,c,color);
@@ -172,21 +207,33 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   for(const poly of greenDriveAprons)for(const face of triangles(poly))apronTriangle(...face,driveLevel,driveColor);
   const landingLevel=(x,z)=>jewettLandingHeight(landHeight,x,z);
   for(const face of triangles(jewettUpperPaving))apronTriangle(...face,landingLevel,'#888780');
+  // Car parks follow the ground and are footing, as the ribbons are.
+  // Do not project the raised Cedar treads across adjacent forecourt faces.
+  const lots=parkingFaces((x,z)=>x>630&&x<637&&z>282&&z<288?landHeight(x,z):hAt(x,z),hasPaving);
+  for(const face of lots.faces){highways.tri(...face,parkingColor);surface.triangle(...face);}
+  for(const [a,b,c,d] of lots.verges){highways.quad(a,b,c,d,parkingEdge);surface.quad(a,b,c,d);}
+  addQuadForecourts(paint,surface,landHeight);
   addCampusFixtures(paint,highways,walks,hAt,surface);
   addCampusStairs(walks,landHeight);
+  addChapelWestRail(paint);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(walks,dockLevel,landHeight);
   highways.mesh(scene);walks.mesh(scene);paint.mesh(scene);
   if(clubMasonry.pos.length)clubMasonry.mesh(scene,clubStoneTexture());
-  const nearPath=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
+  const nearWalk=(x,z,margin)=>pathGrid.at(x,z).some(s=>{
     const q=foot(x,z,s.a,s.b);
     return Math.hypot(q[0]-x,q[1]-z)<s.width/2+margin;
   });
+  // Tufts and planting keep off a car park. Surveyed trees do not: the islands in one are real.
+  const nearPath=(x,z,margin)=>parkingAt(x,z)||nearWalk(x,z,margin);
+  const clubBridge=clubMasonry.pos.length>0;
+  if(clubBridge)addClubBanksidePlants(scene,landHeight,isWet,nearPath);
   addLakesidePlanting(scene,geo,landHeight,isSolid,isWet,nearPath);
   const updateValley=addValleyPlanting(scene,landHeight,nearPath,isWet);
   const updateGardens=addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath);
   const matte=new T.MeshLambertMaterial({flatShading:true});
-  const lampSites=lanternSites.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
+  const lampRows=clubBridge?[...lanternSites,clubApproachLamp]:lanternSites;
+  const lampSites=lampRows.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
   const foliage=createTreeFoliage();
   const clusters=new Instances(foliage.nearGeometry,foliage.nearMaterial);
   const stems=new Instances(new T.CylinderGeometry(.69,1,1,9,1,true),foliage.barkMaterial);
@@ -196,26 +243,31 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const treeTops=[];
   const distantCrowns=new Instances(foliage.farGeometry,foliage.farMaterial),crownSites=[];
   const treeParts={clusters,timber:stems,shadows,distantCrowns,fineWood};
-  for(let index=0;index<geo.trees.length;index++){
+  // Which tree, and which part of its crown, each piece of foliage belongs to.
+  const crownDress=[],farDress=[];
+  const treeRows=clubBridge?[...geo.trees,clubBridgeTree]:geo.trees;
+  for(let index=0;index<treeRows.length;index++){
     const observation=geo.treeInventory[index];
     const gardenOak=observation?.[0]==='garden'&&observation[1]===classroomOak.inventoryId;
-    const tree=gardenOak?classroomOakRow(geo.trees[index]):geo.trees[index],[x,z]=tree;
+    const tree=gardenOak?classroomOakRow(treeRows[index]):treeRows[index],[x,z]=tree;
     // A mapped public stem takes precedence over an approximate road width.
     // An inferred peak can overhang a path. In that case the measured crown
     // centroid is a second plausible stem anchor that preserves the canopy.
-    const mappedStem=observation?.[0]==='town'||gardenOak;
+    const mappedStem=observation?.[0]==='town'||gardenOak||tree===clubBridgeTree;
     let row=tree;
     if(isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
-    if(!mappedStem&&nearPath(x,z,.3)){
+    if(!mappedStem&&nearWalk(x,z,.3)){
       const cx=x+tree[8],cz=z+tree[9];
-      if(nearPath(cx,cz,.3)||isSolid(cx,cz,.55)||isWet(cx,cz))continue;
+      if(nearWalk(cx,cz,.3)||isSolid(cx,cz,.55)||isWet(cx,cz))continue;
       row=tree.slice();row[0]=cx;row[1]=cz;row[8]=0;row[9]=0;
     }
-    const start=clusters.items.length;
-    if(gardenOak)addClassroomOak(row,hAt,treeParts,treeTops);
-    else addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops);
+    const start=clusters.items.length,farStart=distantCrowns.items.length;
     const site=[row[0]+row[8],row[1]+row[9]];
-    for(let i=start;i<clusters.items.length;i++)crownSites.push(site);
+    // The inventory names a few trees. The rest are evergreen where the land cover says the canopy is.
+    const dressed=gardenOak?addClassroomOak(row,hAt,treeParts,treeTops)
+      :addSurveyTree(row,observation?geo.treeTaxa[observation[2]]:'',hAt,treeParts,treeTops,evergreenAt(...site));
+    for(let i=start;i<clusters.items.length;i++){crownSites.push(site);crownDress[i]={tree:dressed,lobe:i-start};}
+    for(let i=farStart;i<distantCrowns.items.length;i++)farDress[i]={tree:dressed,lobe:0};
   }
   addBeebeFoundationPlanting(clusters,distantCrowns,crownSites,hAt);
   const {x:seatX,z:seatZ,length:seatLength,depth:seatDepth,angle:seatAngle}=harrisStoneSeat;
@@ -226,7 +278,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of harrisPlanting.entries()){
+  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting].entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
@@ -261,32 +313,91 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const x=-660+rng()*1300,z=-390+rng()*900;
     if(isSolid(x,z)||isWet(x,z)||nearPath(x,z,.6)||onHoughtonPaving(x,z,.45))continue;
     const y=hAt(x,z),rad=.018+rng()*.047,tint=leafTints[Math.floor(rng()*leafTints.length)];
+    const onWangRamp=wangApproachHeight(x,z)!==null;
     for(let j=0;j<4;j++) {
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
-      blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,y+.25+rng()*.34,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
+      const tip=y+.25+rng()*.34;
+      if(!onWangRamp&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
+        blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
   }
-  blades.mesh(scene);
+  // The tufts bend at the tip with the wind the trees feel, and take the meadow's colour for the season.
+  const tufts=blades.mesh(scene);
+  if(tufts){
+    tufts.name='Grass tufts';
+    tufts.material.onBeforeCompile=shader=>{
+      shader.uniforms.windTime=foliage.wind.time;shader.uniforms.windStrength=foliage.wind.strength;
+      shader.vertexShader='uniform float windTime,windStrength;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        float tuftTip=uv.y*(1.-uv.x);
+        if(windStrength>0.&&tuftTip>0.) {
+          float gust=windTime*1.15+position.x*.045+position.z*.031;
+          float stir=sin(windTime*3.7+position.x*3.1+position.z*2.3);
+          transformed.xz+=windStrength*tuftTip*(vec2(.07,.04)*(sin(gust)+.45*sin(gust*2.3+1.7))+vec2(.025,-.02)*stir);
+        }
+      `);
+    };
+    tufts.material.customProgramCacheKey=()=>'grass-tufts';
+  }
   cube.mesh(scene);
-  function partition(group,blockSize,sites=null) {
+  // Each foliage tile keeps its own leaf state, on a geometry that shares the
+  // vertex buffers of the one it copies, and remembers which part of which
+  // crown each of its instances is.
+  function partition(group,blockSize,sites=null,leafy=false) {
     const blocks=new Map();
     for(let i=0;i<group.items.length;i++) {
       const item=group.items[i],site=sites?.[i];
       const ix=Math.floor((site?site[0]:item[0])/blockSize),iz=Math.floor((site?site[1]:item[2])/blockSize),key=ix+','+iz;
-      if(!blocks.has(key))blocks.set(key,{x:(ix+.5)*blockSize,z:(iz+.5)*blockSize,inst:new Instances(group.geometry,group.material)});
-      blocks.get(key).inst.items.push(item);
+      if(!blocks.has(key))blocks.set(key,{x:(ix+.5)*blockSize,z:(iz+.5)*blockSize,items:[],slots:[]});
+      const block=blocks.get(key);block.items.push(item);block.slots.push(i);
     }
     const tiles=[];
-    for(const {x,z,inst} of blocks.values())tiles.push({x,z,mesh:inst.mesh(scene)});
+    for(const {x,z,items,slots} of blocks.values()){
+      let geometry=group.geometry,leaf;
+      if(leafy){
+        geometry=new T.BufferGeometry();
+        for(const [name,attribute] of Object.entries(group.geometry.attributes))geometry.setAttribute(name,attribute);
+        geometry.setIndex(group.geometry.index);
+        leaf=new T.InstancedBufferAttribute(new Float32Array(items.length).fill(1),1);
+        leaf.setUsage(T.DynamicDrawUsage);geometry.setAttribute('leaf',leaf);
+      }
+      const inst=new Instances(geometry,group.material);inst.items=items;
+      const mesh=inst.mesh(scene);
+      if(leafy)mesh.userData.perInstance=[{array:leaf.array,attribute:leaf},{array:Uint32Array.from(slots)}];
+      tiles.push({x,z,mesh});
+    }
     return tiles;
   }
   const trunks=partition(stems,300),shadeTiles=partition(shadows,300);
   // Near and distant foliage share the same measured crown envelope.
-  const crowns=partition(clusters,112,crownSites),distant=partition(distantCrowns,320),twigs=partition(fineWood,112);
+  const crowns=partition(clusters,112,crownSites,true),distant=partition(distantCrowns,320,null,true),twigs=partition(fineWood,112);
   const nearbyBlocks=[...crowns,...twigs];
   for(const tile of nearbyBlocks){
     tile.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);tile.mesh.instanceColor.setUsage(T.DynamicDrawUsage);
-    tile.mesh.name='Detailed tree '+(tile.mesh.geometry===foliage.nearGeometry?'foliage':'branches');
+    tile.mesh.name='Detailed tree '+(tile.mesh.material===foliage.nearMaterial?'foliage':'branches');
+  }
+  for(const tile of distant)tile.mesh.instanceColor.setUsage(T.DynamicDrawUsage);
+  // Dress every crown for a day of the year: progress runs from 0 on 1 January to 1.
+  let dressedFor=null;
+  function setSeason(progress) {
+    if(progress===dressedFor)return;
+    dressedFor=progress;
+    const tint=new T.Color();
+    for(const [tiles,dress] of [[crowns,crownDress],[distant,farDress]])for(const {mesh} of tiles) {
+      const [{array:leaf,attribute},{array:slots}]=mesh.userData.perInstance;
+      for(let i=0;i<slots.length;i++) {
+        const part=dress[slots[i]];
+        if(!part)continue;
+        const look=seasonalFoliage(part.tree.appearance,progress,part.tree.seed,part.lobe);
+        mesh.setColorAt(i,tint.set(look.color));leaf[i]=look.leaf;
+      }
+      mesh.instanceColor.needsUpdate=true;attribute.needsUpdate=true;
+    }
+    updateGardens.setSeason?.(progress);
+    // Bare crowns throw a thin shade, and the tufts follow the meadow.
+    for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
+    // Yellow-green already, they need only half the meadow's turn to go to straw.
+    tufts?.material.color.setRGB(...groundSeason(progress).meadow.map(v=>(1+v)/2));
   }
   let lastX=Infinity,lastZ=Infinity,lastCullRadius=0,lastTreeUpdate;
   function updateTrees(x,z,nearLeaves=245) {
@@ -318,5 +429,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime};
+  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,wind:foliage.wind};
 }

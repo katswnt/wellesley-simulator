@@ -4,7 +4,7 @@ import {addFoundersClimbers} from './facade-climbers.js';
 import {foundersEntry} from './founders-entry.js';
 import {createGreenDrive} from './green-drive.js';
 import {buildDriveArches} from './green-drive-arches.js';
-import {Batch} from './landscape-kit.js';
+import {Batch,lowestGround} from './landscape-kit.js';
 import {greenEaves as eave} from './survey-clean.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 
@@ -47,7 +47,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
   const windows=new Batch(),survey=b.roofSurvey;
   const arches=buildDriveArches(poly,createGreenDrive(paths,hAt),trim);
   const level=surveyEaves(survey);
-  const bottom=Math.min(...poly.map(p=>hAt(...p)))-.45;
+  const bottom=lowestGround(poly,hAt)-.45;
   const faces=poly.map((a,i)=>{
     const end=poly[(i+1)%poly.length],len=Math.hypot(end[0]-a[0],end[1]-a[1]);
     const ux=(end[0]-a[0])/len,uz=(end[1]-a[1])/len;

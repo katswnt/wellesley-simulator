@@ -20,7 +20,7 @@ const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
 
 // Every exterior draws through Batch. Each triangle is tagged with the footprint
 // buildCampus was on when it was drawn and, sampled, the module that drew it.
-function build(){
+export function build(){
   const previous=globalThis.document,paint=new Proxy({},{get:()=>()=>paint});
   globalThis.document={createElement:()=>({getContext:()=>paint})};
   const {appendTriangle,quad,mesh}=Batch.prototype,made=[],drawnBy=new Map();
@@ -167,7 +167,7 @@ const glassTone=color=>{
   const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
   return g-r>=12&&b-r>=8&&r>=60&&r<=140&&g<=165;
 };
-function panes({made,shared}){
+export function panes({made,shared}){
   const found=[];
   for(const [batch,mesh] of made){
     const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;

@@ -113,7 +113,7 @@ function middlePortal(parts,ground){
 }
 function sideSteps(parts,v,ground){
   const s=frontSteps,door=upperDoorPosition;
-  const level=t=>upperStepLevel(t,ground);
+  const level=t=>upperStepLevel(t);
   let previous=level(s.start)-.166;
   for(let i=0;i<=s.count;i++){
     const a=s.start+i*s.tread,b=i===s.count?s.end:a+s.tread,h=level(a+.001);
@@ -134,15 +134,18 @@ export function addPendletonQuadFront(parts,ground){
   // Six matched gables on the straight wing in the College's figure 6a and
   // the owner's winter photograph. The canopy in the ortho is displaced by
   // parallax, so register the row between the surveyed wall corners.
-  const span=34.4/6,datum=47.37;
+  // The levels were drawn between a lawn at 47.37 m and the surveyed eave. The lawn
+  // is surveyed at 48.38 m, so each level keeps its place between lawn and eave.
+  const span=34.4/6,datum=47.37,lawn=48.38,eave=55.9;
+  const fit=y=>eave-(eave-y)*(eave-lawn)/(eave-datum);
   for(let i=0;i<6;i++){
     const t=(i+.5)*span,lo=ground(...westRange.point(t,.24));
     brickPanel(parts,west,t-span/2,t+span/2,lo-.4,55.9,.16);
-    panel(parts.trim,west,t-span/2,t+span/2,lo-.4,datum+.46,.18,plinth);
+    panel(parts.trim,west,t-span/2,t+span/2,lo-.4,fit(datum+.46),.18,plinth);
     gable(parts,west,t,span/2-.045,55.9,59.05);
     // The former Chemistry door occupies the lower central portion of this bay.
-    if(Math.abs(t-12.10)>3.45)stoneWindow(parts,west,t,3.62,datum+.61,datum+3.53,4);
-    stoneWindow(parts,west,t,3.62,datum+4.56,datum+7.24,4);
+    if(Math.abs(t-12.10)>3.45)stoneWindow(parts,west,t,3.62,fit(datum+.61),fit(datum+3.53),4);
+    stoneWindow(parts,west,t,3.62,fit(datum+4.56),fit(datum+7.24),4);
   }
   middlePortal(parts,ground);
   // Two gables on the east range rise above the tall, transomed hall windows.
@@ -151,7 +154,9 @@ export function addPendletonQuadFront(parts,ground){
     gable(parts,east,t,3.46,55.92,59.12);
     stoneWindow(parts,east,t,3.76,53.35,55.94,4);
   }
-  for(const t of [7.25,13.05])stoneWindow(parts,east,t,3.72,46.91,52.88,4);
+  // The hall windows keep their heads. Their sills stood 0.7 m over a lawn at 46.2 m;
+  // the lawn is surveyed at 47.9 m, and the sills keep their place between it and the head.
+  for(const t of [7.25,13.05])stoneWindow(parts,east,t,3.72,48.46,52.88,4);
   for(const t of [27.0,34.1,40.0]){
     const grade=ground(...eastRange.point(t,.25));
     stoneWindow(parts,east,t,4.03,grade+.59,48.36,4);

@@ -11,15 +11,18 @@ const landingRoof=[[-291.2,-130.68],[-288.6,-130.81],[-287.82,-130.34],[-283.06,
 const southwestRoofY=46.17;
 const clear=['#91a9a9','#82979b','#8da19b','#a3b1a7','#8f9d9d','#859797'];
 const interior=['#5e787a','#697d76','#877e69','#697f7d','#607978','#7b877c'];
-function slateTexture(){
+function slateTexture(mixed=false){
   const c=document.createElement('canvas');c.width=256;c.height=256;
-  const g=c.getContext('2d'),random=seeded(2005);g.fillStyle='#a69e9c';g.fillRect(0,0,256,256);
+  const g=c.getContext('2d'),random=seeded(2005);
+  const approachColors=['#a76e65','#98655d','#ad756e','#626b70','#717d84','#81888b','#677074','#777878'];
+  g.fillStyle=mixed?'#626367':'#a69e9c';g.fillRect(0,0,256,256);
   for(let row=0;row<20;row++){
     let u=-(row%2)*19,height=256/20;
     while(u<256){
       const w=32+random()*22,n=Math.floor(208+random()*38);
       const reddish=row%6===0||random()<.10;
-      g.fillStyle='rgb('+n+','+(n-(reddish?18:1))+','+(n-(reddish?23:0))+')';
+      g.fillStyle=mixed?approachColors[Math.floor(random()*approachColors.length)]:
+        'rgb('+n+','+(n-(reddish?18:1))+','+(n-(reddish?23:0))+')';
       g.fillRect(u+.65,row*height+1.0,w-.95,height-.6);u+=w;
     }
   }
@@ -29,7 +32,7 @@ function slateTexture(){
 
 export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall}){
   if(building.name!=='Lulu Chow Wang Campus Center'||!building.roofSurvey)return false;
-  const skin=new Batch(),panes=new Batch(),survey=building.roofSurvey,ring=building.poly;
+  const skin=new Batch(),approachSlate=new Batch(),panes=new Batch(),survey=building.roofSurvey,ring=building.poly;
   const points=[];
   for(let i=0;i<survey.v.length;i+=3){
     const x=survey.v[i]/10,z=survey.v[i+2]/10;
@@ -301,16 +304,47 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     trim.tri(heel,tip,base,'#dedace');
     trim.quad(heel,tip,[tip[0]+.18,tip[1],tip[2]],[heel[0]+.18,heel[1],heel[2]],bronze);
   }
-  // The College Road entrance ramp has a gently curved center line, glazed
-  // balustrades and a bronze rail. Its mesh and walking surface share the path.
+  // The architect's east-ramp photo shows pale glass on the left and a slate
+  // parapet with segmented stone coping on the right of the upper approach.
   const [jamb,turn,south]=entrance.side,{north,sill,head}=entrance,n=wangDeck.length;
   const deck=[...wangDeck,[[south[0],sill,south[1]],[north[0],sill,north[1]]]];
+  function outerEdge([inside,edge]){
+    const dx=edge[0]-inside[0],dz=edge[2]-inside[2],scale=.31/Math.hypot(dx,dz);
+    return [edge[0]+dx*scale,edge[1],edge[2]+dz*scale];
+  }
+  const raised=(p,h)=>[p[0],p[1]+h,p[2]];
+  const parapet=[-.23,.88],copingHeight=.94;
+  let parapetDistance=0;
   for(let i=1;i<deck.length;i++){
     const [a,b]=deck[i-1],[c,d]=deck[i];
     trim.quad(a,c,d,b,'#b0aaa2');
     for(const [k,[u,end]] of [[a,c],[b,d]].entries()){
-      const up=(p,h)=>[p[0],p[1]+h,p[2]];
+      const up=raised;
       trim.quad(up(u,-.23),up(end,-.23),end,u,oxide);
+      if(k===1&&i>=3){
+        const outerStart=outerEdge(deck[i-1]),outerEnd=outerEdge(deck[i]);
+        const [bottom,top]=parapet,length=Math.hypot(end[0]-u[0],end[2]-u[2]);
+        const left=parapetDistance/3.8,right=(parapetDistance+length)/3.8,height=(top-bottom)/2.3;
+        const wall=(p,q,s,t)=>approachSlate.quad(up(p,bottom),up(q,bottom),up(q,top),up(p,top),'#ffffff',
+          [[s,0],[t,0],[t,height],[s,height]]);
+        wall(u,end,left,right);
+        wall(outerEnd,outerStart,right,left);
+        if(i===3)wall(outerStart,u,0,.31/3.8);
+        if(i===deck.length-1)wall(end,outerEnd,right,right+.31/3.8);
+        trim.quad(up(u,top),up(end,top),up(outerEnd,top),up(outerStart,top),'#555659');
+        const stones=Math.ceil(length/.72);
+        for(let j=0;j<stones;j++){
+          const start=j/stones,finish=(j+1)/stones-.009/length;
+          const at=(p,q,t,h)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t+h,p[2]+(q[2]-p[2])*t];
+          const p=at(u,end,start,copingHeight),q=at(u,end,finish,copingHeight);
+          const r=at(outerStart,outerEnd,finish,copingHeight),s=at(outerStart,outerEnd,start,copingHeight);
+          trim.quad(p,q,r,s,j%3===0?'#85888b':'#777b80');
+          trim.quad(up(p,top-copingHeight),up(q,top-copingHeight),q,p,'#727679');
+          trim.quad(up(r,top-copingHeight),up(s,top-copingHeight),s,r,'#727679');
+        }
+        parapetDistance+=length;
+        continue;
+      }
       // Inside the recess the south balustrade gives way to the return wall.
       if(k===0&&i>=n-1)continue;
       const v=k===0&&i===n-2?[jamb[0],u[1]+(end[1]-u[1])*(jamb[0]-u[0])/(end[0]-u[0]),jamb[1]]:end;
@@ -348,11 +382,13 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       for(const [h0,h1] of [[0,.20],[1.02,1.08],[doorHead-.08,doorHead]])face(trim,a,b,h0,h1,bronze,-.045);
     }
     // Shingled south return along the deck edge, and the soffit over the recess.
-    const wall=(p,q,color)=>{
+    const wall=(p,q)=>{
       const l=Math.hypot(q[0]-p[0],q[1]-p[1]);
-      skin.quad([p[0],sill+down,p[1]],[q[0],sill+down,q[1]],[q[0],head,q[1]],[p[0],head,p[1]],color,[[0,0],[l/3.8,0],[l/3.8,(H-down)/2.3],[0,(H-down)/2.3]]);
+      const h=(H-down)/2.3;
+      approachSlate.quad([p[0],sill+down,p[1]],[q[0],sill+down,q[1]],[q[0],head,q[1]],[p[0],head,p[1]],
+        '#ffffff',[[0,0],[l/3.8,0],[l/3.8,h],[0,h]]);
     };
-    wall(jamb,turn,slate);wall(turn,south,slate);
+    wall(jamb,turn);wall(turn,south);
     const lid=[north,ring[8],jamb,turn,south].map(([x,z])=>[x,head,z]);
     for(let k=1;k+1<lid.length;k++)trim.tri(lid[0],lid[k],lid[k+1],soffit);
   }
@@ -372,6 +408,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
 
   const mesh=skin.mesh(scene,slateTexture());
   if(mesh)mesh.name='Wang Campus Center slate and copper cladding';
+  const approach=approachSlate.mesh(scene,slateTexture(true));
+  if(approach)approach.name='Wang east approach variegated slate';
   const glazing=panes.mesh(scene);
   if(glazing){
     glazing.name='Wang Campus Center curtain walls';

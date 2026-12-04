@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch} from './landscape-kit.js';
+import {Batch,lowestGround} from './landscape-kit.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {campusSculptures} from './sculpture-sites.js';
 export {campusSculptures,museumMap} from './sculpture-sites.js';
@@ -30,6 +30,30 @@ export const clappTerrainCut=`{
 }`;
 function entranceLevel(raw){
   return Math.max(...[-7.2,0,7.2].map(u=>grade(raw,u,toe)))+stepRise*steps+.035;
+}
+// The survey predates the renovated forecourt. Tie its stair toe into the
+// existing downhill lawn, blending to the surveyed grade beyond the portico.
+export function gradeClappApproach(grid,ground){
+  const end=25,extent=14,toeLevel=entranceLevel(ground)-steps*stepRise;
+  const corners=[front(-extent,0,toe),front(extent,0,toe),front(-extent,0,end),front(extent,0,end)];
+  const xs=corners.map(p=>p[0]),zs=corners.map(p=>p[2]);
+  const {x,z,step,cols,rows,heights}=grid;
+  const west=Math.max(0,Math.ceil((Math.min(...xs)-x)/step));
+  const east=Math.min(cols-1,Math.floor((Math.max(...xs)-x)/step));
+  const north=Math.max(0,Math.ceil((Math.min(...zs)-z)/step));
+  const south=Math.min(rows-1,Math.floor((Math.max(...zs)-z)/step));
+  const edits=[];
+  for(let row=north;row<=south;row++)for(let col=west;col<=east;col++){
+    const dx=x+col*step-cx,dz=z+row*step-cz,u=dx*ux+dz*uz,v=-dx*uz+dz*ux;
+    if(Math.abs(u)>=extent||v<=toe||v>=end)continue;
+    const t=(v-toe)/(end-toe);
+    const target=toeLevel-.04+(grade(ground,u,end)-toeLevel)*t*t;
+    const f=Math.min(1,(extent-Math.abs(u))/(extent-7.2));
+    const i=row*cols+col;
+    if(heights[i]>target)edits.push([i,heights[i]+(target-heights[i])*f*f*(3-2*f)]);
+  }
+  // Finish sampling the unmodified lawn before writing any of its vertices.
+  for(const [i,h] of edits)heights[i]=h;
 }
 // The College's 2026 entrance photograph shows a paved court shared by the
 // lowest tread and ramp. The tree bed sits inside the bend of the black rail.
@@ -290,11 +314,13 @@ function entrance(trim,raw,textBatch){
   if(textBatch)textBatch.quad(front(-1.26,mainCornice+1.61,.273),front(1.26,mainCornice+1.61,.273),front(1.26,mainCornice+2.72,.273),front(-1.26,mainCornice+2.72,.273),'#ffffff',[[.01,atlasV(.772)],[.99,atlasV(.772)],[.99,atlasV(.995)],[.01,atlasV(.995)]]);
   // The landing, broad shallow flight and side ramp are genuine traversable
   // surfaces, sharing these limits/elevations with clappApproachHeight.
-  block(-7.2,7.2,y-1.8,y,0,landing,'#bfb7aa');
+  block(-7.2,7.2,y-1.8,y,0,landing,'#c6c0b3');
+  panel(-7.2,7.2,y-stepRise,y-.025,landing+.001,'#959288');
   for(let i=0;i<steps;i++){
     const t=y-(i+1)*stepRise,v=landing+i*stepRun;
-    block(-7.2,7.2,t-.75,t,v,v+stepRun,'#bbb4a8');
-    block(-7.20,7.20,t-.032,t+.005,v+stepRun-.055,v+stepRun+.008,'#d1c9b9');
+    block(-7.2,7.2,t-.75,t,v,v+stepRun,'#cdc8bb');
+    panel(-7.2,7.2,t-stepRise,t-.025,v+stepRun+.001,'#959288');
+    block(-7.20,7.20,t-.032,t+.005,v+stepRun-.055,v+stepRun+.008,'#e2dccd');
   }
   // A paved apron widens out to the curved entrance walk seen on the
   // 2025 orthophotograph. Follow the hillside, including at the step toe.
@@ -556,7 +582,7 @@ function stackFront(g,n,floor,high,west){
 // https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=142
 export function addClappLibrary(scene,b,raw,{trim,roofs}){
   if(b.name!=='Clapp Library'||!b.roofSurvey||b.poly.length!==12)return false;
-  const floor=Math.min(...b.poly.map(p=>raw(...p)))-.48,top=surveyEaves(b.roofSurvey);
+  const floor=lowestGround(b.poly,raw)-.48,top=surveyEaves(b.roofSurvey);
   addSurveyRoof(roofs,b.roofSurvey,'#aaa9a0');
   addSurveyWalls(trim,trim,b.roofSurvey,floor,stone,sill);
   const y=entranceLevel(raw),words=typeof document==='undefined'?null:new Batch();

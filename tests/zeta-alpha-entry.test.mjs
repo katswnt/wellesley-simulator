@@ -8,11 +8,11 @@ import {reversed,rules,walk} from './support/campus-walker.mjs';
 test('two broad photographed steps reach the Zeta Alpha door from the centered walk',()=>{
   const points=[-7,-1.5,-.9,-.3,.2].map(z=>zetaPoint(4.28,z));
   assert.equal(zetaTreads.length,3); // two steps plus the covered landing
-  assert.deepEqual(points.slice(1).map(p=>zetaStepHeight(...p)),[38,38.14,38.27,38.27]);
+  assert.deepEqual(points.slice(1).map(p=>zetaStepHeight(...p)),[38.41,38.55,38.68,38.68]);
   assert.ok(zetaPorticoPassage(...points.at(-1)));
   assert.ok(walk(points).open);
   assert.ok(walk(reversed(points)).open);
-  assert.equal(rules.canTraverse(...zetaPoint(1.4,.4),38.27),false);
+  assert.equal(rules.canTraverse(...zetaPoint(1.4,.4),38.68),false);
 });
 
 test('the canvas walk reaches the same center doorway',t=>{

@@ -8,12 +8,15 @@ water with a measured level is set flat at that level. Nodes with no return (und
 buildings and dense canopy) are interpolated from the measured nodes around the gap.
 The grid keeps the published layout: absolute elevations, row-major north to south.
 
---map is required and should name a copy. The renderer draws one vertex for every
-half-step of this grid, so a 2 m grid must not replace the 15 m one in
-dist/map-data.js until the renderer no longer does that.
+--map should name a copy; tools/apply-survey-rebuild.mjs puts a staged grid into the map.
+
+survey/read-as-ground.json lists outlines where the survey classes a roof as ground. Nodes
+inside them count as unmeasured. To apply an edited list to the staged grid without the
+survey tiles: python tools/build-terrain.py --refill survey
 """
 
 import argparse
+import hashlib
 import json
 from importlib import import_module
 from pathlib import Path
@@ -28,6 +31,7 @@ GROUND, WATER = 2, 9
 # Whole one-metre cells are kept out of the accuracy check's grid, so no
 # withheld return has a neighbour from the same patch of ground in the fit.
 WITHHELD_OF = 8
+READ_AS_GROUND = Path(__file__).resolve().parent.parent / "survey" / "read-as-ground.json"
 
 
 def node_medians(x, z, h, west, north, step, shape):
@@ -88,12 +92,41 @@ def fill_gaps(surface):
     return surface
 
 
+def read_as_ground(west, north, step, shape):
+    """Nodes inside an outline where the survey's ground class is a roof."""
+    rows, cols = np.mgrid[: shape[0], : shape[1]]
+    nodes = np.column_stack([west + cols.ravel() * step, north + rows.ravel() * step])
+    roofs = np.zeros(len(nodes), bool)
+    for site in json.loads(READ_AS_GROUND.read_text())["sites"]:
+        roofs |= Polygon(site["outline"]).contains_points(nodes)
+    return roofs.reshape(shape)
+
+
+def refill(staged):
+    """Fill the listed outlines in a staged grid from the ground around them, in place."""
+    layers = staged / "rebuilt-layers.json"
+    text = layers.read_text()
+    meta = json.loads(text)["terrain"]
+    shape = (meta["rows"], meta["cols"])
+    old = (staged / meta["file"]).read_bytes()
+    assert hashlib.sha256(old).hexdigest() == meta["sha256"], "the staged grid does not match its recorded hash"
+    surface = np.frombuffer(old, "<i2").reshape(shape) / 100
+    roofs = read_as_ground(meta["x"], meta["z"], meta["step"], shape)
+    filled = fill_gaps(np.where(roofs, np.nan, surface))
+    cells = np.rint(filled * 100).astype("<i2").tobytes()
+    (staged / meta["file"]).write_bytes(cells)
+    layers.write_text(text.replace(meta["sha256"], hashlib.sha256(cells).hexdigest()))
+    change = np.abs(filled - surface)[roofs]
+    print(f"{int(roofs.sum())} nodes refilled; largest change {change.max():.2f} m, median {np.median(change):.2f} m")
+
+
 def build(geo, cloud, step):
     west, north, east, south = geo["bounds"]
     shape = (round((south - north) / step) + 1, round((east - west) / step) + 1)
     x, z, h, _ = cloud
     surface, returns = node_medians(x, z, h, west, north, step, shape)
     flat = level_water(geo, surface, west, north, step)
+    surface[read_as_ground(west, north, step, shape) & ~flat] = np.nan
     measured = np.isfinite(surface) & ~flat
     return fill_gaps(surface), measured, flat
 
@@ -120,8 +153,9 @@ def as_grid(geo, surface, step):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, required=True)
-    parser.add_argument("--map", type=Path, required=True)
+    parser.add_argument("--refill", type=Path, help="A folder holding a staged grid to correct in place")
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument("--map", type=Path)
     parser.add_argument("--step", type=float, default=2)
     parser.add_argument(
         "--points",
@@ -129,6 +163,10 @@ def main():
         help="An existing 4×N array of local x, z, elevation and class (ground and water)",
     )
     args = parser.parse_args()
+    if args.refill:
+        return refill(args.refill)
+    if not (args.cache and args.map):
+        parser.error("--cache and --map are required to build a grid")
     args.cache.mkdir(parents=True, exist_ok=True)
     survey.MODULE = args.map
     _, geo = survey.read_map()

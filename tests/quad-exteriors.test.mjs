@@ -120,10 +120,42 @@ test('the canted Beebe bay faces the court and only closes the glass projection 
     ray.set(new Vector3(-201,y,z),new Vector3(-1,0,0));
     return ray.intersectObjects(scene.children,false)[0];
   };
-  const center=hit(47.25,-202.40),north=hit(47.25,-204.48),south=hit(47.25,-199.60);
+  const center=hit(50.25,-202.40),north=hit(50.25,-204.48),south=hit(50.25,-199.60);
   for(const h of [center,north,south])assert.equal(h?.object.name,'plainWindows','three glazed faces');
   assert.ok(center.point.x>north.point.x+.30&&center.point.x>south.point.x+.22,'canted returns project behind central glass');
-  assert.equal(hit(46.15,-202.4).object.name,'trim');
+  assert.equal(hit(49.02,-202.4).object.name,'trim','paneled base above the paved grade');
+  assert.equal(hit(51.92,-202.4).object.name,'trim','cap at the pale first-storey belt');
+});
+
+test('Shafer has a solid, canted glazed bay between the two west turrets',async()=>{
+  const {currentBuildingFootprint}=await import('../dist/kao-site.js');
+  const {campusCollision}=await import('../dist/world.js');
+  const {gradeQuadForecourts}=await import('../dist/quad-forecourts.js');
+  const dem={...geo.dem,heights:Float32Array.from(geo.dem.heights)};
+  gradeQuadForecourts(dem);
+  const ground=(x,z)=>sampleGrid(dem,x,z),hall=geo.buildings[41];
+  const outline=currentBuildingFootprint(hall,41);
+  assert.ok(outline.poly.some(([x,z])=>x<-147.35&&z> -207&&z< -206));
+  const batches=Object.fromEntries(['bricks','trim','roofs','plainWindows','doors'].map(k=>[k,new Batch()]));
+  addHazardQuad(hall,ground,batches);
+  const scene=new Group();for(const [key,batch] of Object.entries(batches))batch.mesh(scene).name=key;
+  const ray=new Raycaster(),hit=(y,z)=>{
+    ray.set(new Vector3(-152,y,z),new Vector3(1,0,0));
+    return ray.intersectObjects(scene.children,false)[0];
+  };
+  const rules=campusCollision(ground);
+  for(const z of [-207,-206.23,-205.35,-204.46,-203.57,-202.70]){
+    const glass=hit(50.3,z);
+    assert.equal(glass?.object.name,'plainWindows',`glazed light at z ${z}`);
+    assert.ok(rules.solid(glass.point.x+.10,z,0),'the walker stops at the drawn projection');
+    assert.ok(!rules.solid(glass.point.x-.60,z,.35),'the front of the bay can be approached');
+  }
+  for(const z of [-206,-204.5,-203.5]){
+    assert.equal(hit(48.9,z)?.object.name,'trim','the paneled plinth rises from the local grade');
+    assert.ok(ground(-147.4,z)>48.12&&ground(-147.4,z)<48.47);
+  }
+  ray.set(new Vector3(-147.15,53,-205.1),new Vector3(0,-1,0));ray.far=2;
+  assert.equal(ray.intersectObjects(scene.children,false)[0]?.object.name,'trim','the bay has a continuous metal cap');
 });
 
 test('the Beebe cartouche and divided fanlight clear the brickwork above its walkable front steps',async()=>{
