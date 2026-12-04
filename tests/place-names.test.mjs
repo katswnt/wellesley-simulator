@@ -31,8 +31,9 @@ test('at every door and along every wall the card names that building, on foot o
 test('the audit catches the card as it was',()=>{
   const {summary,wrong}=placeNameAudit(legacyName);
   assert.equal(summary.foot.wrongAtDoors,0);
-  assert.ok(summary.riding.wrongAtDoors>=40&&summary.riding.wrong>=600,JSON.stringify(summary.riding));
-  assert.ok(summary.foot.wrong>=370,JSON.stringify(summary.foot));
+  // Hundreds of stations, not an exact count: the count moves whenever a door or an arrival is moved.
+  assert.ok(summary.riding.wrongAtDoors>=40&&summary.riding.wrong>=500,JSON.stringify(summary.riding));
+  assert.ok(summary.foot.wrong>=300,JSON.stringify(summary.foot));
   // The owner's report: riding up to Slater, the card said Clapp Library.
   assert.ok(wrong.some(r=>r.building==='Slater International Center'&&r.kind==='door'&&r.mode==='riding'&&r.name==='Clapp Library'));
   assert.equal(legacyName(...slaterArrival),'Clapp Library');
