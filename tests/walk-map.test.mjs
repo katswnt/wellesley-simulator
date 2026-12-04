@@ -11,6 +11,7 @@ import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter}
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
+import {shakespearePoint,shakespeareWalkPlan} from '../dist/shakespeare-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
 import {wangNorthEntry,wangNorthDoorDistance} from '../dist/wang-north-entry.js';
 import {wangEdge,wangPiers,wangRamp} from '../dist/campus-passages.js';
@@ -77,6 +78,16 @@ function mapBrowser(t) {
 }
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
+
+test('the drawn Shakespeare walk reaches the secondary porch without entering the house',t=>{
+  const {world,game,fills,render}=mapBrowser(t),at=d=>shakespearePoint(17.3,d);
+  for(const d of [13.2,12.23,12.05,11.7,11,10.27])assert.ok(world.canWalk(...at(d)));
+  assert.ok(!world.canWalk(...at(9.8)));
+  assert.ok(!world.canWalk(...shakespearePoint(18.86,10.4)),'corner post remains solid');
+  const [x,z]=at(13.2);
+  game.start({x,z,yaw:0});render();
+  assert.ok(fills.some(f=>f.start?.every((v,i)=>v===shakespeareWalkPlan[0][i])));
+});
 
 test('the drawn Dower porch leaves the center steps open and blocks its side guard',t=>{
   const {world}=mapBrowser(t),center=dowerPorch.center;

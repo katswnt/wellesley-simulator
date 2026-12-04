@@ -23,6 +23,7 @@ import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {createSimpsonPorch,simpsonRails,simpsonStairPlan,simpsonTreads,simpsonWalkPlan} from './simpson-porch-site.js';
+import {shakespeareWalkPlan,shakespeareStairPlan,shakespeareStepPlan,shakespeareTreads} from './shakespeare-porch-site.js';
 import {createWhitinWestEntry,whitinWestApron,whitinWestPlan,whitinWestRails,whitinWestRecess,whitinWestTreads} from './whitin-west-entry.js';
 import {childrensCenterPlan,childrensCenterTreads,cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
@@ -164,6 +165,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const harambeeTreads=harambeeTreadPlan.map(points=>makePath(points,false));
   const harambeeRails=harambeeRailPlan.map(points=>makePath(points,false));
   const insteadWalk=feature({poly:insteadWalkPlan}),insteadStair=feature({poly:insteadStairPlan});
+  const shakespeareWalk=feature({poly:shakespeareWalkPlan});
+  const shakespeareStair=feature({poly:shakespeareStairPlan}),shakespeareSteps=makePath(shakespeareStepPlan);
+  const shakespeareTreadLines=shakespeareTreads.map(points=>makePath(points,false));
   const simpsonWalk=feature({poly:simpsonWalkPlan}),simpsonStair=feature({poly:simpsonStairPlan});
   const simpsonTreadLines=simpsonTreads.map(points=>makePath(points,false));
   const simpsonRailLines=simpsonRails.map(points=>makePath(points,false));
@@ -291,7 +295,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     if(wangNorthGuard(px,pz)||wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
-      !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
+      !((shape.name==='Harambee House'||shape.name==='Shakespeare')&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
       !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
       !(shape.name==='Keohane Sports Center'&&keohanePassage(px,pz))&&
@@ -583,6 +587,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of insteadTreadLines)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.12;
       for(const line of insteadRailLines)ctx.stroke(line);
+    }
+    if(visible(shakespeareWalk)){
+      ctx.fillStyle=p.path;ctx.fill(shakespeareWalk.path);ctx.fill(shakespeareStair.path);ctx.fill(shakespeareSteps);
+      ctx.strokeStyle=p.ink;ctx.lineWidth=.12;for(const line of shakespeareTreadLines)ctx.stroke(line);
     }
     if(visible(simpsonWalk)){
       ctx.fillStyle=p.road;ctx.fill(simpsonWalk.path);
