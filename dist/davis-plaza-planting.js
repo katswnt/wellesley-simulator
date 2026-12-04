@@ -37,6 +37,17 @@ export function addDavisReturnClimber(scene,ground){
       }
     }
   }
+  // The July plaza view shows a broad mat along the lower solid return,
+  // with gaps opening higher up. Keep the seasonal stems and the glazing clear.
+  const groundcover=seeded(2017);
+  for(let i=0;i<1100;i++){
+    const x=davisReturnGlass+.30+groundcover()*(length-davisReturnGlass-.48);
+    const crown=2.6+.80*Math.sin((x-root)*1.2)+.45*Math.cos((x-root)*2.54);
+    const y=.12+groundcover()**1.4*crown;
+    const r=.055+groundcover()*.063,out=.167+groundcover()*.04;
+    const cluster=leaves[i%leaves.length];
+    cluster.tri(at(x-r,y-r*.18,out),at(x+r,y-r*.65,out+.020),at(x+r*.4,y+r,out),'#9cab72');
+  }
   wood.mesh(scene).name='Davis Museum · wall climber stems';
   const foliage=leaves.map(batch=>batch.mesh(scene));
   const green=new Color('#77964e'),autumn=new Color('#b34e36');

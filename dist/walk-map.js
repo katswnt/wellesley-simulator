@@ -54,6 +54,7 @@ import {mcafeeCourtPassage,mcafeePierBarrier} from './mcafee-court-site.js';
 import {longfellowBasinContains,longfellowBasinOutline,nearbyLongfellowFountain} from './longfellow-basin.js';
 import {keohaneCoveredTraces,keohanePassage} from './keohane-walk.js';
 import {artsApproaches,davisPassagePoint,davisStairPassage} from './arts-campus-walk.js';
+import {davisAccessPlan} from './davis-access-walk.js';
 import {davisEntrancePassage} from './modeled-entrances.js';
 // A canvas campus walk for browsers without a working WebGL context.
 // Coordinates, elevations and collision geometry come from the same map as the 3D scene.
@@ -244,6 +245,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const garageBays=garageEntryMap.map(poly=>feature({poly}));
   const garageApron=feature({poly:garageEntryApron});
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
+  const davisAccessWalk=feature({poly:davisAccessPlan});
   const davisUnderpass=makePath([davisPassagePoint(1.55,0),davisPassagePoint(22.1,0)],false);
   const towerPassages=makeTowerPassages(),towerWays=towerPassageLines.map(points=>feature({points}));
   const boatDocks=[...butlerDocks,...butlerApproaches].map(feature);
@@ -486,6 +488,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
         ctx.lineWidth=Math.max(1,r.width)+(outline?.85:0);ctx.stroke(r.path);
       }
     }
+    if(visible(davisAccessWalk)){ctx.fillStyle=p.path;ctx.fill(davisAccessWalk.path);}
     if(visible(batesDeck)){
       ctx.fillStyle=p.roof;ctx.fill(batesServiceRoof.path);
       ctx.fillStyle=p.road;ctx.fill(batesPaving.path);

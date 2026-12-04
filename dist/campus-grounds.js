@@ -29,6 +29,7 @@ import {continuingEducationWalk} from './continuing-education-site.js';
 import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
 import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
 import {artsApproaches} from './arts-campus-walk.js';
+import {addDavisAccessWalk,davisAccessPaving} from './davis-access-walk.js';
 import {davisIslandTrees,davisPlazaPaving} from './davis-plaza-site.js';
 import {addDavisReturnClimber} from './davis-plaza-planting.js';
 import * as T from './vendor/three.module.min.js';
@@ -264,6 +265,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   addQuadForecourts(paint,surface,landHeight);
   addCampusFixtures(paint,highways,walks,hAt,surface,[trails]);
   addCampusStairs(walks,landHeight);
+  addDavisAccessWalk(walks,surface,landHeight);
   addHarrisStair(walks,paint,surface,landHeight);
   addFoundersWestStair(walks,paint,surface,landHeight);
   addChapelWestRail(paint);
@@ -316,7 +318,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const fountainTree=tree===longfellowUnderstory,deciduousSiteTree=kaoVergeTrees.includes(tree)||beebeRoadTrees.includes(tree);
     const mappedStem=keohaneTree||fountainTree||observation?.[0]==='town'||gardenOak||tree===clubBridgeTree||davisIsland;
     let row=tree;
-    if(davisPlazaPaving(x,z)||!keohaneTree&&isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
+    if(davisPlazaPaving(x,z)||davisAccessPaving(x,z)||!keohaneTree&&isSolid(x,z,mappedStem?.15:.55)||isWet(x,z))continue;
     if(!mappedStem&&nearWalk(x,z,.3)){
       const cx=x+tree[8],cz=z+tree[9];
       if(nearWalk(cx,cz,.3)||isSolid(cx,cz,.55)||isWet(cx,cz))continue;
@@ -384,6 +386,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const dx=(rng()-.5)*.65,dz=(rng()-.5)*.65;
       const tip=y+.25+rng()*.34;
       if(!onWangRamp&&!contains(clubTerraceCore,x+dx,z+dz)&&!contains(clubTerraceCore,x+dx+.12,z+dz+.08)&&!davisPlazaPaving(x+dx,z+dz)&&!davisPlazaPaving(x+dx+.12,z+dz+.08)&&
+        !davisAccessPaving(x+dx,z+dz)&&!davisAccessPaving(x+dx+.12,z+dz+.08)&&
         !hayHardscape(x+dx,z+dz)&&!hayHardscape(x+dx+.12,z+dz+.08)&&!wangNorthPaving(x+dx,z+dz)&&wangApproachHeight(x+dx,z+dz)===null&&clappApproachHeight(landHeight,x+dx,z+dz)===null)
         blades.tri([x+dx-rad,y-.03,z+dz],[x+dx+.12,tip,z+dz+.08],[x+dx+rad,y-.03,z+dz+.09],tint);
     }
