@@ -1,6 +1,7 @@
 import {studyPoint,studyMid} from './child-study-entry-site.js';
 import {continuingEducationPoint} from './continuing-education-site.js';
 import {ridgewayEntry,ridgewayPoint} from './ridgeway-entry-site.js';
+import {distributionFrontPoint} from './distribution-front-site.js';
 
 // Original planting masses in local metres. The state aerial locates the
 // teaching garden islands and paths. The College's guides identify each
@@ -154,5 +155,10 @@ export const approachBeds=plantingBeds({
     ['leafyShrub',232.2,745.0,1.2,1.1,20],
     ['leafyShrub',235.1,748.4,1.35,.85,-10],
     ['leafyShrub',238.0,748.6,1.25,.85,8]
-  ]
+  ],
+  // Near-door shrub and low wall-side strip in the College road photograph.
+  'Distribution Center': [
+    ['leafyShrub',...distributionFrontPoint(6.8,.8),1.25,.58,-14],
+    ['leafyShrub',...distributionFrontPoint(14,.55),3.8,.34,-14]
+  ],
 });

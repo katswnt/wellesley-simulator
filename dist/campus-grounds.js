@@ -11,6 +11,7 @@ import {clappApronFaces,clappApproachHeight} from './library-and-sculpture.js';
 import {jewettUpperPaving,jewettLandingHeight,onJewettLanding} from './jewett-stair-site.js';
 import {addClubBanksidePlants,addClubCrossing,clubStoneTexture} from './college-club-exterior.js';
 import {addClubTerrace,clubTerraceCore} from './club-terrace-site.js';
+import {addDistributionFront} from './distribution-front-site.js';
 import {longfellowUnderstory,longfellowUnderstoryFoliage,longfellowGroundcover} from './longfellow-fountain-planting.js';
 import {keohaneDoorTree,keohanePlanterHeight} from './keohane-door-site.js';
 import {greenQuadPlanting,onGreenQuadEntry} from './green-quad-entry.js';
@@ -253,6 +254,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   addFoundersWestStair(walks,paint,surface,landHeight);
   addChapelWestRail(paint);
   addClubTerrace(walks,landHeight);
+  addDistributionFront(walks,surface,landHeight);
   const dockLevel=bridgeHeight?.(-422,95.2);
   if(dockLevel!=null)addButlerDocks(trails,dockLevel,landHeight);
   for(const pavement of [highways,walks,paint]){
