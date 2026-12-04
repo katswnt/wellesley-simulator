@@ -3,6 +3,7 @@
 // https://www.som.com/projects/wellesley-college-new-building-and-science-center-renovations/
 // https://magazine.wellesley.edu/issues/spring-2022/science-made-visible
 // https://www1.wellesley.edu/sites/default/files/assets/departments/alumnae/files/global_flora_2021_.pdf#page=9
+import {scienceCourtBay,scienceCourtWall} from './science-court-bay.js';
 import * as T from './vendor/three.module.min.js';
 import { Batch, seeded, triangles } from './landscape-kit.js';
 import { drawGlobalFlora } from './global-flora-exterior.js';
@@ -176,6 +177,38 @@ function lanternFace(f,bottom,top,wall,windows,{jambs=3,wood=false,stairs=false}
     f.rect(wall,x-.045,x+.045,bottom,top,frame,.07);
   }
   for(const y of [bottom+.06,bottom+(top-bottom)*.51,top-.09])f.rect(wall,0,w,y-.041,y+.041,frame,.085);
+}
+
+function foldedCourtBay(wall,windows,roofs,height){
+  const {face,back,head}=scienceCourtBay,frame='#55574f',cap='#5c605d';
+  for(let i=0;i<2;i++){
+    const f=facade(face[i],face[i+1]),count=4;
+    const left=height(...face[i])+.07,right=height(...face[i+1])+.07;
+    const floor=t=>left+(right-left)*t/f.length;
+    const top=t=>head[i]+(head[i+1]-head[i])*t/f.length;
+    const rail=t=>47.72+(top(t)-51.26)*.19;
+    function strip(batch,l,r,bottom,upper,n,color,uv){
+      batch.quad(f.at(l,bottom(l),n),f.at(r,bottom(r),n),
+        f.at(r,upper(r),n),f.at(l,upper(l),n),color,uv);
+    }
+    strip(wall,0,f.length,t=>floor(t)-.24,t=>floor(t)+.08,0,'#73746c');
+    for(let j=0;j<count;j++){
+      const l=j*f.length/count,r=(j+1)*f.length/count,u=.08+j*.114+i*.32;
+      strip(windows,l,r,floor,top,-.024,'#e5d5b9',[[u,20.05],[u+.114,20.05],[u+.114,20.98],[u,20.98]]);
+    }
+    for(let j=0;j<=count;j++){
+      const t=j*f.length/count,l=Math.max(0,t-.044),r=Math.min(f.length,t+.044);
+      strip(wall,l,r,floor,top,.032,frame);
+      if(j>0&&j<count)strip(wall,l+.018,r+.062,floor,top,-.055,'#9d805a');
+    }
+    strip(wall,0,f.length,t=>floor(t)+.015,t=>floor(t)+.085,.048,frame);
+    strip(wall,0,f.length,t=>rail(t)-.034,t=>rail(t)+.034,.043,frame);
+    strip(wall,0,f.length,t=>top(t)-.105,top,.04,frame);
+    roofs.quad(up(back[i],51.30),up(back[i+1],51.30),f.at(f.length,head[i+1]),f.at(0,head[i]),cap);
+  }
+  // The two draws meet at one visible, dark corner mullion.
+  const point=face[1];
+  beam(wall,up(point,height(...point)+.035),up(point,head[1]+.01),.10,frame);
 }
 
 function timberDoor(f,grade,top,depth,wall,windows) {
@@ -364,11 +397,14 @@ function drawScience(scene,building,height) {
     if(isLab)labFace(f,footLevel,top,wall,windows,i!==0);
     else if(i===22||i===23)teachingFacade(f,footLevel,top,wall,windows);
     else if(greenhouse)researchGlass(f,footLevel,top,wall,windows);
-    else if(i===19 || i===8 || i===9)lanternFace(f,footLevel,top,wall,windows,{jambs:Math.max(2,Math.round(f.length/1.12)),wood:true});
+    else if(i===scienceCourtWall){
+      lanternFace(f,51.27,top,wall,windows,{jambs:Math.round(f.length/1.12),wood:true});
+      foldedCourtBay(wall,windows,roofs,height);
+    }else if(i===8 || i===9)lanternFace(f,footLevel,top,wall,windows,{jambs:Math.max(2,Math.round(f.length/1.12)),wood:true});
     else if(i!==15)zincFace(f,footLevel,top,zinc,wall,windows,i);
     // Timber circulation glazing at the far end of the four-storey court.
     // The north approach and the east garden have their own different doors.
-    if(i===19) {
+    if(i===scienceCourtWall) {
       // Raised cross-link over the two-storey glazed court. The single window
       // in its metal cheek and recessed upper lights are visible from the east.
       const band=(l,r,y,t)=>f.rect(zinc,l,r,y,t,'#f5f7fc',.15,[[l/6.4,y/4.2],[r/6.4,y/4.2],[r/6.4,t/4.2],[l/6.4,t/4.2]]);
@@ -376,7 +412,7 @@ function drawScience(scene,building,height) {
       band(0,w,51.34,51.96);band(0,w*.51,51.96,53.42);band(w*.76,w,51.96,53.42);band(0,w,53.42,53.98);
       f.rect(windows,w*.51,w*.76,51.96,53.42,'#b7c3c8',.09,[[.15,.1],[.34,.1],[.34,.73],[.15,.73]]);
       f.rect(wall,0,w,51.27,51.34,'#8d9090',.23);
-      for(const y of [46.05,48.8,51.16,54.04])f.rect(wall,0,w,y,y+.10,timber,.14);
+      for(const y of [51.27,54.04])f.rect(wall,0,w,y,y+.10,timber,.14);
     }
     if(i===8) {
       const v=f.at(f.length/2,0),grade=height(v[0],v[2]);

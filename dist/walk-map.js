@@ -23,6 +23,7 @@ import {cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
 import {currentBuildingFootprint} from './kao-site.js';
+import {scienceCourtWalkingFootprint} from './science-court-bay.js';
 import {shepardGroundFloor,shepardWalkingFootprint} from './shepard-house-site.js';
 import {traceContours} from './drawn-map.js';
 import {coarseGrid} from './height-grid.js';
@@ -127,7 +128,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
