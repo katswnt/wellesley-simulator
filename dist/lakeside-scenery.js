@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch,contains,seeded} from './landscape-kit.js';
+import {Batch,Instances,contains,seeded} from './landscape-kit.js';
 import {plantingSeason} from './season.js';
 import {tintTurf} from './season-tint.js';
-import {daffodilHill,isPaintshopBoardwalk,spoonholderLayout} from './lakeside-sites.js';
+import {daffodilHill,daffodilsInBloom,isPaintshopBoardwalk,spoonholderLayout} from './lakeside-sites.js';
 
 const timber=['#97846a','#8a7860','#9f8a70','#a69178','#938067'];
 
@@ -44,8 +44,31 @@ export function addSpoonholder(batch,surface,path,ground){
   timberBox(length-.14,length-.05,-half+.04,half-.04,.94,1.04,'#88755d');
 }
 
+// Each flower uses the same six petals and trumpet, with the colour of the
+// petals baked into its shared geometry. Instances vary in size and bearing.
+// The two leaf blades are a second instance at the same place, because the
+// leaves come up before the flowers and stand for weeks after them.
+function daffodilStand(tint,material){
+  const blades=new Batch(),bulb=new Batch();
+  blades.tri([-.025,0,0],[.005,.31,-.12],[.025,0,0],'#608749');
+  blades.tri([-.025,0,0],[.005,.29,.12],[.025,0,0],'#738f50');
+  bulb.tri([0,0,-.014],[.035,.36,0],[0,0,.014],'#739649');
+  const point=(radius,angle,depth)=>{
+    const across=Math.sin(angle)*radius,up=Math.cos(angle)*radius;
+    return [.035+depth-up*.49,.36+up*.87+depth*.49,across];
+  };
+  for(let j=0;j<6;j++){
+    const a=j*Math.PI/3,b=a+Math.PI/3;
+    bulb.quad(point(.011,a,0),point(.07,a-.41,.005),
+      point(.091,a+.03,.006),point(.07,a+.41,.004),tint);
+    bulb.tri(point(.006,a,0),point(.024,b,.039),point(.024,a,.039),'#eab62d');
+  }
+  const leaves=new Instances(blades.geometry(),material),flowers=new Instances(bulb.geometry(),material);
+  return {add:(...item)=>{leaves.add(...item);flowers.add(...item);},leaves,flowers};
+}
+
 export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
-  const reeds=new Batch(),flowers=new Batch(),blades=new Batch(),rng=seeded(710913);
+  const reeds=new Batch(),rng=seeded(710913);
   const reedGreens=['#607740','#728649','#82934e','#4e653b'];
   const parts=geo.paths.filter(isPaintshopBoardwalk).flatMap(path=>path.points.slice(1).map((b,i)=>[path.points[i],b]));
   for(const [a,b] of parts){
@@ -70,33 +93,25 @@ export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
       }
     }
   }
-  const petal=['#f2cb3e','#f8de68','#fff3b6','#f0bc29','#f6d749'];
-  for(let i=0;i<6800;i++){
+  // The College shore-path photo shows a thick ribbon of white and yellow
+  // blooms beside the pavement, thinning to scattered clumps up the slope.
+  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const yellow=daffodilStand('#ffe143',material),white=daffodilStand('#fffdf2',material);
+  // Endpoints of the footway segment running along the photographed bank.
+  const west=[153.2,289],east=[205.7,321.1];
+  const dx=east[0]-west[0],dz=east[1]-west[1],length=Math.hypot(dx,dz);
+  for(let i=0;i<32000;i++){
     const x=155+rng()*78,z=255+rng()*67;
-    if(!contains(daffodilHill,x,z)||nearPath(x,z,.25)||isWet(x,z)||isSolid(x,z,.7))continue;
+    if(!contains(daffodilHill,x,z))continue;
+    const along=((x-west[0])*dx+(z-west[1])*dz)/length;
+    const uphill=((x-west[0])*dz-(z-west[1])*dx)/length;
+    const besideWalk=along>=0&&along<=length;
+    if(i>=5900&&(!besideWalk||uphill>8))continue;
+    if(nearPath(x,z,.25)||isWet(x,z)||isSolid(x,z,.7))continue;
     if(Math.sin(x*.62+z*.42)*Math.sin(x*.23-z*.36)<-.37&&rng()<.64)continue;
-    const y=ground(x,z),h=.22+rng()*.25,angle=rng()*Math.PI*2;
-    const facing=[Math.cos(angle),Math.sin(angle)],side=[-facing[1],facing[0]];
-    const cx=x+facing[0]*.035,cz=z+facing[1]*.035,cy=y+h;
-    for(const direction of [-1,1]){
-      const ox=side[0]*direction,oz=side[1]*direction;
-      blades.tri([x-oz*.020,y,z+ox*.020],[x+ox*.084,y+h*.80,z+oz*.084],[x+oz*.020,y,z-ox*.020],'#678b45');
-    }
-    flowers.tri([x-side[0]*.014,y,z-side[1]*.014],[cx,cy,cz],
-      [x+side[0]*.014,y,z+side[1]*.014],'#739649');
-    const radius=.079+rng()*.028;
-    const point=(r,a,forward)=>{
-      const u=Math.sin(a)*r,v=Math.cos(a)*r;
-      return [cx+side[0]*u+facing[0]*(forward-v*.49),cy+v*.87+forward*.49,cz+side[1]*u+facing[1]*(forward-v*.49)];
-    };
-    for(let j=0;j<6;j++){
-      const a=j*Math.PI/3;
-      const tint=petal[i%petal.length],base=point(.014,a-.27,0),outer=point(radius*.80,a+.28,.004);
-      flowers.quad(base,point(radius*.80,a-.25,.005),point(radius,a+.07,.006),outer,tint);
-      flowers.tri(base,outer,point(.014,a+.43,0),tint);
-      flowers.quad(point(.020,a,0),point(.020,a+Math.PI/3,0),
-        point(.024,a+Math.PI/3,.039),point(.024,a,.039),'#eab62d');
-    }
+    const stand=rng()<.43+.28*Math.sin(x*.72-z*.26)?white:yellow;
+    const width=.85+rng()*.3,height=.64+rng()*.65;
+    stand.add(x,ground(x,z),z,width,height,width,i%3===0?'#f9f6ea':'#ffffff',rng()*Math.PI*2);
   }
   const wetland=reeds.mesh(scene);
   // Cattail blades are green in summer and dry to tan. The seed heads are brown all year.
@@ -105,15 +120,15 @@ export function addLakesidePlanting(scene,geo,ground,isSolid,isWet,nearPath){
   // The leaves and the flowers each stand in a group of their own, which the season shows
   // and hides. The frustum culler goes on switching the meshes inside them as it likes.
   const leafGroup=new T.Group(),bloomGroup=new T.Group();
-  leafGroup.name='Weaver Hill daffodil leaves';bloomGroup.name='Weaver Hill daffodils';
+  leafGroup.name='Weaver Hill daffodil leaves';bloomGroup.name='Weaver Hill daffodils in spring bloom';
+  leafGroup.visible=bloomGroup.visible=false;
+  for(const stand of [yellow,white]){stand.leaves.mesh(leafGroup);stand.flowers.mesh(bloomGroup);}
   scene.add(leafGroup,bloomGroup);
-  const leaves=blades.mesh(leafGroup),hill=flowers.mesh(bloomGroup);
-  if(leaves)leaves.name='Weaver Hill daffodil leaf blades';
-  if(hill)hill.name='Weaver Hill daffodils in spring bloom';
-  // progress is how far the year has run, 0 to 1, as in season.js.
+  // progress is how far the year has run, 0 to 1, as in season.js. The flowers keep to the
+  // window the College's spring photograph dates; the leaves and the reeds to plantingSeason.
   function setSeason(progress){
-    const year=plantingSeason(progress);
-    leafGroup.visible=year.daffodilLeaves>.5;bloomGroup.visible=year.daffodilBloom>.5;
+    const year=plantingSeason(progress),bloom=daffodilsInBloom(progress);
+    leafGroup.visible=bloom||year.daffodilLeaves>.5;bloomGroup.visible=bloom;
     reedTint.value.set(...dry.map(v=>1+(v-1)*year.reedBrown));
   }
   return {setSeason,leafGroup,bloomGroup,reedTint};

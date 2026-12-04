@@ -1,3 +1,4 @@
+import {schneiderDoor,schneiderArrival} from './schneider-entry-site.js';
 import {peacePlazaDoor,peacePlazaArrival} from './houghton-peace-plaza.js';
 import {golfEntrance} from './golf-porch-site.js';
 import {kaoLobby} from './kao-site.js';
@@ -19,7 +20,7 @@ export const additionalBuildings=[
   ["zeta-alpha","Zeta Alpha House",61,[-62.83,274.89],[-59.87,279.71],[-58.49,282.60],"zeta-alpha-house",null],
   ["acorns-house","Acorns House",58,[-138.75,220.59],[-145.52,223.84],[-147.97,225.9],"acorns",null],
   ["billings-hall","Billings Hall",64,[25.41,216.71],[23.14,210.54],[24.2,207.52],"billings","Wheelchair access 22"],
-  ["schneider-center","Schneider Center",64,[11.17,236.01],[0.47,246.43],[-2.55,245.37],"schneider","Wheelchair access 45"],
+  ["schneider-center","Schneider Center",64,[11.17,236.01],schneiderDoor,schneiderArrival,"schneider","Wheelchair access 45"],
   ["davis-garage","Davis Parking Facility",38,[-355.2,-263.7],[-333.0,-248.93],[-332.4,-245.78],"davis-parking-facility","Wheelchair access 21"],
   ["continuing-education","Continuing Education",60,[-96.06,291.49],continuingEducationDoor,continuingEducationArrival,"continuing-education","Wheelchair access 4"],
   ["physical-plant","Physical Plant",45,[-231.6,-90.06],[-258.77,-78.17],[-260.28,-75.35],"physical-plant-building",null],

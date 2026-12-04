@@ -74,8 +74,9 @@ export function createPlaceNames(geo,standing=()=>true){
     return best&&{landmark:best,gap:Math.max(0,gap)};
   }
   // door is the building whose entrance the walker is within reach of; garden and station
-  // are names the page already holds (a botanic collection, a photo-comparison viewpoint).
-  function at(x,z,{door=null,garden=null,station=null}={}){
+  // are names the page already holds (a botanic collection, a photo-comparison viewpoint);
+  // approach is the building a mapped exterior approach walk leads to (room-directory.js).
+  function at(x,z,{door=null,garden=null,station=null,approach=null}={}){
     const b=building(x,z);
     // An entrance reaches 14 m, far enough to stand at a neighbour's wall: there the wall wins.
     if(door&&(!b||b.footprint===door.footprint))return door.name;
@@ -83,7 +84,7 @@ export function createPlaceNames(geo,standing=()=>true){
       const l=landmark(x,z);
       return b&&(!l||b.gap<=l.gap)?b.wing.name:l?.landmark.name;
     };
-    return nearbyLongfellowFountain(x,z)?.name||garden||station||nearbyTupeloLane(geo,x,z)?.name||near()||campusName;
+    return nearbyLongfellowFountain(x,z)?.name||garden||station||approach||nearbyTupeloLane(geo,x,z)?.name||near()||campusName;
   }
   return {at,building,landmark,sites:list};
 }

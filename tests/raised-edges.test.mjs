@@ -44,9 +44,11 @@ test('the list of open edges only shrinks, and each says what it is',()=>{
 });
 
 test('the flights that were hollow are looked at and found closed',()=>{
-  // Munger’s court stair, Stone-Davis’s entry steps, Keohane’s court steps, Acorns’ lake stair and
-  // platform front, Wang’s south-west landing: each has raised edges beside open ground, none open.
-  for(const [name,x,z,within,least] of [['Munger court',-46,-256,12,2],['Stone-Davis steps',204,215.5,5,4],['Keohane steps',-455,-240,12,4],
+  // Munger’s court stair, Stone-Davis’s entry steps, Acorns’ lake stair and platform front, Wang’s
+  // south-west landing: each has raised edges beside open ground, none open. Keohane’s court steps
+  // left the list with Codex’s 029095c and 68245d9: the court is paved up to the treads at their
+  // grades, so no tread stands beside open ground, and both sides of every tread go down to it.
+  for(const [name,x,z,within,least] of [['Munger court',-46,-256,12,2],['Stone-Davis steps',204,215.5,5,4],
     ['Acorns platform',-145,227,7,4],['Wang south-west landing',-288,-130.5,3,2]]){
     assert.ok(at(rims,x,z,within).length>=least,name+': '+at(rims,x,z,within).length+' raised edges looked at');
     assert.deepEqual(at(edges,x,z,within).filter(e=>Math.hypot(e.x+148.5,e.z-221.5)>2),[],name);

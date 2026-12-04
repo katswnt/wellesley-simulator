@@ -3,12 +3,14 @@ import {visitorRooms} from './additional-visitor-rooms.js';
 import {campusRooms} from './campus-rooms.js';
 import {buildingStudies} from './building-studies.js';
 import {exteriorViews} from './exterior-views.js';
-import {roomBuildings} from './room-buildings.js';
+import {roomBuildingById,roomBuildings} from './room-buildings.js';
 import {academicRooms} from './room-catalog.js';
 import {residenceRooms} from './residence-rooms.js';
 import {gardenRooms} from './garden-rooms.js';
 import {societyRooms} from './society-rooms.js';
 import {interiorsOpen} from './release.js';
+import {nearbyAlumnaeNorthDrive} from './alumnae-north-site.js';
+import {shakespearePaving} from './shakespeare-porch-site.js';
 
 const collator=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 const byName=(a,b)=>collator.compare(a.name,b.name);
@@ -20,6 +22,11 @@ for(const room of [...academicRooms,...residenceRooms,...gardenRooms,...societyR
 for(const group of roomGroups.values())group.sort((a,b)=>Number(!!b.preferredEntry)-Number(!!a.preferredEntry)||byName(a,b));
 export const buildings=roomBuildings.filter(b=>roomGroups.has(b.id)).sort(byName);
 export const roomsIn=id=>roomGroups.get(id)||[];
+export function exteriorApproachAt(x,z){
+  if(shakespearePaving(x,z))return roomBuildingById.get('shakespeare-house');
+  return nearbyAlumnaeNorthDrive(x,z);
+}
+
 
 // When the visitor actually walks across a threshold, start in a documented
 // shared room where one is available. The room chooser retains its own order.
@@ -37,7 +44,7 @@ export const walkInRoom=(id,portal)=>portal?.roomId||entryRooms[id]||roomsIn(id)
 // A shared footprint can contain several wings, and a building can have multiple doors.
 export const entrancePortals=buildings.flatMap(building=>{
   const doors=[{building,door:building.door,arrival:building.arrival,walkInDepth:building.walkInDepth,
-    view:building.id==='beebe-hall'?'hallway':undefined}];
+    view:building.id==='beebe-hall'?'hallway':undefined,...building.approach}];
   for(const entry of modeledEntrances){
     if(entry.buildingId===building.id)doors.push({building,door:entry.door,arrival:entry.arrival,walkInDepth:entry.walkInDepth,roomId:entry.roomId,view:entry.view,approachLabel:entry.approachLabel,approachOwns:entry.approachOwns,cameraArrival:entry.cameraArrival,pitch:entry.pitch});
   }
@@ -53,6 +60,7 @@ export function nearestPortal(x,z){
   if(owned)return owned;
   let nearest=null,best=14*14;
   for(const portal of entrancePortals){
+    if(portal.exteriorOnly)continue;
     for(const [px,pz] of [portal.door,portal.arrival]){
       const distance=(px-x)**2+(pz-z)**2;
       if(distance<best){best=distance;nearest=portal;}
@@ -73,7 +81,7 @@ const codeToBuilding={
   obs:'whitin-observatory',pne:'pendleton-east',pnw:'pendleton-west',pom:'pomeroy-hall',
   sci:'science-center',sev:'severance-hall',sha:'shafer-hall',tze:'tau-zeta-epsilon'
 };
-const buildingAliases={'nehoiden-house':'investment office'};
+const buildingAliases={'nehoiden-house':'investment office','global-flora':'botanic gardens visitor center'};
 const buildingCodePattern=new RegExp('\\b('+Object.keys(codeToBuilding).join('|')+')(?=\\s|[a-z]?\\d|$)');
 const searchIndex=new Map();
 for(const building of buildings){
@@ -119,6 +127,8 @@ export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside})
     const choices=selection()?.rooms||[];
     roomSelect.replaceChildren(...choices.map(r=>new Option(r.name,r.id)));
     if(choices.some(r=>r.id===prefer))roomSelect.value=prefer;
+    const approach=selection()?.building.approach;
+    get('visitDoor').textContent=approach?.exteriorOnly?'Start at '+approach.approachLabel:'Start outside';
     showReference();
   }
   function filter(preferBuilding,preferRoom){

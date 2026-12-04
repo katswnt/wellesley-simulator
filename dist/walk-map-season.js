@@ -32,12 +32,12 @@ export function walkingSeason(base,progress,weather){
 // Register the surveyed crowns once, then paint only visible 100 m squares.
 // Moving a stem to clear a footpath in 3D does not move its measured crown.
 const crownOutline=Array.from({length:8},(_,k)=>[Math.cos(k*Math.PI/4),Math.sin(k*Math.PI/4)]);
-export function mapCanopy(geo){
-  const tiles=new Map();
-  for(const [i,row] of (geo.trees??[]).entries()){
+export function mapCanopy(geo,extraDeciduous=[]){
+  const tiles=new Map(),surveyed=geo.trees??[];
+  for(const [i,row] of [...surveyed,...extraDeciduous].entries()){
     const [stemX,stemZ,,major,minor,degrees,,,dx,dz]=row,x=stemX+dx,z=stemZ+dz;
-    const observation=geo.treeInventory[i],taxon=observation?geo.treeTaxa[observation[2]]:'';
-    const group=surveyTreeAppearance(row,taxon,evergreenAt(x,z)).evergreen?'evergreen':'deciduous';
+    const observation=geo.treeInventory?.[i],taxon=observation?geo.treeTaxa[observation[2]]:'';
+    const group=surveyTreeAppearance(row,taxon,i<surveyed.length&&evergreenAt(x,z)).evergreen?'evergreen':'deciduous';
     const left=100*Math.floor(x/100),top=100*Math.floor(z/100),key=left+','+top;
     let tile=tiles.get(key);
     if(!tile){tile={left,top,right:left+100,bottom:top+100,evergreen:new Path2D(),deciduous:new Path2D()};tiles.set(key,tile);}

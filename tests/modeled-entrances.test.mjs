@@ -14,6 +14,7 @@ import {sampleGrid} from '../dist/swimming.js';
 import {createParkour} from '../dist/parkour.js';
 import {wangApproachPassage,jewettPassage,wangApproachHeight} from '../dist/campus-passages.js';
 import {modeledEntrances,davisEntrancePassage} from '../dist/modeled-entrances.js';
+import {greenQuadPoint,greenQuadGuardTop,greenQuadThreshold} from '../dist/green-quad-entry.js';
 import {nearestPortal,roomEntrance,walkInRoom,roomsIn} from '../dist/room-directory.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
 import {crossesThreshold,thresholdDepth} from '../dist/walk-in.js';
@@ -51,7 +52,7 @@ test('the two Kao terraces enter their respective public rooms and keep the cott
 test('modeled doors resolve to their own visible threshold from the walkable approach',()=>{
   const counts={};
   for(const {buildingId} of modeledEntrances)counts[buildingId]=(counts[buildingId]??0)+1;
-  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1,'lake-house':1});
+  assert.deepEqual(counts,{'green-hall':2,'science-center':3,'campus-center':1,'health-services':1,'whitin-observatory':1,'beebe-hall':1,'pendleton-west':1,'pendleton-east':3,'weaver-house':1,'founders-hall':1,'dower-orchard':1,'pomeroy-hall':1,'lake-house':1,'keohane-sports-center':1});
   for(const p of modeledEntrances){
     const d=Math.hypot(p.arrival[0]-p.door[0],p.arrival[1]-p.door[1]);
     for(let depth=d;depth>=.65;depth-=.14){
@@ -65,6 +66,23 @@ test('modeled doors resolve to their own visible threshold from the walkable app
     assert.equal(crossesThreshold(p,along(p,threshold+.1),along(p,threshold-.1)),true);
     assert.equal(crossesThreshold(p,along(p,threshold-.1),along(p,threshold+.1)),false);
   }
+});
+
+test('Green Hall’s west steps rise on both sides of the central rail and the visit targets a leaf',()=>{
+  for(const side of [-.88,.88]){
+    const route=[2.30,1.61,1.13,.52].map(d=>greenQuadPoint(d,side));
+    assert.ok(campusWalk(route).open);
+    assert.ok(campusWalk([...route].reverse()).open);
+    for(const [i,point] of route.slice(1).entries()){
+      assert.ok(Math.abs(campusRules.hAt(...point)-(greenQuadThreshold-(2-i)*.11))<.001);
+    }
+  }
+  const mid=greenQuadPoint(1.12,0),rail=greenQuadGuardTop(...mid);
+  assert.ok(!campusRules.canTraverse(...mid,campusRules.hAt(...mid)));
+  assert.ok(campusRules.canTraverse(...mid,rail+.02));
+  const target=nearestPortal(...greenQuadPoint(.55,.88));
+  assert.equal(target.building.id,'green-hall');
+  assert.deepEqual(target.door,greenQuadPoint(0,.88));
 });
 
 test('the upper stair reaches the Founders second-floor door and preserves the main entrance',()=>{

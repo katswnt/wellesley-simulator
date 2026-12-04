@@ -301,6 +301,10 @@ export function drawGlobalFlora(scene,b,height,beam,finish) {
     panel(u,u+.265,44.53,45.17,.153,'#364d40');
   }
   bar(gate(bay-.40,45.10,.20),gate(bay-.40,45.36,.20),.034,'#b4af94');
+  // The College's uncropped visitor photograph shows this placard on the
+  // green leaf. Render it on the leaf rather than the neighboring link.
+  plants.quad(gate(1.83,44.99,.174),gate(2.17,44.99,.174),gate(2.17,45.26,.174),gate(1.83,45.26,.174),
+    '#ffffff',[[7.99,0],[7,0],[7,1],[7.99,1]]);
   // Solid reddish boarding bends over the laminated timber arches. Its
   // visible front corners follow the GIS footprint within survey precision.
   const arc=u=>47.04+.40*(1-((u-bay)/1.75)**2),near=.20,far=3.56;

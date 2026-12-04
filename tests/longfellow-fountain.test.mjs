@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
-import {contains,edgeDistance,extent} from '../dist/landscape-kit.js';
+import {contains,edgeDistance,extent,foot} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter,nearbyLongfellowFountain} from '../dist/longfellow-basin.js';
+import {longfellowUnderstory,longfellowGroundcover} from '../dist/longfellow-fountain-planting.js';
 import {addLongfellowFountain} from '../dist/longfellow-fountain.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 
@@ -50,4 +51,16 @@ test('the level pool, concrete coping and photographed spray fit the landscape b
   }
   assert.ok(total<2500);
   assert.ok(h>=Math.max(...longfellowBasinOutline.map(p=>raw(...p))));
+});
+
+test('the photographed planting sits on the dry north lawn outside the library and the public path',()=>{
+  const library=geo.buildings[57],northPath=geo.paths.find(p=>p.points.some(([x,z])=>x===-138.9&&z===141.8));
+  assert.ok(northPath);
+  for(const [x,z] of [longfellowUnderstory,...longfellowGroundcover]){
+    assert.ok(!longfellowBasinContains(x,z)&&!contains(library.poly,x,z));
+    assert.ok(northPath.points.slice(1).every((b,i)=>{
+      const [u,v]=foot(x,z,northPath.points[i],b);
+      return Math.hypot(x-u,z-v)>3;
+    }));
+  }
 });

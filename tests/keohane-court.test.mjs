@@ -4,9 +4,15 @@ import * as THREE from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
+import {addKeohaneDoor} from '../dist/keohane-door.js';
+import {keohaneDoor2,keohaneDoorPoint,keohaneDoorFront,keohanePlanter} from '../dist/keohane-door-site.js';
+import {nearestPortal} from '../dist/room-directory.js';
+import {roomBuildingById} from '../dist/room-buildings.js';
+import {crossesThreshold} from '../dist/walk-in.js';
+import {campusCollision} from '../dist/world.js';
 import {addSurveyWalls,addSurveyRoof} from '../dist/survey-roof.js';
-import {beginKeohaneCourt} from '../dist/keohane-court.js';
-import {keohaneBridges,keohanePoint,keohanePassage,keohaneStair,keohaneStairHeight,keohaneTreadHeight} from '../dist/keohane-walk.js';
+import {beginKeohaneCourt,createKeohaneFloor} from '../dist/keohane-court.js';
+import {keohaneBridges,keohanePoint,keohanePassage,keohaneStair} from '../dist/keohane-walk.js';
 
 const building=geo.buildings.find(b=>b.name==='Keohane Sports Center');
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -31,7 +37,7 @@ test('Keohane’s two distinct overhead links remain open only to a grounded per
 });
 
 test('Keohane’s measured walls have true line-of-sight openings, roof overhead and intact jambs',()=>{
-  const scene=new THREE.Scene(),surfaces=Object.fromEntries(['modernWall','trim','plainWindows','doors'].map(k=>[k,new Batch()]));
+  const scene=new THREE.Scene(),surfaces=Object.fromEntries(['modernWall','trim','plainWindows','doors','bricks','roofs'].map(k=>[k,new Batch()]));
   const finish=beginKeohaneCourt(building,ground,surfaces),roofs=new Batch();
   const prefix=[-5,0,0,0,-5,0,0,0,-5];surfaces.doors.pos.push(...prefix);
   surfaces.doors.col.push(...Array(9).fill(1));surfaces.doors.uv.push(...Array(6).fill(0));
@@ -57,11 +63,55 @@ test('Keohane’s measured walls have true line-of-sight openings, roof overhead
     assert.ok(Math.abs(up[0].point.y-bridge.ceiling)<.02);
     assert.ok(up.at(-1).point.y>bridge.ceiling+1.7);
   }
-  const {start,end,count}=keohaneStair,depth=(end-start)/count;
-  for(let i=0;i<count;i++){
-    const s=start+(i+.5)*depth,{x,z}=point(s),height=keohaneTreadHeight(ground,i,0);
-    assert.ok(Math.abs(keohaneStairHeight(ground,x,z)-height)<1e-7);
-    const tread=through(point(s,height+.2),point(s,height-.02));
-    assert.ok(Math.abs(tread[0].point.y-height)<.005,JSON.stringify([i,height,tread.map(v=>v.point.y)]));
+  const {steps,height}=createKeohaneFloor(ground,building.holes[0]);
+  for(const [a,b,c,d] of steps){
+    const mid=[a,b,c,d].reduce((sum,q)=>sum.add(new THREE.Vector3(...q)),new THREE.Vector3()).multiplyScalar(.25);
+    const top=height(mid.x,mid.z);
+    const tread=through(mid.clone().setY(top+.05),mid.clone().setY(top-.05));
+    assert.ok(tread.length&&Math.abs(tread[0].point.y-top)<.005);
   }
+});
+
+test('Keohane court stairs meet both landings at ordinary riser heights and the upper court stays continuous',()=>{
+  const {height}=createKeohaneFloor(ground,building.holes[0]);
+  const {start,end}=keohaneStair;
+  const at=(s,v)=>{
+    const {x,z}=point(s,0,v);
+    return Math.max(height(x,z)??-Infinity,ground(x,z));
+  };
+  for(const v of [-1.8,-.6,.5]){
+    for(let s=start-.4;s<end+.35;s+=.01){
+      assert.ok(Math.abs(at(s,v)-at(s+.01,v))<.20,`large riser at station ${s}, across ${v}`);
+    }
+    assert.ok(at(start-.1,v)-at(end+.1,v)>1.85);
+  }
+  for(let v=-4;v<.55;v+=.02){
+    assert.ok(Math.abs(at(17.3,v)-at(17.3,v+.02))<.04,`upper court seam at ${v}`);
+  }
+});
+
+test('Keohane door 2 leads to its photographed leaf while the separate access-map entry stays registered',()=>{
+  const {height}=createKeohaneFloor(ground,building.holes[0]);
+  const {canTraverse}=campusCollision(ground);
+  const {door,arrival}=keohaneDoor2;
+  const portal=nearestPortal(...arrival),accessible=roomBuildingById.get('keohane-sports-center');
+  assert.deepEqual(portal.door,door);
+  assert.deepEqual(nearestPortal(...accessible.arrival).door,accessible.door);
+  assert.ok(Math.abs(height(...door)-height(...arrival))<.12);
+  const atThreshold=keohaneDoorPoint(3,keohaneDoorFront+.31);
+  assert.ok(canTraverse(...arrival));
+  assert.ok(canTraverse(...atThreshold));
+  assert.ok(!canTraverse(...keohaneDoorPoint(3,keohaneDoorFront-.2)));
+  const planter=keohanePlanter.reduce(([x,z],[u,v])=>[x+u/4,z+v/4],[0,0]);
+  assert.ok(!canTraverse(...planter));
+  assert.ok(crossesThreshold(portal,{x:arrival[0],z:arrival[1]},{x:atThreshold[0],z:atThreshold[1],move:'ground'}));
+
+  const scene=new THREE.Scene();
+  const batches=Object.fromEntries(['bricks','trim','roofs','doors'].map(k=>[k,new Batch()]));
+  addKeohaneDoor(batches,(x,z)=>height(x,z)??ground(x,z));
+  const meshes=Object.values(batches).map(b=>b.mesh(scene));
+  const [dx,dz]=door, [ax,az]=arrival, y=height(dx,dz)+1.3;
+  const ray=new THREE.Raycaster(new THREE.Vector3(ax,y,az),new THREE.Vector3(dx-ax,0,dz-az).normalize());
+  const hit=ray.intersectObjects(meshes)[0];
+  assert.ok(hit&&Math.hypot(hit.point.x-dx,hit.point.z-dz)<.04);
 });

@@ -16,13 +16,17 @@ const ceilings={
   // 213.4 before the plaza vestibule and glazing base were modelled (4fedef5), which drew
   // 5.9 m² more floor that the walker is not yet given. The repair is footing under them.
   // Lowered from [2,219.3,2,3.8] when the merge of Codex's December 3 work into staging measured it.
-  'Collins Cinema / Davis Museum'                 :[1,219.3, 1,  2.3],
-  'Founders Hall / Green Hall'                    :[7, 15.5, 3, 12.7],
+  // Lowered again from 219.3 by the merge of Codex's playtest repairs (to af69c5f), which measured 217.7.
+  'Collins Cinema / Davis Museum'                 :[1,217.7, 1,  2.3],
+  // Lowered when the merge of Codex's playtest repairs (to af69c5f) into staging measured it.
+  'Founders Hall / Green Hall'                    :[5,  9.9, 2, 10.3],
   'Global Flora Conservatory'                     :[5,176.1, 2,  2.7],
-  'Homestead and Instead (historic)'              :[2,  7.9, 0,    0],
+  // Lowered when the merge of Codex's playtest repairs (to af69c5f) into staging measured it.
+  'Homestead and Instead (historic)'              :[1,  4.1, 0,    0],
   // 32.5 before the walks' joined ends: the mitred end of the walk at (-134, -25) lies over
   // 0.3 m² more of a floor the walk already crossed. The repair is the floor under that walk.
-  'Jewett Arts Center'                            :[8, 32.8, 0,    0],
+  // Lowered to 31.1 by the merge of Codex's playtest repairs (to af69c5f).
+  'Jewett Arts Center'                            :[8, 31.1, 0,    0],
   'Lulu Chow Wang Campus Center'                  :[1,  3.4, 0,    0],
   'Modular buildings'                             :[4, 53.2, 2, 26.1],
   'Pendleton East / Pendleton West'               :[1,  1.7, 3, 30.8],
@@ -31,7 +35,8 @@ const ceilings={
   'Ridgeway Apartments'                           :[1,    2, 0,    0],
   'Science Center'                                :[4,105.6, 2,  5.6],
   'Services Building'                             :[2, 11.4, 0,    0],
-  'Simpson Cottage · Wellesley Centers for Women / Vivian A. Kao ’04 Health and Counseling Center':[4,7.5,2,8.5],
+  // Lowered when the merge of Codex's playtest repairs (to af69c5f) into staging measured it.
+  'Simpson Cottage · Wellesley Centers for Women / Vivian A. Kao ’04 Health and Counseling Center':[3,3.1,1,1.5],
   'Waban House'                                   :[1,  1.7, 0,    0]
 };
 const {pieces}=drawnFloors(),measured=new Map();

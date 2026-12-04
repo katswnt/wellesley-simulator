@@ -30,6 +30,26 @@ test('Cheever House approach follows the adjacent lawn and driveway grade',()=>{
   }
 });
 
+test('Tower Court keeps the surveyed bank and two walkable treads above the water',()=>{
+  for(const [x,z] of [[-310,148],[-340,140],[-316,138]]){
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-sampleGrid(geo.dem,x,z))<.015,`dry bank at ${x}, ${z}`);
+  }
+  // The two trail centres stay at their own grades. At the lower station the
+  // tread joins the measured grades bracketing a narrow survey spike.
+  // Check the actual width of each tread across the hill.
+  for(const [x,z,nx,nz,half] of [[-301.05,144.93,-.102,.995,.9],[-302.96,154.37,-.245,.970,.6]]){
+    const expected=z<150?sampleGrid(geo.dem,x,z):sampleGrid(geo.dem,-306.4,153.5);
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-expected)<.18);
+    const across=terrain.groundHeight(x+nx*half,z+nz*half)-terrain.groundHeight(x-nx*half,z-nz*half);
+    assert.ok(Math.abs(across)/(2*half)<.06,`trail slopes across the hill at ${x}, ${z}`);
+  }
+  const water=terrain.waterSample,lake=water.lakes.find(l=>l.body.name==='Lake Waban');
+  assert.ok(terrain.groundHeight(-322,162)<lake.surface,'the shore meets the water');
+  const x=-322,z=166,distance=water.shoreAt(x,z,lake).distance;
+  assert.equal(water.waterBody(x,z),lake);
+  assert.ok(Math.abs(terrain.groundHeight(x,z)-water.bed(lake,x,z,distance))<.01);
+});
+
 test('the lake bed comes from the one function the swimmer uses',()=>{
   const lake=terrain.waterSample.lakes.find(l=>l.body.name==='Lake Waban');
   assert.ok(lake,'Lake Waban is one of the carved lakes');

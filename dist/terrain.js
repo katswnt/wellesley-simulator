@@ -1,10 +1,12 @@
+import {stoneDavisEntryBounds,stoneDavisTerrainCut} from './stone-davis-site.js';
 import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
 import {addHayAmphitheater} from './hay-amphitheater.js';
 import {iceMargin,iceCoverageShader} from './lake-ice.js';
 import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
+import {gradeTowerBankTrails} from './tower-court-bank.js';
 import {gradeClubBanks} from './college-club-site.js';
-import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
+import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { triangles } from './landscape-kit.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
@@ -222,8 +224,17 @@ export function carveGround(source,water) {
     const distance=Math.sqrt(near[i]);
     if(wet[i]>=0)heights[i]=water.bed(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);
     else {
-      const shore=lakes[nearest[i]].surface-.23+Math.max(0,distance-7)*.096;
-      heights[i]=T.MathUtils.lerp(shore,heights[i],smooth(9,24,distance));
+      const lake=lakes[nearest[i]],shore=lake.surface-.23+Math.max(0,distance-7)*.096;
+      let surveyWeight=smooth(9,shoreReach,distance);
+      // Below Tower Court the upper gravel walk and lower lake trail occupy
+      // separate benches in the 2 m survey. The broad shore blend cut through
+      // both. Keep the waterline join within a few metres of this bank.
+      const x=source.x+ix*step,z=source.z+iz*step;
+      if(lake.body.name==='Lake Waban'&&z>100&&z<211&&x>-385&&x< -230){
+        const along=smooth(-385,-365,x)*(1-smooth(-250,-230,x));
+        surveyWeight=T.MathUtils.lerp(surveyWeight,smooth(1,5,distance),along);
+      }
+      heights[i]=T.MathUtils.lerp(shore,heights[i],surveyWeight);
     }
   }
   return {grid:{x:source.x,z:source.z,cols,rows,step,heights},shore:near};
@@ -379,6 +390,8 @@ export function buildTerrain(scene,geo) {
   const waterAt=(x,z)=>waterSample.waterBody(x,z)?.body??null;
   const carved=carveGround(source,waterSample);
   grid=carved.grid;
+  smoothAlumnaeValley(grid,geo.paths);
+  gradeTowerBankTrails(grid,geo.paths);
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
@@ -426,7 +439,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -435,7 +448,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);

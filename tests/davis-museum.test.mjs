@@ -8,6 +8,9 @@ import {addDavisMuseum} from '../dist/davis-museum.js';
 import {davisDoorStation,davisFacade,davisPublicEntrance} from '../dist/davis-entry-site.js';
 import {davisIslandTrees,davisPavingLift,davisPlantingIsland,davisPlazaPaving,davisReturnGlass} from '../dist/davis-plaza-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
+import {addDavisAccessWalk,davisAccessPaving} from '../dist/davis-access-walk.js';
+import {createPavementSurface,roadLift} from '../dist/path-surface.js';
+import {campusCollision} from '../dist/world.js';
 
 function makeMuseum(ground=()=>42){
   const scene=new T.Scene(),walls={bricks:new Batch(),trim:new Batch(),roofs:new Batch()};
@@ -129,4 +132,34 @@ test('one public Davis threshold uses the proven Walk-in position beside Collins
   assert.ok(crossesThreshold(portal,state(davisDoorStation,1.55),state(davisDoorStation,1.25)));
   assert.ok(!crossesThreshold(portal,state(7.6,1.55),state(7.6,1.25)));
   assert.ok(!crossesThreshold(portal,state(9.83,1.55),state(9.83,1.25)));
+});
+
+test('Davis east sidewalk renders the same connected, grade-following strip used for footing',()=>{
+  const land=(x,z)=>42.55+(z+46)*.029+(x+124)*.007;
+  const batch=new Batch(),surface=createPavementSurface();
+  addDavisAccessWalk(batch,surface,land);
+  const mesh=batch.mesh(new T.Scene());
+  const {solid}=campusCollision(land);
+  const stations=[[-124.7,-44.56],[-125.2,-47.25],[-124.14,-50.85],[-122.6,-55.81],
+    [-121.05,-60.8],[-120.03,-64.3],[-120.22,-68.38],[-120.43,-71.15]];
+  assert.ok(davisPlazaPaving(...stations[0]),'the south tip overlaps the established plaza');
+  for(const [x,z] of stations){
+    assert.ok(davisAccessPaving(x,z),'within the map outline');
+    const footprint=surface.groundAt(x,z);
+    assert.ok(footprint>land(x,z),'no turf cutting through the sidewalk');
+    assert.ok(!solid(x,z,.38,footprint),'centerline clears the walls');
+    const sight=new T.Raycaster(new T.Vector3(x,footprint+2,z),new T.Vector3(0,-1,0));
+    assert.ok(Math.abs(sight.intersectObject(mesh)[0].point.y-footprint)<.0001,'render and footing agree');
+  }
+  const apronRun=[[-127.65,-41.12],[-127.14,-42.25],[-126.57,-43.45],[-126.04,-44.55],[-125.4,-45.8]];
+  let previousLift=roadLift;
+  for(const station of apronRun){
+    assert.ok(davisAccessPaving(...station)&&davisPlazaPaving(...station),'the two paved approaches overlap');
+    const lift=surface.groundAt(...station)-land(...station);
+    assert.ok(lift>=previousLift-.002&&lift-previousLift<.030,'support rises gradually within the plaza');
+    previousLift=lift;
+  }
+  assert.ok(Math.abs(surface.groundAt(...stations[0])-land(...stations[0])-davisPavingLift)<.003);
+  assert.ok(Math.abs(surface.groundAt(...stations.at(-1))-land(...stations.at(-1))-roadLift)<.006);
+  assert.equal(surface.groundAt(-119.7,-58),null,'does not cover the drive');
 });

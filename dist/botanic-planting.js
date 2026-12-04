@@ -1,3 +1,4 @@
+import {chapelDellMulch,chapelDellPlanting} from './chapel-dell-site.js';
 import * as T from './vendor/three.module.min.js';
 import {approachBeds,botanicBeds,mirrorPondCherry} from './botanic-beds.js';
 import {makeMirrorPondCherry} from './mirror-pond-cherry.js';
@@ -13,7 +14,7 @@ const palettes={
   herbs:[12,12,12,13,8,9,11], flowers:[8,8,9,9,10,11,12], pollinator:[8,8,10,10,9,11],
   conifers:[4,4,5,6,7,7],juniper:[6,6,7,4,5],westNeedles:[6,6,6,7],native:[0,0,1,13,13],
   hydrangea:[2,2,2,0],deutzia:[0,0,0,13],smoke:[3,3,3,0],holly:[0,0,0,1],
-  perennial:[10,10,11,12,13,8],rhododendron:[0,0,0,0,13],azalea:[0,0,0,3,13],wetland:[15,15,11,13]
+  perennial:[10,10,11,12,13,8],strappyLeaves:[11,11,12,13],rhododendron:[0,0,0,0,13],azalea:[0,0,0,3,13],wetland:[15,15,11,13]
 };
 // The tiles that die back each winter: the flower spikes, the herbs and ferns, and the reeds.
 // The shrubs and conifers keep their look all year.
@@ -98,7 +99,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     const conifer=kind==='conifers'||kind==='juniper'||kind==='westNeedles';
     // Each bed is sampled in square metres, independently of the camera.
     // Grasses and herbaceous perennials form drifts; woody plants are spaced further apart.
-    const density=westStair&&conifer?2.1:conifer?.36:['flowers','herbs','pollinator','perennial','wetland'].includes(kind)?3.2:1.12;
+    const density=westStair&&conifer?2.1:conifer?.36:['flowers','herbs','pollinator','perennial','wetland','strappyLeaves'].includes(kind)?3.2:1.12;
     const spots=[];
     for(let i=0;i<Math.ceil(area*density*2);i++){
       const a=rng()*Math.PI*2,r=Math.sqrt(rng()),u=rx*r*Math.cos(a),v=rz*r*Math.sin(a);
@@ -149,6 +150,19 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
         stones.quad(...high,c);
         for(let j=0;j<4;j++){const k=(j+1)%4;stones.quad(ground(...points[j],-.04),ground(...points[k],-.04),high[k],high[j],c);}
       }
+    }
+  }
+  const dellSoil=groups.get(chapelDellPlanting).soil;
+  for(const ring of chapelDellMulch){
+    const cx=ring.reduce((sum,p)=>sum+p[0],0)/ring.length;
+    const cz=ring.reduce((sum,p)=>sum+p[1],0)/ring.length;
+    const center=ground(cx,cz,.044);
+    for(let i=0;i<ring.length;i++){
+      const a=ring[i],b=ring[(i+1)%ring.length];
+      const a1=ground(...a,.038),b1=ground(...b,.038);
+      const half=p=>ground((p[0]+cx)/2,(p[1]+cz)/2,.043);
+      dellSoil.tri(center,half(a),half(b),'#61523e');
+      dellSoil.quad(half(a),a1,b1,half(b),i%3?'#665541':'#685946');
     }
   }
   for(const [name,b] of groups){

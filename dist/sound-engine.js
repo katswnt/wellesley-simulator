@@ -6,7 +6,9 @@
 // Sound is on, at the middle of the volume slider, unless the visitor has chosen otherwise: a
 // stored choice to turn it off, to mute it or to move the slider is kept from visit to visit.
 
-const keys={volume:'wellesley.volume',muted:'wellesley.muted',on:'wellesley.sound'};
+const keys={volume:'wellesley.volume',muted:'wellesley.muted',on:'wellesley.sound',birdActivity:'wellesley.birdActivity'};
+// The share of bird calls heard, from 0 (none) to 1 (every one the season brings).
+export const defaultBirdActivity=.30;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 // Where the slider sits for someone who has never moved it.
 export const defaultVolume=.5;
@@ -20,21 +22,26 @@ export const gainFor=volume=>(2*clamp(volume,0,1))**(5/3);
 
 function pageStore(){try{return globalThis.localStorage??null}catch{return null}}
 export function readSoundSettings(store=pageStore()){
-  let volume=defaultVolume,muted=false,on=true;
+  const fraction=(key,fallback)=>{
+    const saved=store?.getItem(key),n=saved==null||String(saved).trim()===''?NaN:Number(saved);
+    return Number.isFinite(n)?clamp(n,0,1):fallback;
+  };
+  let volume=defaultVolume,muted=false,on=true,birdActivity=defaultBirdActivity;
   try{
-    const saved=store?.getItem(keys.volume),number=saved==null||saved===''?NaN:Number(saved);
-    if(Number.isFinite(number))volume=clamp(number,0,1);
+    volume=fraction(keys.volume,volume);
     muted=store?.getItem(keys.muted)==='1';
     on=store?.getItem(keys.on)!=='0';
+    birdActivity=fraction(keys.birdActivity,birdActivity);
   }catch{}
-  return {volume,muted,on};
+  return {volume,muted,on,birdActivity};
 }
 
 // makeContext is called once, on the first click, tap or key press after sound is wanted,
 // because a browser only starts audio from one. store keeps the choices between visits.
 export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext??globalThis.webkitAudioContext)(),store=pageStore(),page=globalThis.document}={}){
-  let context=null,master=null,outdoors=null,veil=null,awake=false,heldForHiddenPage=false,shelter=null;
-  let {volume,muted,on:enabled}=readSoundSettings(store);
+  let context=null,master=null,outdoors=null,birdBus=null,veil=null,awake=false,heldForHiddenPage=false,shelter=null;
+  let {volume,muted,on:enabled,birdActivity}=readSoundSettings(store);
+  const birdGain=()=>enabled&&birdActivity>0?1:0;
   const level=()=>muted?0:gainFor(volume);
   const remember=(key,value)=>{try{store?.setItem(key,value)}catch{}};
   function unlock(){
@@ -79,7 +86,16 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
   // The visitor's own choice, which is kept. Turning sound on is a click, so it also starts the audio.
   function setEnabled(value){
     enabled=Boolean(value);remember(keys.on,enabled?'1':'0');
+    if(birdBus)birdBus.gain.value=birdGain();
     return wake();
+  }
+  function setBirdActivity(value){
+    const amount=Number(value);
+    if(!Number.isFinite(amount))return;
+    birdActivity=clamp(amount,0,1);
+    remember(keys.birdActivity,String(birdActivity));
+    // Zero also silences a phrase already playing or scheduled ahead.
+    if(birdBus)birdBus.gain.value=birdGain();
   }
   function setVolume(value){
     volume=clamp(Number(value)||0,0,1);remember(keys.volume,String(volume));
@@ -96,7 +112,15 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
     else if(heldForHiddenPage){heldForHiddenPage=false;context.resume?.();}
   }
   page?.addEventListener?.('visibilitychange',pageChanged);
-  return {unlock,wake,setEnabled,setVolume,setMuted,setShelter,
+  return {unlock,wake,setEnabled,setVolume,setBirdActivity,setMuted,setShelter,
+    get birdActivity(){return birdActivity;},
+    // Bird calls pass through a gain of their own, so the bird slider at zero stops them at once.
+    get birdOutput(){
+      if(context&&!birdBus){
+        birdBus=context.createGain();birdBus.gain.value=birdGain();birdBus.connect(outdoors);
+      }
+      return birdBus;
+    },
     get context(){return context},
     // Where a sound close to the listener connects, and where a sound of the open air does.
     get input(){return master},get outdoors(){return outdoors},get shelter(){return shelter},

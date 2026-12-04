@@ -1,3 +1,4 @@
+import {addChildrensCenterPorch} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
 import {addStudyEntry} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
@@ -11,8 +12,11 @@ import {addPlantYard,plantServiceWall} from './physical-plant-exterior.js';
 import {physicalPlantFootprint} from './physical-plant-site.js';
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
+import {addAlumnaeNorthPortico,alumnaeNorth,alumnaeNorthFloor} from './alumnae-north-portico.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
+import {addSchneiderEntry} from './schneider-entry-exterior.js';
+import {schneiderEntryStation} from './schneider-entry-site.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
@@ -85,8 +89,8 @@ function classical(f,batch,ground,top,kind){
   const spring=Math.min(top-.65,base+(harambee?4.6:4.3)),peak=spring+f.len*.19,offset=harambee?-1.28:-.61;
   f.rect(0,f.len,floor-.38,spring,white,offset);
   if(harambee){
-    // College's wide view shows a narrow diamond sash beside the door; its
-    // 2022 close photograph shows a white paneled door behind the stair. The
+    // College's 2018 reunion photograph shows matching diamond sashes on
+    // either side of the door; its 2022 close view shows the paneled door. The
     // exact stations and active entry are not established, so these are
     // visual details on the existing wall and do not move the mapped portal.
     const t=f.len/2,doorW=1.22,lo=floor+.04,head=lo+2.46,d=offset+.025;
@@ -94,7 +98,9 @@ function classical(f,batch,ground,top,kind){
     f.rect(t-doorW/2+.09,t+doorW/2-.09,lo+.15,head-.12,'#d6d2c3',d+.012);
     f.rect(t-doorW/2+.17,t+doorW/2-.17,lo+.24,head-.20,'#ebe8da',d+.023);
     f.rect(t-doorW*.34,t-doorW*.29,lo+1.00,lo+1.08,'#6e6658',d+.035);
+    f.rect(t-doorW/2+.08,t+doorW/2-.08,head+.06,head+.34,glass,d+.014);
     diamondSash(f,t-1.90,lo+.15,.62,2.10,white,d);
+    diamondSash(f,t+1.90,lo+.15,.62,2.10,white,d);
   }else {
     // The photographed doors are visual details; the mapped entry remains on the side.
     const t=f.len/2,d=offset+.025,lo=floor+.04;
@@ -250,6 +256,18 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
+  // July 2017 campus-side ground view shows an exposed gray foundation
+  // below the clapboards. Height is approximate; basement openings are
+  // omitted because foliage and perspective do not fix their stations.
+  if(edge===5){
+    const sections=Math.ceil(len/2);
+    for(let i=0;i<sections;i++){
+      const a=len*i/sections,b=len*(i+1)/sections;
+      const y=t=>{const p=f.p(t,0);return ground(p[0],p[2]);};
+      const ya=y(a),yb=y(b);
+      trim.quad(f.p(a,ya-.05,.055),f.p(b,yb-.05,.055),f.p(b,yb+.37,.055),f.p(a,ya+.37,.055),'#898982');
+    }
+  }
   const mansard=[3,4,5,6,7].includes(edge),cornice=55.60;
   const eave=s=>{const v=f.p(s,0);return topAt(v[0],v[2],base+5);};
   const sectionCount=Math.max(1,Math.ceil(len/2.3));
@@ -259,16 +277,20 @@ function fiskeWing(f,edge,ground,topAt,trim){
   const commonTop=Math.min(...tops,mansard?cornice:Infinity);
   let firstPartial=base+.25;
   while(firstPartial<commonTop-.03){f.rect(0,len,firstPartial,firstPartial+.023,'#bebfa9',.023);firstPartial+=.23;}
+  let corniceStart=0;
   for(let j=0;j<sectionCount;j++){
     const l=j*len/sectionCount,r=(j+1)*len/sectionCount;
     const hl=tops[j],hr=tops[j+1],wallTop=Math.min(hl,hr,mansard?cornice:Infinity);
     for(let h=firstPartial;h<wallTop-.03;h+=.23)
       f.rect(l,r,h,h+.023,'#bebfa9',.023);
-    if(!mansard||Math.min(hl,hr)<cornice+.20)continue;
+    if(!mansard||Math.min(hl,hr)<cornice+.20){corniceStart=r;continue;}
     trim.quad(f.p(l,cornice,.34),f.p(r,cornice,.34),f.p(r,hr,.035),f.p(l,hl,.035),'#b5a596');
     f.beam(l,hl,r,hr,.14,'#555a59',.082);
-    f.rect(l,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
-    f.rect(l,r,cornice-.055,cornice+.07,'#eff0df',.40);
+    // The two level strips can span adjoining sections of the same wall.
+    if(j+1===sectionCount||tops[j+2]<cornice+.20){
+      f.rect(corniceStart,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
+      f.rect(corniceStart,r,cornice-.055,cornice+.07,'#eff0df',.40);
+    }
     // Offset alternating shingle courses along the slope, following the
     // surveyed eaves at both ends even where a roof return crosses the face.
     for(let t=0;t<1;t+=.10){
@@ -590,26 +612,30 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const id=ids[(j+1)%ids.length],vertex=k=>[survey.v[k*3]/10,survey.v[k*3+1]/10,survey.v[k*3+2]/10];
       return [vertex(n),vertex(id)];
     }));
+    const northFace=kind==='alumnae'?faces[alumnaeNorth.face]:null;
+    const northLintel=northFace?alumnaeNorthFloor(northFace,ground)+alumnaeNorth.height:0;
     for(const [a,b] of shellSpans){
       const nearEdge=f=>{
         const q=f.p(f.len/2,0),dx=b[0]+a[0]-q[0]*2,dz=b[2]+a[2]-q[2]*2,p=f.p(0,0),n=f.p(0,0,1),ux=(q[0]-p[0])*2/f.len,uz=(q[2]-p[2])*2/f.len;
         return Math.abs(dx*(n[0]-p[0])+dz*(n[2]-p[2]))<.36&&Math.abs(dx*ux+dz*uz)<=f.len+.3;
       };
       if(portico>=0&&nearEdge(faces[portico]))continue;
-      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]);
-      const f=faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
+      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]),north=northFace&&nearEdge(northFace);
+      const f=north?northFace:faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
       const ta=(a[0]-origin[0])*ux+(a[2]-origin[2])*uz,tb=(b[0]-origin[0])*ux+(b[2]-origin[2])*uz;
       const splits=[0,1];
-      if(entry&&Math.abs(tb-ta)>.001)for(const edge of [garageEntry.start,garageEntry.end]){
+      const cut=entry?garageEntry:north?alumnaeNorth:null;
+      if(cut&&Math.abs(tb-ta)>.001)for(const edge of [cut.start,cut.end]){
         const u=(edge-ta)/(tb-ta);if(u>0&&u<1)splits.push(u);
       }
       splits.sort((u,v)=>u-v);
       for(let i=1;i<splits.length;i++){
         const interpolate=u=>a.map((value,j)=>value+(b[j]-value)*u),p=interpolate(splits[i-1]),q=interpolate(splits[i]);
         const midpoint=(ta+tb)*.5+(splits[i-1]+splits[i]-1)*(tb-ta)*.5;
-        const open=entry&&midpoint>=garageEntry.start&&midpoint<=garageEntry.end;
-        const lowP=[p[0],open?garageEntry.lintel:ground(p[0],p[2])-.19,p[2]];
-        const lowQ=[q[0],open?garageEntry.lintel:ground(q[0],q[2])-.19,q[2]];
+        const open=cut&&midpoint>=cut.start&&midpoint<=cut.end;
+        const lintel=entry?garageEntry.lintel:northLintel;
+        const lowP=[p[0],open?(north?Math.min(lintel,p[1]):lintel):ground(p[0],p[2])-.19,p[2]];
+        const lowQ=[q[0],open?(north?Math.min(lintel,q[1]):lintel):ground(q[0],q[2])-.19,q[2]];
         const len=Math.hypot(p[0]-q[0],p[2]-q[2]);
         wall.quad(lowP,lowQ,q,p,color,[[0,0],[len/3.5,0],[len/3.5,(q[1]-lowQ[1])/3.5],[0,(p[1]-lowP[1])/3.5]]);
       }
@@ -617,6 +643,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
+      if(kind==='children'&&(i===22||i===23))continue;
       if(kind==='plant'&&plantServiceWall(f,i,ground,eaves,trim))continue;
       if(kind==='continuing'){
         const rect=(_batch,l,r,lo,hi,tone,d)=>f.rect(l,r,lo,hi,tone,d);
@@ -632,6 +659,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         continue;
       }
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
+      if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
@@ -641,6 +669,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
         const x=(n+.5)*len/count;
         if(kind==='plant'&&i===3&&x<14)continue;
+        if(kind==='music'&&i===7&&j===0&&Math.abs(x-schneiderEntryStation)<2.95)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
@@ -648,6 +677,9 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
         if(h>.55)sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
       }
+    }
+    if(kind==='children'){
+      addChildrensCenterPorch(trim,ground);
     }
     if(kind==='plant')addPlantYard(bricks,trim,ground);
     if(kind==='garage')garagePocket(trim,ground);
@@ -660,6 +692,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
+      addSchneiderEntry(faces[7],trim,ground);
     }
     if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;

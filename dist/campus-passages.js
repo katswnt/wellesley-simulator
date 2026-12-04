@@ -138,7 +138,7 @@ export const porches=[
   {name:'Harambee House portico',a:[-95.1,263.4],b:[-101.8,260.8],l:.35,r:6.84,depth:.93,soffit:39.9,posts:[.50,2.57,4.63,6.69],post:.30},
   {name:'Weaver House porch',a:[260.2,281.4],b:[267.1,281.5],l:2.08,r:4.68,depth:1.27,soffit:45.8,deck:[1.65,5.11,-.22,2.92,.17]},
   {name:'Shakespeare House west porch',a:[-205.84,-16.32],b:[-209.52,-13.80],l:.45,r:2.45,depth:1.20,soffit:42.98,deck:[-.07,4.53,-.15,1.63,.21]},
-  {name:'Shakespeare House east porch',a:[-196.37,-22.75],b:[-199.60,-20.54],l:.45,r:3.46,depth:1.25,soffit:43.01,deck:[-.07,3.98,-.15,1.68,.21]}
+  {name:'Shakespeare House east porch',a:[-196.37,-22.75],b:[-199.60,-20.54],l:.45,r:3.46,depth:1.25,soffit:43.01}
 ].map(p=>{
   const dx=p.b[0]-p.a[0],dz=p.b[1]-p.a[1],len=Math.hypot(dx,dz);
   return {...p,ux:dx/len,uz:dz/len,mid:[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2],reach:len/2+3.5};
