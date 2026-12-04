@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov wss://campus-visitors.katswint.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
 <meta name="description" content="Explore Wellesley College in 3D, on foot or by bicycle from Galen Stone Tower to Lake Waban. Building interiors are coming soon.">
 <link rel="canonical" href="https://wellesleysimulator.katswint.com/">
 <meta property="og:site_name" content="Wellesley Simulator">
@@ -61,6 +61,7 @@
         <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="windStatus" aria-hidden="true">On</span></button>
         <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
         <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
+        <button id="visitorsMenu" type="button" aria-pressed="true" hidden>Other visitors <span id="visitorsStatus" aria-hidden="true">On</span></button>
         <button id="settings" type="button">Explorer settings</button>
         <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
