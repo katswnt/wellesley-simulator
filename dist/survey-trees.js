@@ -127,7 +127,10 @@ export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrow
   // leaf-off orthophoto show an evergreen at this measured east-lawn crown.
   // Its genus is unrecorded. A field inventory observation takes precedence.
   const westLodgeEvergreen=!taxon&&x===-608.2&&z===-281.2;
-  const appearance=westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper,evergreenHere),{form,colors}=appearance;
+  // The College photo shows broad leaves on the bay-side stem and the
+  // Wellesley News photo shows the same stem bare. Its species is unrecorded.
+  const shaferBayDeciduous=!taxon&&x===-150.8&&z===-206.2;
+  const appearance=westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper,evergreenHere&&!shaferBayDeciduous),{form,colors}=appearance;
   const hash=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453);
   const seed=hash%1,tint=colors[Math.floor(seed*colors.length)];
   const conifer=form==='spire'||form==='pine',birch=taxon.startsWith('Betula ');

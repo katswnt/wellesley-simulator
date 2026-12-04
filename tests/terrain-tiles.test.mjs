@@ -18,6 +18,18 @@ test('a walker stands on the survey itself, away from water',()=>{
   }
 });
 
+test('Cheever House approach follows the adjacent lawn and driveway grade',()=>{
+  const west=terrain.groundHeight(156,1044),east=terrain.groundHeight(166,1044);
+  for(const x of [158,160,162,164]){
+    const y=terrain.groundHeight(x,1044);
+    assert.ok(y>=west&&y<=east);
+  }
+  assert.ok(sampleGrid(geo.dem,160,1044)-terrain.groundHeight(160,1044)>1);
+  for(const [x,z] of [[156,1044],[166,1044],[160,1040],[160,1050],[176,1066]]){
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-sampleGrid(geo.dem,x,z))<1e-4);
+  }
+});
+
 test('the lake bed comes from the one function the swimmer uses',()=>{
   const lake=terrain.waterSample.lakes.find(l=>l.body.name==='Lake Waban');
   assert.ok(lake,'Lake Waban is one of the carved lakes');

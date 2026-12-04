@@ -42,6 +42,14 @@ function sash(f,x,y,w,h,frame=limestone,d=.09,cols=2,rows=2){
   for(let i=1;i<cols;i++){const a=l+i*w/cols;f.rect(a-.027,a+.027,y,y+h,frame,d+.023);}
   for(let j=1;j<rows;j++){const a=y+j*h/rows;f.rect(l,r,a-.025,a+.025,frame,d+.024);}
 }
+function diamondSash(f,x,y,w,h,frame,d){
+  f.rect(x-w/2-.08,x+w/2+.08,y-.08,y+h+.08,frame,d);
+  f.rect(x-w/2,x+w/2,y,y+h,glass,d+.014);
+  for(let k=-4;k<=8;k++)for(const slope of [-1,1]){
+    const b=k*.31,loX=Math.max(-w/2,slope>0?-b:(b-h)),hiX=Math.min(w/2,slope>0?h-b:b);
+    if(hiX>loX)f.beam(x+loX,y+slope*loX+b,x+hiX,y+slope*hiX+b,.025,frame,d+.027);
+  }
+}
 function ring(batch,f,x,d,y0,y1,r0,r1,tone,n=12){
   const p=(i,y,r)=>f.p(x+r*Math.cos(i*2*Math.PI/n),y,d+r*Math.sin(i*2*Math.PI/n));
   for(let i=0;i<n;i++)batch.quad(p(i,y0,r0),p(i+1,y0,r0),p(i+1,y1,r1),p(i,y1,r1),tone);
@@ -73,7 +81,18 @@ function classical(f,batch,ground,top,kind){
   const floor=harambee?harambeeDeckBase(ground)+harambeeDeckRise:base;
   const spring=Math.min(top-.65,base+(harambee?4.6:4.3)),peak=spring+f.len*.19,offset=harambee?-1.28:-.61;
   f.rect(0,f.len,floor-.38,spring,white,offset);
-  sash(f,f.len/2,floor+.04,1.45,2.46,white,offset+.015,2,3);
+  if(harambee){
+    // College's wide view shows a narrow diamond sash beside the door; its
+    // 2022 close photograph shows a white paneled door behind the stair. The
+    // exact stations and active entry are not established, so these are
+    // visual details on the existing wall and do not move the mapped portal.
+    const t=f.len/2,doorW=1.22,lo=floor+.04,head=lo+2.46,d=offset+.025;
+    f.rect(t-doorW/2-.10,t+doorW/2+.10,lo,head,white,d);
+    f.rect(t-doorW/2+.09,t+doorW/2-.09,lo+.15,head-.12,'#d6d2c3',d+.012);
+    f.rect(t-doorW/2+.17,t+doorW/2-.17,lo+.24,head-.20,'#ebe8da',d+.023);
+    f.rect(t-doorW*.34,t-doorW*.29,lo+1.00,lo+1.08,'#6e6658',d+.035);
+    diamondSash(f,t-1.90,lo+.15,.62,2.10,white,d);
+  }else sash(f,f.len/2,floor+.04,1.45,2.46,white,offset+.015,2,3);
   for(let j=0;j<n;j++){
     const u=n===2?(j?.72:.28):.07+j*.86/3,x=f.len*u,r=kind==='harambee'?.21:.25;
     ring(batch,f,x,.03,floor,spring-.20,r,r*.78,white);
@@ -511,6 +530,12 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
+      if(kind==='harambee'&&i===2){
+        // The College ground view shows the same tall patterned sash on the
+        // visible right wing. Its exact station is estimated at mid-wall.
+        diamondSash(f,len/2,harambeeDeckBase(ground)+harambeeDeckRise+.19,.62,2.10,'#ebe8da',.09);
+        continue;
+      }
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);

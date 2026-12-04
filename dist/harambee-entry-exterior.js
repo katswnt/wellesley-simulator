@@ -56,7 +56,9 @@ export function addHarambeeEntry(batch,ground){
       const x=l+(r-l)*i/2,xx=l+(r-l)*(i+1)/2,d=a+(b-a)*j/3,dd=a+(b-a)*(j+1)/3;
       batch.quad(terrain(x,d),terrain(xx,d),terrain(xx,dd),terrain(x,dd),'#6e5841');
     }
-    for(let i=0;i<9;i++){
+    // Broad-leaved plants fill the existing beds in the College photograph;
+    // their individual positions and species remain illustrative.
+    for(let i=0;i<17;i++){
       const t=l+.21+random()*(r-l-.42),d=a+.22+random()*(b-a-.44),y=land(t,d)+.04;
       for(let j=0;j<5;j++){
         const angle=j*2*Math.PI/5+random()*.48,ux=Math.cos(angle),uz=Math.sin(angle);

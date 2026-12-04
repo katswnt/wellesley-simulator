@@ -1,13 +1,15 @@
+import {peacePlazaDoor,peacePlazaArrival} from './houghton-peace-plaza.js';
 import {golfEntrance} from './golf-porch-site.js';
 import {kaoLobby} from './kao-site.js';
 import {slaterDoor,slaterArrival} from './slater-entry-site.js';
+import {continuingEducationDoor,continuingEducationArrival} from './continuing-education-site.js';
 import {ridgewayDoor,ridgewayArrival} from './ridgeway-entry-site.js';
 
 // Entries reviewed against College and Town maps, with walkable virtual approaches.
 // Coordinates describe the simulation. Unnamed source footprints retain their map index.
 export const additionalBuildings=[
   ["alumnae-hall","Diana Chapman Walsh Alumnae Hall",44,[-377.15,-164.56],[-353.95,-156.3],[-350.85,-155.51],"diana-chapman-walsh-alumnae-hall","Wheelchair access 34"],
-  ["houghton-chapel","Houghton Memorial Chapel",65,[77.7,190.94],[61.42,197.65],[58.41,196.59],"houghton-chapel-and-multifaith-center","Wheelchair access 23"],
+  ["houghton-chapel","Houghton Memorial Chapel",65,[77.7,190.94],peacePlazaDoor,peacePlazaArrival,"houghton-chapel-and-multifaith-center","Wheelchair access 23"],
   ["keohane-sports-center","Keohane Sports Center",53,[-501.37,-254.0],[-485.98,-241.2],[-485.59,-238.02],"keohane-sports-center","Wheelchair access 30"],
   ["butler-boathouse","Butler Boathouse",56,[-404.46,69.14],[-393.97,68.62],[-390.80,68.21],"boathouse",null],
   ["harambee-house","Harambee House",62,[-95.6,255.05],[-90.5,250.5],[-89.33,247.52],"harambee-house","Wheelchair access 3"],
@@ -19,7 +21,7 @@ export const additionalBuildings=[
   ["billings-hall","Billings Hall",64,[25.41,216.71],[23.14,210.54],[24.2,207.52],"billings","Wheelchair access 22"],
   ["schneider-center","Schneider Center",64,[11.17,236.01],[0.47,246.43],[-2.55,245.37],"schneider","Wheelchair access 45"],
   ["davis-garage","Davis Parking Facility",38,[-355.2,-263.7],[-333.0,-248.93],[-332.4,-245.78],"davis-parking-facility","Wheelchair access 21"],
-  ["continuing-education","Continuing Education",60,[-96.06,291.49],[-88.95,295.05],[-87.42,297.86],"continuing-education","Wheelchair access 4"],
+  ["continuing-education","Continuing Education",60,[-96.06,291.49],continuingEducationDoor,continuingEducationArrival,"continuing-education","Wheelchair access 4"],
   ["physical-plant","Physical Plant",45,[-231.6,-90.06],[-258.77,-78.17],[-260.28,-75.35],"physical-plant-building",null],
   ["services-building","Services Building",54,[-716.66,-235.49],[-720.42,-207.55],[-719.76,-204.42],"service-building",null],
   ["distribution-center","Distribution Center",55,[-713.33,-173.58],[-725.02,-193.19],[-725.79,-196.3],"distribution-center","Wheelchair access 26"],

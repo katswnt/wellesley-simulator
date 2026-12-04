@@ -13,7 +13,7 @@ import {continuingEducationPoint,continuingEducationStations} from '../dist/cont
 test('the photographed front porch projects from Continuing Education’s mapped door',()=>{
   const building=geo.buildings[60],entry=roomBuildingById.get('continuing-education');
   assert.equal(entry.footprint,60);
-  const a=building.poly[4],b=building.poly[5],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const a=building.poly[6],b=building.poly[7],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
   const local=([x,,z])=>[(x-a[0])*ux+(z-a[1])*uz,(x-a[0])*uz-(z-a[1])*ux];
   assert.ok(Math.abs(local([entry.door[0],0,entry.door[1]])[0]-length/2)<.05);
@@ -21,7 +21,7 @@ test('the photographed front porch projects from Continuing Education’s mapped
   const ground=(x,z)=>sampleGrid(geo.dem,x,z);
   assert.equal(createCampusPublicExteriors(geo,ground,{trim,bricks,roofs},new T.Scene())(building),true);
   const points=[];for(let i=0;i<trim.pos.length;i+=3)points.push(trim.pos.slice(i,i+3));
-  // The porch floor stands 9 cm above the surveyed ground at the middle of the door edge.
+  // The porch floor stands 19 cm above the surveyed ground at the middle of the door edge.
   const grade=ground((a[0]+b[0])/2,(a[1]+b[1])/2);
   const porch=points.map(p=>[...local(p),p[1]]).filter(([s,d,y])=>s>=-.2&&s<=length+.2&&d>=1.5&&y>grade-.3&&y<42);
   assert.ok(porch.length>200,'columns, landing and fascia occupy the actual door edge');
@@ -31,7 +31,7 @@ test('the photographed front porch projects from Continuing Education’s mapped
 });
 
 test('both walking renderers leave the centered porch open and stop at its posts',t=>{
-  const ground=(x,z)=>sampleGrid(geo.dem,x,z),rules=campusCollision(ground),length=Math.hypot(5.7,3.1);
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),rules=campusCollision(ground),length=Math.hypot(4.1,2.2);
   const center=continuingEducationPoint(length/2,.75),post=continuingEducationPoint(continuingEducationStations(length)[1],1.55);
   assert.ok(rules.canTraverse(...center,rules.hAt(...center)));
   assert.equal(rules.canTraverse(...post,rules.hAt(...post)),false);
