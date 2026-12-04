@@ -195,7 +195,7 @@ export const weatherLimits={
   rain:{flatness:[0,.2],centre:[500,3200],above6k:[0,.06],crestDb:[17,60]},
   // In a light rain most of the time is the silence between single drops; in a heavy one they run together.
   lightRain:{gaps:[.5,1],crestDb:[24,60]},
-  heavyRain:{gaps:[0,.2]}
+  heavyRain:{gaps:[0,.1]}
 };
 // Twenty seconds of each of these is rendered and held to the limits named. weather is what
 // the campus clock would report (a wind in km/h, a kind, the words of the report), place is
