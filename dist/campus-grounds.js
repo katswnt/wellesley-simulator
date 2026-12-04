@@ -458,5 +458,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,wind:foliage.wind};
+  return {surface,paths,pathGrid,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,setBankWeather:updateGardens.setBankWeather,wind:foliage.wind};
 }

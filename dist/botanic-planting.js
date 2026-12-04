@@ -32,6 +32,25 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
   const material=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide,alphaTest:.37,vertexColors:true});
   material.alphaToCoverage=true;
   const tint=new T.Color();
+  // Local to this bank: the same alpha-cutout sprays darken in winter and
+  // receive light snow only when the ground weather says snow has settled.
+  const bankWinter={value:0},bankSnow={value:0};
+  const bankMaterial=material.clone();
+  bankMaterial.onBeforeCompile=shader=>{
+    shader.uniforms.bankWinter=bankWinter;shader.uniforms.bankSnow=bankSnow;
+    shader.fragmentShader='uniform float bankWinter; uniform float bankSnow;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+      vec4 sampledDiffuseColor=texture2D(map,vMapUv);
+      float shade=dot(sampledDiffuseColor.rgb,vec3(.299,.587,.114));
+      sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb,vec3(shade)*vec3(.72,.76,.70),bankWinter*.86);
+      float cap=smoothstep(.22,.70,fract(vMapUv.y*4.0))*bankSnow*bankWinter;
+      sampledDiffuseColor.rgb=mix(sampledDiffuseColor.rgb,vec3(.88,.91,.88),cap*.95*(.58+.42*shade));
+      diffuseColor*=sampledDiffuseColor;
+    #endif`);
+  };
+  bankMaterial.customProgramCacheKey=()=> 'tower-bank-snow-v1';
+  bankMaterial.userData.bankWinter=bankWinter;bankMaterial.userData.bankSnow=bankSnow;
+
   function vertex(batch,p,uv,color){batch.pos.push(...p);batch.uv.push(...uv);batch.col.push(color.r,color.g,color.b);}
   function spray(batch,x,y,z,w,h,angle,tile,brightness){
     const dx=Math.cos(angle)*w/2,dz=Math.sin(angle)*w/2,lean=(rng()-.5)*w*.11;
@@ -113,7 +132,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     const normals=new Float32Array(b.pos.length);
     for(let i=0;i<normals.length;i+=3)normals[i+1]=1;
     geom.setAttribute('normal',new T.BufferAttribute(normals,3));geom.computeBoundingSphere();
-    const mesh=new T.Mesh(geom,material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
+    const mesh=new T.Mesh(geom,name==='Tower lake bank'?bankMaterial:material);mesh.name=(approachBeds.some(bed=>bed.collection===name)?'Approach planting · ':'Garden planting · ')+name;mesh.userData.plantCount=b.plants;
     scene.add(mesh);
     const cover=[mesh,b.soil.mesh(scene),b.stones.mesh(scene)].filter(Boolean);
     // The collection is one visibility unit. Keep its own surface batches out
@@ -129,15 +148,18 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       if(season!==null)cherry.userData.setSeason(season);
     }
     if(cherry)cherry.visible=showCherry;
-    for(const {cover,ball} of tiles){
+    for(const tile of tiles){
+      const {cover,ball}=tile;
       const shown=(x-ball.center.x)**2+(z-ball.center.z)**2<(ball.radius+range)**2;
       for(const part of cover)part.visible=shown;
+
       if(shown)loadAtlas();
     }
   };
   // The weeping cherry flowers, turns and goes bare with the year (0 to 1).
   update.setSeason=progress=>{
     season=progress;cherry?.userData.setSeason(progress);
+    bankWinter.value=progress<.20||progress>=.92?1:0;
     const flowering=progress>=.37&&progress<.67;
     if(flowering===flowersVisible)return;
     // Atlas tiles 0 and 2 have the same size: leafy and flowering broadleaf sprays.
@@ -147,5 +169,6 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     }
     flowersVisible=flowering;
   };
+  update.setBankWeather=ground=>{bankSnow.value=ground==='snow'||ground==='after-snow'?1:0;};
   return update;
 }

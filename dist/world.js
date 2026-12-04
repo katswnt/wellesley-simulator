@@ -332,6 +332,7 @@ export function createWorld(container, context) {
     }else sky.uniforms.moonDir.value.set(0,-1,0);
     const weather=conditions.weather;
     const weatherGround=weather?.ground??weather?.kind??null;
+    grounds.setBankWeather?.(weatherGround);
     precipitation.set(weather?.kind??null,weatherGround);
     // Snow bounces pale skylight back onto the paths and lower branches.
     if(time==='day'&&(weatherGround==='snow'||weatherGround==='after-snow')){
