@@ -246,7 +246,7 @@ test('the room is joined only when configured, from a page it would let in, and 
   assert.match(app,/const visitorsRoom=visitorsAddress&&\(location\.protocol==='https:'\|\|!visitorsAddress\.startsWith\('wss:'\)\)/,'a secure room is joined only from a secure page');
   assert.match(app,/if\(!visitorsRoom\|\|fallback/);
   assert.match(app,/\$\('visitorsMenu'\)\.hidden=!visitorsRoom/);
-  assert.match(html,/<button id="visitorsMenu" type="button" aria-pressed="true" hidden>Other visitors/);
+  assert.match(html,/<button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors/);
   // The room's address is the one connection this feature adds, in both copies of the policy.
   const header=JSON.parse(policy).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;
   const meta=html.match(/http-equiv="Content-Security-Policy" content="([^"]*)"/)[1];

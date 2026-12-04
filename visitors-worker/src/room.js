@@ -32,7 +32,11 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
   open(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===OPEN);}
   // The sockets still open, less any whose visitor is on the way out.
   here(){return this.open().filter(ws=>!ws.deserializeAttachment()?.gone);}
-  broadcast(text,except){for(const ws of this.open())if(ws!==except)try{ws.send(text);}catch{}}
+  // `newer` sends only to pages that said on joining they speak protocol 2 or later: a page from
+  // before names and waves is never sent either.
+  broadcast(text,except,newer=false){
+    for(const ws of this.open())if(ws!==except&&(!newer||ws.deserializeAttachment()?.v>=2))try{ws.send(text);}catch{}
+  }
   persist(){this.ctx.storage.kv.put('budget',{day:this.day,used:this.used});}
   // Counts one request against the day, and tells everyone when the pace changes.
   count(){
@@ -45,25 +49,29 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
   }
   async fetch(request){
     const [client,server]=Object.values(new WebSocketPair());
-    if(!this.join(server)){
+    // A page that speaks the newer protocol says so in the address (…/room?v=2). Silence means an older page.
+    const version=Number(new URL(request.url).searchParams.get('v'))>=2?2:1;
+    if(!this.join(server,version)){
       // Over the cap the socket is opened only to say so, then closed: the page waits a long while before trying again.
       server.accept();server.close(4001,'full');
     }
     return new Response(null,{status:101,webSocket:client});
   }
   // Returns false when the room is full.
-  join(ws){
+  join(ws,version=1){
     this.count();
     const here=this.open();
     if(here.length>=roomCap)return false;
     const id=newId();
     this.ctx.acceptWebSocket(ws);
-    ws.serializeAttachment({id,s:null,c:0,k:null,t:null,n:null,w:null,nt:null});
+    ws.serializeAttachment({id,s:null,c:0,k:null,t:null,v:version,n:null,w:null,nt:null});
     const present=here.map(other=>other.deserializeAttachment()).filter(a=>a&&!a.gone);
     const others=present.filter(a=>a.s).map(a=>({id:a.id,s:a.s}));
     // A newcomer learns the names of everybody already here, standing or not yet seen.
-    const names=present.filter(a=>a.n).map(a=>[a.id,a.n]);
-    ws.send(JSON.stringify({t:'hi',id,n:here.length+1,ms:this.pace,v:protocolVersion,others,names}));
+    // An older page is greeted exactly as before.
+    const hello={t:'hi',id,n:here.length+1,ms:this.pace,others};
+    if(version>=2)Object.assign(hello,{v:protocolVersion,names:present.filter(a=>a.n).map(a=>[a.id,a.n])});
+    ws.send(JSON.stringify(hello));
     this.headCount(ws);
     return true;
   }
@@ -97,14 +105,14 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
       // A wave carries nothing; the room says only who waved, and only to the others.
       if(now-(a.w??-Infinity)<waveGap){ws.serializeAttachment(a);return;}
       a.w=now;ws.serializeAttachment(a);
-      this.broadcast('{"t":"w","id":"'+a.id+'"}',ws);
+      this.broadcast('{"t":"w","id":"'+a.id+'"}',ws,true);
     }else{
       // A name too soon after the last is ignored. One that breaks the rules leaves its visitor unnamed.
       if(now-(a.nt??-Infinity)<nameGap){ws.serializeAttachment(a);return;}
       a.nt=now;
       const changed=a.n!==read.v;
       a.n=read.v;ws.serializeAttachment(a);
-      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:read.v}),ws);
+      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:read.v}),ws,true);
     }
   }
   drop(ws,a=ws.deserializeAttachment()){

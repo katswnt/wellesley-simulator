@@ -51,7 +51,8 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
     const wait=resumeAt-Date.now();
     if(wait>0){timer=later(connect,wait);return;}
     if(status!=='retrying'&&status!=='full')setStatus('connecting');
-    try{ws=open(address);}catch{ws=null;setStatus('retrying');schedule(backoff);backoff=Math.min(backoff*2,30*minute);return;}
+    // ?v=2 tells the room this page understands names and waves; an older room ignores it.
+    try{ws=open(address+(address.includes('?')?'&':'?')+'v='+protocolVersion);}catch{ws=null;setStatus('retrying');schedule(backoff);backoff=Math.min(backoff*2,30*minute);return;}
     stats.connections++;openedAt=clock();
     version=1;roomName=null;nameAt=-Infinity;waveAt=-Infinity;
     const socket=ws;

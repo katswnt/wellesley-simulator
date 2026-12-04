@@ -36,7 +36,7 @@ function remember(key, value) {
   try { localStorage.setItem(key,value); } catch {}
 }
 
-export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keysHost} = {}) {
+export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopKey, keysHost} = {}) {
   const {camera, renderer, groundHeight} = world;
   const canvas = renderer.domElement;
   const parkour = createParkour(world);
@@ -250,6 +250,13 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keys
     jumpVelocity = velocity.y;
     notify(); return true;
   }
+  // A wave lasts two seconds. onWave decides whether it may start (the room takes one every two
+  // seconds) and passes it on to the others; with no room the explorer simply waves.
+  let waveLeft=0;
+  function wave() {
+    if (screen!=='play' || waveLeft>0 || onWave?.()===false) return false;
+    waveLeft=2;return true;
+  }
   function jump() {
     if (screen !== 'play') return;
     if(waterState.swimming){
@@ -308,6 +315,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keys
     if (code===b.jump) jump();
     if (code===b.bike) toggleBike();
     if (code===b.drop) dropLedge();
+    if (code===b.wave) wave();
     if (code===b.view) setCamera(cameraModes[(cameraModes.indexOf(cameraMode)+1)%cameraModes.length]);
   },{signal});
   window.addEventListener('keyup', e => {held.delete(normalKey(e.code));},{signal});
@@ -427,8 +435,10 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keys
         facing+=angleDelta(facing,Math.atan2(velocity.x,velocity.z))*blend(15,dt);
     }
     const speed=Math.hypot(velocity.x,velocity.z);
+    waveLeft=Math.max(0,waveLeft-dt);
     avatar.animate(dt,{pos,facing,speed,vy:jumpVelocity,airborne,hold:parkour.mode,amount:parkour.progress||0,
-      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,calm:Boolean(calm?.matches)});
+      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,calm:Boolean(calm?.matches),
+      wave:waveLeft>0?1-waveLeft/2:undefined});
     waterTrail.update(pos,facing,speed,waterState,dt);
     moveCamera(false,dt);
     underwater.update(elapsed);
@@ -436,7 +446,10 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keys
   }
   refreshVisibility();
   return {
-    update, teleport, toggleBike, jump, setCamera, setAppearance, dropLedge,
+    update, teleport, toggleBike, jump, wave, setCamera, setAppearance, dropLedge,
+    // Whether the explorer could stand at x, z: on walkable ground, out of the water and clear of walls.
+    spotFree(x,z) {return !waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)&&Math.abs(parkour.support(x,z,pos.y+.6)-pos.y)<.6;},
+    get waving() {return waveLeft>0;},
     getMovementSettings, setBinding, setAbility, resetMovementSettings,
     get cameraMode() {return cameraMode;},
     get appearance() {return avatar.outfit;},

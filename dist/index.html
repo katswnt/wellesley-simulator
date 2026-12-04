@@ -9,6 +9,7 @@
 <meta property="og:url" content="https://wellesleysimulator.katswint.com/"><meta property="og:image" content="https://wellesleysimulator.katswint.com/assets/title-campus.webp"><link rel="preload" href="./assets/baskervville.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./assets/crest.svg"><link rel="stylesheet" href="./styles.css"></head>
 <body data-screen="title">
 <div id="loadBar" role="progressbar" aria-label="Loading the campus"><i></i></div>
+<p id="visitorsLive" class="visually-hidden" aria-live="polite"></p>
 <p id="loadHint">The campus is taking a long time to load. Check your connection, then reload the page.</p>
 <div id="trouble" role="alert" hidden><p id="troubleText"></p><button id="troubleReload" type="button">Reload</button></div>
 <section id="title" class="reel" aria-labelledby="sim-name">
@@ -61,7 +62,13 @@
         <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="soundStatus" aria-hidden="true">On</span></button>
         <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
         <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
-        <button id="visitorsMenu" type="button" aria-pressed="true" hidden>Other visitors <span id="visitorsStatus" aria-hidden="true">On</span></button>
+        <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
+        <span id="nameRow" class="name-row" hidden>
+          <label for="visitorName">Your name on campus</label>
+          <span class="name-field"><input id="visitorName" name="nickname" type="text" autocomplete="nickname" spellcheck="false" autocapitalize="words" maxlength="16" enterkeyhint="done" placeholder="Optional, e.g. Kat…" aria-describedby="visitorNameNote"><button id="visitorNameSave" type="button">Save</button></span>
+          <span id="visitorNameNote" class="name-note" aria-live="polite">Others nearby see it over your explorer. It is kept only in this browser.</span>
+        </span>
+        <button id="namesMenu" type="button" aria-pressed="true" hidden>Show names <span id="namesStatus" aria-hidden="true">On</span></button>
         <button id="settings" type="button">Explorer settings</button>
         <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
@@ -82,6 +89,7 @@
   <div class="actions" aria-label="Movement actions">
     <button id="bike" class="hud-action" type="button"><i data-i="bike"></i><span>Bicycle</span></button>
     <button id="jump" class="hud-action" type="button">Jump</button>
+    <button id="wave" class="hud-action" type="button" aria-label="Wave to other visitors" aria-keyshortcuts="H" hidden>Wave</button>
   </div>
 </section>
 <section id="interior" hidden aria-label="Building interior">
