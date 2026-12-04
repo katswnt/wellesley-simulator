@@ -2,7 +2,7 @@ import {seasonLook} from './season.js';
 import {iceMargin} from './lake-ice.js';
 import {mapCanopy,walkingSeason} from './walk-map-season.js';
 import {studyHeight,studyPavingPlan,studyTreadPlan} from './child-study-entry-site.js';
-import {createHayAmphitheater,haySeatTrace,hayStairTrace,hayTerraceTrace} from './hay-amphitheater-site.js';
+import {createHayAmphitheater,hayEastWalk,haySeatTrace,hayStairTrace,hayTerraceTrace,hayTreeBeds} from './hay-amphitheater-site.js';
 import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
@@ -175,6 +175,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const cedarPorch=feature({poly:cedarPorchPlan});
   const cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
   const hayTerrace=feature({poly:hayTerraceTrace});
+  const haySidePath=feature({poly:hayEastWalk});
+  const hayBeds=hayTreeBeds.map(poly=>feature({poly}));
   const hayTreads=[...haySeatTrace,...hayStairTrace].map(points=>makePath(points,false));
   const quadForecourts=quadForecourtPlans.map(poly=>feature({poly}));
   const peacePlaza=peacePlazaPlans.map(poly=>feature({poly}));
@@ -463,7 +465,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle='#b0ab9d';ctx.fill(hayTerrace.path);
       ctx.strokeStyle='#878174';ctx.lineWidth=.19;
       for(const path of hayTreads)ctx.stroke(path);
+      ctx.fillStyle='#796f5b';for(const bed of hayBeds)ctx.fill(bed.path);
     }
+    if(visible(haySidePath)){ctx.fillStyle='#606260';ctx.fill(haySidePath.path);}
     if(quadForecourts.some(visible)||quadStairs.some(visible)){
       ctx.fillStyle=p.road;
       for(const item of [...quadForecourts,...quadStairs])if(visible(item))ctx.fill(item.path);

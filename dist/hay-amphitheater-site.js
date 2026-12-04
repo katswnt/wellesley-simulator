@@ -1,3 +1,5 @@
+import {contains} from './campus-passages.js';
+
 // Survey frame along Alumnae Hall's south face. The 2025 spring ortho shows
 // the seat fronts and aisle breaks. Photographed details fix the division
 // between pale caps over masonry seats and paired stair treads in each aisle.
@@ -19,6 +21,25 @@ export function hayLocal(x,z){
   const dx=x-origin[0],dz=z-origin[1],u=dx*ux+dz*uz;
   return [u,dz*ux-dx*uz-bow(u)];
 }
+// The September 2012 landing and July 2017 forecourt panoramas show dark
+// asphalt rounding the east return. The last section joins the mapped footway.
+const eastWalkSections=[
+  ...[12,18,24,30,35,40,45,48].map(u=>[hayPoint(u,6.95),hayPoint(u,9.05)]),
+  [[-361.25,-134.7],[-361.25,-132.35]],
+  [[-359.55,-134.65],[-358.8,-132.75]],
+  [[-356.35,-136.85],[-355.55,-134.9]],
+  [[-350.65,-138.65],[-349.95,-136.55]]
+];
+export const hayEastWalk=[
+  ...eastWalkSections.map(pair=>pair[0]),
+  ...eastWalkSections.map(pair=>pair[1]).reverse()
+];
+// Leaf litter under the trees at the seat edge. Allow gaps at both stair heads.
+export const hayTreeBeds=[
+  [[10.2,9.55],[13.6,9.22],[16.2,9.68],[17.4,10.53],[14.5,11.14],[10.1,10.97]],
+  [[19.95,9.22],[23.1,9.33],[26.35,10.04],[27.0,10.73],[21.1,11.10],[19.98,10.78]],
+  [[35.6,9.62],[39.2,9.26],[43.3,9.24],[46.4,9.84],[47.2,10.65],[42.4,11.26],[38.1,10.99]]
+].map(outline=>outline.map(([u,d])=>hayPoint(u,d)));
 export function hayEdges(d){
   const t=progress(d);
   return [outerLeft+westTaper*t,outerRight-eastTaper*t];
@@ -31,6 +52,7 @@ export function hayAisles(d){
 export const hayAisleHalf=.85;
 
 export function hayHardscape(x,z){
+  if(x>-364&&x<-349&&z>-140&&z<-132&&contains(hayEastWalk,x,z))return true;
   if(!onSite(x,z))return false;
   const [u,d]=hayLocal(x,z),[left,right]=hayEdges(d);
   return d>=near&&d<=hayBottom&&u>=left&&u<=right;

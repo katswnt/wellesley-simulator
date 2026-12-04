@@ -1,5 +1,6 @@
-import {Batch,texture} from './landscape-kit.js';
-import {createHayAmphitheater,hayAisleHalf,hayAisles,hayBench,hayBottom,hayEdges,hayPoint,haySkirt,hayTiers,hayTop} from './hay-amphitheater-site.js';
+import {Batch,contains,extent,seeded,texture} from './landscape-kit.js';
+import {drape} from './draped-surface.js';
+import {createHayAmphitheater,hayAisleHalf,hayAisles,hayBench,hayBottom,hayEastWalk,hayEdges,hayPoint,haySkirt,hayTiers,hayTop,hayTreeBeds} from './hay-amphitheater-site.js';
 
 export const hayTerraceTrees=[
   [12.2,10.3,19.9,7.2,5.8,61,7.1,.86,-.42,.19],
@@ -7,7 +8,8 @@ export const hayTerraceTrees=[
   [41.3,10.48,19.3,7.9,6.1,19,7.5,.86,.29,.17]
 ].map(([u,d,...tree])=>[...hayPoint(u,d),...tree]);
 const skirtOverlap=.10;
-const stone='#b9b4a9',cap='#c8c4b8',tread='#aba99f',landing='#aaa79d',brick='#9c6657';
+const stone='#b9b4a9',cap='#c8c4b8',tread='#aba99f',brick='#9c6657';
+const flagstones=['#b6b7b0','#bbbcb5','#b8b8b1','#b3b5b1','#bab9b1'];
 
 export function addHayAmphitheater(scene,ground,lawnMaterial){
   const site=createHayAmphitheater(ground);
@@ -57,13 +59,39 @@ export function addHayAmphitheater(scene,ground,lawnMaterial){
       }
     }
   }
-  for(const [start,end,shade] of [[haySkirt.near,hayTop,landing],[hayBottom,haySkirt.far+skirtOverlap,'#8c845f']]){
-    const rows=intervals(start,end,Math.ceil((end-start)/.46));
-    const surface=end===hayTop?paving:skirt;
-    for(let i=0;i<rows.length-1;i++)for(let band=0;band<5;band++){
-      run(surface,rows[i],rows[i+1],d=>row(d,band),site.crossfall,shade,band%2===1?3:14);
+  const [left,right]=hayEdges(hayTop);
+  const courses=intervals(haySkirt.near,hayTop,13),columns=intervals(left,right,58),joint=.023,mortar='#95978f';
+  for(let i=0;i<courses.length-1;i++){
+    const a=courses[i],b=courses[i+1],seam=b-joint;
+    // All courses share these vertices along the curved landing. Stagger only
+    // the mortar colour so adjoining flags meet even at the terrain cut.
+    for(let c=0;c<columns.length-1;c++){
+      const u=columns[c],v=columns[c+1],edge=v-joint,offset=c+(i%2);
+      const shade=flagstones[(i*2+Math.floor(offset/2)*3)%flagstones.length];
+      for(const [lo,hi,color] of [[u,edge,shade],[edge,v,offset%2===1?mortar:shade]]){
+        const range=()=>[lo,hi];
+        run(paving,a,seam,range,site.crossfall,color,1);
+        run(paving,seam,b,range,site.crossfall,mortar,1);
+      }
     }
   }
+  const floor=(x,z)=>site.height(x,z)??ground(x,z);
+  drape(paving,hayEastWalk,floor,.023,'#606260');
+  const litter=seeded(723),leafColors=['#8a795f','#86745d','#a08a6b','#706954'];
+  for(const bed of hayTreeBeds){
+    drape(paving,bed,floor,.018,'#796f5b');
+    const [west,north,east,south]=extent(bed);
+    for(let n=0;n<180;n++){
+      const x=west+litter()*(east-west),z=north+litter()*(south-north);
+      if(!contains(bed,x,z))continue;
+      const angle=litter()*Math.PI,dx=.075*Math.cos(angle),dz=.075*Math.sin(angle);
+      const y=floor(x,z)+.030;
+      paving.tri([x-dx,y,z-dz],[x-dz*.5,y+.008,z+dx*.5],[x+dx,y,z+dz],leafColors[n%4]);
+    }
+  }
+  const toe=intervals(hayBottom,haySkirt.far+skirtOverlap,4);
+  for(let i=0;i<toe.length-1;i++)for(let band=0;band<5;band++)
+    run(skirt,toe[i],toe[i+1],d=>row(d,band),site.crossfall,'#8c845f',band%2===1?3:14);
   const rows=[...intervals(haySkirt.near,hayTop,20),...intervals(hayTop,hayBottom,hayTiers*2).slice(1),...intervals(hayBottom,haySkirt.far+skirtOverlap,5).slice(1)];
   for(const [edge,color] of [[0,'#818364'],[1,'#777c5d']]){
     const section=d=>{const x=hayEdges(d)[edge];return edge?[x,x+haySkirt.side+skirtOverlap]:[x-haySkirt.side-skirtOverlap,x];};
