@@ -103,6 +103,8 @@ body[data-screen] noscript a{color:inherit}
   background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;box-shadow:0 2px 7px #17305c29;
 }
 #play summary:focus-visible{outline:3px solid #c47838;outline-offset:3px}
+/* The view takes focus when the walk starts from the keyboard. Its ring is drawn inside the edge, where it cannot be cut off. */
+#viewport:focus-visible{outline:3px solid #c47838;outline-offset:-3px}
 #hudOptions{position:absolute;top:calc(14px + var(--pad-t));left:calc(14px + var(--pad-l))}
 #hudOptions summary{display:flex;align-items:center;gap:8px;width:max-content;height:44px;padding:0 14px;cursor:pointer;list-style:none;font:600 14px var(--sans)}
 #hudOptions summary::-webkit-details-marker{display:none}
@@ -114,18 +116,24 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
 .hud-options-list :is(#muteMenu,#soundMenu){min-height:44px}
 .hud-options-list button:hover{background:#ecebd9}
-.hud-options-list :is(#light,#season){min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans)}
+/* Every select in the Menu shares this rule. A long choice is cut short before it can push the row wider than the list. */
+.hud-options-list select{min-width:0;min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans);text-overflow:ellipsis;touch-action:manipulation}
 .hud-options-list label[for=volume]{min-height:44px}
 .hud-options-list #volume{flex:1;min-width:0;max-width:150px;height:34px;margin:0 0 0 12px;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
 .hud-options-list #volume:focus-visible{outline:3px solid #c47838;outline-offset:2px}
 @media(any-pointer:coarse){.hud-options-list #volume{height:44px}}
 
 
+/* The lower right corner holds the map card and, on a touch screen, the action keys. On a tall screen each is
+   placed on its own. On a short one the corner becomes a column, so the keys sit on top of the card however tall it grows. */
+#hudCorner{display:contents}
 #mapCard{position:absolute;right:calc(14px + var(--pad-r));bottom:calc(14px + var(--pad-b));display:grid;gap:5px;width:198px;padding:6px}
 #currentPlace{display:block;padding:1px 3px 0;font:17px/1.2 var(--serif);letter-spacing:-.2px}
 .walking-minimap{position:relative;display:block;aspect-ratio:184/128;overflow:hidden;border:1px solid var(--edge);background:#c8d2ae}
 .walking-minimap canvas{display:block;width:100%;height:100%}
 .walking-minimap button{position:absolute;inset:0;width:100%;height:100%;padding:0;font-size:0}
+/* The map clips what leaves its frame, so its button's ring is drawn inside. */
+.walking-minimap button:focus-visible{outline-offset:-3px}
 .campus-weather{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 3px 1px;font:500 12px var(--sans)}
 #campusClock{font-weight:700;font-variant-numeric:tabular-nums}
 #weatherLine{color:#445145;text-align:right}
@@ -157,10 +165,11 @@ body[data-screen="play"] #osmCredit{margin:0;font:500 10px/1.2 var(--sans);point
   #play .actions #jump{display:inline-flex}
   #play .walk-directions{top:calc(28px + var(--pad-t))}
   body[data-screen="play"] #atlasFooter{left:50%;top:calc(5px + var(--pad-t));bottom:auto;transform:translateX(-50%)}
-  .hud-options-list :is(#light,#season){min-height:44px;font-size:16px}
+  .hud-options-list select{min-height:44px;font-size:16px}
 }
 @media(max-width:700px){
-  #mapCard{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b));width:158px;padding:5px;gap:4px}
+  /* The card is as wide as a 390 px phone allows beside the Run key, and narrower on a narrower phone so the two never meet. */
+  #mapCard{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b));width:clamp(120px,calc(100vw - 232px - var(--pad-l) - var(--pad-r)),158px);padding:5px;gap:4px}
   #currentPlace{font-size:15px}
   .campus-weather{font-size:11px}
   #hudVisitors{gap:6px;padding:4px 6px;font-size:11px}
@@ -172,7 +181,13 @@ body[data-screen="play"] #osmCredit{margin:0;font:500 10px/1.2 var(--sans);point
   .hud-options-list{max-height:calc(100dvh - 76px - var(--pad-t) - var(--pad-b));overflow-y:auto}
   #mapCard{width:150px}
   #play .actions{top:38%}
+  #hudCorner{position:absolute;right:calc(14px + var(--pad-r));bottom:calc(14px + var(--pad-b));display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+  #hudCorner>*{position:static;transform:none;pointer-events:auto}
+  #hudCorner .touch-actions{flex-direction:row-reverse}
+  /* Door prompts and notes keep to the strip between the Run key and a full row of action keys. */
+  :is(#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote){left:calc(224px + var(--pad-l));right:calc(240px + var(--pad-r));bottom:calc(74px + var(--pad-b));transform:none;width:fit-content;max-width:440px;margin-inline:auto;padding-block:6px}
 }
+@media(max-height:460px) and (max-width:700px){#hudCorner{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b))}}
 
 #interior{position:fixed;inset:0;z-index:9;background:#14181c;color:#fcf8ee}
 #interior[hidden],#buildingDirectory [hidden],#arcadeDoor[hidden],#nearbyDoor[hidden]{display:none}
@@ -330,7 +345,7 @@ body[data-screen="interior"] #atlasFooter{display:none}
 }
 .touch-run {position:absolute;left:calc(154px + env(safe-area-inset-left,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:56px;height:56px}
 .touch-run[aria-pressed="true"],.touch-key.is-down {background:var(--ink);color:var(--paper);border-color:var(--paper)}
-.touch-actions {position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
+.touch-actions {position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .touch-key {width:64px;height:64px}
 .touch-key:disabled {opacity:.45}
 /* The page's own Jump and Bicycle buttons give way to the touch keys. */
@@ -361,11 +376,10 @@ body[data-screen="interior"] #atlasFooter{display:none}
 #bugReport form[data-state=done] .bug-fields{display:none}
 #bugReport form[data-state=done] #bugDone{display:block}
 @media (prefers-reduced-motion:no-preference){#bugReport button{transition:background .15s}}
-/* Water depth under a swimmer, shown in the map card. The Dive touch key appears only in swimming water. */
+/* Water depth under a swimmer, shown in the map card. The Dive touch key appears only in swimming water,
+   below the other keys on a tall screen and at the inner end of their row on a short one. */
 #waterDepth{display:block;padding:0 3px;font:500 12px/1.35 var(--sans);font-variant-numeric:tabular-nums;color:#445145;white-space:pre-line}
 #waterDepth[hidden],.touch-key[data-key="dive"]:disabled{display:none}
-/* On a short screen the map card covers the lower keys, so Dive sits beside the top key instead. */
-@media(max-height:460px){.touch-key[data-key="dive"]{position:absolute;right:76px;top:0}}
 
 /* The outfitting desk and the in-game settings share one colour palette. */
 .outfit-colours .od-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}

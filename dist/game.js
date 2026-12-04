@@ -36,7 +36,7 @@ function remember(key, value) {
   try { localStorage.setItem(key,value); } catch {}
 }
 
-export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}) {
+export function createGame(world, {onState, onBikeChange, onPause, hoopKey, keysHost} = {}) {
   const {camera, renderer, groundHeight} = world;
   const canvas = renderer.domElement;
   const parkour = createParkour(world);
@@ -77,6 +77,20 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   // A tap or a keyboard press of a touch key counts as one short stroke.
   let touchDive = false, touchRise = false, diveStroke = 0, riseStroke = 0, cameraUnder = false;
   const headIsUnder = () => waterState.swimming && waterState.under > headUnder;
+  // The low deck or firm shore within reach ahead of a swimmer at the surface, or null. The jump key climbs
+  // out onto it. Open water has none: the way out there is to swim to the shallows and wade.
+  const shore = new THREE.Vector3();
+  function landing() {
+    if(!waterState.swimming||waterState.under>.25)return null;
+    const surface=waterState.water.surface;
+    for(let d=.35;d<=1.75;d+=.2){
+      const x=pos.x+Math.sin(facing)*d,z=pos.z+Math.cos(facing)*d;
+      const y=parkour.support(x,z,surface+.8);
+      if(y<surface-.3||y>surface+.82||!parkour.canOccupy(x,z,y)||waterAt(x,z,y)?.depth>.32)continue;
+      return shore.set(x,y,z);
+    }
+    return null;
+  }
   const pressed = action => held.has(settings.bindings[action]) || held.has(arrowKeys[action]);
   function look(dx,dy) {
     yaw -= dx*.005;
@@ -84,13 +98,15 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     manualOrbit=1.8;
   }
   const touch=createTouchInput({
-    canvas,signal,active:()=>screen==='play',
+    canvas,signal,keysHost,active:()=>screen==='play',
     move(right,forward){touchRight=right;touchForward=forward;},
     sprint(on){touchRun=on;},look,
     zoom(factor){zoom=clamp(zoom*factor,.48,2.1);},
     actions:[
-      {id:'jump',label:()=>headIsUnder()?'Surface':waterState.swimming?'Climb out':'Jump',
-        down(){touchRise=headIsUnder();jump();},up(){touchRise=false;},cancel(){touchRise=false;}},
+      // In the water the key names what it will do, and is out of use where it can do nothing.
+      {id:'jump',label:()=>landing()?'Climb out':waterState.swimming&&waterState.under>0?'Surface':'Jump',
+        disabled:()=>waterState.swimming&&!(waterState.under>0)&&!landing(),
+        down(){touchRise=waterState.under>0&&!landing();jump();},up(){touchRise=false;},cancel(){touchRise=false;}},
       {id:'bike',label:()=>avatar.riding?'Dismount':'Bicycle',disabled:()=>waterState.swimming||waterState.wading,up(){toggleBike();}}
       ,{id:'hoop',label:()=>hoopKey?.label()??'Hoop',disabled:()=>!hoopKey?.label(),up(){hoopKey?.press();}}
       ,{id:'dive',label:'Dive',disabled:()=>!waterState.swimming,
@@ -105,6 +121,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   function currentState() {
     return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, pitch, riding:avatar.riding, active:screen === 'play',
       swimming:waterState.swimming,wading:waterState.wading,waterName:waterState.water?.body.name||undefined,
+      climbOut:Boolean(landing()),
       underwater:headIsUnder(),diveDepth:waterState.under,waterDepth:waterState.water?.depth,
       move:waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
       touchInput:touch.detected, airborne, traversal:parkour.mode, speed:avatar.riding ? avatar.speed : Math.hypot(velocity.x,velocity.z),
@@ -236,17 +253,14 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
   function jump() {
     if (screen !== 'play') return;
     if(waterState.swimming){
-      // Below the surface the same key swims up instead.
-      if(waterState.under>.25){riseStroke=.5;return;}
       // Space/tap can pull the swimmer onto a low deck or a firm shore ahead.
-      const surface=waterState.water.surface;
-      for(let d=.35;d<=1.75;d+=.2){
-        const x=pos.x+Math.sin(facing)*d,z=pos.z+Math.cos(facing)*d;
-        const y=parkour.support(x,z,surface+.8);
-        if(y<surface-.3||y>surface+.82||!parkour.canOccupy(x,z,y)||waterAt(x,z,y)?.depth>.32)continue;
-        pos.set(x,y,z);velocity.set(0,0,0);jumpVelocity=0;airborne=launched=false;
-        waterState.reset();notify();break;
+      const out=landing();
+      if(out){
+        pos.copy(out);velocity.set(0,0,0);jumpVelocity=0;airborne=launched=false;
+        waterState.reset();notify();
       }
+      // Below the surface the same key swims up instead.
+      else if(waterState.under>0)riseStroke=.5;
       return;
     }
     if (parkour.jump(pos,velocity)) {
@@ -414,7 +428,7 @@ export function createGame(world, {onState, onBikeChange, onPause, hoopKey} = {}
     }
     const speed=Math.hypot(velocity.x,velocity.z);
     avatar.animate(dt,{pos,facing,speed,vy:jumpVelocity,airborne,hold:parkour.mode,amount:parkour.progress||0,
-      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth});
+      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,calm:Boolean(calm?.matches)});
     waterTrail.update(pos,facing,speed,waterState,dt);
     moveCamera(false,dt);
     underwater.update(elapsed);

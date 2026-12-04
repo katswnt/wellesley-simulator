@@ -254,7 +254,7 @@ function stateUpdate(state){
   ambience?.hear(state);
   updateEntrance(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
-  const jumpLabel=state.swimming?'Climb out':'Jump';
+  const jumpLabel=state.climbOut?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
   let nearest=null,dist=Infinity;
   for(const l of geo.landmarks){
@@ -282,6 +282,8 @@ function pauseMenu(){
 let nearbyGarden,preWalkCamera;
 const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
 callbacks.hoopKey={label:()=>hoop?.keyLabel()??null,press:()=>hoop?.press()};
+// The touch keys go in the same corner as the map card, so the page's layout keeps the two apart.
+callbacks.keysHost=$('hudCorner');
 async function prepareScene(){
   if(scenePromise)return scenePromise;
   scenePromise=(async()=>{
@@ -304,6 +306,8 @@ async function prepareScene(){
 }
 async function enter(resume=false,building=null,view=null){
   if(loading)return;
+  // A walk begun from a control takes that control's focus with it. A link straight into the campus has none to take.
+  const fromControl=Boolean(document.activeElement&&document.activeElement!==document.body);
   minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
   loadBar.start();
@@ -372,7 +376,10 @@ async function enter(resume=false,building=null,view=null){
     $('settings').hidden=fallback;
     stateUpdate(game.state);
     if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
-    $('viewport').tabIndex=-1;$('viewport').focus({preventScroll:true});
+    // The control is hidden by now, so its focus moves to the view. With no control, focusing the view
+    // would draw a ring round the whole screen for a visitor who has pressed nothing.
+    $('viewport').tabIndex=-1;
+    if(fromControl)$('viewport').focus({preventScroll:true});
   }catch(err){
     console.error(err);inGame=false;game?.title();screen('atlas');loadAtlasPhoto();$('loadStatus').hidden=false;
     $('loadStatus').textContent='The campus could not load. Please try again.';sizeArt();
