@@ -2,7 +2,7 @@ import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
 import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
-import {Batch,sillClears,triangles} from './landscape-kit.js';
+import {Batch,seatedSill,triangles} from './landscape-kit.js';
 import {jewettPoint as point,passageTop,passageLeft,passageRight} from './campus-passages.js';
 export {jewettPassage,jewettPaving} from './campus-passages.js';
 
@@ -188,9 +188,9 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
       column(u+.13,v-sgn*.53,bottom,53.12);
       facade(trim,u+.10,v+sgn*.016,r-.1,v+sgn*.016,54.22,59.72,k%3===0?'#6c8186':glass);
       for(let j=0;j<3;j++)block(u+j*bay/3,v+sgn*.09,.065,.095,54.22,59.75,mullion);
-      const lowLight=sillClears(raw,point(u,46.3,v-sgn*1.62),point(r-.07,46.3,v-sgn*1.62));
-      if(lowLight)facade(trim,u,v-sgn*1.62,r-.07,v-sgn*1.62,46.3,49.15,'#576b71');
-      if(lowLight)block(u+bay/2,v-sgn*1.60,.10,.09,46.3,49.17,precast);
+      const lowSill=seatedSill(raw,46.3,49.15,point(u,46.3,v-sgn*1.62),point(r-.07,46.3,v-sgn*1.62));
+      if(lowSill!==null)facade(trim,u,v-sgn*1.62,r-.07,v-sgn*1.62,lowSill,49.15,'#576b71');
+      if(lowSill!==null)block(u+bay/2,v-sgn*1.60,.10,.09,lowSill,49.17,precast);
       for(let j=0;j<3;j++)block(u+j*bay/3,v-sgn*1.53,.072,.13,49.55,52.89,mullion);
       block(u+bay/2,v-sgn*1.54,bay-.10,.15,51.95,52.04,'#92978d');
       quad(screen,[[u,53.34,brise],[r-.07,53.34,brise],[r-.07,60.0,brise],[u,60,brise]],'#ffffff',[[0,0],[1.7,0],[1.7,1.65],[0,1.65]]);

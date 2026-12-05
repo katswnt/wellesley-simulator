@@ -3,7 +3,7 @@
 // 2025 street photograph. Simpson: WCW Research & Action Annual Report 2025.
 // The 2021 roof is retained on the original cottage. The north half of the
 // shared survey predates the replacement health center completed in 2025.
-import {lowestGround,sillClears} from './landscape-kit.js';
+import {lowestGround,seatedSill} from './landscape-kit.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
 import {weaverEntry} from './weaver-entry-site.js';
@@ -33,7 +33,7 @@ function makeFace(a,b,orientation,trim,hAt){
 }
 
 function sash(f,x,y,w,h,d,frame=cream,cols=2,rows=4){
-  if(f.hAt&&!sillClears(f.hAt,f.p(x-w/2,y),f.p(x+w/2,y)))return;
+  if(f.hAt){const sill=seatedSill(f.hAt,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));if(sill===null)return;h-=sill-y;y=sill;}
   f.rect(x-w/2-.075,x+w/2+.075,y-.07,y+h+.075,d,frame);
   f.rect(x-w/2,x+w/2,y,y+h,d+.012,'#526766');
   f.rect(x-w/2+.025,x+w/2-.025,y+h*.50,y+h-.025,d+.016,'#819696');

@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch,lowestGround,sillClears} from './landscape-kit.js';
+import {Batch,lowestGround,seatedSill} from './landscape-kit.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {campusSculptures} from './sculpture-sites.js';
 export {campusSculptures,museumMap} from './sculpture-sites.js';
@@ -532,7 +532,9 @@ function stackFront(g,n,floor,high,west,ground){
   panel(left,right,floor,37.07,.099,'#5c615a');
   const beams=[39.80,42.84,45.91,48.83],face=1.82,baseDepth=west?.81:.42;
   function pane(x0,x1,lo,hi,index){
-    if(!sillClears(ground,g.point(x0,lo,.130),g.point(x1,lo,.130)))return;
+    const sill=seatedSill(ground,lo,hi,g.point(x0,lo,.130),g.point(x1,lo,.130));
+    if(sill===null)return;
+    lo=sill;
     panel(x0,x1,lo,hi,.130,index%2?'#495d56':'#586961');
     for(let j=0;j<3;j++){
       const l=x0+j*(x1-x0)/3,r=x0+(j+1)*(x1-x0)/3;

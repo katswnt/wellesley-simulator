@@ -37,6 +37,13 @@ export function lowestGround(poly,ground,spacing=2) {
 // per window while the campus is built, never per frame.
 export const sillClearance=.15;
 export const sillClears=(ground,...jambs)=>jambs.every(([x,y,z])=>y>=ground(x,z)+sillClearance);
+// The sill a window keeps: its own where it clears, else raised level to the higher jamb's ground
+// plus sillClearance when at least sillMinGlass of glass stays under the unmoved head; null drops it.
+export const sillMinGlass=.9;
+export function seatedSill(ground,sill,head,...jambs){
+  const need=Math.max(...jambs.map(([x,,z])=>ground(x,z)))+sillClearance;
+  return sill>=need?sill:head-need>=sillMinGlass?need:null;
+}
 
 export function contains(poly,x,z) {
   let edges;

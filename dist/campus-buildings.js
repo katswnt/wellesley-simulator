@@ -31,7 +31,7 @@ import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-e
 import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
 import * as T from './vendor/three.module.min.js';
-import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround, sillClears } from './landscape-kit.js';
+import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround, seatedSill } from './landscape-kit.js';
 import { makeTower } from './tower.js';
 import { buildScienceHill } from './science-exteriors.js';
 import {addWestonTerrace} from './weston-terrace.js';
@@ -299,8 +299,9 @@ export function buildCampus(scene,geo,hAt) {
           if(quadFront&&i===10&&t<7.6)continue;
           if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;
           const y=face.datum+rise*f+sillHeight;
-          if(!sillClears(hAt,vert(t-width/2,y),vert(t+width/2,y)))continue;
-          rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,y,y+glazing,0xffffff,.075);
+          const sill=seatedSill(hAt,y,y+glazing,vert(t-width/2,y),vert(t+width/2,y)),v=(sill-y)/glazing;
+          if(sill===null)continue;
+          rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,sill,y+glazing,0xffffff,.075,[[0,v],[1,v],[1,1],[0,1]]);
         }
       }
     }

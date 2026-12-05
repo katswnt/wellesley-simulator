@@ -21,7 +21,7 @@ import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-ent
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
 import {hayFaceStations} from './hay-amphitheater-site.js';
-import {sillClears} from './landscape-kit.js';
+import {seatedSill} from './landscape-kit.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -676,7 +676,8 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         if(road&&x<distributionRoad.seen+1.4)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:1.13;
         const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
-        if(h>.55&&sillClears(ground,f.p(x-w/2,y),f.p(x+w/2,y)))sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
+        const sill=h>.55?seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y)):null;
+        if(sill!==null)sash(f,x,sill,w,y+h-sill,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
       }
     }
     if(kind==='children'){

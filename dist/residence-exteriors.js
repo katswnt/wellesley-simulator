@@ -9,7 +9,7 @@ import {addLakeHouseEastEntry,addLakeHouseEntry} from './lake-house-entry.js';
 import {lakeHouseEntry} from './lake-house-entry-site.js';
 import {lakeHouseEastWall,lakeHouseEastStation,createLakeHouseEastApproach} from './lake-house-east-site.js';
 import {addMungerNorthDoor,addMungerNorthGable,mungerNorthEdge,mungerNorthGableHalf,mungerNorthStation,mungerNorthWallSurvey} from './munger-north-entry.js';
-import {seeded,lowestGround,sillClears} from './landscape-kit.js';
+import {seeded,lowestGround,seatedSill} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {createInsteadPorch,insteadWall,insteadStation,insteadPoint,insteadPorch,insteadTreadBands,insteadStairFoot,insteadRailOffset,insteadWalkRow,insteadWalkDepths} from './instead-porch-site.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
@@ -34,13 +34,15 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   const topAt=(fn,p)=>fn(p[0],p[2],-Infinity);
   function glass(f,t,y,w,h,cols,{frame='#d5d1bc',pane='#70878a',divider=false}={}){
     const l=t-w/2,r=t+w/2;
-    if(!sillClears(hAt,f.pt(l,y),f.pt(r,y)))return;
+    const sill=seatedSill(hAt,y,y+h,f.pt(l,y),f.pt(r,y)),rail=y+h*.52;
+    if(sill===null)return;
+    h-=sill-y;y=sill;
     f.rect(trim,l-.065,r+.065,y-.065,y+h+.065,.092,frame);
     f.rect(trim,l,r,y,y+h,.112,pane);
     for(let c=1;c<cols;c++){
       const x=l+w*c/cols;f.rect(trim,x-.025,x+.025,y,y+h,.12,frame);
     }
-    if(divider)f.rect(trim,l,r,y+h*.52-.025,y+h*.52+.025,.121,frame);
+    if(divider&&rail>y+.1)f.rect(trim,l,r,rail-.025,rail+.025,.121,frame);
   }
   function door(f,t,y,width,tone,frame='#d6ccb2'){
     f.rect(trim,t-width/2-.19,t+width/2+.19,y,y+2.38,.11,frame);
@@ -356,7 +358,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   }
   function stoneDavisWindow(f,t,y,width,height,lights){
     const left=t-width/2,right=t+width/2,pitch=width/lights;
-    if(!sillClears(hAt,f.pt(left,y),f.pt(right,y)))return;
+    const sill=seatedSill(hAt,y,y+height,f.pt(left,y),f.pt(right,y));
+    if(sill===null)return;
+    height-=sill-y;y=sill;
     f.rect(trim,left-.11,right+.11,y-.12,y+height+.11,.093,'#bfb5a1');
     for(let i=0;i<lights;i++){
       const from=left+pitch*i+.051,to=from+pitch-.102;
@@ -383,7 +387,11 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         if(eastLake&&Math.abs(t-lakeHouseEastStation-1.10)<4.86&&k>=1)continue;
         // On the rising drive, the east facade's first visible row is k=1.
         // The College's road photograph shows round-headed sash on this row.
-        const sash=(batch,w,d)=>{if(sillClears(hAt,f.pt(t-w/2,y),f.pt(t+w/2,y)))f.rect(batch,t-w/2,t+w/2,y,y+h,d,'#ffffff');};
+        // A raised sill crops the pane's texture from below, so its head keeps its shape.
+        const sash=(batch,w,d)=>{
+          const l=t-w/2,r=t+w/2,sill=seatedSill(hAt,y,y+h,f.pt(l,y),f.pt(r,y)),v=(sill-y)/h;
+          if(sill!==null)batch.quad(f.pt(l,sill,d),f.pt(r,sill,d),f.pt(r,y+h,d),f.pt(l,y+h,d),'#ffffff',[[0,v],[1,v],[1,1],[0,1]]);
+        };
         if(lake&&k===0)sash(gothicWindows,1.52,.11);
         else if(eastLake&&k===1)sash(roundWindows,1.18,.11);
         else if(munger||lake)sash(plainWindows,munger?1.25:1.08,.072);

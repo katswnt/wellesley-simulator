@@ -296,7 +296,7 @@ Built in the December 3 work and not listed above when it was planned.
 
 Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 
-- [ ] Lake House: the window rule took out the drive front's round-headed row and the south end's pointed row where they stood under the surveyed ground, though the 2006 photograph shows the drive row near grade. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall, and so whether the row comes back.
+- [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
 - [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
 - [ ] Where two path surfaces overlap, which one is drawn on top can flip, near (−35, 29) and (556, −293).

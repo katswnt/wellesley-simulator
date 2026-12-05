@@ -1782,9 +1782,9 @@
       "groundMax":41.68,
       "rise":0.6,
       "wallTop":48.2,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[45.07],
+      "panes":8,
+      "windowRows":2,
+      "rowSills":[41.44,45.07],
       "buriedSills":0
      }
     ]
@@ -1796,8 +1796,8 @@
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":2,
     "lowestSill":41.3,
-    "sillNearestGround":{"level":41.4,"aboveGround":0.3},
-    "panes":52,
+    "sillNearestGround":{"level":41.45,"aboveGround":0.13},
+    "panes":58,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -3892,9 +3892,9 @@
       "groundMax":44.35,
       "rise":1.55,
       "wallTop":52.6,
-      "panes":8,
+      "panes":9,
       "windowRows":3,
-      "rowSills":[43.94,46.81,49.67],
+      "rowSills":[44.11,46.81,49.67],
       "buriedSills":0
      }
     ]
@@ -3906,8 +3906,8 @@
     "eave":{"from":"surveyed roof rim","level":51.7},
     "windowRows":3,
     "lowestSill":43.94,
-    "sillNearestGround":{"level":43.94,"aboveGround":0.26},
-    "panes":84,
+    "sillNearestGround":{"level":44.44,"aboveGround":0.17},
+    "panes":85,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5211,9 +5211,9 @@
       "groundMax":37.62,
       "rise":2.16,
       "wallTop":51.2,
-      "panes":19,
+      "panes":20,
       "windowRows":4,
-      "rowSills":[37.09,39.9,42.94,46.01],
+      "rowSills":[37.2,39.9,42.94,46.01],
       "buriedSills":0
      },
      {"ring":0,"edge":7,"length":18.25,"groundMin":37.63,"groundMax":38.05,"rise":0.42,"wallTop":51.2},
@@ -5266,8 +5266,8 @@
     "eave":{"from":"surveyed roof rim","level":50.3},
     "windowRows":4,
     "lowestSill":37.09,
-    "sillNearestGround":{"level":37.09,"aboveGround":0.71},
-    "panes":137,
+    "sillNearestGround":{"level":37.63,"aboveGround":0.15},
+    "panes":138,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5397,6 +5397,670 @@
     {
      "kind":"eave",
      "note":"walls top out 2.4 m over the LiDAR eave (14.54 m against 12.1 m over the ground; the surveyed roof rim is at 13.64 m)"
+    }
+   ]
+  },
+  {
+   "key":"bates-hall+freeman-hall+mcafee-hall",
+   "ids":["bates-hall","freeman-hall","mcafee-hall"],
+   "footprint":72,
+   "names":["Bates Hall","Freeman Hall","McAfee Hall"],
+   "outline":"Bates/Freeman/McAfee (New Dorms)",
+   "measured":{
+    "eave":{
+     "aboveGround":6,
+     "level":51.83,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":65.3,"rimMedian":58.6},
+    "ground":{"lowest":41.4,"highest":52.46,"meanAtCorners":45.83},
+    "walls":[
+     {"ring":0,"edge":0,"length":3.32,"groundMin":41.49,"groundMax":41.91,"rise":0.42,"wallTop":58.79},
+     {
+      "ring":0,
+      "edge":1,
+      "length":19.25,
+      "groundMin":41.4,
+      "groundMax":42.18,
+      "rise":0.78,
+      "wallTop":58.6,
+      "panes":20,
+      "windowRows":5,
+      "rowSills":[43.43,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":2,"length":7.98,"groundMin":41.47,"groundMax":42.18,"rise":0.7,"wallTop":61},
+     {
+      "ring":0,
+      "edge":3,
+      "length":10.9,
+      "groundMin":41.44,
+      "groundMax":42.95,
+      "rise":1.51,
+      "wallTop":61,
+      "panes":10,
+      "windowRows":5,
+      "rowSills":[43.95,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":4,"length":8.08,"groundMin":43.01,"groundMax":43.62,"rise":0.61,"wallTop":61},
+     {
+      "ring":0,
+      "edge":5,
+      "length":32.55,
+      "groundMin":43.62,
+      "groundMax":44.43,
+      "rise":0.81,
+      "wallTop":58.6,
+      "panes":38,
+      "windowRows":5,
+      "rowSills":[44.18,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":6,
+      "length":10.17,
+      "groundMin":44.4,
+      "groundMax":44.45,
+      "rise":0.05,
+      "wallTop":58.6,
+      "panes":8,
+      "windowRows":4,
+      "rowSills":[47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":7,"length":5.15,"groundMin":44.01,"groundMax":44.39,"rise":0.39,"wallTop":58.6},
+     {"ring":0,"edge":8,"length":2.12,"groundMin":43.99,"groundMax":44,"rise":0.01,"wallTop":58.65},
+     {"ring":0,"edge":9,"length":3.62,"groundMin":43.89,"groundMax":43.99,"rise":0.1,"wallTop":58.7},
+     {"ring":0,"edge":10,"length":2.12,"groundMin":43.84,"groundMax":43.89,"rise":0.05,"wallTop":58.65},
+     {
+      "ring":0,
+      "edge":11,
+      "length":14.21,
+      "groundMin":43.85,
+      "groundMax":43.95,
+      "rise":0.1,
+      "wallTop":58.6,
+      "panes":15,
+      "windowRows":5,
+      "rowSills":[44.06,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":12,
+      "length":32.1,
+      "groundMin":43.81,
+      "groundMax":43.94,
+      "rise":0.13,
+      "wallTop":48.8,
+      "panes":11,
+      "windowRows":1,
+      "rowSills":[45.6],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":13,
+      "length":8.3,
+      "groundMin":43.68,
+      "groundMax":43.89,
+      "rise":0.21,
+      "wallTop":49,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[45.8],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":14,
+      "length":5.51,
+      "groundMin":43.67,
+      "groundMax":43.77,
+      "rise":0.1,
+      "wallTop":49.61,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[44.43],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":15,
+      "length":53.88,
+      "groundMin":43.64,
+      "groundMax":43.92,
+      "rise":0.29,
+      "wallTop":58.6,
+      "panes":65,
+      "windowRows":5,
+      "rowSills":[43.95,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":16,"length":1.6,"groundMin":43.65,"groundMax":43.68,"rise":0.04,"wallTop":58.6},
+     {"ring":0,"edge":17,"length":3.61,"groundMin":43.5,"groundMax":43.64,"rise":0.14,"wallTop":58.6},
+     {"ring":0,"edge":18,"length":1.7,"groundMin":43.5,"groundMax":43.54,"rise":0.05,"wallTop":58.6},
+     {"ring":0,"edge":19,"length":4.82,"groundMin":43.27,"groundMax":43.54,"rise":0.26,"wallTop":58.6},
+     {
+      "ring":0,
+      "edge":20,
+      "length":10.64,
+      "groundMin":43.25,
+      "groundMax":43.37,
+      "rise":0.12,
+      "wallTop":58.6,
+      "panes":10,
+      "windowRows":5,
+      "rowSills":[43.95,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":21,
+      "length":31.61,
+      "groundMin":43.35,
+      "groundMax":44.43,
+      "rise":1.08,
+      "wallTop":58.6,
+      "panes":38,
+      "windowRows":5,
+      "rowSills":[43.93,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":22,"length":7.91,"groundMin":44.42,"groundMax":44.66,"rise":0.24,"wallTop":61.1},
+     {
+      "ring":0,
+      "edge":23,
+      "length":11.31,
+      "groundMin":43.9,
+      "groundMax":44.62,
+      "rise":0.72,
+      "wallTop":61,
+      "panes":8,
+      "windowRows":4,
+      "rowSills":[47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":24,"length":8.31,"groundMin":43.82,"groundMax":43.9,"rise":0.08,"wallTop":61},
+     {
+      "ring":0,
+      "edge":25,
+      "length":11.74,
+      "groundMin":43.81,
+      "groundMax":43.85,
+      "rise":0.05,
+      "wallTop":58.6,
+      "panes":15,
+      "windowRows":5,
+      "rowSills":[44,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":26,
+      "length":19.34,
+      "groundMin":43.81,
+      "groundMax":44.12,
+      "rise":0.32,
+      "wallTop":48.8,
+      "panes":7,
+      "windowRows":1,
+      "rowSills":[45.6],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":27,
+      "length":7.57,
+      "groundMin":44.3,
+      "groundMax":47.3,
+      "rise":3,
+      "wallTop":49.3,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[47.54],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":28,
+      "length":3.69,
+      "groundMin":47.29,
+      "groundMax":47.38,
+      "rise":0.1,
+      "wallTop":50.49,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[47.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":29,
+      "length":5.55,
+      "groundMin":47.33,
+      "groundMax":47.39,
+      "rise":0.06,
+      "wallTop":52.64,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[49.4],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":30,
+      "length":15.33,
+      "groundMin":47.33,
+      "groundMax":47.94,
+      "rise":0.62,
+      "wallTop":52.8,
+      "panes":6,
+      "windowRows":1,
+      "rowSills":[49.6],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":31,
+      "length":6.69,
+      "groundMin":47.48,
+      "groundMax":47.67,
+      "rise":0.19,
+      "wallTop":52.7,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[49.5],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":32,
+      "length":5.03,
+      "groundMin":47.49,
+      "groundMax":47.71,
+      "rise":0.22,
+      "wallTop":51.22,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[47.8],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":33,
+      "length":29.47,
+      "groundMin":47.5,
+      "groundMax":49.12,
+      "rise":1.62,
+      "wallTop":62,
+      "panes":30,
+      "windowRows":5,
+      "rowSills":[48.09,51,54.12,57.24,60.36],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":34,
+      "length":10.97,
+      "groundMin":49.14,
+      "groundMax":49.85,
+      "rise":0.71,
+      "wallTop":62.1,
+      "panes":8,
+      "windowRows":4,
+      "rowSills":[51,54.12,57.24,60.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":35,"length":4.74,"groundMin":49.92,"groundMax":50.16,"rise":0.24,"wallTop":62.1},
+     {"ring":0,"edge":36,"length":2.02,"groundMin":50.17,"groundMax":50.28,"rise":0.11,"wallTop":62.15},
+     {"ring":0,"edge":37,"length":3.92,"groundMin":50.29,"groundMax":50.49,"rise":0.21,"wallTop":62.2},
+     {"ring":0,"edge":38,"length":2.02,"groundMin":50.52,"groundMax":50.61,"rise":0.09,"wallTop":62.15},
+     {
+      "ring":0,
+      "edge":39,
+      "length":23.12,
+      "groundMin":50.61,
+      "groundMax":51.08,
+      "rise":0.47,
+      "wallTop":62.1,
+      "panes":19,
+      "windowRows":4,
+      "rowSills":[51.05,54.12,57.24,60.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":40,"length":8.23,"groundMin":51.01,"groundMax":51.94,"rise":0.93,"wallTop":65.3},
+     {
+      "ring":0,
+      "edge":41,
+      "length":11.2,
+      "groundMin":51.99,
+      "groundMax":52.44,
+      "rise":0.45,
+      "wallTop":65.3,
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[54.12,57.24,60.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":42,"length":7.91,"groundMin":51.75,"groundMax":52.46,"rise":0.71,"wallTop":65.3},
+     {
+      "ring":0,
+      "edge":43,
+      "length":20.3,
+      "groundMin":51.26,
+      "groundMax":51.81,
+      "rise":0.55,
+      "wallTop":62.1,
+      "panes":15,
+      "windowRows":3,
+      "rowSills":[54.12,57.24,60.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":44,"length":3.92,"groundMin":51.01,"groundMax":51.25,"rise":0.24,"wallTop":62.2},
+     {"ring":0,"edge":45,"length":2.28,"groundMin":50.83,"groundMax":50.99,"rise":0.15,"wallTop":63.45},
+     {"ring":0,"edge":46,"length":5.58,"groundMin":48.06,"groundMax":50.81,"rise":2.75,"wallTop":65},
+     {"ring":0,"edge":47,"length":2.69,"groundMin":47.49,"groundMax":47.95,"rise":0.46,"wallTop":64.94},
+     {"ring":0,"edge":48,"length":1.46,"groundMin":47.47,"groundMax":47.49,"rise":0.02,"wallTop":63.92},
+     {
+      "ring":0,
+      "edge":49,
+      "length":19.73,
+      "groundMin":47.43,
+      "groundMax":47.55,
+      "rise":0.12,
+      "wallTop":62,
+      "panes":25,
+      "windowRows":5,
+      "rowSills":[47.66,51,54.12,57.24,60.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":50,"length":20.28,"groundMin":47.39,"groundMax":47.57,"rise":0.17,"wallTop":50.1},
+     {
+      "ring":0,
+      "edge":51,
+      "length":23.74,
+      "groundMin":46.97,
+      "groundMax":47.68,
+      "rise":0.71,
+      "wallTop":50.1,
+      "panes":9,
+      "windowRows":1,
+      "rowSills":[47.92],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":52,
+      "length":10.1,
+      "groundMin":44.72,
+      "groundMax":46.91,
+      "rise":2.2,
+      "wallTop":50.1,
+      "panes":4,
+      "windowRows":1,
+      "rowSills":[46.94],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":53,
+      "length":18.52,
+      "groundMin":43.08,
+      "groundMax":44.69,
+      "rise":1.61,
+      "wallTop":50.1,
+      "panes":7,
+      "windowRows":1,
+      "rowSills":[46.9],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":54,
+      "length":5.7,
+      "groundMin":43.19,
+      "groundMax":43.36,
+      "rise":0.16,
+      "wallTop":49.95,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[46.9],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":55,
+      "length":11.51,
+      "groundMin":43.36,
+      "groundMax":43.62,
+      "rise":0.26,
+      "wallTop":48.6,
+      "panes":4,
+      "windowRows":1,
+      "rowSills":[45.4],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":56,
+      "length":22.87,
+      "groundMin":43.15,
+      "groundMax":43.52,
+      "rise":0.37,
+      "wallTop":58.6,
+      "panes":25,
+      "windowRows":5,
+      "rowSills":[43.5,47.05,50.15,53.25,56.35],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":57,"length":1.41,"groundMin":43.18,"groundMax":43.19,"rise":0.01,"wallTop":59.47},
+     {"ring":0,"edge":58,"length":3.21,"groundMin":42.83,"groundMax":43.18,"rise":0.35,"wallTop":61},
+     {"ring":0,"edge":59,"length":5.41,"groundMin":41.73,"groundMax":42.82,"rise":1.1,"wallTop":61},
+     {"ring":0,"edge":60,"length":2.91,"groundMin":41.68,"groundMax":41.9,"rise":0.22,"wallTop":61.05}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["residence-exteriors","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":58.6,"aboveGround":12.77,"low":49.12,"high":62.1,"coverage":0.97},
+    "eave":{"from":"surveyed roof rim","level":58.6},
+    "windowRows":5,
+    "lowestSill":43.43,
+    "sillNearestGround":{"level":44.27,"aboveGround":0.12},
+    "panes":422,
+    "buriedSills":0,
+    "headsAboveWall":2
+   },
+   "recorded":{
+    "bates-hall":{
+     "year":{
+      "value":1953,
+      "source":"MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
+     },
+     "makers":{
+      "value":["Coolidge, Shepley, Bulfinch and Abbott","Olmsted, Frederick Law","Shurcliff, Arthur Asahel"],
+      "source":"MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
+     },
+     "style":{
+      "value":["International Style"],
+      "source":"MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
+     },
+     "storeys":{
+      "value":4,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
+       "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+      },
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484",
+      "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
+         "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+        },
+        "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
+       },
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{
+         "long block":"4 rows of punched windows over a glazed ground storey",
+         "projecting block at left":"4 rows over an open arcade/walkway level"
+        },
+        "counted":"on a photograph printed on the form",
+        "source":"MHC Form A (area F, #17), photo; dorm not named (same photo in WEL.482/483/484) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1953,
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
+     }
+    },
+    "freeman-hall":{
+     "year":{
+      "value":1953,
+      "source":"MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
+     },
+     "makers":{
+      "value":["Coolidge, Shepley, Bulfinch and Abbott","Olmsted, Frederick Law","Shurcliff, Arthur Asahel"],
+      "source":"MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
+     },
+     "style":{
+      "value":["International Style"],
+      "source":"MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
+     },
+     "storeys":{
+      "value":4,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
+       "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+      },
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483",
+      "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
+         "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+        },
+        "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1953,
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
+     }
+    },
+    "mcafee-hall":{
+     "year":{
+      "value":1961,
+      "source":"MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
+     },
+     "makers":{
+      "value":["Coolidge, Shepley, Bulfinch and Abbott","Olmsted, Frederick Law","Shurcliff, Arthur Asahel"],
+      "source":"MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
+     },
+     "style":{
+      "value":["International Style"],
+      "source":"MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
+     },
+     "storeys":{
+      "value":4,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
+       "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+      },
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482",
+      "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
+         "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+        },
+        "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1961,
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"bates-hall",
+     "what":"Parapet, pavement joints and fixture sizes of the roof courtyard.",
+     "why":"Read from the 2025 aerial; slab level is surveyed.",
+     "source":"2025 MassGIS aerial; 2021 LiDAR",
+     "where":"dist/bates-courtyard.js",
+     "stated":"DATA-SOURCES.md#bates-roof-courtyard"
+    },
+    {
+     "building":"bates-hall",
+     "what":"Position of the Persephone statue in the court.",
+     "why":"Placed from the College grounds photograph; marked approximate in the code.",
+     "source":"College grounds photograph",
+     "where":"dist/bates-persephone-site.js; dist/bates-persephone.js"
+    }
+   ],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/bates-hall","_floorplans/freeman-hall","_floorplans/mcafee-hall"],
+     "files":{},
+     "comparisonSheet":null,
+     "sources":[
+      "https://archives.wellesley.edu/repositories/2/resources/138",
+      "https://archives.wellesley.edu/repositories/2/resources/78/collection_organization",
+      "https://www.usmodernist.org/AF/AF-1953-06.pdf#page=145"
+     ]
+    },
+    "streetView":[]
+   },
+   "disagreements":[
+    {
+     "kind":"eave",
+     "note":"walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim)"
     }
    ]
   },
@@ -5905,9 +6569,9 @@
       "groundMax":47.78,
       "rise":5.45,
       "wallTop":60.35,
-      "panes":18,
+      "panes":24,
       "windowRows":2,
-      "rowSills":[46.3,54.22],
+      "rowSills":[47,54.22],
       "buriedSills":0
      },
      {"ring":0,"edge":6,"length":16.98,"groundMin":47.76,"groundMax":47.97,"rise":0.21,"wallTop":60.35},
@@ -5919,9 +6583,9 @@
       "groundMax":47.97,
       "rise":0.4,
       "wallTop":60.35,
-      "panes":6,
-      "windowRows":1,
-      "rowSills":[54.22],
+      "panes":14,
+      "windowRows":2,
+      "rowSills":[47.76,54.22],
       "buriedSills":0
      },
      {
@@ -6011,8 +6675,8 @@
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":3,
     "lowestSill":46.3,
-    "sillNearestGround":{"level":46.3,"aboveGround":1.05},
-    "panes":126,
+    "sillNearestGround":{"level":46.44,"aboveGround":0.15},
+    "panes":140,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -6077,6 +6741,244 @@
     },
     "streetView":[]
    },
+   "disagreements":[]
+  },
+  {
+   "key":"stone-center+health-services",
+   "ids":["stone-center","health-services"],
+   "footprint":77,
+   "names":["Simpson Cottage · Wellesley Centers for Women","Vivian A. Kao ’04 Health and Counseling Center"],
+   "outline":"Stone Center/Simpson Infirmary",
+   "measured":{
+    "eave":{
+     "aboveGround":8.2,
+     "level":51.3,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":59.5,"rimMedian":50.5},
+    "ground":{"lowest":40.01,"highest":46.34,"meanAtCorners":43.1},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":34.45,
+      "groundMin":40.01,
+      "groundMax":40.28,
+      "rise":0.27,
+      "wallTop":48.92,
+      "panes":7,
+      "windowRows":2,
+      "rowSills":[41.31,45.13],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":11.86,
+      "groundMin":40.04,
+      "groundMax":40.3,
+      "rise":0.26,
+      "wallTop":48.77,
+      "panes":7,
+      "windowRows":2,
+      "rowSills":[41.21,45.46],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":11.5,
+      "groundMin":40.32,
+      "groundMax":41.27,
+      "rise":0.95,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[41.54,45.46],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":16.78,
+      "groundMin":41.27,
+      "groundMax":44.1,
+      "rise":2.84,
+      "wallTop":50.4,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[44.58],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":4,"length":2.28,"groundMin":43.9,"groundMax":44.16,"rise":0.26,"wallTop":51.58},
+     {
+      "ring":0,
+      "edge":5,
+      "length":16.65,
+      "groundMin":43.89,
+      "groundMax":45.88,
+      "rise":1.98,
+      "wallTop":53.1,
+      "panes":10,
+      "windowRows":2,
+      "rowSills":[46.05,49.02],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":6,
+      "length":15.04,
+      "groundMin":45.61,
+      "groundMax":46.34,
+      "rise":0.73,
+      "wallTop":55.51,
+      "panes":10,
+      "windowRows":3,
+      "rowSills":[47.17,50.07,52.86],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":7,
+      "length":5.32,
+      "groundMin":45.7,
+      "groundMax":46.2,
+      "rise":0.5,
+      "wallTop":54.7,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[46.23,49.02,51.82],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":4.7,
+      "groundMin":45.64,
+      "groundMax":46.04,
+      "rise":0.39,
+      "wallTop":55.86,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[46.13,49.02,51.82],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":9,
+      "length":9.27,
+      "groundMin":45.02,
+      "groundMax":46.05,
+      "rise":1.02,
+      "wallTop":55.3,
+      "panes":9,
+      "windowRows":3,
+      "rowSills":[46.07,49.02,51.82],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":10,
+      "length":5.82,
+      "groundMin":44.1,
+      "groundMax":44.96,
+      "rise":0.86,
+      "wallTop":56.78,
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[46.05,49.02,51.82],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":11,
+      "length":3.18,
+      "groundMin":43.65,
+      "groundMax":44.11,
+      "rise":0.46,
+      "wallTop":56.24,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[46.05,49.02,51.82],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":12,
+      "length":5.01,
+      "groundMin":43.63,
+      "groundMax":43.8,
+      "rise":0.17,
+      "wallTop":55.56,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[46.05,49.02,51.82],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":13,"length":9.35,"groundMin":42.51,"groundMax":43.79,"rise":1.29,"wallTop":50.5},
+     {"ring":0,"edge":14,"length":4.34,"groundMin":42.09,"groundMax":42.37,"rise":0.28},
+     {"ring":0,"edge":15,"length":6.8,"groundMin":41.13,"groundMax":41.94,"rise":0.81},
+     {"ring":0,"edge":16,"length":11.81,"groundMin":40.61,"groundMax":41.12,"rise":0.51,"wallTop":48.92},
+     {"ring":0,"edge":17,"length":11.28,"groundMin":40.07,"groundMax":40.57,"rise":0.5,"wallTop":49.63}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["campus-house-exteriors","kao-center-exterior"],
+    "path":"bespoke",
+    "wallTop":{"median":50.4,"aboveGround":7.3,"low":48.92,"high":55.86,"coverage":0.78},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":3,
+    "lowestSill":40.88,
+    "sillNearestGround":{"level":46.13,"aboveGround":0.13},
+    "panes":66,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "stone-center":{
+     "year":{
+      "value":1882,
+      "source":"MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.460"
+     },
+     "makers":{
+      "value":["Coolidge, Bulfinch and Abbott","Van Brunt and Howe"],
+      "source":"MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.460"
+     },
+     "style":{
+      "value":["English Revival","Queen Anne"],
+      "source":"MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.460"
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"stone-center",
+     "what":"Window spacing and precise terrace grades.",
+     "why":"Read from photographs.",
+     "source":"College photographs",
+     "where":"dist/kao-center-exterior.js; dist/simpson-porch-site.js",
+     "stated":"DATA-SOURCES.md#kao-center-and-simpson-cottage"
+    },
+    {
+     "building":"health-services",
+     "what":"Window spacing and precise terrace grades.",
+     "why":"Read from photographs.",
+     "source":"College photographs",
+     "where":"dist/kao-center-exterior.js; dist/simpson-porch-site.js",
+     "stated":"DATA-SOURCES.md#kao-center-and-simpson-cottage"
+    },
+    {
+     "building":"health-services",
+     "what":"Stations of the entrance and planting along the facade.",
+     "why":"Estimated from the nearby facade bays.",
+     "source":"Ground photograph",
+     "where":"dist/kao-site.js"
+    }
+   ],
+   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
    "disagreements":[]
   },
   {
@@ -6324,244 +7226,6 @@
     "streetView":[]
    },
    "disagreements":[{"kind":"storeys","note":"6 window rows on the fullest wall; the records allow 3"}]
-  },
-  {
-   "key":"stone-center+health-services",
-   "ids":["stone-center","health-services"],
-   "footprint":77,
-   "names":["Simpson Cottage · Wellesley Centers for Women","Vivian A. Kao ’04 Health and Counseling Center"],
-   "outline":"Stone Center/Simpson Infirmary",
-   "measured":{
-    "eave":{
-     "aboveGround":8.2,
-     "level":51.3,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":59.5,"rimMedian":50.5},
-    "ground":{"lowest":40.01,"highest":46.34,"meanAtCorners":43.1},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":34.45,
-      "groundMin":40.01,
-      "groundMax":40.28,
-      "rise":0.27,
-      "wallTop":48.92,
-      "panes":7,
-      "windowRows":2,
-      "rowSills":[41.31,45.13],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":11.86,
-      "groundMin":40.04,
-      "groundMax":40.3,
-      "rise":0.26,
-      "wallTop":48.77,
-      "panes":7,
-      "windowRows":2,
-      "rowSills":[41.21,45.46],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":2,
-      "length":11.5,
-      "groundMin":40.32,
-      "groundMax":41.27,
-      "rise":0.95,
-      "panes":3,
-      "windowRows":2,
-      "rowSills":[41.54,45.46],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":16.78,
-      "groundMin":41.27,
-      "groundMax":44.1,
-      "rise":2.84,
-      "wallTop":50.4,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[44.58],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":4,"length":2.28,"groundMin":43.9,"groundMax":44.16,"rise":0.26,"wallTop":51.58},
-     {
-      "ring":0,
-      "edge":5,
-      "length":16.65,
-      "groundMin":43.89,
-      "groundMax":45.88,
-      "rise":1.98,
-      "wallTop":53.1,
-      "panes":10,
-      "windowRows":2,
-      "rowSills":[46.05,49.02],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":6,
-      "length":15.04,
-      "groundMin":45.61,
-      "groundMax":46.34,
-      "rise":0.73,
-      "wallTop":55.51,
-      "panes":10,
-      "windowRows":3,
-      "rowSills":[47.17,50.07,52.86],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":7,
-      "length":5.32,
-      "groundMin":45.7,
-      "groundMax":46.2,
-      "rise":0.5,
-      "wallTop":54.7,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[49.02,51.82],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":4.7,
-      "groundMin":45.64,
-      "groundMax":46.04,
-      "rise":0.39,
-      "wallTop":55.86,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[49.02,51.82],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":9,
-      "length":9.27,
-      "groundMin":45.02,
-      "groundMax":46.05,
-      "rise":1.02,
-      "wallTop":55.3,
-      "panes":8,
-      "windowRows":3,
-      "rowSills":[46.05,49.02,51.82],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":10,
-      "length":5.82,
-      "groundMin":44.1,
-      "groundMax":44.96,
-      "rise":0.86,
-      "wallTop":56.78,
-      "panes":6,
-      "windowRows":3,
-      "rowSills":[46.05,49.02,51.82],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":11,
-      "length":3.18,
-      "groundMin":43.65,
-      "groundMax":44.11,
-      "rise":0.46,
-      "wallTop":56.24,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[46.05,49.02,51.82],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":12,
-      "length":5.01,
-      "groundMin":43.63,
-      "groundMax":43.8,
-      "rise":0.17,
-      "wallTop":55.56,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[46.05,49.02,51.82],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":13,"length":9.35,"groundMin":42.51,"groundMax":43.79,"rise":1.29,"wallTop":50.5},
-     {"ring":0,"edge":14,"length":4.34,"groundMin":42.09,"groundMax":42.37,"rise":0.28},
-     {"ring":0,"edge":15,"length":6.8,"groundMin":41.13,"groundMax":41.94,"rise":0.81},
-     {"ring":0,"edge":16,"length":11.81,"groundMin":40.61,"groundMax":41.12,"rise":0.51,"wallTop":48.92},
-     {"ring":0,"edge":17,"length":11.28,"groundMin":40.07,"groundMax":40.57,"rise":0.5,"wallTop":49.63}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["campus-house-exteriors","kao-center-exterior"],
-    "path":"bespoke",
-    "wallTop":{"median":50.4,"aboveGround":7.3,"low":48.92,"high":55.86,"coverage":0.78},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":3,
-    "lowestSill":40.88,
-    "sillNearestGround":{"level":46.05,"aboveGround":0.18},
-    "panes":63,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{
-    "stone-center":{
-     "year":{
-      "value":1882,
-      "source":"MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.460"
-     },
-     "makers":{
-      "value":["Coolidge, Bulfinch and Abbott","Van Brunt and Howe"],
-      "source":"MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.460"
-     },
-     "style":{
-      "value":["English Revival","Queen Anne"],
-      "source":"MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.460"
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"stone-center",
-     "what":"Window spacing and precise terrace grades.",
-     "why":"Read from photographs.",
-     "source":"College photographs",
-     "where":"dist/kao-center-exterior.js; dist/simpson-porch-site.js",
-     "stated":"DATA-SOURCES.md#kao-center-and-simpson-cottage"
-    },
-    {
-     "building":"health-services",
-     "what":"Window spacing and precise terrace grades.",
-     "why":"Read from photographs.",
-     "source":"College photographs",
-     "where":"dist/kao-center-exterior.js; dist/simpson-porch-site.js",
-     "stated":"DATA-SOURCES.md#kao-center-and-simpson-cottage"
-    },
-    {
-     "building":"health-services",
-     "what":"Stations of the entrance and planting along the facade.",
-     "why":"Estimated from the nearby facade bays.",
-     "source":"Ground photograph",
-     "where":"dist/kao-site.js"
-    }
-   ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
-   "disagreements":[]
   },
   {
    "key":"science-modulars",
@@ -6983,9 +7647,9 @@
       "groundMax":39.47,
       "rise":4.9,
       "wallTop":43.7,
-      "panes":13,
+      "panes":14,
       "windowRows":2,
-      "rowSills":[37.29,40.39],
+      "rowSills":[37.38,40.39],
       "buriedSills":0
      },
      {
@@ -7087,9 +7751,9 @@
       "groundMax":39.52,
       "rise":3.67,
       "wallTop":44.3,
-      "panes":6,
+      "panes":7,
       "windowRows":2,
-      "rowSills":[37.28,40.38],
+      "rowSills":[37.32,40.38],
       "buriedSills":0
      },
      {
@@ -7150,14 +7814,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["campus-public-facades","survey-roof"],
+    "drawnBy":["campus-public-facades","physical-plant-exterior","survey-roof"],
     "path":"bespoke",
     "wallTop":{"median":44.1,"aboveGround":6.44,"low":42.4,"high":44.3,"coverage":0.92},
     "eave":{"from":"surveyed roof rim","level":44.2},
     "windowRows":3,
     "lowestSill":34.93,
-    "sillNearestGround":{"level":41.13,"aboveGround":0.33},
-    "panes":78,
+    "sillNearestGround":{"level":37.39,"aboveGround":0.14},
+    "panes":80,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -8321,670 +8985,6 @@
    "disagreements":[]
   },
   {
-   "key":"bates-hall+freeman-hall+mcafee-hall",
-   "ids":["bates-hall","freeman-hall","mcafee-hall"],
-   "footprint":72,
-   "names":["Bates Hall","Freeman Hall","McAfee Hall"],
-   "outline":"Bates/Freeman/McAfee (New Dorms)",
-   "measured":{
-    "eave":{
-     "aboveGround":6,
-     "level":51.83,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":65.3,"rimMedian":58.6},
-    "ground":{"lowest":41.4,"highest":52.46,"meanAtCorners":45.83},
-    "walls":[
-     {"ring":0,"edge":0,"length":3.32,"groundMin":41.49,"groundMax":41.91,"rise":0.42,"wallTop":58.79},
-     {
-      "ring":0,
-      "edge":1,
-      "length":19.25,
-      "groundMin":41.4,
-      "groundMax":42.18,
-      "rise":0.78,
-      "wallTop":58.6,
-      "panes":20,
-      "windowRows":5,
-      "rowSills":[43.43,47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":2,"length":7.98,"groundMin":41.47,"groundMax":42.18,"rise":0.7,"wallTop":61},
-     {
-      "ring":0,
-      "edge":3,
-      "length":10.9,
-      "groundMin":41.44,
-      "groundMax":42.95,
-      "rise":1.51,
-      "wallTop":61,
-      "panes":10,
-      "windowRows":5,
-      "rowSills":[43.95,47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":4,"length":8.08,"groundMin":43.01,"groundMax":43.62,"rise":0.61,"wallTop":61},
-     {
-      "ring":0,
-      "edge":5,
-      "length":32.55,
-      "groundMin":43.62,
-      "groundMax":44.43,
-      "rise":0.81,
-      "wallTop":58.6,
-      "panes":32,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":6,
-      "length":10.17,
-      "groundMin":44.4,
-      "groundMax":44.45,
-      "rise":0.05,
-      "wallTop":58.6,
-      "panes":8,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":7,"length":5.15,"groundMin":44.01,"groundMax":44.39,"rise":0.39,"wallTop":58.6},
-     {"ring":0,"edge":8,"length":2.12,"groundMin":43.99,"groundMax":44,"rise":0.01,"wallTop":58.65},
-     {"ring":0,"edge":9,"length":3.62,"groundMin":43.89,"groundMax":43.99,"rise":0.1,"wallTop":58.7},
-     {"ring":0,"edge":10,"length":2.12,"groundMin":43.84,"groundMax":43.89,"rise":0.05,"wallTop":58.65},
-     {
-      "ring":0,
-      "edge":11,
-      "length":14.21,
-      "groundMin":43.85,
-      "groundMax":43.95,
-      "rise":0.1,
-      "wallTop":58.6,
-      "panes":12,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":12,
-      "length":32.1,
-      "groundMin":43.81,
-      "groundMax":43.94,
-      "rise":0.13,
-      "wallTop":48.8,
-      "panes":11,
-      "windowRows":1,
-      "rowSills":[45.6],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":13,
-      "length":8.3,
-      "groundMin":43.68,
-      "groundMax":43.89,
-      "rise":0.21,
-      "wallTop":49,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[45.8],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":14,
-      "length":5.51,
-      "groundMin":43.67,
-      "groundMax":43.77,
-      "rise":0.1,
-      "wallTop":49.61,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[44.43],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":15,
-      "length":53.88,
-      "groundMin":43.64,
-      "groundMax":43.92,
-      "rise":0.29,
-      "wallTop":58.6,
-      "panes":52,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":16,"length":1.6,"groundMin":43.65,"groundMax":43.68,"rise":0.04,"wallTop":58.6},
-     {"ring":0,"edge":17,"length":3.61,"groundMin":43.5,"groundMax":43.64,"rise":0.14,"wallTop":58.6},
-     {"ring":0,"edge":18,"length":1.7,"groundMin":43.5,"groundMax":43.54,"rise":0.05,"wallTop":58.6},
-     {"ring":0,"edge":19,"length":4.82,"groundMin":43.27,"groundMax":43.54,"rise":0.26,"wallTop":58.6},
-     {
-      "ring":0,
-      "edge":20,
-      "length":10.64,
-      "groundMin":43.25,
-      "groundMax":43.37,
-      "rise":0.12,
-      "wallTop":58.6,
-      "panes":10,
-      "windowRows":5,
-      "rowSills":[43.95,47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":21,
-      "length":31.61,
-      "groundMin":43.35,
-      "groundMax":44.43,
-      "rise":1.08,
-      "wallTop":58.6,
-      "panes":32,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":22,"length":7.91,"groundMin":44.42,"groundMax":44.66,"rise":0.24,"wallTop":61.1},
-     {
-      "ring":0,
-      "edge":23,
-      "length":11.31,
-      "groundMin":43.9,
-      "groundMax":44.62,
-      "rise":0.72,
-      "wallTop":61,
-      "panes":8,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":24,"length":8.31,"groundMin":43.82,"groundMax":43.9,"rise":0.08,"wallTop":61},
-     {
-      "ring":0,
-      "edge":25,
-      "length":11.74,
-      "groundMin":43.81,
-      "groundMax":43.85,
-      "rise":0.05,
-      "wallTop":58.6,
-      "panes":12,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":26,
-      "length":19.34,
-      "groundMin":43.81,
-      "groundMax":44.12,
-      "rise":0.32,
-      "wallTop":48.8,
-      "panes":7,
-      "windowRows":1,
-      "rowSills":[45.6],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":27,
-      "length":7.57,
-      "groundMin":44.3,
-      "groundMax":47.3,
-      "rise":3,
-      "wallTop":49.3,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[47.54],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":28,
-      "length":3.69,
-      "groundMin":47.29,
-      "groundMax":47.38,
-      "rise":0.1,
-      "wallTop":50.49,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[47.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":29,
-      "length":5.55,
-      "groundMin":47.33,
-      "groundMax":47.39,
-      "rise":0.06,
-      "wallTop":52.64,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[49.4],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":30,
-      "length":15.33,
-      "groundMin":47.33,
-      "groundMax":47.94,
-      "rise":0.62,
-      "wallTop":52.8,
-      "panes":6,
-      "windowRows":1,
-      "rowSills":[49.6],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":31,
-      "length":6.69,
-      "groundMin":47.48,
-      "groundMax":47.67,
-      "rise":0.19,
-      "wallTop":52.7,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[49.5],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":32,
-      "length":5.03,
-      "groundMin":47.49,
-      "groundMax":47.71,
-      "rise":0.22,
-      "wallTop":51.22,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[47.75],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":33,
-      "length":29.47,
-      "groundMin":47.5,
-      "groundMax":49.12,
-      "rise":1.62,
-      "wallTop":62,
-      "panes":28,
-      "windowRows":4,
-      "rowSills":[51,54.12,57.24,60.36],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":34,
-      "length":10.97,
-      "groundMin":49.14,
-      "groundMax":49.85,
-      "rise":0.71,
-      "wallTop":62.1,
-      "panes":8,
-      "windowRows":4,
-      "rowSills":[51,54.12,57.24,60.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":35,"length":4.74,"groundMin":49.92,"groundMax":50.16,"rise":0.24,"wallTop":62.1},
-     {"ring":0,"edge":36,"length":2.02,"groundMin":50.17,"groundMax":50.28,"rise":0.11,"wallTop":62.15},
-     {"ring":0,"edge":37,"length":3.92,"groundMin":50.29,"groundMax":50.49,"rise":0.21,"wallTop":62.2},
-     {"ring":0,"edge":38,"length":2.02,"groundMin":50.52,"groundMax":50.61,"rise":0.09,"wallTop":62.15},
-     {
-      "ring":0,
-      "edge":39,
-      "length":23.12,
-      "groundMin":50.61,
-      "groundMax":51.08,
-      "rise":0.47,
-      "wallTop":62.1,
-      "panes":17,
-      "windowRows":4,
-      "rowSills":[51,54.12,57.24,60.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":40,"length":8.23,"groundMin":51.01,"groundMax":51.94,"rise":0.93,"wallTop":65.3},
-     {
-      "ring":0,
-      "edge":41,
-      "length":11.2,
-      "groundMin":51.99,
-      "groundMax":52.44,
-      "rise":0.45,
-      "wallTop":65.3,
-      "panes":6,
-      "windowRows":3,
-      "rowSills":[54.12,57.24,60.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":42,"length":7.91,"groundMin":51.75,"groundMax":52.46,"rise":0.71,"wallTop":65.3},
-     {
-      "ring":0,
-      "edge":43,
-      "length":20.3,
-      "groundMin":51.26,
-      "groundMax":51.81,
-      "rise":0.55,
-      "wallTop":62.1,
-      "panes":15,
-      "windowRows":3,
-      "rowSills":[54.12,57.24,60.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":44,"length":3.92,"groundMin":51.01,"groundMax":51.25,"rise":0.24,"wallTop":62.2},
-     {"ring":0,"edge":45,"length":2.28,"groundMin":50.83,"groundMax":50.99,"rise":0.15,"wallTop":63.45},
-     {"ring":0,"edge":46,"length":5.58,"groundMin":48.06,"groundMax":50.81,"rise":2.75,"wallTop":65},
-     {"ring":0,"edge":47,"length":2.69,"groundMin":47.49,"groundMax":47.95,"rise":0.46,"wallTop":64.94},
-     {"ring":0,"edge":48,"length":1.46,"groundMin":47.47,"groundMax":47.49,"rise":0.02,"wallTop":63.92},
-     {
-      "ring":0,
-      "edge":49,
-      "length":19.73,
-      "groundMin":47.43,
-      "groundMax":47.55,
-      "rise":0.12,
-      "wallTop":62,
-      "panes":20,
-      "windowRows":4,
-      "rowSills":[51,54.12,57.24,60.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":50,"length":20.28,"groundMin":47.39,"groundMax":47.57,"rise":0.17,"wallTop":50.1},
-     {
-      "ring":0,
-      "edge":51,
-      "length":23.74,
-      "groundMin":46.97,
-      "groundMax":47.68,
-      "rise":0.71,
-      "wallTop":50.1,
-      "panes":9,
-      "windowRows":1,
-      "rowSills":[47.92],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":52,
-      "length":10.1,
-      "groundMin":44.72,
-      "groundMax":46.91,
-      "rise":2.2,
-      "wallTop":50.1,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[46.9],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":53,
-      "length":18.52,
-      "groundMin":43.08,
-      "groundMax":44.69,
-      "rise":1.61,
-      "wallTop":50.1,
-      "panes":7,
-      "windowRows":1,
-      "rowSills":[46.9],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":54,
-      "length":5.7,
-      "groundMin":43.19,
-      "groundMax":43.36,
-      "rise":0.16,
-      "wallTop":49.95,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[46.9],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":55,
-      "length":11.51,
-      "groundMin":43.36,
-      "groundMax":43.62,
-      "rise":0.26,
-      "wallTop":48.6,
-      "panes":4,
-      "windowRows":1,
-      "rowSills":[45.4],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":56,
-      "length":22.87,
-      "groundMin":43.15,
-      "groundMax":43.52,
-      "rise":0.37,
-      "wallTop":58.6,
-      "panes":22,
-      "windowRows":5,
-      "rowSills":[43.43,47.05,50.15,53.25,56.35],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":57,"length":1.41,"groundMin":43.18,"groundMax":43.19,"rise":0.01,"wallTop":59.47},
-     {"ring":0,"edge":58,"length":3.21,"groundMin":42.83,"groundMax":43.18,"rise":0.35,"wallTop":61},
-     {"ring":0,"edge":59,"length":5.41,"groundMin":41.73,"groundMax":42.82,"rise":1.1,"wallTop":61},
-     {"ring":0,"edge":60,"length":2.91,"groundMin":41.68,"groundMax":41.9,"rise":0.22,"wallTop":61.05}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["residence-exteriors","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":58.6,"aboveGround":12.77,"low":49.12,"high":62.1,"coverage":0.97},
-    "eave":{"from":"surveyed roof rim","level":58.6},
-    "windowRows":5,
-    "lowestSill":43.43,
-    "sillNearestGround":{"level":47.59,"aboveGround":0.21},
-    "panes":377,
-    "buriedSills":0,
-    "headsAboveWall":2
-   },
-   "recorded":{
-    "bates-hall":{
-     "year":{
-      "value":1953,
-      "source":"MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
-     },
-     "makers":{
-      "value":["Coolidge, Shepley, Bulfinch and Abbott","Olmsted, Frederick Law","Shurcliff, Arthur Asahel"],
-      "source":"MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
-     },
-     "style":{
-      "value":["International Style"],
-      "source":"MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
-     },
-     "storeys":{
-      "value":4,
-      "halfStorey":false,
-      "basement":false,
-      "parts":{
-       "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
-       "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
-      },
-      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484",
-      "readings":[
-       {
-        "value":4,
-        "halfStorey":false,
-        "basement":false,
-        "parts":{
-         "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
-         "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
-        },
-        "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
-       },
-       {
-        "value":4,
-        "halfStorey":false,
-        "basement":true,
-        "parts":{
-         "long block":"4 rows of punched windows over a glazed ground storey",
-         "projecting block at left":"4 rows over an open arcade/walkway level"
-        },
-        "counted":"on a photograph printed on the form",
-        "source":"MHC Form A (area F, #17), photo; dorm not named (same photo in WEL.482/483/484) (1989-03)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1953,
-      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
-     }
-    },
-    "freeman-hall":{
-     "year":{
-      "value":1953,
-      "source":"MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
-     },
-     "makers":{
-      "value":["Coolidge, Shepley, Bulfinch and Abbott","Olmsted, Frederick Law","Shurcliff, Arthur Asahel"],
-      "source":"MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
-     },
-     "style":{
-      "value":["International Style"],
-      "source":"MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
-     },
-     "storeys":{
-      "value":4,
-      "halfStorey":false,
-      "basement":false,
-      "parts":{
-       "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
-       "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
-      },
-      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483",
-      "readings":[
-       {
-        "value":4,
-        "halfStorey":false,
-        "basement":false,
-        "parts":{
-         "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
-         "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
-        },
-        "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1953,
-      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
-     }
-    },
-    "mcafee-hall":{
-     "year":{
-      "value":1961,
-      "source":"MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
-     },
-     "makers":{
-      "value":["Coolidge, Shepley, Bulfinch and Abbott","Olmsted, Frederick Law","Shurcliff, Arthur Asahel"],
-      "source":"MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
-     },
-     "style":{
-      "value":["International Style"],
-      "source":"MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
-     },
-     "storeys":{
-      "value":4,
-      "halfStorey":false,
-      "basement":false,
-      "parts":{
-       "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
-       "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
-      },
-      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482",
-      "readings":[
-       {
-        "value":4,
-        "halfStorey":false,
-        "basement":false,
-        "parts":{
-         "each dorm":"main block + 3 projecting blocks on different elevations (p.3)",
-         "links":"low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
-        },
-        "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1961,
-      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"bates-hall",
-     "what":"Parapet, pavement joints and fixture sizes of the roof courtyard.",
-     "why":"Read from the 2025 aerial; slab level is surveyed.",
-     "source":"2025 MassGIS aerial; 2021 LiDAR",
-     "where":"dist/bates-courtyard.js",
-     "stated":"DATA-SOURCES.md#bates-roof-courtyard"
-    },
-    {
-     "building":"bates-hall",
-     "what":"Position of the Persephone statue in the court.",
-     "why":"Placed from the College grounds photograph; marked approximate in the code.",
-     "source":"College grounds photograph",
-     "where":"dist/bates-persephone-site.js; dist/bates-persephone.js"
-    }
-   ],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/bates-hall","_floorplans/freeman-hall","_floorplans/mcafee-hall"],
-     "files":{},
-     "comparisonSheet":null,
-     "sources":[
-      "https://archives.wellesley.edu/repositories/2/resources/138",
-      "https://archives.wellesley.edu/repositories/2/resources/78/collection_organization",
-      "https://www.usmodernist.org/AF/AF-1953-06.pdf#page=145"
-     ]
-    },
-    "streetView":[]
-   },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim)"
-    }
-   ]
-  },
-  {
    "key":"horton-house",
    "ids":["horton-house"],
    "footprint":218,
@@ -9308,9 +9308,9 @@
       "groundMax":37.16,
       "rise":1.24,
       "wallTop":41.4,
-      "panes":5,
+      "panes":8,
       "windowRows":1,
-      "rowSills":[37.21],
+      "rowSills":[37.24],
       "buriedSills":0
      },
      {
@@ -9400,8 +9400,8 @@
     "eave":{"from":"surveyed roof rim","level":41.15},
     "windowRows":4,
     "lowestSill":37.21,
-    "sillNearestGround":{"level":37.82,"aboveGround":0.16},
-    "panes":94,
+    "sillNearestGround":{"level":37.27,"aboveGround":0.15},
+    "panes":97,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -9549,9 +9549,9 @@
       "groundMax":46.4,
       "rise":3,
       "wallTop":50.6,
-      "panes":10,
+      "panes":11,
       "windowRows":2,
-      "rowSills":[44.18,47.28],
+      "rowSills":[44.29,47.28],
       "buriedSills":0
      },
      {
@@ -9617,8 +9617,8 @@
     "eave":{"from":"surveyed roof rim","level":50.6},
     "windowRows":2,
     "lowestSill":44.06,
-    "sillNearestGround":{"level":46.4,"aboveGround":0.51},
-    "panes":24,
+    "sillNearestGround":{"level":44.76,"aboveGround":0.14},
+    "panes":25,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -11151,9 +11151,9 @@
       "groundMax":45.61,
       "rise":1.07,
       "wallTop":56.94,
-      "panes":5,
-      "windowRows":3,
-      "rowSills":[47.84,51.12,54.4],
+      "panes":6,
+      "windowRows":4,
+      "rowSills":[45.1,47.84,51.12,54.4],
       "buriedSills":0
      },
      {"ring":0,"edge":7,"length":1.5,"groundMin":44.52,"groundMax":44.77,"rise":0.25,"wallTop":55.82},
@@ -11165,9 +11165,9 @@
       "groundMax":44.78,
       "rise":1.34,
       "wallTop":56.2,
-      "panes":11,
+      "panes":12,
       "windowRows":3,
-      "rowSills":[44.56,47.84,51.12],
+      "rowSills":[44.61,47.84,51.12],
       "buriedSills":0
      },
      {
@@ -11295,9 +11295,9 @@
       "groundMax":45.79,
       "rise":0.97,
       "wallTop":56.7,
-      "panes":12,
-      "windowRows":3,
-      "rowSills":[47.84,51.12,54.4],
+      "panes":15,
+      "windowRows":4,
+      "rowSills":[45.07,47.84,51.12,54.4],
       "buriedSills":0
      },
      {"ring":0,"edge":19,"length":1.4,"groundMin":44.76,"groundMax":44.96,"rise":0.2,"wallTop":56.47},
@@ -11309,9 +11309,9 @@
       "groundMax":45.01,
       "rise":2.5,
       "wallTop":56.8,
-      "panes":7,
+      "panes":8,
       "windowRows":4,
-      "rowSills":[44.1,47.84,51.12,54.4],
+      "rowSills":[44.3,47.84,51.12,54.4],
       "buriedSills":0
      },
      {
@@ -11336,8 +11336,8 @@
     "eave":{"from":"surveyed roof rim","level":55.7},
     "windowRows":4,
     "lowestSill":43.52,
-    "sillNearestGround":{"level":44.56,"aboveGround":0.28},
-    "panes":145,
+    "sillNearestGround":{"level":44.99,"aboveGround":0.12},
+    "panes":151,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -13356,9 +13356,9 @@
       "groundMax":44.94,
       "rise":1.56,
       "wallTop":53.7,
-      "panes":15,
+      "panes":18,
       "windowRows":3,
-      "rowSills":[44.56,47.68,50.8],
+      "rowSills":[44.68,47.68,50.8],
       "buriedSills":0
      },
      {
@@ -13408,9 +13408,9 @@
       "groundMax":45.41,
       "rise":1.8,
       "wallTop":53.95,
-      "panes":12,
-      "windowRows":2,
-      "rowSills":[47.68,50.8],
+      "panes":18,
+      "windowRows":3,
+      "rowSills":[45.19,47.68,50.8],
       "buriedSills":0
      },
      {
@@ -13434,9 +13434,9 @@
       "groundMax":45.04,
       "rise":1.94,
       "wallTop":52.58,
-      "panes":9,
+      "panes":12,
       "windowRows":2,
-      "rowSills":[44.56,47.68],
+      "rowSills":[44.84,47.68],
       "buriedSills":0
      },
      {
@@ -13460,9 +13460,9 @@
       "groundMax":44.76,
       "rise":0.24,
       "wallTop":53.45,
-      "panes":6,
-      "windowRows":1,
-      "rowSills":[47.68],
+      "panes":12,
+      "windowRows":2,
+      "rowSills":[44.8,47.68],
       "buriedSills":0
      },
      {
@@ -13486,9 +13486,9 @@
       "groundMax":45.02,
       "rise":0.59,
       "wallTop":52.5,
-      "panes":15,
-      "windowRows":2,
-      "rowSills":[47.68,50.8],
+      "panes":27,
+      "windowRows":3,
+      "rowSills":[45,47.68,50.8],
       "buriedSills":0
      },
      {
@@ -13499,9 +13499,9 @@
       "groundMax":45.14,
       "rise":0.46,
       "wallTop":53.8,
-      "panes":12,
-      "windowRows":2,
-      "rowSills":[47.68,50.8],
+      "panes":18,
+      "windowRows":3,
+      "rowSills":[45.25,47.68,50.8],
       "buriedSills":0
      },
      {
@@ -13538,9 +13538,9 @@
       "groundMax":45.21,
       "rise":0.15,
       "wallTop":53.8,
-      "panes":12,
-      "windowRows":2,
-      "rowSills":[47.68,50.8],
+      "panes":18,
+      "windowRows":3,
+      "rowSills":[45.29,47.68,50.8],
       "buriedSills":0
      },
      {
@@ -13551,9 +13551,9 @@
       "groundMax":45.16,
       "rise":0.6,
       "wallTop":52.06,
-      "panes":15,
-      "windowRows":2,
-      "rowSills":[47.68,50.8],
+      "panes":27,
+      "windowRows":3,
+      "rowSills":[45.14,47.68,50.8],
       "buriedSills":0
      },
      {
@@ -13564,9 +13564,9 @@
       "groundMax":44.53,
       "rise":0.74,
       "wallTop":50.3,
-      "panes":33,
+      "panes":36,
       "windowRows":2,
-      "rowSills":[44.56,47.68],
+      "rowSills":[44.58,47.68],
       "buriedSills":0
      },
      {
@@ -13577,9 +13577,9 @@
       "groundMax":44.87,
       "rise":1.06,
       "wallTop":52.5,
-      "panes":9,
+      "panes":12,
       "windowRows":2,
-      "rowSills":[44.56,47.68],
+      "rowSills":[44.72,47.68],
       "buriedSills":0
      },
      {
@@ -13590,9 +13590,9 @@
       "groundMax":45.35,
       "rise":2.24,
       "wallTop":50.3,
-      "panes":18,
+      "panes":24,
       "windowRows":2,
-      "rowSills":[44.56,47.68],
+      "rowSills":[44.99,47.68],
       "buriedSills":0
      },
      {
@@ -13629,9 +13629,9 @@
       "groundMax":45.09,
       "rise":0.86,
       "wallTop":54.02,
-      "panes":12,
-      "windowRows":2,
-      "rowSills":[47.68,50.8],
+      "panes":18,
+      "windowRows":3,
+      "rowSills":[45.12,47.68,50.8],
       "buriedSills":0
      }
     ]
@@ -13643,8 +13643,8 @@
     "eave":{"from":"surveyed roof rim","level":53.6},
     "windowRows":4,
     "lowestSill":44.56,
-    "sillNearestGround":{"level":44.56,"aboveGround":0.22},
-    "panes":341,
+    "sillNearestGround":{"level":45.13,"aboveGround":0.09},
+    "panes":413,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -13902,9 +13902,9 @@
       "groundMax":44.43,
       "rise":4.08,
       "wallTop":50.8,
-      "panes":7,
+      "panes":10,
       "windowRows":2,
-      "rowSills":[43.84,46.82],
+      "rowSills":[44.19,46.82],
       "buriedSills":0
      },
      {
@@ -13915,9 +13915,9 @@
       "groundMax":44.31,
       "rise":2.56,
       "wallTop":51.5,
-      "panes":23,
+      "panes":30,
       "windowRows":1,
-      "rowSills":[46.3],
+      "rowSills":[45.81],
       "buriedSills":0
      },
      {
@@ -13928,9 +13928,9 @@
       "groundMax":42.47,
       "rise":1.82,
       "wallTop":50.9,
-      "panes":10,
-      "windowRows":2,
-      "rowSills":[43.84,46.82],
+      "panes":13,
+      "windowRows":3,
+      "rowSills":[41.24,43.84,46.82],
       "buriedSills":0
      },
      {
@@ -13955,8 +13955,8 @@
     "eave":{"from":"surveyed roof rim","level":50.8},
     "windowRows":3,
     "lowestSill":40.86,
-    "sillNearestGround":{"level":43.84,"aboveGround":0.28},
-    "panes":80,
+    "sillNearestGround":{"level":44.05,"aboveGround":0.13},
+    "panes":93,
     "buriedSills":0,
     "headsAboveWall":0
    },
