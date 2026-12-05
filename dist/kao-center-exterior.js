@@ -1,7 +1,7 @@
 // Shepley Bulfinch’s completed Vivian A. Kao ’04 Health and Counseling Center.
 // Public exterior photographs by James Ewing / JBSA (Bowdoin and Bensonwood),
 // the College’s named west façade, and the spring 2025 MassGIS orthophoto.
-import {triangles} from './landscape-kit.js';
+import {sillClears,triangles} from './landscape-kit.js';
 import {kaoCottageSeam,kaoLocal,kaoPoint,kaoWingLocal,kaoWestLobbyU} from './kao-site.js';
 
 // Cut the old hospital off the 2021 survey without re-triangulating the intact
@@ -59,7 +59,7 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
   function point(u,y,v){const [x,z]=kaoPoint(u,v);return [x,y,z];}
   const grade=(u,v)=>ground(...kaoPoint(u,v));
   const mid=44.85,high=48.92,low=38.95;
-  const face=(a,b)=>makeFace(kaoPoint(...a),kaoPoint(...b),-1,trim);
+  const face=(a,b)=>makeFace(kaoPoint(...a),kaoPoint(...b),-1,trim,ground);
   const roof=(poly,h,tone)=>{
     for(const tri of triangles(poly,[])){
       const points=tri.map(([u,v])=>point(u,h,v));
@@ -84,6 +84,7 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
     f.rect(l-.06,r+.06,lo-.075,hi+.07,d,iron);
     for(let i=0;i<n;i++){
       const a=l+(r-l)*i/n+q,b=l+(r-l)*(i+1)/n-q,shade=gray[i%gray.length];
+      if(!sillClears(ground,f.p(a,lo+.045),f.p(b,lo+.045)))continue;
       f.rect(a,b,lo+.045,hi-.03,d+.009,shade);
       const height=(x,layer)=>{
         const bank=.49+.15*Math.sin(.82*x)+.064*Math.sin(2.18*x+.22*lo);

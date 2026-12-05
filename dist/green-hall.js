@@ -5,7 +5,7 @@ import {addFoundersClimbers} from './facade-climbers.js';
 import {foundersEntry} from './founders-entry.js';
 import {createGreenDrive} from './green-drive.js';
 import {buildDriveArches} from './green-drive-arches.js';
-import {Batch,lowestGround} from './landscape-kit.js';
+import {Batch,lowestGround,sillClears} from './landscape-kit.js';
 import {greenEaves as eave} from './survey-clean.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 
@@ -65,6 +65,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
   }
   function window(f,t,y,width,height,lights=3,offset=.065){
     if(arches.windowOverlap(f.index,t,y,width))return;
+    if(!sillClears(hAt,f.pt(t-width/2,y),f.pt(t+width/2,y)))return;
     const u=(lights-1)/4+.002,v=lights/4-.002;
     f.rect(windows,t-width/2,t+width/2,y,y+height,offset,0xffffff,[[u,.003],[v,.003],[v,.997],[u,.997]]);
     block(f,t,y-.085,width+.22,.13,offset+.14,limestone);

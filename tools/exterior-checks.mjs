@@ -37,7 +37,7 @@ export function build(ground=terrain){
     }
   };
   Batch.prototype.appendTriangle=function(...a){(this.owner??=[]).push(current);note(this);return appendTriangle.apply(this,a);};
-  Batch.prototype.quad=function(a,b,c,d,color,uv){(this.quads??=[]).push([this.pos.length/9,color]);return quad.call(this,a,b,c,d,color,uv);};
+  Batch.prototype.quad=function(a,b,c,d,color,uv){(this.quads??=[]).push([this.pos.length/9,color,uv!==undefined]);return quad.call(this,a,b,c,d,color,uv);};
   Batch.prototype.mesh=function(scene,map){const m=mesh.call(this,scene,map);made.push([this,m]);return m;};
   const list=[...geo.buildings],scene=new T.Scene();
   list.entries=function*(){for(let i=0;i<list.length;i++){current=i;yield [i,list[i]];}current=-1;};
@@ -163,6 +163,7 @@ function collisionRays(i,rules,tris){
 // Window panes that can be told from the geometry: every quad of the shared window
 // batches and of a mesh named for its windows or casements, and upright glass-toned
 // rectangles in the shared trim batch, where the hand-built houses draw their sashes.
+// A trim quad drawn with texture coordinates is a surveyed wall, such as Shepard's slate, not glass.
 const glassTone=color=>{
   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return false;
   const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
@@ -173,8 +174,8 @@ export function panes({made,shared}){
   for(const [batch,mesh] of made){
     const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;
     if(!kind||!mesh)continue;
-    for(const [start,color] of batch.quads||[]){
-      if(kind==='trim glass'&&!glassTone(color))continue;
+    for(const [start,color,textured] of batch.quads||[]){
+      if(kind==='trim glass'&&(textured||!glassTone(color)))continue;
       const o=start*9,c=[[0,1,2],[3,4,5],[6,7,8],[15,16,17]].map(k=>k.map(j=>batch.pos[o+j])).sort((m,n)=>m[1]-n[1]);
       const [a,b,d,e]=c,width=Math.hypot(b[0]-a[0],b[2]-a[2]),height=d[1]-a[1];
       if(Math.abs(b[1]-a[1])>.02||Math.abs(e[1]-d[1])>.02||width<.25||width>9||height<.3||height>7)continue;

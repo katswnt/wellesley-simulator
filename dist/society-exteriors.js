@@ -2,7 +2,7 @@
 // Parsons' brick Tau Zeta Epsilon House. The houses use separate 2021 roof
 // sections and independent photographic elevations (see DATA-SOURCES.md).
 import * as T from './vendor/three.module.min.js';
-import {Batch,seeded} from './landscape-kit.js';
+import {Batch,seeded,sillClears} from './landscape-kit.js';
 import {addZetaAlpha} from './zeta-alpha-exterior.js';
 import {createShakespearePorch,shakespeareEast} from './shakespeare-porch-site.js';
 
@@ -80,12 +80,13 @@ function modelFrame(building,ground,batches) {
   function block(x0,x1,z0,z1,bottom,top,color,batch){
     box(batch,(x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,bottom,top,color);
   }
-  return {point,terrain,tri,quad,wall,roofFace,box,block,...batches};
+  return {point,terrain,ground,tri,quad,wall,roofFace,box,block,...batches};
 }
 
 function windowGlass(m,f,t,y,w,h,n,style='leaded',depth=.14) {
   const timber=style!=='sash',frame=timber?wood:windowFrame;
   const x=t-w/2,s=w/n;
+  if(!sillClears(m.ground,f.at(x,y),f.at(x+w,y)))return;
   f.rect(m.trim,x-.08,x+w+.08,y-.08,y+h+.08,frame,depth);
   for(let i=0;i<n;i++){
     const l=x+i*s+.055,r=x+(i+1)*s-.055;

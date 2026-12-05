@@ -24,7 +24,7 @@ test('the list of heights left as they are only shrinks, and each says why',()=>
     assert.ok(['set','footing','door','sills'].includes(a.source),a.building);
     assert.ok(a.reason.length>40,a.building+' needs its reason');
   }
-  assert.ok(allowances.length<=23,'a new exception needs a decision, not a line in the list');
+  assert.ok(allowances.length<=9,'a new exception needs a decision, not a line in the list');
   assert.equal(allowanceFor({source:'door',building:'Beebe Hall',x:-212.5,z:-211.3},allowances),undefined);
 });
 

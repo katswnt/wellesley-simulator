@@ -30,6 +30,14 @@ export function lowestGround(poly,ground,spacing=2) {
   return low;
 }
 
+// One rule for every exterior window: it is drawn only where its sill clears the ground
+// the building is seated on, at each jamb, by sillClearance. On a slope the lowest row
+// then exists only where the ground has fallen away, as in a hillside building; the wall
+// and the storey lines stay as they are. Jambs are world points [x, sill, z]. Called once
+// per window while the campus is built, never per frame.
+export const sillClearance=.15;
+export const sillClears=(ground,...jambs)=>jambs.every(([x,y,z])=>y>=ground(x,z)+sillClearance);
+
 export function contains(poly,x,z) {
   let edges;
   if(poly.length>32) {

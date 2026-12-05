@@ -3,7 +3,7 @@
 // Architectural Record, Nov. 2017, pp. 104–107: east terrace and west Arts Passage.
 // The podium, frames, visible circulation and low planting are visual approximations.
 import * as T from './vendor/three.module.min.js';
-import {Batch,triangles} from './landscape-kit.js';
+import {Batch,sillClears,triangles} from './landscape-kit.js';
 import {pendletonBlocks,pendletonHeight,pendletonTerraceLevel as deck,pendletonBeds,pendletonDeckBounds} from './pendleton-site.js';
 
 // Weathered board-form concrete. Mipmaps retain the broad boards at walking
@@ -57,9 +57,12 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   for(let z=-102.82;z<-94;z+=.88)box(-92.68,z,-92.45,z+.11,56.06,60.08,'#c9c6b4');
   faceZ(-87.025,-89.1,-80.22,56.15,59.98,'#465455');
   for(let x=-89.14;x<-80.15;x+=.9)box(x,-87.08,x+.12,-86.83,56.05,60.09,'#c9c6b4');
-  faceX(-92.48,-99.9,-93.83,42.62,45.67,'#606f6d');
-  for(let z=-99.9;z< -93.9;z+=1.48)faceX(-92.50,z,z+.045,42.62,45.67,'#a7a89a');
-  faceX(-92.49,-99.9,-93.83,44.55,44.62,'#9a9b8c');
+  // The low glazing steps down the slope: a bay is glazed only where its sill clears the ground.
+  for(let z=-99.9;z< -93.9;z+=1.48){
+    const z1=Math.min(z+1.48,-93.83);
+    if(!sillClears(ground,[-92.48,42.62,z],[-92.48,42.62,z1]))continue;
+    faceX(-92.48,z,z1,42.62,45.67,'#606f6d');faceX(-92.50,z,z+.045,42.62,45.67,'#a7a89a');faceX(-92.49,z,z1,44.55,44.62,'#9a9b8c');
+  }
   mass(link,40.7,'#a6a596');
   mass(bridge,bridge.soffit,'#aaa99d');
   cast.mesh(scene,castConcrete()).name='Pendleton West cast concrete';

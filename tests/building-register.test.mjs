@@ -13,38 +13,24 @@ const committed=JSON.parse(read(registerFile)),fresh=buildRegister({previous:com
 // here fails; a listed one that is gone must be taken out. SURVEY-REBUILD.md and EXTERIOR-NOTES.md say more.
 // eave: the median wall top along the outline against the LiDAR eave (tolerance in tools/build-building-register.mjs).
 // sills: window sills more than 5 cm under the surveyed ground (the same test as tools/exterior-checks.mjs).
+// None is pinned: every exterior draws a window only where sillClears (dist/landscape-kit.js) seats it.
 // storeys: window rows on the fullest wall against every stated storey reading in survey/building-records.json.
 // year: the construction year against one an MHC inventory form states, more than two years apart.
 const pinned={
   'bates-hall+freeman-hall+mcafee-hall':{
-    eave:'the walls follow the 12.8 m surveyed rim; the 6 m LiDAR eave is one percentile over a footprint holding three halls',
-    sills:'49 sills on nine long walls, up to 1.8 m under the surveyed ground'},
+    eave:'the walls follow the 12.8 m surveyed rim; the 6 m LiDAR eave is one percentile over a footprint holding three halls'},
   'beebe-hall':{eave:'no wall face stands along a third of the outline, and the rest stop near 9.7 m against a 14.9 m surveyed rim'},
   'science-center':{eave:'walls 0.7 m under the surveyed rim, which itself lies 3.8 m under the LiDAR eave'},
   'shafer-hall':{eave:'walls 2.3 m over the LiDAR eave and 1 m under the 16.3 m surveyed rim'},
   'fiske-house':{eave:'walls 2 m over the LiDAR eave and 0.7 m over the surveyed rim',
     year:'the 1977 form says built 1870 as the Hunnewell School and moved here in 1893; MassGIS gives 1880'},
   'cheever-house':{year:'the 1978 form says built 1891, burned 1893 and rebuilt by 1894; MassGIS gives 1871, perhaps the estate'},
-  'clapp-library':{eave:'walls 2.4 m over the LiDAR eave and 0.9 m over the surveyed rim',
-    sills:'one pane at 37.09 m, 0.39 m under the surveyed ground'},
+  'clapp-library':{eave:'walls 2.4 m over the LiDAR eave and 0.9 m over the surveyed rim'},
   'billings-hall+schneider-center':{eave:'walls follow the surveyed rim, which lies 2.9 m under the LiDAR eave'},
   'college-club':{eave:'walls 2.2 m over the LiDAR eave and 0.85 m over the surveyed rim'},
   'davis-garage':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'campus-police':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
-  'shepard-house':{sills:'two of three sills on one 5.7 m wall, the deeper 1.4 m under'},
-  'founders-hall+green-hall':{sills:'one Green Hall casement at 42.61 m, 0.9 m under, on a wall whose ground climbs 3 m'},
-  'weaver-house':{sills:'two sills on two short walls, the deeper 0.73 m under'},
-  'jewett-arts-center':{sills:'13 sills on two long walls, one climbing 5.5 m; the deepest 1.6 m under'},
-  'presidents-house':{sills:'one row at 39.62 m and its neighbours, 13 sills up to 0.62 m under'},
-  'pendleton-east+pendleton-west':{sills:'one window of the low east wing at 44.65 m, 0.55 m under'},
-  'physical-plant':{sills:'four sills on two walls whose ground climbs 3.7 and 4.9 m, the deepest 1.8 m under',
-    storeys:'three rows on a 38 m wall where Sanborn 1912 and 1919 mark two storeys at most'},
-  'stone-center+health-services':{sills:'one sill 1.3 m under the ground'},
-  'child-study-center':{sills:'two sills on a 24 m wall whose ground climbs 3 m, the deeper 2 m under'},
-  'munger-hall':{sills:'six sills on two walls, up to 0.78 m under'},
-  'lake-house':{sills:'13 sills on three walls, the deepest 1.5 m under at 40.86 m'},
-  'butler-boathouse':{sills:'four sills on the 15 m shore wall, 0.07 m under'},
-  'stone-davis-hall':{sills:'two sills on two walls, by 0.12 m'},
+  'physical-plant':{storeys:'three rows on a 38 m wall where Sanborn 1912 and 1919 mark two storeys at most'},
   'zeta-alpha':{storeys:'a second row of one pane over a one-storey house (Sanborn 1912 and 1919)'},
   'slater-international-center':{storeys:'a second row of one pane where Sanborn 1919 marks one storey, low for a society house'}
 };

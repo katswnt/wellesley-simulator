@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {exteriorChecks,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs';
+import {exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs';
 
 // The scripted exterior audit, pinned. Each College footprint may be no worse than
 // it is today, on every side: a measure that is zero stays zero, and one that is not
@@ -11,19 +11,21 @@ import {exteriorChecks,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs'
 // its ceiling is a fault and is listed, with what it is, in sinceSurvey below: it is not allowed for here.
 // Columns: wall-top spikes, steep roof %, invisible-wall rays, walk-through rays,
 // window heads above their wall, sills in the ground, worst entrance-to-door gap in metres.
+// Sills in the ground are 0 on every building: each exterior draws a window only where
+// sillClears in dist/landscape-kit.js finds its sill 0.15 m over the ground at both jambs.
 const ceilings={
   'campus-center'                           :[0,   36,  57, 13,  0,  0,     0],
   'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0,  0,     0],
   'global-flora'                            :[0,  6.6,  97, 31,  0,  0,     0],
   'pomeroy-hall'                            :[0,   45,   0,  1, 13,  0,  0.05],
-  'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 35,  6, 51,     0],
-  'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  6,     0],
+  'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 19,  6,  0,     0],
+  'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  0,     0],
   'cheever-house'                           :[0, 36.6,  35,  2,  0,  0,     0],
   'cazenove-hall'                           :[0, 46.2,   0,  2, 17,  0,  0.05],
-  'shepard-house'                           :[0, 14.9,   0, 57,  2,  2,     0],
+  'shepard-house'                           :[0, 14.9,   0, 57,  0,  0,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2, 11,  0, 15.84],
   'beebe-hall'                              :[0, 44.7,   0,  0,  9,  0, 17.87],
-  'weaver-house'                            :[0,   26,  10, 18,  0, 11,     0],
+  'weaver-house'                            :[0,   26,  10, 18,  0,  0,     0],
   'founders-hall+green-hall'                :[2, 25.6,  15, 21,  0,  0,     0],
   'collins-cinema+davis-museum'             :[0, 55.4,   2,  6,  0,  0,     0],
   'science-center'                          :[0, 30.3,   4, 28,  0,  0,     0],
@@ -33,20 +35,20 @@ const ceilings={
   'billings-hall+schneider-center'          :[0, 35.6,   0, 14,  3,  0,     0],
   'stone-davis-hall'                        :[0,  0.1,   0,  0,  0,  0,     0],
   'fiske-house'                             :[0, 50.4,   0,  0,  0,  0,     0],
-  'jewett-arts-center'                      :[0, 21.3,   7,  6,  0, 11,     0],
-  'stone-center+health-services'            :[0, 29.2,   2,  5,  3,  5,     0],
-  'alumnae-hall'                            :[0, 29.6,   0,  0,  6,  1,     0],
+  'jewett-arts-center'                      :[0, 21.3,   7,  6,  0,  0,     0],
+  'stone-center+health-services'            :[0, 29.2,   2,  3,  3,  0,     0],
+  'alumnae-hall'                            :[0, 29.6,   0,  0,  6,  0,     0],
   'pendleton-east+pendleton-west'           :[4, 19.4,   0,  1,  0,  0, 12.08],
-  'physical-plant'                          :[0, 29.9,   0,  1,  1,  3,     0],
-  'munger-hall'                             :[0,  5.6,   0, 15,  0,  9,     0],
+  'physical-plant'                          :[0, 29.9,   0,  1,  0,  0,     0],
+  'munger-hall'                             :[0,  5.6,   0, 15,  0,  0,     0],
   'science-modulars'                        :[0,    0,   0, 28,  0,  0,     0],
   'east-lodge'                              :[0, 27.2,   0,  0,  0,  0,  0.08],
   'cedar-lodge'                             :[0, 25.2,   0,  0,  0,  0,     0],
   'keohane-sports-center'                   :[0, 16.3,   4,  5,  0,  0,  0.08],
   'presidents-house'                        :[0, 22.9,   0,  2,  0,  0,     0],
   'hallowell-house'                         :[0, 20.9,   0,  2,  0,  0,     0],
-  'casa-cervantes'                          :[0, 10.6,   0,  3,  0,  6,     0],
-  'child-study-center'                      :[0,  3.7,  15,  0,  0,  1,     0],
+  'casa-cervantes'                          :[0, 10.6,   0,  3,  0,  0,     0],
+  'child-study-center'                      :[0,  3.7,  15,  0,  0,  0,     0],
   'horton-house'                            :[0,   20,   0,  0,  0,  0,     0],
   'ridgeway-apartments'                     :[0,  0.6,   0, 19,  0,  0,     0],
   'structure-292'                           :[0, 19.4,   0,  0,  0,  0,     0],
@@ -62,13 +64,13 @@ const ceilings={
   'services-building'                       :[0,  8.7,   0,  0,  0,  0,     0],
   'harambee-house'                          :[0,  3.3,   2,  0,  2,  0,     0],
   'west-lodge'                              :[0,    0,   0,  7,  0,  0,     0],
-  'lake-house'                              :[0,    0,   0,  0,  0,  6,     0],
+  'lake-house'                              :[0,    0,   0,  0,  0,  0,     0],
   'davis-garage'                            :[0,    5,   0,  0,  0,  0,     0],
-  'dower-orchard'                           :[0,  2.1,   0,  1,  0,  2,     0],
+  'dower-orchard'                           :[0,  2.1,   0,  1,  0,  0,     0],
   'slater-international-center'             :[0,    0,   0,  5,  0,  0,     0],
   'houghton-chapel'                         :[1,  1.2,   0,  1,  0,  0,  0.07],
   'structure-288'                           :[0,  3.1,   0,  0,  0,  0,  0.08],
-  'butler-boathouse'                        :[0,  0.4,   0,  0,  0,  2,     0],
+  'butler-boathouse'                        :[0,  0.4,   0,  0,  0,  0,     0],
   'campus-police'                           :[0,  1.7,   0,  0,  0,  0,     0],
   'acorns-house'                            :[0,    0,   0,  1,  0,  0,     0],
   'continuing-education'                    :[0,    0,   0,  1,  0,  0,     0],
@@ -86,29 +88,20 @@ const ceilings={
 // A listed measure may not grow, and its line must go once it is back under the ceiling above.
 // SURVEY-REBUILD.md says what each needs.
 const walked='the waist-height ray follows the ground and now meets trim drawn 1 to 6 m before the wall; not looked at one by one';
-const datum='sills set against the 15 m grid now lie under the surveyed ground';
 const stack='a window row placed from the ground now reaches over its surveyed wall top';
 const sinceSurvey={
   'claflin-hall+severance-hall+tower-court':[[4,7,stack]],
   'shepard-house':[[3,73,walked]],
   'cheever-house':[[2,36,'one ray now stops 0.51 m short of the veranda roof, 1 cm over the limit'],[3,3,walked]],
-  'founders-hall+green-hall':[[3,28,walked],[5,1,datum+': one Green Hall casement at 42.61 m, 0.9 m under']],
+  'founders-hall+green-hall':[[3,28,walked]],
   'weaver-house':[[3,19,walked]],
   'shafer-hall':[[3,3,'the column of sash drawn astride the south-west corner, older than the swap']],
-  'jewett-arts-center':[[5,13,datum+': two more than before']],
-  'clapp-library':[[5,1,datum+': one pane at 37.09 m, 0.39 m under']],
-  'presidents-house':[[5,13,datum+': one row at 39.62 m, up to 0.62 m under']],
   'keohane-sports-center':[[3,16,walked]],
-  'pendleton-east+pendleton-west':[[5,1,datum+': one window of the low east wing at 44.65 m, 0.55 m under']],
-  'physical-plant':[[5,4,datum+': one more than before']],
   'science-modulars':[[3,32,walked]],
   'ridgeway-apartments':[[3,25,walked]],
-  'child-study-center':[[4,1,stack],[5,2,datum+': one more than before']],
   'casa-cervantes':[[3,5,walked]],
   'college-club':[[4,1,stack]],
-  'lake-house':[[5,13,datum+': nine at 43.84 m, 0.57 m under; four were buried before']],
-  'butler-boathouse':[[5,4,datum+': two more than before, by 0.07 m']],
-  'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn'],[5,2,datum+': two by 0.12 m']]
+  'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']]
 };
 const measures=[['spikes','wall-top spikes'],['steepRoof','% of roof steeper than 60 degrees'],['invisible','rays stopped short of any drawn wall'],
   ['through','rays reaching a drawn wall before the outline'],['headsAbove','window heads above their wall'],['sillsBelow','window sills in the ground'],['doorGap','m from a mapped entrance to a drawn door']];
@@ -142,6 +135,12 @@ test('no College exterior is worse than its ceiling',()=>{
   });
   assert.deepEqual(worse,[]);
   for(const key of Object.keys(sinceSurvey))assert.ok(ceilings[key],key+' is listed but has no ceiling');
+});
+
+// The rule in sillClears holds everywhere, on footprints outside the College list too.
+test('no window anywhere on campus has its sill in the ground',()=>{
+  const buried=exteriorCampus().windows.filter(sillBuried).map(w=>`${w.kind} at ${w.a.map(v=>v.toFixed(1)).join(', ')}`);
+  assert.deepEqual(buried,[]);
 });
 
 test('the wall-top and roof measures read a survey as described',()=>{

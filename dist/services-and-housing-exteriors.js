@@ -1,7 +1,7 @@
 // Exterior elevations use the College's campus-map photographs of the service
 // building, modular classrooms and President's House. The rings stay in the
 // shared map coordinate system, including the narrow modular connections.
-import {triangles} from './landscape-kit.js';
+import {sillClears,triangles} from './landscape-kit.js';
 
 function facade(a,b,ground,batch) {
   const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
@@ -14,11 +14,12 @@ function facade(a,b,ground,batch) {
     batch.quad(point(l,y,n1),point(r,y,n1),point(r,y,n2),point(l,y,n2),color);
   }
   function sill(s,n=0) {const p=point(s,0,n);return ground(p[0],p[2]);}
-  return {length,point,rect,slab,sill};
+  return {length,point,rect,slab,sill,ground};
 }
 
 function windowBay(w,x,y,width,height,frame,grid=false) {
   const l=x-width/2,r=x+width/2;
+  if(!sillClears(w.ground,w.point(l,y),w.point(r,y)))return false;
   w.rect(l-.075,r+.075,y-.075,y+height+.075,frame,.035);
   w.rect(l,r,y,y+height,'#60757a',.055);
   w.rect(x-.025,x+.025,y,y+height,frame,.07);
@@ -27,6 +28,7 @@ function windowBay(w,x,y,width,height,frame,grid=false) {
     w.rect(l+width*fraction-.016,l+width*fraction+.016,y,y+height,frame,.071);
     w.rect(l,r,y+height*fraction-.016,y+height*fraction+.016,frame,.071);
   }
+  return true;
 }
 
 function lawnShrub(w,batch,s,n,radius,height) {
@@ -195,8 +197,7 @@ function president(building,ground,{trim,roofs}) {
       const count=Math.max(1,Math.round(l/(terrace?2.45:3.5)));
       for(let n=0;n<count;n++) {
         const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.45);
-        windowBay(w,x,39.62,wide,terrace?2.45:1.98,frame,true);
-        w.rect(x-wide/2-.14,x+wide/2+.14,41.62,41.80,edge,.08);
+        if(windowBay(w,x,39.62,wide,terrace?2.45:1.98,frame,true))w.rect(x-wide/2-.14,x+wide/2+.14,41.62,41.80,edge,.08);
         if(!terrace&&!low) {
           windowBay(w,x,43.78,1.25,1.82,frame,true);
           for(const sign of [-1,1])w.rect(x+sign*.89-.18,x+sign*.89+.18,43.75,45.65,'#293f3a',.065);

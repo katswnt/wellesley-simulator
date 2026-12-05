@@ -3,7 +3,7 @@
 // address points place them in measured roofprints 206 and 159 respectively.
 import {shepardBay} from './shepard-house-site.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
-import {seeded} from './landscape-kit.js';
+import {seeded,sillClears} from './landscape-kit.js';
 import {createRidgewayEntry,ridgewayEntry,ridgewayPiers} from './ridgeway-entry-site.js';
 
 function face(a,b,batch,ground,eaves) {
@@ -15,11 +15,12 @@ function face(a,b,batch,ground,eaves) {
   function location(s,n=0){const v=p(s,0,n);return [v[0],v[2]];}
   const grade=(s,n=0)=>ground(...location(s,n));
   const top=s=>eaves(...location(s),grade(s)+6);
-  return {p,rect,side,board,len,location,top,grade};
+  return {p,rect,side,board,len,location,top,grade,ground};
 }
 
 function window(f,s,y,w,h,trim,n=.12,split=false) {
   const l=s-w/2,r=s+w/2;
+  if(!sillClears(f.ground,f.p(l,y),f.p(r,y)))return;
   f.rect(l-.09,r+.09,y-.09,y+h+.09,trim,n);
   f.rect(l,r,y,y+h,'#526779',n+.021);
   f.rect(l+.025,r-.025,y+h*.51,y+h-.025,'#809099',n+.028);

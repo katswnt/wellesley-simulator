@@ -45,7 +45,9 @@ export function addButlerExterior(ground,trim,roofs,scene){
     if(isBay)lampSites.push([s,front,level-.035]);
   }
   function launchDoor(s,full){
-    const w=full?2.10:1.05,l=s-w,r=s+w,y=33.04,h=full?36.01:35.58,t=waterWall,d=t-.08;
+    const w=full?2.10:1.05,l=s-w,r=s+w,h=full?36.01:35.58,t=waterWall,d=t-.08;
+    // A door stands on its apron: where the shore is higher than the slip, the bottom rail rises to it.
+    const y=Math.max(33.04,...[l,r].map(u=>{const [x,,z]=p(u,t,0);return ground(x,z);}));
     face(l-.09,r+.09,y-.09,h+.09,t-.025,metal);
     face(l,r,y,h,d,'#827c6d');
     const rows=4,cols=full?4:2;

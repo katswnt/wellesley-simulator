@@ -7,7 +7,7 @@ import {addBeebeCourtBay,addShaferCourtBay} from './quad-court-bays.js';
 import {addShaferQuadDoor,shaferThreshold} from './shafer-quad-door.js';
 import {quadCornerPorches,cornerPoint} from './quad-corner-porches.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
-import {contains,lowestGround} from './landscape-kit.js';
+import {contains,lowestGround,sillClears} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
 import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
@@ -87,6 +87,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       batch.quad(at(l,lo,depth),at(r,lo,depth),at(r,hi,depth),at(l,hi,depth),color,uv);
     }
     function sash(t,y,w=1.04,h=1.56,depth=.09){
+      if(!sillClears(hAt,at(t-w/2,y),at(t+w/2,y)))return;
       rect(trim,t-w/2-.075,t+w/2+.075,y-.08,y+h+.08,sill,depth);
       rect(plainWindows,t-w/2,t+w/2,y,y+h,'#edf1e4',depth+.015);
       if(w>=.86)rect(trim,t-w/2-.10,t+w/2+.10,y-.13,y-.03,sand,depth+.03);

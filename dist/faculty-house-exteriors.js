@@ -127,7 +127,7 @@ function westLodge(b,hAt,{trim,roofs,stone}){
   // photograph resolves the main east gable, the north cross gable and bay.
   const p=b.poly,y=hAt(-620.06,-277.67),start=y-.28,eave=y+3.60,ridge=y+8.66;
   const sign=Math.sign(p.reduce((s,a,i)=>{const q=p[(i+1)%p.length];return s+a[0]*q[1]-a[1]*q[0];},0));
-  const faces=p.map((a,i)=>makeFace(a,p[(i+1)%p.length],sign,trim));
+  const faces=p.map((a,i)=>makeFace(a,p[(i+1)%p.length],sign,trim,hAt));
   const tone='#b7a893',wood='#d1c3a8',dark='#716556',slate='#6e706c';
   faces.forEach((f,i)=>{
     const l=f.len,mid=l/2;
@@ -200,7 +200,7 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
         if(near((a[0]+c[0])/2,(a[2]+c[2])/2))continue;
         trim.quad([a[0],base,a[2]],[c[0],base,c[2]],c,a,'#dbddce');
       }
-      const chord=makeFace(p[2],p[19],1,trim),y=hAt(...p[19]);
+      const chord=makeFace(p[2],p[19],1,trim,hAt),y=hAt(...p[19]);
       chord.rect(0,chord.len,base+.02,y+12.15,-.06,'#d5d7c8');
       // The sash sits in front of the solid rear wall, not coplanar with it.
       for(const t of [.19,.50,.81])for(const h of [.68,3.78,7.0])sash(chord,chord.len*t,y+h,1.0,1.43,.04,white,2,3);
@@ -225,7 +225,7 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
     addSurveyRoof(roofs,roof,isCheever?'#8e8074':style==='horton'?'#757775':'#6f706b');
     const sign=Math.sign(p.reduce((s,a,i)=>{const q=p[(i+1)%p.length];return s+a[0]*q[1]-a[1]*q[0];},0));
     p.forEach((a,i)=>{
-      const f=makeFace(a,p[(i+1)%p.length],sign,trim),m=f.p(f.len/2,0),y=hAt(m[0],m[2]);
+      const f=makeFace(a,p[(i+1)%p.length],sign,trim,hAt),m=f.p(f.len/2,0),y=hAt(m[0],m[2]);
       const top=t=>{const q=f.p(t,0);return eave(q[0],q[2],y+5);};
       if(isCheever)cheever(f,i,y,top);else if(style==='horton')horton(f,i,y,top);else hallowell(f,i,y,top);
     });

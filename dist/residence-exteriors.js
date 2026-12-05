@@ -9,7 +9,7 @@ import {addLakeHouseEastEntry,addLakeHouseEntry} from './lake-house-entry.js';
 import {lakeHouseEntry} from './lake-house-entry-site.js';
 import {lakeHouseEastWall,lakeHouseEastStation,createLakeHouseEastApproach} from './lake-house-east-site.js';
 import {addMungerNorthDoor,addMungerNorthGable,mungerNorthEdge,mungerNorthGableHalf,mungerNorthStation,mungerNorthWallSurvey} from './munger-north-entry.js';
-import {seeded,lowestGround} from './landscape-kit.js';
+import {seeded,lowestGround,sillClears} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {createInsteadPorch,insteadWall,insteadStation,insteadPoint,insteadPorch,insteadTreadBands,insteadStairFoot,insteadRailOffset,insteadWalkRow,insteadWalkDepths} from './instead-porch-site.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
@@ -34,6 +34,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   const topAt=(fn,p)=>fn(p[0],p[2],-Infinity);
   function glass(f,t,y,w,h,cols,{frame='#d5d1bc',pane='#70878a',divider=false}={}){
     const l=t-w/2,r=t+w/2;
+    if(!sillClears(hAt,f.pt(l,y),f.pt(r,y)))return;
     f.rect(trim,l-.065,r+.065,y-.065,y+h+.065,.092,frame);
     f.rect(trim,l,r,y,y+h,.112,pane);
     for(let c=1;c<cols;c++){
@@ -355,6 +356,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   }
   function stoneDavisWindow(f,t,y,width,height,lights){
     const left=t-width/2,right=t+width/2,pitch=width/lights;
+    if(!sillClears(hAt,f.pt(left,y),f.pt(right,y)))return;
     f.rect(trim,left-.11,right+.11,y-.12,y+height+.11,.093,'#bfb5a1');
     for(let i=0;i<lights;i++){
       const from=left+pitch*i+.051,to=from+pitch-.102;
@@ -377,17 +379,14 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         if(y+h>f.wallTop(t,lake||munger?1.3:2.24)-.34||y+.55<floor)continue;
         if(portal&&Math.abs(t-tDoor)<3.85)continue;
         if(mungerNorth&&(k>=3||Math.abs(t-mungerNorthStation)<mungerNorthGableHalf+.55))continue;
-        if(kind==='stoneDavis'){
-          const [x,,z]=f.pt(t,0);
-          if(y<hAt(x,z)+.15)continue;
-        }
         if(westLake&&k<=1&&Math.abs(t-lakeHouseEntry.center)<1.79)continue;
         if(eastLake&&Math.abs(t-lakeHouseEastStation-1.10)<4.86&&k>=1)continue;
         // On the rising drive, the east facade's first visible row is k=1.
         // The College's road photograph shows round-headed sash on this row.
-        if(lake&&k===0){const w=1.52;f.rect(gothicWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
-        else if(eastLake&&k===1){const w=1.18;f.rect(roundWindows,t-w/2,t+w/2,y,y+h,.11,'#ffffff');}
-        else if(munger||lake){const w=munger?1.25:1.08;f.rect(plainWindows,t-w/2,t+w/2,y,y+h,.072,'#ffffff');}
+        const sash=(batch,w,d)=>{if(sillClears(hAt,f.pt(t-w/2,y),f.pt(t+w/2,y)))f.rect(batch,t-w/2,t+w/2,y,y+h,d,'#ffffff');};
+        if(lake&&k===0)sash(gothicWindows,1.52,.11);
+        else if(eastLake&&k===1)sash(roundWindows,1.18,.11);
+        else if(munger||lake)sash(plainWindows,munger?1.25:1.08,.072);
         else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }
     }

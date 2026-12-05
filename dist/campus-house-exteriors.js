@@ -3,7 +3,7 @@
 // 2025 street photograph. Simpson: WCW Research & Action Annual Report 2025.
 // The 2021 roof is retained on the original cottage. The north half of the
 // shared survey predates the replacement health center completed in 2025.
-import {lowestGround} from './landscape-kit.js';
+import {lowestGround,sillClears} from './landscape-kit.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
 import {weaverEntry} from './weaver-entry-site.js';
@@ -13,7 +13,7 @@ import {createSimpsonPorch,simpsonPorch,simpsonStairBands,simpsonStairFoot,simps
 const cream='#e4ded0', warmWhite='#d9d9c9', slate='#797c80', timber='#715746', brick='#ad7566';
 const active=new Map([[63,'slater'],[69,'weaver'],[77,'simpson']]);
 
-function makeFace(a,b,orientation,trim){
+function makeFace(a,b,orientation,trim,hAt){
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),u=dx/len,v=dz/len;
   const p=(x,y,d=0)=>[a[0]+x*u+v*orientation*d,y,a[1]+x*v-u*orientation*d];
   const quad=(q,tone,batch=trim)=>batch.quad(...q.map(pt=>p(...pt)),tone);
@@ -29,10 +29,11 @@ function makeFace(a,b,orientation,trim){
     const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),ox=-dy*w/(length*2),oy=dx*w/(length*2);
     quad([[a[0]+ox,a[1]+oy,d],[a[0]-ox,a[1]-oy,d],[b[0]-ox,b[1]-oy,d],[b[0]+ox,b[1]+oy,d]],tone);
   };
-  return {p,quad,rect,tri,box,bar,len};
+  return {p,quad,rect,tri,box,bar,len,hAt};
 }
 
 function sash(f,x,y,w,h,d,frame=cream,cols=2,rows=4){
+  if(f.hAt&&!sillClears(f.hAt,f.p(x-w/2,y),f.p(x+w/2,y)))return;
   f.rect(x-w/2-.075,x+w/2+.075,y-.07,y+h+.075,d,frame);
   f.rect(x-w/2,x+w/2,y,y+h,d+.012,'#526766');
   f.rect(x-w/2+.025,x+w/2-.025,y+h*.50,y+h-.025,d+.016,'#819696');
@@ -345,7 +346,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
     const simpsonEntry=style==='simpson'?createSimpsonPorch(hAt):null;
     const poly=building.poly,roof=building.roofSurvey,eave=surveyEaves(roof),base=lowestGround(poly,hAt)-.45;
     const orientation=Math.sign(poly.reduce((n,p,i)=>{const q=poly[(i+1)%poly.length];return n+p[0]*q[1]-q[0]*p[1];},0));
-    const faces=poly.map((a,i)=>makeFace(a,poly[(i+1)%poly.length],orientation,trim));
+    const faces=poly.map((a,i)=>makeFace(a,poly[(i+1)%poly.length],orientation,trim,hAt));
     // Survey eave samples contain the gable heads and varying roof heights,
     // including the two distinct raised volumes on the cottage front.
     for(const edge of roof.edges){

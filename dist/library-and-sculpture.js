@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch,lowestGround} from './landscape-kit.js';
+import {Batch,lowestGround,sillClears} from './landscape-kit.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {campusSculptures} from './sculpture-sites.js';
 export {campusSculptures,museumMap} from './sculpture-sites.js';
@@ -521,7 +521,7 @@ function libraryAtlas(){
 // returns repeat at the glass line and at the outer edges of the four
 // concrete blades, 1.7–2.1m out. Frame spacing and circular reveals follow
 // the College's 2026 photograph and the 2006 frontal photograph.
-function stackFront(g,n,floor,high,west){
+function stackFront(g,n,floor,high,west,ground){
   const {block,panel,quad}=g,left=west?4.8:2.2,right=n-(west?2.7:2.15),w=right-left,bays=5;
   const pale='#d0cdbe',trim='#dcd8c9',soffit='#afa999',pier='#bebbae';
   panel(0,n,floor,high,.075,pale);
@@ -532,6 +532,7 @@ function stackFront(g,n,floor,high,west){
   panel(left,right,floor,37.07,.099,'#5c615a');
   const beams=[39.80,42.84,45.91,48.83],face=1.82,baseDepth=west?.81:.42;
   function pane(x0,x1,lo,hi,index){
+    if(!sillClears(ground,g.point(x0,lo,.130),g.point(x1,lo,.130)))return;
     panel(x0,x1,lo,hi,.130,index%2?'#495d56':'#586961');
     for(let j=0;j<3;j++){
       const l=x0+j*(x1-x0)/3,r=x0+(j+1)*(x1-x0)/3;
@@ -613,7 +614,7 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
     }
     // The fountain and road elevations have projecting concrete bands. The long
     // side walls look quite different from the oblique views on the walking paths.
-    if(i===0||i===6){stackFront(g,n,floor,high,i===0);continue;}
+    if(i===0||i===6){stackFront(g,n,floor,high,i===0,raw);continue;}
     if(i===1||i===5||i===7||i===11){
       g.panel(0,n,floor,high,.04,stone);
       for(let h=floor+.95;h<high-.25;h+=1.12){

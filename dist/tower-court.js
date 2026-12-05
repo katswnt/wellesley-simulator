@@ -3,7 +3,7 @@
 // Stone & Lime's restoration photographs and Hoffmann's courtyard elevation
 // document the dressed-stone bays, slate gables, parapet and copper lanterns.
 import * as T from './vendor/three.module.min.js';
-import {Batch,seeded} from './landscape-kit.js';
+import {Batch,seeded,sillClears} from './landscape-kit.js';
 import {makeTowerPassages} from './tower-court-passages.js';
 import {addTowerCourtDrive} from './tower-court-drive.js';
 import {addTowerFigure} from './tower-court-figure.js';
@@ -252,9 +252,8 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
         // into it. A bay has a window only where the stone sill clears the ground at both jambs: the
         // rule this replaces read the 15 m grid at the bay's middle and let a pane stand 1.85 m deep.
         // What the real base has at those bays (blank plinth, areaway, short light) is not photographed.
-        const soil=Math.max(...[t-w/2,t,t+w/2].map(s=>ground(a[0]+dx*s/len,a[1]+dz*s/len)))+.105;
         for(let y=groundFloor+.68;y+1.55<e-.22;y+=main?3.32:3.25){
-          if(y<soil)continue;
+          if(!sillClears(ground,...[t-w/2,t,t+w/2].map(s=>[a[0]+dx*s/len,y,a[1]+dz*s/len])))continue;
           if(!interior&&claflinArches.windowOverlap(i,t,y,w))continue;
           f.window(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair');
         }
