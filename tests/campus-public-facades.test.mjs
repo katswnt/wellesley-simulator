@@ -2,9 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../dist/map-data.js';
 import {butlerRoof} from '../dist/butler-roof.js';
-import {Batch} from '../dist/landscape-kit.js';
+import {Batch,foot} from '../dist/landscape-kit.js';
+import * as THREE from '../dist/vendor/three.module.min.js';
+import {schneiderDoor,schneiderArrival,schneiderEntryWalks,schneiderEntryPlanting} from '../dist/schneider-entry-site.js';
+import {nearestPortal} from '../dist/room-directory.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
+import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
 import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
@@ -37,6 +41,44 @@ test('Davis garage admits an approach into its two entry bays without opening a 
   for(const p of blocked)assert.equal(walk.canTraverse(...p,walk.hAt(...p)),false,'rear, flank and barrier stay solid');
   assert.ok(garageEntryBarrier(...at(25,.54),ground(...at(25,.54))));
 });
+test('Alumnae Hall has five glazed north arches over a deep recess and a closed facade',()=>{
+  const b=geo.buildings[44],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
+  const scene=new THREE.Scene();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene)(b);
+  const glass=scene.getObjectByName('Alumnae Hall north portico glazing');
+  const details=scene.getObjectByName('Alumnae Hall north portico balusters and glazing details');
+  assert.equal(glass.geometry.attributes.position.count/3,50);
+  assert.equal(glass.material.transparent,true);
+  const {data,width,height}=details.material.map.image;
+  const alpha=(x,y)=>data[4*(y*width+x)+3];
+  assert.equal(alpha(Math.floor(width*.875),Math.floor(height*.33)),0,'the front wall has an opening through its center');
+  assert.equal(alpha(Math.floor(width*.995),Math.floor(height*.33)),255,'brick persists at the jamb');
+  const [a,edge]=b.poly;
+  const len=Math.hypot(edge[0]-a[0],edge[1]-a[1]),ux=(edge[0]-a[0])/len,uz=(edge[1]-a[1])/len;
+  const at=(s,d)=>[a[0]+s*ux+d*uz,a[1]+s*uz-d*ux];
+  const {start,end}=alumnaeNorth,mid=(start+end)/2,walk=campusCollision(ground);
+  const solid=[bricks.mesh(scene),trim.mesh(scene),roofs.mesh(scene)];
+  scene.updateMatrixWorld(true);
+  for(let i=0;i<5;i++){
+    const station=start+(i+.5)*(end-start)/5+.42;
+    const [x,z]=at(station,1.5),y=ground(...at(mid,0))+1.8;
+    const ray=new THREE.Raycaster(new THREE.Vector3(x,y,z),new THREE.Vector3(-uz,0,ux));
+    const [pane]=ray.intersectObject(glass),[inner]=ray.intersectObjects(solid);
+    assert.ok(Math.abs(pane?.distance-1.776)<.002,'glazing is within the stone arch reveal');
+    assert.ok(inner?.distance>3.7,'the original shell does not obscure the inner leaf');
+    assert.ok(walk.canTraverse(x,z,walk.hAt(x,z)),'the exterior remains walkable');
+    const [backX,backZ]=at(station,-.5);
+    assert.equal(walk.canTraverse(backX,backZ,walk.hAt(backX,backZ)),false,'the exterior study leaves the building solid');
+  }
+});
+test('the north arcade and its drive identify Alumnae Hall up to the far curb',()=>{
+  for(const [x,z] of [[-382.9,-201.8],[-381.6,-193.1],[-378.3,-187.4],[-369.2,-183.7],[-359.1,-183.3]]){
+    assert.equal(nearbyAlumnaeNorthDrive(x,z)?.name,'Alumnae Hall');
+  }
+  for(const [x,z] of [[-277,-144],[-363,-190],[-394.75,-214.6]]){
+    assert.equal(nearbyAlumnaeNorthDrive(x,z),null);
+  }
+});
 test('public architectural studies render each roof’s measured or photograph-guided surface',()=>{
   let totalTriangles=0;
   for(const index of [38,44,45,55,56,58,60,62,64,67,78,79,80,222,263,291]){
@@ -67,9 +109,9 @@ test('public architectural studies render each roof’s measured or photograph-g
     if(index===golfHouseIndex)assert.equal(roofs.pos.length,survey.t.length*3,'the entire four-plane hip is represented once');
     if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
   }
-  // 18,795 on the 2 m ground: the parking facility, Physical Plant, Campus Police and the Child Study
-  // Center draw more trim where the surveyed ground steps along their walls (18,489 on the 15 m grid).
-  assert.ok(totalTriangles<19000,'all 16 studies fit within the merged scenery batches');
+  // The photo-backed Child Study stair and door add geometry to the prior
+  // 18,795-triangle 2 m baseline for these merged studies.
+  assert.ok(totalTriangles<19200,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{
@@ -262,5 +304,27 @@ test('the service courts connect to their entries and the north plant yard has o
   for(let i=0;i<=40;i++){
     const u=i/40,x=686+(carriage.arrival[0]-686)*u,z=544+(carriage.arrival[1]-544)*u;
     assert.ok(parkingAt(x,z)&&walk.canTraverse(x,z,ground(x,z)),'continuous forecourt from shared drive');
+  }
+});
+
+test('the lakeside Schneider walks lead to the rendered glass door through clear planting',()=>{
+  const building=geo.buildings[64],ground=(x,z)=>sampleGrid(geo.dem,x,z);
+  const batches=Object.fromEntries(['trim','bricks','roofs'].map(k=>[k,new Batch()]));
+  assert.ok(createCampusPublicExteriors(geo,ground,batches)(building));
+  const scene=new THREE.Scene(),meshes=Object.values(batches).map(b=>b.mesh(scene));
+  const [dx,dz]=schneiderDoor,[ax,az]=schneiderArrival,y=ground(dx,dz)+1.15;
+  const ray=new THREE.Raycaster(new THREE.Vector3(ax,y,az),new THREE.Vector3(dx-ax,0,dz-az).normalize());
+  const hit=ray.intersectObjects(meshes)[0];
+  assert.ok(hit&&Math.hypot(hit.point.x-dx,hit.point.z-dz)<.14);
+  const portal=nearestPortal(ax,az);
+  assert.equal(portal.building.id,'schneider-center');
+  assert.deepEqual(portal.door,schneiderDoor);
+  assert.deepEqual(schneiderEntryWalks[0].points.at(-1),schneiderDoor);
+  assert.deepEqual(schneiderEntryWalks[0].points[3],schneiderEntryWalks[1].points.at(-1));
+  for(const [x,z,rx,rz] of schneiderEntryPlanting){
+    for(const {points,width} of schneiderEntryWalks)for(let i=1;i<points.length;i++){
+      const [u,v]=foot(x,z,points[i-1],points[i]);
+      assert.ok(Math.hypot(x-u,z-v)>width/2+Math.min(rx,rz)*.7,[x,z].join(','));
+    }
   }
 });

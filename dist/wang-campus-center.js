@@ -2,7 +2,9 @@
 // georeferenced vertices; the tilted light collectors are part of that surface.
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
+import {addDoorwayLettering} from './doorway-lettering.js';
 import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers} from './campus-passages.js';
+import {wangNorthEntry,wangNorthDeck,wangNorthApronRows,wangNorthApronHeight,wangNorthCover,wangNorthDoorDistance} from './wang-north-entry.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
 const copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
@@ -227,19 +229,26 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       f.glass(firstLow,to,lo,42.52,recess,false);
     }else f.panel(skin,firstLow,to,floor,42.52,recess,side?'#827d7b':oxide);
     f.reveal(firstLow,to,42.52,recess,-.19,soffit);
-    f.panel(skin,firstLow,to,42.51,43.22,-.18,west?'#726968':copper);
-    if(glassMid)windowBand(firstLow,to,43.21,46.10,-.24);
+    // Keep the lower storey below the north bridge. The bridge recess opens
+    // through the next storey, at the junction of edges 0 and 1.
+    const midFrom=i===1?6.55:firstLow,midTo=i===0?l-.54:to;
+    const midBottom=i===0||i===1?43.18:43.21;
+    f.panel(skin,firstLow,to,42.51,i===0||i===1?43.18:43.22,-.18,west?'#726968':copper);
+    if(glassMid)windowBand(midFrom,midTo,midBottom,46.10,-.24);
     else if(i===0||i===2||i===24){
-      f.panel(skin,firstLow,to,43.21,46.1,-.21,slate);
+      f.panel(skin,midFrom,midTo,midBottom,46.1,-.21,slate);
       if(l>8)f.glass(l*.22,l*.72,44.35,45.68,-.19,false);
-    }else f.panel(skin,firstLow,to,43.21,46.1,-.19,slate);
-    f.reveal(firstLow,to,46.1,-.24,.055,soffit);
+    }else f.panel(skin,midFrom,midTo,midBottom,46.1,-.19,slate);
+    f.reveal(midFrom,midTo,46.1,-.24,.055,soffit);
     // The fascia carries across the entrance recess.
-    f.panel(skin,i===7||i===8?0:firstLow,l,46.1,46.66,.042,oxide);
+    f.panel(skin,i===7||i===8?0:midFrom,i===0?midTo:l,46.1,46.66,.042,oxide);
     const upperGlazing=west||i===5||i===6||i===7||i===8||i===11||i===14||i===15||i===16||i===1;
     if(upperGlazing){
       if(bayEdge)windowBand(firstLow,l,46.65,49.87,-.42);
-      else f.glass(i===15||i===17?firstLow:0,l,46.65,49.87,-.42,true,true);
+      else{
+        f.glass(i===15||i===17?firstLow:i===1?midFrom:0,i===0?midTo:l,46.65,49.87,-.42,true,true);
+        if(i===1)f.glass(0,midFrom,wangNorthEntry.ceiling,49.87,-.42,true,true);
+      }
       f.reveal(0,l,49.87,-.42,.10,soffit);
     }else f.panel(skin,0,l,46.65,49.87,-.04,slate);
     f.panel(skin,0,l,49.87,50.35,.10,oxideEnd?copper:slate);
@@ -266,6 +275,96 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const px=x+Math.cos(a)*radius,pz=z+Math.sin(a)*radius,qx=x+Math.cos(b)*radius,qz=z+Math.sin(b)*radius;
       trim.quad([px,low,pz],[qx,low,qz],[qx,high,qz],[px,high,pz],j%2?shadow:'#666760');
     }
+  }
+
+  // The July 2017 panorama registers the signed shingle cheek, glazed
+  // recess and asymmetrical rails of the separate north bridge.
+  {
+    const {at,sill,ceiling}=wangNorthEntry,end=wangNorthDoorDistance;
+    const point=(u,d,y)=>{const [x,z]=at(u,d);return [x,y,z];};
+    const lift=([x,y,z],h)=>[x,y+h,z];
+    const apron=wangNorthApronRows.map(row=>row.map(([x,z])=>[x,wangNorthApronHeight(x,z,ground),z]));
+    for(let i=1;i<apron.length;i++){
+      const prev=apron[i-1],next=apron[i];
+      for(let j=1;j<next.length;j++)trim.quad(prev[j-1],next[j-1],next[j],prev[j],'#979087');
+    }
+    for(let i=1;i<wangNorthDeck.length;i++){
+      const [a,b]=wangNorthDeck[i-1],[c,d]=wangNorthDeck[i];
+      trim.quad(a,c,d,b,'#979087');
+      for(const [p,q] of [[a,c],[d,b]])trim.quad(lift(p,-.30),lift(q,-.30),q,p,bronze);
+      if(i===wangNorthDeck.length-1)trim.quad(lift(a,-.30),lift(b,-.30),lift(d,-.30),lift(c,-.30),soffit);
+      const l=Math.hypot(c[0]-a[0],c[2]-a[2]);
+      const thick=p=>lift([p[0]-.28,p[1],p[2]+.08],.91);
+      if(i>1){
+        const uv=[[0,0],[l/3.8,0],[l/3.8,.91/2.3],[0,.91/2.3]];
+        approachSlate.quad(a,c,lift(c,.91),lift(a,.91),'#ffffff',uv);
+        approachSlate.quad(lift(thick(c),-.91),lift(thick(a),-.91),thick(a),thick(c),'#ffffff',uv);
+        const count=Math.ceil(l/.60);
+        for(let j=0;j<count;j++){
+          const t=j/count,r=(j+1)/count-.009/l;
+          const between=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);
+          const p=between(a,c,t),q=between(a,c,r);
+          trim.quad(lift(p,.93),lift(q,.93),lift(thick(q),.02),lift(thick(p),.02),j%3===0?'#6d7073':'#76777a');
+        }
+      }else{
+        trim.quad(a,c,lift(c,.91),lift(a,.91),'#74574f');
+        trim.quad(lift(a,.91),lift(c,.91),thick(c),thick(a),'#6d514b');
+      }
+      const rail=(p,q,h,color)=>trim.quad(lift(p,h),lift(q,h),lift(q,h+.042),lift(p,h+.042),color);
+      panes.quad(lift(b,.08),lift(d,.08),lift(d,.99),lift(b,.99),'#b9cdc0');
+      rail(b,d,.96,'#a39e93');rail(b,d,.78,'#54534d');
+      const posts=Math.ceil(l/1.15);
+      for(let j=0;j<posts;j++){
+        const t=j/posts,p=b.map((v,k)=>v+(d[k]-v)*t),q=[p[0]+.025,p[1],p[2]+.055];
+        trim.quad(p,q,lift(q,1.02),lift(p,1.02),'#6c645a');
+      }
+    }
+
+    const panel=(batch,a,b,lo,hi,color,textured=false)=>{
+      const l=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      batch.quad([a[0],lo,a[1]],[b[0],lo,b[1]],[b[0],hi,b[1]],[a[0],hi,a[1]],color,
+        textured?[[0,lo/2.3],[l/2.67,lo/2.3],[l/2.67,hi/2.3],[0,hi/2.3]]:undefined);
+    };
+    const edge=wangEdge(0),signAt=(s,d)=>edge.at(s,d);
+    const front=edge.l-.68;
+    const a=signAt(.40,.14),b=signAt(front,.14),c=at(-2.1,end);
+    panel(approachSlate,a,b,sill-2.92,ceiling,'#ffffff',true);
+    panel(approachSlate,b,c,sill-2.92,ceiling,'#ffffff',true);
+    panel(trim,a,b,ceiling-.16,ceiling,'#705e51');
+    const sign=(s,y)=>{const [x,z]=signAt(s,.156);return [x,y,z];};
+    const lettering=addDoorwayLettering(scene,[sign(front-.95,44.62),sign(1.0,44.62),sign(1.0,45.20),sign(front-.95,45.20)],
+      building.name,{font:'48px Arial, sans-serif',ink:'#f2f1e9',highlight:'#4a4341',tracking:1.4});
+    lettering.material.emissive.set('#ffffff');
+    lettering.material.emissiveMap=lettering.material.map;
+    lettering.material.emissiveIntensity=.22;
+
+    // A shallow light slot divides the pale soffit from the signed cheek.
+    const lid=(a,b,d0,d1)=>trim.quad(point(a,d0,ceiling),point(b,d0,ceiling),point(b,d1,ceiling),point(a,d1,ceiling),soffit);
+    lid(-1.68,4.45,wangNorthCover,end);
+    lid(-6.3,-2.11,wangNorthCover,end);
+    lid(-2.11,-1.68,end-1.32,end);
+
+    const glazing=(u,d0,d1)=>{
+      const a=at(u,d0),b=at(u,d1);
+      panel(panes,a,b,sill-2.85,ceiling,'#7b9691');
+      panel(modernWall,at(u+.75,d0),at(u+.75,d1),sill-2.85,ceiling,'#a09780');
+      for(const h of [sill-.30,sill+1.98,ceiling-.08])panel(trim,a,b,h,h+.07,bronze);
+      for(let d=d0;d<d1;d+=.96)panel(trim,at(u-.02,d),at(u-.02,d+.048),sill-2.85,ceiling,bronze);
+    };
+    glazing(3.8,wangNorthCover+.40,end);
+    for(const d of [wangNorthCover+.64,wangNorthCover+2.64]){
+      const [x,z]=at(2.65,d);
+      pier(x,z,ground(x,z)-.06,ceiling,.24);
+    }
+    const doorFace=(a,b,lo,hi,color,batch=trim,depth=0)=>panel(batch,at(a,end+depth),at(b,end+depth),sill+lo,sill+hi,color);
+    const H=ceiling-sill;
+    doorFace(-2.1,3.9,-2.9,0,'#624b42');
+    doorFace(-2.1,-1.03,0,H,'#69544a');doorFace(1.03,3.9,0,H,'#765b4c');
+    doorFace(-1.03,1.03,0,H,'#556865',panes);
+    doorFace(-1.03,1.03,0,H,'#474747',modernWall,.65);
+    doorFace(-1.03,1.03,-.03,.14,'#544641',trim,-.032);
+    for(const u of [-1.03,-.028,.97])doorFace(u,u+.060,0,H,'#463d37',trim,-.027);
+    for(const h of [.11,1.02,2.28,H-.07])doorFace(-1.03,1.03,h,h+.061,'#463d37',trim,-.029);
   }
 
   // Cladding turns across the two exposed folds in the central collector.

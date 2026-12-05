@@ -10,8 +10,11 @@ import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
+import {beebeRoadPathPlans,beebeRoadPathRail,beebeRoadPoint} from '../dist/beebe-road-site.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
+import {shakespearePoint,shakespeareWalkPlan} from '../dist/shakespeare-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
+import {wangNorthEntry,wangNorthDoorDistance} from '../dist/wang-north-entry.js';
 import {wangEdge,wangPiers,wangRamp} from '../dist/campus-passages.js';
 import {garageEntryPoint} from '../dist/davis-garage-entry.js';
 import {arcade,arcadeGate,arcadePoint,pavilions} from '../dist/quad-plan.js';
@@ -76,6 +79,25 @@ function mapBrowser(t) {
 }
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
+
+test('the drawn Beebe road path reaches the quad and the wood landing without crossing a rail',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  const [x,z]=[-219.62,-180.24];
+  for(const p of [[x,z],[-213.0,-176.98],[-199.6,-192.9],[-193.28,-211.05],beebeRoadPoint(0,.56)])assert.ok(world.canWalk(...p));
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(.80,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
+  game.start({x,z,yaw:0});render();
+  for(const ring of beebeRoadPathPlans)assert.ok(fills.some(f=>f.start?.every((value,i)=>value===ring[0][i])));
+});
+
+test('the drawn Shakespeare walk reaches the secondary porch without entering the house',t=>{
+  const {world,game,fills,render}=mapBrowser(t),at=d=>shakespearePoint(17.3,d);
+  for(const d of [13.2,12.23,12.05,11.7,11,10.27])assert.ok(world.canWalk(...at(d)));
+  assert.ok(!world.canWalk(...at(9.8)));
+  assert.ok(!world.canWalk(...shakespearePoint(18.86,10.4)),'corner post remains solid');
+  const [x,z]=at(13.2);
+  game.start({x,z,yaw:0});render();
+  assert.ok(fills.some(f=>f.start?.every((v,i)=>v===shakespeareWalkPlan[0][i])));
+});
 
 test('the drawn Dower porch leaves the center steps open and blocks its side guard',t=>{
   const {world}=mapBrowser(t),center=dowerPorch.center;
@@ -278,7 +300,8 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
 
 test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the south prow',t=>{
   const {world,game}=mapBrowser(t),edge=wangEdge(16);
-  const routes=[wangRamp.map(([x,,z])=>[x,z]),[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
+  const north=[-3.5,.3,6,10,wangNorthDoorDistance-.40].map(d=>wangNorthEntry.at(0,d));
+  const routes=[wangRamp.map(([x,,z])=>[x,z]),north,[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
   for(const route of routes)for(const points of [route,route.slice().reverse()]){
     game.start({x:points[0][0],z:points[0][1],yaw:0});
     for(const [tx,tz] of points.slice(1)){
@@ -292,6 +315,9 @@ test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the so
     }
   }
   assert.equal(world.canWalk(...edge.at(12,-5.4)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(-1.22,6)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(1.22,6)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(0,wangNorthDoorDistance+.25)),false);
   for(const [x,z] of wangPiers)assert.equal(world.canWalk(x,z),false);
 });
 
@@ -338,4 +364,23 @@ test('the Canvas Quad and Green passages match the 3D ground routes and solid wa
       assert.ok(frames<1800,name+' blocked before '+[tx,tz]);
     }
   }
+});
+
+test('the walking map separates seasonal ice, winter canopy and the current ground cover',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  game.start({x:-264,z:148,yaw:0});
+  const frame=(season,weather)=>{
+    world.setTime('day',{season,weather});render();
+    return new Set(fills.filter(f=>f.shape).map(f=>f.color));
+  };
+  const winter=frame('winter',null);
+  assert.equal(world.lakeIced,true);
+  const snow=frame('winter',{kind:null,ground:'after-snow'});
+  assert.equal(world.lakeIced,true);
+  const summer=frame('summer',null);
+  assert.equal(world.lakeIced,false);
+  assert.notDeepEqual(winter,snow);assert.notDeepEqual(summer,winter);
+  frame('summer',{kind:'snow'});
+  assert.equal(world.lakeIced,false,'a snow shower does not set the lake ice date');
+  const lawn=frame('winter',null);assert.deepEqual(lawn,winter);
 });

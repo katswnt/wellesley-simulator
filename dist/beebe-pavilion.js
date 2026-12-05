@@ -66,6 +66,7 @@ export function beebeWing(f,length,base,head,batches){
       f.rect(trim,t-.70,t+.70,y-.37,y-.29,'#764b44',.07);
     }
   }
+  f.rect(trim,0,length,46.01,46.13,'#c4bca9',.105);
   for(const y of [48.5,51.9])if(y<head(length/2)-.25)f.rect(bricks,0,length,y,y+.13,'#805449',.065);
 }
 

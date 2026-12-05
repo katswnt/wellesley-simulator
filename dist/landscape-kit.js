@@ -58,13 +58,7 @@ export function contains(poly,x,z) {
   return inside;
 }
 
-export function foot(x,z,a,b) {
-  const dx=b[0]-a[0], dz=b[1]-a[1];
-  const t=T.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
-  return [a[0]+t*dx,a[1]+t*dz];
-}
-
-export {edgeDistance} from './walk-geometry.js';
+export {edgeDistance,foot} from './walk-geometry.js';
 
 // Small spatial bins keep collision and placement queries local to a campus block.
 export class Grid {
@@ -115,13 +109,17 @@ export class Batch {
     this.appendTriangle(a,b,c,tint,uv[0],uv[1],uv[2]);
     this.appendTriangle(a,c,d,tint,uv[0],uv[2],uv[3]);
   }
-  mesh(scene,map=null) {
-    if(!this.pos.length) return;
-    const geom=new T.BufferGeometry();geom.userData.campusBatch=true;
+  geometry() {
+    const geom=new T.BufferGeometry();
     geom.setAttribute('position',new T.Float32BufferAttribute(this.pos,3));
     geom.setAttribute('color',new T.Float32BufferAttribute(this.col,3));
     geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2)); geom.computeVertexNormals();
-    const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    return geom;
+  }
+  mesh(scene,map=null) {
+    if(!this.pos.length) return;
+    const geom=this.geometry(),mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    geom.userData.campusBatch=true;
     const mesh=new T.Mesh(geom,mat); mesh.receiveShadow=true; scene.add(mesh);
     return mesh;
   }

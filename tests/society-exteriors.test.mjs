@@ -6,6 +6,11 @@ import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addSocietyExterior} from '../dist/society-exteriors.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
+import {exteriorApproachAt} from '../dist/room-directory.js';
+import {campusCollision} from '../dist/world.js';
+import {
+  createShakespearePorch, shakespeareEast, shakespeareFoot, shakespearePaving, shakespearePoint,
+} from '../dist/shakespeare-porch-site.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 
@@ -56,4 +61,47 @@ test('Shakespeare and Tau Zeta Epsilon have separate surveyed roof sections and 
     assert.equal(Boolean(scene.getObjectByName('Shakespeare House leaded casements')),name==='Shakespeare');
   }
   assert.equal(addSocietyExterior(new T.Scene(),{name:'Jewett Arts Center'},ground,{}),false);
+});
+
+
+test('Shakespeare House has a continuous brick walk and two supported treads at its east porch',()=>{
+  const {deck,foot}=createShakespearePorch(ground),walk=campusCollision(ground);
+  const scene=new T.Scene(),trim=new Batch();
+  addSocietyExterior(scene,geo.buildings[287],ground,{bricks:new Batch(),trim});
+  const surfaces=[scene.getObjectByName('Shakespeare House brick porch walk'),trim.mesh(scene)];
+  assert.ok(surfaces[0]?.material.map);
+  scene.updateMatrixWorld(true);
+  const {edge}=shakespeareEast;
+  const section=[
+    [17.30,12.45,null],[17.30,shakespeareFoot-.12,foot+.12],
+    [17.30,edge+.12,foot+.24],[17.30,edge-.12,deck],[17.30,10.27,deck]
+  ];
+  const approach=[[4.8,12.54,null],[9.25,12.57,null],[11.8,12.78,null],[14.55,12.7,null],[19.2,15.8,null]];
+  for(const [station,depth,exact] of [...approach,...section]){
+    const [x,z]=shakespearePoint(station,depth),feet=walk.hAt(x,z);
+    assert.ok(shakespearePaving(x,z));
+    assert.ok(walk.canTraverse(x,z,feet));
+    if(exact!==null)assert.ok(Math.abs(feet-exact)<.0001);
+    const cast=new T.Raycaster(new T.Vector3(x,feet+.061,z),new T.Vector3(0,-1,0));
+    const [top]=cast.intersectObjects(surfaces);
+    assert.ok(Math.abs((top?.point.y??0)-feet)<.001,'the drawn surface supports the walker');
+  }
+  for(const direction of [-1,1]){
+    let previous;
+    for(let i=0;i<49;i++){
+      const [x,z]=shakespearePoint(17.30,11.52+direction*(i-24)*.048);
+      const y=walk.hAt(x,z);
+      assert.ok(walk.canTraverse(x,z,y));
+      if(previous!==undefined)assert.ok(Math.abs(y-previous)<.125);
+      previous=y;
+    }
+  }
+  const [grassX,grassZ]=shakespearePoint(12.7,14.9);
+  assert.equal(exteriorApproachAt(...shakespearePoint(12.8,12.7))?.id,'shakespeare-house');
+  assert.equal(exteriorApproachAt(...shakespearePoint(17.3,10.3))?.id,'shakespeare-house');
+  assert.equal(exteriorApproachAt(grassX,grassZ),null);
+  assert.equal(shakespearePaving(grassX,grassZ),false);
+  assert.equal(walk.hAt(grassX,grassZ),ground(grassX,grassZ));
+  const [wallX,wallZ]=shakespearePoint(17.30,9.6);
+  assert.equal(walk.canTraverse(wallX,wallZ,deck),false,'the original wall remains solid');
 });

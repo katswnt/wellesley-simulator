@@ -11,6 +11,21 @@ const tau=Math.PI*2;
 const shoeY=-.418,shoeZ=.04,shoeRadius=.052,shoeLength=.11;
 const shoeReach=Math.hypot(shoeY,shoeZ),shoeAngle=Math.atan2(-shoeZ,-shoeY);
 
+// A boot's corners with repeats left out, once per shape. The capsule repeats its tip eleven times at
+// each end and its seam once per ring: 198 corners, 184 of them different.
+const cornersOf=new WeakMap();
+export function distinctCorners(geometry){
+  let list=cornersOf.get(geometry);
+  if(!list){
+    const p=geometry.attributes.position,seen=new Set();list=[];
+    for(let i=0;i<p.count;i++){
+      const key=p.getX(i).toFixed(6)+' '+p.getY(i).toFixed(6)+' '+p.getZ(i).toFixed(6);
+      if(!seen.has(key)){seen.add(key);list.push(i);}
+    }
+    cornersOf.set(geometry,list);
+  }
+  return list;
+}
 function paint(colour){return new THREE.MeshLambertMaterial({color:colour});}
 // Rounded parts: a tapered tube, a ball, and a shape turned from [radius, height] points.
 function tube(top,bottom,height){return new THREE.CylinderGeometry(top,bottom,height,12,1);}
@@ -175,6 +190,7 @@ export function createFigure(initial){
     want.elbowL=want.elbowR=-.12-(.2+1.15*run)*go;
     want.bend=.05*go+.17*run;want.twist=.16*a*s;want.drop=-.05*go*Math.abs(s);
   }
+  // Breathing and a slow look around while standing.
   function idle(){
     want.bend=.015*Math.sin(clock*1.7);want.look=.16*Math.sin(clock*.43);
     want.armL=.04+.02*Math.sin(clock*1.7);want.armR=.04-.02*Math.sin(clock*1.7);
@@ -185,11 +201,13 @@ export function createFigure(initial){
       const shoe=shoes[side],hip=limbs['hip'+side],knee=limbs['knee'+side];
       // Keep the stride’s horizontal reach. Bend the leg where its heel or
       // toe would pass below the paving, including when it straddles a curb.
-      const vertices=shoe.geometry.attributes.position;
+      // Every corner of the boot can catch a step, the top of the toe included, so none is skipped;
+      // only repeated corners are, which ask the ground the same question twice.
+      const vertices=shoe.geometry.attributes.position,corners=distinctCorners(shoe.geometry);
       let remaining=.68;
       for(let pass=0;pass<4&&remaining>.005;pass++){
         let lift=0;
-        for(let i=0;i<vertices.count;i++){
+        for(const i of corners){
           contact.fromBufferAttribute(vertices,i).applyMatrix4(shoe.matrixWorld);
           const height=footing(contact.x,contact.z,root.position.y);
           if(height<=root.position.y+.85)lift=Math.max(lift,height-contact.y);
@@ -206,9 +224,11 @@ export function createFigure(initial){
       }
     }
   }
+  // s.calm is the visitor's reduced-motion setting. It stills what moves with nobody steering: the standing
+  // sway, the treading of water and the swing on a ledge. Strides, strokes and climbs still follow the controls.
   function pose(dt,s={}){
     clock+=dt;
-    const speed=s.speed||0;
+    const speed=s.speed||0,alive=s.calm?0:1;
     Object.assign(want,rest);
     let quick=14;
     if(s.riding){
@@ -229,17 +249,17 @@ export function createFigure(initial){
       crawl+=(clamp((speed-.3)/.9,0,1)-crawl)*ease(3.5,dt);
       stroke+=dt*(2.2+speed*2.2);
       const mix=(still,moving)=>still+(moving-still)*crawl,a=Math.sin(stroke),b=Math.cos(stroke);
-      const beat=Math.sin(clock*4.2),kick=Math.sin(stroke*2.6);
+      const beat=alive*Math.sin(clock*4.2),scull=alive*Math.cos(clock*4.2),kick=Math.sin(stroke*2.6);
       want.pitch=mix(.1,1.3);want.float=mix(-.13,.12);want.nod=mix(-.05,-.8);want.bank=.14*a*crawl;
       want.armL=mix(-.85+.2*beat,-1.7+1.3*a);want.armR=mix(-.85-.2*beat,-1.7-1.3*a);
-      want.outL=mix(.85+.25*Math.cos(clock*4.2),.12+.4*Math.max(0,-b));want.outR=mix(.85-.25*Math.cos(clock*4.2),.12+.4*Math.max(0,b));
+      want.outL=mix(.85+.25*scull,.12+.4*Math.max(0,-b));want.outR=mix(.85-.25*scull,.12+.4*Math.max(0,b));
       want.elbowL=mix(-.7,-.25-.5*Math.max(0,-b));want.elbowR=mix(-.7,-.25-.5*Math.max(0,b));
       want.hipL=mix(-.5+.35*beat,.24*kick);want.hipR=mix(-.5-.35*beat,-.24*kick);
       want.splayL=mix(.24,.03);want.splayR=mix(.24,.03);
       want.kneeL=mix(1-.35*beat,.2+.22*Math.max(0,kick));want.kneeR=mix(1+.35*beat,.2+.22*Math.max(0,-kick));
     }else if(s.hold==='ledge'||s.hold==='climb'){
       // Hanging by both mittens, then one knee comes up as the arms push down.
-      const over=s.hold==='climb'?clamp(s.amount||0,0,1):0,heave=Math.sin(Math.PI*over),sway=s.hold==='ledge'?.05*Math.sin(clock*1.6):0;
+      const over=s.hold==='climb'?clamp(s.amount||0,0,1):0,heave=Math.sin(Math.PI*over),sway=s.hold==='ledge'?.05*alive*Math.sin(clock*1.6):0;
       want.armL=want.armR=-3+2.4*over;want.elbowL=want.elbowR=-.12-1.25*heave;want.outL=want.outR=.1;
       want.hipL=sway-1.35*heave;want.kneeL=.3+1.4*heave;want.hipR=-sway+.12*heave;want.kneeR=.3+.35*heave;
       want.bend=.3*heave;want.nod=-.38*(1-over);
@@ -254,9 +274,16 @@ export function createFigure(initial){
       stride=(stride+dt*speed/(2.2+clamp((speed-3.8)/3.4,0,1))*tau)%tau;
       step(speed,.7*deep);
       if(deep){want.outL=want.outR=.07+.4*deep;want.elbowL=want.elbowR=-.5;}
-      if(speed<.2)idle();
+      if(speed<.2&&alive)idle();
     }
     if(!s.swimming)crawl=0;
+    // A wave to another visitor: s.wave runs from 0 to 1 over its two seconds. The right arm goes up
+    // beside the head and swings side to side; under reduced motion it is only held up. On the
+    // bicycle the left mitten stays on the handlebar. A swimmer, a climber or a jumper does not wave.
+    if(s.wave>=0&&s.wave<1&&!s.swimming&&s.hold!=='ledge'&&s.hold!=='climb'&&!s.airborne){
+      const swing=s.calm?0:Math.sin(s.wave*tau*4);
+      want.armR=s.riding?-.35:-.15;want.outR=2.45+.32*swing;want.elbowR=-.45;
+    }
     const k=ease(quick,dt);
     for(const key of poseKeys)now[key]+=(want[key]-now[key])*k;
     const {hipL,hipR,kneeL,kneeR,armL,armR,elbowL,elbowR}=limbs;
@@ -319,7 +346,7 @@ export function createExplorer({scene,ground=()=>0,footing=ground,spotFree=()=>t
       const {pos,facing=0}=state;
       if(riding){
         cycle.root.position.copy(pos);figure.root.position.copy(pos);figure.root.rotation.copy(cycle.root.rotation);
-        figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank});
+        figure.pose(dt,{riding:true,speed:Math.abs(cycle.speed),crank:cycle.crank,wave:state.wave,calm:state.calm});
       }else{
         figure.root.position.copy(pos);figure.root.rotation.set(0,facing,0);
         figure.pose(dt,{...state,footing});

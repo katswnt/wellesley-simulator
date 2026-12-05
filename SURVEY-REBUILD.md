@@ -276,7 +276,7 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 - **Zeta Alpha.** The landing is the survey's own return on it, 38.68 m (was 38.27), with its two risers and the house floor.
 - **Weaver.** The sill is five risers above the surveyed drive, 43.40 m (was 43.75).
 
-**Left (25 rows).** The reason for each is in the allowances file; the ones that need a decision or a fact:
+**Left (23 rows).** The reason for each is in the allowances file; the ones that need a decision or a fact:
 
 | Building | Feature | On the 15 m grid | On the surveyed ground, before | Now |
 |---|---|---|---|---|
@@ -293,7 +293,6 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 | Jewett Arts Center | window sills in the ground (window sills) | 1 buried, deepest −0.77 | 1 buried, deepest −1.55 | 1 buried, deepest −1.55 |
 | Jewett Arts Center | window sills in the ground (window sills) | 11 buried, deepest −1.29 | 13 buried, deepest −1.64 | 13 buried, deepest −1.64 |
 | Lake House | window sills in the ground (window sills) | 6 buried, deepest −1.05 | 13 buried, deepest −1.49 | 13 buried, deepest −1.49 |
-| Munger Hall | footing off the ground, 552 m² (walker's footing) | +0.03 to +2.57 | −0.97 to +2.45 | −0.97 to +2.45 |
 | Munger Hall | window sills in the ground (window sills) | 9 buried, deepest −0.81 | 6 buried, deepest −0.78 | 6 buried, deepest −0.78 |
 | Pendleton Hall | window sills in the ground (window sills) | – | 28 buried, deepest −1.16 | 1 buried, deepest −0.55 |
 | Physical Plant | window sills in the ground (window sills) | 3 buried, deepest −1.58 | 4 buried, deepest −1.76 | 4 buried, deepest −1.76 |
@@ -303,7 +302,6 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 | Stone Center/Simpson Infirmary | window sills in the ground (window sills) | 5 buried, deepest −1.14 | 1 buried, deepest −1.32 | 1 buried, deepest −1.32 |
 | Stone-Davis dining rotunda | rotunda base (floor = base+0.28) (hand-set height) | −0.47 | −0.81 | −0.81 |
 | Tau Zeta Epsilon House | entry floor minimum (floor=max(34.7,grid)+0.05) (hand-set height) | −0.46 | −0.40 | −0.40 |
-| Tower Court / Claflin Hall / Severance Hall | window sills in the ground (window sills) | 34 buried, deepest −1.36 | 35 buried, deepest −1.88 | 35 buried, deepest −1.88 |
 | Weaver House | window sills in the ground (window sills) | 11 buried, deepest −0.38 | 2 buried, deepest −0.73 | 2 buried, deepest −0.73 |
 
 - **President's House, Lake House.** Whole rows of sills were set flush with the 15 m grid and are 0.6 m under the surveyed lawn. Each house's floor has to rise, and its eaves are surveyed, so the storey heights need a photograph of the elevation.
@@ -311,8 +309,9 @@ On the surveyed ground the audit flagged 42 of 245 heights. 17 are fixed and 25 
 - **Beebe and Shafer doors** against their sash: the same photograph question.
 - **Davis and Collins** were held out, as Codex asked. The entry bases are 0.3 and 0.6 m under the surveyed plaza.
 - **Global Flora.** A 3 m spike in the survey at (294, −34) is unexplained and the camellia pavilion's plinth is 0.57 m under the ground beside it.
-- **Munger court.** At (−40, −274) the surveyed ground stands 0.97 m over the deck.
-- **Acorns terrace** was not walked.
+- **Munger court** is rebuilt and off the list. The old deck (44.88 m) was 0.9 m under the surveyed court (45.78 m) and its stair stood 6 to 13 m south of the real one; the court, corner landings (44.60 m) and pavilion terraces (46.50 m) are now the survey’s. Its footing is 180 m², −0.07 to +3.91 m, with a way up.
+- **Tower Court’s sills** are off the list: 35 were buried, none is. A bay of the brick wings has a window only where its sill clears the ground at both jambs. The ceiling for that cell fell from 36 to 0.
+- **Acorns terrace** was not walked. Its platform was a slab over open air and now stands on a plain wall; its level is unchanged.
 
 **The ceilings.** The 30 raised cells, by group:
 
@@ -327,3 +326,48 @@ So 3 ceilings were wrong and 27 hid something. The 27 are reverted; 26 measures 
 **Looked at** (day, from the walk a visitor takes, each beside the published view): Beebe and Shafer doors near and wide; Pendleton's west range, hall windows, side stair and whole front; Houghton's three entrances; Zeta Alpha; Weaver's north entrance; the Jewett stair under the bridge; the Founders Terrace stair. **Walked both ways** with the scripted walker: Beebe, Shafer, Houghton's three, Jewett, Pendleton's side stair and Zeta Alpha directly; Founders Terrace and Tower Court by `tests/campus-stairs.test.mjs`.
 
 **Not checked:** the golf course and sport grounds on screen; frame rate; the 10 walk-through cells one by one; the Acorns terrace; anything at dusk or night.
+
+## What is drawn against what is stood on
+
+December 3, 2026. The owner rode a bicycle at Slater's portico on preview `892fc4b`: the platform could be ridden through, it hung over the lawn, and the walk ran under it. The footing audit above could not have flagged it. That audit walks the walker's footing, and the slab had none: it was drawn, and nothing stood on it. The stair rebuilt in `dcd49dd` gave Slater a landing on a block below the lawn, risers, rails and a walk with a footing of its own; this pass made its four columns solid and added an audit for the fault itself.
+
+**The audit.** [`tools/audit-drawn-floors.mjs`](tools/audit-drawn-floors.mjs) builds the campus on the ground the game draws (the carved lawn, not the source grid) and takes the walker's footing as the game does, the higher of the `hAt` chain and the grounds' surface. On a 0.25 m lattice within 8 m of every College footprint it looks for two things. *Passed through*: a level surface drawn 0.15 to 1.2 m over a spot the walker can stand on, so a walker or a bicycle crosses it at the shin or the chest. *Hovering*: the underside of a slab, with its top above it, up to 1 m over the lawn with nothing drawn beneath. Samples at one height join into pieces, and a piece under 1 m² is dropped. `tests/drawn-floors.test.mjs` holds each building to its pieces and square metres today; a line is lowered when a repair lowers it and removed at nothing.
+
+On `892fc4b` it reads Slater at 12.8 m² passed through, up to 0.94 m, and 10.9 m² hovering, 0.56 m. Now none. `tests/slater-portico-sides.test.mjs` goes further at that one site: a walker and a bicycle come at the portico from each side and are on top of it or stopped by it, and a level ray at every raised edge meets masonry at the lawn, halfway up and under the top.
+
+It has three blind spots. A deck drawn as a single sheet has no underside distinct from its top, so it reads as passed through, never as hovering. Planting, benches and low walls that happen to be level and a square metre across are counted with porches; the table does not tell them apart. And the footing is taken without the paving flag the game passes for path surfaces, so a few centimetres of path crown are not seen (the 0.15 m threshold is well over them).
+
+**Found: 74 pieces at 19 buildings** (18 buildings since the Munger court stair was rebuilt) (56 passed through, 18 hovering). Coordinates are the largest pieces.
+
+| Building | Passed through | Hovering | Largest pieces |
+|---|---|---|---|
+| Collins Cinema / Davis Museum | 2 (213.4 m², up to 0.25 m) | 2 (3.8 m², up to 0.22 m) | 206.3 m² at (−138.5, −41.6); 7.1 m² at (−145.6, −46.6) |
+| Global Flora Conservatory | 5 (176.1 m², up to 0.97 m) | 2 (2.7 m², up to 0.23 m) | 145.1 m² at (302.1, −50.6); 15.1 m² at (307.2, −63) |
+| Science Center | 4 (105.6 m², up to 0.42 m) | 2 (5.6 m², up to 0.09 m) | 68.8 m² at (294.2, −57); 20.9 m² at (266.6, −41.6) |
+| Modular buildings | 4 (53.2 m², up to 0.58 m) | 2 (26.1 m², up to 0.15 m) | 13.8 m² at (416.1, −52.5); 13.6 m² at (408.5, −3.2) |
+| Pendleton East / Pendleton West | 1 (1.7 m², up to 0.29 m) | 3 (30.8 m², up to 1.00 m) | 21.4 m² at (−62.1, −96.1); 6.8 m² at (−72.6, −96.7) |
+| Jewett Arts Center | 8 (32.5 m², up to 0.90 m) | – | 21.2 m² at (−128.5, −43.5); 2.2 m² at (−122.3, −24) |
+| Founders Hall / Green Hall | 7 (15.5 m², up to 0.67 m) | 3 (12.7 m², up to 0.48 m) | 6.4 m² at (17, −9.6); 4.3 m² at (−2.1, 23.3) |
+| Munger Hall | 7 (17.0 m², up to 0.51 m) | – | 6.1 m² at (−35.9, −279); 5.8 m² at (−58.8, −275.6) |
+| Simpson Cottage / Kao Center | 4 (7.5 m², up to 1.01 m) | 2 (8.5 m², up to 0.53 m) | 7 m² at (324.5, 51.7); 4.4 m² at (324.4, 51.6) |
+| Services Building | 2 (11.4 m², up to 0.27 m) | – | 7.1 m² at (−697.7, −261.1); 4.3 m² at (−725.1, −258) |
+| Cheever House | 1 (10.8 m², up to 0.25 m) | – | 10.8 m² at (171.1, 1048.6) |
+| Homestead and Instead (historic) | 2 (7.9 m², up to 0.43 m) | – | 4.1 m² at (432.7, 338.4); 3.8 m² at (441, 351.5) |
+| Clapp Library | 1 (1.0 m², up to 1.13 m) | 2 (3.3 m², up to 0.98 m) | 1.8 m² at (−34.4, 190.7); 1.5 m² at (−55.5, 159.9) |
+| President’s House | 3 (3.7 m², up to 1.17 m) | – | 1.7 m² at (219.5, 528.9); 1 m² at (226.2, 519.3) |
+| Casa Cervantes | 1 (3.6 m², up to 0.97 m) | – | 3.6 m² at (−367.6, 3.2) |
+| Lulu Chow Wang Campus Center | 1 (3.4 m², up to 1.20 m) | – | 3.4 m² at (−257.5, −126.4) |
+| Ridgeway Apartments | 1 (2.0 m², up to 1.19 m) | – | 2 m² at (735.8, −9.1) |
+| Waban House | 1 (1.7 m², up to 0.23 m) | – | 1.7 m² at (232.4, 735.7) |
+| Physical Plant | 1 (1.1 m², up to 1.18 m) | – | 1.1 m² at (−258, −125.7) |
+
+Continuing Education (3.1 m²) and West Lodge (1.8 m²) were on the list until the repairs of December 3 cleared them.
+
+**Plainly the same fault as Slater, read in the code, not repaired.**
+
+- **Modular buildings, four timber decks** (`dist/services-and-housing-exteriors.js`), at about (416, −52), (415, −27), (409, −3) and (418, −75). Each is a deck half a metre up with a ramp, a rail and three steps, drawn only: the walker has no footing on any of it and crosses the deck at the shin. The deck is a single sheet, so its open underside is not counted as hovering, though it is open. Each needs a footing for the deck, the ramp and the steps and a skirt to the ground. The patrol table has only an approximate view of them.
+- **Simpson Cottage, front steps** at (324.5, 51.7) (`simpsonFront` in `dist/campus-house-exteriors.js`). Three stacked boxes are seated on the ground at the middle of the wall; the lawn falls away before them, so the lowest hangs 0.53 m over it and the walker passes through the stack up to 0.79 m. Seating them properly changes the number of risers, which the patrol table already asks to be rechecked against a photograph.
+
+**Not looked at one by one.** The other seventeen lines are measured, not classified. The large ones are paved courts drawn a step over the footing (Davis plaza, 0.25 m; Global Flora's court; the Science Center's), where the fault may be the footing and not the paving. Pendleton's hovering pieces are at the rebuilt east terrace. Clapp, Ridgeway, Munger, Cheever and Wang were being rebuilt on December 3 and are left to that work.
+
+**Looked at** (winter day, from the owner's two views, on the bicycle and on foot, each beside the same view of `892fc4b`): Slater's portico. **Walked and ridden** with the scripted walker from each side: Slater only.

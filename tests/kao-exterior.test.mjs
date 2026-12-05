@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
-import {Batch,contains} from '../dist/landscape-kit.js';
+import {Batch,contains,foot} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusHouseExteriors} from '../dist/campus-house-exteriors.js';
 import {addCottageRoof,cottageWall} from '../dist/kao-center-exterior.js';
-import {currentBuildingFootprint,kaoCampusOutline,kaoCottageSide,kaoLobby,kaoLocal,kaoPoint,kaoUpperEntrance} from '../dist/kao-site.js';
+import {currentBuildingFootprint,kaoCampusOutline,kaoCottageSide,kaoLobby,kaoLocal,kaoPoint,kaoUpperEntrance,kaoVergeShrubs,kaoVergeTrees} from '../dist/kao-site.js';
 
 const original=geo.buildings[77],survey=original.roofSurvey;
 const sample=i=>survey.v.slice(3*i,3*i+3).map(x=>x/10);
@@ -55,5 +56,38 @@ test('both terrace approaches meet the 2025 envelope while the surveyed Simpson 
   assert.ok(!contains(original.poly,...kaoPoint(3,16))); // part of the 2025 west projection
   for(let u=5;u<32;u+=.91)for(let v=24.5;v<48;v+=.89){
     const p=kaoPoint(u,v);assert.equal(contains(record.poly,...p),contains(original.poly,...p));
+  }
+});
+
+test('the photographed north wall has staggered panes and ends in the wider glazed bay',()=>{
+  const {trim,bricks}=current(),scene=new T.Scene();
+  const meshes=[trim.mesh(scene),bricks.mesh(scene)];
+  const glazing=['#8ba6a7','#89a5a1','#8a9f9c'].map(color=>new T.Color(color).toArray());
+  const pixel=(t,y)=>{
+    const [x,z]=kaoPoint(34.45-t,-1.2),[a,b]=kaoPoint(34.45-t,0);
+    const ray=new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(a-x,0,b-z).normalize(),0,1.6);
+    const hit=ray.intersectObjects(meshes)[0];
+    assert.ok(hit,'continuous facade at station '+t);
+    const found=new T.Color().fromBufferAttribute(hit.object.geometry.attributes.color,hit.face.a);
+    return glazing.some(color=>found.toArray().every((v,i)=>Math.abs(v-color[i])<.005));
+  };
+  for(const t of [6,8.6,12.55,15.1,19.3,22.7,27.1,31.2,32.8])assert.ok(pixel(t,47.42),'upper glazing at '+t);
+  for(const t of [2,7.3,10.5,16.2,24.55,29.5])assert.equal(pixel(t,47.42),false);
+  for(const t of [7.4,11.5,16.2,20.7,22.1,29.1,31,32.5])assert.ok(pixel(t,43.72),'lower glazing at '+t);
+  for(const t of [3,9,13.7,17.8,25.1,27.7])assert.equal(pixel(t,43.72),false);
+});
+
+test('Kao’s four young trees and low shrubs occupy the grass between the facade and the road',()=>{
+  const drive=geo.paths.find(p=>p.kind==='service'&&p.points.some(([x,z])=>x===318.8&&z===-5.8));
+  assert.ok(drive);
+  assert.equal(kaoVergeTrees.length,4);
+  for(const [x,z,,radius] of [...kaoVergeTrees,...kaoVergeShrubs]){
+    const [u,v]=kaoLocal(x,z);
+    assert.ok(u>1&&u<34&&v< -2);
+    assert.ok(!contains(kaoCampusOutline,x,z));
+    for(let i=1;i<drive.points.length;i++){
+      const [a,b]=foot(x,z,drive.points[i-1],drive.points[i]);
+      assert.ok(Math.hypot(x-a,z-b)>drive.width/2+Math.min(.5,radius),'verge crowns clear the service road');
+    }
   }
 });

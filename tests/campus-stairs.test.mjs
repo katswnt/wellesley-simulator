@@ -5,9 +5,10 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {createPavementSurface} from '../dist/path-surface.js';
-import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceWalks,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
+import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceWalks,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier,childrensCenterStair} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
 import {jewettLandingHeight} from '../dist/jewett-stair-site.js';
+import {addChildrensWalk,porchRailX,porchRailTop} from '../dist/childrens-center-porch-site.js';
 import {createGame} from '../dist/game.js';
 
 const raw=(x,z)=>sampleGrid(geo.dem,x,z),ground=(x,z)=>foundersTerrainHeight(raw,x,z);
@@ -55,8 +56,8 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,ground);
-  // The chapel approaches and Founders Terrace flight add treads, shoulders and handrails.
-  assert.ok(batch.pos.length/9<4200 && batch.pos.every(Number.isFinite));
+  // The Children’s Center adds an estimated six-step porch flight.
+  assert.ok(batch.pos.length/9<4350 && batch.pos.every(Number.isFinite));
 });
 
 test('Founders Terrace main flight follows the 2021 ground profile and reaches the second-floor approach',()=>{
@@ -206,4 +207,31 @@ test('a touch walk climbs and descends the measured flights continuously at 30 H
     }
     assert.ok(Math.abs(game.state.y-42.24)<.04);
   }finally{game.dispose();}
+});
+
+
+test('Children’s Center stair meets the modeled porch and approach',()=>{
+  const p=childrensCenterStair;
+  assert.equal(p.rows[2][2],6);
+  assert.ok(Math.abs(surface(...at(p,4.0))-51.555)<.01);
+  const end=at(p,7.15),outside=at(p,7.151);
+  assert.ok(Math.abs(surface(...end)-ground(...outside))<.04);
+  for(let i=0;i<6;i++)assert.ok(Math.abs(surface(...at(p,4.05+i*.45+.2))-surface(...at(p,4.05+i*.45+.46)))<.20);
+});
+
+test('Children’s Center pavement reaches the full stair width and the player can clear each rail',()=>{
+  const pavement=createPavementSurface();
+  addChildrensWalk(new Batch(),pavement,ground);
+  for(const x of [529.4,530.85,532.35,533.85,535.3]){
+    const walk=pavement.groundAt(x,-204.50);
+    assert.notEqual(walk,null);
+    assert.ok(Math.abs(walk-surface(x,-204.49999))<.001);
+  }
+  for(const x of porchRailX){
+    for(const z of [-203.90,-202.80,-201.75]){
+      const top=porchRailTop(z);
+      assert.equal(stairBarrier(ground,x,z,top-.01),true);
+      assert.equal(stairBarrier(ground,x,z,top+.01),false);
+    }
+  }
 });

@@ -27,9 +27,13 @@ jobs:
       - run: npm run build
       - run: node tools/check-release.mjs
       # Installed here, not listed in package.json, so Vercel's build does not fetch it.
+      # Each step after the tests has its own limit, so a stalled download is reported as itself
+      # and not as the boot check. It takes under a minute; a slow apt mirror once took 18.
       - name: Install Playwright and its Chromium
+        timeout-minutes: 6
         run: |
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Boot the built site in headless Chromium
+        timeout-minutes: 10
         run: node tools/boot-check.mjs

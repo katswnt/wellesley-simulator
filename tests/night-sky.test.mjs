@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {moonPhaseName,moonPosition,nightSky,sunPosition,wellesleyInstant} from '../dist/campus-time.js';
-import {limitingMagnitude,nightBrightness,skyBrightnessAt,starShare} from '../dist/night-sky.js';
+import {createCampusClock,moonLitShare,moonPhaseName,moonPosition,nightSky,sunPosition,wellesleyInstant} from '../dist/campus-time.js';
+import {limitingMagnitude,moonSunDirection,nightBrightness,skyBrightnessAt,starShare} from '../dist/night-sky.js';
 import {skyMap} from '../dist/sky-map.js';
 
 const near=(value,expected,slack)=>assert.ok(Math.abs(value-expected)<=slack,value+' is not within '+slack+' of '+expected);
@@ -118,4 +118,50 @@ test('the sky map keeps a coarse grid of medians and nothing about any one readi
   const builder=readFileSync(new URL('../tools/build-sky-map.mjs',import.meta.url),'utf8');
   assert.match(builder,/outFields:'LIGHT_POLLUTION_READING,InOrOut'/);
   assert.match(builder,/fewest=3/);
+});
+
+// Runs the campus clock once with the page's clock set to a moment, and returns what it hands the world.
+function clockAt(when,light){
+  const Real=Date,at=Real.parse(when),calls=[];
+  const stub=value=>({value,textContent:'',title:''});
+  globalThis.Date=class extends Real{constructor(...parts){if(parts.length)super(...parts);else super(at);}static now(){return at;}};
+  globalThis.localStorage={getItem:()=>null,setItem(){}};
+  try{
+    createCampusClock({world:()=>({setTime:(phase,conditions)=>calls.push({phase,...conditions})}),mode:stub(light),clockLabel:stub(''),
+      weatherLabel:stub(''),weatherChoice:stub('clear'),seasonChoice:stub('today'),active:()=>true}).tick(true);
+  }finally{globalThis.Date=Real;delete globalThis.localStorage;}
+  return calls.at(-1);
+}
+
+test('the moon is drawn at the date\'s phase under every light, a fixed day, dusk or night included',()=>{
+  // The lit share the sky shader draws is set by the angle between the moon and the sun
+  // that lights it. It must be the share the date gives, whichever light is chosen.
+  const hour={day:15.5,dusk:18.75,night:22};
+  for(const [when,phase] of [['2026-12-24T00:30:00Z','full'],['2026-07-29T20:00:00Z','full'],['2026-12-17T12:00:00Z','quarter'],['2026-12-09T12:00:00Z','new'],['2026-12-13T12:00:00Z','crescent']]){
+    for(const light of ['night','dusk','day','local']){
+      const conditions=clockAt(when,light),{moon}=conditions;
+      const drawn=moonLitShare(moon.direction,moonSunDirection(moon,conditions.sun));
+      near(drawn,moon.fraction,.02);
+      // And the share is the one for the hour that light stands for on that date.
+      const instant=light==='local'?new Date(when):wellesleyInstant(new Date(when),hour[light]);
+      near(moon.fraction,moonPosition(instant).fraction,1e-9);
+      if(phase==='full')assert.ok(drawn>.97,light+' on '+when+' draws '+drawn.toFixed(2)+' of a full moon');
+      if(phase==='new')assert.ok(drawn<.03);
+      // The first quarter falls early that morning, so by the evening a little more is lit.
+      if(phase==='quarter')assert.ok(drawn>.42&&drawn<.62);
+      if(phase==='crescent')assert.ok(drawn>.08&&drawn<.3);
+      // A fixed light still gives no true sun for the sky's brightness: only the moon carries it.
+      assert.equal(conditions.sun===null,light!=='local');
+      near(Math.hypot(...moon.sunDirection),1,1e-9);
+    }
+  }
+  // The world lights the disc from that direction and never from the preset's drawn sun.
+  const world=readFileSync(new URL('../dist/world.js',import.meta.url),'utf8');
+  assert.match(world,/moonSun\.value\.set\(\.\.\.moonSunDirection\(moon,conditions\.sun\)\)/);
+  assert.doesNotMatch(world,/moonSun\.value\.copy\(/);
+  // A caller that gives only the moon still gets its reported phase.
+  for(const fraction of [0,.25,.5,.9,1]){
+    const moon={direction:[.5,.7,-.5099],fraction},sun=moonSunDirection(moon);
+    near(Math.hypot(...sun),1,1e-3);near(moonLitShare(moon.direction,sun),fraction,.01);
+  }
 });

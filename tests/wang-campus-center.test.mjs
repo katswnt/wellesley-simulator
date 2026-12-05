@@ -6,6 +6,9 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addWangCampusCenter,wangApproachHeight,wangApproachPassage} from '../dist/wang-campus-center.js';
 import {campusCollision} from '../dist/world.js';
+import {wangNorthEntry,wangNorthDeck,wangNorthDoorDistance} from '../dist/wang-north-entry.js';
+
+const canvasStub=()=>({getContext:()=>({fillRect(){},fillText(){},translate(){},scale(){},measureText(){return {width:28};}})});
 import {wangDeck,wangEdge,wangEntrance,wangSetback,wangUndercroft,wangPiers,wangRamp} from '../dist/campus-passages.js';
 
 test('Wang retains the survey topology, corrects two undercroft returns and builds separate glazed curtain walls',()=>{
@@ -13,7 +16,7 @@ test('Wang retains the survey topology, corrects two undercroft returns and buil
   const scene=new THREE.Scene(),batches={trim:new Batch(),roofs:new Batch(),modernWall:new Batch()};
   const original=globalThis.document;
   try{
-    globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+    globalThis.document={createElement:canvasStub};
     assert.equal(addWangCampusCenter(scene,building,(x,z)=>sampleGrid(geo.dem,x,z),batches),true);
   }finally{
     if(original===undefined)delete globalThis.document;else globalThis.document=original;
@@ -79,13 +82,18 @@ function drawnWang(){
   const building=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center'),ground=(x,z)=>sampleGrid(geo.dem,x,z);
   const scene=new THREE.Scene(),batches={trim:new Batch(),roofs:new Batch(),modernWall:new Batch()},original=globalThis.document;
   try{
-    globalThis.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+    globalThis.document={createElement:canvasStub};
     addWangCampusCenter(scene,building,ground,batches);
   }finally{
     if(original===undefined)delete globalThis.document;else globalThis.document=original;
   }
   const p=[...batches.trim.pos,...batches.modernWall.pos];
-  scene.traverse(o=>{if(o.isMesh)p.push(...o.geometry.attributes.position.array);});
+  scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const {index,attributes:{position}}=o.geometry;
+    if(!index)p.push(...position.array);
+    else for(const i of index.array)p.push(position.getX(i),position.getY(i),position.getZ(i));
+  });
   return (ox,oy,oz,dx,dz,far)=>{
     let best=far;
     for(let o=0;o<p.length;o+=9){
@@ -177,4 +185,22 @@ test('west glazing angles out on both occupied levels',()=>{
     assert.ok(depth(.72,h)>.90);
     assert.ok(depth(.72,h)-depth(.26,h)>.8);
   }
+});
+
+test('the signed north bridge admits a walk both ways and the recessed leaves stop it',()=>{
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),rules=campusCollision(ground),cast=drawnWang();
+  const {at,sill,door}=wangNorthEntry,end=wangNorthDoorDistance;
+  for(let d=-4;d<end-.3;d+=.055){
+    const p=at(0,d);
+    assert.equal(rules.canTraverse(...p,rules.hAt(...p)),true,'open centerline at '+d);
+    const q=at(0,end-.31-(d+4));
+    assert.equal(rules.canTraverse(...q,rules.hAt(...q)),true,'open return centerline at '+d);
+  }
+  for(const [a,b] of wangNorthDeck){
+    for(const [x,y,z] of [a,b])assert.ok(ground(x,z)<y,'deck visible beyond the terrain');
+  }
+  for(const side of [-1,1])assert.equal(rules.canTraverse(...at(side*1.22,7),sill),false,'rail stays solid');
+  assert.equal(rules.canTraverse(...at(0,end+.26),sill),false,'glazed leaf closes the recess');
+  const from=at(0,end-2.5),dx=(door[0]-from[0])/2.5,dz=(door[1]-from[1])/2.5;
+  assert.ok(Math.abs(cast(from[0],sill+1.2,from[1],dx,dz,5)-2.5)<.06,'the drawn doorway meets the registered leaf');
 });

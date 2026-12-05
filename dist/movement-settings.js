@@ -1,6 +1,6 @@
 const bindings = Object.freeze({
   forward:'KeyW', left:'KeyA', back:'KeyS', right:'KeyD', run:'ShiftLeft',
-  jump:'Space', bike:'KeyB', lookLeft:'KeyQ', lookRight:'KeyE', view:'KeyC', drop:'KeyZ'
+  jump:'Space', bike:'KeyB', lookLeft:'KeyQ', lookRight:'KeyE', view:'KeyC', drop:'KeyZ', wave:'KeyH'
 });
 
 const abilities = Object.freeze({ledge:true});
@@ -10,7 +10,7 @@ const storageKey = 'wellesley.movement.v1';
 const actionLabels = {
   forward:'Move forward', left:'Move left', back:'Move back', right:'Move right',
   run:'Run', jump:'Jump', bike:'Mount or dismount', lookLeft:'Look left',
-  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge, or dive'
+  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge, or dive', wave:'Wave'
 };
 const abilityLabels = {ledge:'Ledge grab'};
 
@@ -46,6 +46,12 @@ function validatedSettings(value) {
     const saved=value?.bindings?.[name];
     if (saved==='ShiftRight') result.bindings[name]='ShiftLeft';
     else if (keys.has(saved)) result.bindings[name]=saved;
+  }
+  // An action added since the layout was saved takes its default key, unless the visitor has since
+  // given that key to something else; then it takes the first free key, and their choice stands.
+  for (const name of Object.keys(bindings)) {
+    if (value?.bindings && typeof value.bindings==='object' && !Object.hasOwn(value.bindings,name) && conflicts(result.bindings,name,result.bindings[name]))
+      result.bindings[name]=[...keys.keys()].find(code=>code.startsWith('Key')&&!conflicts(result.bindings,name,code));
   }
   // Restore complete layouts together, including two actions whose defaults were swapped.
   // A conflicting stored edit falls back to its default, which can expose another conflict.

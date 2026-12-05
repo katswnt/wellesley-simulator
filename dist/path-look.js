@@ -1,6 +1,7 @@
 // How a mapped path is drawn: its width, its tone and its edge.
 // The width and surface of a walk are measured facts where a survey gives them
 // (path-facts.js); the walks modelled from their own evidence keep their own look.
+import {schneiderEntryWalks,schneiderWalkLift} from './schneider-entry-site.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
 import {pathFacts} from './path-facts.js';
 import {harrisCourtyardWalk} from './harris-courtyard.js';
@@ -60,6 +61,7 @@ export function pathLook(p,fact){
   if(carriage)return {...base,color:'#888a88',edge:'#b4afa0'};
   if(road)return {...base,color:'#aba999',edge:defaultWalk.edge};
   if(p.aerialWalk)return {...base,color:'#b5b1a5',edge:defaultWalk.edge};
+  if(schneiderEntryWalks.includes(p))return {...base,...surfaceLooks.asphalt,lift:schneiderWalkLift,color:'#767873',edge:'#888981',surface:'asphalt'};
   if(p===continuingEducationWalk)return {...base,...surfaceLooks.asphalt,color:'#797971',edge:'#908e83',surface:'asphalt'};
   const surface=!boardwalk&&!spoonholder&&surfaceLooks[fact?.surface];
   if(surface)return {...base,...surface,soft:Boolean(surface.soft),surface:fact.surface};

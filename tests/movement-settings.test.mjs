@@ -36,7 +36,7 @@ test('reserved inputs and conflicting bindings leave the active layout intact', 
 
 test('the layout holds only walking, the bicycle, the camera and the ledge', () => {
   assert.deepEqual(Object.keys(movementDefaults.bindings).sort(),
-    ['back','bike','drop','forward','jump','left','lookLeft','lookRight','right','run','view']);
+    ['back','bike','drop','forward','jump','left','lookLeft','lookRight','right','run','view','wave']);
   assert.deepEqual(movementDefaults.abilities,{ledge:true});
   // A layout saved by an earlier release may name actions that no longer exist.
   globalThis.localStorage={getItem:()=>JSON.stringify({
@@ -53,7 +53,7 @@ test('only the map shortcuts are withheld from the letter keys', () => {
   const free=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>'Key'+letter).filter(code=>!taken.has(code));
   const accepted=free.filter(code=>assignBinding(settings,'bike',code));
   assert.deepEqual(free.filter(code=>!accepted.includes(code)),['KeyM','KeyY']);
-  assert.ok(accepted.includes('KeyN')&&accepted.includes('KeyT')&&accepted.includes('KeyH'));
+  assert.ok(accepted.includes('KeyN')&&accepted.includes('KeyT')&&accepted.includes('KeyG'));
   assert.ok(assignBinding(settings,'bike','Slash'));
   globalThis.localStorage={getItem:()=>JSON.stringify({bindings:{bike:'KeyN',drop:'KeyT',view:'Slash'}})};
   const restored=loadMovementSettings().bindings;
@@ -75,4 +75,13 @@ test('corrupt or unavailable storage yields usable controls', () => {
   assert.equal(saveMovementSettings(restored),false);
   globalThis.localStorage={getItem(){throw Error('blocked');}};
   assert.deepEqual(loadMovementSettings(),movementDefaults);
+});
+
+test('the wave takes H, unless a layout saved before it gave H to something else', () => {
+  assert.equal(movementDefaults.bindings.wave,'KeyH');
+  globalThis.localStorage={getItem:()=>JSON.stringify({bindings:{jump:'KeyH',bike:'KeyA',left:'KeyB'}})};
+  const restored=loadMovementSettings().bindings;
+  assert.deepEqual([restored.jump,restored.bike,restored.left],['KeyH','KeyA','KeyB'],'the visitor’s own keys stand');
+  assert.equal(restored.wave,'KeyF','the wave moves to the first free letter');
+  assert.equal(new Set(Object.values(restored)).size,Object.keys(restored).length,'no key does two things');
 });

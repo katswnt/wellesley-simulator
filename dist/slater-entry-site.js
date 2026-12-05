@@ -19,10 +19,15 @@ const panel=(half,near,far)=>[slaterPoint(center-half,near),slaterPoint(center+h
   slaterPoint(center+half,far),slaterPoint(center-half,far)];
 export const slaterPavingPlan=[panel(porchHalfWidth,landingBack,foot),panel(pathHalfWidth,foot,approachEnd)];
 const railSides=[center-railOffset,center+railOffset];
+// Four columns carry the pediment: an inner pair by the door and an outer pair at the landing's edge.
+export const slaterColumns=[.43,1.67].flatMap(d=>[-1,1].map(side=>({s:center+side*(d>1?2.05:1.63),d,radius:.256})));
+export const slaterColumnPlan=slaterColumns.map(c=>[...slaterPoint(c.s,c.d),c.radius]);
 export const slaterTreadLines=nosings.map(d=>[slaterPoint(center-porchHalfWidth,d),slaterPoint(center+porchHalfWidth,d)]);
 export const slaterRailLines=railSides.map(s=>[slaterPoint(s,railBack),slaterPoint(s,railFront)]);
 const nearby=(x,z)=>x>-137&&x<-122&&z>282&&z<293;
 const railAt=(s,d)=>d>=railBack-.10&&d<=railFront+.10&&railSides.some(side=>Math.abs(s-side)<.15);
+// A walker's middle keeps a hand's width off the shaft, as it does off a rail.
+const columnAt=(s,d)=>slaterColumns.some(c=>Math.hypot(s-c.s,d-c.d)<c.radius+.10);
 export function slaterPaving(x,z){
   if(!nearby(x,z))return false;
   const [s,d]=local(x,z);
@@ -64,7 +69,8 @@ export function createSlaterEntry(ground){
   function barrier(x,z,feet=-Infinity){
     if(!nearby(x,z))return false;
     const [s,d]=local(x,z);
-    return railAt(s,d)&&feet<railTop(d);
+    // The columns stood in the walk with nothing to stop a walker or a bicycle passing through them.
+    return railAt(s,d)&&feet<railTop(d)||columnAt(s,d)&&feet<floor+5;
   }
   return {floor,toe,treads,approach,railTop,height,barrier};
 }
@@ -72,4 +78,8 @@ export function createSlaterEntry(ground){
 export function onSlaterRail(x,z){
   if(!nearby(x,z))return false;
   return railAt(...local(x,z));
+}
+export function onSlaterColumn(x,z){
+  if(!nearby(x,z))return false;
+  return columnAt(...local(x,z));
 }

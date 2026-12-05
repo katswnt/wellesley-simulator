@@ -181,8 +181,12 @@ function addRidgewayPorch(f,ground,trim){
   f.rect(center+.34,center+.39,floor+.86,floor+.94,'#b49c62',.128);
   for(const y of [first,first+2.62]){
     slab(.07,width-.07,porchBack,porchFront+.14,y-.18,y,fascia);
-    f.rect(.06,width-.06,y+.11,y+.74,fascia,porchFront+.015);
-    f.rect(.06,width-.06,y+.74,y+.87,pale,porchFront+.024);
+    // The July 2022 Norfolk Terrace view shows open, closely spaced
+    // pale balusters on both upper galleries, not solid panels.
+    f.rect(.06,width-.06,y+.10,y+.17,fascia,porchFront+.015);
+    for(let s=.12;s<width-.10;s+=.105)
+      f.rect(s,s+.035,y+.17,y+.74,pale,porchFront+.015);
+    f.rect(.06,width-.06,y+.74,y+.82,pale,porchFront+.024);
     for(const s of ridgewayPiers){
       f.rect(s-.083,s+.083,y,y+2.62,pale,porchFront+.035);
       f.side(s-.083,porchFront-.15,porchFront+.035,y,y+2.62,fascia);

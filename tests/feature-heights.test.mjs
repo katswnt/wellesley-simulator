@@ -24,7 +24,7 @@ test('the list of heights left as they are only shrinks, and each says why',()=>
     assert.ok(['set','footing','door','sills'].includes(a.source),a.building);
     assert.ok(a.reason.length>40,a.building+' needs its reason');
   }
-  assert.ok(allowances.length<=25,'a new exception needs a decision, not a line in the list');
+  assert.ok(allowances.length<=23,'a new exception needs a decision, not a line in the list');
   assert.equal(allowanceFor({source:'door',building:'Beebe Hall',x:-212.5,z:-211.3},allowances),undefined);
 });
 
@@ -40,6 +40,9 @@ test('the audit sees every kind of height it claims to walk',()=>{
   for(const [name,x,z] of [['Beebe',-211.5,-212],['Shafer',-148.5,-214.5],['Houghton west',58,186.5],['Houghton east',99,201],['Houghton north',85.5,168.5],
     ['Founders Terrace',-1.5,94],['Jewett stair',-97,-21],['Tower Court lake stair',-263,141.5],['Zeta Alpha portico',-59.6,280]])
     assert.ok(footing.some(r=>Math.hypot(r.x-x,r.z-z)<6),name+' is not found as footing');
+  const harris=footing.find(r=>Math.hypot(r.x-41.5,r.z-44.9)<1);
+  assert.ok(harris?.low<-.25&&harris.open>=-.25&&!harris.allowed,
+    'Harris’s measured footing difference is confined to the rendered stair cut');
   const slater=footing.find(r=>r.building==='Slater International Center');
   assert.ok(slater?.raised&&slater.meets<.1&&slater.low>=-.05&&slater.high>.6&&!slater.allowed,
     'Slater’s raised landing meets the carved lawn at the stair approach');

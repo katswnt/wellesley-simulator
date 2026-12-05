@@ -127,5 +127,5 @@ test('the beds join up where they repeat',()=>{
     for(let i=1;i<channel.length;i++)most=Math.max(most,Math.abs(channel[i]-channel[i-1]));
     assert.ok(Math.abs(channel[0]-channel.at(-1))<=most,kind+' has no click at the join');
   }
-  assert.deepEqual(voiceKinds.filter(k=>voices[k].loop).sort(),['crickets','deep','leaves','peepers','rain','traffic','water']);
+  assert.deepEqual(voiceKinds.filter(k=>voices[k].loop).sort(),['crickets','deep','peepers','rain','traffic','water']);
 });

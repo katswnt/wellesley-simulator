@@ -1,4 +1,48 @@
 import {createLakeHouseEntry,lakeHouseEntry,lakeHouseHandrails,lakeHousePoint} from './lake-house-entry-site.js';
+import {createLakeHouseEastApproach,lakeHouseEastPoint,lakeHouseEastPorch} from './lake-house-east-site.js';
+
+export function addLakeHouseEastEntry(trim,ground){
+  const {half,covered}=lakeHouseEastPorch;
+  const approach=createLakeHouseEastApproach(ground),rows=approach.rows();
+  const {sill}=approach;
+  const p=(s,h,d=0)=>{const [x,z]=lakeHouseEastPoint(s,d);return [x,sill+h,z];};
+  const rect=(a,b,lo,hi,d,tint)=>trim.quad(p(a,lo,d),p(b,lo,d),p(b,hi,d),p(a,hi,d),tint);
+  const strip=(s,a,b,lo,hi,tint)=>trim.quad(p(s,lo,a),p(s,lo,b),p(s,hi,b),p(s,hi,a),tint);
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i],color=i===1?'#b3b0a0':'#a8a59a';
+    for(let j=1;j<a.length;j++)trim.quad(a[j-1],b[j-1],b[j],a[j],color);
+  }
+
+  const timber='#625448',shadow='#50473f',frame='#ddd8c3',leaf='#d1cfb7';
+  const eave=2.60,edge=covered+.045;
+  for(const dir of [-1,1]){
+    const s=dir*(half-.10);
+    rect(s-.066,s+.066,0,eave,covered-.05,timber);
+    for(const u of [s-.066,s+.066]){
+      strip(u,covered-.19,covered-.05,0,eave,timber);
+      strip(u,.09,covered-.13,.79,.88,shadow);
+      strip(u,.09,covered-.13,.11,.17,shadow);
+    }
+    for(let d=.26;d<covered-.21;d+=.14)strip(s,d,d+.025,.16,.80,timber);
+    strip(dir*(half+.06),.012,edge,eave-.16,eave,timber);
+  }
+  rect(-half-.06,half+.06,eave-.16,eave,edge,timber);
+  // The small hipped cover has a thin edge, broad timber fascia and a muted
+  // green roof. The concrete ribbon meets it flush on the road side.
+  const hip=half+.075,ridge=p(0,3.22,.75);
+  const corners=[p(-hip,eave,0),p(-hip,eave,edge),p(hip,eave,edge),p(hip,eave,0)];
+  for(let i=0;i<3;i++)trim.tri(corners[i],corners[i+1],ridge,['#71938a','#7f9b8d','#668980'][i]);
+  trim.quad(...corners.map(([x,y,z])=>[x,y-.16,z]),'#837667');
+  rect(-.61,.61,.005,2.27,.088,'#a49b85');
+  rect(-.552,.552,.016,2.23,.102,frame);
+  rect(-.501,.501,.022,2.19,.114,leaf);
+  rect(-.414,.414,1.00,2.064,.126,'#596f6b');
+  for(const col of [-.14,.14])rect(col-.016,col+.016,1.01,2.06,.131,frame);
+  for(const y of [1.36,1.71])rect(-.414,.414,y-.016,y+.016,.133,frame);
+  for(const dir of [-1,1])rect(dir*.221-.158,dir*.221+.158,.20,.76,.123,'#b9b79f');
+  rect(-.451,-.417,.78,.98,.137,'#91815e');
+  rect(-.58,.57,.008,.055,.145,'#9e9d92');
+}
 
 export function addLakeHouseEntry(trim,ground){
   const {floor,stairTop,walkTop}=lakeHouseEntry;

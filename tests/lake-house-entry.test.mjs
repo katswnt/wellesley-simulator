@@ -11,16 +11,22 @@ import {createMapGame} from '../dist/walk-map.js';
 import {entrancePortals,nearestPortal} from '../dist/room-directory.js';
 import {crossesThreshold} from '../dist/walk-in.js';
 import {createLakeHouseEntry,lakeHouseEntry,lakeHousePoint,lakeHousePortal} from '../dist/lake-house-entry-site.js';
+import {createLakeHouseEastApproach,lakeHouseEastPoint,lakeHouseEastPortal} from '../dist/lake-house-east-site.js';
 
 const scene=new T.Scene(),ground=buildTerrain(scene,geo).groundHeight;
 const collision=campusCollision(ground),entry=createLakeHouseEntry(ground),p=lakeHousePoint;
 const portal=entrancePortals.find(candidate=>candidate.door===lakeHousePortal.door);
+const eastPortal=entrancePortals.find(candidate=>candidate.door===lakeHouseEastPortal.door);
 
-test('Lake House’s lakeside stair, landing and raised walk meet the rendered arch',()=>{
+function houseTrim(){
   const parts=Object.fromEntries(['bricks','trim','roofs','gothicWindows','roundWindows','plainWindows'].map(key=>[key,new Batch()]));
   assert.ok(createResidenceExteriors(geo,ground,parts)(geo.buildings[50]));
   const mesh=parts.trim.mesh(new T.Scene());
   mesh.updateMatrixWorld(true);
+  return mesh;
+}
+test('Lake House’s lakeside stair, landing and raised walk meet the rendered arch',()=>{
+  const mesh=houseTrim();
   for(const {s0,s1,d0,d1} of entry.panels)for(const f of [.22,.72]){
     const point=p((s0+s1)/2,d0+(d1-d0)*f),y=collision.hAt(...point),[x,z]=point;
     const hit=new T.Raycaster(new T.Vector3(x,y+.23,z),new T.Vector3(0,-1,0)).intersectObject(mesh)[0];
@@ -32,6 +38,21 @@ test('Lake House’s lakeside stair, landing and raised walk meet the rendered a
   const forward=new T.Vector3(dx-x,0,dz-z).normalize();
   const hit=new T.Raycaster(new T.Vector3(x,lakeHouseEntry.floor+1.56,z),forward).intersectObject(mesh)[0];
   assert.ok(hit&&Math.hypot(hit.point.x-dx,hit.point.z-dz)<.027,'door leaf is at the registered threshold');
+});
+
+test('Lake House’s covered east entry meets the road without a riser',()=>{
+  const mesh=houseTrim(),east=createLakeHouseEastApproach(ground);
+  for(const s of [-.66,0,.66])for(const d of [.10,1.3,2.4,4.15,6.8]){
+    const [x,z]=lakeHouseEastPoint(s,d),y=collision.hAt(x,z);
+    const hit=new T.Raycaster(new T.Vector3(x,y+.20,z),new T.Vector3(0,-1,0)).intersectObject(mesh)[0];
+    assert.ok(hit&&Math.abs(hit.point.y-y)<.032,'east approach surface meets its walking height');
+  }
+  const [x,z]=eastPortal.arrival,[dx,dz]=eastPortal.door;
+  const forward=new T.Vector3(dx-x,0,dz-z).normalize();
+  const hit=new T.Raycaster(new T.Vector3(x,east.sill+1.52,z),forward).intersectObject(mesh)[0];
+  assert.ok(hit&&Math.hypot(hit.point.x-dx,hit.point.z-dz)<.16,'glazed leaf on its registered wall');
+  assert.equal(nearestPortal(...lakeHouseEastPortal.arrival),eastPortal);
+  assert.equal(nearestPortal(...lakeHousePortal.arrival),portal);
 });
 
 function browser(t){
@@ -51,14 +72,14 @@ function browser(t){
   return new Element();
 }
 
-for(const mode of ['3D','Canvas'])test(mode+' connects both approaches to the lakeside door and keeps its rails solid',t=>{
+for(const mode of ['3D','Canvas'])test(mode+' connects the lakeside and covered east doors and keeps their rails solid',t=>{
   const element=browser(t);
   const game=mode==='3D'?createGame({
     scene,camera:new T.PerspectiveCamera(),renderer:{domElement:element},geo:collision.walkingGeo,
     groundHeight:collision.hAt,passageAt:collision.passageAt,canTraverse:collision.canTraverse,
   }):createMapGame(element,geo).game;
   t.after(()=>game.dispose());
-  function follow([start,...targets]){
+  function follow([start,...targets],atDoor=portal){
     game.start({x:start[0],z:start[1],yaw:Math.atan2(targets[0][0]-start[0],targets[0][1]-start[1])});
     let frame=0,maxStep=0,entered=false;
     for(const [x,z] of targets){
@@ -73,7 +94,7 @@ for(const mode of ['3D','Canvas'])test(mode+' connects both approaches to the la
         const now=game.state;
         assert.equal(now.airborne,false);
         maxStep=Math.max(maxStep,Math.abs(now.y-before.y));
-        if(nearestPortal(now.x,now.z)===portal&&crossesThreshold(portal,before,now))entered=true;
+        if(nearestPortal(now.x,now.z)===atDoor&&crossesThreshold(atDoor,before,now))entered=true;
       }
       if(remaining>=.10)return null;
     }
@@ -90,4 +111,10 @@ for(const mode of ['3D','Canvas'])test(mode+' connects both approaches to the la
   assert.ok(follow([portal.arrival,p(0,.54)])?.entered);
   assert.equal(follow([p(0,1.15),p(0,2.65)]),null);
   assert.equal(follow([p(6,3.45),p(-6,3.45)])?.entered,false);
+  const east=lakeHouseEastPoint,route=[8.8,6.9,3.0,1.6,.52].map(d=>east(0,d));
+  const approach=follow(route,eastPortal),returning=follow(route.slice().reverse(),eastPortal);
+  assert.ok(approach?.entered);
+  assert.ok(returning&&!returning.entered);
+  if(mode==='3D')assert.ok(approach.maxStep<.07&&returning.maxStep<.07);
+  for(const side of [-1,1])assert.equal(follow([east(0,1.6),east(side*1.71,1.6)],eastPortal),null);
 });

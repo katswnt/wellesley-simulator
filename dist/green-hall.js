@@ -1,4 +1,5 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
+import {greenQuadThreshold,greenQuadPlinth} from './green-quad-entry.js';
 import * as T from './vendor/three.module.min.js';
 import {addFoundersClimbers} from './facade-climbers.js';
 import {foundersEntry} from './founders-entry.js';
@@ -45,7 +46,7 @@ function glazing(){
 export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
   const {bricks,roofs,trim}=batches;
   const windows=new Batch(),survey=b.roofSurvey;
-  const arches=buildDriveArches(poly,createGreenDrive(paths,hAt),trim);
+  const arches=buildDriveArches(poly,createGreenDrive(paths,hAt),trim,bricks);
   const level=surveyEaves(survey);
   const bottom=lowestGround(poly,hAt)-.45;
   const faces=poly.map((a,i)=>{
@@ -85,6 +86,54 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     edges.push([t+width/2,y]);
     for(let i=0;i<edges.length-1;i++)trim.tri(base,f.pt(...edges[i],depth),f.pt(...edges[i+1],depth),color);
   }
+  function harrisSouthWindows(f){
+    // The inner south return in the College's Harris Courtyard photographs:
+    // three-light stone stacks alternate with narrower pairs in the brick.
+    const lower=44.36,upper=47.27,width=2.93,stone='#cbbfaf',recess='#9d9183';
+    function light(t,y,h,w){
+      const head=y+h,spring=head-.36;
+      const point=(i,depth,offset=0)=>{
+        const u=i/8;
+        return f.pt(t+(u-.5)*w,spring+.36*Math.sin(Math.PI*u)**.80+offset,depth);
+      };
+      f.rect(windows,t-w/2,t+w/2,y,head,.097,0xffffff,[[.006,.006],[.244,.006],[.244,.992],[.006,.992]]);
+      for(let i=0;i<8;i++){
+        const a=point(i,.145),b=point(i+1,.145);
+        const top=head+.11;
+        trim.quad(a,b,[b[0],top,b[2]],[a[0],top,a[2]],stone);
+        trim.quad(point(i,.112,-.065),point(i+1,.112,-.065),b,a,recess);
+      }
+      for(const edge of [t-w/2,t+w/2])f.rect(trim,edge-.055,edge+.055,y,spring,.158,stone);
+    }
+    for(const fraction of [.20,.50,.80]){
+      const t=f.len*fraction;
+      f.rect(trim,t-width/2,t+width/2,lower-.18,upper+2.64,.084,stone);
+      block(f,t,lower-.18,width+.18,.15,.193,limestone,.12);
+      block(f,t,upper-.10,width+.11,.105,.164,limestone,.08);
+      for(const side of [-1,1]){
+        const u=t+side*(width/2-.07);
+        block(f,u,lower-.03,.15,5.56,.155,limestone,.08);
+      }
+      for(const shift of [-.84,0,.84]){
+        const u=t+shift;
+        light(u,lower,2.04,.68);
+        light(u,upper,2.48,.68);
+        // The spandrel relief is shallow. A small pointed blind panel and
+        // a raised diamond suggest the carved stone without inventing arms.
+        const c=upper-.54;
+        arch(f,u,c-.28,.42,.56,.113,recess);
+        arch(f,u,c-.26,.33,.48,.123,stone);
+        trim.quad(f.pt(u-.104,c,.145),f.pt(u,c+.13,.151),f.pt(u+.104,c,.145),f.pt(u,c-.11,.146),limestone);
+      }
+      for(const shift of [-.42,.42])block(f,t+shift,lower,.105,5.40,.168,stone,.07);
+    }
+    for(const fraction of [.35,.65]){
+      const t=f.len*fraction;
+      window(f,t,lower+.15,1.24,1.91,2);
+      window(f,t,upper+.18,1.24,2.12,2);
+      window(f,t,50.82,1.60,1.76,2);
+    }
+  }
   function buttress(f,t,y,height){
     for(const [w,bottom,h,d,color] of [[.74,0,.31,.78,shade],[.61,.30,height*.58,.64,limestone],
       [.49,height*.60,height*.22,.55,shade],[.34,height*.82,height*.14,.45,limestone]]){
@@ -94,7 +143,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     trim.tri(f.pt(t-.23,top-.43,.45),f.pt(t+.23,top-.43,.45),f.pt(t,top+.24,.43),limestone);
   }
   function portal(f,t,ground,grand){
-    const w=grand?4.38:3.34,h=grand?6.70:5.10,base=ground+.34;
+    const w=grand?4.38:3.34,h=grand?6.70:5.10,base=grand?greenQuadThreshold:ground+.34;
     const wallWidth=w+1.85,cap=base+h+(grand?1.64:1.41);
     // The west entries project from the wall. The visible soffit narrows
     // back to the doors, with separate faces for the limestone mouldings.
@@ -122,20 +171,39 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
        [-.04,-.04,.70,'#9f9280'],[-.23,-.17,.71,'#cbc0ab'],[-.36,-.29,.32,'#a79a86']]){
       const inside=opening(w+dw,h+dh,d);bead(rim,inside,color);rim=inside;
     }
-    arch(f,t,base,w-.38,h-.30,.099,'#746b60');
+    arch(f,t,base,w-.38,h-.30,.099,grand?'#b3a995':'#746b60');
     if(grand){
       window(f,t,base+h*.52,w*.42,1.46,2,.115);
       const lintel=base+3.04;
       block(f,t,lintel,w-.47,.37,.188,limestone,.035);
       const corners=[[t-w*.35,lintel+.012],[t+w*.35,lintel+.012],[t+w*.35,lintel+.35],[t-w*.35,lintel+.35]];
       addDoorwayLettering(scene,corners.map(([u,y])=>f.pt(u,y,.192)),'HETTY · H · R · GREEN · HALL',{ink:'#8d8272',highlight:'#dbd0bb'});
+      // The leaves have low segmental heads beneath the tall pointed surround.
+      function leaf(c,width,bottom,top,depth,tone){
+        const spring=top-.16,left=c-width/2,right=c+width/2;
+        f.rect(trim,left,right,bottom,spring,depth,tone);
+        let prev=f.pt(left,spring,depth);
+        for(let k=1;k<=10;k++){
+          const angle=Math.PI*k/10;
+          const next=f.pt(c-width*.5*Math.cos(angle),spring+.16*Math.sin(angle),depth);
+          trim.tri(f.pt(c,spring,depth),prev,next,tone);prev=next;
+        }
+      }
+      block(f,t,base,.27,3.14,.34,'#c2b8a7',.17);
+      for(const y of [.10,.68,2.48,2.87])
+        block(f,t,base+y,.32,.07,.39,'#d4cbb9',.21);
       for(const sign of [-1,1]){
         const c=t+sign*w*.20;
-        arch(f,c,base+.045,w*.365,2.82,.14,'#ab9f87');
-        arch(f,c,base+.085,w*.31,2.67,.16,'#36433b');
-        for(let col=-1;col<=1;col++)for(let row=0;row<3;row++)
-          f.rect(trim,c+col*.31-.103,c+col*.31+.103,base+.24+row*.58,base+.65+row*.58,.172,'#46544a');
+        leaf(c,w*.365,base,base+2.69,.14,'#c4bba7');
+        leaf(c,w*.315,base+.025,base+2.57,.16,'#29312e');
+        for(const dx of [-.29,0,.29]){
+          f.rect(trim,c+dx-.095,c+dx+.095,base+.20,base+1.18,.172,'#333c35');
+          f.rect(trim,c+dx-.087,c+dx+.087,base+1.39,base+1.94,.172,'#252c29');
+        }
         f.rect(trim,c-.035,c+.035,base+1.10,base+1.27,.18,'#a99b71');
+        const lamp=t+sign*(w*.40);
+        block(f,lamp,base+2.53,.22,.42,.26,'#514b41',.15);
+        f.rect(trim,lamp-.065,lamp+.065,base+2.61,base+2.88,.268,'#d1ba8b');
       }
     }else{
       arch(f,t,base+.14,w-.70,h-.62,.13,'#514c43');
@@ -153,8 +221,14 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
         trim.tri(f.pt(x-.19,y+.44,1.04),f.pt(x+.19,y+.44,1.04),f.pt(x,y+.84,1.04),limestone);
       }
     }
-    for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,2.29-i*.35,'#b4a690',1.75-i*.31);
-    for(const side of [-1,1])block(f,t+side*(w*.5+.66),ground,.28,.62,2.05,limestone,1.25);
+    if(!grand)for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,2.29-i*.35,'#b4a690',1.75-i*.31);
+    for(const side of [-1,1]){
+      if(grand){
+        const {center,width,front,top}=greenQuadPlinth,x=t+side*center;
+        block(f,x,base-.83,width,top-base+.76,front-.045,ashlar,front-.045);
+        block(f,x,top-.07,width+.08,.07,front,limestone,front);
+      }else block(f,t+side*(w*.5+.66),ground,.28,.62,2.05,limestone,1.25);
+    }
   }
   function foundersSouthDoor(f){
     // The 2017 south-path panorama places a green pointed door above the
@@ -262,6 +336,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
         f.rect(trim,t,u,bottom,lower,.021,ashlar);
       }
     }
+    if(i===4){harrisSouthWindows(f);continue;}
     if(i===40){foundersNorth(f);continue;}
     addFoundersClimbers(f,trim);
     const quad=i===32||i===34,mainCourt=i===10,founders=i===46;

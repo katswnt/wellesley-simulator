@@ -1,0 +1,1841 @@
+{
+ "about": "Facts recorded about each College building, kept by hand. Every value carries its source: an MHC inventory form, a drawing, a Sanborn sheet (year and sheet), or a photograph (its URL). Facts only; no personal details. Keys are directory building ids (dist/room-directory.js). tools/build-building-register.mjs merges these into survey/building-register.json. Year, makers and style were seeded from tools/building-history.mjs on 4 December 2026. Storeys were merged the same day with --import-storeys from readings of the Sanborn sheets and the College housing page; only counts the source states are kept, every stated reading is listed under readings, and the most recent leads. No MHC form could be read, so no bay counts are recorded yet.",
+ "fields": {
+  "year": "construction year",
+  "makers": "architects and makers named",
+  "style": "style as recorded",
+  "storeys": "storeys above ground on the main front (number)",
+  "bays": "window bays on the main front (number)"
+ },
+ "buildings": {
+  "alumnae-hall": {
+   "year": {
+    "value": 1923,
+    "source": "MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.435"
+   },
+   "makers": {
+    "value": [
+     "Cram, Ralph Adams"
+    ],
+    "source": "MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.435"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival",
+     "Renaissance Revival"
+    ],
+    "source": "MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.435"
+   }
+  },
+  "bates-hall": {
+   "year": {
+    "value": 1953,
+    "source": "MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.484"
+   },
+   "makers": {
+    "value": [
+     "Coolidge, Shepley, Bulfinch and Abbott",
+     "Olmsted, Frederick Law",
+     "Shurcliff, Arthur Asahel"
+    ],
+    "source": "MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.484"
+   },
+   "style": {
+    "value": [
+     "International Style"
+    ],
+    "source": "MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.484"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "each dorm": "main block + 3 projecting blocks on different elevations (p.3)",
+     "links": "low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+    },
+    "source": "MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.484",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "each dorm": "main block + 3 projecting blocks on different elevations (p.3)",
+       "links": "low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+      },
+      "source": "MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.484"
+     },
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "long block": "4 rows of punched windows over a glazed ground storey",
+       "projecting block at left": "4 rows over an open arcade/walkway level"
+      },
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form A (area F, #17), photo; dorm not named (same photo in WEL.482/483/484) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.484"
+     }
+    ]
+   }
+  },
+  "beebe-hall": {
+   "year": {
+    "value": 1908,
+    "source": "MHC inventory WEL.433 (“Beebe Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.433"
+   },
+   "makers": {
+    "value": [
+     "Schweinfurth, Julius Adolphe"
+    ],
+    "source": "MHC inventory WEL.433 (“Beebe Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.433"
+   },
+   "style": {
+    "value": [
+     "English Revival"
+    ],
+    "source": "MHC inventory WEL.433 (“Beebe Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.433"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": true,
+    "parts": {
+     "long north-south wing": "4B",
+     "south corner block": "6",
+     "west arm": "3"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "long north-south wing": "4B",
+       "south corner block": "6",
+       "west arm": "3"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "long wing": "4B",
+       "south corner block": "6",
+       "west arm": "3"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "billings-hall": {
+   "year": {
+    "value": 1890,
+    "source": "MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.458"
+   },
+   "makers": {
+    "value": [
+     "Angell and Swift",
+     "Gillespie, Donald",
+     "Hook and Hastings",
+     "Skinner, Ernest M. Company",
+     "Ware and Van Brunt"
+    ],
+    "source": "MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.458"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.458"
+   },
+   "storeys": {
+    "value": 1,
+    "halfStorey": true,
+    "basement": false,
+    "parts": {
+     "Billings Hall": "1 1/2 (1 at the west porch)",
+     "Music Hall front range": "2 1/2, 3 1/2, 2 1/2",
+     "connector": "1"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 1,
+      "halfStorey": true,
+      "basement": false,
+      "parts": {
+       "Billings Hall": "1 1/2 (1 at the west porch)",
+       "Music Hall front range": "2 1/2, 3 1/2, 2 1/2",
+       "connector": "1"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 1,
+      "halfStorey": true,
+      "basement": false,
+      "parts": {
+       "Billings Hall": "1 1/2",
+       "Music Hall front range": "2 1/2, 3 1/2, 2 1/2",
+       "connector": "1"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     },
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "Billings Hall": "1 (west porch 1)",
+       "Music Hall front range": "2A, 2 1/2, 2A"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 1 (college panel) (1906-07)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801906/?sp=1"
+     }
+    ]
+   }
+  },
+  "cazenove-hall": {
+   "year": {
+    "value": 1905,
+    "source": "MHC inventory WEL.434 (“Cazenove Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.434"
+   },
+   "makers": {
+    "value": [
+     "Schweinfurth, Julius Adolphe"
+    ],
+    "source": "MHC inventory WEL.434 (“Cazenove Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.434"
+   },
+   "style": {
+    "value": [
+     "English Revival"
+    ],
+    "source": "MHC inventory WEL.434 (“Cazenove Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.434"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "long north-south wing": "4",
+     "north corner block": "5",
+     "west arm": "2",
+     "west tip": "2 1/2",
+     "link to Pomeroy (being built 1919)": "4"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "long north-south wing": "4",
+       "north corner block": "5",
+       "west arm": "2",
+       "west tip": "2 1/2",
+       "link to Pomeroy (being built 1919)": "4"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "long wing": "4",
+       "north corner block": "3 (circles at corners marked 5)",
+       "west arm": "2"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "cedar-lodge": {
+   "year": {
+    "value": 1861,
+    "source": "MHC inventory WEL.80 (“Gray, James House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.80"
+   },
+   "style": {
+    "value": [
+     "Greek Revival",
+     "Shingle Style"
+    ],
+    "source": "MHC inventory WEL.80 (“Gray, James House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.80"
+   },
+   "storeys": {
+    "value": 2,
+    "halfStorey": true,
+    "basement": false,
+    "parts": {
+     "right section": "saltbox, large ivy-covered chimney (p.2)",
+     "left section": "cross gable (p.2)"
+    },
+    "counted": "on a photograph printed on the form",
+    "source": "MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1976-04)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.80",
+    "readings": [
+     {
+      "value": 2,
+      "halfStorey": true,
+      "basement": false,
+      "parts": {
+       "right section": "saltbox, large ivy-covered chimney (p.2)",
+       "left section": "cross gable (p.2)"
+      },
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1976-04)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.80"
+     }
+    ]
+   }
+  },
+  "cheever-house": {
+   "year": {
+    "value": 1871,
+    "source": "MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.135"
+   },
+   "makers": {
+    "value": [
+     "Shaw and Hunnewell"
+    ],
+    "source": "MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.135"
+   },
+   "style": {
+    "value": [
+     "Colonial Revival"
+    ],
+    "source": "MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.135"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": true,
+    "basement": false,
+    "parts": {
+     "4th storey": "ballroom in the roof, lit by dormers on all four sides (p.3)"
+    },
+    "source": "MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.135",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": true,
+      "basement": false,
+      "parts": {
+       "4th storey": "ballroom in the roof, lit by dormers on all four sides (p.3)"
+      },
+      "source": "MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.135"
+     }
+    ]
+   },
+   "formYear": {
+    "value": 1894,
+    "source": "MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.135"
+   }
+  },
+  "child-study-center": {
+   "year": {
+    "value": 1913,
+    "source": "MHC inventory WEL.453 (“Page, Anne L. Memorial Kindergarten”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.453"
+   },
+   "makers": {
+    "value": [
+     "Kilham and Hopkins"
+    ],
+    "source": "MHC inventory WEL.453 (“Page, Anne L. Memorial Kindergarten”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.453"
+   },
+   "style": {
+    "value": [
+     "Classical Revival"
+    ],
+    "source": "MHC inventory WEL.453 (“Page, Anne L. Memorial Kindergarten”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.453"
+   }
+  },
+  "claflin-hall": {
+   "year": {
+    "value": 1917,
+    "source": "MHC inventory WEL.436 (“Claflin Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.436"
+   },
+   "makers": {
+    "value": [
+     "Coolidge and Carlson"
+    ],
+    "source": "MHC inventory WEL.436 (“Claflin Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.436"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.436 (“Claflin Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.436"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": true,
+    "basement": true,
+    "parts": {
+     "main N-S range, court facade": "3 full storeys + raised half-basement; 4th and 5th storeys only in the end-bay parapeted dormers (p.3)",
+     "north cross-gable ell": "joins Tower Court through an artificial-stone arched entry with a storey over the arch (p.3)",
+     "south wing": "3-storey cross-gable wing projecting east into the court (p.3)"
+    },
+    "source": "MHC Form B (area C/D/G, form 35, G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.436",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": true,
+      "basement": true,
+      "parts": {
+       "main N-S range, court facade": "3 full storeys + raised half-basement; 4th and 5th storeys only in the end-bay parapeted dormers (p.3)",
+       "north cross-gable ell": "joins Tower Court through an artificial-stone arched entry with a storey over the arch (p.3)",
+       "south wing": "3-storey cross-gable wing projecting east into the court (p.3)"
+      },
+      "source": "MHC Form B (area C/D/G, form 35, G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.436"
+     },
+     {
+      "value": 3,
+      "halfStorey": true,
+      "basement": false,
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (area C/D/G, form 35), photo (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.436"
+     },
+     {
+      "value": 4,
+      "halfStorey": true,
+      "basement": true,
+      "parts": {
+       "main north-south wing (dormitory)": "4 1/2 B",
+       "north block": "4 1/2",
+       "north block west tip": "3",
+       "north block small top projection": "3B",
+       "link to Tower Court": "2B",
+       "south end, dining room": "1-B",
+       "south end, living room": "2-3 1/2 B",
+       "south end corners": "3 1/2 and 2B"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     }
+    ]
+   }
+  },
+  "clapp-library": {
+   "year": {
+    "value": 1909,
+    "source": "MHC inventory WEL.437 (“Wellesley College Library”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.437"
+   },
+   "makers": {
+    "value": [
+     "Bishop, J. W. Company",
+     "Longman, Evelyn Beatrice",
+     "Platt, Charles Adams",
+     "Shepley, Bulfinch, Richardson and Abbott",
+     "Shepley, Rutan and Coolidge",
+     "Whitfield, Henry D."
+    ],
+    "source": "MHC inventory WEL.437 (“Wellesley College Library”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.437"
+   },
+   "style": {
+    "value": [
+     "Renaissance Revival"
+    ],
+    "source": "MHC inventory WEL.437 (“Wellesley College Library”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.437"
+   },
+   "storeys": {
+    "value": 2,
+    "halfStorey": false,
+    "basement": true,
+    "parts": {
+     "north block (1909)": "2B",
+     "stem": "1B and 2B",
+     "south block (built 1916)": "3"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 2,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "north block (1909)": "2B",
+       "stem": "1B and 2B",
+       "south block (built 1916)": "3"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 2,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "north block": "2B",
+       "stem": "1B"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "college-club": {
+   "year": {
+    "value": 1963,
+    "source": "MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.476"
+   },
+   "makers": {
+    "value": [
+     "Cutting, H.",
+     "Geometrics, Inc."
+    ],
+    "source": "MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.476"
+   }
+  },
+  "continuing-education": {
+   "year": {
+    "value": 1901,
+    "source": "MHC inventory WEL.440 (“Phi Sigma Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.440"
+   },
+   "makers": {
+    "value": [
+     "Cummings, Charles Kimball"
+    ],
+    "source": "MHC inventory WEL.440 (“Phi Sigma Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.440"
+   },
+   "style": {
+    "value": [
+     "Classical Revival",
+     "Colonial Revival"
+    ],
+    "source": "MHC inventory WEL.440 (“Phi Sigma Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.440"
+   }
+  },
+  "distribution-center": {
+   "year": {
+    "value": 1924,
+    "source": "MHC inventory WEL.480 (“Lake Waban Laundry”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.480"
+   }
+  },
+  "dower-orchard": {
+   "year": {
+    "value": 1862,
+    "source": "MHC inventory WEL.442 (“Barn, The - Recreation and Exercise Building”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.442"
+   },
+   "makers": {
+    "value": [
+     "Voelckers, Theodore"
+    ],
+    "source": "MHC inventory WEL.442 (“Barn, The - Recreation and Exercise Building”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.442"
+   },
+   "storeys": {
+    "value": 2,
+    "halfStorey": true,
+    "basement": true,
+    "parts": {
+     "main block": "1-2 1/2 B, hay storage in attic",
+     "storage wing": "2",
+     "servants wing": "2",
+     "rear pieces": "1, 1 1/2"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 2,
+      "halfStorey": true,
+      "basement": true,
+      "parts": {
+       "main block": "1-2 1/2 B, hay storage in attic",
+       "storage wing": "2",
+       "servants wing": "2",
+       "rear pieces": "1, 1 1/2"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 2,
+      "halfStorey": true,
+      "basement": false,
+      "parts": {
+       "main block": "1-2 1/2, hay storage in attic",
+       "storage wing": "2",
+       "servants wing": "2"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "east-lodge": {
+   "year": {
+    "value": 1869,
+    "source": "MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.438"
+   },
+   "makers": {
+    "value": [
+     "Billings, Hammatt"
+    ],
+    "source": "MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.438"
+   },
+   "style": {
+    "value": [
+     "Second Empire"
+    ],
+    "source": "MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.438"
+   }
+  },
+  "fiske-house": {
+   "year": {
+    "value": 1880,
+    "source": "MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97"
+   },
+   "makers": {
+    "value": [
+     "Hurd, Frank",
+     "Shepley, Rutan and Coolidge"
+    ],
+    "source": "MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97"
+   },
+   "style": {
+    "value": [
+     "Second Empire"
+    ],
+    "source": "MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "main mansard block": "3 storeys (p.3)",
+     "side/rear ell on the west": "3 storeys (p.3)",
+     "north ell": "1 storey (p.3)",
+     "additions": "three 1-storey and one 2-storey (p.3)"
+    },
+    "source": "MHC Form B (area G, form 13, G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "main mansard block": "3 storeys (p.3)",
+       "side/rear ell on the west": "3 storeys (p.3)",
+       "north ell": "1 storey (p.3)",
+       "additions": "three 1-storey and one 2-storey (p.3)"
+      },
+      "source": "MHC Form B (area G, form 13, G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97"
+     },
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "main block": "mansard roof, 3 stories (p.4)",
+       "rear": "large ell; screened front porch (p.4)"
+      },
+      "source": "MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97"
+     }
+    ]
+   },
+   "formYear": {
+    "value": 1870,
+    "source": "MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.97"
+   }
+  },
+  "founders-hall": {
+   "year": {
+    "value": 1919,
+    "source": "MHC inventory WEL.439 (“Founders Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.439"
+   },
+   "makers": {
+    "value": [
+     "Corning, Edward Company",
+     "Day and Klauder"
+    ],
+    "source": "MHC inventory WEL.439 (“Founders Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.439"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.439 (“Founders Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.439"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "main central block": "4",
+     "two north wings": "3 1/2",
+     "west end": "2 1/2 and 2B",
+     "east end": "2 1/2 and 2B"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "main central block": "4",
+       "two north wings": "3 1/2",
+       "west end": "2 1/2 and 2B",
+       "east end": "2 1/2 and 2B"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     }
+    ]
+   }
+  },
+  "freeman-hall": {
+   "year": {
+    "value": 1953,
+    "source": "MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.483"
+   },
+   "makers": {
+    "value": [
+     "Coolidge, Shepley, Bulfinch and Abbott",
+     "Olmsted, Frederick Law",
+     "Shurcliff, Arthur Asahel"
+    ],
+    "source": "MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.483"
+   },
+   "style": {
+    "value": [
+     "International Style"
+    ],
+    "source": "MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.483"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "each dorm": "main block + 3 projecting blocks on different elevations (p.3)",
+     "links": "low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+    },
+    "source": "MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.483",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "each dorm": "main block + 3 projecting blocks on different elevations (p.3)",
+       "links": "low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+      },
+      "source": "MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.483"
+     }
+    ]
+   }
+  },
+  "green-hall": {
+   "year": {
+    "value": 1931,
+    "source": "MHC inventory WEL.443 (“Green, Hetty H.R. Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.443"
+   },
+   "makers": {
+    "value": [
+     "Day and Klauder",
+     "Willcutt, Lyman D. and Sons"
+    ],
+    "source": "MHC inventory WEL.443 (“Green, Hetty H.R. Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.443"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.443 (“Green, Hetty H.R. Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.443"
+   }
+  },
+  "harambee-house": {
+   "year": {
+    "value": 1924,
+    "source": "MHC inventory WEL.445 (“Alpha Kappa Chi Sorority House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.445"
+   },
+   "makers": {
+    "value": [
+     "Newkirk, Eliza J."
+    ],
+    "source": "MHC inventory WEL.445 (“Alpha Kappa Chi Sorority House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.445"
+   },
+   "style": {
+    "value": [
+     "Classical Revival",
+     "Colonial Revival"
+    ],
+    "source": "MHC inventory WEL.445 (“Alpha Kappa Chi Sorority House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.445"
+   }
+  },
+  "homestead-instead": {
+   "year": {
+    "value": 1850,
+    "source": "MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.447"
+   },
+   "makers": {
+    "value": [
+     "Newkirk, Eliza J."
+    ],
+    "source": "MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.447"
+   },
+   "style": {
+    "value": [
+     "Greek Revival"
+    ],
+    "source": "MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.447"
+   }
+  },
+  "houghton-chapel": {
+   "year": {
+    "value": 1898,
+    "source": "MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.450"
+   },
+   "makers": {
+    "value": [
+     "Heins and LaFarge",
+     "LaFarge, John",
+     "Tiffany",
+     "Weston, Walter S."
+    ],
+    "source": "MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.450"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.450"
+   },
+   "storeys": {
+    "value": 1,
+    "halfStorey": false,
+    "basement": true,
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": true,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     },
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 1 (college panel) (1906-07)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801906/?sp=1"
+     }
+    ]
+   }
+  },
+  "jewett-arts-center": {
+   "year": {
+    "value": 1958,
+    "source": "MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.474"
+   },
+   "makers": {
+    "value": [
+     "Anderson, Beckwith and Haible",
+     "Bolt, Beranek and Newman",
+     "Goldberg, LeMessurier and Associates",
+     "Rudolph, Paul Marvin"
+    ],
+    "source": "MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.474"
+   },
+   "style": {
+    "value": [
+     "Moderne"
+    ],
+    "source": "MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.474"
+   }
+  },
+  "keohane-sports-center": {
+   "year": {
+    "value": 1938,
+    "source": "MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.481"
+   },
+   "makers": {
+    "value": [
+     "Aldrich, William Truman",
+     "Pfeiffer, Hardy Holzman",
+     "Schweinfurth, Julius Adolphe"
+    ],
+    "source": "MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.481"
+   }
+  },
+  "lake-house": {
+   "year": {
+    "value": 1913,
+    "source": "MHC inventory WEL.478 (“Lake House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.478"
+   },
+   "makers": {
+    "value": [
+     "Shepley, Rutan and Coolidge"
+    ],
+    "source": "MHC inventory WEL.478 (“Lake House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.478"
+   },
+   "style": {
+    "value": [
+     "Colonial Revival"
+    ],
+    "source": "MHC inventory WEL.478 (“Lake House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.478"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": true,
+    "basement": true,
+    "parts": {
+     "west (lake) corner": "3 1/2",
+     "east corner": "2B"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": true,
+      "basement": true,
+      "parts": {
+       "west (lake) corner": "3 1/2",
+       "east corner": "2B"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     }
+    ]
+   }
+  },
+  "mcafee-hall": {
+   "year": {
+    "value": 1961,
+    "source": "MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.482"
+   },
+   "makers": {
+    "value": [
+     "Coolidge, Shepley, Bulfinch and Abbott",
+     "Olmsted, Frederick Law",
+     "Shurcliff, Arthur Asahel"
+    ],
+    "source": "MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.482"
+   },
+   "style": {
+    "value": [
+     "International Style"
+    ],
+    "source": "MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.482"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "each dorm": "main block + 3 projecting blocks on different elevations (p.3)",
+     "links": "low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+    },
+    "source": "MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.482",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "each dorm": "main block + 3 projecting blocks on different elevations (p.3)",
+       "links": "low 1-storey dining-hall blocks; underground passages; covered arcade on concrete columns (p.3)"
+      },
+      "source": "MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.482"
+     }
+    ]
+   }
+  },
+  "munger-hall": {
+   "year": {
+    "value": 1933,
+    "source": "MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.451"
+   },
+   "makers": {
+    "value": [
+     "Aldrich, William Truman",
+     "Cram, Ralph Adams"
+    ],
+    "source": "MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.451"
+   },
+   "style": {
+    "value": [
+     "Colonial Revival",
+     "Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.451"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "main E-W block": "3 storeys (p.3)",
+     "N-S wings": "4 storeys: 1 of cut stone + 3 of brick at the south ends (p.3)",
+     "wing bays near Central St": "3-storey polygonal bays with copper turret roofs (p.3)"
+    },
+    "source": "MHC Form B (area G, form 51, G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.451",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "main E-W block": "3 storeys (p.3)",
+       "N-S wings": "4 storeys: 1 of cut stone + 3 of brick at the south ends (p.3)",
+       "wing bays near Central St": "3-storey polygonal bays with copper turret roofs (p.3)"
+      },
+      "source": "MHC Form B (area G, form 51, G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.451"
+     },
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "south end of a wing (p.5)": "4 window rows, lowest at lawn grade"
+      },
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (area G, form 51), photos (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.451"
+     }
+    ]
+   }
+  },
+  "pendleton-east": {
+   "year": {
+    "value": 1935,
+    "source": "MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.454"
+   },
+   "makers": {
+    "value": [
+     "Klauder, Charles Zeller"
+    ],
+    "source": "MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.454"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.454"
+   }
+  },
+  "pendleton-west": {
+   "year": {
+    "value": 1935,
+    "source": "MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.454"
+   },
+   "makers": {
+    "value": [
+     "Klauder, Charles Zeller"
+    ],
+    "source": "MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.454"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.454"
+   }
+  },
+  "physical-plant": {
+   "year": {
+    "value": 1903,
+    "source": "MHC inventory WEL.479 (“Power House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.479"
+   },
+   "storeys": {
+    "value": 2,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "boiler room": "1-2",
+     "engine and dynamo room (1st) with repair shop (2nd)": "2",
+     "coal room": "1 (fireproof)"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 2,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "boiler room": "1-2",
+       "engine and dynamo room (1st) with repair shop (2nd)": "2",
+       "coal room": "1 (fireproof)"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 2,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "boiler room": "1-2",
+       "engine room with repair shop above": "2",
+       "coal room": "1"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "pomeroy-hall": {
+   "year": {
+    "value": 1904,
+    "source": "MHC inventory WEL.455 (“Pomeroy Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.455"
+   },
+   "makers": {
+    "value": [
+     "Schweinfurth, Julius Adolphe"
+    ],
+    "source": "MHC inventory WEL.455 (“Pomeroy Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.455"
+   },
+   "style": {
+    "value": [
+     "English Revival",
+     "Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.455 (“Pomeroy Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.455"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "long north-south wing": "4",
+     "north corner block": "5",
+     "east arm": "2 1/2",
+     "east tip": "2 1/2"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "long north-south wing": "4",
+       "north corner block": "5",
+       "east arm": "2 1/2",
+       "east tip": "2 1/2"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "long wing": "4",
+       "north corner block": "5",
+       "east arm": "2"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "presidents-house": {
+   "year": {
+    "value": 1854,
+    "source": "MHC inventory WEL.477 (“Webber - Durant Estate”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.477"
+   },
+   "makers": {
+    "value": [
+     "Aldrich, William Truman",
+     "Klauder, Charles Zeller"
+    ],
+    "source": "MHC inventory WEL.477 (“Webber - Durant Estate”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.477"
+   },
+   "style": {
+    "value": [
+     "Colonial Revival",
+     "Federal",
+     "Italianate"
+    ],
+    "source": "MHC inventory WEL.477 (“Webber - Durant Estate”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.477"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": false,
+    "basement": true,
+    "parts": {
+     "main block": "3 and 2B",
+     "west wing": "1B",
+     "east wing": "2",
+     "north ell": "1"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "main block": "3 and 2B",
+       "west wing": "1B",
+       "east wing": "2",
+       "north ell": "1"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "main block": "3 and 2B",
+       "west wing": "1B",
+       "east wing": "2",
+       "north ell": "1"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "schneider-center": {
+   "year": {
+    "value": 1890,
+    "source": "MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.458"
+   },
+   "makers": {
+    "value": [
+     "Angell and Swift",
+     "Gillespie, Donald",
+     "Hook and Hastings",
+     "Skinner, Ernest M. Company",
+     "Ware and Van Brunt"
+    ],
+    "source": "MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.458"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.458"
+   }
+  },
+  "severance-hall": {
+   "year": {
+    "value": 1927,
+    "source": "MHC inventory WEL.459 (“Severance Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.459"
+   },
+   "makers": {
+    "value": [
+     "Klauder, Charles Zeller"
+    ],
+    "source": "MHC inventory WEL.459 (“Severance Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.459"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.459 (“Severance Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.459"
+   },
+   "storeys": {
+    "value": 2,
+    "halfStorey": true,
+    "basement": false,
+    "counted": "on a photograph printed on the form",
+    "source": "MHC Form B (area C/D/G, form 37), photo (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.459",
+    "readings": [
+     {
+      "value": 2,
+      "halfStorey": true,
+      "basement": false,
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (area C/D/G, form 37), photo (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.459"
+     }
+    ]
+   }
+  },
+  "shafer-hall": {
+   "year": {
+    "value": 1909,
+    "source": "MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.456"
+   },
+   "makers": {
+    "value": [
+     "Olmsted, Frederick Law Jr.",
+     "Schweinfurth, Julius Adolphe"
+    ],
+    "source": "MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.456"
+   },
+   "style": {
+    "value": [
+     "English Revival",
+     "Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.456"
+   },
+   "storeys": {
+    "value": 4,
+    "halfStorey": false,
+    "basement": true,
+    "parts": {
+     "long north-south wing": "4B",
+     "south corner block": "6",
+     "east arm": "3"
+    },
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "long north-south wing": "4B",
+       "south corner block": "6",
+       "east arm": "3"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 4,
+      "halfStorey": false,
+      "basement": true,
+      "parts": {
+       "long wing": "4B",
+       "south corner block": "6",
+       "east arm": "3"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  },
+  "shakespeare-house": {
+   "year": {
+    "value": 1899,
+    "source": "MHC inventory WEL.461 (“Shakespeare Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.461"
+   },
+   "makers": {
+    "value": [
+     "Cummings, Charles Kimball"
+    ],
+    "source": "MHC inventory WEL.461 (“Shakespeare Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.461"
+   },
+   "style": {
+    "value": [
+     "English Revival"
+    ],
+    "source": "MHC inventory WEL.461 (“Shakespeare Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.461"
+   },
+   "storeys": {
+    "value": 2,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "front projecting gable": "2 storeys, finial (p.3)",
+     "rear gable": "2-storey projecting gable, a 1932 addition (p.3)"
+    },
+    "source": "MHC Form B (area G, form 40, G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.461",
+    "readings": [
+     {
+      "value": 2,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "front projecting gable": "2 storeys, finial (p.3)",
+       "rear gable": "2-storey projecting gable, a 1932 addition (p.3)"
+      },
+      "source": "MHC Form B (area G, form 40, G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.461"
+     },
+     {
+      "value": 2,
+      "halfStorey": true,
+      "basement": false,
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (area G, form 40), photo (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.461"
+     },
+     {
+      "value": 2,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     }
+    ]
+   }
+  },
+  "slater-international-center": {
+   "year": {
+    "value": 1901,
+    "source": "MHC inventory WEL.462 (“Agora Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.462"
+   },
+   "makers": {
+    "value": [
+     "Newkirk, Eliza J.",
+     "Shepley, Rutan and Coolidge"
+    ],
+    "source": "MHC inventory WEL.462 (“Agora Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.462"
+   },
+   "style": {
+    "value": [
+     "Classical Revival"
+    ],
+    "source": "MHC inventory WEL.462 (“Agora Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.462"
+   },
+   "storeys": {
+    "value": 1,
+    "halfStorey": false,
+    "basement": false,
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     }
+    ]
+   }
+  },
+  "stone-center": {
+   "year": {
+    "value": 1882,
+    "source": "MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.460"
+   },
+   "makers": {
+    "value": [
+     "Coolidge, Bulfinch and Abbott",
+     "Van Brunt and Howe"
+    ],
+    "source": "MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.460"
+   },
+   "style": {
+    "value": [
+     "English Revival",
+     "Queen Anne"
+    ],
+    "source": "MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.460"
+   }
+  },
+  "stone-davis-hall": {
+   "year": {
+    "value": 1928,
+    "source": "MHC inventory WEL.463 (“Stone - Davis Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.463"
+   },
+   "makers": {
+    "value": [
+     "Klauder, Charles Zeller",
+     "Shepley, Bulfinch, Richardson and Abbott"
+    ],
+    "source": "MHC inventory WEL.463 (“Stone - Davis Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.463"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.463 (“Stone - Davis Hall”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.463"
+   }
+  },
+  "tau-zeta-epsilon": {
+   "year": {
+    "value": 1929,
+    "source": "MHC inventory WEL.464 (“Tau Zeta Epsilon Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.464"
+   },
+   "makers": {
+    "value": [
+     "Associated Architects",
+     "Custance Brothers",
+     "Parsons, Esther",
+     "Perrin, Helen Baxter",
+     "Raymond, Eleanor Agnes",
+     "Shurcliff, Arthur Asahel"
+    ],
+    "source": "MHC inventory WEL.464 (“Tau Zeta Epsilon Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.464"
+   },
+   "style": {
+    "value": [
+     "English Revival"
+    ],
+    "source": "MHC inventory WEL.464 (“Tau Zeta Epsilon Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.464"
+   }
+  },
+  "tower-court": {
+   "year": {
+    "value": 1915,
+    "source": "MHC inventory WEL.465 (“Tower Court”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.465"
+   },
+   "makers": {
+    "value": [
+     "Bishop, J. W. Company",
+     "Coolidge and Carlson",
+     "Cram, Ralph Adams",
+     "Day, Frank Miles",
+     "Shurcliff, Arthur Asahel"
+    ],
+    "source": "MHC inventory WEL.465 (“Tower Court”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.465"
+   },
+   "style": {
+    "value": [
+     "Neo Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.465 (“Tower Court”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.465"
+   },
+   "storeys": {
+    "value": 6,
+    "halfStorey": false,
+    "basement": false,
+    "source": "Wellesley College housing page (saved copy) (saved 2026-12-02)",
+    "url": "https://www.wellesley.edu/life-at-wellesley/housing",
+    "readings": [
+     {
+      "value": 6,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Wellesley College housing page (saved copy) (saved 2026-12-02)",
+      "url": "https://www.wellesley.edu/life-at-wellesley/housing"
+     },
+     {
+      "value": 4,
+      "halfStorey": true,
+      "basement": false,
+      "parts": {
+       "north range east of the tower": "4 window rows + 1 in the wall gables",
+       "porte-cochere": "1 storey, west of the tower on the north side"
+      },
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (area C/D/G, form 36), photo (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.465"
+     },
+     {
+      "value": 4,
+      "halfStorey": true,
+      "basement": true,
+      "parts": {
+       "west wing": "4 1/2 B",
+       "east wing": "4 1/2 B, 52 ft",
+       "central tower": "5-6 B, 80 ft (built 1915)"
+      },
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     }
+    ]
+   }
+  },
+  "weaver-house": {
+   "year": {
+    "value": 1902,
+    "source": "MHC inventory WEL.452 (“Oakwoods”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.452"
+   },
+   "makers": {
+    "value": [
+     "Angell and Swift"
+    ],
+    "source": "MHC inventory WEL.452 (“Oakwoods”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.452"
+   },
+   "style": {
+    "value": [
+     "Shingle Style"
+    ],
+    "source": "MHC inventory WEL.452 (“Oakwoods”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.452"
+   },
+   "storeys": {
+    "value": 3,
+    "halfStorey": false,
+    "basement": false,
+    "parts": {
+     "central gambrel block": "3 storeys on the north, 2 on the south (lake) side (p.3)",
+     "west ell": "1 storey, hipped, prow-like bay facing the drive (p.4)",
+     "east ell": "built into the slope: 2 storeys on the north with a garage below (p.4)"
+    },
+    "source": "MHC Form B (area G, form 23, G. Schuler) (1989-03)",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.452",
+    "readings": [
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": false,
+      "parts": {
+       "central gambrel block": "3 storeys on the north, 2 on the south (lake) side (p.3)",
+       "west ell": "1 storey, hipped, prow-like bay facing the drive (p.4)",
+       "east ell": "built into the slope: 2 storeys on the north with a garage below (p.4)"
+      },
+      "source": "MHC Form B (area G, form 23, G. Schuler) (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.452"
+     },
+     {
+      "value": 3,
+      "halfStorey": false,
+      "basement": false,
+      "counted": "on a photograph printed on the form",
+      "source": "MHC Form B (area G, form 23), photo (1989-03)",
+      "url": "https://mhc-macris.net/#!/details?mhcid=WEL.452"
+     }
+    ]
+   }
+  },
+  "west-lodge": {
+   "year": {
+    "value": 1870,
+    "source": "MHC inventory WEL.466 (“West Lodge”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.466"
+   },
+   "makers": {
+    "value": [
+     "Billings, Hammatt"
+    ],
+    "source": "MHC inventory WEL.466 (“West Lodge”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.466"
+   },
+   "style": {
+    "value": [
+     "Gothic Revival"
+    ],
+    "source": "MHC inventory WEL.466 (“West Lodge”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.466"
+   }
+  },
+  "whitin-house": {
+   "year": {
+    "value": 1906,
+    "source": "MHC inventory WEL.475 (“Observatory Director's House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.475"
+   },
+   "makers": {
+    "value": [
+     "Angell and Swift"
+    ],
+    "source": "MHC inventory WEL.475 (“Observatory Director's House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.475"
+   },
+   "style": {
+    "value": [
+     "Colonial Revival"
+    ],
+    "source": "MHC inventory WEL.475 (“Observatory Director's House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.475"
+   }
+  },
+  "zeta-alpha": {
+   "year": {
+    "value": 1901,
+    "source": "MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.468"
+   },
+   "makers": {
+    "value": [
+     "Sawyer, Ralph E."
+    ],
+    "source": "MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.468"
+   },
+   "style": {
+    "value": [
+     "Colonial Revival"
+    ],
+    "source": "MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+    "url": "https://mhc-macris.net/#!/details?mhcid=WEL.468"
+   },
+   "storeys": {
+    "value": 1,
+    "halfStorey": false,
+    "basement": false,
+    "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+    "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+    "readings": [
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+     },
+     {
+      "value": 1,
+      "halfStorey": false,
+      "basement": false,
+      "source": "Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+      "url": "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,3 +1,6 @@
+import {addChildrensCenterPorch} from './childrens-center-porch.js';
+import {studyBase,studyRise} from './child-study-entry-site.js';
+import {addStudyEntry} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
 import {addHarambeeEntry} from './harambee-entry-exterior.js';
 import {harambeeDeckBase,harambeeDeckRise} from './harambee-entry-site.js';
@@ -9,11 +12,15 @@ import {addPlantYard,plantServiceWall} from './physical-plant-exterior.js';
 import {physicalPlantFootprint} from './physical-plant-site.js';
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
+import {addAlumnaeNorthPortico,alumnaeNorth,alumnaeNorthFloor} from './alumnae-north-portico.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
+import {addSchneiderEntry} from './schneider-entry-exterior.js';
+import {schneiderEntryStation} from './schneider-entry-site.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
+import {hayFaceStations} from './hay-amphitheater-site.js';
 
 const studies=new Map([
   [38,['garage','#60554c']],[291,['police','#685e52']],
@@ -41,6 +48,14 @@ function sash(f,x,y,w,h,frame=limestone,d=.09,cols=2,rows=2){
   f.rect(l,r,y,y+h,glass,d+.014);
   for(let i=1;i<cols;i++){const a=l+i*w/cols;f.rect(a-.027,a+.027,y,y+h,frame,d+.023);}
   for(let j=1;j<rows;j++){const a=y+j*h/rows;f.rect(l,r,a-.025,a+.025,frame,d+.024);}
+}
+function diamondSash(f,x,y,w,h,frame,d){
+  f.rect(x-w/2-.08,x+w/2+.08,y-.08,y+h+.08,frame,d);
+  f.rect(x-w/2,x+w/2,y,y+h,glass,d+.014);
+  for(let k=-4;k<=8;k++)for(const slope of [-1,1]){
+    const b=k*.31,loX=Math.max(-w/2,slope>0?-b:(b-h)),hiX=Math.min(w/2,slope>0?h-b:b);
+    if(hiX>loX)f.beam(x+loX,y+slope*loX+b,x+hiX,y+slope*hiX+b,.025,frame,d+.027);
+  }
 }
 function ring(batch,f,x,d,y0,y1,r0,r1,tone,n=12){
   const p=(i,y,r)=>f.p(x+r*Math.cos(i*2*Math.PI/n),y,d+r*Math.sin(i*2*Math.PI/n));
@@ -70,22 +85,66 @@ function plants(f,batch,ground,positions){
 function classical(f,batch,ground,top,kind){
   const harambee=kind==='harambee',n=harambee?4:2,white=harambee?'#ebe8da':'#e2d8bf';
   const [x,,z]=f.p(f.len/2,0),base=ground(x,z)+.34;
-  const floor=harambee?harambeeDeckBase(ground)+harambeeDeckRise:base;
+  const floor=harambee?harambeeDeckBase(ground)+harambeeDeckRise:studyBase(ground)+studyRise;
   const spring=Math.min(top-.65,base+(harambee?4.6:4.3)),peak=spring+f.len*.19,offset=harambee?-1.28:-.61;
   f.rect(0,f.len,floor-.38,spring,white,offset);
-  sash(f,f.len/2,floor+.04,1.45,2.46,white,offset+.015,2,3);
+  if(harambee){
+    // College's 2018 reunion photograph shows matching diamond sashes on
+    // either side of the door; its 2022 close view shows the paneled door. The
+    // exact stations and active entry are not established, so these are
+    // visual details on the existing wall and do not move the mapped portal.
+    const t=f.len/2,doorW=1.22,lo=floor+.04,head=lo+2.46,d=offset+.025;
+    f.rect(t-doorW/2-.10,t+doorW/2+.10,lo,head,white,d);
+    f.rect(t-doorW/2+.09,t+doorW/2-.09,lo+.15,head-.12,'#d6d2c3',d+.012);
+    f.rect(t-doorW/2+.17,t+doorW/2-.17,lo+.24,head-.20,'#ebe8da',d+.023);
+    f.rect(t-doorW*.34,t-doorW*.29,lo+1.00,lo+1.08,'#6e6658',d+.035);
+    f.rect(t-doorW/2+.08,t+doorW/2-.08,head+.06,head+.34,glass,d+.014);
+    diamondSash(f,t-1.90,lo+.15,.62,2.10,white,d);
+    diamondSash(f,t+1.90,lo+.15,.62,2.10,white,d);
+  }else {
+    // The photographed doors are visual details; the mapped entry remains on the side.
+    const t=f.len/2,d=offset+.025,lo=floor+.04;
+    f.rect(t-1.10,t+1.10,lo,lo+2.85,white,d);
+    f.rect(t-.95,t+.95,lo+.09,lo+2.65,'#c5bea9',d+.012);
+    for(const x of [t-.475,t+.475]){
+      f.rect(x-.36,x+.36,lo+.48,lo+1.96,glass,d+.025);
+      f.rect(x-.05,x+.05,lo+.97,lo+1.05,'#766c57',d+.035);
+    }
+    f.rect(t-.95,t+.95,lo+2.16,lo+2.65,glass,d+.025);
+    for(const x of [t-.32,t+.32])f.rect(x-.025,x+.025,lo+2.16,lo+2.65,white,d+.04);
+  }
   for(let j=0;j<n;j++){
-    const u=n===2?(j?.72:.28):.07+j*.86/3,x=f.len*u,r=kind==='harambee'?.21:.25;
-    ring(batch,f,x,.03,floor,spring-.20,r,r*.78,white);
-    ring(batch,f,x,.03,floor,floor+.18,r*1.38,r*1.12,limestone);
-    ring(batch,f,x,.03,spring-.25,spring,r*1.04,r*1.42,white);
+    const x=harambee?f.len*(.07+j*.86/3):f.len/2+(j?1.38:-1.38);
+    const r=harambee?.21:.17,depth=harambee?.03:-.28;
+    ring(batch,f,x,depth,floor,spring-.20,r,r*.78,white);
+    ring(batch,f,x,depth,floor,floor+.18,r*1.38,r*1.12,limestone);
+    ring(batch,f,x,depth,spring-.25,spring,r*1.04,r*1.42,white);
+  }
+  if(!harambee){
+    // Square outer piers and the deep layered entablature frame the close-set
+    // round door columns in the College photograph. Return the edges into the
+    // recessed wall so the trim reads in an oblique view.
+    const box=(l,r,lo,hi,back,front,tone)=>{
+      f.rect(l,r,lo,hi,tone,front);
+      for(const x of [l,r])batch.quad(f.p(x,lo,back),f.p(x,lo,front),f.p(x,hi,front),f.p(x,hi,back),tone);
+      batch.quad(f.p(l,hi,back),f.p(r,hi,back),f.p(r,hi,front),f.p(l,hi,front),tone);
+    };
+    for(const [l,r] of [[0,.64],[f.len-.64,f.len]]){
+      box(l,r,floor,spring,-.61,0,white);
+      box(l-.06,r+.06,floor,floor+.16,-.61,.02,limestone);
+      box(l-.06,r+.06,spring-.27,spring,-.61,.02,limestone);
+    }
+    const t=f.len/2;
+    for(const [l,r] of [[t-1.18,t-1.05],[t+1.05,t+1.18]])box(l,r,floor+.02,floor+2.88,-.61,-.48,white);
+    box(t-1.18,t+1.18,floor+2.78,floor+2.96,-.61,-.46,white);
+    for(const [lo,hi,d,tone] of [[spring-.48,spring-.30,-.12,white],[spring-.30,spring-.13,-.04,limestone],[spring-.13,spring+.02,0,white]])box(-.08,f.len+.08,lo,hi,-.61,d,tone);
   }
   for(const [l,h,d,color] of [[spring-.06,spring+.19,.12,limestone],[spring+.19,spring+.31,.19,white]])f.rect(-.16,f.len+.16,l,h,color,d);
   f.tri(-.14,spring+.29,f.len+.14,spring+.29,f.len/2,peak+.19,white,.13);
   f.beam(-.27,spring+.22,f.len/2,peak+.25,.16,limestone,.24);
   f.beam(f.len/2,peak+.25,f.len+.27,spring+.22,.16,limestone,.24);
   if(harambee)addHarambeeEntry(batch,ground);
-  else plants(f,batch,ground,[[-.85,.96,.62,.74],[f.len+.8,1.02,.71,.68]]);
+  else { addStudyEntry(batch,ground); plants(f,batch,ground,[[-.85,1.5,.8,.8],[f.len+.8,1.5,.85,.8]]); }
 }
 function musicHall(f,bricks,trim,roofs,ground){
   const mid=f.len/2,q=f.p(mid,0),floor=ground(q[0],q[2]);
@@ -197,6 +256,18 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
+  // July 2017 campus-side ground view shows an exposed gray foundation
+  // below the clapboards. Height is approximate; basement openings are
+  // omitted because foliage and perspective do not fix their stations.
+  if(edge===5){
+    const sections=Math.ceil(len/2);
+    for(let i=0;i<sections;i++){
+      const a=len*i/sections,b=len*(i+1)/sections;
+      const y=t=>{const p=f.p(t,0);return ground(p[0],p[2]);};
+      const ya=y(a),yb=y(b);
+      trim.quad(f.p(a,ya-.05,.055),f.p(b,yb-.05,.055),f.p(b,yb+.37,.055),f.p(a,ya+.37,.055),'#898982');
+    }
+  }
   const mansard=[3,4,5,6,7].includes(edge),cornice=55.60;
   const eave=s=>{const v=f.p(s,0);return topAt(v[0],v[2],base+5);};
   const sectionCount=Math.max(1,Math.ceil(len/2.3));
@@ -206,16 +277,20 @@ function fiskeWing(f,edge,ground,topAt,trim){
   const commonTop=Math.min(...tops,mansard?cornice:Infinity);
   let firstPartial=base+.25;
   while(firstPartial<commonTop-.03){f.rect(0,len,firstPartial,firstPartial+.023,'#bebfa9',.023);firstPartial+=.23;}
+  let corniceStart=0;
   for(let j=0;j<sectionCount;j++){
     const l=j*len/sectionCount,r=(j+1)*len/sectionCount;
     const hl=tops[j],hr=tops[j+1],wallTop=Math.min(hl,hr,mansard?cornice:Infinity);
     for(let h=firstPartial;h<wallTop-.03;h+=.23)
       f.rect(l,r,h,h+.023,'#bebfa9',.023);
-    if(!mansard||Math.min(hl,hr)<cornice+.20)continue;
+    if(!mansard||Math.min(hl,hr)<cornice+.20){corniceStart=r;continue;}
     trim.quad(f.p(l,cornice,.34),f.p(r,cornice,.34),f.p(r,hr,.035),f.p(l,hl,.035),'#b5a596');
     f.beam(l,hl,r,hr,.14,'#555a59',.082);
-    f.rect(l,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
-    f.rect(l,r,cornice-.055,cornice+.07,'#eff0df',.40);
+    // The two level strips can span adjoining sections of the same wall.
+    if(j+1===sectionCount||tops[j+2]<cornice+.20){
+      f.rect(corniceStart,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
+      f.rect(corniceStart,r,cornice-.055,cornice+.07,'#eff0df',.40);
+    }
     // Offset alternating shingle courses along the slope, following the
     // surveyed eaves at both ends even where a roof return crosses the face.
     for(let t=0;t<1;t+=.10){
@@ -252,6 +327,24 @@ function garage(f,trim,ground,top,entry=false){
     }
     if(hi>garageEntry.lintel)f.rect(l,r,Math.max(lo,garageEntry.lintel),hi,tone,d);
   };
+  if(entry){
+    // Two ground photographs show smoked reddish glazing with slender silver
+    // horizontal divisions, rather than the generic slatted parking screen.
+    // The dark vertical recess is visual only; it is not a mapped doorway.
+    rect(0,f.len,base,top-.12,'#3c3433',.08);
+    const glassTop=top-.16;
+    for(let y=garageEntry.lintel;y<glassTop;y+=.78){
+      const hi=Math.min(y+.73,glassTop);
+      f.rect(0,f.len,y,hi,(Math.round((y-garageEntry.lintel)/.78)%2?'#543a38':'#624442'),.32);
+      f.rect(0,f.len,hi-.045,hi,'#aaa9a0',.35);
+    }
+    for(let t=0;t<f.len;t+=5.3)f.rect(t-.025,t+.025,garageEntry.lintel,glassTop,'#827e76',.36);
+    const l=6.3,r=8.6;
+    f.rect(l,r,base,glassTop-.14,'#272c2d',.40);
+    f.rect(l,l+.14,base,glassTop-.14,'#776c60',.42);
+    f.rect(r-.14,r,base,glassTop-.14,'#776c60',.42);
+    return;
+  }
   rect(0,f.len,base,top-.12,'#444849',.08);
   const decks=Math.max(1,Math.round((top-base)/3.05)),height=(top-base)/decks;
   for(let j=0;j<decks;j++){
@@ -305,6 +398,18 @@ function garagePocket(trim,ground){
     }
   }
   trim.quad(floor(start,-depth),floor(end,-depth),p(end,-depth,lintel),p(start,-depth,lintel),'#343739');
+  // The two ground photographs also show a dark louvered roof tower to the
+  // right of the bays. Its dimensions are approximate; no source pixels used.
+  const towerLeft=4.2,towerRight=9.6,front=-2.1,back=-5.2,lo=51.0,hi=54.1;
+  for(const t of [towerLeft,towerRight]){
+    trim.quad(p(t,front,lo),p(t,back,lo),p(t,back,hi),p(t,front,hi),'#343a39');
+  }
+  trim.quad(p(towerLeft,front,lo),p(towerRight,front,lo),p(towerRight,front,hi),p(towerLeft,front,hi),'#303738');
+  for(let y=lo+.25;y<hi-.12;y+=.39){
+    trim.quad(p(towerLeft,front+.035,y),p(towerRight,front+.035,y),p(towerRight,front+.035,y+.12),p(towerLeft,front+.035,y+.12),'#89918a');
+    trim.quad(p(towerRight+.035,front,y),p(towerRight+.035,back,y),p(towerRight+.035,back,y+.12),p(towerRight+.035,front,y+.12),'#79817c');
+  }
+  trim.quad(p(towerLeft-.18,front+.15,hi),p(towerRight+.18,front+.15,hi),p(towerRight+.18,back-.15,hi),p(towerLeft-.18,back-.15,hi),'#747871');
   // The photographed control arm occupies the left vehicle lane; the right
   // lane remains open for entering and leaving the deck on foot.
   const armStart=divider+.45,armEnd=end-.9,d=.55;
@@ -426,6 +531,37 @@ function alumnae(f,trim,ground,bricks,roofs,brick){
   addAlumnaeClimbers(f,trim,y);
   plants(f,trim,ground,[[mid-9.5,.97,.76,.6],[mid+9.5,.95,.83,.72]]);
 }
+// Ground views from the Hay lawn show a vertical stack of glazed arches,
+// pedimented mullioned sashes and circular windows on the south elevation.
+function alumnaeHayWall(f,trim,base,top){
+  const first=hayFaceStations[0],last=hayFaceStations.at(-1),sill=base+.025;
+  const cornice=Math.min(top-.08,base+13.22),oculus=Math.min(cornice-.94,base+11.68);
+  f.rect(first-2,last+2,base+4.20,base+4.37,limestone,.112);
+  f.rect(first-2,last+2,cornice-.05,cornice+.06,limestone,.115);
+  function circle(x,y,r,color,d){
+    const rim=Array.from({length:8},(_,i)=>f.p(x+r*Math.cos(i*Math.PI/4),y+r*Math.sin(i*Math.PI/4),d));
+    for(let i=1;i<rim.length-1;i++)trim.tri(rim[0],rim[i],rim[i+1],color);
+  }
+  for(const x of hayFaceStations){
+    const spring=sill+2.28,radius=1.25;
+    // Two pale door stiles and a fanlight over the glazed double leaf.
+    f.rect(x-radius-.17,x+radius+.17,sill,spring,pale,.098);
+    f.rect(x-radius,x+radius,sill,spring-.055,dark,.104);
+    f.rect(x-.047,x+.047,sill,spring,pale,.108);
+    for(let i=0;i<6;i++){
+      const point=(j,r,d)=>f.p(x+r*Math.cos(j*Math.PI/6),spring+r*Math.sin(j*Math.PI/6),d);
+      trim.tri(f.p(x,spring,.104),point(i,radius,.104),point(i+1,radius,.104),glass);
+      trim.quad(point(i,radius,.113),point(i,radius+.17,.113),point(i+1,radius+.17,.113),point(i+1,radius,.113),pale);
+    }
+    for(const side of [-1,1])f.tri(x-.027,spring,x+.027,spring,x+side*.67,spring+1.03,pale,.118);
+    sash(f,x,base+5.23,1.94,3.53,pale,.105,3,2);
+    f.tri(x-1.20,base+8.94,x+1.20,base+8.94,x,base+9.46,limestone,.114);
+    circle(x,oculus,.69,pale,.108);circle(x,oculus,.515,'#536367',.116);
+  }
+  for(const x of [2.0,4.6,f.len-4.6,f.len-2.0]){
+    for(const y of [.72,4.77,8.26])f.rect(x-.60,x+.60,base+y,base+y+1.74,glass,.104);
+  }
+}
 // Distribution Center road (north) wall, in metres from its north-west corner. The College's
 // September 2024 campus-map photograph looks west along it from the main entrance: tall
 // dark-framed windows with obscured upper lights between brick piers, a blank run of brick and
@@ -476,26 +612,30 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const id=ids[(j+1)%ids.length],vertex=k=>[survey.v[k*3]/10,survey.v[k*3+1]/10,survey.v[k*3+2]/10];
       return [vertex(n),vertex(id)];
     }));
+    const northFace=kind==='alumnae'?faces[alumnaeNorth.face]:null;
+    const northLintel=northFace?alumnaeNorthFloor(northFace,ground)+alumnaeNorth.height:0;
     for(const [a,b] of shellSpans){
       const nearEdge=f=>{
         const q=f.p(f.len/2,0),dx=b[0]+a[0]-q[0]*2,dz=b[2]+a[2]-q[2]*2,p=f.p(0,0),n=f.p(0,0,1),ux=(q[0]-p[0])*2/f.len,uz=(q[2]-p[2])*2/f.len;
         return Math.abs(dx*(n[0]-p[0])+dz*(n[2]-p[2]))<.36&&Math.abs(dx*ux+dz*uz)<=f.len+.3;
       };
       if(portico>=0&&nearEdge(faces[portico]))continue;
-      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]);
-      const f=faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
+      const entry=kind==='garage'&&nearEdge(faces[garageEntry.face]),north=northFace&&nearEdge(northFace);
+      const f=north?northFace:faces[garageEntry.face],origin=f.p(0,0),axis=f.p(1,0),ux=axis[0]-origin[0],uz=axis[2]-origin[2];
       const ta=(a[0]-origin[0])*ux+(a[2]-origin[2])*uz,tb=(b[0]-origin[0])*ux+(b[2]-origin[2])*uz;
       const splits=[0,1];
-      if(entry&&Math.abs(tb-ta)>.001)for(const edge of [garageEntry.start,garageEntry.end]){
+      const cut=entry?garageEntry:north?alumnaeNorth:null;
+      if(cut&&Math.abs(tb-ta)>.001)for(const edge of [cut.start,cut.end]){
         const u=(edge-ta)/(tb-ta);if(u>0&&u<1)splits.push(u);
       }
       splits.sort((u,v)=>u-v);
       for(let i=1;i<splits.length;i++){
         const interpolate=u=>a.map((value,j)=>value+(b[j]-value)*u),p=interpolate(splits[i-1]),q=interpolate(splits[i]);
         const midpoint=(ta+tb)*.5+(splits[i-1]+splits[i]-1)*(tb-ta)*.5;
-        const open=entry&&midpoint>=garageEntry.start&&midpoint<=garageEntry.end;
-        const lowP=[p[0],open?garageEntry.lintel:ground(p[0],p[2])-.19,p[2]];
-        const lowQ=[q[0],open?garageEntry.lintel:ground(q[0],q[2])-.19,q[2]];
+        const open=cut&&midpoint>=cut.start&&midpoint<=cut.end;
+        const lintel=entry?garageEntry.lintel:northLintel;
+        const lowP=[p[0],open?(north?Math.min(lintel,p[1]):lintel):ground(p[0],p[2])-.19,p[2]];
+        const lowQ=[q[0],open?(north?Math.min(lintel,q[1]):lintel):ground(q[0],q[2])-.19,q[2]];
         const len=Math.hypot(p[0]-q[0],p[2]-q[2]);
         wall.quad(lowP,lowQ,q,p,color,[[0,0],[len/3.5,0],[len/3.5,(q[1]-lowQ[1])/3.5],[0,(p[1]-lowP[1])/3.5]]);
       }
@@ -503,6 +643,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     addSurveyRoof(roofs,survey,kind==='music'?'#62676d':kind==='fiske'?'#696967':'#777975',{wall,color});
     for(const [i,f] of faces.entries()){
       const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]),top=eaves(q[0],q[2],base+4);
+      if(kind==='children'&&(i===22||i===23))continue;
       if(kind==='plant'&&plantServiceWall(f,i,ground,eaves,trim))continue;
       if(kind==='continuing'){
         const rect=(_batch,l,r,lo,hi,tone,d)=>f.rect(l,r,lo,hi,tone,d);
@@ -511,7 +652,15 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
+      if(kind==='harambee'&&i===2){
+        // The College ground view shows the same tall patterned sash on the
+        // visible right wing. Its exact station is estimated at mid-wall.
+        diamondSash(f,len/2,harambeeDeckBase(ground)+harambeeDeckRise+.19,.62,2.10,'#ebe8da',.09);
+        continue;
+      }
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
+      if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
+      if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       const levels=Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
@@ -520,6 +669,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
         const x=(n+.5)*len/count;
         if(kind==='plant'&&i===3&&x<14)continue;
+        if(kind==='music'&&i===7&&j===0&&Math.abs(x-schneiderEntryStation)<2.95)continue;
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
@@ -527,6 +677,9 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
         if(h>.55)sash(f,x,y,w,h,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
       }
+    }
+    if(kind==='children'){
+      addChildrensCenterPorch(trim,ground);
     }
     if(kind==='plant')addPlantYard(bricks,trim,ground);
     if(kind==='garage')garagePocket(trim,ground);
@@ -539,6 +692,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
+      addSchneiderEntry(faces[7],trim,ground);
     }
     if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;

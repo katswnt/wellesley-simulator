@@ -9,6 +9,78 @@ under `~/Documents/wellesley-refs/<building id>/`, each folder with a
 `sources.txt` giving every image's address, date and licence. The addresses
 below are enough to find any of them again.
 
+## Corrections — read this before anything below
+
+This file was written from one viewpoint per building, the shipped `?facade=`
+or `?visit=` view. That was the wrong method and it put wrong claims in here.
+A second pass has since re-photographed the simulator **from the exact position
+and heading of every reference photograph**, and the sections below have not yet
+been rewritten against it.
+
+- **Distrust every claim of the form "not visible in this view", "the lookout
+  does not show X", or "X is missing".** Where a photograph showed something the
+  simulator did not, the first pass could not tell whether the model lacked it or
+  the camera was simply pointing elsewhere. Specifically re-check: Green Hall's
+  tower and quad front, the Tower Court sundial, the Hazard Quadrangle turrets
+  and gables, the Davis Museum oriel, and the Wang Campus Center roof.
+- **Field-of-view was not matched.** The simulator renders 56° vertically, which
+  at 1600 × 1000 is 80.8° horizontally. Street View shots were taken at 45°, 60°
+  or 80°. Comparing them uncropped makes the model look undersized everywhere.
+  The second pass crops each render by `tan(fov_photo/2) / tan(40.4°)`.
+- **`green-hall` below is not Green Hall.** `dist/map-data.js` carries Green Hall
+  and Founders Hall as a single 56-point outline, `geo.buildings[49]`, named
+  "Green Hall and Founders Hall", and `dist/room-directory.js` points *both* ids
+  at it. The green-hall survey therefore ringed the whole 79 m range. Read that
+  section as covering the range, not the building.
+
+### Where the second pass put its evidence
+
+Outside the repository, on the reference machine:
+
+- `~/Documents/wellesley-refs/sheets/<id>.jpg` — one comparison sheet per
+  building, 1600 px wide, one row per compass side, photograph left and
+  simulator right at matched field of view. Fifteen sheets.
+- `~/Documents/wellesley-refs/<id>/` — the photographs and `sources.txt`.
+- `~/Documents/wellesley-refs/_public-domain/<id>/` — 53 public-domain and
+  openly-licensed historical images with `manifest.json`.
+- `~/Documents/wellesley-refs/_details/` — close reference for two campus
+  details: the Galen Stone Tower carriage arch, and the arch off College Road
+  that students marked "9¾".
+
+### Where the shipped field-guide views actually point
+
+Measured from `exteriorLookouts`, not estimated. Several are aimed at a side no
+reference photograph shows, which is worth fixing on its own account because
+this is the view the public field guide presents.
+
+| id | camera stands | distance | aims | pitch |
+|---|---|---|---|---|
+| green-hall | SE side | 32 m | NW | −4° |
+| founders-hall | N side | 16 m | SSW | −15° |
+| tower-court | N side | 52 m | SE | −8° |
+| davis-museum | SE side | 41 m | NW | −4° |
+| houghton-chapel | W side | 42 m | SE | −3° |
+| whitin-observatory | SW side | 21 m | N | −11° |
+| clapp-library | E side | 65 m | W | −10° |
+| campus-center | N side | 75 m | S | −5° |
+| science-center | NE side | 50 m | SW | −8° |
+| alumnae-hall | E side | 60 m | W | −4° |
+
+`galen-stone-tower`, `lake-waban`, `severance-green`, `botanic-gardens` and
+`hazard-quadrangle` have no `?facade=` view at all: they are in `geo.landmarks`
+but in neither `exteriorLookouts` nor the room directory, so `?facade=` falls
+through to the directory dialog at [dist/app.js:578](dist/app.js:578).
+
+## Tower Court lake stair planting
+
+The owner's winter photographs look down to the columns and back up the flight. In the reverse view, low woody planting fills the bank behind the wall and around the mature trunks. Four irregular shrub groups now frame the west side of the upper stair. Their spread and species are approximate. The dry winter view retains dark foliage, and the settled-snow view picks out the upper leaves. A touch-emulated phone descended the 15 m approach and returned using the on-screen movement pad. The photographed bank is denser and includes taller saplings.
+
+## Harris lower stair and Davis garage approach
+
+At Harris, the July 2017 lower view shows a short stone flight between low stone cheeks before the turn into the brick-lined, covered stair. The model now has both flights, the wall rail and low planting along the retained edge. The measured path sets the endpoints. Riser heights and the planting extent are estimates. The path from the lower junction to the upper walk passed in both directions in first-person and third-person WebGL and on the Canvas map. [Lower Street View station](https://www.google.com/maps/@?api=1&map_action=pano&pano=2NDwV2Np6f2ARKI_xQSj_g&heading=313&pitch=3&fov=86)
+
+At Davis Parking, the owner's view from the drive and the College photograph show dark reddish glass in horizontal bands, two vehicle bays, a tall narrow recess to their right and rooftop louvers. The model depicts the recess and louver tower in approximate dimensions. The right vehicle lane and the approach to the left lane were each walked out and back in WebGL and Canvas. The planted banks, curb edges and public pedestrian route still need work. [College photograph](https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_parking_facility.jpg?w=740&h=494&q=90&auto=format&fit=min&dm=1709138663&s=cd57d111be1239f9818d444c09d17623)
+
 ## December 3 service courts and College Club bridge
 
 **French Carriage House.** From across the shared driveway, three narrow upper sash turn the corner on the southeast wall. The northeast wall has narrower loft doors over broad carriage doors, with upper sash and paired low windows to either side. The game arrival faces those doors. The current resident entrance and rear are unverified. Compare the simulated view from (675, 537) toward (666, 546) with the [March 2025 Dover Road view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=267&pitch=0&fov=36).
@@ -20,6 +92,10 @@ below are enough to find any of them again.
 ## December 3 landmark views
 
 **Slater, from the Tupelo Lane approach.** The photograph shows a short flight of broad, pale steps between two dark rails. Above them, four columns frame a central door and a hanging lantern under the pediment. The previous preview showed a single slab. The repair restores four distinct risers, both rails, the lantern and the pale door surround. Walk from the path to the sill and back. The historical photograph establishes the arrangement and relative tones. The modeled dimensions are estimates. Repeat with `?facade=slater-international-center&season=autumn&light=day`, 1280 × 900. [Wellesley Historical Commission, Agora House, profile published November 2016](https://www.wellesleyma.gov/DocumentCenter/View/42745/PlaqueProfile_Agora)
+
+**Slater, the owner’s ride up to the portico.** On preview `892fc4b` the owner rode a bicycle at the portico: the card read “Clapp Library”, the platform could be ridden through, it hung over the lawn, and the walk ran under it. The platform was a single slab seated at the height of the middle of the wall, with no footing for the walker, over a lawn that falls toward the lane. The stair rebuilt above answers those three: a landing on a block that reaches below the lawn, four risers, two rails and a walk that meets the toe of the lowest riser. What it left open were the four columns, which a walker or a bicycle passed through. They are now solid in the 3D view and on the map. The card named the nearest of thirteen atlas landmarks, and knew a door only for a walker on foot; it now names the building whose walls are nearest ([`dist/place-name.js`](dist/place-name.js)). Movement checked on foot and on the bicycle from each side by `tests/slater-portico-sides.test.mjs`: up and down the walk, across it, at the landing, the steps and a column from the lawn, and off the landing sideways. Repeat the owner’s two views with `?light=day&season=winter&at=-128.63,288.40,1.897,1.897,-0.30` and `?light=day&season=winter&at=-131.54,287.90,2.9,1.9,-0.05`, then press B. No photograph was used for this entry.
+
+Slater’s walls are drawn pale blue-green (`#a3c5c6`). The Historical Commission profile supports pale clapboard and relative tones only. No source in this repository gives the present wall colour, so it was not changed. A current colour photograph of the entrance front would settle it.
 
 **Pendleton West, facing the glazed wall from the east terrace.** Light rectangular pavers continue from the planting beds to the full-height glazing and the entrance. In preview `892fc4b`, a patch of brown lawn cut across the paving. The repaired view shows the slab joints continuing to the door. Repeat with `?facade=pendleton-west&season=winter&light=day`. The published view is higher than player eye level. It establishes the materials, paving and planting layout. [Architectural Record, November 2017, p. 107, photograph of the terrace](https://margueriterodgers.com/wp-content/uploads/2023/11/2017.11-Architectural-Record-Pendleton-West-Addition-and-Renovation-at-Wellesley-College-by-.pdf#page=5)
 
@@ -91,7 +167,7 @@ Three reviewers compared 15 buildings outside the original 15-site pilot against
 | Harambee House | The south portico’s columns read correctly. The front photograph shows steps and black rails where the game carries the lawn up to the columns. Other elevations need photographs. [Reference](https://www.wellesley.edu/ajax/campus-map/drawer/harambee-house) |
 | Weaver House | The College admissions photograph shows a deeper raised portico, stone steps, dark rails and stone base. The game presents a shallow step in grass. Dormers and roof transitions also differ. [Reference](https://www.wellesley.edu/admission-aid/connect-with-wellesley/on-campus/directions-and-parking) |
 | Acorns House | The lake elevation needs the raised terrace, balustrade and screened porch. The game draws individual windows and carries the grass to the wall. Two sources cover this elevation. [Reference](https://www.wellesley.edu/ajax/campus-map/drawer/acorns) |
-| Munger Hall | The courtyard stair turns toward a raised central landing with an iron panel. The game draws broad straight flights. The south face remains unverified. [Reference](https://www.wellesley.edu/life-at-wellesley/housing) |
+| Munger Hall | The courtyard stair turns toward a raised central landing with an iron panel. The game drew broad straight flights; the stair is now rebuilt from this photograph and the 2021 survey, as recorded under [December 3 court stair, window bases and raised edges](#december-3-court-stair-window-bases-and-raised-edges). The south face remains unverified. [Reference](https://www.wellesley.edu/life-at-wellesley/housing) |
 | Bates Hall | From the east lawn, the base alternates stone and tall glazed bays and meets a planted terrace. The game repeats a low glass ribbon. The west-side entrance needs its own current photo. [Reference](https://www.wellesley.edu/life-at-wellesley/housing) |
 | French House | The approach has a projecting polygonal bay, grouped windows and a paved forecourt. The game repeats small windows and lawn. Only the forecourt elevation was matched. [Reference](https://www.wellesley.edu/ajax/campus-map/drawer/french-house) |
 | Shakespeare House | The front dormers read well. The rear gable needs the broad multipane window and radiating timbers seen in the June 2006 photographs, subject to a current check. [Reference](https://commons.wikimedia.org/wiki/File:Wellesley_College_Shakespeare_House_front.jpg) |
@@ -124,7 +200,7 @@ The same shipped campus at `162d12f` supplied all game views. Ten buildings have
 | President’s House | The yellow-white cornice, roof fittings and raised terrace differentiate the front from the rectangular model. [College lawn view](https://www.wellesley.edu/ajax/campus-map/drawer/presidents-house) |
 | Freeman Hall | The courtyard photo shows the relationship between the brick slab and lower glazed pavilion. Check their alignment on the shared footprint. [College courtyard photo](https://www.wellesley.edu/ajax/campus-map/drawer/freeman-hall) |
 | Nehoiden Golf House | The sixth-fairway photograph shows the hipped roof and open porch at a distance. It cannot confirm joinery or the entrance geometry. [Club course photograph](https://nehoidengolf.com/sites/default/files/nehoiden_web_tour6th_1300px.jpg) |
-| Child Study Center | Refine the front steps, columns and doorway of the Page Building from the photographed approach. [College entrance photograph](https://www.wellesley.edu/ajax/campus-map/drawer/child-study-center) |
+| Child Study Center | The Page Building’s northwest stair, columns, transom, double door, toe paving and flanking planting follow the photographed approach. Verify the outer footway connection, side and rear. [College entrance photograph](https://www.wellesley.edu/ajax/campus-map/drawer/child-study-center) |
 | Butler Boathouse | The lake-facing roof peaks read. Compare the proportions and arrangement of the two separate dock systems before changing the launch area. Boat locations in the reference are seasonal. [Athletics facility photographs](https://wellesleyblue.com/facilities) |
 | Keohane Sports Center | The current green-framed entrance and the existing lawn-side game view face different elevations. A camera on the same approach is needed. [College entrance photograph](https://www.wellesley.edu/ajax/campus-map/drawer/keohane-sports-center) |
 | Wellesley College Club | A venue photograph shows a furnished lakeside terrace. Match the terrace to an identifiable exterior wall before adding it. [Venue photographs](https://www.wedding-spot.com/venue/2272/wellesley-college-club/) |
@@ -305,7 +381,7 @@ This is water, not a building, so there is no facade to compare. Three things a 
    slopes are clad. The simulator draws five solid grey triangles springing
    straight from the edge of the roof.
 
-**What matches:** a lot — the massing, the five sawtooth roof lights, the brick colour and flatness, the pale lower block with its window band, the "DAVIS MUSEUM" lettering, the recessed glazed entrance and the bollards across the plaza. This is one of the closer buildings.
+The plaza now has one recessed glazed public entrance beside the breezeway, fixed glazing over a visible pale plinth, jointed aggregate paving, deciduous island planting and a climber on the pale return wall. The Davis and Collins directory approaches were walked to their own thresholds and back in both renderers. The photographed arrangement supports these features. Exact recess and plinth dimensions, species, dated climber coverage and accessible sidewalk tie-ins remain open. [College entrance photograph](https://wellesley-college.files.svdcdn.com/production/davismuseum/Visit.jpg) · [Architect’s plaza photograph](https://rafaelmoneo.com/wp/wp-content/uploads/2016/11/0859-06web.jpg)
 
 **Confidence:** medium. The square-on reference is from 2004 and the College photograph cannot be dated; Street View has no panorama on the east or west side, so only this one elevation was really checked.
 
@@ -314,7 +390,7 @@ This is water, not a building, so there is no facade to compare. Three things a 
 ## Houghton Memorial Chapel
 
 **References**
-- [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) — the north-east flank with the steeple.
+- [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) — the lower entrance off Peace Plaza, seen from the west/southwest, with the sanctuary entrance to its left.
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09617.JPG) — the entrance front, the gable and its porch.
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09620.JPG) — the steeple close up.
 - Owner-supplied night photograph (date unspecified): the entrance gable has a Gothic window above the doors; the dark steeple rises to the viewer’s right, and the lower right-hand entrance and stepped flank sit in pools of lamplight.
@@ -325,7 +401,9 @@ This is water, not a building, so there is no facade to compare. Three things a 
 
 **December 3 preview.** From the west walk at (35.98, 180.03), the July 2017 panorama shows two flights up to the door with an intermediate landing, a central iron handrail and shrubs beside the stair. The old two-riser stair ended before the bank. The lower flight now descends from 39.06 m to 37.59 m and meets the surveyed approach. Its nine risers and the ironwork dimensions are estimates. A normal walk climbed and descended the clear lane beside the rail in WebGL and Canvas. [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65)
 
-From the east lawn, the July 2011 photograph shows five tall lights below cusped stone tracery and a quatrefoil. Four dark glazed doors stand under a divided transom. The photographed mature canopy frames the walk and shrubs mass to the left of the door. The summer comparison at (106.8, 204.1) showed the new glazing, stonework and planting and the flush path into the east entrance. The west, east and north models share the gable motif visible in the archived ground views. Individual carvings, the separate lower entrance and the full flank window arrangement still need closer comparisons. [East entrance photograph](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09617.JPG)
+From the east lawn, the July 2011 photograph shows five tall lights below cusped stone tracery and a quatrefoil. Four dark glazed doors stand under a divided transom. The photographed mature canopy frames the walk and shrubs mass to the left of the door. The summer comparison at (106.8, 204.1) showed the new glazing, stonework and planting and the flush path into the east entrance. The west, east and north models share the gable motif visible in the archived ground views. Individual carvings and the full flank window arrangement still need closer comparisons. [East entrance photograph](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09617.JPG)
+
+On the short west-facing return south of the sanctuary gable, the 2011 ground photo and west Street View show a round, shadowed opening below a straight pale cap. The crypt plan and the College’s visitor directions identify this as the lower Multifaith Center entrance from Peace Plaza. A brick-colored apron now connects the west walk and the southern bend to that door at its existing position. A short masonry edge borders the planting. Compare the dark opening and the shrub bank from the west walk. The leaf details, exact edge profile, upper openings and the stair connection beyond the bend still need closer photos. [West ground photograph](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) · [Crypt plan, figure 11](https://www.livenarch.org/dosya/site/labook2019-2.pdf#page=536) · [College visitor directions](https://sites.google.com/wellesley.edu/chapel-reservations/home)
 
 ---
 
@@ -366,7 +444,7 @@ From the east lawn, the July 2011 photograph shows five tall lights below cusped
 ## Margaret Clapp Library
 
 **References**
-- [College campus map](https://www.wellesley.edu/ajax/campus-map/drawer/margaret-clapp-library) — the east portico with the bronzes, in blossom; date unknown.
+- [College campus map](https://www.wellesley.edu/ajax/campus-map/drawer/margaret-clapp-library) — the portico with the bronzes, in blossom; date unknown. **"East portico" was wrong:** the portico faces north-north-east onto the Academic Quad. The modelling session moved it there in open PR #25; this section still describes the pre-#25 model. Its wing treatments are also reported to be on the wrong sides — the concrete band-window wing is really on the east and the blank limestone on the west — and that is not yet fixed.
 - [Commons, 2 July 2011](https://commons.wikimedia.org/wiki/File:Margaret_Clapp_Library_-_Wellesley_College_-_DSC09625.JPG) — the portico through the trees.
 - [Commons, 22 June 2006](https://commons.wikimedia.org/wiki/File:Wellesley_College_Clapp_Library.jpg) — the 1975 west wing and the fountain, a different architecture entirely.
 - Street View, seven sides (September 2012 to July 2017). **No coverage N.**
@@ -641,7 +719,7 @@ Compared public player-eye views and the same viewpoints on main. The public bui
 
 **Jewett Arts Center.** The central underpass is traversable. The photographed side flights rise on either side to the glazed gallery landing. Both flights are missing, and triangular faces interrupt the left brick retaining wall on the lower approach. The gallery’s own photograph resolves the steps where Street View has no matching view. [Jewett Art Gallery photograph](https://www.flickr.com/photos/jewettgallery/4505101257/)
 
-**Child Study Center (Page School).** The northwest pedimented entrance opens directly onto simulated lawn. The real paved walk bends to shallow stone steps beneath a glazed transom. Check the modeled east entrance independently before changing its destination. [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90)
+**Child Study Center (Page School).** The northwest pedimented entrance has broad shallow steps, sloping cheeks, glazed double doors and a divided transom. The entrance planting includes low shrubs and a pair of potted ferns. Local paving reaches the foot of the steps, and the approach from the mapped footway still crosses lawn. The stair was walked in both directions. The exact stair dimensions, outer footway bend, separate east doorway, and rear still need evidence. [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90)
 
 **Wellesley Community Children’s Center.** The curved walk between the playgrounds reaches a white-railed porch stair on a gray building. In the model this approach ends at lawn and a window. The west block also projects about 2–3 m into the play yard, and the north wing extends about 3 m farther east in the aerial. [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90) · [2025 west yard](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/20/388090/316613) · [2025 north wing](https://tiles.arcgis.com/tiles/hGdibHYSPO59RG1h/arcgis/rest/services/Massachusetts_Aerial_Imagery_2025/MapServer/tile/20/388090/316614)
 
@@ -678,3 +756,93 @@ Compared public player-eye views and the same viewpoints on main. The public bui
 **Lulu Chow Wang Campus Center.** On the upper east ramp the architect’s photograph shows glass to the left, a slate parapet with stone coping to the right and a clear walking surface beneath the tree canopy. The modeled ramp now has that arrangement and clears the surveyed ground. A keyboard walk from College Road reached the door and returned. The photograph leaves the exact glass-to-slate transition and the position of the signed wall uncertain. [East ramp photograph, p. 111](https://msmearch.com/wp-content/uploads/2006/07/2006-July-Architectural-Record.pdf#page=2)
 
 **Cheever House.** The 2013 town assessor’s ground photo shows the front steps and balustrade from the curved drive, with clipped shrubs and a foreground tree. A local crest hid those details in the same summer player view. The modeled grade at the crest now sits at 44.89 m and the approach reveals the entrance. Existing planting is simpler than the photo. The veranda interior and rear are outside this view.
+
+**Harambee House.** From the road, the College photograph shows four columns framing a pale porch door and a narrow diamond-paned window. A second diamond-paned window is visible farther right. A closer College portrait resolves the door behind the steps. Both windows, the door and the broad-leaved plants in the existing beds now appear from the same in-game approach. The stair was walked both ways. Window positions and planting density are estimates, and the current use of this door is unconfirmed. The separately mapped accessible entrance still needs its own ground view. [Road photograph](https://wellesley-college.transforms.svdcdn.com/production/campus-map/Harambee_house.jpg?w=740&h=494&q=90&auto=format&fit=min&dm=1709138667&s=096bdca6da3039729cc1f36a75faed30) · [College portrait at the entrance, 2022](https://www.wellesley.edu/news/black-excellence-in-their-own-words-the-historymakers-archive-is-now-available-at-wellesley)
+
+## December 3 court stair, window bases and raised edges
+
+**Munger Hall, court stair.** The College's photograph of 18 October 2017 (CPA_20171018_ACH_Munger_0268) looks north into the court from the lawn on the stair's axis. Two stone flights climb beside limestone pavilions with iron-railed terraces, turn inward up shorter flights and meet on a central landing behind an iron panel with a shield, over a green door at lawn level. Every flight is masonry down to the ground. The game had drawn twin straight flights as treads and risers with no side walls, 6 to 13 m south of the real stair and to a court 0.9 m too low, so the flights stood over open air. The stair is rebuilt in its surveyed place: lawn 42.8 m at the foot, corner landings 44.6 m, court 45.8 m, pavilion terraces 46.5 m, from the 2021 survey returns read on the court's axes. The matched summer view from the path (`?light=day&season=summer&at=-45.5,-244,-2.85,-2.85,0.12`) shows the pavilions, both flights with closed stringers and rails, the green door and the panel. Riser counts, the door, the pavilion windows and the ironwork are estimated from the photograph. How anyone reaches the pavilion terraces is out of frame, so they are closed to walkers. The first row of court-facing windows now sits below the raised court and needs a view from inside the court. Planting: the photograph has mulched beds either side of the door walk with a clump of strap-leaved perennials on the east side, low shrubs at the west pavilion's foot, and two small trees in the court above, the east one turning orange. The game draws the two mulch beds bare and has no court trees. The headless walker climbs each flight in 18 steps and the keyboard walker went up and down both. [College housing page](https://www.wellesley.edu/life-at-wellesley/housing)
+
+**Tower Court, Claflin and Severance, window bases.** 34 panes of the brick wings and one doorway stood with their sills 0.06 to 1.88 m under the surveyed ground: seven on the light court's walls at (−222, 24 to 43), five on the east block at (−208 to −213, 21 to 31), one at (−210, 55), four on Severance's lakeside return at (−227 to −234, 123 to 130), five in the inner court at (−225 to −234, 79 to 90), three on Severance's east face at (−209 to −211, 84 to 91), five and the doorway on Claflin's west flank at (−300 to −310, 70 to 84) and four on Claflin's south side at (−291 to −305, 120 to 131). The wing shell hung its storeys from the surveyed eave, read the old 15 m ground once at each wall's middle and let a pane stand 1.85 m deep. A bay now has a window only where its stone sill clears the ground at both jambs, which removes those 34 and 14 more whose sill band touched the grass; no window was shortened. Claflin's pointed garden doorway at (−304.6, 84.2) stood 0.12 m in the lawn at one jamb and now stands on its higher jamb. Standing views before and after from (−200, 27) west, (−198, 88) west, (−322, 77) east and (−300, 133) north show the half-buried rows gone and brick meeting the lawn. What the real base has at each of those bays (blank plinth, areaway, short basement light) is not in any photograph found: the College's Claflin courtyard view shows a raised ground floor with half-sunk basement lights in an areaway on the court side only. The photo request for the complex's lower windows stands. Planting: the matched views are of mown lawn against brick with no foundation shrubs; the references leave the bases obscured, so planting there is unknown.
+
+**Lake House, window bases.** 13 sills remain under the surveyed ground and were left: four pointed windows at 40.86 m on the south end (−360 to −369, 107), 0.26 to 1.49 m under; three plain sash at 43.84 m on the north end (−357 to −364, 63.5), 0.25 to 0.57 m under; six round-headed sash at 43.84 m on the drive front (−356 to −358, 65 to 93), 0.08 to 0.44 m under. The 2006 Commons photograph shows the arched drive row near grade with a ramp falling to the door, so the row is real and was not dropped. The cure is the floor datum or a dip in the ground against the wall that the 2 m grid cannot resolve, and either needs a close photograph of the drive front with wall and ground together, and one of the south end. Planting was not compared.
+
+**Raised edges across the campus.** `node tools/audit-raised-edges.mjs` looks along the ground at every edge of raised footing a walker can stand beside and reports those with nothing drawn under them. Closed after Munger: Stone-Davis's entry steps and Keohane's court steps (no side walls), Acorns' lake platform (a slab over up to 1.6 m of air; its stone edge now runs down to the lawn as a plain wall, which is not photographed), and the open ends of the shared stair flights (Wang's south-west landing stood 2.6 m over the ground at its head). Left and listed in `tests/raised-edges.test.mjs`: Wang's east entrance bridge, open beneath as a bridge is; one cell behind Acorns' platform; Pendleton West's terrace at its north-west corner (−73, −102.5); the head of Pendleton East's side stair (6.5, −65.5); 2 m of the Bates courtyard deck's north edge (413.5, 108); one cell by Cazenove's arcade (−209, −283); the Founders Terrace green-door flight where it reaches Green Hall's court (3, 76); and the landing of the Child Study Center's new front stair (552, −260.5), which has cheeks beside its treads only. Those from Pendleton on were measured, not looked at closely. The 16-study triangle ceiling in `tests/campus-public-facades.test.mjs` has two triangles left, so the next wall there needs geometry given up elsewhere.
+
+---
+
+## Founders Hall
+
+Added as a fifteenth building. This section *was* written with matched
+viewpoints, so unlike the fourteen above it needs no re-checking.
+
+**References.** Street View on four sides, in
+`~/Documents/wellesley-refs/founders-hall/`: NE 2012-07 at 66 m, E 2025-03 at
+80 m, S 2017-07 at 45 m, W 2017-07 at 57 m. Public domain in
+`_public-domain/founders-hall/`: Day & Klauder's drawn **north elevation of
+1918 at 7690 × 2739**, and two Daderot photographs of 2011 at 4320 × 3240.
+
+**Viewpoint compared.** Each render taken from the panorama's own position and
+heading and cropped to its field of view. Sheet:
+`~/Documents/wellesley-refs/sheets/founders-hall.jpg`.
+
+**Differences, biggest first.**
+
+1. **The stone retaining wall along College Road is absent entirely.** From the
+   NE panorama at `x=54.0, z=33.2` heading 245.3°, the photograph shows a
+   rough-faced coursed-ashlar wall roughly 4–5 m high running north–south along
+   the west side of College Road, with an arched opening at its near end on a
+   small columned surround. The simulator shows brick meeting flat grass. This
+   is the wall the "9¾" passage is cut into.
+2. **No stone base storey on the east end.** The photograph has a dark masonry
+   base pierced by narrow slit windows under heavy ivy; the model is red brick
+   full height.
+3. **No steps on the south approach.** The photograph has a flight of stone
+   steps with iron handrails climbing between trees, with an accessible-route
+   sign at the foot. The model has unbroken lawn.
+
+**What matches.** Brick colour, storey count and window rhythm on the south and
+west elevations read correctly, and the ivy on the south bay is present.
+
+**Confidence: high** for items 1–3, each seen in a photograph and its matched
+render side by side. The 1918 elevation is a design drawing, not a survey, so
+check anything taken from it against a photograph.
+
+**Coverage gap.** North and north-west return HTTP 403 from the Street View
+Static API on every attempt — the metadata endpoint reports panoramas, but they
+are user-contributed photospheres the static endpoint will not serve. South-east
+and south-west have no panorama at all. The quad-facing elevation is covered
+from the south, so the important face is not lost.
+
+### The "9¾" passage
+
+Not a modelling difference so much as a thing that is missing. Students painted
+"9¾" inside this arch from about 2006; in spring 2022 students painted a trans
+flag over it, it was repainted, and the College power-washed both off. Sources:
+The Wellesley News, 4 May 2022,
+<https://thewellesleynews.com/15458/opinions/editorial-board-calls-for-keeping-up-trans-flag-murals/>,
+which places it on "the staircase between the Science Center and Founders
+Hall"; and the College's own news item of 19 November 2014, which calls it "a
+mysterious-looking passageway near Green Hall".
+
+It is a real passage, not a recess: in, turn right, up a staircase. The owner
+knows the building and confirms a run of similar passages cut through walls.
+Location roughly `x 55–65, z 25–40`, opening facing about 58° ENE onto College
+Road, ±10 m — derived from one panorama's bearing and corroborated by a second.
+Reference shots in `~/Documents/wellesley-refs/_details/platform-nine-three-quarters/`.
+
+### Tupelo Point
+
+Not a building, recorded here because it is missing from the model's furniture
+rather than its geometry. The tip of the wooded peninsula running SSE into Lake
+Waban at the end of Tupelo Lane, about **123 m from the TZE house on a bearing
+of 142°**, at `x = −13, z = 445`. The simulator already has the landform: the
+Lake Waban polygon tapers from about 60 m wide at `z=380` to a single 10 m
+finger at `z=440`, ending at that vertex, with six trees mapped within 70 m. It
+has no name, no landmark entry, and **no path reaches it** — the nearest mapped
+way is 128 m off. A path certainly exists in reality: the Library of Congress
+holds Detroit Publishing Company negatives titled *Path to Tupelo Point* c.1908
+(<https://www.loc.gov/item/2016814680>) and *Tupelo Point*
+(<https://www.loc.gov/item/2016795945>), both public domain, both showing a
+broad path through woodland ending at the water. OSM maps neither the point nor
+Tupelo Lane, which is why OSM-derived path data will never produce it.

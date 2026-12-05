@@ -1,5 +1,5 @@
 // Rain and snow for the outdoor campus: falling particles around the camera, and a
-// cover on everything that faces the sky (snow whitens it, rain darkens it).
+// ground cover that can outlast the falling snow.
 import * as T from './vendor/three.module.min.js';
 import {weatherKinds} from './campus-time.js';
 
@@ -36,23 +36,49 @@ void main(){
 function coverMaterial(material,uniforms) {
   if(material.userData.weatherCover||!material.isMeshLambertMaterial||material.transparent)return;
   material.userData.weatherCover=true;
+  const surface=material.userData.weatherSurface;
   const before=material.onBeforeCompile,key=material.customProgramCacheKey;
   material.onBeforeCompile=function(shader,renderer) {
     before?.call(this,shader,renderer);
     if(!shader.fragmentShader.includes('#include <normal_fragment_maps>'))return;
     shader.uniforms.weatherSnow=uniforms.snow;shader.uniforms.weatherWet=uniforms.wet;
+    let snowCover='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),weatherSnow*weatherUp*.92);';
+    if(surface==='pavement'){
+      // World metres keep residual snow and patches of refrozen meltwater
+      // continuous across path joints, stair treads and culling tiles.
+      shader.vertexShader='varying vec3 vWeatherSite;\n'+shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n vWeatherSite=(modelMatrix*vec4(transformed,1.)).xyz;');
+      shader.fragmentShader='varying vec3 vWeatherSite; uniform float weatherIce;\n'+shader.fragmentShader;
+      shader.uniforms.weatherIce=uniforms.ice;
+      snowCover=`
+        if(weatherUp>0.&&(weatherSnow>0.001||weatherIce>0.001)){
+          vec2 p=vWeatherSite.xz;
+          float drift=.48*sin(dot(p,vec2(.58,.25))+1.7*sin(p.y*.34))+
+                      .32*sin(dot(p,vec2(-1.1,.78)))+.20*sin(dot(p,vec2(2.6,1.8)));
+          float residue=smoothstep(.69,.85,drift)*weatherSnow;
+          float glaze=smoothstep(.13,.49,drift)*(1.-residue)*weatherIce;
+          float grazing=1.-clamp(normalize(cameraPosition-vWeatherSite).y,0.,1.);
+          float pavingLight=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(pavingLight)*vec3(.36,.40,.44),weatherUp*weatherSnow);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.34,.38),weatherUp*glaze*(.19+.47*grazing*grazing));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.93,.95),weatherUp*residue*.89);
+        }`;
+    }else if(surface==='canopy'){
+      // The upper sprays carry a dusting; the needles and bare forks still read.
+      snowCover='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.93,.95),weatherSnow*weatherUp*weatherUp*.52);';
+    }
     shader.fragmentShader='uniform float weatherSnow,weatherWet;\n'+shader.fragmentShader
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   float weatherUp=smoothstep(.3,.8,inverseTransformDirection(normal,viewMatrix).y);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),weatherSnow*weatherUp*.92);
-  diffuseColor.rgb*=1.-.3*weatherWet*weatherUp;`);
+  diffuseColor.rgb*=1.-.3*weatherWet*weatherUp;
+  ${snowCover}`);
   };
-  material.customProgramCacheKey=function(){return (key?.call(this)??'')+'|weather';};
+  material.customProgramCacheKey=function(){return (key?.call(this)??'')+'|weather-'+(surface??'exposed');};
   material.needsUpdate=true;
 }
 
 export function createWeather(scene) {
-  const uniforms={snow:{value:0},wet:{value:0}};
+  const uniforms={snow:{value:0},wet:{value:0},ice:{value:0}};
   const count=3600,positions=new Float32Array(count*3),seeds=new Float32Array(count);
   let n=20260412;
   const random=()=>(n=(n*16807)%2147483647)/2147483647;
@@ -67,19 +93,19 @@ export function createWeather(scene) {
     uniforms:{clock:{value:0},fall:{value:9},size:{value:1},widest:{value:9},sway:{value:0},streak:{value:1},strength:{value:0},eye:{value:new T.Vector3()},tint:{value:new T.Color(0xdfe8f0)}}});
   const points=new T.Points(geometry,material);
   points.frustumCulled=false;points.visible=false;points.renderOrder=6;scene.add(points);
-  let kind=null,target={snow:0,wet:0,strength:0};
+  let kind=null,ground=null,target={snow:0,wet:0,ice:0,strength:0};
   function cover() {
     scene.traverse(node=>{if(node.isMesh)for(const m of [].concat(node.material))coverMaterial(m,uniforms);});
   }
-  // kind is 'rain', 'snow' or null for dry weather.
-  function set(next) {
-    next=weatherKinds[next]?next:null;
-    if(next===kind)return;
-    kind=next;
-    const look=weatherKinds[kind];
-    target={snow:look?.snow??0,wet:look?.wet??0,strength:look?1:0};
-    if(!look)return;
-    cover();
+  function set(next,surface=next) {
+    next=next==='rain'||next==='snow'?next:null;
+    if(next===kind&&surface===ground)return;
+    kind=next;ground=surface;
+    const settled=weatherKinds[ground],freezingRain=ground==='freezing-rain';
+    target={snow:settled?.snow??0,wet:freezingRain?1:settled?.wet??0,
+      ice:ground==='after-snow'||freezingRain?1:0,strength:kind?1:0};
+    if(kind||ground)cover();
+    if(!kind)return;
     const u=material.uniforms,snow=kind==='snow';
     u.fall.value=snow?1.5:15;u.size.value=snow?1.3:1.6;u.widest.value=snow?8:30;u.sway.value=snow?.55:.04;u.streak.value=snow?0:1;
     u.tint.value.setHex(snow?0xffffff:0xc4d2e0);
@@ -90,6 +116,7 @@ export function createWeather(scene) {
     // The ground changes over a few seconds; the air changes faster.
     uniforms.snow.value+=(target.snow-uniforms.snow.value)*ease;
     uniforms.wet.value+=(target.wet-uniforms.wet.value)*ease;
+    uniforms.ice.value+=(target.ice-uniforms.ice.value)*ease;
     u.strength.value+=(target.strength-u.strength.value)*(1-Math.exp(-dt*2.5));
     if(!kind&&u.strength.value<.01)points.visible=false;
     if(!points.visible)return;

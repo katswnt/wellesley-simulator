@@ -13,7 +13,7 @@ import {exteriorChecks,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs'
 // window heads above their wall, sills in the ground, worst entrance-to-door gap in metres.
 const ceilings={
   'campus-center'                           :[0,   36,  57, 13,  0,  0,     0],
-  'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0, 36,     0],
+  'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0,  0,     0],
   'global-flora'                            :[0,  6.6,  97, 31,  0,  0,     0],
   'pomeroy-hall'                            :[0,   45,   0,  1, 13,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 35,  6, 51,     0],
@@ -97,7 +97,6 @@ const sinceSurvey={
   'shafer-hall':[[3,3,'the column of sash drawn astride the south-west corner, older than the swap']],
   'jewett-arts-center':[[5,13,datum+': two more than before']],
   'clapp-library':[[5,1,datum+': one pane at 37.09 m, 0.39 m under']],
-  'stone-center+health-services':[[3,6,walked]],
   'presidents-house':[[5,13,datum+': one row at 39.62 m, up to 0.62 m under']],
   'keohane-sports-center':[[3,16,walked]],
   'pendleton-east+pendleton-west':[[5,1,datum+': one window of the low east wing at 44.65 m, 0.55 m under']],

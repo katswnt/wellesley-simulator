@@ -152,6 +152,41 @@ test('action keys report a press, a timed release or a cancellation, and track t
   controls.dispose();
 });
 
+test('a key that goes out of use under a finger is let go, and pressing it again does nothing',()=>{
+  const {canvas,point,parts}=phone();
+  const log=[];let spent=false;
+  const controls=createTouchInput({canvas,actions:[
+    {id:'jump',label:'Surface',disabled:()=>spent,down:()=>log.push('down'),up:()=>log.push('up'),cancel:()=>log.push('cancel')}
+  ]});
+  const [jump]=parts().keys;
+  point(jump,'pointerdown',1,350,400);assert.equal(jump.hasPointerCapture(1),true);
+  spent=true;controls.sync();
+  assert.deepEqual(log,['down','cancel'],'the hold ends when the key is disabled');
+  assert.equal(jump.disabled,true);assert.equal(jump.className,'touch-key');assert.equal(jump.hasPointerCapture(1),false);
+  point(jump,'pointerup',1,350,400);point(jump,'pointerdown',2,350,400);
+  assert.equal(log.length,2,'neither the late release nor a new press reaches a disabled key');
+  spent=false;controls.sync();point(jump,'pointerdown',3,350,400);point(jump,'pointerup',3,350,400);
+  assert.deepEqual(log.slice(2),['down','up']);
+  controls.dispose();
+});
+
+test('the action keys can sit first in a container of the page’s own, and show, hide and leave with the rest',()=>{
+  const {host,canvas,point,Element}=phone({coarse:false});
+  const corner=new Element(),card=new Element();corner.append(card);
+  corner.prepend=el=>{el.parentElement=corner;corner.children.unshift(el);};
+  let active=true,pressed=0;
+  const controls=createTouchInput({canvas,active:()=>active,keysHost:corner,actions:[{id:'jump',label:'Jump',down:()=>pressed++}]});
+  const layer=host.children.find(el=>el.className==='touch-layer'),[stack]=corner.children;
+  assert.equal(stack.className,'touch-actions');assert.equal(corner.children[1],card,'the keys come before the card');
+  assert.deepEqual(layer.children.map(el=>el.className),['touch-pad','touch-run'],'only the pad and Run stay in the layer over the view');
+  assert.equal(stack.hidden,true,'hidden with the pad until a finger is seen');
+  point(canvas,'pointerdown',1,250,300);point(canvas,'pointerup',1,250,300);
+  assert.equal(layer.hidden,false);assert.equal(stack.hidden,false);
+  const [jump]=stack.children;point(jump,'pointerdown',2,350,400);assert.equal(pressed,1);point(jump,'pointerup',2,350,400);
+  active=false;controls.sync();assert.equal(stack.hidden,true);
+  controls.dispose();assert.deepEqual(corner.children,[card],'the keys leave the page’s container');
+});
+
 test('controls stay hidden for a mouse and appear at the first touch; leaving play releases everything',()=>{
   const {canvas,point,parts,rootClasses}=phone({coarse:false});
   let active=true,motion=null,pan=0;
@@ -214,6 +249,53 @@ test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and B
   game.dispose();assert.equal(host.children.includes(layer),false);
 });
 
+test('3D game in water: the top key offers Climb out only where a bank is in reach, Surface when under, and is out of use in open water',()=>{
+  // Firm ground west of x = 0 and a pool three metres deep east of it, its surface 10 cm below the bank.
+  const {canvas,tap,point,parts}=phone();
+  const pond={name:'Test pond'},level=-.1,bed=-3;
+  const world={...scene(canvas),groundHeight:x=>x<0?0:bed,
+    waterSample:(x,z,feet=Infinity)=>x<0?null:{body:pond,surface:level,bed,depth:level-bed,deep:true}};
+  const game=createGame(world);
+  // Labels are refreshed on a timer in a browser. Here a pause and resume refreshes them.
+  const refresh=()=>{game.pause();game.resume();};
+  const west=-Math.PI/2,east=Math.PI/2;
+  try{
+    game.start({x:8,z:0,yaw:west});tick(game,90);
+    const [jump,bike,,dive]=parts().keys;
+    assert.equal(game.state.swimming,true);assert.equal(game.state.climbOut,false,'eight metres out, no bank is in reach');
+    refresh();
+    assert.equal(jump.textContent,'Jump');assert.equal(jump.disabled,true,'nothing to jump from and nothing to climb');
+    assert.equal(bike.disabled,true);assert.equal(dive.disabled,false);
+    game.jump();tick(game,30);assert.equal(game.state.swimming,true,'the jump key does nothing in open water');
+    assert.ok(Math.abs(game.state.x-8)<.01);
+    // Under water the same key swims up, and holding it brings the swimmer to the surface.
+    point(dive,'pointerdown',1,350,500);tick(game,60);point(dive,'pointerup',1,350,500);
+    assert.ok(game.state.diveDepth>1.2&&game.state.underwater);
+    refresh();assert.equal(jump.textContent,'Surface');assert.equal(jump.disabled,false);
+    point(jump,'pointerdown',2,350,400);tick(game,120);
+    assert.equal(game.state.diveDepth,0);
+    refresh();assert.equal(jump.disabled,true,'at the surface again the key is out of use');
+    point(jump,'pointerup',2,350,400);tick(game,30);assert.equal(game.state.diveDepth,0);
+    point(dive,'pointerdown',3,350,500);tick(game,50);point(dive,'pointerup',3,350,500);tick(game,10);
+    assert.ok(game.state.diveDepth>1.1,'the dive key still dives after the top key was let go for the swimmer');
+    // A press of the key is one stroke upward, about a metre. A second finishes the rise from just under the surface.
+    const deep=game.state.diveDepth;
+    game.jump();tick(game,60);assert.ok(Math.abs(deep-game.state.diveDepth-.95)<.05&&game.state.diveDepth>0);
+    game.jump();tick(game,60);assert.equal(game.state.diveDepth,0,'a swimmer just under the surface can still come up');
+    // A metre off the bank and facing it, the key offers the climb and makes it.
+    game.teleport(1,0,west);tick(game,30);
+    assert.equal(game.state.swimming,true);assert.equal(game.state.climbOut,true);
+    refresh();assert.equal(jump.textContent,'Climb out');assert.equal(jump.disabled,false);
+    tap(jump,4);tick(game,5);
+    assert.equal(game.state.move,'ground');assert.ok(game.state.x<0&&Math.abs(game.state.y)<.01,'the swimmer stands on the bank');
+    refresh();assert.equal(jump.textContent,'Jump');assert.equal(jump.disabled,false);
+    // Facing away from the same bank there is nothing ahead to climb.
+    game.teleport(1,0,east);tick(game,30);
+    assert.equal(game.state.swimming,true);assert.equal(game.state.climbOut,false);
+    refresh();assert.equal(jump.textContent,'Jump');assert.equal(jump.disabled,true);
+  }finally{game.dispose();}
+});
+
 test('3D bike pedals straight, steers progressively and brakes on the pad while a second finger orbits',()=>{
   const {host,canvas,point,tap,parts}=phone(),world=scene(canvas),game=createGame(world);
   game.start({x:600,z:-70,yaw:0});
@@ -244,12 +326,16 @@ test('2D map: a touch jump lands, and the movement pad can steer a bike',()=>{
   game.start({x:0,z:0,yaw:0});
   const canvas=host.children[0],{layer,pad,keys}=parts(host);
   assert.equal(layer.hidden,false);
-  assert.deepEqual(keys.map(key=>key.textContent),['Jump']);
+  assert.deepEqual(keys.map(key=>key.textContent),['Jump','Bicycle']);
   assert.ok(rootClasses.has('touch-controls'));
   tap(keys[0],1);tick(game,20);
   assert.ok(game.state.airborne&&game.state.y>1.2);
   tap(keys[0],2);tick(game,40);
   assert.equal(game.state.airborne,false,'tapping again in air still lands');
+  // The Bicycle key mounts and dismounts, as the page's own button does for a mouse.
+  tap(keys[1],5);assert.equal(game.state.riding,true);
+  game.pause();game.resume();assert.equal(keys[1].textContent,'Dismount');
+  tap(keys[1],6);assert.equal(game.state.riding,false);
   game.toggleBike();
   point(pad,'pointerdown',1,centre[0]+1,centre[1]-45);
   tick(game,100);assert.ok(game.state.z>2);assert.ok(Math.abs(game.state.x)<.01);

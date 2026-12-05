@@ -72,9 +72,21 @@ function hiss(rate,seconds,random){
   for(let i=0;i<x.length;i++)x[i]=random()*2-1;
   return x;
 }
+// Noise as strong in every octave, where a hiss is as strong in every hertz: it is what the far
+// wash of rain is made of. A hiss weighed down by three slow filters comes close.
+function pink(rate,seconds,random){
+  const x=new Float32Array(Math.round(rate*seconds));
+  let a=0,b=0,c=0;
+  for(let i=0;i<x.length;i++){
+    const w=random()*2-1;
+    a=.99765*a+w*.099046;b=.963*b+w*.2965164;c=.57*c+w*1.0526913;
+    x[i]=a+b+c+w*.1848;
+  }
+  return x;
+}
 // Noise whose end runs into its beginning, so it can play round and round without a click.
-function endlessHiss(rate,seconds,random,colour){
-  const n=Math.round(rate*seconds),fade=Math.round(rate*.25),x=hiss(rate,seconds+.25,random);
+function endlessHiss(rate,seconds,random,colour,noise=hiss){
+  const n=Math.round(rate*seconds),fade=Math.round(rate*.25),x=noise(rate,seconds+.25,random);
   colour?.(x);
   const out=x.slice(0,n);
   for(let i=0;i<fade;i++){const w=i/fade;out[i]=x[i]*Math.sqrt(w)+x[n+i]*Math.sqrt(1-w);}
@@ -305,40 +317,38 @@ export const voices={
     for(const side of sides)lay(side,endlessHiss(rate,seconds,random,x=>filter(x,rate,'low',500)),rate,0,.06);
     return level(sides);
   }},
-  // Rain: a steady hiss with drops landing in it.
-  rain:{rate:32000,loop:true,facts:{centre:[2200,6500],seconds:[6,6],steady:.35},make(random){
-    const rate=this.rate,seconds=6;
-    return level([0,1].map(()=>{
-      const side=endlessHiss(rate,seconds,random,x=>filter(filter(x,rate,'high',1200),rate,'low',8500));
-      for(let i=0;i<side.length;i++)side[i]*=.5;
-      for(let d=0;d<330;d++){
-        const length=Math.round(between(random,.006,.014)*rate),drop=new Float32Array(length),f=between(random,2500,7000),turn=random()*TAU;
-        for(let i=0;i<length;i++)drop[i]=Math.exp(-i/(length/4))*Math.sin(TAU*f*i/rate+turn)*(.6+.4*(random()*2-1));
-        lay(side,drop,rate,random()*seconds,.08+.5*random()**3,true);
-      }
-      return side;
-    }));
+  // Rain falling everywhere but here: a soft, dark wash far under the drops, which are separate
+  // voices. A steady hiss with drops laid in it was the old rain, and it sounded like a radio.
+  rain:{rate:16000,loop:true,facts:{centre:[150,800],seconds:[10,10],above:[2000,.06]},make(random){
+    const rate=this.rate,seconds=10;
+    return level([0,1].map(()=>endlessHiss(rate,seconds,random,x=>filter(filter(x,rate,'high',120),rate,'low',1000),pink)));
   }},
-  // Leaves in moving air: a bright rustle that rises and falls with the gusts.
-  leaves:{rate:32000,loop:true,facts:{centre:[2800,6000],seconds:[10,10]},make(random){
-    const rate=this.rate,seconds=10,turns=[1,2,3].map(()=>random()*TAU);
-    // Every swell and flutter repeats a whole number of times in the loop, so it joins up.
-    const flutters=[0,1,2,3,4].map(()=>[whole(random,30,80),random()*TAU]);
-    return level([0,.4].map(lag=>{
-      const side=endlessHiss(rate,seconds,random,x=>filter(filter(x,rate,'high',2500),rate,'low',7000));
-      const breeze=t=>{
-        const m=(Math.sin(TAU*t/seconds+turns[0])+.6*Math.sin(TAU*2*t/seconds+turns[1])+.4*Math.sin(TAU*3*t/seconds+turns[2]))/2;
-        let flutter=0;
-        for(const [times,turn] of flutters)flutter+=Math.sin(TAU*times*t/seconds+turn);
-        return (.25+.75*clamp(.5+.5*m,0,1)**1.5)*(1+.07*flutter);
-      };
-      // The breeze changes slowly: it is worked out each millisecond and drawn straight between.
-      for(let i=0,from=breeze(lag),to=from;i<side.length;i++){
-        if(i%32===0){from=to;to=breeze((i+32)/rate+lag);}
-        side[i]*=from+(to-from)*(i%32)/32;
-      }
-      return side;
-    }));
+  // One raindrop on a path or on wet ground: a short splat over a faint thud. A big drop is
+  // lower and lasts longer than a small one. Nothing in it is brighter than twice its own pitch.
+  drop:{rate:32000,facts:{seconds:[.008,.1],centre:[500,4200],above:[6000,.05]},make(random){
+    const rate=this.rate,out=new Float32Array(Math.round(rate*.09)),hertz=700*5**random(),fade=between(random,.006,.014)*(1500/hertz)**.4;
+    const splat=filter(filter(hiss(rate,.09,random),rate,'band',hertz,between(random,1.5,3.5)),rate,'low',hertz*2),low=between(random,170,380);
+    for(let i=0;i<out.length;i++){
+      const t=i/rate;
+      out[i]=Math.min(1,t/.0004)*Math.exp(-t/fade)*splat[i]+.012*Math.exp(-t/.007)*Math.sin(TAU*low*t*(1-3*t));
+    }
+    return one(out);
+  }},
+  // One drop on a leaf: a dull pat, lower and softer than a drop on the ground.
+  drip:{rate:32000,facts:{seconds:[.01,.13],centre:[250,1700],above:[4000,.03]},make(random){
+    const rate=this.rate,out=new Float32Array(Math.round(rate*.12)),hertz=450*2.9**random(),fade=between(random,.009,.02);
+    const pat=filter(filter(hiss(rate,.12,random),rate,'band',hertz,between(random,1.2,2)),rate,'low',hertz*1.6);
+    for(let i=0;i<out.length;i++){const t=i/rate;out[i]=Math.min(1,t/.0015)*Math.exp(-t/fade)*pat[i];}
+    return one(out);
+  }},
+  // One drop on the lake: a tick, and the bubble it pulls under ringing briefly as it closes, its note rising.
+  plink:{rate:32000,facts:{seconds:[.01,.11],hertz:[850,4200]},make(random){
+    const rate=this.rate,out=new Float32Array(Math.round(rate*.1)),hertz=900*3.1**random(),rise=between(random,1.2,1.45),fade=between(random,.01,.024)*(2000/hertz)**.5;
+    const tick=filter(filter(hiss(rate,.1,random),rate,'high',1500),rate,'low',5000);
+    whistle(out,rate,.002,.095,glide(hertz,hertz*rise),{attack:.0015,release:.02,loudness:u=>Math.exp(-u*.095/fade)});
+    for(let i=0;i<out.length;i++)out[i]+=.25*Math.exp(-i/rate/.0012)*tick[i];
+    // A ringing note carries further than a splat of the same height, so it is kept lower.
+    return level([out],.6)[0];
   }},
   // Traffic on a road some way off: a low rumble, and a car passing now and then.
   traffic:{rate:16000,loop:true,facts:{centre:[40,520],seconds:[12,12]},make(random){
