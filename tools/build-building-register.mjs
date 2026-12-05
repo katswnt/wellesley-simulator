@@ -308,7 +308,8 @@ export function streetViewLinks(){
 // --- disagreements ---
 // The window rows a storey reading allows: [main mass, tallest part + half storey + basement].
 export function storeyRange(r){
-  const parts=Object.values(r.parts||{}).map(String);
+  // Page references such as "(p.3)" are not counts.
+  const parts=Object.values(r.parts||{}).map(p=>String(p).replace(/\(?\bpp?\.\s*[\d\-–, ]+\)?/g,''));
   const tallest=Math.max(r.value,...parts.flatMap(p=>[...p.matchAll(/(\d+)(?:\s*1\/2|½)?(?:\s*-\s*(\d+))?/g)].map(m=>+(m[2]||m[1]))));
   const half=r.halfStorey||parts.some(p=>/1\/2|½/.test(p)),basement=!!r.basement||parts.some(p=>/\bB\b|\dB/.test(p));
   return [Math.floor(r.value),tallest+(half?1:0)+(basement?1:0)];
@@ -330,6 +331,12 @@ export function disagreementsOf(entry){
     const ranges=readings.map(storeyRange);
     if(!ranges.some(([low,high])=>d.windowRows>=low&&d.windowRows<=high))
       out.push(['storeys',`${d.windowRows} window rows on the fullest wall; the records allow ${[...new Set(ranges.map(([l,h])=>l===h?l:l+' to '+h))].join(' or ')}`]);
+  }
+  // Construction year against a year an inventory form states, where the two are more than two years apart.
+  for(const id of entry.ids){
+    const {year,formYear}=entry.recorded[id]||{};
+    if(year&&formYear&&Math.abs(year.value-formYear.value)>2)
+      out.push(['year',`${formYear.source} gives ${formYear.value}; ${year.source} gives ${year.value}`]);
   }
   if(d.buriedSills>0)out.push(['sills',`${d.buriedSills} window sill${d.buriedSills===1?'':'s'} under the ground, the deepest ${r2(-d.sillNearestGround.aboveGround)} m under`]);
   return out;
@@ -396,7 +403,7 @@ export function renderPage(register){
       const bySource=new Map();
       for(const [k,v] of Object.entries(r)){
         const key=v.source+(v.url?` [record](${v.url})`:''),others=(v.readings||[]).length-1;
-        const text=k==='storeys'?`storeys ${v.value}${v.halfStorey?'½':''}${v.basement?' over a basement':''}${others>0?`; ${others} more stated reading${others>1?'s':''} in the register`:''}`:`${k} ${Array.isArray(v.value)?v.value.join('; '):v.value}`;
+        const text=k==='storeys'?`storeys ${v.value}${v.halfStorey?'½':''}${v.basement?' over a basement':''}${others>0?`; ${others} more stated reading${others>1?'s':''} in the register`:''}`:k==='formYear'?`built ${v.value} by the inventory form`:`${k} ${Array.isArray(v.value)?v.value.join('; '):v.value}`;
         (bySource.get(key)||bySource.set(key,[]).get(key)).push(text);
       }
       return [...bySource].map(([source,list])=>`${b.ids.length>1?b.names[b.ids.indexOf(id)]+': ':''}${list.join(', ')} (${source}).`);
@@ -413,17 +420,21 @@ export function renderPage(register){
 }
 
 // Merge storey readings gathered elsewhere into survey/building-records.json: only rows whose source states the
-// number (confidence "stated"), and not a fire-insurance sheet drawn before the recorded construction year.
+// number (confidence "stated"), or that were counted on a photograph printed on an MHC inventory form, and not a
+// fire-insurance sheet drawn before the recorded construction year. A year an MHC form states is kept as formYear.
 // node tools/build-building-register.mjs --import-storeys FILE
 export function importStoreys(rows){
   const doc=readJson('survey/building-records.json'),ids=new Set(directory.map(d=>d.id)),taken=[],left=[];
-  const byId=new Map();
+  const byId=new Map(),formYears=new Map();
   for(const r of rows){
     const year=doc.buildings[r.building]?.year?.value,dated=parseInt(r.source?.date,10);
-    if(r.confidence!=='stated'||!Number.isFinite(r.storeys)||!r.source?.form||!ids.has(r.building)){left.push(r.building+': not a stated count');continue;}
+    const photo=r.confidence==='read from a photo on the form'&&/^MHC Form/.test(r.source?.form||'');
+    if(Number.isFinite(r.builtYear)&&ids.has(r.building))
+      formYears.set(r.building,{value:r.builtYear,source:`${r.source.form} (${r.source.date}), ${r.source.page}`,...(r.source.url?{url:r.source.url}:{})});
+    if((r.confidence!=='stated'&&!photo)||!Number.isFinite(r.storeys)||!r.source?.form||!ids.has(r.building)){left.push(r.building+': not a stated count');continue;}
     if(year&&Number.isFinite(dated)&&dated<year){left.push(`${r.building}: ${r.source.form} (${r.source.date}) predates the ${year} building`);continue;}
     const reading={value:r.storeys,halfStorey:!!r.halfStorey,basement:/^yes/i.test(r.basement||''),...(r.parts&&Object.keys(r.parts).length?{parts:r.parts}:{}),
-      source:`${r.source.form} (${r.source.date})`,...(r.source.url?{url:r.source.url}:{})};
+      ...(photo?{counted:'on a photograph printed on the form'}:{}),source:`${r.source.form} (${r.source.date})`,...(r.source.url?{url:r.source.url}:{})};
     (byId.get(r.building)||byId.set(r.building,[]).get(r.building)).push([String(r.source.date),reading]);taken.push(r.building);
   }
   for(const [id,list] of byId){
@@ -432,6 +443,7 @@ export function importStoreys(rows){
     const [,lead]=list[0];
     doc.buildings[id]={...(doc.buildings[id]||{}),storeys:{...lead,readings:list.map(([,r])=>r)}};
   }
+  for(const [id,formYear] of formYears)doc.buildings[id]={...(doc.buildings[id]||{}),formYear};
   doc.buildings=Object.fromEntries(Object.entries(doc.buildings).sort(([a],[b])=>a.localeCompare(b)));
   writeFileSync(file('survey/building-records.json'),JSON.stringify(doc,null,1)+'\n');
   return {taken,left};

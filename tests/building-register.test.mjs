@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import test from 'node:test';
-import {buildRegister,pageFile,registerFile,renderPage,tolerance} from '../tools/build-building-register.mjs';
+import {buildRegister,pageFile,registerFile,renderPage,storeyRange,tolerance} from '../tools/build-building-register.mjs';
 import {buildings as directory} from '../dist/room-directory.js';
 
 // The building register (BUILDING-REGISTER.md, survey/building-register.json) is generated from the built
@@ -14,6 +14,7 @@ const committed=JSON.parse(read(registerFile)),fresh=buildRegister({previous:com
 // eave: the median wall top along the outline against the LiDAR eave (tolerance in tools/build-building-register.mjs).
 // sills: window sills more than 5 cm under the surveyed ground (the same test as tools/exterior-checks.mjs).
 // storeys: window rows on the fullest wall against every stated storey reading in survey/building-records.json.
+// year: the construction year against one an MHC inventory form states, more than two years apart.
 const pinned={
   'bates-hall+freeman-hall+mcafee-hall':{
     eave:'the walls follow the 12.8 m surveyed rim; the 6 m LiDAR eave is one percentile over a footprint holding three halls',
@@ -21,7 +22,9 @@ const pinned={
   'beebe-hall':{eave:'no wall face stands along a third of the outline, and the rest stop near 9.7 m against a 14.9 m surveyed rim'},
   'science-center':{eave:'walls 0.7 m under the surveyed rim, which itself lies 3.8 m under the LiDAR eave'},
   'shafer-hall':{eave:'walls 2.3 m over the LiDAR eave and 1 m under the 16.3 m surveyed rim'},
-  'fiske-house':{eave:'walls 2 m over the LiDAR eave and 0.7 m over the surveyed rim'},
+  'fiske-house':{eave:'walls 2 m over the LiDAR eave and 0.7 m over the surveyed rim',
+    year:'the 1977 form says built 1870 as the Hunnewell School and moved here in 1893; MassGIS gives 1880'},
+  'cheever-house':{year:'the 1978 form says built 1891, burned 1893 and rebuilt by 1894; MassGIS gives 1871, perhaps the estate'},
   'clapp-library':{eave:'walls 2.4 m over the LiDAR eave and 0.9 m over the surveyed rim',
     sills:'one pane at 37.09 m, 0.39 m under the surveyed ground'},
   'billings-hall+schneider-center':{eave:'walls follow the surveyed rim, which lies 2.9 m under the LiDAR eave'},
@@ -101,4 +104,13 @@ test('the hand-kept records and assumptions name real buildings, sources and cod
       if(a.stated){const [doc,anchor]=a.stated.split('#');assert.ok(anchorsIn(doc).has(anchor),`${id}: ${a.stated} is a section`);}
     }
   }
+});
+
+test('a storey reading allows the main mass up to its tallest part, and page references are not counts',()=>{
+  // Munger, as its 1989 form gives it: 3 storeys on the main block, 4 at the downhill wing ends.
+  assert.deepEqual(storeyRange({value:3,parts:{'main block':'3 storeys (p.3)','wings':'4 storeys: 1 of cut stone + 3 of brick (p.3)'}}),[3,4]);
+  // Oakwoods: 3 on the north, 2 facing the lake; "(p.4)" must not read as a fourth storey.
+  assert.deepEqual(storeyRange({value:3,parts:{'central block':'3 storeys on the north, 2 on the south (p.3)','east ell':'2 storeys with a garage below (p.4)'}}),[3,3]);
+  assert.deepEqual(storeyRange({value:3,halfStorey:true,basement:true}),[3,5]);
+  assert.deepEqual(storeyRange({value:2,parts:{a:'see pp. 4-6'}}),[2,2]);
 });
