@@ -31,6 +31,7 @@ const pinned={
   'davis-garage':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'campus-police':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'physical-plant':{storeys:'three rows on a 38 m wall where Sanborn 1912 and 1919 mark two storeys at most'},
+  'alumnae-hall':{storeys:'six window rows on the fullest wall against three storeys on the 1989 form, which says the hill drops from the north front; the oculi and the tall hall windows may count as rows of their own'},
   'zeta-alpha':{storeys:'a second row of one pane over a one-storey house (Sanborn 1912 and 1919)'},
   'slater-international-center':{storeys:'a second row of one pane where Sanborn 1919 marks one storey, low for a society house'}
 };

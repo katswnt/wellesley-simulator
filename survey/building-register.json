@@ -1321,6 +1321,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
        }
       ]
+     },
+     "formYear":{
+      "value":1917,
+      "source":"MHC Form B (area C/D/G, form 35, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.436"
      }
     },
     "severance-hall":{
@@ -1356,6 +1361,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.459"
        }
       ]
+     },
+     "formYear":{
+      "value":1927,
+      "source":"MHC Form B (area C/D/G, form 37, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.459"
      }
     },
     "tower-court":{
@@ -1415,6 +1425,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
        }
       ]
+     },
+     "formYear":{
+      "value":1915,
+      "source":"MHC Form B (area C/D/G, form 36, G. Schuler) (1989-03), p.3-5",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.465"
      }
     }
    },
@@ -1841,6 +1856,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
        }
       ]
+     },
+     "formYear":{
+      "value":1899,
+      "source":"MHC Form B (area G, form 40, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.461"
      }
     }
    },
@@ -2628,10 +2648,24 @@
       "value":4,
       "halfStorey":false,
       "basement":false,
-      "parts":{"main central block":"4","two north wings":"3 1/2","west end":"2 1/2 and 2B","east end":"2 1/2 and 2B"},
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "parts":{
+       "main block":"4 storeys under pitched roofs; 4th-floor hipped dormers added 1919 (p.3, p.5)",
+       "wings":"small gable wings at each end; large north wing joins Green Hall at the NE corner (p.3)"
+      },
+      "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.439",
       "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "main block":"4 storeys under pitched roofs; 4th-floor hipped dormers added 1919 (p.3, p.5)",
+         "wings":"small gable wings at each end; large north wing joins Green Hall at the NE corner (p.3)"
+        },
+        "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.439"
+       },
        {
         "value":4,
         "halfStorey":false,
@@ -2641,6 +2675,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
        }
       ]
+     },
+     "formYear":{
+      "value":1918,
+      "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-5",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.439"
      }
     },
     "green-hall":{
@@ -2657,6 +2696,11 @@
      "style":{
       "value":["Neo Gothic Revival"],
       "source":"MHC inventory WEL.443 (“Green, Hetty H.R. Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.443"
+     },
+     "formYear":{
+      "value":1931,
+      "source":"MHC Form B (Academic Quad area A/C, form A-2, G. Schuler) (1989-03), p.3-6",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.443"
      }
     }
@@ -2927,10 +2971,40 @@
       "value":4,
       "halfStorey":false,
       "basement":true,
-      "parts":{"long north-south wing":"4B","south corner block":"6","west arm":"3"},
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "parts":{
+       "tower (SW corner of Quad)":"6 storeys, 5 above the Quad courtyard - built into the slope (p.3)",
+       "dormitory wing":"4 storeys (p.3)",
+       "servants wing (west of tower)":"3 storeys on a raised basement because of the slope (p.3)",
+       "tower east side":"two-storey semi-hexagonal bay (p.3)"
+      },
+      "source":"MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.433",
       "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{
+         "tower (SW corner of Quad)":"6 storeys, 5 above the Quad courtyard - built into the slope (p.3)",
+         "dormitory wing":"4 storeys (p.3)",
+         "servants wing (west of tower)":"3 storeys on a raised basement because of the slope (p.3)",
+         "tower east side":"two-storey semi-hexagonal bay (p.3)"
+        },
+        "source":"MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.433"
+       },
+       {
+        "value":6,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "tower, south face":"6 window rows; centre bay with chimney shafts; 2 turret corners",
+         "servants wing (left of tower)":"3 window rows over a low base band, about 4 bays"
+        },
+        "counted":"on a photograph printed on the form",
+        "source":"MHC Form B (Hazard Quad area D/E), photo (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.433"
+       },
        {
         "value":4,
         "halfStorey":false,
@@ -2948,6 +3022,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
        }
       ]
+     },
+     "formYear":{
+      "value":1907,
+      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
      }
     }
    },
@@ -3406,19 +3485,43 @@
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.434"
      },
      "storeys":{
-      "value":4,
+      "value":3,
       "halfStorey":false,
-      "basement":false,
+      "basement":true,
       "parts":{
-       "long north-south wing":"4",
-       "north corner block":"5",
-       "west arm":"2",
-       "west tip":"2 1/2",
-       "link to Pomeroy (being built 1919)":"4"
+       "tower (faces Central St)":"5 storeys, first two rusticated (p.3)",
+       "dormitory wing (west wall of Quad)":"3 storeys + raised basement (p.3)",
+       "servants wing (projects west)":"2 and 3 storeys; L-plan with 3 gables and a small turret on the south (p.3)",
+       "1919 Link to Pomeroy":"see WEL.E row (p.3)"
       },
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "source":"MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.434",
       "readings":[
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{
+         "tower (faces Central St)":"5 storeys, first two rusticated (p.3)",
+         "dormitory wing (west wall of Quad)":"3 storeys + raised basement (p.3)",
+         "servants wing (projects west)":"2 and 3 storeys; L-plan with 3 gables and a small turret on the south (p.3)",
+         "1919 Link to Pomeroy":"see WEL.E row (p.3)"
+        },
+        "source":"MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.434"
+       },
+       {
+        "value":3,
+        "halfStorey":true,
+        "basement":true,
+        "parts":{
+         "dorm wing, Quad side":"raised basement + 3 window rows + windows in the Flemish gables",
+         "1919 Link (right)":"1-storey arched loggia at grade + 3 window rows + dormers"
+        },
+        "counted":"on a photograph printed on the form",
+        "source":"MHC Form B (Hazard Quad area D/E), photo (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.434"
+       },
        {
         "value":4,
         "halfStorey":false,
@@ -3442,6 +3545,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
        }
       ]
+     },
+     "formYear":{
+      "value":1905,
+      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
      }
     }
    },
@@ -3853,6 +3961,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.452"
        }
       ]
+     },
+     "formYear":{
+      "value":1901,
+      "source":"MHC Form B (area G, form 23, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.452"
      }
     }
    },
@@ -4221,6 +4334,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
        }
       ]
+     },
+     "formYear":{
+      "value":1909,
+      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
      }
     }
    },
@@ -4878,10 +4996,26 @@
       "value":4,
       "halfStorey":false,
       "basement":false,
-      "parts":{"long north-south wing":"4","north corner block":"5","east arm":"2 1/2","east tip":"2 1/2"},
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "parts":{
+       "1919 Link (Pomeroy-Cazenove)":"4 storeys with a 5-storey central entrance tower and cupola (p.4)",
+       "Link south side":"1-storey flat-roofed loggia into the Quad, 8 arched bays each side of the tower (p.4)",
+       "Link tower":"3-storey oriel over the north arch; 3-storey stone panel of 4 sash per storey over the south arch (p.4)"
+      },
+      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E",
       "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "1919 Link (Pomeroy-Cazenove)":"4 storeys with a 5-storey central entrance tower and cupola (p.4)",
+         "Link south side":"1-storey flat-roofed loggia into the Quad, 8 arched bays each side of the tower (p.4)",
+         "Link tower":"3-storey oriel over the north arch; 3-storey stone panel of 4 sash per storey over the south arch (p.4)"
+        },
+        "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
+       },
        {
         "value":4,
         "halfStorey":false,
@@ -4899,6 +5033,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
        }
       ]
+     },
+     "formYear":{
+      "value":1904,
+      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
      }
     }
    },
@@ -5159,11 +5298,27 @@
      "storeys":{
       "value":2,
       "halfStorey":false,
-      "basement":true,
-      "parts":{"north block (1909)":"2B","stem":"1B and 2B","south block (built 1916)":"3"},
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "basement":false,
+      "parts":{
+       "1909 block, north/west":"tall main-storey windows + attic-storey windows; small windows at grade below",
+       "1958/1975 west wing":"blank limestone wall; glazed levels at its far west end"
+      },
+      "counted":"on a photograph printed on the form",
+      "source":"MHC Form B (area G), photo (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.437",
       "readings":[
+       {
+        "value":2,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "1909 block, north/west":"tall main-storey windows + attic-storey windows; small windows at grade below",
+         "1958/1975 west wing":"blank limestone wall; glazed levels at its far west end"
+        },
+        "counted":"on a photograph printed on the form",
+        "source":"MHC Form B (area G), photo (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.437"
+       },
        {
         "value":2,
         "halfStorey":false,
@@ -5181,6 +5336,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
        }
       ]
+     },
+     "formYear":{
+      "value":1909,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.437"
      }
     }
    },
@@ -5548,6 +5708,37 @@
       "value":["Neo Gothic Revival"],
       "source":"MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454"
+     },
+     "storeys":{
+      "value":3,
+      "halfStorey":false,
+      "basement":true,
+      "parts":{
+       "north side":"3 and 4 storeys (p.3)",
+       "south (Quad) side":"2 and 3 storeys (p.3)",
+       "plan":"flat V, slight angle at the middle; two science wings with a 400-seat auditorium between (p.3)"
+      },
+      "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454",
+      "readings":[
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{
+         "north side":"3 and 4 storeys (p.3)",
+         "south (Quad) side":"2 and 3 storeys (p.3)",
+         "plan":"flat V, slight angle at the middle; two science wings with a 400-seat auditorium between (p.3)"
+        },
+        "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1935,
+      "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454"
      }
     },
     "pendleton-west":{
@@ -5564,6 +5755,37 @@
      "style":{
       "value":["Neo Gothic Revival"],
       "source":"MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454"
+     },
+     "storeys":{
+      "value":3,
+      "halfStorey":false,
+      "basement":true,
+      "parts":{
+       "north side":"3 and 4 storeys (p.3)",
+       "south (Quad) side":"2 and 3 storeys (p.3)",
+       "plan":"flat V, slight angle at the middle; two science wings with a 400-seat auditorium between (p.3)"
+      },
+      "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454",
+      "readings":[
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{
+         "north side":"3 and 4 storeys (p.3)",
+         "south (Quad) side":"2 and 3 storeys (p.3)",
+         "plan":"flat V, slight angle at the middle; two science wings with a 400-seat auditorium between (p.3)"
+        },
+        "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1935,
+      "source":"MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.454"
      }
     }
@@ -5815,6 +6037,11 @@
       "value":["Moderne"],
       "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
+     },
+     "formYear":{
+      "value":1958,
+      "source":"MHC Form A (area A/C \"Academic Quadrangle\", G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.C"
      }
     }
    },
@@ -6020,6 +6247,37 @@
       "value":["Neo Gothic Revival","Renaissance Revival"],
       "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+     },
+     "storeys":{
+      "value":3,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "main block":"3 storeys (p.3)",
+       "pavilions":"3-storey projecting gable-end pavilions near the end bays of each facade (p.3-4)",
+       "north":"two 1-storey square blocks flank the arcaded loggia (p.3)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435",
+      "readings":[
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "main block":"3 storeys (p.3)",
+         "pavilions":"3-storey projecting gable-end pavilions near the end bays of each facade (p.3-4)",
+         "north":"two 1-storey square blocks flank the arcaded loggia (p.3)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1922,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-5",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
      }
     }
    },
@@ -6065,7 +6323,7 @@
     },
     "streetView":[]
    },
-   "disagreements":[]
+   "disagreements":[{"kind":"storeys","note":"6 window rows on the fullest wall; the records allow 3"}]
   },
   {
    "key":"stone-center+health-services",
@@ -7039,6 +7297,35 @@
       "value":["Second Empire"],
       "source":"MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.438"
+     },
+     "storeys":{
+      "value":1,
+      "halfStorey":true,
+      "basement":false,
+      "parts":{
+       "east (main) facade":"1-storey projecting square wood bay on granite base, 3 lattice windows; Flemish gable with paired lattice sash (p.3)",
+       "south facade":"large parapeted gable over an open hipped-roof sandstone porch (p.3)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.438",
+      "readings":[
+       {
+        "value":1,
+        "halfStorey":true,
+        "basement":false,
+        "parts":{
+         "east (main) facade":"1-storey projecting square wood bay on granite base, 3 lattice windows; Flemish gable with paired lattice sash (p.3)",
+         "south facade":"large parapeted gable over an open hipped-roof sandstone porch (p.3)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.438"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1869,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.438"
      }
     }
    },
@@ -7616,6 +7903,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.80"
        }
       ]
+     },
+     "formYear":{
+      "value":1861,
+      "source":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1976-04), p.2-3",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.80"
      }
     }
    },
@@ -8555,6 +8847,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
        }
       ]
+     },
+     "formYear":{
+      "value":1953,
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.484"
      }
     },
     "freeman-hall":{
@@ -8596,6 +8893,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
        }
       ]
+     },
+     "formYear":{
+      "value":1953,
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.483"
      }
     },
     "mcafee-hall":{
@@ -8637,6 +8939,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
        }
       ]
+     },
+     "formYear":{
+      "value":1961,
+      "source":"MHC Form A (area B/F, \"#17 for three dorms\", \"New Dorms\", G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.482"
      }
     }
    },
@@ -9330,6 +9637,29 @@
      "style":{
       "value":["Classical Revival"],
       "source":"MHC inventory WEL.453 (“Page, Anne L. Memorial Kindergarten”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.453"
+     },
+     "storeys":{
+      "value":1,
+      "halfStorey":true,
+      "basement":true,
+      "parts":{"main block":"1 1/2 storeys, large rectangle, centre gables north and south (p.3)"},
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.453",
+      "readings":[
+       {
+        "value":1,
+        "halfStorey":true,
+        "basement":true,
+        "parts":{"main block":"1 1/2 storeys, large rectangle, centre gables north and south (p.3)"},
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.453"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1913,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-4",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.453"
      }
     }
@@ -11062,6 +11392,11 @@
         "url":"https://mhc-macris.net/#!/details?mhcid=WEL.451"
        }
       ]
+     },
+     "formYear":{
+      "value":1933,
+      "source":"MHC Form B (area G, form 51, G. Schuler) (1989-03), p.3",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.451"
      }
     }
    },
@@ -11552,6 +11887,35 @@
       "value":["Greek Revival"],
       "source":"MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.447"
+     },
+     "storeys":{
+      "value":2,
+      "halfStorey":true,
+      "basement":false,
+      "parts":{
+       "ca. 1850 house":"2 1/2 storeys, granite foundation (p.3)",
+       "rear ells":"two large rear ells; 1923 barn-like pitched-roof addition by Eliza Newkirk (p.3, p.5)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.447",
+      "readings":[
+       {
+        "value":2,
+        "halfStorey":true,
+        "basement":false,
+        "parts":{
+         "ca. 1850 house":"2 1/2 storeys, granite foundation (p.3)",
+         "rear ells":"two large rear ells; 1923 barn-like pitched-roof addition by Eliza Newkirk (p.3, p.5)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.447"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1850,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-5",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.447"
      }
     }
    },
@@ -11763,13 +12127,29 @@
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.442"
      },
      "storeys":{
-      "value":2,
-      "halfStorey":true,
-      "basement":true,
-      "parts":{"main block":"1-2 1/2 B, hay storage in attic","storage wing":"2","servants wing":"2","rear pieces":"1, 1 1/2"},
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "value":4,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "main barn":"long clapboard building of four floors (p.3)",
+       "west side ell":"2 storeys, slate roof, big shed dormer (p.3)",
+       "north ell":"added by 1923 for botany labs (p.4)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.442",
       "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "main barn":"long clapboard building of four floors (p.3)",
+         "west side ell":"2 storeys, slate roof, big shed dormer (p.3)",
+         "north ell":"added by 1923 for botany labs (p.4)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.442"
+       },
        {
         "value":2,
         "halfStorey":true,
@@ -11792,6 +12172,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
        }
       ]
+     },
+     "formYear":{
+      "value":1862,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-4",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.442"
      }
     }
    },
@@ -11944,6 +12329,29 @@
      "style":{
       "value":["Classical Revival","Colonial Revival"],
       "source":"MHC inventory WEL.445 (“Alpha Kappa Chi Sorority House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.445"
+     },
+     "storeys":{
+      "value":1,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{"plan":"cross-gable: gable-end centre flanked by 3-bay gable-end wings (p.3)"},
+      "source":"MHC Form B (area G, form 28, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.445",
+      "readings":[
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{"plan":"cross-gable: gable-end centre flanked by 3-bay gable-end wings (p.3)"},
+        "source":"MHC Form B (area G, form 28, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.445"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1924,
+      "source":"MHC Form B (area G, form 28, G. Schuler) (1989-03), p.3-4",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.445"
      }
     }
@@ -12179,10 +12587,25 @@
      "storeys":{
       "value":1,
       "halfStorey":false,
-      "basement":true,
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "basement":false,
+      "parts":{
+       "plan":"Greek cross, lengthened narthex, polygonal apse with side chambers (p.3-4)",
+       "interior":"one vast space; choir loft over the narthex reached by stairs (p.4; 1985 form p.8)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.450",
       "readings":[
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "plan":"Greek cross, lengthened narthex, polygonal apse with side chambers (p.3-4)",
+         "interior":"one vast space; choir loft over the narthex reached by stairs (p.4; 1985 form p.8)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.450"
+       },
        {
         "value":1,
         "halfStorey":false,
@@ -12205,6 +12628,11 @@
         "url":"https://www.loc.gov/resource/g3764wm.g038801906/?sp=1"
        }
       ]
+     },
+     "formYear":{
+      "value":1897,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-6",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.450"
      }
     }
    },
@@ -12854,6 +13282,35 @@
      "style":{
       "value":["Classical Revival","Colonial Revival"],
       "source":"MHC inventory WEL.440 (“Phi Sigma Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.440"
+     },
+     "storeys":{
+      "value":1,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "main block":"low 1-storey, hipped roof (p.3)",
+       "ells":"projecting hipped-roof ells either side of a recessed entrance (p.3)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.440",
+      "readings":[
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "main block":"low 1-storey, hipped roof (p.3)",
+         "ells":"projecting hipped-roof ells either side of a recessed entrance (p.3)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.440"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1900,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-4",
       "url":"https://mhc-macris.net/#!/details?mhcid=WEL.440"
      }
     }
