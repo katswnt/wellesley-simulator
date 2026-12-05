@@ -771,6 +771,10 @@ Compared public player-eye views and the same viewpoints on main. The public bui
 
 ---
 
+## December 5 one rule for window sills
+
+**Every exterior.** A window is drawn only where its sill stands 0.15 m over the ground at both jambs (`sillClears` in `dist/landscape-kit.js`, read once at build time from the ground each building is seated on). On a slope the lowest row now exists only where the ground has fallen away; walls and storey lines are unchanged and no window was moved or shortened. The exterior checks counted 114 buried sills: Bates/Freeman/McAfee 49, Lake House 13, Jewett 13, President's House 13, Munger 6, Physical Plant 4, Butler 4 and one or two each at Clapp, Shepard, Green Hall, Weaver, Pendleton, the Stone Center, the Child Study Center and Stone-Davis, plus one bay of Pendleton West's low slot. 108 of those panes are now left out, with about 50 more that sat within 0.15 m of the grass. Butler's launch doors are doors, not windows: their bottom rail now rises to the apron where the shore is higher than 33.04 m. Shepard's two were slate wall drawn in a glass tone and are no longer counted as panes. `tests/exterior-checks.test.mjs` holds every footprint at zero. Two cases want a photograph: the Lake House drive front, where the 2006 photograph shows the round-headed row near grade, and the President's House, where the earlier note had the floor rising about 0.8 m rather than the ground-floor row going.
+
 ## Founders Hall
 
 Added as a fifteenth building. This section *was* written with matched

@@ -134,10 +134,10 @@ In order:
 - [ ] Shakespeare House: drawn about 1.5 m inside its collision outline on most sides.
 - [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
 - [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into. In the preview no sill stands in the ground: 48 low panes on the brick wings were withdrawn, none shortened, and need close photographs before what the bases really have is restored.
-- [ ] Bates, Freeman and McAfee: 49 window sills below the ground on the sloping site; drawn links or canopies without collision.
+- [ ] Bates, Freeman and McAfee: drawn links or canopies without collision. (The 49 buried sills are gone: the lowest row now stands only where the ground falls away.)
 - [x] Cheever House: repaired the enclosed rear wall and aligned nine veranda-side windows in front of it, removing steep roof-survey curtains from that wall. The 2013 assessor photo confirms the rounded outer veranda is open; the audit still counts its open perimeter as missing wall. The rear window arrangement is estimated.
 - [x] Shepard House: collision follows the two enclosed, glazed front bays in both renderers. The large offsets come from the clipped hedge in the [College photograph](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities/apartment-buildings). The paths at its ends stay open.
-- [ ] Weaver House: trim drawn inside and outside the outline; 2 window sills in the ground on the surveyed terrain (11 before); 19 walk-through rays, listed in `tests/exterior-checks.test.mjs`.
+- [ ] Weaver House: trim drawn inside and outside the outline; 19 walk-through rays, listed in `tests/exterior-checks.test.mjs`.
 - [ ] Hazard Quad halls: 1 to 8 top-row window heads on each hall have no wall behind them, down from 9 to 17 before the courtyard roof storeys (#27). Pomeroy went from 10 to 13 when the walls beside the turrets were corrected, and now reads 3.
 - [ ] Triage lower-count scripted findings against the ground views for each building.
 - [ ] Entrances: doors can be found by script on only 19 of the 72 footprints. Give every exterior one entrance table, read by both the walk-in points and the drawing code, so the rest can be checked.
@@ -296,14 +296,14 @@ Built in the December 3 work and not listed above when it was planned.
 
 Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 
-- [ ] Lake House: 13 window sills stand under the surveyed ground. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
+- [ ] Lake House: the window rule took out the drive front's round-headed row and the south end's pointed row where they stood under the surveyed ground, though the 2006 photograph shows the drive row near grade. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall, and so whether the row comes back.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
 - [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
 - [ ] Where two path surfaces overlap, which one is drawn on top can flip, near (−35, 29) and (556, −293).
 - [ ] Clouds still drift under reduced motion.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.
-- [ ] 21 buildings still stand over their published exterior-check ceilings since the surveyed ground, each listed in `sinceSurvey` in `tests/exterior-checks.test.mjs`. Among them: President's House 13 sills, Jewett 13 sills, Shepard 73 walk-through rays.
+- [ ] 21 buildings still stand over their published exterior-check ceilings since the surveyed ground, each listed in `sinceSurvey` in `tests/exterior-checks.test.mjs`. Among them: Shepard 73 walk-through rays. No building is listed for sills any more.
 - [ ] Nobody has listened to the new rain; it was tuned by measurement.
 - [ ] Seeing other live visitors: being built on `wip/visitors`, not yet on `main` or the preview.
 - [ ] Waiting on the owner: licences for the class noise survey, the sky survey and the MBTA timetable; the softball, fence, gate and court-colour assumptions; Houghton's date (1898 or 1899); Slater's wall colour; how to refit the roofs against the outline offset.

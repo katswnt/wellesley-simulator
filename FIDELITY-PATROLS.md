@@ -69,7 +69,7 @@ List a specific missing view, where to stand, what it would settle and which exi
 
 - **Tower Court complex, lower windows.** A close view showing wall and ground together would resolve how the lower windows meet the slope at Severance’s east side and lakeside return, at the east block by the drive, and at Claflin’s west corner and south side. The game now leaves those bays blank where a sill would stand in the ground. Public approaches leave the bases distant or obscured.
 
-- **Lake House, drive front and south end.** Stand on the drive facing the arched ground-floor row, with the wall base and the pavement in frame, and again at the south end. 13 sills are 0.1 to 1.5 m under the surveyed ground; the view would say whether the floor is higher or the ground dips to the wall. The 2006 Commons photograph and the College lakeside view were tried.
+- **Lake House, drive front and south end.** Stand on the drive facing the arched ground-floor row, with the wall base and the pavement in frame, and again at the south end. 13 sills stood 0.1 to 1.5 m under the surveyed ground and those windows are now left out; the view would say whether the floor is higher or the ground dips to the wall, and so whether they come back. The 2006 Commons photograph and the College lakeside view were tried.
 
 - **Munger Hall, court.** From the court floor, look south at the pavilion terraces and the foot of the wings. It would settle how the terraces are reached and where the lowest court-facing windows sit against the raised court. The College’s 2017 photograph looks the other way.
 
