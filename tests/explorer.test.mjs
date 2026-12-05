@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from '../dist/vendor/three.module.min.js';
-import {createFigure,createExplorer} from '../dist/explorer.js';
+import {createFigure,createExplorer,distinctCorners} from '../dist/explorer.js';
 import {createCycle,cycleFit} from '../dist/explorer-bike.js';
 import {defaultOutfit,skinTones} from '../dist/explorer-outfit.js';
 
@@ -165,6 +165,22 @@ test('walking soles follow a flat path, a slope, and the changes at each stair t
       }
       assert.ok(clearance>=-.012&&clearance<=.035,`foot clearance ${clearance} at z=${z}`);
     }
+  }
+  figure.dispose();
+});
+
+test('planting a boot asks the ground once per distinct corner, and skips none of them',()=>{
+  // The frame-rate check of 4 December 2026 found boot planting a quarter of the script time per frame.
+  // Fewer corners than these moved a foot by up to 20 cm on some stairs, so only exact repeats are dropped.
+  const figure=createFigure();
+  for(const shoe of figure.meshes.filter(mesh=>mesh.geometry.type==='CapsuleGeometry')){
+    const p=shoe.geometry.attributes.position,corners=distinctCorners(shoe.geometry);
+    assert.equal(p.count,198);assert.equal(corners.length,184);
+    assert.equal(distinctCorners(shoe.geometry),corners,'worked out once per shape');
+    const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(6)).join();
+    const kept=new Set(corners.map(key));
+    for(let i=0;i<p.count;i++)assert.ok(kept.has(key(i)),'corner '+i+' is checked, or its twin is');
+    assert.equal(kept.size,corners.length,'no corner twice');
   }
   figure.dispose();
 });

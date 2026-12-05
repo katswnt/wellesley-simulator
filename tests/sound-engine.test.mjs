@@ -216,3 +216,36 @@ test('bird activity is remembered independently of volume and mute',()=>{
   assert.equal(make().birdActivity,.5);
   assert.equal(readSoundSettings(fakeStore({'wellesley.birdActivity':'bird'})).birdActivity,.3);
 });
+
+test('the audio can be opened while the campus loads, and stays silent until a gesture wakes it',async()=>{
+  // Opening it on the first key press stopped the page for about 0.2 s (frame-rate check, 4 December 2026).
+  let made=0;
+  const context=fakeContext(),engine=createSoundEngine({makeContext:()=>{made++;return context;},store:fakeStore(),page:fakePage()});
+  engine.prepare();
+  assert.equal(made,1,'opened ahead of the gesture');
+  assert.deepEqual(context.calls,['suspend'],'a browser that let it run at once is asked to pause it');
+  assert.equal(engine.running,false,'nothing is played before a click, tap or key press');
+  engine.prepare();assert.equal(made,1,'and only once');
+  engine.wake();
+  assert.equal(engine.running,false,'not counted as running while the pause may still be under way');
+  await new Promise(r=>setTimeout(r));
+  assert.deepEqual(context.calls,['suspend','resume'],'the gesture resumes it');
+  assert.equal(engine.running,true);
+  assert.equal(made,1,'the gesture does not open a second one');
+});
+
+test('a browser that holds the early audio suspended is simply resumed by the gesture; sound turned off opens nothing',async()=>{
+  const held=fakeContext();held.state='suspended';
+  const engine=createSoundEngine({makeContext:()=>held,store:fakeStore(),page:fakePage()});
+  engine.prepare();
+  assert.deepEqual(held.calls,[]);assert.equal(engine.running,false);
+  held.state='running';assert.equal(engine.running,false,'a context that starts by itself does not count until a gesture');
+  held.state='suspended';
+  await engine.wake();
+  assert.equal(engine.running,true);
+  let made=0;
+  const off=createSoundEngine({makeContext:()=>{made++;return fakeContext();},store:fakeStore({'wellesley.sound':'0'}),page:fakePage()});
+  off.prepare();assert.equal(made,0,'a visitor who turned sound off gets no audio device opened');
+  const refused=createSoundEngine({makeContext:()=>{throw new Error('no audio here');},store:fakeStore(),page:fakePage()});
+  refused.prepare();assert.equal(refused.context,null,'and where there is no audio nothing breaks');
+});

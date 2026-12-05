@@ -11,6 +11,21 @@ const tau=Math.PI*2;
 const shoeY=-.418,shoeZ=.04,shoeRadius=.052,shoeLength=.11;
 const shoeReach=Math.hypot(shoeY,shoeZ),shoeAngle=Math.atan2(-shoeZ,-shoeY);
 
+// A boot's corners with repeats left out, once per shape. The capsule repeats its tip eleven times at
+// each end and its seam once per ring: 198 corners, 184 of them different.
+const cornersOf=new WeakMap();
+export function distinctCorners(geometry){
+  let list=cornersOf.get(geometry);
+  if(!list){
+    const p=geometry.attributes.position,seen=new Set();list=[];
+    for(let i=0;i<p.count;i++){
+      const key=p.getX(i).toFixed(6)+' '+p.getY(i).toFixed(6)+' '+p.getZ(i).toFixed(6);
+      if(!seen.has(key)){seen.add(key);list.push(i);}
+    }
+    cornersOf.set(geometry,list);
+  }
+  return list;
+}
 function paint(colour){return new THREE.MeshLambertMaterial({color:colour});}
 // Rounded parts: a tapered tube, a ball, and a shape turned from [radius, height] points.
 function tube(top,bottom,height){return new THREE.CylinderGeometry(top,bottom,height,12,1);}
@@ -186,11 +201,13 @@ export function createFigure(initial){
       const shoe=shoes[side],hip=limbs['hip'+side],knee=limbs['knee'+side];
       // Keep the stride’s horizontal reach. Bend the leg where its heel or
       // toe would pass below the paving, including when it straddles a curb.
-      const vertices=shoe.geometry.attributes.position;
+      // Every corner of the boot can catch a step, the top of the toe included, so none is skipped;
+      // only repeated corners are, which ask the ground the same question twice.
+      const vertices=shoe.geometry.attributes.position,corners=distinctCorners(shoe.geometry);
       let remaining=.68;
       for(let pass=0;pass<4&&remaining>.005;pass++){
         let lift=0;
-        for(let i=0;i<vertices.count;i++){
+        for(const i of corners){
           contact.fromBufferAttribute(vertices,i).applyMatrix4(shoe.matrixWorld);
           const height=footing(contact.x,contact.z,root.position.y);
           if(height<=root.position.y+.85)lift=Math.max(lift,height-contact.y);

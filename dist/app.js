@@ -332,6 +332,8 @@ async function prepareScene(){
 async function enter(resume=false,building=null,view=null){
   if(loading)return;
   startSound();
+  // Opened now, while the campus loads, so the first stride is not where the page stops to open it.
+  sound.prepare();
   // A walk begun from a control takes that control's focus with it. A link straight into the campus has none to take.
   const fromControl=Boolean(document.activeElement&&document.activeElement!==document.body);
   minimap?.clearTrail();cancelAnimationFrame(tourFrame);

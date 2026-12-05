@@ -39,7 +39,7 @@ export function readSoundSettings(store=pageStore()){
 // makeContext is called once, on the first click, tap or key press after sound is wanted,
 // because a browser only starts audio from one. store keeps the choices between visits.
 export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext??globalThis.webkitAudioContext)(),store=pageStore(),page=globalThis.document}={}){
-  let context=null,master=null,outdoors=null,birdBus=null,veil=null,awake=false,heldForHiddenPage=false,shelter=null;
+  let context=null,master=null,outdoors=null,birdBus=null,veil=null,awake=false,woken=false,pausing=null,heldForHiddenPage=false,shelter=null;
   let {volume,muted,on:enabled,birdActivity}=readSoundSettings(store);
   const birdGain=()=>enabled&&birdActivity>0?1:0;
   const level=()=>muted?0:gainFor(volume);
@@ -47,7 +47,7 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
   function unlock(){
     if(context)return context;
     context=makeContext();
-    context.addEventListener?.('statechange',()=>{if(context.state==='running')awake=true;});
+    context.addEventListener?.('statechange',()=>{if(context.state==='running'&&woken)awake=true;});
     master=context.createGain();master.gain.value=level();master.connect(context.destination);
     // Sounds of the open air pass through one gain and one low-pass filter on their way to the
     // master gain. In the open the filter sits at the top of its range, where it changes nothing.
@@ -78,10 +78,23 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
   // burst out together when it did.
   function wake(){
     if(!enabled)return;
+    woken=true;
     try{unlock();}catch{context=null;return;}
     if(page?.hidden)return;
-    if(context.state==='running'){awake=true;return;}
+    // A pause asked for by prepare() may still be under way; resuming is queued behind it.
+    if(context.state==='running'&&!pausing){awake=true;return;}
     try{return context.resume?.()?.then?.(()=>{awake=true;},()=>{});}catch{}
+  }
+  // Opening the audio device stops the page for a fifth of a second in Chrome on a Mac. Done on the first
+  // key press, that is the first stride; done here, while the campus loads, it goes unseen. The audio is
+  // held silent until wake(): a browser that lets it run at once is asked to pause it, and nothing is
+  // played into it before then.
+  function prepare(){
+    if(!enabled||context)return;
+    try{unlock();}catch{context=null;return;}
+    if(!woken&&context.state==='running')try{
+      pausing=Promise.resolve(context.suspend?.()).catch(()=>{}).finally(()=>{pausing=null;});
+    }catch{}
   }
   // The visitor's own choice, which is kept. Turning sound on is a click, so it also starts the audio.
   function setEnabled(value){
@@ -112,7 +125,7 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
     else if(heldForHiddenPage){heldForHiddenPage=false;context.resume?.();}
   }
   page?.addEventListener?.('visibilitychange',pageChanged);
-  return {unlock,wake,setEnabled,setVolume,setBirdActivity,setMuted,setShelter,
+  return {unlock,prepare,wake,setEnabled,setVolume,setBirdActivity,setMuted,setShelter,
     get birdActivity(){return birdActivity;},
     // Bird calls pass through a gain of their own, so the bird slider at zero stops them at once.
     get birdOutput(){
