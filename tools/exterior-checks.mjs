@@ -187,8 +187,10 @@ export function panes({made,shared}){
   return found.filter(w=>!found.some(v=>v!==w&&v.owner===w.owner&&v.kind===w.kind&&v.head>=w.head-.001&&v.sill<=w.sill+.001&&v.width>w.width&&
     Math.abs((w.a[0]-v.a[0])*v.uz-(w.a[2]-v.a[2])*v.ux)<.08&&Math.abs((w.a[0]+w.b[0]-v.a[0]-v.b[0])*v.ux+(w.a[2]+w.b[2]-v.a[2]-v.b[2])*v.uz)/2<v.width/2));
 }
+// A sill is buried when it lies more than 5 cm under the source ground at either jamb.
+export const sillBuried=w=>w.sill<terrain(w.a[0],w.a[2])-.05||w.sill<terrain(w.b[0],w.b[2])-.05;
 // 4. A head is bare when no wall lies within 1.2 m behind it at either end or the middle;
-// a sill is buried when it is under the ground at either jamb.
+// a sill is buried as sillBuried says.
 function windowChecks(windows,tris,shared){
   const glazed=new Set(tris.sources.filter(s=>/window|casement/i.test(s.name)||s.batch===shared.gothicWindows||s.batch===shared.roundWindows||s.batch===shared.plainWindows||s.batch===shared.doors));
   const masonry=new Set([shared.bricks,shared.stone,shared.modernWall]),out=new Map();
@@ -211,7 +213,7 @@ function windowChecks(windows,tris,shared){
     };
     const backed=s=>ways.some(k=>tris.cast(w.a[0]+w.ux*s+nx*k*.01,w.head-.04,w.a[2]+w.uz*s+nz*k*.01,nx*k,nz*k,limits.behind,skip));
     if(![.08,w.width/2,w.width-.08].every(backed)){row.headsAbove++;row.bare.push([+mx.toFixed(1),+w.head.toFixed(1),+mz.toFixed(1),w.kind]);}
-    if(w.sill<terrain(w.a[0],w.a[2])-.05||w.sill<terrain(w.b[0],w.b[2])-.05)row.sillsBelow++;
+    if(sillBuried(w))row.sillsBelow++;
   }
   return out;
 }
@@ -232,16 +234,17 @@ function doorChecks({shared,drawnBy}){
   };
 }
 
-let result;
+let result,campus;
 export function exteriorChecks(){
   if(result)return result;
-  const built=build(),tris=triangleIndex(built),rules=campusCollision(terrain);
+  const built=build(),tris=triangleIndex(built),rules=campusCollision(terrain),windows=panes(built);
+  campus={built,tris,windows};
   const audited=new Set([...academicExteriorReview,...residenceExteriorReview].map(r=>r.id)),footprints=new Map();
   for(const b of buildings){
     if(!footprints.has(b.footprint))footprints.set(b.footprint,[]);
     footprints.get(b.footprint).push(b.id);
   }
-  const glazing=windowChecks(panes(built),tris,built.shared),entrances=doorChecks(built);
+  const glazing=windowChecks(windows,tris,built.shared),entrances=doorChecks(built);
   const rows=[...footprints].map(([i,ids])=>{
     const b=geo.buildings[i],rays=collisionRays(i,rules,tris),w=glazing.get(i)||{windows:0,headsAbove:0,sillsBelow:0,kinds:{},bare:[]};
     const row={key:ids.join('+'),footprint:i,ids,name:b.name||ids[0],audited:ids.some(id=>audited.has(id)),drawnBy:[...built.drawnBy.get(i)||[]].sort(),
@@ -253,6 +256,8 @@ export function exteriorChecks(){
   }).sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
   return result={limits,rows,sources:tris.sources.map(s=>s.name),triangles:tris.total};
 }
+// The campus the checks were measured on, built once: {built, tris, windows}. tools/build-building-register.mjs reads it.
+export const exteriorCampus=()=>(exteriorChecks(),campus);
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const started=performance.now(),{rows}=exteriorChecks(),json=process.argv.indexOf('--json');
