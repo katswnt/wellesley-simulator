@@ -398,16 +398,22 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   function hall(f,i,kind,floor,top){
     if(f.len<1.6)return;
     const lake=kind==='lake',munger=kind==='munger',mungerNorth=munger&&i===mungerNorthEdge;
-    const step=lake?2.98:munger?3.28:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?4.45:4.72)));
+    // Munger (1933): the masonry and court photographs show three storeys of
+    // sash about 2.9 m apart over the court and Central Street, with bays near
+    // 3.7 m; the wings add a cut-stone storey below where the lawn falls south.
+    const step=lake?2.98:munger?2.9:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?3.7:4.72)));
     const westLake=lake&&i===lakeHouseEntry.wall,eastLake=lake&&i===lakeHouseEastWall;
-    const base=lake?40.35:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
-    for(let j=0;j<n;j++){
-      const t=(j+.5)*f.len/n;
-      for(let k=0;k<5;k++){
-        const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.68:2.06;
+    const base=lake?40.35:munger?43.29:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
+    // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
+    const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
+      .filter(t=>t>1&&t<f.len-1):Array.from({length:n},(_,j)=>(j+.5)*f.len/n);
+    if(munger&&top>floor+2)f.rect(trim,0,f.len,floor-.6,Math.min(45.75,top-1),.035,'#bdb7a8');
+    for(const t of stations){
+      for(let k=0;k<(munger?4:5);k++){
+        const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.55:2.06;
         if(y+h>f.wallTop(t,lake||munger?1.3:2.24)-.34||y+.55<floor)continue;
         if(portal&&Math.abs(t-tDoor)<3.85)continue;
-        if(mungerNorth&&(k>=3||Math.abs(t-mungerNorthStation)<mungerNorthGableHalf+.55))continue;
+        if(mungerNorth&&Math.abs(t-mungerNorthStation)<mungerNorthGableHalf+.55)continue;
         if(westLake&&k<=1&&Math.abs(t-lakeHouseEntry.center)<1.79)continue;
         if(eastLake&&Math.abs(t-lakeHouseEastStation-1.10)<4.86&&k>=1)continue;
         // On the rising drive, the east facade's first visible row is k=1.
