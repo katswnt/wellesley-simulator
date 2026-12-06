@@ -90,7 +90,6 @@ const ceilings={
 const walked='the waist-height ray follows the ground and now meets trim drawn 1 to 6 m before the wall; not looked at one by one';
 const stack='a window row placed from the ground now reaches over its surveyed wall top';
 const sinceSurvey={
-  'claflin-hall+severance-hall+tower-court':[[4,7,stack]],
   'shepard-house':[[3,73,walked]],
   'cheever-house':[[2,36,'one ray now stops 0.51 m short of the veranda roof, 1 cm over the limit'],[3,3,walked]],
   'founders-hall+green-hall':[[3,28,walked]],
