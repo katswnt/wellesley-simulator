@@ -81,7 +81,7 @@ test('Dower’s front stairs lead onto a raised porch while its side rail stops 
     if(Math.abs(parts.trim.col[i]-color.r)<1e-8&&Math.abs(parts.trim.col[i+1]-color.g)<1e-8&&Math.abs(parts.trim.col[i+2]-color.b)<1e-8)ys.push(parts.trim.pos[i+1]);
   }
   assert.ok(ys.length&&Math.abs(Math.min(...ys)-(dowerPorchBase(ground)+dowerPorch.rise+.035))<1e-6,'door leaf meets the drawn landing');
-  const side=dowerPorchPoint(t+dowerPorch.width/2,1.4);
+  const side=dowerPorchPoint(dowerPorch.to,1.4);
   assert.equal(dowerPorchBarrier(...side,walk.hAt(...side),ground),true);
   assert.equal(walk.canTraverse(...side,walk.hAt(...side)),false);
 });
