@@ -3,7 +3,7 @@
 // https://www.wellesley.edu/whitin-observatory
 // https://www.designlabarch.com/whitin-observatory
 import * as T from './vendor/three.module.min.js';
-import {Batch,seeded,lowestGround} from './landscape-kit.js';
+import {Batch,seeded,lowestGround,seatedSill} from './landscape-kit.js';
 import {whitinObservatoryFootprint} from './whitin-observatory-site.js';
 import {createWhitinWestEntry,whitinWestApron,whitinWestBands,whitinWestFace,whitinWestFoot,
   whitinWestStation,whitinWestSteps} from './whitin-west-entry.js';
@@ -247,7 +247,29 @@ function westDoor(batch,f,{base,sill,apronHeight}){
   }
 }
 
-function stoneWall(batch,f,top,bottom,index,ground,west){
+// The July 2017 west view counts five windows north of the recessed door and
+// one south of it: [station from the south corner, width, sill]. The middle
+// three are taller and share one sill band. Every head sits just under the
+// cornice, whose height the surveyed ground and the photograph agree on.
+export const whitinWestWindows=[[2.25,.98,48.31],[9.0,.86,48.61],[10.5,.84,48.19],
+  [11.75,.84,48.19],[12.95,.84,48.19],[14.65,.90,48.61]];
+export const whitinWestHead=49.98;
+// A plain opening: dark frame, an upper sash of four by two small lights and
+// one tall pane below, over a stone sill. Null when the sill rule drops it.
+function prairieSash(batch,f,t,sill,head,width,hAt){
+  const l=t-width/2,r=t+width/2;
+  const seated=seatedSill(hAt,sill,head,f.point(l,sill),f.point(r,sill));
+  if(seated===null)return null;
+  const upper=head-.56,mid=(upper+head-.05)/2;
+  f.rect(batch,l,r,seated,head,'#575a55',.06);
+  f.rect(batch,l+.05,r-.05,seated+.05,head-.05,'#2d3638',.075);
+  f.rect(batch,l+.04,r-.04,upper-.03,upper+.03,'#575a55',.085);
+  f.rect(batch,l+.05,r-.05,mid-.012,mid+.012,'#6d716b',.085);
+  for(let i=1;i<4;i++){const x=l+.05+(width-.1)*i/4;f.rect(batch,x-.012,x+.012,upper,head-.05,'#6d716b',.085);}
+  return seated;
+}
+
+function stoneWall(batch,f,top,bottom,index,ground,west,hAt){
   const len=f.n;
   const left=whitinWestStation-whitinWestSteps.half,right=whitinWestStation+whitinWestSteps.half;
   const rect=(l,r,lo,hi,color,offset)=>{
@@ -273,8 +295,8 @@ function stoneWall(batch,f,top,bottom,index,ground,west){
   // The September 2012 south panorama shows three lights in the short link
   // between the west wing and the centre block, under its lower metal roof.
   for(const [t,w] of {67:[[.7,1.0],[1.9,.62]],65:[[.6,.62]]}[index]||[])surround(batch,f,t,top-2.42,w,1.30);
-  if(len<2.45)return;
-  for(const t of [.04,len-.35])f.rect(batch,t,t+.28,Math.min(ground+.34,top-.5),top-.2,lip,.062);
+  if(len<2.45&&index!==74)return;
+  if(len>=2.45)for(const t of [.04,len-.35])f.rect(batch,t,t+.28,Math.min(ground+.34,top-.5),top-.2,lip,.062);
   if(index===72){
     const y=top-.01,m=len/2;
     batch.tri(f.point(-.12,y,.085),f.point(len+.12,y,.085),f.point(m,y+.43,.085),cream);
@@ -311,10 +333,31 @@ function stoneWall(batch,f,top,bottom,index,ground,west){
         f.point(u+.02,sill+.82,.12),f.point(u-.02,sill+.82,.12),'#58605c');
     }
   }else if(west){
-    const t=.85*len;
-    surround(batch,f,t,ground-.03,1.39,2.18,true);
-    for(const frac of [.18,.62])surround(batch,f,frac*len,top-2.50,1.12,1.53);
+    const sills=whitinWestWindows.map(([t,w,sill])=>[t,w,prairieSash(batch,f,t,sill,whitinWestHead,w,hAt)]);
+    const band=sills.filter(([,,s])=>s!==null&&s<48.3);
+    for(const [t,w,s] of sills)if(s!==null&&!band.some(b=>b[0]===t))f.rect(batch,t-w/2-.07,t+w/2+.07,s-.24,s-.18,lip,.05);
+    if(band.length)f.rect(batch,band[0][0]-band[0][1]/2-.1,band.at(-1)[0]+band.at(-1)[1]/2+.1,band[0][2]-.22,band[0][2]-.16,lip,.05);
     westDoor(batch,f,west);
+  }else if(index===66){
+    // The July 2017 view has an aluminium storefront here, in the notch
+    // beside the big dome's wing: a glazed leaf between two fixed lights,
+    // under a thin flat canopy.
+    const at=t=>{const p=f.point(t,0);return hAt(p[0],p[2]);},foot=Math.max(at(.4),at(len-.4))+.02;
+    const head=foot+2.35,l=.36,r=len-.36,w=(r-l)/3;
+    f.rect(batch,l,r,foot,head,'#4a5052',.05);
+    for(let i=0;i<3;i++){
+      const a=l+i*w+.05,b=l+(i+1)*w-.05;
+      f.rect(batch,a,b,foot+(i===1?.03:.25),head-.05,i===1?'#3a4649':'#46565b',.065);
+      if(i===1)f.rect(batch,a+.06,b-.06,foot+1.0,foot+1.05,'#a7adab',.075);
+    }
+    const lo=head+.22,out=.95;
+    batch.quad(f.point(l-.2,lo,.03),f.point(r+.2,lo,.03),f.point(r+.2,lo,out),f.point(l-.2,lo,out),'#d6d9d7');
+    f.rect(batch,l-.2,r+.2,lo-.12,lo,'#9aa1a3',out);
+  }else if(index===74){
+    // The architect's 2021 north view shows one narrow barred light high on
+    // this short return between the big dome's wing and its north wall.
+    const t=len/2,sill=seatedSill(hAt,49.0,50.1,f.point(t-.28,49.0),f.point(t+.28,49.0));
+    if(sill!==null)surround(batch,f,t,sill,.56,50.1-sill);
   }else if([71,73,75].includes(index)){
     surround(batch,f,len*.5,top-2.63,len>7?1.55:1.07,len>7?1.55:1.69);
   }else if(len>4)surround(batch,f,len*.51,top-2.58,1.05,1.49);
@@ -343,7 +386,7 @@ export function addWhitinObservatory(scene,b,hAt){
       glassWall(stone,glass,f,bottom,i>=76&&i<=78?52.40:51.14,i);
     }else{
       const top=i>=68?50.85:i===64?50.54:50.91;
-      stoneWall(stone,f,top,bottom,i,ground,i===whitinWestFace?west:null);
+      stoneWall(stone,f,top,bottom,i,ground,i===whitinWestFace?west:null,hAt);
     }
   }
   southDrumRibs(metal,hAt);

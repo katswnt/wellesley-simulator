@@ -69,7 +69,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Observatory Hill · mapped structure 308](#structure-308) | — / 1 | 3.6 / 3.85 | 0 | 0.29 | 1 | no | — |
 | [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.85 | 0 | 1.45 | 1 | no | — |
 | [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | yes: 1 Street View link | — |
-| [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 1 Street View link | — |
+| [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 2 Street View links | — |
 | [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
 | [Cedar Lodge](#cedar-lodge) | 2½ / 2 | 5.9 / 5.73 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
@@ -893,7 +893,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Stone joints, window spacing, reflection artwork and shutter positions. Not resolved by the photographs at this scale. Source: College and Commons photographs. Code: `dist/whitin-exterior.js`. [Stated](DATA-SOURCES.md#whitin-observatory).
   - Station and tread dimensions of the west entry. Visual estimates. Source: Photographs. Code: `dist/whitin-west-entry.js`.
-- **References.** Local: `_floorplans/whitin-observatory`, `_public-domain/whitin-observatory`, `whitin-observatory` (1 College, 2 Library of Congress, 5 Street View, 4 Wikimedia Commons); comparison sheet `sheets/whitin-observatory.jpg`; 14 source links in the register. Street View: [South drive, September 2012](https://www.google.com/maps/@42.2946413,-71.3025692,3a,90y,0h,98t).
+- **References.** Local: `_floorplans/whitin-observatory`, `_public-domain/whitin-observatory`, `whitin-observatory` (1 College, 2 Library of Congress, 5 Street View, 4 Wikimedia Commons); comparison sheet `sheets/whitin-observatory.jpg`; 14 source links in the register. Street View: [South drive, September 2012](https://www.google.com/maps/@42.2946413,-71.3025692,3a,90y,0h,98t) · [West lawn, July 2017](https://www.google.com/maps/@42.2949693,-71.3027934,3a,90y,90h,90t).
 
 ## Zeta Alpha House
 
