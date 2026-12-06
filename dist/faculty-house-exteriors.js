@@ -279,18 +279,40 @@ function westLodge(b,hAt,{trim,roofs,stone}){
   north.box(t-.40,t+.40,ridge+.72,ridge+.82,r-.40,r+.41,'#a7947e');
   north.box(t-.43,t+.43,ridge+1.04,ridge+1.25,r-.42,r+.42,'#8f816d');
 }
+// Cheever's north wing: the survey's wall run along the north end (edge 23)
+// is levelled to the ground returns, so its roof ran down to the lawn with no
+// wall under it. The wing's own eave (edge 22, 50.9 m) is carried round the
+// north and east ends, and roof samples within 6 m of the north wall are
+// raised to it, so the end reads as a wall under a hipped slope. A copy; the
+// shared survey object is untouched.
+export const cheeverWingEave=50.9;
+const cheeverNorth=[[183.3,1025.0],[195.6,1028.9],[193.2,1036.4]];
+export function cheeverSurvey(survey){
+  const v=Array.from(survey.v),eave=cheeverWingEave*10;
+  const [a,b,c]=cheeverNorth,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len;
+  const onSegment=(x,z,p,q)=>{const dx=q[0]-p[0],dz=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*dx+(z-p[1])*dz)/(dx*dx+dz*dz)));
+    return Math.hypot(x-p[0]-t*dx,z-p[1]-t*dz)<.3;};
+  const rim=new Set((survey.edges??[]).flat());
+  for(let i=0;i<v.length/3;i++){
+    const x=v[3*i]/10,z=v[3*i+2]/10,along=(x-a[0])*ux+(z-a[1])*uz,inside=(x-a[0])*uz-(z-a[1])*ux;
+    if(rim.has(i)&&(onSegment(x,z,a,b)||onSegment(x,z,b,c)))v[3*i+1]=eave;
+    else if(!rim.has(i)&&along>-.5&&along<len+.5&&Math.abs(inside)<6)v[3*i+1]=Math.max(v[3*i+1],eave);
+  }
+  return {...survey,v};
+}
 export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=trim}){
   const styles=new Map([[geo.buildings[16],'cheever'],[geo.buildings[181],'hallowell'],[geo.buildings[218],'horton']]);
   return b=>{
     if(b===geo.buildings[295]){westLodge(b,hAt,{trim,roofs,stone});return true;}
     const style=styles.get(b);if(!style||!b.roofSurvey)return false;
-    const p=b.poly,base=Math.min(...p.map(v=>hAt(...v)))-.37,eave=surveyEaves(b.roofSurvey),isCheever=style==='cheever';
+    const isCheever=style==='cheever',survey=isCheever?cheeverSurvey(b.roofSurvey):b.roofSurvey;
+    const p=b.poly,base=Math.min(...p.map(v=>hAt(...v)))-.37,eave=surveyEaves(survey);
     if(isCheever){
       // The rounded southern survey ring marks the veranda eave. Its outer
       // columns are open, with a separate rear wall on the chord of the arc.
       const arc=p.slice(3,18),near=(x,z)=>arc.some(q=>Math.hypot(x-q[0],z-q[1])<1.17);
-      const xyz=i=>b.roofSurvey.v.slice(3*i,3*i+3).map(n=>n/10);
-      for(const ring of b.roofSurvey.edges)for(let j=0;j<ring.length;j++){
+      const xyz=i=>survey.v.slice(3*i,3*i+3).map(n=>n/10);
+      for(const ring of survey.edges)for(let j=0;j<ring.length;j++){
         const a=xyz(ring[j]),c=xyz(ring[(j+1)%ring.length]);
         if(near((a[0]+c[0])/2,(a[2]+c[2])/2))continue;
         trim.quad([a[0],base,a[2]],[c[0],base,c[2]],c,a,'#dbddce');
@@ -304,7 +326,7 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
     // roof-coloured curtains. The 2013 photo shows a low open porch with the
     // pale house wall behind it. Remove only those steep south-end curtains;
     // retain the shallow measured porch roof and the rest of the survey.
-    let roof=b.roofSurvey;
+    let roof=survey;
     if(isCheever){
       const {v,t}=roof,kept=[];
       for(let j=0;j<t.length;j+=3){

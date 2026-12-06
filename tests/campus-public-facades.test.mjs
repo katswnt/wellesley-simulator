@@ -16,7 +16,7 @@ import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPost
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
 import {facultyExteriorReview} from '../tools/faculty-exterior-review.mjs';
-import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
+import {createFacultyHouseExteriors,cheeverSurvey,cheeverWingEave} from '../dist/faculty-house-exteriors.js';
 import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
@@ -185,6 +185,17 @@ test('verified address points stay inside the correct faculty destination and su
     else {assert.equal(review.id,'west-lodge');assert.ok(batches.roofs.pos.length>=36);}
     assert.ok(batches.trim.pos.length>120&&batches.trim.pos.every(Number.isFinite));
   }
+});
+
+test('Cheever’s north wing has a wall under its north end, at the wing’s own eave',()=>{
+  const survey=geo.buildings[16].roofSurvey,clamped=cheeverSurvey(survey),eaves=surveyEaves(clamped);
+  // The north end (edge 23) and east end (edge 24) of the wing stand at the eave of its long side.
+  for(const [x,z] of [[185,1025.5],[189.5,1027],[194,1028.4],[195,1031],[194,1034]])
+    assert.equal(+eaves(x,z,0).toFixed(1),cheeverWingEave,`${x},${z}`);
+  // Only heights change, and only upward away from the two end walls.
+  assert.equal(clamped.v.length,survey.v.length);assert.equal(clamped.t,survey.t);
+  for(let i=0;i<survey.v.length;i++)if(i%3!==1)assert.equal(clamped.v[i],survey.v[i]);
+  assert.notEqual(survey.v,clamped.v,'the shared survey is not changed');
 });
 
 test('Alumnae Hall’s front pediment matches the College lawn photograph in arcade-bay units',()=>{

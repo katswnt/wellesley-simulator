@@ -20,7 +20,7 @@ const ceilings={
   'pomeroy-hall'                            :[0,   45,   0,  1,  0,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 34,  6,  0,     0],
   'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  0,     0],
-  'cheever-house'                           :[0, 36.6,  35,  1,  0,  0,     0],
+  'cheever-house'                           :[0, 34.4,  27,  1,  0,  0,     0],
   'cazenove-hall'                           :[0, 46.2,   0,  2,  8,  0,  0.05],
   'shepard-house'                           :[0, 14.9,   0, 57,  0,  0,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2,  0,  0, 15.84],
@@ -91,7 +91,6 @@ const walked='the waist-height ray follows the ground and now meets trim drawn 1
 const stack='a window row placed from the ground now reaches over its surveyed wall top';
 const sinceSurvey={
   'shepard-house':[[3,73,walked]],
-  'cheever-house':[[2,36,'one ray now stops 0.51 m short of the veranda roof, 1 cm over the limit']],
   'founders-hall+green-hall':[[3,28,walked]],
   'weaver-house':[[3,19,walked]],
   'keohane-sports-center':[[3,16,walked]],
