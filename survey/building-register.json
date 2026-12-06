@@ -5091,7 +5091,7 @@
       "groundMin":44.55,
       "groundMax":44.73,
       "rise":0.17,
-      "wallTop":59.34,
+      "wallTop":55.4,
       "panes":59,
       "windowRows":6,
       "rowSills":[46.25,49.33,52.71,56.17,59.59,63.01],
@@ -5166,7 +5166,7 @@
    "modelled":{
     "drawnBy":["quad-exteriors","shafer-quad-door","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":57.82,"aboveGround":11.71,"low":54.6,"high":66.9,"coverage":0.65},
+    "wallTop":{"median":57.81,"aboveGround":11.7,"low":54.6,"high":66.9,"coverage":0.65},
     "eave":{"from":"surveyed roof rim","level":62.4},
     "windowRows":6,
     "lowestSill":46.25,

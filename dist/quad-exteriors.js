@@ -59,6 +59,16 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     // at 62–63 m along this edge come down; the pavilion deck stays.
     if(shafer&&x>-142&&z>-247.7&&z<-213.2)
       v[i+1]=Math.min(v[i+1],Math.min(63,courtEave+courtPitch*Math.max(0,-135.75-x))*10);
+    // North of Shafer's pavilion the deck returns reach 2.5 m past the wall
+    // through the turret centres; the panorama shows the crenellated brick wall
+    // rising straight from the wing's slate there, so the slate runs up to it.
+    if(shafer&&x>-146&&x<-133.4&&z>-213.6&&z<centers[0][1]+(centers[1][1]-centers[0][1])*(x-centers[0][0])/(centers[1][0]-centers[0][0])-.1)
+      v[i+1]=Math.min(v[i+1],630);
+    // East of it the deck returns overhang the low east range by about a metre,
+    // drawing a slate cliff where the panorama shows the pavilion's brick wall.
+    // The turret shafts hide whatever the returns do inside them.
+    if(shafer&&z>-212&&z<-199&&x<-130&&x>centers[1][0]+(centers[2][0]-centers[1][0])*(z-centers[1][1])/(centers[2][1]-centers[1][1])
+      &&v[i+1]>560)v[i+1]=551;
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
@@ -225,12 +235,24 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         if(north)for(const [y,h] of [[50.3,1.8],[54.2,3.4],[60.6,1.6],[63.9,1.55]])f.sash(mid,y,.64,h,.055);
         else for(let y=grade+.58;y<deck-1;y+=3.42)f.sash(mid,y,.68,1.58,.055);
       }
-      for(let y=grade;y<cap-2.3;y+=1.38)f.rect(trim,0,.21,y,y+.48,sand,.055);
+      if(shafer){
+        // The 2012 service-court panorama shows Shafer's shafts with stone
+        // quoins on every angle: a pale band with long and short returns.
+        // They begin above head height, clear of the walker's collision rays.
+        const top=cap-2.74,step=.46,from=Math.max(base,hAt(x,z)+1.75);
+        f.rect(trim,0,.13,from,top,sand,.055);f.rect(trim,l-.13,l,from,top,sand,.055);
+        for(let j=0,y=from;y<top-.05;j++,y+=step){
+          const left=(i+j)%2===0;
+          f.rect(trim,left?0:l-.36,left?.36:l,y,Math.min(y+step-.04,top),sand,.058);
+        }
+      }else for(let y=grade;y<cap-2.3;y+=1.38)f.rect(trim,0,.21,y,y+.48,sand,.055);
       f.rect(trim,0,l,cap-2.74,cap-2.59,sand,.04);
       trim.quad(f.at(mid-.25,cap-2.17,.065),f.at(mid,cap-1.88,.065),f.at(mid+.25,cap-2.17,.065),f.at(mid,cap-2.47,.065),sand);
     }
     dome(x,z,r,[[cap-1.72,1.02],[cap-1.5,1.03],[cap-.82,.88],[cap-.27,.53],[cap,.12],[cap+.5,.035],[cap+.77,0]],
       [sand,['#8eac9d','#80a297'],[copper,'#9bb7a6'],copper,shadow,shadow],8);
+    // A tall copper finial with a vane stands on each of Shafer's domes.
+    if(shafer)dome(x,z,1,[[cap+.7,.05],[cap+1.05,.08],[cap+1.2,.03],[cap+1.95,.015],[cap+2.05,0]],[shadow,copper,shadow,shadow],4);
   }
   // The turrets rise against rectangular, crenellated brick pavilions. The
   // northern pair have tall grouped drawing-room lights beside the quad.
