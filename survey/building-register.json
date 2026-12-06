@@ -7071,6 +7071,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100",
       "label":"Quad entrance panorama",
       "at":"EXTERIOR-NOTES.md:906"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2934504,-71.3046831,3a,30y,312h,95t",
+      "label":"east end panorama",
+      "at":"EXTERIOR-NOTES.md:906"
      }
     ]
    },
