@@ -177,11 +177,14 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       f.rect(trim,0,f.len,y,y+.010,.026,tone);
     }
     for(const t of [.05,f.len-.05])f.rect(trim,t-.048,t+.048,floor-.13,f.sidingTop-.18,.038,isFrench?'#a59982':'#e1ded0');
-    const n=Math.floor((f.len+.45)/(isFrench?3.7:2.86)),levels=kind==='dower'?3:2,step=kind==='dower'?2.54:2.85;
-    const base=kind==='homestead'?37.43:kind==='dower'?39.41:kind==='french'?44.87:46.50;
+    const n=Math.floor((f.len+.45)/(isFrench?3.7:2.86)),levels=kind==='dower'?3:2,step=kind==='dower'?2.54:kind==='casa'?2.9:2.85;
+    // Casa Cervantes (College photograph, 2017): the porch stands three risers
+    // over the walk and the front gable has one shuttered window upstairs.
+    const base=kind==='homestead'?37.43:kind==='dower'?39.41:kind==='french'?44.87:48.92;
     for(let j=0;j<n;j++){
-      const t=(j+.5)*f.len/n;
       for(let k=0;k<levels;k++){
+        const gable=kind==='casa'&&i===7&&k===1,t=gable?f.len/2:(j+.5)*f.len/n;
+        if(gable&&j)continue;
         // The Dower photo shows two rows below the side eaves. Its upper
         // floor sill sits lower than the former uniform 2.54 m spacing.
         const y=base+.78+k*step-(kind==='dower'&&i===6&&k===1?.53:0),h=isFrench?1.31:1.51,w=isFrench?1.28:.92;

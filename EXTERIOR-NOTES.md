@@ -785,6 +785,8 @@ Compared public player-eye views and the same viewpoints on main. The public bui
 
 **Lake House, north end.** The 2006 Commons photograph from the drive shows the north end with two windows a row, the lower one round-headed, its third nearest the drive plain brick, and a copper canopy over a stair at the lake corner. The game had five windows a row there; it now has two, 2 m and 8.5 m from the lake corner. The south end is behind trees in every photograph found, so its five windows a row and the two east ground-floor windows the sill rule drops (where Sanborn marks two storeys and a basement) are left as they were. The lake front's ground row uses the pointed texture where the College's photograph shows round arches, and the dormers are not drawn. [Commons photograph](https://commons.wikimedia.org/wiki/File:Wellesley_College_Lake_House.jpg)
 
+**Casa Cervantes.** The College's 2017 front photograph shows a two-storey house whose porch stands three risers over the walk. The game set its floors 1.9 m too low, so the ground-floor row lay under the lawn and the only row drawn sat 1.7 m up, between the two storeys. The rows now stand at 49.7 and 52.6 m: the ground floor on every wall and the upper floor where the surveyed wall is tall enough. The survey makes the front a one-sided slope rather than the photographed centred cross-gable, so its single upper window is still missing. [College front photograph](https://www.wellesley.edu/ajax/campus-map/drawer/casa-cervantes)
+
 ## Founders Hall
 
 Added as a fifteenth building. This section *was* written with matched
