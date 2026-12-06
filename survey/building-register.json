@@ -11206,6 +11206,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
       "at":"EXTERIOR-NOTES.md:734"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2949091,-71.2996&heading=88&pitch=3&fov=45",
+      "label":"Street View, west, September 2012",
+      "at":"EXTERIOR-NOTES.md:906"
      }
     ]
    },
@@ -12527,7 +12532,13 @@
       "https://www.wellesley.edu/w100/acorns"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2910326,-71.3064962&heading=205&pitch=8&fov=90",
+      "label":"Street View, north-east, September 2012",
+      "at":"EXTERIOR-NOTES.md:908"
+     }
+    ]
    },
    "disagreements":[]
   },
