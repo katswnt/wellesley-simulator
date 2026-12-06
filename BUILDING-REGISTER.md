@@ -15,7 +15,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 3 Street View links | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
-| [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 2 Street View links | eave |
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 1 Street View link | storeys |
@@ -36,6 +35,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 1 Street View link | — |
+| [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.71 | 0 | 4 | 6 | yes: 3 folders, 2 Street View links | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
@@ -630,10 +630,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Shafer Hall
 
-<a id="shafer-hall"></a>Footprint 41 (“Shafer Hall” on the map). Drawn by `quad-court-bays`, `quad-exteriors`, `shafer-quad-door`, `survey-roof`; bespoke.
+<a id="shafer-hall"></a>Footprint 41 (“Shafer Hall” on the map). Drawn by `quad-exteriors`, `shafer-quad-door`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13 m. Surveyed roof up to 22.89 m, its rim at 16.29 m. Ground 44.55 to 49.23 m under the outline; the steepest wall (47.5 m) climbs 4 m.
-- **Modelled.** Walls top out at 15.29 m (8.49 to 20.79 m), over 65% of the outline. Eave: surveyed roof rim. 198 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.21 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.71 m (8.49 to 20.79 m), over 65% of the outline. Eave: surveyed roof rim. 225 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.21 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1909, makers Olmsted, Frederick Law Jr.; Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.456)). storeys 4 over a basement; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)). built 1909 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Route width and threshold coordinates of the main Quad door. Aligned with the photographed bay using the 2025 aerial. Source: College housing photograph; 2025 MassGIS aerial. Code: `dist/shafer-quad-door.js`. [Stated](EXTERIOR-NOTES.md#hazard-quadrangle).
@@ -642,8 +642,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Roof depth of the canted bay between the turrets and the end of the low brick edge. Read from ground photographs and the College plan. Source: College photographs; 2018 College plan, p. 162. Code: `dist/quad-court-bays.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
   - Placement of the carved name cartouche over the recessed leaf. Approximate in the supplied photographs. Source: Owner’s confirmation; photographs. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/shafer-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 23 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38).
-- **Disagreements.** walls top out 2.3 m over the LiDAR eave (15.29 m against 13 m over the ground; the surveyed roof rim is at 16.29 m).
+- **References.** Local: `_floorplans/shafer-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 23 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t).
 
 ## Shakespeare Society House
 

@@ -54,6 +54,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     // along this edge mix tree crowns (to 66 m) with low hits (55 m).
     if(cazenove&&x<-219.5&&z>-289&&z<-254)
       v[i+1]=Math.min(63,courtEave+courtPitch*Math.max(0,x+225.9+.8*(-254.3-z)/35.6))*10;
+    // Shafer's east wing face, from the 2012 panorama in the service court: the
+    // court eave and pitch, with slate between shaped gables. The flat returns
+    // at 62–63 m along this edge come down; the pavilion deck stays.
+    if(shafer&&x>-142&&z>-247.7&&z<-213.2)
+      v[i+1]=Math.min(v[i+1],Math.min(63,courtEave+courtPitch*Math.max(0,-135.75-x))*10);
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
@@ -178,6 +183,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     if(beebe&&x< -229&&z< -208){beebeWest(f,l);continue;}
     if(pomeroy&&Math.abs(x+143.35)<.6&&z>-294&&z<-258){pomeroyEast(f,l);continue;}
     if(cazenove&&Math.abs(x+226.3)<.6&&z>-290&&z<-254){cazenoveWest(f,l);continue;}
+    if(shafer&&Math.abs(x+135.75)<.6&&z<-213){shaferEast(f,l);continue;}
+    if(shafer&&Math.abs(z+212.2)<.3&&x>-136){shaferRangeNorth(f,l);continue;}
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
@@ -187,6 +194,12 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       // the turret shafts, so a pane there would hang past its wall.
       if((u-facadeX)*front>-.75||centers.some(([cx,cz])=>Math.hypot(u-cx,w-cz)<2.85))continue;
       const head=heightAt(u,w,60);
+      // Shafer's low east range stands on the service court, three storeys
+      // below the court grade (2012 panorama); its unseen faces repeat them.
+      if(shafer&&u>-136&&w>-212.6){
+        for(const y of [grade+.65-floorStep+.1,grade+.65,grade+.65+floorStep])f.sash(t,y,1.0,1.55);
+        continue;
+      }
       for(let y=grade+.68;y+1.72<head-.25;y+=3.42)f.sash(t,y,1.10,1.65);
     }
   }
@@ -385,6 +398,59 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     for(const k of [0,1,2,3])f.sash(at(30.8),level(k),.85,1.65,.09);
     for(const k of [0,1,2])f.sash(at(34.4),level(k),.95,1.65,.09);
     for(const t of [13.3,25.8,33.0])hippedDormer(f,at(t));
+  }
+  // Shafer's east wing face, counted in the September 2012 panorama from the
+  // service court. Next to the turret: a basement storey of arched lights where
+  // the court falls away, a broad leaded window, single sash and a hipped
+  // dormer. Then four shaped gables, back to back with those on the court face,
+  // with pairs on every storey; arched basement lights, a narrow light, a
+  // double door at the loading dock and wide two-light windows below them.
+  // Stations are the campus z of each opening; the outline runs north to south.
+  function shaferEast(f,l){
+    const level=k=>grade+.65+k*floorStep,at=z=>z+247.6,low=level(-1)+.1;
+    f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
+    const bay=at(-214.1);
+    for(const k of [1,2])f.sash(bay,level(k),.95,1.65,.09);
+    hippedDormer(f,bay);
+    f.sash(bay,level(0),2.2,2.0,.09);
+    for(const u of [-.55,0,.55])f.rect(trim,bay+u-.035,bay+u+.035,level(0),level(0)+2.0,sill,.13);
+    f.rect(trim,bay-1.1,bay+1.1,level(0)+1.45,level(0)+1.51,sill,.13);
+    f.rect(trim,bay-1.2,bay+1.2,level(0)+2.08,level(0)+2.2,sand,.10);
+    for(const g of [-219.1,-226.1,-233.4,-240.8]){
+      shapedGable(f,at(g),{half:1.75,pair:.85,width:.9,height:1.65,floors:[3],depth:.09});
+      for(const k of [0,1,2])for(const u of [-1.1,1.1])f.sash(at(g)+u,level(k),.95,1.65,.09);
+    }
+    // The basement lights carry brick arches; the wide ones have a mullion.
+    for(const [z,w] of [[-213.4,.8],[-215.0,.8],[-217.6,.85],[-223.7,1.4],[-227.2,.85],[-229.1,.8],[-232.8,1.4],[-235.9,1.4]]){
+      const t=at(z),[u,,v]=f.at(t,0);
+      if(!sillClears(hAt,f.at(t-w/2,low),f.at(t+w/2,low)))continue;
+      f.sash(t,low,w,1.35,.09);
+      if(w>1)f.rect(trim,t-.04,t+.04,low,low+1.35,sill,.13);
+      f.rect(bricks,t-w/2-.12,t+w/2+.12,low+1.43,low+1.68,'#7f4f43',.05);
+    }
+    f.sash(at(-219.2),low+.35,.42,.95,.09);
+    const door=at(-221.1),sillY=Math.max(low-.15,hAt(...f.at(door,0,1.2).filter((_,i)=>i!==1))+.05);
+    f.rect(trim,door-.86,door+.86,sillY,sillY+2.5,sand,.07);
+    f.rect(trim,door-.75,door+.75,sillY,sillY+2.3,'#2e6a47',.11);
+    f.rect(trim,door-.02,door+.02,sillY,sillY+2.3,'#24563a',.12);
+    f.rect(bricks,door-.95,door+.95,sillY+2.5,sillY+2.78,'#7f4f43',.05);
+  }
+  // The north face of Shafer's low east range, seen obliquely in the same
+  // panorama: three storeys under a flat roof, six openings a storey with
+  // arched heads on the two middle ones, and a green door near the east end.
+  // The fire escape is not drawn. Stations run east from the turret, approximate.
+  function shaferRangeNorth(f,l){
+    const level=k=>grade+.65+k*floorStep;
+    // The turret covers the first 3.8 m of this face.
+    for(const t of [4.4,5.5,7.6,10.4,13.6,16.8])for(const k of [0,1]){
+      if(t===13.6&&k===0){f.sash(t,level(k),1.4,1.55,.09);continue;}
+      f.sash(t,level(k),t<6?.6:.95,1.55,.09);
+      if(t===7.6||t===10.4)f.rect(bricks,t-.6,t+.6,level(k)+1.63,level(k)+1.85,'#7f4f43',.05);
+    }
+    for(const t of [7.6,15.4])f.sash(t,level(-1)+.1,.95,1.55,.09);
+    const ground=hAt(...f.at(13.6,0,1.2).filter((_,i)=>i!==1));
+    f.rect(trim,13.6-.8,13.6+.8,ground+.05,ground+2.45,sand,.07);
+    f.rect(trim,13.6-.68,13.6+.68,ground+.05,ground+2.3,'#2e6a47',.11);
   }
   if(!north){
     // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey

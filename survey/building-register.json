@@ -113,7 +113,7 @@
      {
       "url":"https://www.google.com/maps/@42.2937111,-71.3012776,3a,90y,270h,93t",
       "label":"East path, March 2020",
-      "at":"EXTERIOR-NOTES.md:920"
+      "at":"EXTERIOR-NOTES.md:922"
      }
     ]
    },
@@ -1518,12 +1518,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60",
       "label":"North approach",
-      "at":"EXTERIOR-NOTES.md:742"
+      "at":"EXTERIOR-NOTES.md:744"
      },
      {
       "url":"https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t",
       "label":"Claflin west, Street View",
-      "at":"EXTERIOR-NOTES.md:800"
+      "at":"EXTERIOR-NOTES.md:802"
      }
     ]
    },
@@ -2847,7 +2847,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:730"
      }
     ]
    },
@@ -2939,12 +2939,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60",
       "label":"North drive panorama",
-      "at":"EXTERIOR-NOTES.md:904"
+      "at":"EXTERIOR-NOTES.md:906"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
       "label":"loading dock panorama",
-      "at":"EXTERIOR-NOTES.md:904"
+      "at":"EXTERIOR-NOTES.md:906"
      }
     ]
    },
@@ -3862,7 +3862,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.295632,-71.308611&heading=85&pitch=10",
       "label":"West-drive panorama, July 2017",
-      "at":"EXTERIOR-NOTES.md:677"
+      "at":"EXTERIOR-NOTES.md:679"
      }
     ]
    },
@@ -4245,12 +4245,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90",
       "label":"Ramp from campus",
-      "at":"EXTERIOR-NOTES.md:750"
+      "at":"EXTERIOR-NOTES.md:752"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90",
       "label":"Portico from the drive",
-      "at":"EXTERIOR-NOTES.md:750"
+      "at":"EXTERIOR-NOTES.md:752"
      }
     ]
    },
@@ -4611,12 +4611,12 @@
      {
       "url":"https://www.google.com/maps/@42.294535,-71.3095864,3a,90y,91h,98t",
       "label":"West lawn panorama",
-      "at":"EXTERIOR-NOTES.md:916"
+      "at":"EXTERIOR-NOTES.md:918"
      },
      {
       "url":"https://www.google.com/maps/@42.294309,-71.3095189,3a,90y,66h,98t",
       "label":"south-west panorama",
-      "at":"EXTERIOR-NOTES.md:916"
+      "at":"EXTERIOR-NOTES.md:918"
      }
     ]
    },
@@ -4823,7 +4823,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
       "label":"East side Street View",
-      "at":"EXTERIOR-NOTES.md:950"
+      "at":"EXTERIOR-NOTES.md:952"
      }
     ]
    },
@@ -5092,9 +5092,9 @@
       "groundMax":44.73,
       "rise":0.17,
       "wallTop":59.34,
-      "panes":56,
-      "windowRows":5,
-      "rowSills":[49.34,52.76,56.17,59.59,63.01],
+      "panes":59,
+      "windowRows":6,
+      "rowSills":[46.25,49.33,52.71,56.17,59.59,63.01],
       "buriedSills":0
      },
      {
@@ -5116,7 +5116,7 @@
       "groundMin":48.45,
       "groundMax":49.23,
       "rise":0.78,
-      "wallTop":61.17,
+      "wallTop":60.52,
       "panes":6,
       "windowRows":3,
       "rowSills":[49.4,52.82,56.24],
@@ -5129,10 +5129,10 @@
       "groundMin":45.26,
       "groundMax":48.41,
       "rise":3.15,
-      "wallTop":62.4,
-      "panes":42,
-      "windowRows":5,
-      "rowSills":[49.39,52.81,56.23,59.65,63.05],
+      "wallTop":57.92,
+      "panes":53,
+      "windowRows":6,
+      "rowSills":[46.3,49.37,52.63,55.88,59.05,63.05],
       "buriedSills":0
      },
      {
@@ -5143,9 +5143,9 @@
       "groundMax":45.3,
       "rise":0.11,
       "wallTop":54.6,
-      "panes":23,
-      "windowRows":5,
-      "rowSills":[49.35,52.74,56.16,59.58,63],
+      "panes":34,
+      "windowRows":6,
+      "rowSills":[46.25,49.35,52.65,56.16,59.58,63],
       "buriedSills":0
      },
      {
@@ -5156,22 +5156,22 @@
       "groundMax":45.19,
       "rise":0.63,
       "wallTop":54.9,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[49.4,52.82],
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[46.25,49.37,52.59],
       "buriedSills":0
      }
     ]
    },
    "modelled":{
-    "drawnBy":["quad-court-bays","quad-exteriors","shafer-quad-door","survey-roof"],
+    "drawnBy":["quad-exteriors","shafer-quad-door","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":61.4,"aboveGround":15.29,"low":54.6,"high":66.9,"coverage":0.65},
+    "wallTop":{"median":57.82,"aboveGround":11.71,"low":54.6,"high":66.9,"coverage":0.65},
     "eave":{"from":"surveyed roof rim","level":62.4},
-    "windowRows":5,
-    "lowestSill":48.78,
+    "windowRows":6,
+    "lowestSill":46.25,
     "sillNearestGround":{"level":48.78,"aboveGround":0.21},
-    "panes":198,
+    "panes":225,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5309,15 +5309,15 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
       "label":"March 2022 road panorama",
       "at":"EXTERIOR-NOTES.md:632"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t",
+      "label":"Service-court panorama, September 2012",
+      "at":"EXTERIOR-NOTES.md:675"
      }
     ]
    },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.3 m over the LiDAR eave (15.29 m against 13 m over the ground; the surveyed roof rim is at 16.29 m)"
-    }
-   ]
+   "disagreements":[]
   },
   {
    "key":"pomeroy-hall",
@@ -5630,7 +5630,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=bXOzbk_Fvq2yDh2WO0YRag&heading=265&pitch=12",
       "label":"Service-drive panorama, July 2017",
-      "at":"EXTERIOR-NOTES.md:675"
+      "at":"EXTERIOR-NOTES.md:677"
      }
     ]
    },
@@ -5922,17 +5922,17 @@
      {
       "url":"https://www.google.com/maps/@42.2911447,-71.3060443,3a,60y,323h,102t",
       "label":"South-east panorama",
-      "at":"EXTERIOR-NOTES.md:912"
+      "at":"EXTERIOR-NOTES.md:914"
      },
      {
       "url":"https://www.google.com/maps/@42.2910991,-71.3068737,3a,60y,39h,102t",
       "label":"south-west panorama",
-      "at":"EXTERIOR-NOTES.md:912"
+      "at":"EXTERIOR-NOTES.md:914"
      },
      {
       "url":"https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t",
       "label":"West end panorama",
-      "at":"EXTERIOR-NOTES.md:912"
+      "at":"EXTERIOR-NOTES.md:914"
      }
     ]
    },
@@ -6614,7 +6614,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2925975,-71.3007653&heading=178&pitch=12",
       "label":"College drive panorama",
-      "at":"EXTERIOR-NOTES.md:806"
+      "at":"EXTERIOR-NOTES.md:808"
      }
     ]
    },
@@ -7060,7 +7060,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100",
       "label":"Quad entrance panorama",
-      "at":"EXTERIOR-NOTES.md:902"
+      "at":"EXTERIOR-NOTES.md:904"
      }
     ]
    },
@@ -7317,7 +7317,7 @@
      {
       "url":"https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t",
       "label":"East lawn panorama",
-      "at":"EXTERIOR-NOTES.md:906"
+      "at":"EXTERIOR-NOTES.md:908"
      }
     ]
    },
@@ -8203,7 +8203,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90",
       "label":"Street View, September 2012",
-      "at":"EXTERIOR-NOTES.md:695"
+      "at":"EXTERIOR-NOTES.md:697"
      }
     ]
    },
@@ -8460,7 +8460,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:932"
+      "at":"EXTERIOR-NOTES.md:934"
      }
     ]
    },
@@ -8611,12 +8611,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=SJHN31w4srXWIiwGAKA0Jg&heading=280&pitch=0&fov=90",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:746"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=wPW0WdgXu9MdYiSjAjdUCQ&heading=85&pitch=0&fov=90",
       "label":"Campus approach, July 2017",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:746"
      }
     ]
    },
@@ -8924,12 +8924,12 @@
      {
       "url":"https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t",
       "label":"South lawn panorama",
-      "at":"EXTERIOR-NOTES.md:910"
+      "at":"EXTERIOR-NOTES.md:912"
      },
      {
       "url":"https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t",
       "label":"west gable panorama",
-      "at":"EXTERIOR-NOTES.md:910"
+      "at":"EXTERIOR-NOTES.md:912"
      }
     ]
    },
@@ -9082,7 +9082,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
-      "at":"EXTERIOR-NOTES.md:764"
+      "at":"EXTERIOR-NOTES.md:766"
      }
     ]
    },
@@ -9237,7 +9237,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=l3Bb43OqGJ5UM4ZpSp8fbA&heading=155&pitch=0&fov=62",
       "label":"Drive from Washington Street",
-      "at":"EXTERIOR-NOTES.md:774"
+      "at":"EXTERIOR-NOTES.md:776"
      }
     ]
    },
@@ -9872,7 +9872,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45",
       "label":"Washington Street Street View",
-      "at":"EXTERIOR-NOTES.md:960"
+      "at":"EXTERIOR-NOTES.md:962"
      }
     ]
    },
@@ -10166,17 +10166,17 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:926"
+      "at":"EXTERIOR-NOTES.md:928"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2911157,-71.3056393&heading=120&pitch=8&fov=90",
       "label":"Street View, west, September 2012",
-      "at":"EXTERIOR-NOTES.md:928"
+      "at":"EXTERIOR-NOTES.md:930"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907855,-71.3057415&heading=35&pitch=6&fov=90",
       "label":"Street View, south-west, September 2012",
-      "at":"EXTERIOR-NOTES.md:928"
+      "at":"EXTERIOR-NOTES.md:930"
      }
     ]
    },
@@ -10354,12 +10354,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:738"
+      "at":"EXTERIOR-NOTES.md:740"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:938"
+      "at":"EXTERIOR-NOTES.md:940"
      }
     ]
    },
@@ -10462,12 +10462,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:756"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
       "label":"Street View, March 2025",
-      "at":"EXTERIOR-NOTES.md:940"
+      "at":"EXTERIOR-NOTES.md:942"
      }
     ]
    },
@@ -10531,7 +10531,7 @@
      {
       "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:918"
+      "at":"EXTERIOR-NOTES.md:920"
      }
     ]
    },
@@ -10588,7 +10588,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:766"
+      "at":"EXTERIOR-NOTES.md:768"
      }
     ]
    },
@@ -11028,12 +11028,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:732"
+      "at":"EXTERIOR-NOTES.md:734"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
       "label":"Street View, July 2022",
-      "at":"EXTERIOR-NOTES.md:934"
+      "at":"EXTERIOR-NOTES.md:936"
      }
     ]
    },
@@ -11412,7 +11412,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfrl4QADLnc&heading=178&pitch=6",
       "label":"North approach panorama",
-      "at":"EXTERIOR-NOTES.md:768"
+      "at":"EXTERIOR-NOTES.md:770"
      }
     ]
    },
@@ -12146,12 +12146,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:740"
+      "at":"EXTERIOR-NOTES.md:742"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2949091,-71.2996&heading=88&pitch=3&fov=45",
       "label":"Street View, west, September 2012",
-      "at":"EXTERIOR-NOTES.md:942"
+      "at":"EXTERIOR-NOTES.md:944"
      }
     ]
    },
@@ -13103,7 +13103,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2910326,-71.3064962&heading=205&pitch=8&fov=90",
       "label":"Street View, north-east, September 2012",
-      "at":"EXTERIOR-NOTES.md:944"
+      "at":"EXTERIOR-NOTES.md:946"
      }
     ]
    },
@@ -13418,12 +13418,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:732"
      },
      {
       "url":"https://www.google.com/maps/@42.2918996,-71.3043177,3a,45y,200h,90t",
       "label":"North entrance walk panorama",
-      "at":"EXTERIOR-NOTES.md:908"
+      "at":"EXTERIOR-NOTES.md:910"
      }
     ]
    },
@@ -13670,7 +13670,7 @@
      {
       "url":"https://www.google.com/maps/@42.2862614,-71.3029452,3a,90y,60h,95t",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:748"
+      "at":"EXTERIOR-NOTES.md:750"
      }
     ]
    },
@@ -14440,7 +14440,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2914762,-71.3030235&heading=180&pitch=8",
       "label":"College Road panorama",
-      "at":"EXTERIOR-NOTES.md:810"
+      "at":"EXTERIOR-NOTES.md:812"
      }
     ]
    },
@@ -14649,12 +14649,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:756"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
       "label":"Street View, March 2025",
-      "at":"EXTERIOR-NOTES.md:940"
+      "at":"EXTERIOR-NOTES.md:942"
      }
     ]
    },
@@ -14929,7 +14929,7 @@
      {
       "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:918"
+      "at":"EXTERIOR-NOTES.md:920"
      }
     ]
    },
@@ -15092,7 +15092,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.290558,-71.3070854&heading=71",
       "label":"Front Street View",
-      "at":"EXTERIOR-NOTES.md:952"
+      "at":"EXTERIOR-NOTES.md:954"
      }
     ]
    },
@@ -15161,7 +15161,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:766"
+      "at":"EXTERIOR-NOTES.md:768"
      }
     ]
    },
@@ -15908,12 +15908,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90",
       "label":"Campus path panorama",
-      "at":"EXTERIOR-NOTES.md:772"
+      "at":"EXTERIOR-NOTES.md:774"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2958847,-71.3130625&heading=167",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:970"
+      "at":"EXTERIOR-NOTES.md:972"
      }
     ]
    },
