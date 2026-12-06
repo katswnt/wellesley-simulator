@@ -179,25 +179,26 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
         trim.quad(tip(t,A-.22),tip(r,B-.22),tip(r,B),tip(t,A),bronze);
       }
     }
-    // The west dining bay steps out obliquely, with a glazed short return
-    // and a sloping opaque underside. Keep it above pedestrian clearance.
-    // The August 2020 west lawn panorama shows a single projecting glazed box, on the
-    // middle front under the fold.
+    // The August 2020 west lawn panorama shows a single projecting glazed box on the
+    // middle front under the fold: rectangular, glass on its front and both sides,
+    // standing a metre out of the lower box on a dark base band, with a bronze cap.
     const bayEdge=i===22;
     function windowBand(start,end,lo,hi,depth){
       if(!bayEdge){f.glass(start,end,lo,hi,depth,true,west);return;}
-      const left=start+(end-start)*.12,right=start+(end-start)*.88;
-      f.glass(start,left,lo,hi,depth,true,true);
-      f.glass(right,end,lo,hi,depth,true,true);
-      const a=f.at(left,lo,depth),b=f.at(right,lo,depth+1.57),c=f.at(right,lo,depth);
-      f.panel(modernWall,left,right,lo,hi,depth-1.1,interior[0]);
-      for(const [p,q] of [[a,b],[b,c]]){
-        const dx=q[0]-p[0],dz=q[2]-p[2],length=Math.hypot(dx,dz);
-        const bay=facade({a:[p[0],p[2]],ux:dx/length,uz:dz/length,l:length,samples:[[0,hi],[length,hi]]},i);
-        bay.glass(0,length,lo,hi,0,true,true,false);
+      const out=1.0,front=depth+out;
+      f.panel(modernWall,start,end,lo,hi,depth-1.1,interior[0]);
+      f.glass(start,end,lo,hi,front,true,true,false);
+      for(const t of [start,end]){
+        const p=f.at(t,lo,depth),q=f.at(t,lo,front),dx=q[0]-p[0],dz=q[2]-p[2],length=Math.hypot(dx,dz);
+        const side=facade({a:[p[0],p[2]],ux:dx/length,uz:dz/length,l:length,samples:[[0,hi+.2],[length,hi+.2]]},i);
+        side.glass(0,length,lo,hi,0,true,true,false);
+        side.panel(skin,0,length,lo-.32,lo,0,'#4a3d38');
+        side.panel(skin,0,length,hi,hi+.16,0,bronze);
       }
-      trim.tri(a,b,[c[0],lo-.44,c[2]],soffit);
-      trim.tri([a[0],hi,a[2]],[b[0],hi,b[2]],[c[0],hi,c[2]],oxide);
+      f.panel(skin,start,end,lo-.32,lo,front,'#4a3d38');
+      f.panel(skin,start,end,hi,hi+.16,front,bronze);
+      trim.quad(f.at(start,lo-.32,depth),f.at(end,lo-.32,depth),f.at(end,lo-.32,front),f.at(start,lo-.32,front),'#3f3531');
+      trim.quad(f.at(start,hi+.16,depth),f.at(end,hi+.16,depth),f.at(end,hi+.16,front),f.at(start,hi+.16,front),bronze);
     }
     // Above the undercroft the west front is two brick boxes with separate
     // openings, not glass bands (west lawn, August 2020; south-west, July

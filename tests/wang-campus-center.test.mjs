@@ -193,6 +193,9 @@ test('the west boxes overhang the undercroft and each other, with openings punch
   near(depth(22,4.8,50.5),1.25,'upper box brick');
   near(depth(22,4.8,55.6),1.25,'upper box under the fold');
   assert.ok(depth(22,4.8,50.5)-depth(22,10.2,44.2)>.6,'the upper box overhangs the lower');
+  // The projecting glazed box is rectangular: its front stands square a metre out of the lower box.
+  for(const t of [2,5.5,9])near(depth(22,t,46),1.40,'projecting glazed box front at '+t);
+  near(depth(22,5.5,44.0),.45,'brick under the glazed box');
   // The ground storey stands on the line the walker stops at, under both boxes.
   near(depth(22,6,40),-wangSetback(22),'dark base wall');
   near(depth(24,7,40),-wangOpenDepth,'the undercroft runs back to its inner wall');
