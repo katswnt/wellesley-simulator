@@ -22,7 +22,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 6 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
-| [Cheever House](#cheever-house) | 3½ / 3 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
+| [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
 | [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 2 Street View links | storeys |
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
@@ -224,7 +224,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="cheever-house"></a>Footprint 16. Drawn by `campus-house-exteriors`, `faculty-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 9.4 m. Surveyed roof up to 14.09 m, its rim at 5.99 m. Ground 45.02 to 45.43 m under the outline; the steepest wall (17.65 m) climbs 0.33 m.
-- **Modelled.** Walls top out at 8.63 m (-0.01 to 11.19 m), over 91% of the outline. Eave: surveyed roof rim. 63 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.63 m (-0.01 to 11.19 m), over 91% of the outline. Eave: surveyed roof rim. 73 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1871, makers Shaw and Hunnewell, style Colonial Revival (MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.135)). storeys 3½ (MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10) [record](https://mhc-macris.net/#!/details?mhcid=WEL.135)). built 1894 by the inventory form (MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 [record](https://mhc-macris.net/#!/details?mhcid=WEL.135)).
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.

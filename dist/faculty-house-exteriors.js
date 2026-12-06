@@ -93,17 +93,43 @@ function cheever(f,i,y,top){
   const t=f.len*.50,w=6.7,floor=y+.18,headPorch=floor+3.13;
   f.quad([[-.16,y+9.70,.19],[f.len+.16,y+9.70,.19],[f.len-2.0,y+11.67,-3.84],[2.0,y+11.67,-3.84]],'#8c8073');
   f.box(-.19,f.len+.19,y+9.53,y+9.73,-.10,.24,whitewash);
-  for(const dx of [-5.55,5.55]){
-    for(const h of [floor+.70,floor+4.11]){
-      sash(f,t+dx,h,1.17,1.89,.09,white,2,4);
-      for(const a of [-1,1])f.rect(t+dx+a*.85-.17,t+dx+a*.85+.17,h,h+1.91,.117,'#586456');
+  // The 1978 inventory photograph and the 2015 drive photograph: three bays
+  // between four full-height pilasters; two shuttered windows a side bay on
+  // the ground storey, one capped window a side bay above, a Palladian window
+  // over the porch, and two short windows a bay under the cornice, each pair
+  // framed by three shutters.
+  const shutters='#586456',bay=6.4;
+  for(const dx of [-9.25,-3.5,3.5,9.25]){
+    f.box(t+dx-.19,t+dx+.19,floor-.12,y+9.42,.02,.15,whitewash);
+    f.box(t+dx-.26,t+dx+.26,y+9.08,y+9.42,.02,.19,whitewash);
+  }
+  for(const side of [-1,1]){
+    for(const k of [-1.38,1.38]){
+      const at=t+side*bay+k;
+      sash(f,at,floor+.70,1.05,1.89,.09,white,2,4);
+      for(const a of [-1,1])f.rect(at+a*.78-.16,at+a*.78+.16,floor+.70,floor+2.61,.117,shutters);
+      f.box(at-.68,at+.68,floor+2.68,floor+2.84,.02,.17,whitewash);
     }
+    const up=t+side*bay;
+    sash(f,up,floor+4.11,1.17,1.89,.09,white,2,4);
+    for(const a of [-1,1])f.rect(up+a*.85-.17,up+a*.85+.17,floor+4.11,floor+6.02,.117,shutters);
+    f.box(up-.80,up+.80,floor+6.10,floor+6.30,.02,.20,whitewash);
   }
-  for(const dx of [-5.07,0,5.07]){
-    sash(f,t+dx,floor+7.70,1.75,1.16,.094,white,3,2);
-    for(const k of [-1,1])f.rect(t+dx+k*1.11-.15,t+dx+k*1.11+.15,floor+7.70,floor+8.86,.120,'#596456');
+  for(const dx of [-bay,0,bay]){
+    for(const k of [-1,1])sash(f,t+dx+k*.98,floor+7.70,.88,1.16,.094,white,2,2);
+    for(const k of [-1.96,0,1.96])f.rect(t+dx+k-.15,t+dx+k+.15,floor+7.70,floor+8.86,.120,shutters);
   }
-  sash(f,t,floor+3.66,1.56,1.83,.095,white,3,4);fanlight(f,t,floor+5.53,.79,.11,white);
+  sash(f,t,floor+3.66,1.30,1.83,.095,white,3,4);fanlight(f,t,floor+5.49,.65,.11,white);
+  for(const k of [-1,1])sash(f,t+k*1.10,floor+3.70,.50,1.62,.095,white,1,4);
+  f.box(t-1.45,t+1.45,floor+3.50,floor+3.62,.02,.17,whitewash);
+  // One centred dormer of three lights on the front slope.
+  {
+    const lo=y+9.55,top=y+10.78,face=-.62,back=-2.55,peak=[t,y+11.42,-1.55];
+    f.box(t-.98,t+.98,lo,top,back,face,whitewash);
+    for(const k of [-.58,0,.58])sash(f,t+k,y+9.86,.46,.72,face+.02,white,2,2);
+    const e=[[t-1.08,top,face+.10],[t+1.08,top,face+.10],[t+1.08,top,back],[t-1.08,top,back]];
+    f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
+  }
   f.box(t-w/2,t+w/2,headPorch-.18,headPorch+.075,-.015,2.38,whitewash);
   for(const d of [.45,2.10])for(const dx of [-2.81,2.81])column(f,t+dx,d,floor,headPorch-.13,.159,white);
   entranceDoor(f,t,floor,1.45,2.27,.13,white,'#53574b',true);
@@ -117,9 +143,10 @@ function cheever(f,i,y,top){
     for(const xx of [l,r])f.box(xx-.12,xx+.12,y+.04,y+1.18,6.69,6.94,whitewash);
     shrub(f,t+k*6.51,1.25,y-.11,1.55,1.10,10+k);
   }
-  for(const dx of [-5.1,2.7]){
-    const r=t+dx;f.box(r-.44,r+.44,y+10.3,y+14.50,-5.1,-4.17,'#a77562');
-    f.box(r-.51,r+.51,y+14.43,y+14.63,-5.17,-4.10,'#9b6e5a');
+  // Two tall stacks behind the front slope and two shorter ones at the sides.
+  for(const [dx,top,d] of [[-5.1,14.50,-5.1],[2.7,14.50,-5.1],[-8.2,13.30,-7.6],[8.2,13.30,-7.6]]){
+    const r=t+dx;f.box(r-.44,r+.44,y+10.3,y+top,d,d+.93,'#a77562');
+    f.box(r-.51,r+.51,y+top-.07,y+top+.13,d-.07,d+1.0,'#9b6e5a');
   }
 }
 function westLodge(b,hAt,{trim,roofs,stone}){

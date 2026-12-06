@@ -1972,9 +1972,9 @@
       "groundMax":45.36,
       "rise":0.18,
       "wallTop":55.4,
-      "panes":9,
-      "windowRows":3,
-      "rowSills":[46.35,49.48,53.22],
+      "panes":19,
+      "windowRows":4,
+      "rowSills":[46.3,49.37,53.22,55.2],
       "buriedSills":0
      },
      {
@@ -2039,10 +2039,10 @@
     "path":"bespoke",
     "wallTop":{"median":53.74,"aboveGround":8.63,"low":45.1,"high":56.3,"coverage":0.91},
     "eave":{"from":"surveyed roof rim","level":51.1},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":45.77,
     "sillNearestGround":{"level":45.87,"aboveGround":0.44},
-    "panes":63,
+    "panes":73,
     "buriedSills":0,
     "headsAboveWall":0
    },
