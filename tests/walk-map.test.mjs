@@ -103,7 +103,7 @@ test('the drawn Dower porch leaves the center steps open and blocks its side gua
   const {world}=mapBrowser(t),center=dowerPorch.center;
   assert.ok(world.canWalk(...dowerPorchPoint(center,2.75)));
   assert.ok(world.canWalk(...dowerPorchPoint(center,1.1)));
-  assert.ok(!world.canWalk(...dowerPorchPoint(center+dowerPorch.width/2,1.1)));
+  assert.ok(!world.canWalk(...dowerPorchPoint(dowerPorch.to,1.1)));
 });
 
 test('the drawn Founders Terrace stair connects the south path and blocks its rails',t=>{
