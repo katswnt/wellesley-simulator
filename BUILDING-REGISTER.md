@@ -292,7 +292,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="collins-cinema--davis-museum"></a>Footprint 46 (“Davis Museum” on the map). Drawn by `collins-terrace`, `davis-museum`; bespoke.
 
 - **Measured.** Eave 11.1 m. Surveyed roof up to 30.84 m, its rim at 11.84 m. Ground 39.85 to 42.69 m under the outline; the steepest wall (39.85 m) climbs 1.82 m.
-- **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. 7 panes in 5 rows on the fullest wall; the sill nearest the ground stands 5.19 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. 8 panes in 5 rows on the fullest wall; the sill nearest the ground stands 3.36 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/davis-museum`, `_public-domain/davis-museum`, `davis-museum` (1 College, 8 Street View, 2 Wikimedia Commons); comparison sheet `sheets/davis-museum.jpg`; 15 source links in the register. Street View: [North drive panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60) · [loading dock panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60) · [south-west corner panorama](https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t) · [west drive panorama](https://www.google.com/maps/@42.2935713,-71.3079166,3a,70y,73h,98t).

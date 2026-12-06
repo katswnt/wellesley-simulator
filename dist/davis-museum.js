@@ -73,6 +73,13 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }
     return {len,at,rect};
   }
+  const lowBlockStep=tri=>{
+    if(!tri.every(q=>q[0]<-150&&q[2]>-48&&q[2]<-35))return false;
+    const ax=tri[1][0]-tri[0][0],ay=tri[1][1]-tri[0][1],az=tri[1][2]-tri[0][2];
+    const bx=tri[2][0]-tri[0][0],by=tri[2][1]-tri[0][1],bz=tri[2][2]-tri[0][2];
+    const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+    return Math.abs(ny)<.45*Math.hypot(nx,ny,nz);
+  };
   // The common roof over the lower wings is just above 53 m. On the entrance
   // the glazing wraps a 90-degree turn from the museum into the lower wing.
   const survey=building.roofSurvey;
@@ -80,7 +87,12 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     const pts=Array.from({length:survey.v.length/3},(_,i)=>survey.v.slice(i*3,i*3+3).map(v=>v/10));
     for(let i=0;i<survey.t.length;i+=3){
       const tri=[pts[survey.t[i]],pts[survey.t[i+1]],pts[survey.t[i+2]]];
-      if(tri.every(q=>q[1]<54.2))roofs.tri(...tri,'#aaa89f',tri.map(q=>[q[0]/3,q[2]/3]));
+      if(!tri.every(q=>q[1]<54.2))continue;
+      // Between the stair passage and the cinema block the survey drops to a
+      // low block at 47.3 m. Its steep step up to the cinema roof is the
+      // cinema block's north wall, so it is laid in brick, not roofing.
+      if(lowBlockStep(tri))bricks.tri(...tri,brick,tri.map(q=>[q[0]/2.8,q[1]/2.8]));
+      else roofs.tri(...tri,'#aaa89f',tri.map(q=>[q[0]/3,q[2]/3]));
     }
   }else{
     for(const [a,b,c] of triangles(p))roofs.tri(...[a,b,c].map(q=>[q[0],53.03,q[1]]),'#a69e8f');
@@ -210,7 +222,10 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;
     // The survey locates the lower notch between the gallery and Collins.
-    const top=i===2||i===3?46.6:53.03;
+    // Edge 12, south of the stair passage, is the front of the low block the
+    // survey roof puts at 47.3 m; the west drive view shows it about two
+    // storeys high in front of the taller cinema block.
+    const top=i===2||i===3?46.6:i===12?47.3:53.03;
     if(i===2||i===12){
       // Both surveyed bounding faces cross the Davis–Collins outdoor stair.
       // Keep the masonry beside and above each opening solid.
@@ -240,6 +255,14 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       const d=f.at(3.4,0),foot=ground(d[0],d[2])-.05;
       f.rect(trim,2.32,4.48,foot,foot+2.56,'#9c958a',.03);
       f.rect(trim,2.4,4.4,foot,foot+2.5,'#dcd9cf',.05);
+    }
+    if(i===12){
+      // From the west drive (July 2017): a large white panel just south of
+      // the passage and one small square window beside it, both at the
+      // height of the upper storey. Spacing is read off the view.
+      f.rect(trim,5.62,8.68,42.62,45.88,'#b9b4a8',.03);
+      f.rect(trim,5.7,8.6,42.7,45.8,'#e8e6df',.05);
+      punched(f,9.45,.9,43.75,44.75);
     }
     if(i===10){
       // The gallery block's west wall from the west drive (July 2017): a pale

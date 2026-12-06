@@ -2893,7 +2893,19 @@
      {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
      {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
      {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
-     {"ring":0,"edge":12,"length":10.57,"groundMin":40.11,"groundMax":40.43,"rise":0.31,"wallTop":53.03},
+     {
+      "ring":0,
+      "edge":12,
+      "length":10.57,
+      "groundMin":40.11,
+      "groundMax":40.43,
+      "rise":0.31,
+      "wallTop":47.3,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[43.75],
+      "buriedSills":0
+     },
      {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
      {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
     ]
@@ -2904,9 +2916,9 @@
     "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":5,
-    "lowestSill":45.4,
-    "sillNearestGround":{"level":45.4,"aboveGround":5.19},
-    "panes":7,
+    "lowestSill":43.75,
+    "sillNearestGround":{"level":43.75,"aboveGround":3.36},
+    "panes":8,
     "buriedSills":0,
     "headsAboveWall":0
    },
