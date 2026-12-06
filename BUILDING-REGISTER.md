@@ -26,7 +26,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 4.31 | 0 | 0.31 | 2 | yes: 2 Street View links | — |
 | [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders, 1 Street View link | — |
-| [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 2 Street View links | — |
+| [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 3 Street View links | — |
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | yes: 1 Street View link | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 6 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder, 1 Street View link | — |
@@ -125,14 +125,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="beebe-hall"></a>Footprint 40 (“Beebe Hall” on the map). Drawn by `beebe-pavilion`, `beebe-quad-door`, `quad-court-bays`, `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13.6 m. Surveyed roof up to 23.81 m, its rim at 14.91 m. Ground 43.89 to 49.07 m under the outline; the steepest wall (49.1 m) climbs 4.33 m.
-- **Modelled.** Walls top out at 11.68 m (9.08 to 15.85 m), over 64% of the outline. Eave: surveyed roof rim. 243 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.24 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.68 m (9.08 to 15.85 m), over 64% of the outline. Eave: surveyed roof rim. 234 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.24 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1908, makers Schweinfurth, Julius Adolphe, style English Revival (MHC inventory WEL.433 (“Beebe Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.433)). storeys 4 over a basement; 3 more stated readings in the register (MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.433)). built 1907 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Finial heights, stone sizes, sash spacing and brick spandrel relief of the College Road pavilion. Dome profiles are surveyed; the rest is read from photographs. Source: Wellesley Historical Commission photograph; College residence photographs. Code: `dist/beebe-pavilion.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).
   - Quad doorway: stair rise, tread lengths, and the flag pole and cloth sizes. Estimated from photographs and a former resident’s account. Source: Alumni photograph. Code: `dist/beebe-quad-door.js`, `dist/campus-stairs.js (beebeQuadStair)`.
   - Woodwork dimensions at the road entrance. Estimates. Source: Photographs. Code: `dist/beebe-road-site.js`.
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/beebe-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 24 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15).
+- **References.** Local: `_floorplans/beebe-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 24 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15) · [College Road panorama, July 2017](https://www.google.com/maps/@42.2948809,-71.3085182,3a,90y,45h,95t).
 
 ## Billings Hall, Schneider Center
 

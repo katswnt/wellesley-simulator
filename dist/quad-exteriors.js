@@ -188,7 +188,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       // The lower road wing meets the pavilion just west of its south turret.
       const [g,length]=z> -195?along([-228.65,-194.55],b,sign):[f,l];
       const head=t=>{const [u,,v]=g.at(t,0);return heightAt(u,v,55.6);};
-      beebeWing(g,length,base,head,masonry);continue;
+      beebeWing(g,length,base,head,masonry,x< -243);continue;
     }
     if(beebe&&x< -229&&z< -208){beebeWest(f,l);continue;}
     if(pomeroy&&Math.abs(x+143.35)<.6&&z>-294&&z<-258){pomeroyEast(f,l);continue;}
