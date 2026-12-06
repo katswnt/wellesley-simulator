@@ -225,6 +225,37 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       f.rect(bricks,0,n,45.26,top,brick);
     }else f.rect(bricks,0,n,i===0?45.42:floor,top,brick);
     f.rect(trim,0,n,top-.16,top+.025,'#ae8c7b',.05);
+    // Street View from the south-west corner (September 2012) shows the cinema
+    // block blind but for one pale louvre on each face beside the corner, the
+    // west one higher and narrower, and a wide white door at grade towards the
+    // north end of the west wall. Stations are read off the view by bearing.
+    const louvre=(t,w,lo,hi)=>{
+      f.rect(trim,t-w/2-.06,t+w/2+.06,lo-.06,hi+.06,'#bdb8ab',.03);
+      f.rect(trim,t-w/2,t+w/2,lo,hi,'#8d8a82',.04);
+      for(let y=lo+.1;y<hi-.05;y+=.15)f.rect(trim,t-w/2,t+w/2,y,y+.06,'#c9c5b8',.06);
+    };
+    if(i===14)louvre(1.9,1.8,46.6,48.9);
+    if(i===13){
+      louvre(n-2.0,1.2,50.3,52.0);
+      const d=f.at(3.4,0),foot=ground(d[0],d[2])-.05;
+      f.rect(trim,2.32,4.48,foot,foot+2.56,'#9c958a',.03);
+      f.rect(trim,2.4,4.4,foot,foot+2.5,'#dcd9cf',.05);
+    }
+    if(i===10){
+      // The gallery block's west wall from the west drive (July 2017): a pale
+      // concrete base about three metres high, a white stone band where the
+      // lower wall meets the upper block, four pale strips rising from the
+      // base to the band about four metres apart, and a framed louvre box
+      // standing on the band. Stations are read off the view by bearing.
+      const pale='#d6d2c6';
+      f.rect(trim,0,n,floor,43.0,'#bdb9ae',.04);
+      f.rect(trim,0,n,43.0,43.08,'#cfcabe',.06);
+      f.rect(trim,0,n,top-.3,top,pale,.07);
+      for(const t of [4.9,9.1,13.3,17.5])f.rect(trim,t-.15,t+.15,43.0,top-.3,pale,.05);
+      f.rect(trim,14.3,16.3,top+.03,top+2.4,'#e4e1d8',.12);
+      f.rect(trim,14.45,16.15,top+.18,top+2.25,'#4a4744',.14);
+      for(let y=top+.3;y<top+2.2;y+=.18)f.rect(trim,14.45,16.15,y,y+.06,'#8f8b84',.16);
+    }
     if(i===4||i===5){
       panels(f,45.26,i===4?52.05:49.78);
       if(i===4)vestibule(f);

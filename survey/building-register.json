@@ -2945,6 +2945,16 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
       "label":"loading dock panorama",
       "at":"EXTERIOR-NOTES.md:924"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t",
+      "label":"south-west corner panorama",
+      "at":"EXTERIOR-NOTES.md:924"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2935713,-71.3079166,3a,70y,73h,98t",
+      "label":"west drive panorama",
+      "at":"EXTERIOR-NOTES.md:924"
      }
     ]
    },
@@ -4462,7 +4472,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
       "label":"East side Street View",
-      "at":"EXTERIOR-NOTES.md:970"
+      "at":"EXTERIOR-NOTES.md:972"
      }
     ]
    },
@@ -7090,6 +7100,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100",
       "label":"Quad entrance panorama",
       "at":"EXTERIOR-NOTES.md:922"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2934504,-71.3046831,3a,30y,312h,95t",
+      "label":"east end panorama",
+      "at":"EXTERIOR-NOTES.md:922"
      }
     ]
    },
@@ -7119,9 +7134,9 @@
       "groundMax":43.57,
       "rise":1.82,
       "wallTop":53.42,
-      "panes":28,
-      "windowRows":2,
-      "rowSills":[50.9,53.59],
+      "panes":36,
+      "windowRows":3,
+      "rowSills":[47.77,50.88,53.59],
       "buriedSills":0
      },
      {
@@ -7279,7 +7294,7 @@
     "windowRows":3,
     "lowestSill":46.3,
     "sillNearestGround":{"level":46.44,"aboveGround":0.15},
-    "panes":140,
+    "panes":148,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -7351,6 +7366,16 @@
      {
       "url":"https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t",
       "label":"Davis court panorama",
+      "at":"EXTERIOR-NOTES.md:926"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t",
+      "label":"north-west drive panorama",
+      "at":"EXTERIOR-NOTES.md:926"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t",
+      "label":"drive under the link",
       "at":"EXTERIOR-NOTES.md:926"
      }
     ]
@@ -8499,7 +8524,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:952"
+      "at":"EXTERIOR-NOTES.md:954"
      }
     ]
    },
@@ -9911,7 +9936,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45",
       "label":"Washington Street Street View",
-      "at":"EXTERIOR-NOTES.md:980"
+      "at":"EXTERIOR-NOTES.md:982"
      }
     ]
    },
@@ -10205,17 +10230,17 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:946"
+      "at":"EXTERIOR-NOTES.md:948"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2911157,-71.3056393&heading=120&pitch=8&fov=90",
       "label":"Street View, west, September 2012",
-      "at":"EXTERIOR-NOTES.md:948"
+      "at":"EXTERIOR-NOTES.md:950"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907855,-71.3057415&heading=35&pitch=6&fov=90",
       "label":"Street View, south-west, September 2012",
-      "at":"EXTERIOR-NOTES.md:948"
+      "at":"EXTERIOR-NOTES.md:950"
      }
     ]
    },
@@ -10393,7 +10418,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:958"
+      "at":"EXTERIOR-NOTES.md:960"
      }
     ]
    },
@@ -10501,7 +10526,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
       "label":"Street View, March 2025",
-      "at":"EXTERIOR-NOTES.md:960"
+      "at":"EXTERIOR-NOTES.md:962"
      }
     ]
    },
@@ -11008,7 +11033,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
       "label":"Street View, July 2022",
-      "at":"EXTERIOR-NOTES.md:954"
+      "at":"EXTERIOR-NOTES.md:956"
      }
     ]
    },
@@ -11796,7 +11821,7 @@
      {
       "url":"https://www.google.com/maps/@42.2949693,-71.3027934,3a,90y,90h,90t",
       "label":"West lawn, July 2017",
-      "at":"EXTERIOR-NOTES.md:1004"
+      "at":"EXTERIOR-NOTES.md:1006"
      }
     ]
    },
@@ -12195,7 +12220,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2949091,-71.2996&heading=88&pitch=3&fov=45",
       "label":"Street View, west, September 2012",
-      "at":"EXTERIOR-NOTES.md:962"
+      "at":"EXTERIOR-NOTES.md:964"
      }
     ]
    },
@@ -13165,7 +13190,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2910326,-71.3064962&heading=205&pitch=8&fov=90",
       "label":"Street View, north-east, September 2012",
-      "at":"EXTERIOR-NOTES.md:964"
+      "at":"EXTERIOR-NOTES.md:966"
      }
     ]
    },
@@ -13509,8 +13534,32 @@
     "walls":[
      {"ring":0,"edge":0,"length":5.76,"groundMin":42.44,"groundMax":43.97,"rise":1.53,"wallTop":47.95},
      {"ring":0,"edge":1,"length":3.26,"groundMin":44.07,"groundMax":44.16,"rise":0.09,"wallTop":48.9},
-     {"ring":0,"edge":2,"length":5.85,"groundMin":44.14,"groundMax":46.24,"rise":2.1,"wallTop":48.8},
-     {"ring":0,"edge":3,"length":13.19,"groundMin":46.3,"groundMax":46.45,"rise":0.15,"wallTop":49.2},
+     {
+      "ring":0,
+      "edge":2,
+      "length":5.85,
+      "groundMin":44.14,
+      "groundMax":46.24,
+      "rise":2.1,
+      "wallTop":48.8,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[47.9],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":13.19,
+      "groundMin":46.3,
+      "groundMax":46.45,
+      "rise":0.15,
+      "wallTop":49.2,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[47.62],
+      "buriedSills":0
+     },
      {"ring":0,"edge":4,"length":11.73,"groundMin":42.48,"groundMax":46.33,"rise":3.85,"wallTop":48.1},
      {
       "ring":0,
@@ -13521,21 +13570,21 @@
       "rise":0.07,
       "wallTop":48.5,
       "panes":2,
-      "windowRows":1,
-      "rowSills":[43.35],
+      "windowRows":2,
+      "rowSills":[43.48,45.88],
       "buriedSills":0
      }
     ]
    },
    "modelled":{
-    "drawnBy":["campus-buildings","survey-roof"],
-    "path":"generic walls in dist/campus-buildings.js",
+    "drawnBy":["campus-outbuildings","survey-roof"],
+    "path":"bespoke",
     "wallTop":{"median":48.72,"aboveGround":4.42,"low":48.1,"high":49.2,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":48.7},
-    "windowRows":1,
-    "lowestSill":43.35,
-    "sillNearestGround":{"level":43.35,"aboveGround":0.88},
-    "panes":2,
+    "windowRows":2,
+    "lowestSill":43.48,
+    "sillNearestGround":{"level":43.48,"aboveGround":1},
+    "panes":5,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -14581,7 +14630,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
       "label":"Street View, March 2025",
-      "at":"EXTERIOR-NOTES.md:960"
+      "at":"EXTERIOR-NOTES.md:962"
      }
     ]
    },
@@ -15019,7 +15068,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.290558,-71.3070854&heading=71",
       "label":"Front Street View",
-      "at":"EXTERIOR-NOTES.md:972"
+      "at":"EXTERIOR-NOTES.md:974"
      }
     ]
    },
@@ -15586,59 +15635,23 @@
     "roof":null,
     "ground":{"lowest":42.57,"highest":42.9,"meanAtCorners":42.78},
     "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":5.14,
-      "groundMin":42.78,
-      "groundMax":42.9,
-      "rise":0.11,
-      "wallTop":46.63,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[43.77],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":1,"length":7.25,"groundMin":42.81,"groundMax":42.9,"rise":0.09,"wallTop":46.63},
-     {"ring":0,"edge":2,"length":2.35,"groundMin":42.79,"groundMax":42.8,"rise":0.01,"wallTop":46.63},
-     {"ring":0,"edge":3,"length":3.1,"groundMin":42.58,"groundMax":42.77,"rise":0.19,"wallTop":46.63},
-     {
-      "ring":0,
-      "edge":4,
-      "length":7.3,
-      "groundMin":42.57,
-      "groundMax":42.86,
-      "rise":0.29,
-      "wallTop":46.63,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[43.77],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":5,
-      "length":10.79,
-      "groundMin":42.76,
-      "groundMax":42.89,
-      "rise":0.13,
-      "wallTop":46.63,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[43.77],
-      "buriedSills":0
-     }
+     {"ring":0,"edge":0,"length":5.14,"groundMin":42.78,"groundMax":42.9,"rise":0.11,"wallTop":46.38},
+     {"ring":0,"edge":1,"length":7.25,"groundMin":42.81,"groundMax":42.9,"rise":0.09,"wallTop":45.49},
+     {"ring":0,"edge":2,"length":2.35,"groundMin":42.79,"groundMax":42.8,"rise":0.01,"wallTop":45.32},
+     {"ring":0,"edge":3,"length":3.1,"groundMin":42.58,"groundMax":42.77,"rise":0.19,"wallTop":45.11},
+     {"ring":0,"edge":4,"length":7.3,"groundMin":42.57,"groundMax":42.86,"rise":0.29,"wallTop":45.98},
+     {"ring":0,"edge":5,"length":10.79,"groundMin":42.76,"groundMax":42.89,"rise":0.13,"wallTop":45.48}
     ]
    },
    "modelled":{
-    "drawnBy":["campus-buildings"],
-    "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":46.63,"aboveGround":3.85,"low":46.63,"high":46.63,"coverage":1},
-    "eave":{"from":"LiDAR eave height","level":46.58},
-    "windowRows":1,
-    "lowestSill":43.77,
-    "sillNearestGround":{"level":43.77,"aboveGround":0.89},
-    "panes":4,
+    "drawnBy":["campus-outbuildings"],
+    "path":"bespoke",
+    "wallTop":{"median":45.48,"aboveGround":2.69,"low":45.2,"high":46.47,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":0,
+    "lowestSill":null,
+    "sillNearestGround":null,
+    "panes":0,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -15672,32 +15685,32 @@
     "roof":null,
     "ground":{"lowest":42.2,"highest":43.85,"meanAtCorners":43.01},
     "walls":[
-     {"ring":0,"edge":0,"length":4.28,"groundMin":42.31,"groundMax":43.76,"rise":1.45,"wallTop":46.86},
+     {"ring":0,"edge":0,"length":4.28,"groundMin":42.31,"groundMax":43.76,"rise":1.45,"wallTop":46.23},
+     {"ring":0,"edge":1,"length":8.45,"groundMin":42.2,"groundMax":42.36,"rise":0.16,"wallTop":46.23},
+     {"ring":0,"edge":2,"length":4.27,"groundMin":42.4,"groundMax":43.65,"rise":1.25,"wallTop":46.23},
      {
       "ring":0,
-      "edge":1,
-      "length":8.45,
-      "groundMin":42.2,
-      "groundMax":42.36,
-      "rise":0.16,
-      "wallTop":46.86,
+      "edge":3,
+      "length":8.44,
+      "groundMin":43.55,
+      "groundMax":43.85,
+      "rise":0.31,
+      "wallTop":46.23,
       "panes":1,
       "windowRows":1,
-      "rowSills":[43.27],
+      "rowSills":[44.66],
       "buriedSills":0
-     },
-     {"ring":0,"edge":2,"length":4.27,"groundMin":42.4,"groundMax":43.65,"rise":1.25,"wallTop":46.86},
-     {"ring":0,"edge":3,"length":8.44,"groundMin":43.55,"groundMax":43.85,"rise":0.31,"wallTop":46.86}
+     }
     ]
    },
    "modelled":{
-    "drawnBy":["campus-buildings"],
-    "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":46.86,"aboveGround":3.85,"low":46.86,"high":46.86,"coverage":1},
-    "eave":{"from":"LiDAR eave height","level":46.81},
+    "drawnBy":["campus-outbuildings"],
+    "path":"bespoke",
+    "wallTop":{"median":46.23,"aboveGround":3.22,"low":46.23,"high":46.23,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":1,
-    "lowestSill":43.27,
-    "sillNearestGround":{"level":43.27,"aboveGround":1.06},
+    "lowestSill":44.66,
+    "sillNearestGround":{"level":44.66,"aboveGround":1.05},
     "panes":1,
     "buriedSills":0,
     "headsAboveWall":0
@@ -15990,7 +16003,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2958847,-71.3130625&heading=167",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:990"
+      "at":"EXTERIOR-NOTES.md:992"
      }
     ]
    },
