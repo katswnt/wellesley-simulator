@@ -15,7 +15,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 9.69 | 0 | 4.33 | 4 | yes: 3 folders, 1 Street View link | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
-| [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders | eave |
+| [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 1 Street View link | eave |
@@ -39,7 +39,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 1 Street View link | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
-| [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder | — |
+| [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 4 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
@@ -58,7 +58,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 1 Street View link | — |
-| [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
+| [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 1 Street View link | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
@@ -171,7 +171,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Grade at the walls, window subdivisions, setbacks beneath projections and the spaces seen through the glass. Not measured by any source used. Source: Architects’ photographs; 2025 aerial. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Risers, parapet heights and the short path connection of the south-west stair. The survey shows only a band of low returns along the treads. Source: 2021 LiDAR ground returns; architects’ photograph. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Door leaves and frame sections; north entry dimensions. Estimates relative to the surveyed north corner. Source: Architects’ photographs. Code: `dist/wang-campus-center.js`, `dist/wang-north-entry.js`.
-- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register.
+- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register. Street View: [West lawn panorama](https://www.google.com/maps/@42.294535,-71.3095864,3a,60y,91h,102t).
 
 ## Campus Police
 
@@ -274,7 +274,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** year 1909, makers Bishop, J. W. Company; Longman, Evelyn Beatrice; Platt, Charles Adams; Shepley, Bulfinch, Richardson and Abbott; Shepley, Rutan and Coolidge; Whitfield, Henry D., style Renaissance Revival (MHC inventory WEL.437 (“Wellesley College Library”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)). storeys 2; 2 more stated readings in the register (MHC Form B (area G), photo (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)). built 1909 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)).
 - **Assumed.**
   - Window spacings and the details hidden by trees. Trees block the photographs. Source: Commons photographs. Code: `dist/library-and-sculpture.js`. [Stated](DATA-SOURCES.md#clapp-library-and-outdoor-art).
-- **References.** Local: `_floorplans/clapp-library`, `_floorplans/margaret-clapp-library-cafe`, `_public-domain/clapp-library`, `clapp-library` (1 College, 2 Library of Congress, 9 Street View, 8 Wikimedia Commons); comparison sheet `sheets/clapp-library.jpg`; 24 source links in the register.
+- **References.** Local: `_floorplans/clapp-library`, `_floorplans/margaret-clapp-library-cafe`, `_public-domain/clapp-library`, `clapp-library` (1 College, 2 Library of Congress, 9 Street View, 8 Wikimedia Commons); comparison sheet `sheets/clapp-library.jpg`; 24 source links in the register. Street View: [West end panorama](https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t).
 - **Disagreements.** walls top out 2.4 m over the LiDAR eave (14.54 m against 12.1 m over the ground; the surveyed roof rim is at 13.64 m).
 
 ## Wellesley College Club
@@ -489,7 +489,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 164 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1938, makers Aldrich, William Truman; Pfeiffer, Hardy Holzman; Schweinfurth, Julius Adolphe (MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.481)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register.
+- **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register. Street View: [South lawn panorama](https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t) · [west gable panorama](https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t).
 
 ## Lake House
 

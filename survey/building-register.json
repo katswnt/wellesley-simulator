@@ -4821,7 +4821,13 @@
       "https://www.wellesley.edu/ajax/campus-map/drawer/lulu-chow-wang-campus-center"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.294535,-71.3095864,3a,60y,91h,102t",
+      "label":"West lawn panorama",
+      "at":"EXTERIOR-NOTES.md:870"
+     }
+    ]
    },
    "disagreements":[]
   },
@@ -5414,7 +5420,13 @@
       "https://www1.wellesley.edu/sites/default/files/assets/departments/libraryandtechnology/files/ris/kenny_gisday12_googlemapping.pdf#page=3"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t",
+      "label":"West end panorama",
+      "at":"EXTERIOR-NOTES.md:866"
+     }
+    ]
    },
    "disagreements":[
     {
@@ -8375,7 +8387,18 @@
       "https://www.sasaki.com/projects/wellesley-college-chandler-pool-renovation/"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t",
+      "label":"South lawn panorama",
+      "at":"EXTERIOR-NOTES.md:864"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t",
+      "label":"west gable panorama",
+      "at":"EXTERIOR-NOTES.md:864"
+     }
+    ]
    },
    "disagreements":[]
   },
