@@ -63,7 +63,7 @@ const ceilings={
   'distribution-center'                     :[0, 10.3,   0,  0,  0,  0,     0],
   'services-building'                       :[0,  8.7,   0,  0,  0,  0,     0],
   'harambee-house'                          :[0,  3.3,   2,  0,  2,  0,     0],
-  'west-lodge'                              :[0,    0,   0,  7,  0,  0,     0],
+  'west-lodge'                              :[0,    0,   0,  0,  0,  0,     0],
   'lake-house'                              :[0,    0,   0,  0,  0,  0,     0],
   'davis-garage'                            :[0,    5,   0,  0,  0,  0,     0],
   'dower-orchard'                           :[0,  2.1,   0,  1,  0,  0,     0],

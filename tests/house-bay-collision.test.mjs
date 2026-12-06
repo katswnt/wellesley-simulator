@@ -6,6 +6,7 @@ import {sampleGrid} from '../dist/swimming.js';
 import {campusCollision} from '../dist/world.js';
 import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
 import {cheeverPorch,cheeverPorchPoint} from '../dist/cheever-porch-site.js';
+import {westLodgeBay,westLodgePoint} from '../dist/west-lodge-site.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 
@@ -26,4 +27,20 @@ test('Cheever House porch draws four front columns in two pairs, each solid to t
     for(let i=0;i<trim.pos.length;i+=3)if(Math.hypot(trim.pos[i]-cx,trim.pos[i+2]-cz)<.21)near++;
     assert.ok(near>=60,`a column is drawn ${dx} m from the door`);
   }
+});
+
+// The bay under West Lodge's north cross gable stands about 0.7 m proud of the
+// gable, and the walking outline is widened to its faces.
+test('West Lodge north bay window projects 0.7 m and the walker keeps outside it',()=>{
+  const walk=campusCollision(ground),{at,depth,half}=westLodgeBay;
+  for(const d of [.2,depth-.1]){const [x,z]=westLodgePoint(at,d);assert.equal(walk.solid(x,z,0,walk.hAt(x,z)),true);}
+  const [x,z]=westLodgePoint(at,depth+.8);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);
+  const trim=new Batch();
+  createFacultyHouseExteriors(geo,ground,{trim,stone:new Batch(),roofs:new Batch(),bricks:new Batch()})(geo.buildings[295]);
+  const [ax,az]=westLodgePoint(0,0),[bx,bz]=westLodgePoint(1,0),ux=bx-ax,uz=bz-az;let front=0;
+  for(let i=0;i<trim.pos.length;i+=3){
+    const dx=trim.pos[i]-ax,dz=trim.pos[i+2]-az,t=dx*ux+dz*uz,d=dx*uz-dz*ux;
+    if(Math.abs(t-at)<half+.01&&Math.abs(d-depth)<.01)front++;
+  }
+  assert.ok(front>=4,'the bay front is drawn at its full depth');
 });
