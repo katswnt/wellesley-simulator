@@ -12033,7 +12033,7 @@
       "wallTop":53.13,
       "panes":2,
       "windowRows":1,
-      "rowSills":[48.63],
+      "rowSills":[48.49],
       "buriedSills":0
      },
      {
@@ -12083,8 +12083,8 @@
     "wallTop":{"median":53.13,"aboveGround":4.51,"low":53.13,"high":54.21,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":2,
-    "lowestSill":48.57,
-    "sillNearestGround":{"level":48.57,"aboveGround":0.1},
+    "lowestSill":48.49,
+    "sillNearestGround":{"level":48.49,"aboveGround":0.03},
     "panes":30,
     "buriedSills":0,
     "headsAboveWall":0

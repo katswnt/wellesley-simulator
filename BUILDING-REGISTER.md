@@ -620,7 +620,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="services-building"></a>Footprint 54 (“Services Building” on the map). Drawn by `services-and-housing-exteriors`; bespoke.
 
 - **Measured.** Eave 4.5 m. Surveyed roof up to 5.08 m, its rim at 4.28 m. Ground 48.31 to 49.19 m under the outline; the steepest wall (42.03 m) climbs 0.72 m.
-- **Modelled.** Walls top out at 4.51 m (4.51 to 5.59 m), over 100% of the outline. Eave: set inside the bespoke module. 30 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.1 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.51 m (4.51 to 5.59 m), over 100% of the outline. Eave: set inside the bespoke module. 30 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Ramp lengths, bay spacing, decks and planted edges. Read from College photographs and the aerial. Source: College exterior photographs; 2025 state aerial. Code: `dist/services-and-housing-exteriors.js`. [Stated](DATA-SOURCES.md#science-modulars-services-building-and-presidents-house).

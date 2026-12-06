@@ -127,19 +127,19 @@ function services(building,ground,{trim,roofs}) {
     }
     if(i===2) {
       // The prow's south face over the east 5 m; a glazed door with a sidelight
-      // reached by a short ramp, a brown steel door, a bell and a standpipe.
+      // beside a railed walk, a brown steel door, a bell and a standpipe.
       parapet(w,0,1.8,5,1.8);
-      const g=l-3.1,gy=w.sill(g)+.18;
+      const g=l-3.1,gy=w.sill(g)+.04;
       w.rect(g-.62,g+.92,gy-.05,gy+2.3,'#2f2a27',.03);
       w.rect(g-.52,g+.42,gy,gy+2.2,'#3f4c51',.05);w.rect(g+.5,g+.84,gy,gy+2.2,'#46555a',.05);
       w.rect(g+.34,g+.38,gy+.9,gy+1.05,'#b8b8b0',.07);
-      const ramp=[g-5.2,g+.95],n=1.15,base=w.sill(ramp[0],.5);
-      trim.quad(w.point(ramp[0],base+.02,0),w.point(g-.8,gy,0),w.point(g-.8,gy,n),w.point(ramp[0],base+.02,n),'#a9a69d');
-      w.slab(g-.8,ramp[1],0,n,gy,'#a9a69d');
-      trim.quad(w.point(ramp[0],base-.1,n),w.point(g-.8,base-.1,n),w.point(g-.8,gy,n),w.point(ramp[0],base+.02,n),'#8f8c84');
-      w.rect(g-.8,ramp[1],base-.1,gy,'#8f8c84',n);
-      trim.quad(w.point(ramp[0],base+.9,n+.02),w.point(g-.8,gy+.9,n+.02),w.point(g-.8,gy+.95,n+.02),w.point(ramp[0],base+.95,n+.02),'#9aa0a2');
-      for(const x of [ramp[0]+.05,g-3,g-.8,ramp[1]-.05]){const y=x<g-.8?base+(gy-base)*(x-ramp[0])/(g-.8-ramp[0]):gy;w.rect(x-.025,x+.025,y,y+.93,'#9aa0a2',n+.02);}
+      // The handrail of the walk along the wall to the door. The gentle ramp
+      // itself is the ground here: a drawn slab would have no footing.
+      const n=1.15,rail=[g-5.2,g-3.9,g-2.6,g-1.3,g,g+.95];
+      for(let k=0;k<rail.length;k++){
+        const x=rail[k],y=w.sill(x,n);w.rect(x-.025,x+.025,y,y+.93,'#9aa0a2',n);
+        if(k)trim.quad(w.point(rail[k-1],w.sill(rail[k-1],n)+.88,n+.01),w.point(x,y+.88,n+.01),w.point(x,y+.94,n+.01),w.point(rail[k-1],w.sill(rail[k-1],n)+.94,n+.01),'#9aa0a2');
+      }
       const d=l-7.2,dy=w.sill(d)+.04;
       w.rect(d-.52,d+.52,dy,dy+2.18,'#6b4f42',.05);w.rect(d+.3,d+.38,dy+.98,dy+1.05,'#c4c0b6',.07);
       const bell=l-13;w.rect(bell-.15,bell+.15,w.sill(bell)+2.55,w.sill(bell)+2.85,'#b7322c',.06);
