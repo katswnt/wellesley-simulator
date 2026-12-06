@@ -31,7 +31,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
-| [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
+| [Stone-Davis Hall](#stone-davis-hall) | — / 6 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 2 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 2 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder | — |
@@ -696,10 +696,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="stone-davis-hall"></a>Footprint 66 (“Stone-Davis Hall” on the map). Drawn by `residence-exteriors`, `stone-davis-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 10.5 m. Surveyed roof up to 16.8 m, its rim at 9.1 m. Ground 43.06 to 46.07 m under the outline; the steepest wall (19.94 m) climbs 2.24 m.
-- **Modelled.** Walls top out at 8.88 m (5.8 to 9.48 m), over 100% of the outline. Eave: surveyed roof rim. 413 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.88 m (5.8 to 9.52 m), over 100% of the outline. Eave: surveyed roof rim. 424 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1928, makers Klauder, Charles Zeller; Shepley, Bulfinch, Richardson and Abbott, style Neo Gothic Revival (MHC inventory WEL.463 (“Stone - Davis Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.463)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/stone-davis` (notes only); no comparison sheet; 13 source links in the register.
+- **References.** Local: `_floorplans/stone-davis` (notes only); no comparison sheet; 13 source links in the register. Street View: [College Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2914762,-71.3030235&heading=180&pitch=8).
 
 ## Weston Terrace · west row
 

@@ -470,7 +470,12 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         const c=tDoor+j*.275;
         f.rect(trim,c-.11,c+.11,y+2.08,y+2.25,.229,'#8b9589');
       }
-      for(const y of [46.97,49.38,51.79])stoneDavisWindow(f,tDoor,y,5.16,1.50,5);
+      // Street View from College Road (July 2017): over the door a tall
+      // mullioned stair light, three rows of paired three-light windows and a
+      // four-light window in the brick gable the surveyed rim already draws.
+      stoneDavisWindow(f,tDoor,46.3,2.1,1.7,4);
+      for(const y of [49.3,51.3,53.3])stoneDavisWindow(f,tDoor,y,2.7,1.15,6);
+      stoneDavisWindow(f,tDoor,55.4,2.0,1.3,4);
     }
     if(mungerNorth){
       addMungerNorthDoor(trim,hAt);
