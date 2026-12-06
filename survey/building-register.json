@@ -4444,7 +4444,13 @@
      "comparisonSheet":null,
      "sources":["https://www.historicnewengland.org/explore/collections-access/gusn/312615"]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
+      "label":"East side Street View",
+      "at":"EXTERIOR-NOTES.md:858"
+     }
+    ]
    },
    "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 1"}]
   },
@@ -14158,7 +14164,7 @@
       "wallTop":42.01,
       "panes":7,
       "windowRows":2,
-      "rowSills":[37.02,38.95],
+      "rowSills":[36.92,38.95],
       "buriedSills":0
      },
      {

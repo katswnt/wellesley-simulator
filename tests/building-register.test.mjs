@@ -33,7 +33,7 @@ const pinned={
   'physical-plant':{storeys:'three rows on a 38 m wall where Sanborn 1912 and 1919 mark two storeys at most'},
   'alumnae-hall':{storeys:'six window rows on the fullest wall against three storeys on the 1989 form, which says the hill drops from the north front; the oculi and the tall hall windows may count as rows of their own'},
   'zeta-alpha':{storeys:'one storey, as photographed: the rear gable stacks cellar windows, the main row, its transom lights and two gable lights; the front’s upper pane is the door transom'},
-  'slater-international-center':{storeys:'a second row of one pane where Sanborn 1919 marks one storey, low for a society house'}
+  'slater-international-center':{storeys:'one storey, as Sanborn 1919 and every photograph show; the upper pane is the lattice transom over the door'}
 };
 
 test('the committed register matches a fresh build',()=>{

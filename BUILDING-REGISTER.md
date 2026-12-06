@@ -17,7 +17,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
-| [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
+| [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 1 Street View link | eave |
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 6 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
@@ -905,5 +905,5 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** year 1901, makers Sawyer, Ralph E., style Colonial Revival (MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.468)). storeys 1; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Column profiles and the lantern position. Read from one town street photograph. Source: Town exterior photograph. Code: `dist/zeta-alpha-exterior.js`. [Stated](DATA-SOURCES.md#shakespeare-society-tau-zeta-epsilon-and-zeta-alpha-houses).
-- **References.** Local: `_floorplans/zeta-alpha-house` (notes only); no comparison sheet; 1 source link in the register.
+- **References.** Local: `_floorplans/zeta-alpha-house` (notes only); no comparison sheet; 1 source link in the register. Street View: [East side Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245).
 - **Disagreements.** 4 window rows on the fullest wall; the records allow 1.

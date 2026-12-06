@@ -104,12 +104,16 @@ function slater(f,i,y,top,entry){
   const {center:x,porchHalfWidth,pathHalfWidth,landingBack,landingFront,railBack,railFront,railOffset,doorDepth}=slaterEntry;
   const {floor,treads,approach:walk,railTop}=entry,w=5.75,header=floor+5.25;
   const porchWhite='#e9e7de',moulding='#d8d6cc';
-  // The two taller lights have an opening fan and short flanking sidelights.
+  // Two Palladian windows: a tall round-headed light whose arch reaches
+  // nearly to the frieze, between narrow sidelights under small entablatures.
   for(const t of [1.84,10.53]){
-    sash(f,t,floor+.65,.92,1.98,.12,cream,3,5);
-    fanlight(f,t,floor+2.66,.47,.15,cream);
-    for(const k of [-1,1])sash(f,t+k*.82,floor+.68,.40,1.78,.12,cream,1,5);
-    f.box(t-1.15,t+1.15,floor+2.45,floor+2.58,.02,.18,cream);
+    sash(f,t,floor+.55,1.05,2.45,.12,cream,3,6);
+    fanlight(f,t,floor+3.0,.53,.15,cream);
+    for(const k of [-1,1]){
+      sash(f,t+k*.93,floor+.58,.44,2.18,.12,cream,1,6);
+      f.box(t+k*.93-.33,t+k*.93+.33,floor+2.80,floor+2.94,.02,.18,cream);
+    }
+    f.box(t-1.32,t+1.32,floor+.40,floor+.49,.02,.18,cream);
   }
   f.rect(x-1.43,x+1.43,floor,floor+3.74,.045,'#b2c7bd');
   for(const side of [-1,1]){
@@ -357,7 +361,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
         if(!kept)continue;
         const [p,q]=kept,x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;
         if(style==='weaver'&&x>260.12&&x<267.21&&z<284.18)continue;
-        const batch=style==='simpson'?bricks:trim,tone=style==='simpson'?brick:style==='weaver'?'#d3d4c8':'#a3c5c6';
+        const batch=style==='simpson'?bricks:trim,tone=style==='simpson'?brick:style==='weaver'?'#d3d4c8':'#a4d9da';
         const length=Math.hypot(q[0]-p[0],q[2]-p[2]);
         if(style==='simpson'){
           // On the front the survey's roof boundary runs through pitched
@@ -378,7 +382,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
     if(style==='simpson'){
       addCottageRoof(roofs,roof,'#666673');
       addKaoExterior({bricks,trim,roofs},hAt,makeFace,shrub);
-    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370',{wall:trim,color:style==='weaver'?'#d3d4c8':'#a3c5c6'});
+    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370',{wall:trim,color:style==='weaver'?'#d3d4c8':'#a4d9da'});
     faces.forEach((f,i)=>{
       const p=f.p(f.len/2,0),y=hAt(p[0],p[2]);
       f.ground=(t,d)=>{const q=f.p(t,0,d);return hAt(q[0],q[2]);};
