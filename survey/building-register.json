@@ -2854,125 +2854,6 @@
    "disagreements":[]
   },
   {
-   "key":"collins-cinema+davis-museum",
-   "ids":["collins-cinema","davis-museum"],
-   "footprint":46,
-   "names":["Collins Cinema","Davis Museum"],
-   "outline":"Davis Museum",
-   "measured":{
-    "eave":{
-     "aboveGround":11.1,
-     "level":52.36,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":72.1,"rimMedian":53.1},
-    "ground":{"lowest":39.85,"highest":42.69,"meanAtCorners":41.26},
-    "walls":[
-     {"ring":0,"edge":0,"length":17.9,"groundMin":41.91,"groundMax":42.68,"rise":0.77,"wallTop":53.03},
-     {"ring":0,"edge":1,"length":5.35,"groundMin":42.04,"groundMax":42.6,"rise":0.56,"wallTop":53.03},
-     {"ring":0,"edge":2,"length":5.44,"groundMin":41.87,"groundMax":42,"rise":0.13,"wallTop":46.6},
-     {"ring":0,"edge":3,"length":4.71,"groundMin":41.86,"groundMax":42.42,"rise":0.56,"wallTop":46.6},
-     {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
-     {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
-     {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
-     {
-      "ring":0,
-      "edge":7,
-      "length":39.85,
-      "groundMin":40.03,
-      "groundMax":41.86,
-      "rise":1.82,
-      "wallTop":65.67,
-      "panes":7,
-      "windowRows":5,
-      "rowSills":[45.4,49.7,54,56.55,60.4],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
-     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
-     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
-     {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
-     {
-      "ring":0,
-      "edge":12,
-      "length":10.57,
-      "groundMin":40.11,
-      "groundMax":40.43,
-      "rise":0.31,
-      "wallTop":47.3,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[43.75],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
-     {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["collins-terrace","davis-museum"],
-    "path":"bespoke",
-    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":5,
-    "lowestSill":43.75,
-    "sillNearestGround":{"level":43.75,"aboveGround":3.36},
-    "panes":8,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/davis-museum","_public-domain/davis-museum","davis-museum"],
-     "files":{"College":1,"Street View":8,"Wikimedia Commons":2},
-     "comparisonSheet":"sheets/davis-museum.jpg",
-     "sources":[
-      "https://commons.wikimedia.org/wiki/File%3ADavis_Museum_at_Wellesley_College.jpg",
-      "https://commons.wikimedia.org/wiki/File:Davis_Museum_at_Wellesley_College.jpg",
-      "https://rafaelmoneo.com/en/projects/davis-museum-wellesley-college-2/",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_museum.jpg",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=DAy7gzQknXQZrs13Ie2amQ",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=K_hgLiFJUtIF1l3un0mQMw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=aDbWjOmWjcXUI1tPvU_BqA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=kJ730mzP9iJAl8yyR_JyBA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=nSKvAkDbO2NGeev6wP-kgw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=sty6fRC7s9xRqvDX9lI2ow",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=zvkwwa3vllqGZhqECUq4YA",
-      "https://www.usmodernist.org/AR/AR-1993-10.pdf#page=43",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/davis-museum",
-      "https://www1.wellesley.edu/davismuseum/about-davis/building",
-      "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
-     ]
-    },
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60",
-      "label":"North drive panorama",
-      "at":"EXTERIOR-NOTES.md:924"
-     },
-     {
-      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
-      "label":"loading dock panorama",
-      "at":"EXTERIOR-NOTES.md:924"
-     },
-     {
-      "url":"https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t",
-      "label":"south-west corner panorama",
-      "at":"EXTERIOR-NOTES.md:924"
-     },
-     {
-      "url":"https://www.google.com/maps/@42.2935713,-71.3079166,3a,70y,73h,98t",
-      "label":"west drive panorama",
-      "at":"EXTERIOR-NOTES.md:924"
-     }
-    ]
-   },
-   "disagreements":[]
-  },
-  {
    "key":"beebe-hall",
    "ids":["beebe-hall"],
    "footprint":40,
@@ -3548,6 +3429,125 @@
      "note":"walls top out 4.4 m under the LiDAR eave (12.46 m against 16.9 m over the ground; the surveyed roof rim is at 13.15 m)"
     }
    ]
+  },
+  {
+   "key":"collins-cinema+davis-museum",
+   "ids":["collins-cinema","davis-museum"],
+   "footprint":46,
+   "names":["Collins Cinema","Davis Museum"],
+   "outline":"Davis Museum",
+   "measured":{
+    "eave":{
+     "aboveGround":11.1,
+     "level":52.36,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":72.1,"rimMedian":53.1},
+    "ground":{"lowest":39.85,"highest":42.69,"meanAtCorners":41.26},
+    "walls":[
+     {"ring":0,"edge":0,"length":17.9,"groundMin":41.91,"groundMax":42.68,"rise":0.77,"wallTop":53.03},
+     {"ring":0,"edge":1,"length":5.35,"groundMin":42.04,"groundMax":42.6,"rise":0.56,"wallTop":53.03},
+     {"ring":0,"edge":2,"length":5.44,"groundMin":41.87,"groundMax":42,"rise":0.13,"wallTop":46.6},
+     {"ring":0,"edge":3,"length":4.71,"groundMin":41.86,"groundMax":42.42,"rise":0.56,"wallTop":46.6},
+     {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
+     {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
+     {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
+     {
+      "ring":0,
+      "edge":7,
+      "length":39.85,
+      "groundMin":40.03,
+      "groundMax":41.86,
+      "rise":1.82,
+      "wallTop":65.67,
+      "panes":7,
+      "windowRows":5,
+      "rowSills":[45.4,49.7,54,56.55,60.4],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
+     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
+     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
+     {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
+     {
+      "ring":0,
+      "edge":12,
+      "length":10.57,
+      "groundMin":40.11,
+      "groundMax":40.43,
+      "rise":0.31,
+      "wallTop":47.3,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[43.75],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
+     {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["collins-terrace","davis-museum"],
+    "path":"bespoke",
+    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":5,
+    "lowestSill":43.75,
+    "sillNearestGround":{"level":43.75,"aboveGround":3.36},
+    "panes":8,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/davis-museum","_public-domain/davis-museum","davis-museum"],
+     "files":{"College":1,"Street View":8,"Wikimedia Commons":2},
+     "comparisonSheet":"sheets/davis-museum.jpg",
+     "sources":[
+      "https://commons.wikimedia.org/wiki/File%3ADavis_Museum_at_Wellesley_College.jpg",
+      "https://commons.wikimedia.org/wiki/File:Davis_Museum_at_Wellesley_College.jpg",
+      "https://rafaelmoneo.com/en/projects/davis-museum-wellesley-college-2/",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_museum.jpg",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=DAy7gzQknXQZrs13Ie2amQ",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=K_hgLiFJUtIF1l3un0mQMw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=aDbWjOmWjcXUI1tPvU_BqA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=kJ730mzP9iJAl8yyR_JyBA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=nSKvAkDbO2NGeev6wP-kgw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=sty6fRC7s9xRqvDX9lI2ow",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=zvkwwa3vllqGZhqECUq4YA",
+      "https://www.usmodernist.org/AR/AR-1993-10.pdf#page=43",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/davis-museum",
+      "https://www1.wellesley.edu/davismuseum/about-davis/building",
+      "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
+     ]
+    },
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60",
+      "label":"North drive panorama",
+      "at":"EXTERIOR-NOTES.md:924"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
+      "label":"loading dock panorama",
+      "at":"EXTERIOR-NOTES.md:924"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t",
+      "label":"south-west corner panorama",
+      "at":"EXTERIOR-NOTES.md:924"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2935713,-71.3079166,3a,70y,73h,98t",
+      "label":"west drive panorama",
+      "at":"EXTERIOR-NOTES.md:924"
+     }
+    ]
+   },
+   "disagreements":[]
   },
   {
    "key":"cazenove-hall",
@@ -7123,278 +7123,6 @@
    "disagreements":[]
   },
   {
-   "key":"jewett-arts-center",
-   "ids":["jewett-arts-center"],
-   "footprint":47,
-   "names":["Jewett Arts Center"],
-   "outline":"Jewett Arts Center",
-   "measured":{
-    "eave":{
-     "aboveGround":9.5,
-     "level":54.86,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":61,"rimMedian":53.4},
-    "ground":{"lowest":41.75,"highest":47.97,"meanAtCorners":45.36},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":39.88,
-      "groundMin":41.75,
-      "groundMax":43.57,
-      "rise":1.82,
-      "wallTop":53.42,
-      "panes":36,
-      "windowRows":3,
-      "rowSills":[47.77,50.88,53.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":9.58,
-      "groundMin":42.56,
-      "groundMax":42.87,
-      "rise":0.31,
-      "wallTop":53.42,
-      "panes":12,
-      "windowRows":2,
-      "rowSills":[49.52,53.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":2,
-      "length":24.35,
-      "groundMin":42.81,
-      "groundMax":43.11,
-      "rise":0.3,
-      "wallTop":53.32,
-      "panes":3,
-      "windowRows":2,
-      "rowSills":[46.3,54.22],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":8.76,
-      "groundMin":42.62,
-      "groundMax":42.82,
-      "rise":0.21,
-      "wallTop":60.35,
-      "panes":5,
-      "windowRows":2,
-      "rowSills":[46.3,54.22],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":4,"length":17.08,"groundMin":42.41,"groundMax":42.6,"rise":0.19,"wallTop":60.35},
-     {
-      "ring":0,
-      "edge":5,
-      "length":57.96,
-      "groundMin":42.33,
-      "groundMax":47.78,
-      "rise":5.45,
-      "wallTop":60.35,
-      "panes":24,
-      "windowRows":2,
-      "rowSills":[47,54.22],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":6,"length":16.98,"groundMin":47.76,"groundMax":47.97,"rise":0.21,"wallTop":60.35},
-     {
-      "ring":0,
-      "edge":7,
-      "length":30.26,
-      "groundMin":47.57,
-      "groundMax":47.97,
-      "rise":0.4,
-      "wallTop":60.35,
-      "panes":14,
-      "windowRows":2,
-      "rowSills":[47.76,54.22],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":11.89,
-      "groundMin":47.49,
-      "groundMax":47.66,
-      "rise":0.17,
-      "wallTop":53.32,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[54.22],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":9,
-      "length":13,
-      "groundMin":47.43,
-      "groundMax":47.66,
-      "rise":0.23,
-      "wallTop":53.32,
-      "panes":9,
-      "windowRows":3,
-      "rowSills":[49.52,51.17,53.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":10,
-      "length":9.39,
-      "groundMin":47.47,
-      "groundMax":47.86,
-      "rise":0.39,
-      "wallTop":53.42,
-      "panes":3,
-      "windowRows":2,
-      "rowSills":[49.52,53.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":11,
-      "length":39.34,
-      "groundMin":46.77,
-      "groundMax":47.87,
-      "rise":1.1,
-      "wallTop":53.42,
-      "panes":24,
-      "windowRows":2,
-      "rowSills":[51,53.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":12,
-      "length":19.64,
-      "groundMin":45.43,
-      "groundMax":46.72,
-      "rise":1.29,
-      "wallTop":53.42,
-      "panes":8,
-      "windowRows":1,
-      "rowSills":[53.59],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":13,
-      "length":19.46,
-      "groundMin":43.72,
-      "groundMax":45.49,
-      "rise":1.77,
-      "wallTop":53.42,
-      "panes":8,
-      "windowRows":1,
-      "rowSills":[53.59],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["jewett-arts"],
-    "path":"bespoke",
-    "wallTop":{"median":53.42,"aboveGround":8.06,"low":53.32,"high":60.35,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":3,
-    "lowestSill":46.3,
-    "sillNearestGround":{"level":46.44,"aboveGround":0.15},
-    "panes":148,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{
-    "jewett-arts-center":{
-     "year":{
-      "value":1958,
-      "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
-     },
-     "makers":{
-      "value":[
-       "Anderson, Beckwith and Haible",
-       "Bolt, Beranek and Newman",
-       "Goldberg, LeMessurier and Associates",
-       "Rudolph, Paul Marvin"
-      ],
-      "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
-     },
-     "style":{
-      "value":["Moderne"],
-      "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
-     },
-     "formYear":{
-      "value":1958,
-      "source":"MHC Form A (area A/C \"Academic Quadrangle\", G. Schuler) (1989-03), p.3-7",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.C"
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"jewett-arts-center",
-     "what":"Riser counts and material colours of the covered stair flights.",
-     "why":"The gallery canopy hides the stair from the survey.",
-     "source":"2021 LiDAR landings; Rudolph’s drawings; College photographs",
-     "where":"dist/campus-stairs.js",
-     "stated":"DATA-SOURCES.md#outdoor-stairs-and-approaches"
-    },
-    {
-     "building":"jewett-arts-center",
-     "what":"Span and soffit of the bridge between the two wings.",
-     "why":"Fitted to the two modelled facing walls.",
-     "source":"Rudolph’s drawings; photographs",
-     "where":"dist/jewett-arts.js"
-    }
-   ],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/jewett-arts-center"],
-     "files":{},
-     "comparisonSheet":null,
-     "sources":[
-      "https://tile.loc.gov/storage-services/service/pnp/ppmsca/26500/26513r.jpg",
-      "https://www.loc.gov/pictures/item/2010649557/",
-      "https://www.loc.gov/rr/print/res/460_rudo.html",
-      "https://www.paulrudolph.institute/195501-mary-jewett-arts-center",
-      "https://www.usmodernist.org/AF/AF-1959-07.PDF#page=91"
-     ]
-    },
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t",
-      "label":"East lawn panorama",
-      "at":"EXTERIOR-NOTES.md:926"
-     },
-     {
-      "url":"https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t",
-      "label":"Davis court panorama",
-      "at":"EXTERIOR-NOTES.md:926"
-     },
-     {
-      "url":"https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t",
-      "label":"north-west drive panorama",
-      "at":"EXTERIOR-NOTES.md:926"
-     },
-     {
-      "url":"https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t",
-      "label":"drive under the link",
-      "at":"EXTERIOR-NOTES.md:926"
-     }
-    ]
-   },
-   "disagreements":[]
-  },
-  {
    "key":"stone-center+health-services",
    "ids":["stone-center","health-services"],
    "footprint":77,
@@ -8026,6 +7754,278 @@
     }
    ],
    "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "disagreements":[]
+  },
+  {
+   "key":"jewett-arts-center",
+   "ids":["jewett-arts-center"],
+   "footprint":47,
+   "names":["Jewett Arts Center"],
+   "outline":"Jewett Arts Center",
+   "measured":{
+    "eave":{
+     "aboveGround":9.5,
+     "level":54.86,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":61,"rimMedian":53.4},
+    "ground":{"lowest":41.75,"highest":47.97,"meanAtCorners":45.36},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":39.88,
+      "groundMin":41.75,
+      "groundMax":43.57,
+      "rise":1.82,
+      "wallTop":53.42,
+      "panes":36,
+      "windowRows":3,
+      "rowSills":[47.77,50.88,53.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":9.58,
+      "groundMin":42.56,
+      "groundMax":42.87,
+      "rise":0.31,
+      "wallTop":53.42,
+      "panes":12,
+      "windowRows":2,
+      "rowSills":[49.52,53.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":24.35,
+      "groundMin":42.81,
+      "groundMax":43.11,
+      "rise":0.3,
+      "wallTop":53.32,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[46.3,54.22],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":8.76,
+      "groundMin":42.62,
+      "groundMax":42.82,
+      "rise":0.21,
+      "wallTop":60.35,
+      "panes":5,
+      "windowRows":2,
+      "rowSills":[46.3,54.22],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":4,"length":17.08,"groundMin":42.41,"groundMax":42.6,"rise":0.19,"wallTop":60.35},
+     {
+      "ring":0,
+      "edge":5,
+      "length":57.96,
+      "groundMin":42.33,
+      "groundMax":47.78,
+      "rise":5.45,
+      "wallTop":60.35,
+      "panes":24,
+      "windowRows":2,
+      "rowSills":[47,54.22],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":6,"length":16.98,"groundMin":47.76,"groundMax":47.97,"rise":0.21,"wallTop":60.35},
+     {
+      "ring":0,
+      "edge":7,
+      "length":30.26,
+      "groundMin":47.57,
+      "groundMax":47.97,
+      "rise":0.4,
+      "wallTop":60.35,
+      "panes":14,
+      "windowRows":2,
+      "rowSills":[47.76,54.22],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":11.89,
+      "groundMin":47.49,
+      "groundMax":47.66,
+      "rise":0.17,
+      "wallTop":53.32,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[54.22],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":9,
+      "length":13,
+      "groundMin":47.43,
+      "groundMax":47.66,
+      "rise":0.23,
+      "wallTop":53.32,
+      "panes":9,
+      "windowRows":3,
+      "rowSills":[49.52,51.17,53.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":10,
+      "length":9.39,
+      "groundMin":47.47,
+      "groundMax":47.86,
+      "rise":0.39,
+      "wallTop":53.42,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[49.52,53.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":11,
+      "length":39.34,
+      "groundMin":46.77,
+      "groundMax":47.87,
+      "rise":1.1,
+      "wallTop":53.42,
+      "panes":24,
+      "windowRows":2,
+      "rowSills":[51,53.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":12,
+      "length":19.64,
+      "groundMin":45.43,
+      "groundMax":46.72,
+      "rise":1.29,
+      "wallTop":53.42,
+      "panes":8,
+      "windowRows":1,
+      "rowSills":[53.59],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":13,
+      "length":19.46,
+      "groundMin":43.72,
+      "groundMax":45.49,
+      "rise":1.77,
+      "wallTop":53.42,
+      "panes":8,
+      "windowRows":1,
+      "rowSills":[53.59],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["jewett-arts"],
+    "path":"bespoke",
+    "wallTop":{"median":53.42,"aboveGround":8.06,"low":53.32,"high":60.35,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":3,
+    "lowestSill":46.3,
+    "sillNearestGround":{"level":46.44,"aboveGround":0.15},
+    "panes":148,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "jewett-arts-center":{
+     "year":{
+      "value":1958,
+      "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
+     },
+     "makers":{
+      "value":[
+       "Anderson, Beckwith and Haible",
+       "Bolt, Beranek and Newman",
+       "Goldberg, LeMessurier and Associates",
+       "Rudolph, Paul Marvin"
+      ],
+      "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
+     },
+     "style":{
+      "value":["Moderne"],
+      "source":"MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.474"
+     },
+     "formYear":{
+      "value":1958,
+      "source":"MHC Form A (area A/C \"Academic Quadrangle\", G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.C"
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"jewett-arts-center",
+     "what":"Riser counts and material colours of the covered stair flights.",
+     "why":"The gallery canopy hides the stair from the survey.",
+     "source":"2021 LiDAR landings; Rudolph’s drawings; College photographs",
+     "where":"dist/campus-stairs.js",
+     "stated":"DATA-SOURCES.md#outdoor-stairs-and-approaches"
+    },
+    {
+     "building":"jewett-arts-center",
+     "what":"Span and soffit of the bridge between the two wings.",
+     "why":"Fitted to the two modelled facing walls.",
+     "source":"Rudolph’s drawings; photographs",
+     "where":"dist/jewett-arts.js"
+    }
+   ],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/jewett-arts-center"],
+     "files":{},
+     "comparisonSheet":null,
+     "sources":[
+      "https://tile.loc.gov/storage-services/service/pnp/ppmsca/26500/26513r.jpg",
+      "https://www.loc.gov/pictures/item/2010649557/",
+      "https://www.loc.gov/rr/print/res/460_rudo.html",
+      "https://www.paulrudolph.institute/195501-mary-jewett-arts-center",
+      "https://www.usmodernist.org/AF/AF-1959-07.PDF#page=91"
+     ]
+    },
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t",
+      "label":"East lawn panorama",
+      "at":"EXTERIOR-NOTES.md:926"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t",
+      "label":"Davis court panorama",
+      "at":"EXTERIOR-NOTES.md:926"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t",
+      "label":"north-west drive panorama",
+      "at":"EXTERIOR-NOTES.md:926"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t",
+      "label":"drive under the link",
+      "at":"EXTERIOR-NOTES.md:926"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {
