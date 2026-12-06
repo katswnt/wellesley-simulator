@@ -374,6 +374,10 @@ function clubMainFront(f,trim,base,top){
 // Wellesley Historical Commission inventory WEL.97 identifies this roof
 // as the relocated Hunnewell School. Dorin's Winter 2013 Fiske House image
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
+// Photographed north wall: the east three columns stand 1.4, 3.6 and 6.0 m from the east corner;
+// the rest keep the regular spacing. The west end's landing sash sits 2.4 m over the ground.
+const fiskeNorth={cornice:53.7,mansardFrom:56.5,landing:2.4,
+  columns:(len,n)=>[...Array.from({length:n-2},(_,i)=>(i+.5)*len/n).filter(x=>x<len-7.4),...[6.0,3.6,1.4].map(d=>len-d)]};
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
   // July 2017 campus-side ground view shows an exposed gray foundation
@@ -388,7 +392,11 @@ function fiskeWing(f,edge,ground,topAt,trim){
       trim.quad(f.p(a,ya-.05,.055),f.p(b,yb-.05,.055),f.p(b,yb+.37,.055),f.p(a,ya+.37,.055),'#898982');
     }
   }
-  const mansard=[3,4,5,6,7].includes(edge),cornice=55.60;
+  // September 2012 Central Street panorama: the north wall's taller range (survey eave 57.2 m)
+  // carries the same shingled mansard over a cornice near 53.7 m, three dormers over three
+  // closely set upper sashes at its east end; the lower west range keeps plain walls.
+  const north=edge===0,mansard=north||[3,4,5,6,7].includes(edge),cornice=north?fiskeNorth.cornice:55.60;
+  const minTop=north?fiskeNorth.mansardFrom:cornice+.20;
   const eave=s=>{const v=f.p(s,0);return topAt(v[0],v[2],base+5);};
   const sectionCount=Math.max(1,Math.ceil(len/2.3));
   const tops=Array.from({length:sectionCount+1},(_,j)=>eave(len*j/sectionCount)-.06);
@@ -400,14 +408,15 @@ function fiskeWing(f,edge,ground,topAt,trim){
   let corniceStart=0;
   for(let j=0;j<sectionCount;j++){
     const l=j*len/sectionCount,r=(j+1)*len/sectionCount;
-    const hl=tops[j],hr=tops[j+1],wallTop=Math.min(hl,hr,mansard?cornice:Infinity);
+    const hl=tops[j],hr=tops[j+1],shingled=mansard&&Math.min(hl,hr)>=minTop;
+    const wallTop=Math.min(hl,hr,shingled?cornice:Infinity);
     for(let h=firstPartial;h<wallTop-.03;h+=.23)
       f.rect(l,r,h,h+.023,'#bebfa9',.023);
-    if(!mansard||Math.min(hl,hr)<cornice+.20){corniceStart=r;continue;}
+    if(!shingled){corniceStart=r;continue;}
     trim.quad(f.p(l,cornice,.34),f.p(r,cornice,.34),f.p(r,hr,.035),f.p(l,hl,.035),'#b5a596');
     f.beam(l,hl,r,hr,.14,'#555a59',.082);
     // The two level strips can span adjoining sections of the same wall.
-    if(j+1===sectionCount||tops[j+2]<cornice+.20){
+    if(j+1===sectionCount||tops[j+2]<minTop){
       f.rect(corniceStart,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
       f.rect(corniceStart,r,cornice-.055,cornice+.07,'#eff0df',.40);
     }
@@ -421,8 +430,11 @@ function fiskeWing(f,edge,ground,topAt,trim){
   // The 2013 photograph from the Central Street gate shows the east face of the mansard block
   // three bays wide: three dormers over three upper sashes, the chimney beside the north dormer.
   const n=edge===5?3:Math.floor(len/3.65);
-  for(let i=0;i<n;i++){
-    const x=(i+.5)*len/n,top=eave(x),limit=mansard?Math.min(cornice,top):top;
+  const columns=north?fiskeNorth.columns(len,n):Array.from({length:n},(_,i)=>(i+.5)*len/n);
+  // The west end of the west ell shows one small sash at the stair landing and a blank upper storey.
+  if(edge===11){sash(f,len/2,base+fiskeNorth.landing,1.03,1.2,'#e7e7da',.07,2,2);return;}
+  for(const x of columns){
+    const top=eave(x),limit=mansard&&top>=minTop?Math.min(cornice,top):top;
     for(let y=base+.67;y+1.55<limit-.14;y+=3.48)sash(f,x,y,1.03,1.55,'#e7e7da',.07,2,2);
     if(mansard&&top>cornice+2.05){
       sash(f,x,cornice+.31,.84,Math.min(1.66,top-cornice-.52),'#d4d5c8',.36,1,2);
