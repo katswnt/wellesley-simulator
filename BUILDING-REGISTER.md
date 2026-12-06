@@ -26,10 +26,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 4.31 | 0 | 0.31 | 2 | yes: 2 Street View links | — |
-| [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders | — |
+| [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders, 1 Street View link | — |
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
-| [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
+| [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | yes: 1 Street View link | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 6 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
 | [Lake House](#lake-house) | 3½ / 4 | 10.5 / 8.96 | 0 | 4.08 | 0 | yes: 1 folder | — |
@@ -37,7 +37,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 1 Street View link | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
-| [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
@@ -56,6 +55,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
+| [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
@@ -68,14 +68,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [West campus · mapped structure 307](#structure-307) | — / 1 | 3.6 / 3.85 | 0 | 0.13 | 1 | no | — |
 | [Observatory Hill · mapped structure 308](#structure-308) | — / 1 | 3.6 / 3.85 | 0 | 0.29 | 1 | no | — |
 | [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.85 | 0 | 1.45 | 1 | no | — |
-| [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | no | — |
-| [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders | — |
+| [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | yes: 1 Street View link | — |
+| [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 1 Street View link | — |
 | [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
 | [Cedar Lodge](#cedar-lodge) | 2½ / 2 | 5.9 / 5.73 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder, 1 Street View link | — |
 | [Founders Hall, Green Hall](#founders-hall--green-hall) | 4 / 4 | 12.6 / 12.67 | 0 | 5.36 | 6 | yes: 12 folders, 2 Street View links | — |
-| [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | no | — |
+| [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | yes: 1 Street View link | — |
 | [Lakeside · mapped structure 285](#structure-285) | — / 1 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
 | [Observatory Hill · mapped structure 284](#structure-284) | — / 1 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
 | [Academic Quad · mapped structure 286](#structure-286) | — / 1 | 6.8 (est.) / 6.85 | 0 | 1.11 | 1 | no | — |
@@ -347,7 +347,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="east-lodge"></a>Footprint 71 (“East Lodge” on the map). Drawn by `east-lodge`; bespoke.
 
 - **Measured.** Eave 5.1 m. Surveyed roof up to 7.8 m, its rim at 5.9 m. Ground 45.84 to 46.12 m under the outline; the steepest wall (6.58 m) climbs 0.28 m.
-- **Modelled.** Walls top out at 6.22 m (6.22 to 8.31 m), over 100% of the outline. Eave: set inside the bespoke module. 14 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.07 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.5 m (3.72 to 6.9 m), over 100% of the outline. Eave: set inside the bespoke module. 20 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.97 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1869, makers Billings, Hammatt, style Second Empire (MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). storeys 1½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). built 1869 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)).
 - **Assumed.**
   - Setting of the gateway piers on the imported footway. The images establish the gateway but not its modern position. Source: Historic and 2014 images. Code: `dist/east-lodge-site.js`.
@@ -412,7 +412,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Pitch of the entry roof. Estimated below the far lip in the entry photograph. Source: Architects’ photograph. Code: `dist/global-flora-exterior.js`.
-- **References.** Local: `_floorplans/global-flora`, `_public-domain/botanic-gardens`, `botanic-gardens` (10 Street View, 5 Wikimedia Commons); comparison sheet `sheets/botanic-gardens.jpg`; 14 source links in the register.
+- **References.** Local: `_floorplans/global-flora`, `_public-domain/botanic-gardens`, `botanic-gardens` (10 Street View, 5 Wikimedia Commons); comparison sheet `sheets/botanic-gardens.jpg`; 14 source links in the register. Street View: [East path, March 2020](https://www.google.com/maps/@42.2937111,-71.3012776,3a,90y,270h,93t).
 
 ## Hallowell House
 
@@ -522,7 +522,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Porch depth and timber dimensions. Read from photographs. Source: Photographs. Code: `dist/golf-porch.js`. [Stated](DATA-SOURCES.md#sixth-fairway-golf-house).
   - Porch recesses. Approximate. Source: Photographs. Code: `dist/golf-porch-site.js`.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t).
 
 ## Nehoiden House
 
@@ -532,7 +532,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 6.45 m (6.45 to 6.45 m), over 100% of the outline. Eave: LiDAR eave height. 12 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.96 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t).
 
 ## Pendleton East, Pendleton West
 
@@ -848,7 +848,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 7.05 m (5.27 to 8.69 m), over 100% of the outline. Eave: set inside the bespoke module. 26 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.68 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2862614,-71.3029452,3a,90y,60h,95t).
 
 ## Weaver House
 
@@ -893,7 +893,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Stone joints, window spacing, reflection artwork and shutter positions. Not resolved by the photographs at this scale. Source: College and Commons photographs. Code: `dist/whitin-exterior.js`. [Stated](DATA-SOURCES.md#whitin-observatory).
   - Station and tread dimensions of the west entry. Visual estimates. Source: Photographs. Code: `dist/whitin-west-entry.js`.
-- **References.** Local: `_floorplans/whitin-observatory`, `_public-domain/whitin-observatory`, `whitin-observatory` (1 College, 2 Library of Congress, 5 Street View, 4 Wikimedia Commons); comparison sheet `sheets/whitin-observatory.jpg`; 14 source links in the register.
+- **References.** Local: `_floorplans/whitin-observatory`, `_public-domain/whitin-observatory`, `whitin-observatory` (1 College, 2 Library of Congress, 5 Street View, 4 Wikimedia Commons); comparison sheet `sheets/whitin-observatory.jpg`; 14 source links in the register. Street View: [South drive, September 2012](https://www.google.com/maps/@42.2946413,-71.3025692,3a,90y,0h,98t).
 
 ## Zeta Alpha House
 

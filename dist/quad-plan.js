@@ -108,16 +108,27 @@ export const arcadeBackings=[1,-1].flatMap(front=>{
   return [[start,left,arcadeBackingDepth,arcadeRear-.12],[right,end,arcadeBackingDepth,arcadeRear-.12],
     [left,right,-5.25,arcadeRear-.12]].map(([l,r,a,b])=>({name:'',hall,roofY:59.13,poly:rectangle(l,r,a,b)}));
 });
+// The lawn arches stand on single round stone columns (College photographs,
+// October 2017; the July 2017 walk into the Cazenove corner). The piers that
+// frame the two bays in front of the tower are quoined brick. Supports are
+// numbered k = 0…n along each hall's eight bays; the column at a wing face
+// stands just clear of it, the rest are centred on the bay line.
+export function arcadeSupports(front){
+  const {first,n,span}=arcade(front),pier=span*.105;
+  return Array.from({length:n+1},(_,k)=>{
+    const e=first+k*span,brick=front>0?k>=n-1:k<=1;
+    const center=front>0&&k===0?e+pier/2:front<0&&k===n?e-pier/2:e;
+    return {k,e,brick,center,l:k===0?e:e-pier,r:k===n?e:e+pier};
+  });
+}
+export const arcadeColumnRadius=.30;
 export const arcadePiers=[];
 for(const front of [1,-1]){
-  const {first,n,span}=arcade(front);
-  for(let i=0;i<n;i++){
-    const edge=first+i*span,pier=span*.105,hall=front>0?'Cazenove Hall':'Pomeroy Hall';
-    const corner=front>0?i===0:i===n-1;
-    for(const [l,r] of [[edge,edge+pier],[edge+span-pier,edge+span]]){
-      const poly=corner?Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return arcadePoint((l+r)/2+.30*Math.cos(a),-.27+.30*Math.sin(a));}):rectangle(l,r,.12,.12-arcadePierDepth);
-      arcadePiers.push({name:'',hall,poly,roofY:arcadeCeiling});
-    }
+  const hall=front>0?'Cazenove Hall':'Pomeroy Hall';
+  for(const {brick,center,l,r} of arcadeSupports(front)){
+    const poly=brick?rectangle(l,r,.12,.12-arcadePierDepth):
+      Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return arcadePoint(center+arcadeColumnRadius*Math.cos(a),-.27+arcadeColumnRadius*Math.sin(a));});
+    arcadePiers.push({name:'',hall,poly,roofY:arcadeCeiling});
   }
 }
 // The owner confirms the arcade paving meets the adjoining path at grade.

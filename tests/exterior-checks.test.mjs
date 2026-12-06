@@ -16,7 +16,7 @@ import {curtainWall,exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoo
 const ceilings={
   'campus-center'                           :[0,   36,  57, 13,  0,  0,     0],
   'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0,  0,     0],
-  'global-flora'                            :[0,  6.6,  97, 31,  0,  0,     0],
+  'global-flora'                            :[0,  6.6,  96, 10,  0,  0,     0],
   'pomeroy-hall'                            :[0,   45,   0,  1,  0,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 34,  6,  0,     0],
   'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  0,     0],
@@ -30,7 +30,7 @@ const ceilings={
   'collins-cinema+davis-museum'             :[0, 55.4,   2,  6,  0,  0,     0],
   'science-center'                          :[0, 30.3,   4, 28,  0,  0,     0],
   'zeta-alpha'                              :[0, 39.8,  10,  2,  0,  0,     0],
-  'waban-house'                             :[0, 43.6,   0, 13,  0,  0,     0],
+  'waban-house'                             :[0, 43.6,   0,  2,  0,  0,     0],
   'clapp-library'                           :[0, 15.2,   0, 39,  0,  0,     0],
   'billings-hall+schneider-center'          :[0, 35.6,   0, 14,  3,  0,     0],
   'stone-davis-hall'                        :[0,  0.1,   0,  0,  0,  0,     0],
