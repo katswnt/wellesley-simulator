@@ -14564,9 +14564,9 @@
       "groundMax":44.31,
       "rise":2.56,
       "wallTop":51.5,
-      "panes":30,
-      "windowRows":1,
-      "rowSills":[45.81],
+      "panes":34,
+      "windowRows":2,
+      "rowSills":[45.81,51.85],
       "buriedSills":0
      },
      {
@@ -14590,9 +14590,9 @@
       "groundMax":40.63,
       "rise":2.09,
       "wallTop":50.7,
-      "panes":40,
-      "windowRows":3,
-      "rowSills":[40.86,43.84,46.82],
+      "panes":44,
+      "windowRows":4,
+      "rowSills":[40.86,43.84,46.82,51.06],
       "buriedSills":0
      }
     ]
@@ -14600,12 +14600,12 @@
    "modelled":{
     "drawnBy":["lake-house-entry","residence-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":50.8,"aboveGround":8.86,"low":50.7,"high":51.5,"coverage":1},
+    "wallTop":{"median":50.9,"aboveGround":8.96,"low":50.7,"high":52.44,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":50.8},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":40.86,
     "sillNearestGround":{"level":44.05,"aboveGround":0.13},
-    "panes":87,
+    "panes":95,
     "buriedSills":0,
     "headsAboveWall":0
    },

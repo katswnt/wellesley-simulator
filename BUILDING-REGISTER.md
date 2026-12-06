@@ -30,9 +30,9 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
-| [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 6 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
+| [Lake House](#lake-house) | 3½ / 4 | 10.5 / 8.96 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
@@ -495,7 +495,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="lake-house"></a>Footprint 50 (“Lake House” on the map). Drawn by `lake-house-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 10.5 m. Surveyed roof up to 13.56 m, its rim at 8.86 m. Ground 38.55 to 44.43 m under the outline; the steepest wall (14.73 m) climbs 4.08 m.
-- **Modelled.** Walls top out at 8.86 m (8.76 to 9.56 m), over 100% of the outline. Eave: surveyed roof rim. 87 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.96 m (8.76 to 10.5 m), over 100% of the outline. Eave: surveyed roof rim. 95 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1913, makers Shepley, Rutan and Coolidge, style Colonial Revival (MHC inventory WEL.478 (“Lake House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.478)). storeys 3½ over a basement (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/lake-house` (notes only); no comparison sheet; 5 source links in the register.

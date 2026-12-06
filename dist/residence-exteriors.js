@@ -57,6 +57,40 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     for(const u of [l,r])trim.quad(f.pt(u,lo,a),f.pt(u,lo,b),f.pt(u,hi,b),f.pt(u,hi,a),tone);
     trim.quad(f.pt(l,hi,a),f.pt(l,hi,b),f.pt(r,hi,b),f.pt(r,hi,a),tone);
   }
+  // Height of the surveyed roof mesh at a point (null outside it).
+  function roofSampler(survey){
+    const P=[],T=survey.t;for(let i=0;i<survey.v.length;i+=3)P.push([survey.v[i]/10,survey.v[i+1]/10,survey.v[i+2]/10]);
+    return (x,z)=>{
+      let best=null;
+      for(let i=0;i<T.length;i+=3){
+        const a=P[T[i]],b=P[T[i+1]],c=P[T[i+2]],d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(!d)continue;
+        const l1=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,l2=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,l3=1-l1-l2;
+        if(l1>=-1e-6&&l2>=-1e-6&&l3>=-1e-6){const y=l1*a[1]+l2*b[1]+l3*c[1];if(best===null||y>best)best=y;}
+      }
+      return best;
+    };
+  }
+  // A gabled dormer standing on the surveyed roof slope behind face f at
+  // station t: a front of height h set .3 m behind the wall head, cheeks
+  // running back until the slope rises over them, and a gable roof whose
+  // ridge dies into the slope. Nothing is drawn where the slope is too flat.
+  function dormer(f,t,w,h,{front='#e3ddd0',roof='#5f625c',frame='#e8e4d8',pane='#5f6d6c',lights=2,ridge=.75}={}){
+    const at=(u,d)=>{const p=f.pt(u,0,-d);return f.roofAt(p[0],p[2]);};
+    const lo=at(t,.3);if(lo===null)return;
+    const hi=lo+h,find=(u,y)=>{for(let d=.3;d<6;d+=.1){const r=at(u,d);if(r===null)return null;if(r>=y)return d;}return null;};
+    const dR=find(t,hi+ridge);if(dR===null||dR>4.5)return;
+    const P=(u,y,d)=>f.pt(u,y,-d),both=(a,b,c,d,col)=>{trim.quad(a,b,c,d,col);trim.quad(d,c,b,a,col);},
+      tri2=(a,b,c,col)=>{trim.tri(a,b,c,col);trim.tri(c,b,a,col);};
+    both(P(t-w/2,lo-.1,.3),P(t+w/2,lo-.1,.3),P(t+w/2,hi,.3),P(t-w/2,hi,.3),front);
+    tri2(P(t-w/2,hi,.3),P(t+w/2,hi,.3),P(t,hi+ridge,.3),front);
+    for(const u of [t-w/2,t+w/2]){const dE=find(u,hi)??dR;tri2(P(u,lo-.1,.3),P(u,hi,.3),P(u,hi,dE),front);}
+    for(const side of [-1,1]){
+      const u=t+side*(w/2+.12),dE=find(t+side*w/2,hi)??dR;
+      both(P(u,hi-.08,.18),P(t,hi+ridge+.02,.18),P(t,hi+ridge+.02,dR),P(u,hi-.08,dE),roof);
+    }
+    const face2={pt:(u,y,d=0)=>f.pt(u,y,d-.3),rect:(batch,l,r,a,b,d,c)=>f.rect(batch,l,r,a,b,d-.3,c)};
+    glass(face2,t,lo+.18,w-.5,h-.42,lights,{frame,pane});
+  }
   function shrub(f,t,y,depth,w,h,random){
     const n=7,base=[],middle=[],top=f.pt(t,y+h,depth);
     for(let j=0;j<n;j++){
@@ -489,7 +523,10 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
           const l=t-w/2,r=t+w/2,sill=seatedSill(hAt,y,y+h,f.pt(l,y),f.pt(r,y)),v=(sill-y)/h;
           if(sill!==null)batch.quad(f.pt(l,sill,d),f.pt(r,sill,d),f.pt(r,y+h,d),f.pt(l,y+h,d),'#ffffff',[[0,v],[1,v],[1,1],[0,1]]);
         };
-        if(lake&&k===0)sash(gothicWindows,1.52,.11);
+        // Both photographed lake-house fronts, the lake side (College, 2017) and
+        // the north end (Commons, 2006), have round-headed ground-floor sash.
+        if(lake&&k===0&&(i===0||i===3))sash(roundWindows,1.18,.11);
+        else if(lake&&k===0)sash(gothicWindows,1.52,.11);
         else if(eastLake&&k===1)sash(roundWindows,1.18,.11);
         else if(munger||lake)sash(plainWindows,munger?1.25:1.08,.072);
         // College Road panorama (July 2017): either side of the entrance the
@@ -498,6 +535,10 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }
     }
+    // Gabled dormers: seven over every other bay on the lake front (College,
+    // 2017) and six along the drive front (Commons, 2006).
+    if(lake&&i===3)stations.filter((_,j)=>j%2===1).forEach(t=>dormer(f,t,1.6,1.5,{front:'#a77d6a',roof:'#5d5a52'}));
+    if(lake&&i===1)for(let k=0;k<6;k++)dormer(f,(k+.5)*f.len/6,1.6,1.5,{front:'#a77d6a',roof:'#5d5a52'});
     const frieze=lake?'#615c50':munger?'#dad3bf':'#b5a18d';
     if(f.evenEaves)f.rect(trim,0,f.len,top-.23,top-.06,.072,frieze);
     if(westLake){
@@ -611,12 +652,14 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       }
     }
     const sign=Math.sign(poly.reduce((s,a,i)=>{const b=poly[(i+1)%poly.length];return s+a[0]*b[1]-b[0]*a[1];},0));
+    const roofAt=roofSampler(survey);
     for(let i=0;i<poly.length;i++){
       const f=face(poly,i,sign);if(f.len<.15)continue;
       const mid=f.pt(f.len/2,0),floor=hAt(mid[0],mid[2]),top=topAt(eave,mid);
       f.wallTop=(t,w)=>Math.min(...[-.5,0,.5].map(k=>topAt(eave,f.pt(Math.min(f.len,Math.max(0,t+k*w)),0))));
       f.sidingTop=Math.min(...[.01,.21,.49,.77,.99].map(t=>topAt(eave,f.pt(t*f.len,0))));
       f.evenEaves=[.04,.22,.78,.96].every(t=>Math.abs(top-topAt(eave,f.pt(f.len*t,0)))<.36);
+      f.roofAt=roofAt;
       if(top-floor<.28)continue;
       if(kind==='cedar')cedar(f,i,floor);
       else if(isCottage)house(f,i,kind,floor,top);
