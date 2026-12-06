@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import {davisPassageOffset,davisPassagePoint,davisSoffit,davisStair} from './arts-campus-walk.js';
-import {Batch,seeded,triangles} from './landscape-kit.js';
+import {Batch,seatedSill,seeded,triangles} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {davisDoorStation} from './davis-entry-site.js';
 import {davisPavingLift,davisPavingPoint,davisPavingRows,davisPlantingIsland,davisReturnGlass} from './davis-plaza-site.js';
@@ -161,6 +161,34 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       const x=wall.len*j/cols;wall.rect(trim,x,x+.016,bottom,top,seam,.145);
     }
   }
+  // Street View from the north drive (2017) shows the few openings in the
+  // otherwise blind brick: a stacked column of tall windows near the west
+  // corner, small square lights near the east end of the gallery block, and
+  // one narrow light above the loading canopy at the low east end.
+  function punched(wall,t,w,sill,head){
+    const half=w/2,seated=seatedSill(ground,sill,head,wall.at(t-half,sill),wall.at(t+half,sill));
+    if(seated===null)return;
+    wall.rect(trim,t-half-.09,t+half+.09,seated-.02,head+.09,'#5d4c45',.035);
+    wall.rect(trim,t-half,t+half,seated,head,'#566674',.06);
+    wall.rect(trim,t-half-.06,t+half+.06,seated-.11,seated,'#cfc6b4',.10);
+  }
+  function loadingDock(wall){
+    // Flat concrete canopy over a grey loading door and a white service door.
+    // The photographed landing and steps up to the service door are left out:
+    // the walker has no footing on them, so they would be a floor to fall
+    // through. The door is drawn at grade until they get one.
+    const g=wall.at(9,0),grade=ground(g[0],g[2]),slab=grade+3.4,deep=1.9;
+    const box=(l,r,y,t,d,col)=>{
+      wall.rect(trim,l,r,y,t,col,d);
+      trim.quad(wall.at(l,t,0),wall.at(r,t,0),wall.at(r,t,d),wall.at(l,t,d),col);
+      for(const x of [l,r])trim.quad(wall.at(x,y,0),wall.at(x,y,d),wall.at(x,t,d),wall.at(x,t,0),'#a9a79d');
+    };
+    box(5.6,12.0,slab,slab+.24,deep,'#bdbab0');
+    trim.quad(wall.at(5.6,slab,deep),wall.at(12.0,slab,deep),wall.at(12.0,slab,0),wall.at(5.6,slab,0),'#8e8c84');
+    wall.rect(trim,8.7,10.9,grade-.1,grade+2.95,'#76797b',.04);
+    const d=wall.at(7.6,0),doorFoot=ground(d[0],d[2])-.05;
+    wall.rect(trim,7.1,8.05,doorFoot,doorFoot+2.2,'#dcd9cf',.05);
+  }
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;
     // The survey locates the lower notch between the gallery and Collins.
@@ -191,6 +219,10 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
         curtain(f,.40,n-2.20,49.80,51.14,1.48);
         f.rect(trim,.22,n-2.07,51.14,51.34,stone,.22);
       }
+    }else if(i===7){
+      for(const [sill,head] of [[45.4,47.9],[50.25,52.75]])punched(f,n-3.8,1.3,sill,head);
+      punched(f,2.8,.6,49.15,50.45);
+      loadingDock(f);
     }else if(i===6){
       f.rect(trim,1.9,3.45,47.4,48.93,'#8c796b',.06);
       f.rect(glass,2.03,3.32,47.55,48.84,'#bbc0b5',.083,paneUV);
@@ -256,6 +288,9 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       trim.quad(f.at(x-w/2,y+h),f.at(x+w/2,y+h),f.at(x+w/2,y+h,d),f.at(x-w/2,y+h,d),'#a39f92');
       f.rect(trim,0,n,57.18,57.30,'#d7cabb',.075);
       for(const x of [9.7,16.2,24.0])f.rect(trim,x-.12,x+.12,upperBase,57.2,'#d5cabc',.075);
+    }else if(i===0){
+      punched(f,3.8,1.3,55.9,58.4);
+      for(const sill of [54.0,57.2,60.4])punched(f,n-2.5,.55,sill,sill+.55);
     }else if(i===2){
       f.rect(glass,n*.44,n*.44+.91,53.98,56.10,'#b3bcb5',.035,paneUV);
       f.rect(trim,0,n,57.18,57.30,'#d0c1ad',.047);

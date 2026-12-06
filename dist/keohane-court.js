@@ -29,21 +29,26 @@ function clipFace(face,zone){
   }
   return kept;
 }
-function carve(batch,start){
-  const pos=batch.pos.slice(start),col=batch.col.slice(start),uv=batch.uv.slice(start*2/3);
-  batch.pos.length=start;batch.col.length=start;batch.uv.length=start*2/3;
-  for(let i=0;i<pos.length;i+=9){
+// Faces crossing a bridge are cut in place: the original triangle is left
+// degenerate at its own index and its clipped parts are appended, so every
+// triangle drawn earlier or later keeps its position in the batch.
+function carve(batch,start,end){
+  const {pos,col,uv}=batch;
+  for(let i=start;i<end;i+=9){
     const vert=(j)=>[pos[i+j*3],pos[i+j*3+1],pos[i+j*3+2],col[i+j*3],col[i+j*3+1],col[i+j*3+2],uv[i*2/3+j*2],uv[i*2/3+j*2+1]];
     const face=[vert(0),vert(1),vert(2)];
     for(const v of face)v.push(...keohaneStation(v[0],v[2]));
-    let parts=[face];
+    let parts=[face],cut=false;
     for(const z of keohaneBridges){
       if(face.every(v=>v[1]>=z.ceiling)||face.every(v=>v[8]<z.lo)||face.every(v=>v[8]>z.hi)||
         face.every(v=>v[9]<-keohaneHalfWidth)||face.every(v=>v[9]>keohaneHalfWidth))continue;
-      parts=parts.flatMap(p=>clipFace(p,z));
+      parts=parts.flatMap(p=>clipFace(p,z));cut=true;
     }
+    if(!cut||parts.length===1&&parts[0]===face)continue;
+    for(let k=3;k<9;k+=3)for(let c=0;c<3;c++)pos[i+k+c]=pos[i+c];
     for(const p of parts)for(let j=1;j<p.length-1;j++){
-      for(const v of [p[0],p[j],p[j+1]]){batch.pos.push(v[0],v[1],v[2]);batch.col.push(v[3],v[4],v[5]);batch.uv.push(v[6],v[7]);}
+      const [a,b,c]=[p[0],p[j],p[j+1]];
+      batch.appendTriangle([a[0],a[1],a[2]],[b[0],b[1],b[2]],[c[0],c[1],c[2]],{r:a[3],g:a[4],b:a[5]},[a[6],a[7]],[b[6],b[7]],[c[6],c[7]]);
     }
   }
 }
@@ -93,6 +98,15 @@ function furnishBridge(batch,zone,endFaces,ground){
 }
 
 const floors=new WeakMap();
+// Street View shows the 1985 recladding without windows on the long south
+// front (August 2020, two louvred gables, pent roofs and one central door),
+// the west gable (July 2017), the north side along Central Street (2023,
+// November 2024) and the old brick east gable (September 2012). Their walls
+// draw no generic window grid. Faces inside the court and the other east
+// faces are hidden by trees or not covered, and keep theirs; one of them
+// (the west-facing court wall) has a large red-framed window in a 2012 view.
+export const keohaneBlindWalls=new Set([4,19,20,21,22]);
+
 export function createKeohaneFloor(ground,court){
   if(!court)return {height:()=>null};
   const cached=floors.get(ground);
@@ -161,7 +175,8 @@ export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,
   if(building.name!=='Keohane Sports Center'||building.poly.length!==23||building.holes?.[0]?.length!==28)return null;
   const batches=[modernWall,trim,plainWindows,doors],offsets=batches.map(b=>b.pos.length);
   return ()=>{
-    batches.forEach((b,i)=>carve(b,offsets[i]));
+    const ends=batches.map(b=>b.pos.length);
+    batches.forEach((b,i)=>carve(b,offsets[i],ends[i]));
     const edge=(r,i)=>[r[i],r[(i+1)%r.length]],outside=building.poly,court=building.holes[0];
     furnishBridge(trim,keohaneBridges[0],[edge(outside,16),edge(court,10)],ground);
     furnishBridge(trim,keohaneBridges[1],[edge(outside,10),edge(court,16)],ground);

@@ -1,4 +1,4 @@
-import {addPendletonQuadFront} from './pendleton-quad-front.js';
+import {addPendletonQuadFront,addPendletonCasement} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -10,7 +10,7 @@ import {createFacultyEastExteriors} from './faculty-east-exteriors.js';
 import {createFacultyHouseExteriors} from './faculty-house-exteriors.js';
 import {createCampusHouseExteriors} from './campus-house-exteriors.js';
 import {createResidenceExteriors} from './residence-exteriors.js';
-import {beginKeohaneCourt} from './keohane-court.js';
+import {beginKeohaneCourt,keohaneBlindWalls} from './keohane-court.js';
 import {addClappLibrary} from './library-and-sculpture.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {lakesideRoofSurvey} from './reference-roofs.js';
@@ -24,7 +24,7 @@ import {addSocietyExterior} from './society-exteriors.js';
 import {addPeacePlazaDoor,cutPeacePlazaWall,peacePlazaThreshold} from './houghton-peace-plaza.js';
 import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
-import {addHoughtonPeaceFlank} from './houghton-flank.js';
+import {addHoughtonPeaceFlank,addHoughtonNaveSide} from './houghton-flank.js';
 import {addHazardQuad} from './quad-exteriors.js';
 import {addPendletonWest} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
@@ -259,6 +259,10 @@ export function buildCampus(scene,geo,hAt) {
           addHoughtonPeaceFlank(trim,i,{vert,rect,len},peaceFloor);
           continue;
         }
+        if(chapel&&ring===facadePoly&&(i===0||i===10)){
+          addHoughtonNaveSide(i,{vert,rect,len},{trim,gothicWindows},hAt);
+          continue;
+        }
         if(chapel&&ring===facadePoly&&houghtonApproaches[i]){
           addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim});
           continue;
@@ -295,12 +299,14 @@ export function buildCampus(scene,geo,hAt) {
           for(const t of openings){if(t-1.2>from)rect(trim,from,t-1.2,y-.2,y,'#b5aa93',.04);from=t+1.2;}
           if(from<len)rect(trim,from,len,y-.2,y,'#b5aa93',.04);
         }
-        for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
+        const blind=index===53&&ring===facadePoly&&keohaneBlindWalls.has(i);
+        if(!blind)for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
           if(quadFront&&i===10&&t<7.6)continue;
           if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;
           const y=face.datum+rise*f+sillHeight;
           const sill=seatedSill(hAt,y,y+glazing,vert(t-width/2,y),vert(t+width/2,y)),v=(sill-y)/glazing;
           if(sill===null)continue;
+          if(index===48){addPendletonCasement({trim,plainWindows},vert,t,width,sill,y+glazing);continue;}
           rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,sill,y+glazing,0xffffff,.075,[[0,v],[1,v],[1,1],[0,1]]);
         }
       }

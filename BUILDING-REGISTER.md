@@ -14,7 +14,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
-| [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders | eave |
+| [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 1 Street View link | eave |
@@ -32,14 +32,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
-| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 2 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 2 Street View links | — |
+| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 3 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
-| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder | — |
+| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 1 Street View link | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
-| [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder | — |
+| [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 4 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
@@ -49,7 +49,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
 | [Shepard House](#shepard-house) | — / 2 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
-| [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / — | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders | — |
+| [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / 5 | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders, 2 Street View links | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
@@ -58,7 +58,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.79 | 0 | 0.33 | 3 | yes: 3 folders, 2 Street View links | — |
-| [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
+| [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 1 Street View link | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
@@ -75,11 +75,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder | — |
 | [Founders Hall, Green Hall](#founders-hall--green-hall) | 4 / 4 | 12.6 / 12.67 | 0 | 5.36 | 6 | yes: 12 folders, 2 Street View links | — |
-| [Nehoiden House](#nehoiden-house) | — / 3 | 6.4 / 6.45 | 0 | 0.25 | 0 | no | — |
-| [Lakeside · mapped structure 285](#structure-285) | — / 3 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
-| [Observatory Hill · mapped structure 284](#structure-284) | — / 2 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
+| [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | no | — |
+| [Lakeside · mapped structure 285](#structure-285) | — / 1 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
+| [Observatory Hill · mapped structure 284](#structure-284) | — / 1 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
 | [Academic Quad · mapped structure 286](#structure-286) | — / 1 | 6.8 (est.) / 6.85 | 0 | 1.11 | 1 | no | — |
-| [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.47 | 0 | 3.35 | 2 | yes: 2 folders, 1 Street View link | — |
+| [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.47 | 0 | 3.35 | 2 | yes: 2 folders, 2 Street View links | — |
 | [Butler Boathouse](#butler-boathouse) | — / 1 | 3.5 / 3.48 | 0 | 0.53 | 1 | no | — |
 | [Services Building](#services-building) | — / 1 | 4.5 / 4.51 | 0 | 0.72 | 2 | no | — |
 
@@ -170,7 +170,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Grade at the walls, window subdivisions, setbacks beneath projections and the spaces seen through the glass. Not measured by any source used. Source: Architects’ photographs; 2025 aerial. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Risers, parapet heights and the short path connection of the south-west stair. The survey shows only a band of low returns along the treads. Source: 2021 LiDAR ground returns; architects’ photograph. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Door leaves and frame sections; north entry dimensions. Estimates relative to the surveyed north corner. Source: Architects’ photographs. Code: `dist/wang-campus-center.js`, `dist/wang-north-entry.js`.
-- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register.
+- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register. Street View: [West lawn panorama](https://www.google.com/maps/@42.294535,-71.3095864,3a,60y,91h,102t).
 
 ## Campus Police
 
@@ -273,7 +273,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** year 1909, makers Bishop, J. W. Company; Longman, Evelyn Beatrice; Platt, Charles Adams; Shepley, Bulfinch, Richardson and Abbott; Shepley, Rutan and Coolidge; Whitfield, Henry D., style Renaissance Revival (MHC inventory WEL.437 (“Wellesley College Library”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)). storeys 2; 2 more stated readings in the register (MHC Form B (area G), photo (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)). built 1909 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)).
 - **Assumed.**
   - Window spacings and the details hidden by trees. Trees block the photographs. Source: Commons photographs. Code: `dist/library-and-sculpture.js`. [Stated](DATA-SOURCES.md#clapp-library-and-outdoor-art).
-- **References.** Local: `_floorplans/clapp-library`, `_floorplans/margaret-clapp-library-cafe`, `_public-domain/clapp-library`, `clapp-library` (1 College, 2 Library of Congress, 9 Street View, 8 Wikimedia Commons); comparison sheet `sheets/clapp-library.jpg`; 24 source links in the register.
+- **References.** Local: `_floorplans/clapp-library`, `_floorplans/margaret-clapp-library-cafe`, `_public-domain/clapp-library`, `clapp-library` (1 College, 2 Library of Congress, 9 Street View, 8 Wikimedia Commons); comparison sheet `sheets/clapp-library.jpg`; 24 source links in the register. Street View: [West end panorama](https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t).
 - **Disagreements.** walls top out 2.4 m over the LiDAR eave (14.54 m against 12.1 m over the ground; the surveyed roof rim is at 13.64 m).
 
 ## Wellesley College Club
@@ -293,10 +293,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="collins-cinema--davis-museum"></a>Footprint 46 (“Davis Museum” on the map). Drawn by `collins-terrace`, `davis-museum`; bespoke.
 
 - **Measured.** Eave 11.1 m. Surveyed roof up to 30.84 m, its rim at 11.84 m. Ground 39.85 to 42.69 m under the outline; the steepest wall (39.85 m) climbs 1.82 m.
-- **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. 7 panes in 5 rows on the fullest wall; the sill nearest the ground stands 5.19 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/davis-museum`, `_public-domain/davis-museum`, `davis-museum` (1 College, 8 Street View, 2 Wikimedia Commons); comparison sheet `sheets/davis-museum.jpg`; 15 source links in the register.
+- **References.** Local: `_floorplans/davis-museum`, `_public-domain/davis-museum`, `davis-museum` (1 College, 8 Street View, 2 Wikimedia Commons); comparison sheet `sheets/davis-museum.jpg`; 15 source links in the register. Street View: [North drive panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60) · [loading dock panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60).
 
 ## Continuing Education
 
@@ -347,7 +347,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="east-lodge"></a>Footprint 71 (“East Lodge” on the map). Drawn by `east-lodge`; bespoke.
 
 - **Measured.** Eave 5.1 m. Surveyed roof up to 7.8 m, its rim at 5.9 m. Ground 45.84 to 46.12 m under the outline; the steepest wall (6.58 m) climbs 0.28 m.
-- **Modelled.** Walls top out at 6.22 m (6.22 to 8.31 m), over 100% of the outline. Eave: set inside the bespoke module. 7 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.1 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.22 m (6.22 to 8.31 m), over 100% of the outline. Eave: set inside the bespoke module. 14 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.07 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1869, makers Billings, Hammatt, style Second Empire (MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). storeys 1½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). built 1869 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)).
 - **Assumed.**
   - Setting of the gateway piers on the imported footway. The images establish the gateway but not its modern position. Source: Historic and 2014 images. Code: `dist/east-lodge-site.js`.
@@ -461,12 +461,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="houghton-chapel"></a>Footprint 65 (“Houghton Chapel” on the map). Drawn by `campus-buildings`, `houghton-flank`, `houghton-peace-plaza`, `houghton-steeple`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 9.6 m. Surveyed roof up to 16.06 m, its rim at 8.06 m. Ground 37.17 to 39.82 m under the outline; the steepest wall (15.53 m) climbs 2.08 m.
-- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 27 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1898, makers Heins and LaFarge; LaFarge, John; Tiffany; Weston, Walter S., style Neo Gothic Revival (MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). storeys 1; 3 more stated readings in the register (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). built 1897 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-6 [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)).
 - **Assumed.**
   - Step heights, carving, glass and moulding depths. Not measured; read from photographs. Source: Photographs. Code: `dist/houghton-flank.js`. [Stated](DATA-SOURCES.md#houghton-chapel).
   - Nine risers and the ironwork of the west stair. Read from the July 2017 panorama. Source: Street View (July 2017). Code: `dist/campus-stairs.js`. [Stated](EXTERIOR-NOTES.md#houghton-memorial-chapel).
-- **References.** Local: `_floorplans/houghton-chapel`, `_public-domain/houghton-chapel`, `houghton-chapel` (2 Library of Congress, 9 Street View, 3 Wikimedia Commons); comparison sheet `sheets/houghton-chapel.jpg`; 14 source links in the register. Street View: [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80).
+- **References.** Local: `_floorplans/houghton-chapel`, `_public-domain/houghton-chapel`, `houghton-chapel` (2 Library of Congress, 9 Street View, 3 Wikimedia Commons); comparison sheet `sheets/houghton-chapel.jpg`; 14 source links in the register. Street View: [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65) · [East panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=sDDr5YyWVweMUqygLUpFYA&heading=278&pitch=12&fov=60) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80).
 
 ## Jewett Arts Center
 
@@ -478,17 +478,17 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Riser counts and material colours of the covered stair flights. The gallery canopy hides the stair from the survey. Source: 2021 LiDAR landings; Rudolph’s drawings; College photographs. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Span and soffit of the bridge between the two wings. Fitted to the two modelled facing walls. Source: Rudolph’s drawings; photographs. Code: `dist/jewett-arts.js`.
-- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register.
+- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t).
 
 ## Keohane Sports Center
 
 <a id="keohane-sports-center"></a>Footprint 53 (“Keohane Sports Center” on the map). Drawn by `campus-buildings`, `keohane-court`, `keohane-door`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.2 m. Surveyed roof up to 19.52 m, its rim at 10.27 m. Ground 45.34 to 49.3 m under the outline; the steepest wall (33.85 m) climbs 2.8 m.
-- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 175 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 164 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1938, makers Aldrich, William Truman; Pfeiffer, Hardy Holzman; Schweinfurth, Julius Adolphe (MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.481)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register.
+- **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register. Street View: [South lawn panorama](https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t) · [west gable panorama](https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t).
 
 ## Lake House
 
@@ -529,22 +529,22 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="nehoiden-house"></a>Footprint 311 (“Nehoiden House” on the map). Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.4 m. No surveyed roof. Ground 36.81 to 37.23 m under the outline; the steepest wall (16.09 m) climbs 0.25 m.
-- **Modelled.** Walls top out at 6.45 m (6.45 to 6.45 m), over 100% of the outline. Eave: LiDAR eave height. 12 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.89 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.45 m (6.45 to 6.45 m), over 100% of the outline. Eave: LiDAR eave height. 12 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.96 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
 
 ## Pendleton East, Pendleton West
 
-<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `campus-buildings`, `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `survey-roof`; generic walls in dist/campus-buildings.js.
+<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 20.54 m, its rim at 11.34 m. Ground 40.9 to 48.4 m under the outline; the steepest wall (16.8 m) climbs 3.35 m.
-- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 201 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.32 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 298 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.32 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Pendleton East: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)).
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.
   - Pendleton West: Frame details of the east terrace front. Visual approximations. Source: Photographs. Code: `dist/pendleton-west.js`. [Stated](DATA-SOURCES.md#pendleton-west-east-terrace).
-- **References.** Local: `_floorplans/pendleton-hall`, `_floorplans/pendleton-west` (notes only); no comparison sheet; 3 source links in the register. Street View: [Verified panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95).
+- **References.** Local: `_floorplans/pendleton-hall`, `_floorplans/pendleton-west` (notes only); no comparison sheet; 3 source links in the register. Street View: [Verified panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95) · [Quad entrance panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100).
 
 ## Physical Plant
 
@@ -716,7 +716,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-284"></a>Footprint 284. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.8 m (estimated, not surveyed). No surveyed roof. Ground 35.35 to 38.1 m under the outline; the steepest wall (7.3 m) climbs 2.57 m.
-- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.07 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.93 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 6.8 m over the ground. The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data). Source: none. Code: `dist/map-data.js geo.buildings[284].height`. [Stated](DATA-SOURCES.md#geometry-and-scale).
@@ -727,7 +727,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-285"></a>Footprint 285. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.6 m. No surveyed roof. Ground 36.96 to 37.33 m under the outline; the steepest wall (7.9 m) climbs 0.34 m.
-- **Modelled.** Walls top out at 6.65 m (6.65 to 6.65 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.93 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.65 m (6.65 to 6.65 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -737,7 +737,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-286"></a>Footprint 286. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.8 m (estimated, not surveyed). No surveyed roof. Ground 34.43 to 36.15 m under the outline; the steepest wall (6.31 m) climbs 1.11 m.
-- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 3 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.91 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 3 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 6.8 m over the ground. The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data). Source: none. Code: `dist/map-data.js geo.buildings[286].height`. [Stated](DATA-SOURCES.md#geometry-and-scale).
@@ -748,7 +748,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-288"></a>Footprint 288. Drawn by `campus-buildings`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 4.8 m. Surveyed roof up to 6.8 m, its rim at 4.4 m. Ground 42.42 to 46.46 m under the outline; the steepest wall (11.73 m) climbs 3.85 m.
-- **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -769,7 +769,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-304"></a>Footprint 304. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 36.45 to 36.71 m under the outline; the steepest wall (9.54 m) climbs 0.19 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[304].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -780,7 +780,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-305"></a>Footprint 305. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 52.11 to 53.24 m under the outline; the steepest wall (12.77 m) climbs 0.7 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.9 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[305].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -791,7 +791,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-307"></a>Footprint 307. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 39.02 to 39.24 m under the outline; the steepest wall (3.29 m) climbs 0.13 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.93 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[307].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -802,7 +802,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-308"></a>Footprint 308. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.57 to 42.9 m under the outline; the steepest wall (7.3 m) climbs 0.29 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.89 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[308].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -813,7 +813,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-309"></a>Footprint 309. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.2 to 43.85 m under the outline; the steepest wall (4.28 m) climbs 1.45 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.26 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.06 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[309].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
