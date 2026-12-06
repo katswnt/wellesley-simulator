@@ -124,7 +124,7 @@ function cheever(f,i,y,top){
   if(head>y+.75)cladding(f,y-.36,head,'#bec0b2',.223);
   if(head>y+2.9)f.box(0,f.len,head-.21,head+.055,-.08,.16,whitewash);
   if(!broad){houseWindows(f,y,top,3.10,white,1.17);return;}
-  const t=f.len*.50,w=6.7,floor=y+.18,headPorch=floor+3.13;
+  const t=cheeverPorch.center,w=cheeverPorch.width,floor=y+.18,headPorch=floor+3.13;
   f.quad([[-.16,y+9.70,.19],[f.len+.16,y+9.70,.19],[f.len-2.0,y+11.67,-3.84],[2.0,y+11.67,-3.84]],'#8c8073');
   f.box(-.19,f.len+.19,y+9.53,y+9.73,-.10,.24,whitewash);
   // The 1978 inventory photograph and the 2015 drive photograph: three bays
@@ -170,8 +170,10 @@ function cheever(f,i,y,top){
   for(const dx of cheeverPorch.columns)column(f,t+dx,cheeverPorch.front,floor,headPorch-.13,cheeverPorch.radius,white);
   for(const dx of [-2.81,2.81])column(f,t+dx,cheeverPorch.back,floor,headPorch-.13,cheeverPorch.radius,white);
   entranceDoor(f,t,floor,1.45,2.27,.13,white,'#53574b',true);
-  f.box(t-w/2,t+w/2,floor-.18,floor-.015,.05,2.59,'#b3b1a1');
-  for(let j=0;j<3;j++)f.box(t-w*.43,t+w*.43,floor-.31,floor-.27+.095*j,.05,3.15-.20*j,'#aaad9e');
+  // The deck and its three steps stand where cheever-porch-site.js gives the walker footing.
+  const {slabTop,slabDepth,stepHalf,steps}=cheeverPorch;
+  f.box(t-w/2,t+w/2,floor-.18,y+slabTop,.05,slabDepth,'#b3b1a1');
+  for(const [front,lift] of steps)f.box(t-stepHalf,t+stepHalf,floor-.31,y+lift,.05,front,'#aaad9e');
   // The low rail flanks the public drive as seen in the 2013 photograph.
   for(const k of [-1,1]){
     const l=t+k*6.80-2.49,r=l+4.98;
