@@ -130,7 +130,12 @@ function shakespeare(m,east) {
       const h=crest-(crest-eave)*d/gableHalf-.13;
       f.curve(gableHalf+side*d*1.12,eave+.02,gableHalf+side*(d+.05),h-.95,gableHalf+side*d,h,.15,.07);
     }
-    windowGlass(m,f,gableHalf,eave-.84,1.46,.83,2);
+    // The north-east gable (2006 photographs) has a three-light window, a
+    // small stair light near the north corner and its chimney outside the wall.
+    if(normal>0){
+      windowGlass(m,f,gableHalf,eave-.84,2.05,.83,3);
+      windowGlass(m,f,1.0,eave-1.30,.52,1.0,1);
+    }else windowGlass(m,f,gableHalf,eave-.84,1.46,.83,2);
     for(const t of [1.7,5.95])windowGlass(m,f,t,base+.85,1.55,1.39,3,'rect');
   }
   const a=left-.23,b=right+.23,backOver=back-.25,frontOver=front+.25;
@@ -145,8 +150,10 @@ function shakespeare(m,east) {
     f.strip(w/2,top,w/2,peak,.14,wood,.09);
     for(const s of [-1,1])f.curve(w/2,top+.04,w/2+s*w*.11,top+.62,w/2+s*w*.31,top+(peak-top)*.37,.13,.093);
     f.rect(trim,0,w,top-.14,top+.03,wood,.097);
-    const lower=widePorch?top-1.06:faceBottom+.08;
+    // The dormer lights are about as tall as they are wide, high under the gable.
+    const lower=widePorch?top-1.06:top-1.67;
     windowGlass(m,f,w/2,lower,w-.45,top-lower-.12,widePorch?4:3,'leaded',.12);
+    if(!widePorch)f.rect(trim,0,w,lower-.16,lower+.01,wood,.097);
     if(widePorch){
       f.rect(trim,0,w,faceBottom,faceBottom+.175,wood,.07);
       for(const t of [.1,w*.32,w*.66,w-.1])f.rect(trim,t-.08,t+.08,faceBottom,lower,wood,.076);
@@ -219,11 +226,13 @@ function shakespeare(m,east) {
   const {left:eastLeft,right:eastRight,front:eastFront}=shakespeareEast;
   porch(eastLeft,eastRight,front,eastFront,base+2.58,east);
   roofFace([[14.93,base+2.68,11.66],[19.10,base+2.68,11.66],[19.10,eave+.32,front-.17],[14.93,eave+.32,front-.17]],'#fff9f2');
-  windowGlass(m,near,10.72-left,base+.92,5.95,1.46,6,'rect');
+  // Five separate casements with posts between them, not one strip.
+  for(let k=-2;k<=2;k++)windowGlass(m,near,10.30+k*1.2,base+.97,.74,1.32,1,'rect');
   for(const t of [3.8,10.0,15.3])windowGlass(m,far,t,base+.84,2.7,1.44,4,'rect');
-  for(const [x,z,h,w] of [[9.62,5.1,51.63,1.06],[18.37,6.38,50.78,.82]]){
-    m.box(bricks,x,z,w,.64,45.36,h,'#b07e69');m.box(bricks,x,z,w+.16,.81,h-.31,h+.04,'#b78470');
-  }
+  m.box(bricks,9.62,5.1,1.06,.64,45.36,51.63,'#b07e69');m.box(bricks,9.62,5.1,1.22,.81,51.32,51.67,'#b78470');
+  // The north-east chimney stands proud of its gable wall, south of the ridge.
+  m.box(bricks,right-.30,7.55,.72,.98,39.9,51.05,'#b07e69');
+  m.box(bricks,right-.30,7.55,.86,1.12,50.74,51.09,'#b78470');
   // Low planting beds frame the photographed porch. Tiny crown facets are
   // independent of the mapped tall-tree inventory.
   const random=seeded(909);

@@ -1745,7 +1745,7 @@
       "wallTop":47.25,
       "panes":26,
       "windowRows":2,
-      "rowSills":[41.31,44.39],
+      "rowSills":[41.31,45.13],
       "buriedSills":0
      },
      {
@@ -1756,9 +1756,9 @@
       "groundMax":40.84,
       "rise":1.08,
       "wallTop":48.12,
-      "panes":8,
+      "panes":10,
       "windowRows":2,
-      "rowSills":[41.33,45.07],
+      "rowSills":[41.33,44.95],
       "buriedSills":0
      },
      {
@@ -1769,9 +1769,9 @@
       "groundMax":41.44,
       "rise":0.58,
       "wallTop":42.26,
-      "panes":16,
+      "panes":15,
       "windowRows":2,
-      "rowSills":[41.4,44.43],
+      "rowSills":[41.45,45.12],
       "buriedSills":0
      },
      {
@@ -1792,12 +1792,12 @@
    "modelled":{
     "drawnBy":["society-exteriors"],
     "path":"bespoke",
-    "wallTop":{"median":47.25,"aboveGround":6.28,"low":41.49,"high":49.69,"coverage":0.57},
+    "wallTop":{"median":47.25,"aboveGround":6.28,"low":41.49,"high":49.77,"coverage":0.57},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":2,
     "lowestSill":41.3,
     "sillNearestGround":{"level":41.45,"aboveGround":0.13},
-    "panes":58,
+    "panes":59,
     "buriedSills":0,
     "headsAboveWall":0
    },

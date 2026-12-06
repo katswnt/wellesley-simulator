@@ -651,7 +651,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="shakespeare-house"></a>Footprint 287 (“Shakespeare” on the map). Drawn by `society-exteriors`; bespoke.
 
 - **Measured.** Eave 7 m. Surveyed roof up to 9.63 m, its rim at 7.28 m. Ground 39.76 to 41.74 m under the outline; the steepest wall (19.28 m) climbs 1.96 m.
-- **Modelled.** Walls top out at 6.28 m (0.52 to 8.72 m), over 57% of the outline. Eave: set inside the bespoke module. 58 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.28 m (0.52 to 8.8 m), over 57% of the outline. Eave: set inside the bespoke module. 59 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1899, makers Cummings, Charles Kimball, style English Revival (MHC inventory WEL.461 (“Shakespeare Society House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.461)). storeys 2; 2 more stated readings in the register (MHC Form B (area G, form 40, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.461)). built 1899 by the inventory form (MHC Form B (area G, form 40, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.461)).
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
