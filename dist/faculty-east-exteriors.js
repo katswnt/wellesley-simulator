@@ -3,7 +3,7 @@
 // address points place them in measured roofprints 206 and 159 respectively.
 import {shepardBay} from './shepard-house-site.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
-import {seeded,sillClears} from './landscape-kit.js';
+import {seatedSill,seeded,sillClears} from './landscape-kit.js';
 import {createRidgewayEntry,ridgewayEntry,ridgewayPiers} from './ridgeway-entry-site.js';
 
 function face(a,b,batch,ground,eaves) {
@@ -206,16 +206,27 @@ function addRidgewayPorch(f,ground,trim){
     for(let s=.12;s<width-.10;s+=.105)
       f.rect(s,s+.035,y+.17,y+.74,pale,porchFront+.015);
     f.rect(.06,width-.06,y+.74,y+.82,pale,porchFront+.024);
+    // Stout square cream columns, as photographed, not slim posts.
     for(const s of ridgewayPiers){
-      f.rect(s-.083,s+.083,y,y+2.62,pale,porchFront+.035);
-      f.side(s-.083,porchFront-.15,porchFront+.035,y,y+2.62,fascia);
-      f.side(s+.083,porchFront-.15,porchFront+.035,y,y+2.62,fascia);
-      f.rect(s-.115,s+.115,y+2.47,y+2.62,fascia,porchFront+.055);
+      f.rect(s-.15,s+.15,y,y+2.62,pale,porchFront+.035);
+      f.side(s-.15,porchFront-.26,porchFront+.035,y,y+2.62,fascia);
+      f.side(s+.15,porchFront-.26,porchFront+.035,y,y+2.62,fascia);
+      f.rect(s-.19,s+.19,y+2.47,y+2.62,fascia,porchFront+.055);
     }
     for(const s of [center-1.97,center+1.97])window(f,s,y+.45,1.04,1.55,fascia,.08);
   }
   slab(.03,width-.03,porchBack,porchFront+.25,first+5.08,first+5.28,'#6b6a62');
   f.rect(0,width,first+5.10,first+5.25,fascia,porchFront+.28);
+}
+
+function hippedDormer(f,trim,s,half,near,far,lo,hi,lights,wall,frame){
+  f.rect(s-half,s+half,lo,hi,wall,near);
+  for(const x of [s-half,s+half])f.side(x,far,near,lo,hi,wall);
+  for(const [dx,w] of lights)window(f,s+dx,lo+.17,w,hi-lo-.36,frame,near+.03);
+  const e=half+.18,t=half*.55,front=near+.16,back=far+.28,tone='#77746a';
+  trim.quad(f.p(s-e,hi,front),f.p(s+e,hi,front),f.p(s+t,hi+.46,back),f.p(s-t,hi+.46,back),tone);
+  trim.tri(f.p(s-e,hi,front),f.p(s-t,hi+.46,back),f.p(s-e,hi,back),tone);
+  trim.tri(f.p(s+e,hi,front),f.p(s+e,hi,back),f.p(s+t,hi+.46,back),tone);
 }
 
 function ridgeway(building,ground,trim,roofs) {
@@ -231,7 +242,14 @@ function ridgeway(building,ground,trim,roofs) {
   }
   for(let i=0;i<r.length;i++){
     const f=face(r[i],r[(i+1)%r.length],trim,ground,eaves),l=f.len;
-    if(i===2){addRidgewayPorch(f,ground,trim);continue;}
+    if(i===2){
+      addRidgewayPorch(f,ground,trim);
+      // A small hipped dormer with one window stands over the recess.
+      hippedDormer(f,trim,l*.5,.72,-1.5,-3.2,56.86,57.94,[[0,.66]],bark,cream);
+      continue;
+    }
+    // The north-east wing's street slope carries a hipped dormer with two windows.
+    if(i===4)hippedDormer(f,trim,l*.62,1.02,-1.0,-3.2,56.78,57.86,[[-.42,.62],[.42,.62]],bark,cream);
     const street=i===0||i===1||i===3||i===4;
     if(street){
       const streetFloor=ridgewayEntry.floor;
@@ -246,10 +264,18 @@ function ridgeway(building,ground,trim,roofs) {
           const top=f.top(x);
           if(y+1.46>=top-.10)continue;
           if(l>9){
-            window(f,x,y,.95,1.46,cream,.13,true);
+            // Each group is narrow, wide, narrow: three sashes, the centre not split.
+            window(f,x,y,.95,1.46,cream,.13);
             for(const offset of [-.84,.84])window(f,x+offset,y,.56,1.46,cream,.13);
           }else window(f,x,y,.82,1.46,cream,.13);
         }
+      }
+      // The north-east wing's fieldstone shows two basement windows, a
+      // three-sash one under the group by the recess and a single one under
+      // the far group. The south-west wing stands too high on its grade here.
+      if(i===4)for(const [x,sashes] of [[l*.24,[[-.66,.46],[0,.78],[.66,.46]]],[l*.73,[[0,.74]]]]){
+        const sill=seatedSill(ground,46.44,47.42,f.p(x-1.0,0),f.p(x+1.0,0));
+        if(sill!==null)for(const [dx,w] of sashes)window(f,x+dx,sill,w,47.42-sill,cream,.13);
       }
       continue;
     }
