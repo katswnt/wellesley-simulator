@@ -3131,7 +3131,19 @@
      {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
      {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
      {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
-     {"ring":0,"edge":7,"length":39.85,"groundMin":40.03,"groundMax":41.86,"rise":1.82,"wallTop":65.67},
+     {
+      "ring":0,
+      "edge":7,
+      "length":39.85,
+      "groundMin":40.03,
+      "groundMax":41.86,
+      "rise":1.82,
+      "wallTop":65.67,
+      "panes":7,
+      "windowRows":5,
+      "rowSills":[45.4,49.7,54,56.55,60.4],
+      "buriedSills":0
+     },
      {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
      {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
      {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
@@ -3146,10 +3158,10 @@
     "path":"bespoke",
     "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
+    "windowRows":5,
+    "lowestSill":45.4,
+    "sillNearestGround":{"level":45.4,"aboveGround":5.19},
+    "panes":7,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -6487,6 +6499,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95",
       "label":"Verified panorama",
       "at":"EXTERIOR-NOTES.md:132"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100",
+      "label":"Quad entrance panorama",
+      "at":"EXTERIOR-NOTES.md:858"
      }
     ]
    },

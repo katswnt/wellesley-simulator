@@ -49,7 +49,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
 | [Shepard House](#shepard-house) | — / 2 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
-| [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / — | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders | — |
+| [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / 5 | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders | — |
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 1 Street View link | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
@@ -79,7 +79,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lakeside · mapped structure 285](#structure-285) | — / 1 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
 | [Observatory Hill · mapped structure 284](#structure-284) | — / 1 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
 | [Academic Quad · mapped structure 286](#structure-286) | — / 1 | 6.8 (est.) / 6.85 | 0 | 1.11 | 1 | no | — |
-| [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.47 | 0 | 3.35 | 2 | yes: 2 folders, 1 Street View link | — |
+| [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.47 | 0 | 3.35 | 2 | yes: 2 folders, 2 Street View links | — |
 | [Butler Boathouse](#butler-boathouse) | — / 1 | 3.5 / 3.48 | 0 | 0.53 | 1 | no | — |
 | [Services Building](#services-building) | — / 1 | 4.5 / 4.51 | 0 | 0.72 | 2 | no | — |
 
@@ -294,7 +294,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="collins-cinema--davis-museum"></a>Footprint 46 (“Davis Museum” on the map). Drawn by `collins-terrace`, `davis-museum`; bespoke.
 
 - **Measured.** Eave 11.1 m. Surveyed roof up to 30.84 m, its rim at 11.84 m. Ground 39.85 to 42.69 m under the outline; the steepest wall (39.85 m) climbs 1.82 m.
-- **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. 7 panes in 5 rows on the fullest wall; the sill nearest the ground stands 5.19 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/davis-museum`, `_public-domain/davis-museum`, `davis-museum` (1 College, 8 Street View, 2 Wikimedia Commons); comparison sheet `sheets/davis-museum.jpg`; 15 source links in the register.
@@ -545,7 +545,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.
   - Pendleton West: Frame details of the east terrace front. Visual approximations. Source: Photographs. Code: `dist/pendleton-west.js`. [Stated](DATA-SOURCES.md#pendleton-west-east-terrace).
-- **References.** Local: `_floorplans/pendleton-hall`, `_floorplans/pendleton-west` (notes only); no comparison sheet; 3 source links in the register. Street View: [Verified panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95).
+- **References.** Local: `_floorplans/pendleton-hall`, `_floorplans/pendleton-west` (notes only); no comparison sheet; 3 source links in the register. Street View: [Verified panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=47&pitch=-7&fov=95) · [Quad entrance panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100).
 
 ## Physical Plant
 
