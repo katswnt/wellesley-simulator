@@ -7,6 +7,8 @@ import {campusCollision} from '../dist/world.js';
 import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
 import {cheeverPorch,cheeverPorchPoint,cheeverPorchBase} from '../dist/cheever-porch-site.js';
 import {westLodgeBay,westLodgePoint} from '../dist/west-lodge-site.js';
+import {presidentFloor,presidentPortico,presidentPorticoPoint,presidentPorticoSteps} from '../dist/presidents-portico-site.js';
+import {addServicesAndHousing} from '../dist/services-and-housing-exteriors.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 
@@ -57,5 +59,28 @@ test('Cheever House porch deck and steps are footing at their drawn heights',()=
     assert.ok(Math.abs(y-(base+lift))<1e-9,`footing at ${d} m out`);
     assert.equal(walk.canTraverse(x,z,y),true);
     assert.ok(drawnAt(x,z,y),`a surface is drawn at the footing ${d} m out`);
+  }
+});
+
+// The President's House drive portico: its two round columns stop the walker,
+// the way between them stays open, and its steps carry the walker's feet.
+test('President’s House drive portico columns are solid and its steps are footing at their drawn heights',()=>{
+  const walk=campusCollision(ground),{center,depth,wide,radius,tread}=presidentPortico;
+  const house=geo.buildings.find(b=>b.name==="President's House"),trim=new Batch();
+  assert.ok(addServicesAndHousing(house,ground,{trim,roofs:new Batch()}));
+  for(const dx of [-wide,wide]){
+    const [x,z]=presidentPorticoPoint(center+dx,depth);assert.equal(walk.solid(x,z,0,walk.hAt(x,z)),true);
+    let ring=0;
+    for(let i=0;i<trim.pos.length;i+=3)if(Math.abs(Math.hypot(trim.pos[i]-x,trim.pos[i+2]-z)-radius)<.005)ring++;
+    assert.ok(ring>=32,`a column is drawn ${dx} m from the door`);
+  }
+  for(const d of [depth,depth+.6]){const [x,z]=presidentPorticoPoint(center,d);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);}
+  const {count,rise}=presidentPorticoSteps(ground);
+  assert.ok(count>=2&&rise<.2,'risers under 0.2 m');
+  const drawnAt=(x,z,y)=>{for(let i=0;i<trim.pos.length;i+=3)if(Math.abs(trim.pos[i+1]-y)<1e-6&&Math.hypot(trim.pos[i]-x,trim.pos[i+2]-z)<3)return true;return false;};
+  for(let k=1;k<count;k++){
+    const [x,z]=presidentPorticoPoint(center,(k+.5)*tread),y=walk.hAt(x,z);
+    assert.ok(Math.abs(y-(presidentFloor-k*rise))<1e-9,`footing on tread ${k}`);
+    assert.ok(drawnAt(x,z,y),`a tread is drawn at the footing on tread ${k}`);
   }
 });
