@@ -173,6 +173,31 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     }
     column(u,v+bay/2,bottom,53.35);
   }
+  // From the Davis court (July 2017) the west side also has a pale floor slab
+  // under the upper storey, about 6 m over the court, with a dark ribbon of
+  // lower-level lights tucked under it, and the southmost bay is a pale glazed
+  // bay from the slab to the roof slab, standing a little proud of the wall.
+  // The ribbon stops at the Davis link, which the photograph does not show.
+  const slab=48.2,ribbon='#4d5556',paleGlass='#7f9599';
+  block(-1.12,-61.3,.56,39.8,slab,slab+.26,precast);
+  quad(trim,[[-1.39,slab-.005,-81.2],[-1.39,slab-.005,-41.4],[-.85,slab-.005,-41.4],[-.85,slab-.005,-81.2]],shadow);
+  for(let k=0;k<8;k++){
+    const v=-78.37+k*bay;
+    if(Math.abs(v-link.v)<link.d/2+1.88)continue;
+    const sill=seatedSill(raw,47.42,slab-.04,point(-.86,47.42,v-1.88),point(-.86,47.42,v+1.88));
+    if(sill!==null)facade(trim,-.86,v-1.88,-.86,v+1.88,sill,slab-.04,ribbon);
+  }
+  {
+    const v=-78.37+7*bay,front=-1.3,n=v-1.86,s=v+1.86,lo=slab+.26,hi=52.85;
+    const sill=seatedSill(raw,lo,hi,point(front,lo,n),point(front,lo,s));
+    if(sill!==null){
+      facade(trim,front,n,front,s,sill,hi,paleGlass);
+      facade(trim,-.84,n,front,n,sill,hi,paleGlass);facade(trim,front,s,-.84,s,sill,hi,paleGlass);
+      for(const m of [n,n+1.24,s-1.24,s])block(front-.02,m,.08,.08,sill,hi,offWhite);
+      block(front-.02,v,.08,3.72,50.62,50.7,offWhite);
+      block((front-.84)/2,v,.5,3.8,hi,hi+.14,offWhite);
+    }
+  }
   for(let k=0;k<8;k++){
     const u=1.7+k*bay;
     facade(trim,u-1.36,-41.38,u+1.36,-41.40,49.52,51.51,glass);
