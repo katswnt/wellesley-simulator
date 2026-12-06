@@ -85,11 +85,28 @@ export const wangProwFlanks=[
   [wangEdge(15).a,wangProwFront[0]],
   [wangProwFront[1],wangEdge(17).at(wangProwSide,-3.85)]
 ];
-// Slender piers stand 35 cm inside the outline of the longer glazed sides.
+// Where two offset edge lines meet: edge i pushed out by d, edge j by e.
+function offsetMeet(i,d,j,e){
+  const p=wangEdge(i),q=wangEdge(j),[ax,az]=p.at(0,d),[bx,bz]=q.at(0,e);
+  const s=((bx-ax)*q.uz-(bz-az)*q.ux)/(p.ux*q.uz-p.uz*q.ux);
+  return [ax+s*p.ux,az+s*p.uz];
+}
+// The north-west box (edges 23 and 24) stands on round pilotis over an undercroft
+// open from the west lawn through to the north side: the west lawn panorama
+// (August 2020) sees planting through it. The enclosed ground storey stops on a
+// line this far in from edge 24, between the wall under edge 23 and the wall
+// under edge 0.
+export const wangOpenDepth=6;
+export const wangOpenCorners=[offsetMeet(23,-wangSetback(23),24,-wangOpenDepth),offsetMeet(24,-wangOpenDepth,0,-wangSetback(0))];
+// The covered plan of the open undercroft, from the outline of edge 24 to the inner line.
+export const wangOpenCeiling=[offsetMeet(23,-wangSetback(23),24,0),wangOpenCorners[0],wangOpenCorners[1],offsetMeet(24,0,0,-wangSetback(0))];
+// Slender piers stand 35 cm inside the outline of the longer glazed sides, and
+// in two staggered rows under the north-west box.
 export const wangPiers=[1,6,9,22].flatMap(i=>{
   const e=wangEdge(i),n=Math.max(2,Math.round(e.l/6.5));
   return Array.from({length:n},(_,k)=>[...e.at((k+.45)*e.l/n,-.35),.21,42.55]);
-}).concat([.08,.91].map(k=>[...prow.at(prow.l*k,-.70),.24,49.42]),[[-285.72,-123.95,.135,45.32]]);
+}).concat([.08,.91].map(k=>[...prow.at(prow.l*k,-.70),.24,49.42]),[[-285.72,-123.95,.135,45.32]],
+  [[3.2,-.35],[10.2,-.35],[5.0,-3.6],[12.0,-3.6]].map(([t,d])=>[...wangEdge(24).at(t,d),.21,42.55]));
 // The outline a walker meets: the drawn ground-storey walls and their returns.
 // The roof outline stays on the map; the piers are collision blocks.
 export const wangGroundStorey=wangRing.flatMap((_,i)=>{
@@ -99,6 +116,11 @@ export const wangGroundStorey=wangRing.flatMap((_,i)=>{
   if(i===7)return [wangEntrance.north,wangEntrance.south,wangEntrance.side[1],wangEntrance.side[0]];
   if(i===8)return [e.at(wangEntrance.jamb,d),e.at(e.l,d),e.b];
   if(i===17)return [...wangProwFlanks[1],e.at(wangProwSide,d),e.at(e.l,d),e.b];
+  // The open undercroft: the wall under edge 23 runs on to the inner line, which
+  // turns north to meet the wall under edge 0.
+  if(i===23)return [e.at(0,d),wangOpenCorners[0]];
+  if(i===24)return [wangOpenCorners[1]];
+  if(i===0)return [e.at(e.l,d),e.b];
   return [e.at(0,d),e.at(e.l,d),e.b];
 });
 export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b;

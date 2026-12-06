@@ -4257,6 +4257,213 @@
    "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 3"}]
   },
   {
+   "key":"zeta-alpha",
+   "ids":["zeta-alpha"],
+   "footprint":61,
+   "names":["Zeta Alpha House"],
+   "outline":"Zeta Alpha House",
+   "measured":{
+    "eave":{
+     "aboveGround":6.4,
+     "level":44.34,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":51.8,"rimMedian":42.95},
+    "ground":{"lowest":36.78,"highest":38.7,"meanAtCorners":37.94},
+    "walls":[
+     {"ring":0,"edge":0,"length":2.17,"groundMin":36.97,"groundMax":37.14,"rise":0.17,"wallTop":43.52},
+     {"ring":0,"edge":1,"length":4.54,"groundMin":36.78,"groundMax":37.16,"rise":0.38,"wallTop":42.12},
+     {
+      "ring":0,
+      "edge":2,
+      "length":8.28,
+      "groundMin":37.17,
+      "groundMax":38.31,
+      "rise":1.14,
+      "wallTop":42.12,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[39.36],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":3.9,
+      "groundMin":38.24,
+      "groundMax":38.33,
+      "rise":0.09,
+      "wallTop":42.12,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.34],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":4,
+      "length":1.76,
+      "groundMin":38.35,
+      "groundMax":38.58,
+      "rise":0.23,
+      "wallTop":41.01,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.58],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":5,
+      "length":8.56,
+      "groundMin":38.46,
+      "groundMax":38.7,
+      "rise":0.24,
+      "wallTop":44.65,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[38.78,41.37],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":6,
+      "length":1.74,
+      "groundMin":38.47,
+      "groundMax":38.48,
+      "rise":0.01,
+      "wallTop":38.68,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.58],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":7,
+      "length":3.22,
+      "groundMin":38.41,
+      "groundMax":38.47,
+      "rise":0.05,
+      "wallTop":42.12,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.34],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":8.93,
+      "groundMin":38.01,
+      "groundMax":38.42,
+      "rise":0.41,
+      "wallTop":42.12,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[39.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":9,"length":4.04,"groundMin":37.7,"groundMax":37.96,"rise":0.26,"wallTop":42.12},
+     {"ring":0,"edge":10,"length":1.55,"groundMin":37.63,"groundMax":37.7,"rise":0.07,"wallTop":43.52},
+     {
+      "ring":0,
+      "edge":11,
+      "length":7.11,
+      "groundMin":36.98,
+      "groundMax":37.63,
+      "rise":0.65,
+      "wallTop":44.44,
+      "panes":15,
+      "windowRows":4,
+      "rowSills":[37.62,39.52,41.3,43.78],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["society-exteriors","zeta-alpha-exterior"],
+    "path":"bespoke",
+    "wallTop":{"median":42.12,"aboveGround":4.18,"low":42.12,"high":44.86,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":4,
+    "lowestSill":37.62,
+    "sillNearestGround":{"level":38.78,"aboveGround":0.27},
+    "panes":27,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "zeta-alpha":{
+     "year":{
+      "value":1901,
+      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
+     },
+     "makers":{
+      "value":["Sawyer, Ralph E."],
+      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
+     },
+     "style":{
+      "value":["Colonial Revival"],
+      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
+     },
+     "storeys":{
+      "value":1,
+      "halfStorey":false,
+      "basement":false,
+      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "readings":[
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+        "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+       },
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "source":"Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+        "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+       }
+      ]
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"zeta-alpha",
+     "what":"Column profiles and the lantern position.",
+     "why":"Read from one town street photograph.",
+     "source":"Town exterior photograph",
+     "where":"dist/zeta-alpha-exterior.js",
+     "stated":"DATA-SOURCES.md#shakespeare-society-tau-zeta-epsilon-and-zeta-alpha-houses"
+    }
+   ],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/zeta-alpha-house"],
+     "files":{},
+     "comparisonSheet":null,
+     "sources":["https://www.historicnewengland.org/explore/collections-access/gusn/312615"]
+    },
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
+      "label":"East side Street View",
+      "at":"EXTERIOR-NOTES.md:954"
+     }
+    ]
+   },
+   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 1"}]
+  },
+  {
    "key":"campus-center",
    "ids":["campus-center"],
    "footprint":43,
@@ -4518,7 +4725,7 @@
       "groundMax":38.8,
       "rise":0.26,
       "wallTop":48.3,
-      "panes":8,
+      "panes":10,
       "windowRows":3,
       "rowSills":[44.6,46.6,49],
       "buriedSills":0
@@ -4547,7 +4754,7 @@
     "windowRows":4,
     "lowestSill":40.28,
     "sillNearestGround":{"level":40.39,"aboveGround":0.13},
-    "panes":247,
+    "panes":249,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -4621,213 +4828,6 @@
     ]
    },
    "disagreements":[]
-  },
-  {
-   "key":"zeta-alpha",
-   "ids":["zeta-alpha"],
-   "footprint":61,
-   "names":["Zeta Alpha House"],
-   "outline":"Zeta Alpha House",
-   "measured":{
-    "eave":{
-     "aboveGround":6.4,
-     "level":44.34,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":51.8,"rimMedian":42.95},
-    "ground":{"lowest":36.78,"highest":38.7,"meanAtCorners":37.94},
-    "walls":[
-     {"ring":0,"edge":0,"length":2.17,"groundMin":36.97,"groundMax":37.14,"rise":0.17,"wallTop":43.52},
-     {"ring":0,"edge":1,"length":4.54,"groundMin":36.78,"groundMax":37.16,"rise":0.38,"wallTop":42.12},
-     {
-      "ring":0,
-      "edge":2,
-      "length":8.28,
-      "groundMin":37.17,
-      "groundMax":38.31,
-      "rise":1.14,
-      "wallTop":42.12,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[39.36],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":3.9,
-      "groundMin":38.24,
-      "groundMax":38.33,
-      "rise":0.09,
-      "wallTop":42.12,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.34],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":4,
-      "length":1.76,
-      "groundMin":38.35,
-      "groundMax":38.58,
-      "rise":0.23,
-      "wallTop":41.01,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.58],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":5,
-      "length":8.56,
-      "groundMin":38.46,
-      "groundMax":38.7,
-      "rise":0.24,
-      "wallTop":44.65,
-      "panes":3,
-      "windowRows":2,
-      "rowSills":[38.78,41.37],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":6,
-      "length":1.74,
-      "groundMin":38.47,
-      "groundMax":38.48,
-      "rise":0.01,
-      "wallTop":38.68,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.58],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":7,
-      "length":3.22,
-      "groundMin":38.41,
-      "groundMax":38.47,
-      "rise":0.05,
-      "wallTop":42.12,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.34],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":8.93,
-      "groundMin":38.01,
-      "groundMax":38.42,
-      "rise":0.41,
-      "wallTop":42.12,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[39.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":9,"length":4.04,"groundMin":37.7,"groundMax":37.96,"rise":0.26,"wallTop":42.12},
-     {"ring":0,"edge":10,"length":1.55,"groundMin":37.63,"groundMax":37.7,"rise":0.07,"wallTop":43.52},
-     {
-      "ring":0,
-      "edge":11,
-      "length":7.11,
-      "groundMin":36.98,
-      "groundMax":37.63,
-      "rise":0.65,
-      "wallTop":44.44,
-      "panes":15,
-      "windowRows":4,
-      "rowSills":[37.62,39.52,41.3,43.78],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["society-exteriors","zeta-alpha-exterior"],
-    "path":"bespoke",
-    "wallTop":{"median":42.12,"aboveGround":4.18,"low":42.12,"high":44.86,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":4,
-    "lowestSill":37.62,
-    "sillNearestGround":{"level":38.78,"aboveGround":0.27},
-    "panes":27,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{
-    "zeta-alpha":{
-     "year":{
-      "value":1901,
-      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
-     },
-     "makers":{
-      "value":["Sawyer, Ralph E."],
-      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
-     },
-     "style":{
-      "value":["Colonial Revival"],
-      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
-     },
-     "storeys":{
-      "value":1,
-      "halfStorey":false,
-      "basement":false,
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
-      "readings":[
-       {
-        "value":1,
-        "halfStorey":false,
-        "basement":false,
-        "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-        "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
-       },
-       {
-        "value":1,
-        "halfStorey":false,
-        "basement":false,
-        "source":"Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
-        "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
-       }
-      ]
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"zeta-alpha",
-     "what":"Column profiles and the lantern position.",
-     "why":"Read from one town street photograph.",
-     "source":"Town exterior photograph",
-     "where":"dist/zeta-alpha-exterior.js",
-     "stated":"DATA-SOURCES.md#shakespeare-society-tau-zeta-epsilon-and-zeta-alpha-houses"
-    }
-   ],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/zeta-alpha-house"],
-     "files":{},
-     "comparisonSheet":null,
-     "sources":["https://www.historicnewengland.org/explore/collections-access/gusn/312615"]
-    },
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
-      "label":"East side Street View",
-      "at":"EXTERIOR-NOTES.md:954"
-     }
-    ]
-   },
-   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 1"}]
   },
   {
    "key":"fiske-house",
@@ -7092,7 +7092,7 @@
       "wallTop":53.42,
       "panes":28,
       "windowRows":2,
-      "rowSills":[49.74,53.59],
+      "rowSills":[50.9,53.59],
       "buriedSills":0
      },
      {
@@ -7317,6 +7317,11 @@
      {
       "url":"https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t",
       "label":"East lawn panorama",
+      "at":"EXTERIOR-NOTES.md:910"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t",
+      "label":"Davis court panorama",
       "at":"EXTERIOR-NOTES.md:910"
      }
     ]
