@@ -441,6 +441,8 @@ On the short west-facing return south of the sanctuary gable, the 2011 ground ph
 
 **Confidence:** high on colour and dome profile, which are unmistakable in all three photographs. Medium on the window count, because the 2011 photograph is oblique and summer growth hides the lower wall.
 
+**Whitin Observatory, December 2026 count.** The September 2012 panorama from the south drive shows the west wing's front as a window, a recessed door up a few steps and a second window, which the simulator already has; then a short link under a lower metal roof with three lights, a narrow one either side of a wider one; then the centre block with one tall sash, and the ribbed drum and the glass wing beyond. The simulator drew the link as blank stone; it now has the three lights. The centre block also shows a basement light behind a railing, which is not drawn because its sill lies below the ground. The domes' shutters are closed in the panorama and drawn open in the simulator, so the refractors show. The north panorama is taken inside the dome and the north-west one sees only trees. [South drive, September 2012](https://www.google.com/maps/@42.2946413,-71.3025692,3a,90y,0h,98t)
+
 ---
 
 ## Margaret Clapp Library
