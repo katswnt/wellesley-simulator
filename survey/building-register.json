@@ -5889,7 +5889,7 @@
      {
       "url":"https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t",
       "label":"West end panorama",
-      "at":"EXTERIOR-NOTES.md:878"
+      "at":"EXTERIOR-NOTES.md:880"
      }
     ]
    },
@@ -8863,12 +8863,12 @@
      {
       "url":"https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t",
       "label":"South lawn panorama",
-      "at":"EXTERIOR-NOTES.md:876"
+      "at":"EXTERIOR-NOTES.md:878"
      },
      {
       "url":"https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t",
       "label":"west gable panorama",
-      "at":"EXTERIOR-NOTES.md:876"
+      "at":"EXTERIOR-NOTES.md:878"
      }
     ]
    },
@@ -13099,9 +13099,9 @@
       "groundMax":39.56,
       "rise":0.06,
       "wallTop":46.9,
-      "panes":2,
+      "panes":3,
       "windowRows":1,
-      "rowSills":[40.43],
+      "rowSills":[41.96],
       "buriedSills":0
      },
      {
@@ -13140,7 +13140,7 @@
     "windowRows":3,
     "lowestSill":39.35,
     "sillNearestGround":{"level":39.35,"aboveGround":0.11},
-    "panes":35,
+    "panes":36,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -13268,6 +13268,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80",
       "label":"Street View",
       "at":"EXTERIOR-NOTES.md:722"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2918996,-71.3043177,3a,45y,200h,90t",
+      "label":"North entrance walk panorama",
+      "at":"EXTERIOR-NOTES.md:876"
      }
     ]
    },
