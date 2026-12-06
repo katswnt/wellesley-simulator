@@ -4489,7 +4489,7 @@
       "groundMax":46.82,
       "rise":0.2,
       "wallTop":59.5,
-      "panes":12,
+      "panes":9,
       "windowRows":3,
       "rowSills":[47.3,50.78,55.91],
       "buriedSills":0
@@ -4581,8 +4581,8 @@
     "eave":{"from":"surveyed roof rim","level":56.3},
     "windowRows":3,
     "lowestSill":47.04,
-    "sillNearestGround":{"level":47.3,"aboveGround":0.55},
-    "panes":51,
+    "sillNearestGround":{"level":47.3,"aboveGround":0.59},
+    "panes":48,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -9509,7 +9509,13 @@
       "https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=132"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
+      "label":"Street View, July 2017",
+      "at":"EXTERIOR-NOTES.md:858"
+     }
+    ]
    },
    "disagreements":[
     {

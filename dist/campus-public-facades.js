@@ -304,7 +304,9 @@ function fiskeWing(f,edge,ground,topAt,trim){
       trim.quad(f.p(l,h0,d),f.p(r,h1,d),f.p(r,h1+.031,d),f.p(l,h0+.031,d),'#998d82');
     }
   }
-  const n=Math.floor(len/3.65);
+  // The 2013 photograph from the Central Street gate shows the east face of the mansard block
+  // three bays wide: three dormers over three upper sashes, the chimney beside the north dormer.
+  const n=edge===5?3:Math.floor(len/3.65);
   for(let i=0;i<n;i++){
     const x=(i+.5)*len/n,top=eave(x),limit=mansard?Math.min(cornice,top):top;
     for(let y=base+.67;y+1.55<limit-.14;y+=3.48)sash(f,x,y,1.03,1.55,'#e7e7da',.07,2,2);

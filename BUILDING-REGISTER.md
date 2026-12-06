@@ -14,7 +14,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 9.69 | 0 | 4.33 | 4 | yes: 3 folders, 1 Street View link | eave |
-| [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
+| [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 1 Street View link | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
@@ -145,7 +145,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Billings Hall: Gable returns and ridge heights. Estimated from the front photograph, survey and aerial. Source: College photograph; 2021 LiDAR; 2025 aerial. Code: `dist/campus-public-facades.js`. [Stated](EXTERIOR-NOTES.md#corrections-on-the-fidelity-branch).
   - Schneider Center: Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure. Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph. Source: Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR. Code: `dist/campus-public-facades.js`, `dist/lakeside-wing.js`. [Stated](DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35).
-- **References.** Local: `_floorplans/billings-hall`, `_floorplans/schneider-center` (notes only); no comparison sheet; 2 source links in the register.
+- **References.** Local: `_floorplans/billings-hall`, `_floorplans/schneider-center` (notes only); no comparison sheet; 2 source links in the register. Street View: [Street View, July 2017](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90).
 - **Disagreements.** walls top out 2.9 m under the LiDAR eave (4.43 m against 7.3 m over the ground; they follow the surveyed roof rim).
 
 ## Butler Boathouse
@@ -359,7 +359,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="fiske-house"></a>Footprint 78 (“Fiske” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.4 m. Surveyed roof up to 15.45 m, its rim at 9.65 m. Ground 46.32 to 47.02 m under the outline; the steepest wall (23.38 m) climbs 0.43 m.
-- **Modelled.** Walls top out at 10.39 m (4.05 to 12.85 m), over 100% of the outline. Eave: surveyed roof rim. 51 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.55 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.39 m (4.05 to 12.85 m), over 100% of the outline. Eave: surveyed roof rim. 48 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.59 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1880, makers Hurd, Frank; Shepley, Rutan and Coolidge, style Second Empire (MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 13, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)). built 1870 by the inventory form (MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)).
 - **Assumed.**
   - Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure. Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph. Source: Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR. Code: `dist/campus-public-facades.js`, `dist/lakeside-wing.js`. [Stated](DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35).
