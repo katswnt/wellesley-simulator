@@ -75,9 +75,9 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder | — |
 | [Founders Hall, Green Hall](#founders-hall--green-hall) | 4 / 4 | 12.6 / 12.67 | 0 | 5.36 | 6 | yes: 12 folders, 2 Street View links | — |
-| [Nehoiden House](#nehoiden-house) | — / 3 | 6.4 / 6.45 | 0 | 0.25 | 0 | no | — |
-| [Lakeside · mapped structure 285](#structure-285) | — / 3 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
-| [Observatory Hill · mapped structure 284](#structure-284) | — / 2 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
+| [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | no | — |
+| [Lakeside · mapped structure 285](#structure-285) | — / 1 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
+| [Observatory Hill · mapped structure 284](#structure-284) | — / 1 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
 | [Academic Quad · mapped structure 286](#structure-286) | — / 1 | 6.8 (est.) / 6.85 | 0 | 1.11 | 1 | no | — |
 | [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.47 | 0 | 3.35 | 2 | yes: 2 folders, 1 Street View link | — |
 | [Butler Boathouse](#butler-boathouse) | — / 1 | 3.5 / 3.48 | 0 | 0.53 | 1 | no | — |
@@ -348,7 +348,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="east-lodge"></a>Footprint 71 (“East Lodge” on the map). Drawn by `east-lodge`; bespoke.
 
 - **Measured.** Eave 5.1 m. Surveyed roof up to 7.8 m, its rim at 5.9 m. Ground 45.84 to 46.12 m under the outline; the steepest wall (6.58 m) climbs 0.28 m.
-- **Modelled.** Walls top out at 6.22 m (6.22 to 8.31 m), over 100% of the outline. Eave: set inside the bespoke module. 7 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.1 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.22 m (6.22 to 8.31 m), over 100% of the outline. Eave: set inside the bespoke module. 14 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.07 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1869, makers Billings, Hammatt, style Second Empire (MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). storeys 1½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). built 1869 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)).
 - **Assumed.**
   - Setting of the gateway piers on the imported footway. The images establish the gateway but not its modern position. Source: Historic and 2014 images. Code: `dist/east-lodge-site.js`.
@@ -486,7 +486,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="keohane-sports-center"></a>Footprint 53 (“Keohane Sports Center” on the map). Drawn by `campus-buildings`, `keohane-court`, `keohane-door`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.2 m. Surveyed roof up to 19.52 m, its rim at 10.27 m. Ground 45.34 to 49.3 m under the outline; the steepest wall (33.85 m) climbs 2.8 m.
-- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 175 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 239 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1938, makers Aldrich, William Truman; Pfeiffer, Hardy Holzman; Schweinfurth, Julius Adolphe (MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.481)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register.
@@ -530,7 +530,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="nehoiden-house"></a>Footprint 311 (“Nehoiden House” on the map). Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.4 m. No surveyed roof. Ground 36.81 to 37.23 m under the outline; the steepest wall (16.09 m) climbs 0.25 m.
-- **Modelled.** Walls top out at 6.45 m (6.45 to 6.45 m), over 100% of the outline. Eave: LiDAR eave height. 12 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.89 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.45 m (6.45 to 6.45 m), over 100% of the outline. Eave: LiDAR eave height. 12 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.96 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -717,7 +717,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-284"></a>Footprint 284. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.8 m (estimated, not surveyed). No surveyed roof. Ground 35.35 to 38.1 m under the outline; the steepest wall (7.3 m) climbs 2.57 m.
-- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.07 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.93 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 6.8 m over the ground. The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data). Source: none. Code: `dist/map-data.js geo.buildings[284].height`. [Stated](DATA-SOURCES.md#geometry-and-scale).
@@ -728,7 +728,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-285"></a>Footprint 285. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.6 m. No surveyed roof. Ground 36.96 to 37.33 m under the outline; the steepest wall (7.9 m) climbs 0.34 m.
-- **Modelled.** Walls top out at 6.65 m (6.65 to 6.65 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.93 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.65 m (6.65 to 6.65 m), over 100% of the outline. Eave: LiDAR eave height. 5 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -738,7 +738,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-286"></a>Footprint 286. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 6.8 m (estimated, not surveyed). No surveyed roof. Ground 34.43 to 36.15 m under the outline; the steepest wall (6.31 m) climbs 1.11 m.
-- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 3 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.91 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.85 m (6.85 to 6.85 m), over 100% of the outline. Eave: LiDAR eave height. 3 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 6.8 m over the ground. The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data). Source: none. Code: `dist/map-data.js geo.buildings[286].height`. [Stated](DATA-SOURCES.md#geometry-and-scale).
@@ -749,7 +749,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-288"></a>Footprint 288. Drawn by `campus-buildings`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 4.8 m. Surveyed roof up to 6.8 m, its rim at 4.4 m. Ground 42.42 to 46.46 m under the outline; the steepest wall (11.73 m) climbs 3.85 m.
-- **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -770,7 +770,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-304"></a>Footprint 304. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 36.45 to 36.71 m under the outline; the steepest wall (9.54 m) climbs 0.19 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[304].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -781,7 +781,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-305"></a>Footprint 305. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 52.11 to 53.24 m under the outline; the steepest wall (12.77 m) climbs 0.7 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.9 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[305].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -792,7 +792,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-307"></a>Footprint 307. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 39.02 to 39.24 m under the outline; the steepest wall (3.29 m) climbs 0.13 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.93 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[307].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -803,7 +803,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-308"></a>Footprint 308. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.57 to 42.9 m under the outline; the steepest wall (7.3 m) climbs 0.29 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.87 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.89 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[308].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -814,7 +814,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-309"></a>Footprint 309. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.2 to 43.85 m under the outline; the steepest wall (4.28 m) climbs 1.45 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.26 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.06 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[309].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).

@@ -7911,12 +7911,24 @@
       "groundMax":46.1,
       "rise":0.08,
       "wallTop":52.22,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[47.17],
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[47.17,49.87],
       "buriedSills":0
      },
-     {"ring":0,"edge":1,"length":6.58,"groundMin":45.84,"groundMax":46.12,"rise":0.28,"wallTop":53.79},
+     {
+      "ring":0,
+      "edge":1,
+      "length":6.58,
+      "groundMin":45.84,
+      "groundMax":46.12,
+      "rise":0.28,
+      "wallTop":53.79,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[47.17,49.87],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":2,
@@ -7930,7 +7942,19 @@
       "rowSills":[47.17,49.87],
       "buriedSills":0
      },
-     {"ring":0,"edge":3,"length":6.51,"groundMin":45.99,"groundMax":46.02,"rise":0.03,"wallTop":53.79}
+     {
+      "ring":0,
+      "edge":3,
+      "length":6.51,
+      "groundMin":45.99,
+      "groundMax":46.02,
+      "rise":0.03,
+      "wallTop":53.79,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[49.87],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
@@ -7940,8 +7964,8 @@
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":2,
     "lowestSill":47.17,
-    "sillNearestGround":{"level":47.17,"aboveGround":1.1},
-    "panes":7,
+    "sillNearestGround":{"level":47.17,"aboveGround":1.07},
+    "panes":14,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -8113,15 +8137,63 @@
       "groundMax":46.3,
       "rise":0.51,
       "wallTop":53.1,
-      "panes":17,
-      "windowRows":1,
-      "rowSills":[50.28],
+      "panes":18,
+      "windowRows":2,
+      "rowSills":[47.25,50.28],
       "buriedSills":0
      },
-     {"ring":0,"edge":11,"length":4.01,"groundMin":46.38,"groundMax":46.61,"rise":0.23,"wallTop":54.01},
-     {"ring":0,"edge":12,"length":41.99,"groundMin":46.61,"groundMax":48.58,"rise":1.97,"wallTop":59.1},
-     {"ring":0,"edge":13,"length":32.7,"groundMin":48.31,"groundMax":49.25,"rise":0.95,"wallTop":63.3},
-     {"ring":0,"edge":14,"length":48.18,"groundMin":48.6,"groundMax":49.14,"rise":0.55,"wallTop":58.34},
+     {
+      "ring":0,
+      "edge":11,
+      "length":4.01,
+      "groundMin":46.38,
+      "groundMax":46.61,
+      "rise":0.23,
+      "wallTop":54.01,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[47.48],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":12,
+      "length":41.99,
+      "groundMin":46.61,
+      "groundMax":48.58,
+      "rise":1.97,
+      "wallTop":59.1,
+      "panes":20,
+      "windowRows":2,
+      "rowSills":[49.95,55],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":13,
+      "length":32.7,
+      "groundMin":48.31,
+      "groundMax":49.25,
+      "rise":0.95,
+      "wallTop":63.3,
+      "panes":16,
+      "windowRows":2,
+      "rowSills":[50.11,55.16],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":14,
+      "length":48.18,
+      "groundMin":48.6,
+      "groundMax":49.14,
+      "rise":0.55,
+      "wallTop":58.34,
+      "panes":12,
+      "windowRows":1,
+      "rowSills":[50.01],
+      "buriedSills":0
+     },
      {"ring":0,"edge":15,"length":1.96,"groundMin":48.58,"groundMax":48.61,"rise":0.02,"wallTop":57.46},
      {
       "ring":0,
@@ -8132,8 +8204,8 @@
       "rise":0.17,
       "wallTop":56.8,
       "panes":18,
-      "windowRows":1,
-      "rowSills":[52.17],
+      "windowRows":2,
+      "rowSills":[49.95,52.21],
       "buriedSills":0
      },
      {
@@ -8209,13 +8281,25 @@
       "rise":0.08,
       "wallTop":58.99,
       "panes":15,
-      "windowRows":1,
-      "rowSills":[52.17],
+      "windowRows":2,
+      "rowSills":[49.95,52.21],
       "buriedSills":0
      },
      {"ring":1,"edge":11,"length":1.84,"groundMin":48.32,"groundMax":48.43,"rise":0.1,"wallTop":61.9},
      {"ring":1,"edge":12,"length":3.59,"groundMin":48.3,"groundMax":48.44,"rise":0.14,"wallTop":60.47},
-     {"ring":1,"edge":13,"length":19.73,"groundMin":45.9,"groundMax":48.44,"rise":2.54,"wallTop":59},
+     {
+      "ring":1,
+      "edge":13,
+      "length":19.73,
+      "groundMin":45.9,
+      "groundMax":48.44,
+      "rise":2.54,
+      "wallTop":59,
+      "panes":10,
+      "windowRows":2,
+      "rowSills":[49.95,55],
+      "buriedSills":0
+     },
      {"ring":1,"edge":14,"length":3.31,"groundMin":45.84,"groundMax":45.88,"rise":0.04,"wallTop":59.09},
      {"ring":1,"edge":15,"length":3.54,"groundMin":45.82,"groundMax":45.93,"rise":0.11,"wallTop":59.2},
      {
@@ -8241,13 +8325,25 @@
       "groundMax":48.23,
       "rise":1.55,
       "wallTop":57.6,
-      "panes":18,
-      "windowRows":1,
-      "rowSills":[49.06],
+      "panes":21,
+      "windowRows":2,
+      "rowSills":[49.07,54.2],
       "buriedSills":0
      },
      {"ring":1,"edge":20,"length":1.6,"groundMin":48.28,"groundMax":48.37,"rise":0.09,"wallTop":57.54},
-     {"ring":1,"edge":21,"length":5.92,"groundMin":48.31,"groundMax":48.38,"rise":0.07,"wallTop":57.5},
+     {
+      "ring":1,
+      "edge":21,
+      "length":5.92,
+      "groundMin":48.31,
+      "groundMax":48.38,
+      "rise":0.07,
+      "wallTop":57.5,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[49.95],
+      "buriedSills":0
+     },
      {"ring":1,"edge":22,"length":0.22,"groundMin":48.31,"groundMax":48.32,"rise":0.01},
      {"ring":1,"edge":23,"length":0.45,"groundMin":48.32,"groundMax":48.33,"rise":0.01},
      {"ring":1,"edge":24,"length":0.32,"groundMin":48.33,"groundMax":48.34,"rise":0.01},
@@ -8264,7 +8360,7 @@
     "windowRows":2,
     "lowestSill":46.76,
     "sillNearestGround":{"level":48.14,"aboveGround":-0.03},
-    "panes":175,
+    "panes":239,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -12711,20 +12807,20 @@
      {"ring":0,"edge":1,"length":3.26,"groundMin":44.07,"groundMax":44.16,"rise":0.09,"wallTop":48.9},
      {"ring":0,"edge":2,"length":5.85,"groundMin":44.14,"groundMax":46.24,"rise":2.1,"wallTop":48.8},
      {"ring":0,"edge":3,"length":13.19,"groundMin":46.3,"groundMax":46.45,"rise":0.15,"wallTop":49.2},
+     {"ring":0,"edge":4,"length":11.73,"groundMin":42.48,"groundMax":46.33,"rise":3.85,"wallTop":48.1},
      {
       "ring":0,
-      "edge":4,
-      "length":11.73,
-      "groundMin":42.48,
-      "groundMax":46.33,
-      "rise":3.85,
-      "wallTop":48.1,
+      "edge":5,
+      "length":9.87,
+      "groundMin":42.42,
+      "groundMax":42.48,
+      "rise":0.07,
+      "wallTop":48.5,
       "panes":2,
       "windowRows":1,
-      "rowSills":[38.14],
+      "rowSills":[43.35],
       "buriedSills":0
-     },
-     {"ring":0,"edge":5,"length":9.87,"groundMin":42.42,"groundMax":42.48,"rise":0.07,"wallTop":48.5}
+     }
     ]
    },
    "modelled":{
@@ -12733,8 +12829,8 @@
     "wallTop":{"median":48.72,"aboveGround":4.42,"low":48.1,"high":49.2,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":48.7},
     "windowRows":1,
-    "lowestSill":38.13,
-    "sillNearestGround":{"level":38.13,"aboveGround":0.87},
+    "lowestSill":43.35,
+    "sillNearestGround":{"level":43.35,"aboveGround":0.88},
     "panes":2,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14079,16 +14175,52 @@
       "groundMax":37.23,
       "rise":0.18,
       "wallTop":43.45,
-      "panes":7,
-      "windowRows":3,
-      "rowSills":[40.11,43.67,53.15],
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[38.1],
       "buriedSills":0
      },
-     {"ring":0,"edge":5,"length":10.34,"groundMin":36.98,"groundMax":37.04,"rise":0.06,"wallTop":43.45},
+     {
+      "ring":0,
+      "edge":5,
+      "length":10.34,
+      "groundMin":36.98,
+      "groundMax":37.04,
+      "rise":0.06,
+      "wallTop":43.45,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[38.1],
+      "buriedSills":0
+     },
      {"ring":0,"edge":6,"length":1.82,"groundMin":36.98,"groundMax":36.99,"rise":0,"wallTop":43.45},
-     {"ring":0,"edge":7,"length":6.96,"groundMin":36.99,"groundMax":37.08,"rise":0.1,"wallTop":43.45},
+     {
+      "ring":0,
+      "edge":7,
+      "length":6.96,
+      "groundMin":36.99,
+      "groundMax":37.08,
+      "rise":0.1,
+      "wallTop":43.45,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[38.1],
+      "buriedSills":0
+     },
      {"ring":0,"edge":8,"length":3.08,"groundMin":37.03,"groundMax":37.05,"rise":0.01,"wallTop":43.45},
-     {"ring":0,"edge":9,"length":9.53,"groundMin":36.98,"groundMax":37.03,"rise":0.05,"wallTop":43.45}
+     {
+      "ring":0,
+      "edge":9,
+      "length":9.53,
+      "groundMin":36.98,
+      "groundMax":37.03,
+      "rise":0.05,
+      "wallTop":43.45,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[38.1],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
@@ -14096,9 +14228,9 @@
     "path":"generic walls in dist/campus-buildings.js",
     "wallTop":{"median":43.45,"aboveGround":6.45,"low":43.45,"high":43.45,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":43.4},
-    "windowRows":3,
+    "windowRows":1,
     "lowestSill":38.1,
-    "sillNearestGround":{"level":43.77,"aboveGround":0.89},
+    "sillNearestGround":{"level":38.1,"aboveGround":0.96},
     "panes":12,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14345,8 +14477,32 @@
     "roof":null,
     "ground":{"lowest":35.35,"highest":38.1,"meanAtCorners":36.52},
     "walls":[
-     {"ring":0,"edge":0,"length":7.2,"groundMin":35.42,"groundMax":37.11,"rise":1.69,"wallTop":43.37},
-     {"ring":0,"edge":1,"length":9.3,"groundMin":35.35,"groundMax":35.48,"rise":0.13,"wallTop":43.37},
+     {
+      "ring":0,
+      "edge":0,
+      "length":7.2,
+      "groundMin":35.42,
+      "groundMax":37.11,
+      "rise":1.69,
+      "wallTop":43.37,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[37.98],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":9.3,
+      "groundMin":35.35,
+      "groundMax":35.48,
+      "rise":0.13,
+      "wallTop":43.37,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[36.35],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":2,
@@ -14355,12 +14511,24 @@
       "groundMax":38.06,
       "rise":2.57,
       "wallTop":43.37,
-      "panes":5,
-      "windowRows":2,
-      "rowSills":[47.17,49.87],
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[38.97],
       "buriedSills":0
      },
-     {"ring":0,"edge":3,"length":9.3,"groundMin":37.15,"groundMax":38.1,"rise":0.95,"wallTop":43.37}
+     {
+      "ring":0,
+      "edge":3,
+      "length":9.3,
+      "groundMin":37.15,
+      "groundMax":38.1,
+      "rise":0.95,
+      "wallTop":43.37,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[38.97],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
@@ -14368,9 +14536,9 @@
     "path":"generic walls in dist/campus-buildings.js",
     "wallTop":{"median":43.37,"aboveGround":6.85,"low":43.37,"high":43.37,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":43.32},
-    "windowRows":2,
-    "lowestSill":47.17,
-    "sillNearestGround":{"level":47.17,"aboveGround":1.07},
+    "windowRows":1,
+    "lowestSill":36.35,
+    "sillNearestGround":{"level":36.35,"aboveGround":0.93},
     "panes":5,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14405,19 +14573,7 @@
     "roof":null,
     "ground":{"lowest":36.96,"highest":37.33,"meanAtCorners":37.12},
     "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":7.9,
-      "groundMin":36.97,
-      "groundMax":37.31,
-      "rise":0.34,
-      "wallTop":43.77,
-      "panes":4,
-      "windowRows":3,
-      "rowSills":[36.35,37.98,49.87],
-      "buriedSills":0
-     },
+     {"ring":0,"edge":0,"length":7.9,"groundMin":36.97,"groundMax":37.31,"rise":0.34,"wallTop":43.77},
      {
       "ring":0,
       "edge":1,
@@ -14426,13 +14582,37 @@
       "groundMax":37.29,
       "rise":0.07,
       "wallTop":43.77,
-      "panes":1,
+      "panes":2,
       "windowRows":1,
-      "rowSills":[49.87],
+      "rowSills":[38.16],
       "buriedSills":0
      },
-     {"ring":0,"edge":2,"length":8,"groundMin":37.04,"groundMax":37.29,"rise":0.25,"wallTop":43.77},
-     {"ring":0,"edge":3,"length":9.5,"groundMin":36.96,"groundMax":37.06,"rise":0.1,"wallTop":43.77}
+     {
+      "ring":0,
+      "edge":2,
+      "length":8,
+      "groundMin":37.04,
+      "groundMax":37.29,
+      "rise":0.25,
+      "wallTop":43.77,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[38.13],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":9.5,
+      "groundMin":36.96,
+      "groundMax":37.06,
+      "rise":0.1,
+      "wallTop":43.77,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[38.11],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
@@ -14440,9 +14620,9 @@
     "path":"generic walls in dist/campus-buildings.js",
     "wallTop":{"median":43.77,"aboveGround":6.65,"low":43.77,"high":43.77,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":43.72},
-    "windowRows":3,
-    "lowestSill":36.35,
-    "sillNearestGround":{"level":36.35,"aboveGround":0.93},
+    "windowRows":1,
+    "lowestSill":38.11,
+    "sillNearestGround":{"level":38.13,"aboveGround":0.87},
     "panes":5,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14474,7 +14654,7 @@
       "wallTop":42.41,
       "panes":1,
       "windowRows":1,
-      "rowSills":[38.97],
+      "rowSills":[37.02],
       "buriedSills":0
      },
      {
@@ -14485,12 +14665,24 @@
       "groundMax":36.01,
       "rise":0.84,
       "wallTop":42.41,
-      "panes":2,
+      "panes":1,
       "windowRows":1,
-      "rowSills":[38.57],
+      "rowSills":[37.02],
       "buriedSills":0
      },
-     {"ring":0,"edge":3,"length":6.72,"groundMin":34.43,"groundMax":35.07,"rise":0.64,"wallTop":42.41}
+     {
+      "ring":0,
+      "edge":3,
+      "length":6.72,
+      "groundMin":34.43,
+      "groundMax":35.07,
+      "rise":0.64,
+      "wallTop":42.41,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[35.94],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
@@ -14499,8 +14691,8 @@
     "wallTop":{"median":42.41,"aboveGround":6.85,"low":42.41,"high":42.41,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":42.36},
     "windowRows":1,
-    "lowestSill":38.16,
-    "sillNearestGround":{"level":38.16,"aboveGround":0.91},
+    "lowestSill":35.94,
+    "sillNearestGround":{"level":37.02,"aboveGround":0.88},
     "panes":3,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14536,8 +14728,32 @@
     "ground":{"lowest":36.45,"highest":36.71,"meanAtCorners":36.49},
     "walls":[
      {"ring":0,"edge":0,"length":2.22,"groundMin":36.49,"groundMax":36.49,"rise":0,"wallTop":40.34},
-     {"ring":0,"edge":1,"length":7.17,"groundMin":36.46,"groundMax":36.57,"rise":0.11,"wallTop":40.34},
-     {"ring":0,"edge":2,"length":9.54,"groundMin":36.45,"groundMax":36.64,"rise":0.19,"wallTop":40.34},
+     {
+      "ring":0,
+      "edge":1,
+      "length":7.17,
+      "groundMin":36.46,
+      "groundMax":36.57,
+      "rise":0.11,
+      "wallTop":40.34,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[37.44],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":9.54,
+      "groundMin":36.45,
+      "groundMax":36.64,
+      "rise":0.19,
+      "wallTop":40.34,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[37.5],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":3,
@@ -14546,9 +14762,9 @@
       "groundMax":36.57,
       "rise":0.1,
       "wallTop":40.34,
-      "panes":4,
+      "panes":1,
       "windowRows":1,
-      "rowSills":[37.56],
+      "rowSills":[37.44],
       "buriedSills":0
      },
      {"ring":0,"edge":4,"length":7.26,"groundMin":36.46,"groundMax":36.49,"rise":0.02,"wallTop":40.34}
@@ -14560,8 +14776,8 @@
     "wallTop":{"median":40.34,"aboveGround":3.85,"low":40.34,"high":40.34,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":40.29},
     "windowRows":1,
-    "lowestSill":37.02,
-    "sillNearestGround":{"level":37.02,"aboveGround":0.88},
+    "lowestSill":37.44,
+    "sillNearestGround":{"level":37.5,"aboveGround":0.87},
     "panes":4,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14596,7 +14812,19 @@
     "roof":null,
     "ground":{"lowest":52.11,"highest":53.24,"meanAtCorners":52.68},
     "walls":[
-     {"ring":0,"edge":0,"length":8.08,"groundMin":52.28,"groundMax":52.85,"rise":0.56,"wallTop":56.53},
+     {
+      "ring":0,
+      "edge":0,
+      "length":8.08,
+      "groundMin":52.28,
+      "groundMax":52.85,
+      "rise":0.56,
+      "wallTop":56.53,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[54.11],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":1,
@@ -14605,38 +14833,14 @@
       "groundMax":53.2,
       "rise":0.7,
       "wallTop":56.53,
-      "panes":1,
+      "panes":2,
       "windowRows":1,
-      "rowSills":[37.44],
+      "rowSills":[54.11],
       "buriedSills":0
      },
-     {
-      "ring":0,
-      "edge":2,
-      "length":4.6,
-      "groundMin":53.08,
-      "groundMax":53.24,
-      "rise":0.16,
-      "wallTop":56.53,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[35.94],
-      "buriedSills":0
-     },
+     {"ring":0,"edge":2,"length":4.6,"groundMin":53.08,"groundMax":53.24,"rise":0.16,"wallTop":56.53},
      {"ring":0,"edge":3,"length":4.47,"groundMin":52.41,"groundMax":53.07,"rise":0.66,"wallTop":56.53},
-     {
-      "ring":0,
-      "edge":4,
-      "length":3.64,
-      "groundMin":52.26,
-      "groundMax":52.4,
-      "rise":0.14,
-      "wallTop":56.53,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[43.35],
-      "buriedSills":0
-     },
+     {"ring":0,"edge":4,"length":3.64,"groundMin":52.26,"groundMax":52.4,"rise":0.14,"wallTop":56.53},
      {
       "ring":0,
       "edge":5,
@@ -14647,7 +14851,7 @@
       "wallTop":56.53,
       "panes":1,
       "windowRows":1,
-      "rowSills":[43.35],
+      "rowSills":[53.15],
       "buriedSills":0
      }
     ]
@@ -14658,8 +14862,8 @@
     "wallTop":{"median":56.53,"aboveGround":3.85,"low":56.53,"high":56.53,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":56.48},
     "windowRows":1,
-    "lowestSill":35.94,
-    "sillNearestGround":{"level":43.35,"aboveGround":0.88},
+    "lowestSill":53.15,
+    "sillNearestGround":{"level":53.15,"aboveGround":0.9},
     "panes":4,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14704,7 +14908,7 @@
       "wallTop":42.97,
       "panes":1,
       "windowRows":1,
-      "rowSills":[37.5],
+      "rowSills":[40.11],
       "buriedSills":0
      },
      {"ring":0,"edge":1,"length":3.29,"groundMin":39.02,"groundMax":39.11,"rise":0.09,"wallTop":42.97},
@@ -14718,8 +14922,8 @@
     "wallTop":{"median":42.97,"aboveGround":3.85,"low":42.97,"high":42.97,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":42.92},
     "windowRows":1,
-    "lowestSill":37.5,
-    "sillNearestGround":{"level":37.5,"aboveGround":0.93},
+    "lowestSill":40.11,
+    "sillNearestGround":{"level":40.11,"aboveGround":1.03},
     "panes":1,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14762,28 +14966,40 @@
       "groundMax":42.9,
       "rise":0.11,
       "wallTop":46.63,
-      "panes":2,
+      "panes":1,
       "windowRows":1,
-      "rowSills":[54.11],
+      "rowSills":[43.77],
       "buriedSills":0
      },
      {"ring":0,"edge":1,"length":7.25,"groundMin":42.81,"groundMax":42.9,"rise":0.09,"wallTop":46.63},
      {"ring":0,"edge":2,"length":2.35,"groundMin":42.79,"groundMax":42.8,"rise":0.01,"wallTop":46.63},
+     {"ring":0,"edge":3,"length":3.1,"groundMin":42.58,"groundMax":42.77,"rise":0.19,"wallTop":46.63},
      {
       "ring":0,
-      "edge":3,
-      "length":3.1,
-      "groundMin":42.58,
-      "groundMax":42.77,
-      "rise":0.19,
+      "edge":4,
+      "length":7.3,
+      "groundMin":42.57,
+      "groundMax":42.86,
+      "rise":0.29,
+      "wallTop":46.63,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[43.77],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":5,
+      "length":10.79,
+      "groundMin":42.76,
+      "groundMax":42.89,
+      "rise":0.13,
       "wallTop":46.63,
       "panes":2,
       "windowRows":1,
-      "rowSills":[37.47],
+      "rowSills":[43.77],
       "buriedSills":0
-     },
-     {"ring":0,"edge":4,"length":7.3,"groundMin":42.57,"groundMax":42.86,"rise":0.29,"wallTop":46.63},
-     {"ring":0,"edge":5,"length":10.79,"groundMin":42.76,"groundMax":42.89,"rise":0.13,"wallTop":46.63}
+     }
     ]
    },
    "modelled":{
@@ -14792,8 +15008,8 @@
     "wallTop":{"median":46.63,"aboveGround":3.85,"low":46.63,"high":46.63,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":46.58},
     "windowRows":1,
-    "lowestSill":37.44,
-    "sillNearestGround":{"level":37.5,"aboveGround":0.87},
+    "lowestSill":43.77,
+    "sillNearestGround":{"level":43.77,"aboveGround":0.89},
     "panes":4,
     "buriedSills":0,
     "headsAboveWall":0
@@ -14828,20 +15044,20 @@
     "roof":null,
     "ground":{"lowest":42.2,"highest":43.85,"meanAtCorners":43.01},
     "walls":[
+     {"ring":0,"edge":0,"length":4.28,"groundMin":42.31,"groundMax":43.76,"rise":1.45,"wallTop":46.86},
      {
       "ring":0,
-      "edge":0,
-      "length":4.28,
-      "groundMin":42.31,
-      "groundMax":43.76,
-      "rise":1.45,
+      "edge":1,
+      "length":8.45,
+      "groundMin":42.2,
+      "groundMax":42.36,
+      "rise":0.16,
       "wallTop":46.86,
       "panes":1,
       "windowRows":1,
-      "rowSills":[54.11],
+      "rowSills":[43.27],
       "buriedSills":0
      },
-     {"ring":0,"edge":1,"length":8.45,"groundMin":42.2,"groundMax":42.36,"rise":0.16,"wallTop":46.86},
      {"ring":0,"edge":2,"length":4.27,"groundMin":42.4,"groundMax":43.65,"rise":1.25,"wallTop":46.86},
      {"ring":0,"edge":3,"length":8.44,"groundMin":43.55,"groundMax":43.85,"rise":0.31,"wallTop":46.86}
     ]
@@ -14852,8 +15068,8 @@
     "wallTop":{"median":46.86,"aboveGround":3.85,"low":46.86,"high":46.86,"coverage":1},
     "eave":{"from":"LiDAR eave height","level":46.81},
     "windowRows":1,
-    "lowestSill":54.11,
-    "sillNearestGround":{"level":54.11,"aboveGround":1.26},
+    "lowestSill":43.27,
+    "sillNearestGround":{"level":43.27,"aboveGround":1.06},
     "panes":1,
     "buriedSills":0,
     "headsAboveWall":0
