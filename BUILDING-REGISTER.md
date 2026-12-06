@@ -13,7 +13,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
-| [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 9.69 | 0 | 4.33 | 4 | yes: 3 folders, 1 Street View link | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
@@ -28,6 +27,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 3.84 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders | — |
+| [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
@@ -45,12 +45,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
 | [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 1 Street View link | — |
 | [Weston Terrace · west row](#structure-238) | — / 2 | 4.2 / 5.01 | 0 | 1.4 | 1 | yes: 1 Street View link | — |
-| [Cazenove Hall](#cazenove-hall) | 3 / 6 | 11 / 10.2 | 0 | 0.36 | 3 | yes: 3 folders, 1 Street View link | — |
+| [Cazenove Hall](#cazenove-hall) | 3 / 5 | 11 / 10.2 | 0 | 0.36 | 3 | yes: 3 folders, 2 Street View links | — |
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
 | [Shepard House](#shepard-house) | — / 2 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
 | [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / — | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders | — |
-| [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 1 Street View link | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
@@ -58,6 +57,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
+| [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.79 | 0 | 0.33 | 3 | yes: 3 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
@@ -125,15 +125,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="beebe-hall"></a>Footprint 40 (“Beebe Hall” on the map). Drawn by `beebe-pavilion`, `beebe-quad-door`, `quad-court-bays`, `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13.6 m. Surveyed roof up to 23.81 m, its rim at 14.91 m. Ground 43.89 to 49.07 m under the outline; the steepest wall (49.1 m) climbs 4.33 m.
-- **Modelled.** Walls top out at 9.69 m (8.31 to 20.51 m), over 64% of the outline. Eave: surveyed roof rim. 202 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 1 heads over the wall.
+- **Modelled.** Walls top out at 11.68 m (9.08 to 15.85 m), over 64% of the outline. Eave: surveyed roof rim. 243 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.24 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1908, makers Schweinfurth, Julius Adolphe, style English Revival (MHC inventory WEL.433 (“Beebe Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.433)). storeys 4 over a basement; 3 more stated readings in the register (MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.433)). built 1907 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Finial heights, stone sizes, sash spacing and brick spandrel relief of the College Road pavilion. Dome profiles are surveyed; the rest is read from photographs. Source: Wellesley Historical Commission photograph; College residence photographs. Code: `dist/beebe-pavilion.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).
   - Quad doorway: stair rise, tread lengths, and the flag pole and cloth sizes. Estimated from photographs and a former resident’s account. Source: Alumni photograph. Code: `dist/beebe-quad-door.js`, `dist/campus-stairs.js (beebeQuadStair)`.
   - Woodwork dimensions at the road entrance. Estimates. Source: Photographs. Code: `dist/beebe-road-site.js`.
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/beebe-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 24 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38).
-- **Disagreements.** walls top out 3.9 m under the LiDAR eave (9.69 m against 13.6 m over the ground; the surveyed roof rim is at 14.91 m).
+- **References.** Local: `_floorplans/beebe-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 24 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15).
 
 ## Billings Hall, Schneider Center
 
@@ -199,13 +198,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="cazenove-hall"></a>Footprint 39 (“Cazenove Hall” on the map). Drawn by `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11 m. Surveyed roof up to 20.6 m, its rim at 10.2 m. Ground 48.72 to 49.1 m under the outline; the steepest wall (35.61 m) climbs 0.36 m.
-- **Modelled.** Walls top out at 10.2 m (4.58 to 11.5 m), over 77% of the outline. Eave: surveyed roof rim. 250 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.8 m over it; 0 buried, 8 heads over the wall.
+- **Modelled.** Walls top out at 10.2 m (4.58 to 13.46 m), over 77% of the outline. Eave: surveyed roof rim. 242 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.8 m over it; 0 buried, 8 heads over the wall.
 - **Recorded.** year 1905, makers Schweinfurth, Julius Adolphe, style English Revival (MHC inventory WEL.434 (“Cazenove Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.434)). storeys 3 over a basement; 3 more stated readings in the register (MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.434)). built 1905 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Gate-leaf proportions and individual window positions on the Central Street link. Read from one road panorama and one 1922 photograph. Source: Street View (March 2022); 1922 architectural photograph. Code: `dist/quad-exteriors.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).
   - Positions, dimensions and tread counts of the south corner entrances; the name-stone positions. The photographs do not resolve them; the name stones follow the owner’s confirmation of the common carved style. Source: Owner-supplied Street View captures (July 2017); Pomeroy first-floor plan. Code: `dist/quad-corner-porches.js`. [Stated](EXTERIOR-NOTES.md#hazard-quadrangle).
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/cazenove-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 24 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38).
+- **References.** Local: `_floorplans/cazenove-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 24 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Central Street panorama, March 2022](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=8).
 
 ## Cedar Lodge
 
@@ -564,13 +563,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="pomeroy-hall"></a>Footprint 42 (“Pomeroy Hall” on the map). Drawn by `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.3 m. Surveyed roof up to 20.47 m, its rim at 10.77 m. Ground 48.55 to 49.09 m under the outline; the steepest wall (37.11 m) climbs 0.33 m.
-- **Modelled.** Walls top out at 10.67 m (4.65 to 13.57 m), over 78% of the outline. Eave: surveyed roof rim. 231 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 3 heads over the wall.
+- **Modelled.** Walls top out at 10.79 m (4.65 to 13.77 m), over 78% of the outline. Eave: surveyed roof rim. 248 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1904, makers Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.455 (“Pomeroy Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.455)). storeys 4; 2 more stated readings in the register (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)). built 1904 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Gate-leaf proportions and individual window positions on the Central Street link. Read from one road panorama and one 1922 photograph. Source: Street View (March 2022); 1922 architectural photograph. Code: `dist/quad-exteriors.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).
   - Positions, dimensions and tread counts of the south corner entrances; the name-stone positions. The photographs do not resolve them; the name stones follow the owner’s confirmation of the common carved style. Source: Owner-supplied Street View captures (July 2017); Pomeroy first-floor plan. Code: `dist/quad-corner-porches.js`. [Stated](EXTERIOR-NOTES.md#hazard-quadrangle).
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/pomeroy-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 25 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38).
+- **References.** Local: `_floorplans/pomeroy-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 25 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Central Street panorama, March 2022](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=8).
 
 ## President’s House
 
@@ -634,7 +633,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="shafer-hall"></a>Footprint 41 (“Shafer Hall” on the map). Drawn by `quad-court-bays`, `quad-exteriors`, `shafer-quad-door`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13 m. Surveyed roof up to 22.89 m, its rim at 16.29 m. Ground 44.55 to 49.23 m under the outline; the steepest wall (47.5 m) climbs 4 m.
-- **Modelled.** Walls top out at 15.29 m (8.49 to 20.79 m), over 64% of the outline. Eave: surveyed roof rim. 198 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.18 m over it; 0 buried, 3 heads over the wall.
+- **Modelled.** Walls top out at 15.29 m (8.49 to 20.79 m), over 63% of the outline. Eave: surveyed roof rim. 196 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.4 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1909, makers Olmsted, Frederick Law Jr.; Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.456)). storeys 4 over a basement; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)). built 1909 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Route width and threshold coordinates of the main Quad door. Aligned with the photographed bay using the 2025 aerial. Source: College housing photograph; 2025 MassGIS aerial. Code: `dist/shafer-quad-door.js`. [Stated](EXTERIOR-NOTES.md#hazard-quadrangle).

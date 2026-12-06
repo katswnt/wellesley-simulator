@@ -1512,12 +1512,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60",
       "label":"North approach",
-      "at":"EXTERIOR-NOTES.md:726"
+      "at":"EXTERIOR-NOTES.md:732"
      },
      {
       "url":"https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t",
       "label":"Claflin west, Street View",
-      "at":"EXTERIOR-NOTES.md:780"
+      "at":"EXTERIOR-NOTES.md:786"
      }
     ]
    },
@@ -2841,9 +2841,83 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:712"
+      "at":"EXTERIOR-NOTES.md:718"
      }
     ]
+   },
+   "disagreements":[]
+  },
+  {
+   "key":"collins-cinema+davis-museum",
+   "ids":["collins-cinema","davis-museum"],
+   "footprint":46,
+   "names":["Collins Cinema","Davis Museum"],
+   "outline":"Davis Museum",
+   "measured":{
+    "eave":{
+     "aboveGround":11.1,
+     "level":52.36,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":72.1,"rimMedian":53.1},
+    "ground":{"lowest":39.85,"highest":42.69,"meanAtCorners":41.26},
+    "walls":[
+     {"ring":0,"edge":0,"length":17.9,"groundMin":41.91,"groundMax":42.68,"rise":0.77,"wallTop":53.03},
+     {"ring":0,"edge":1,"length":5.35,"groundMin":42.04,"groundMax":42.6,"rise":0.56,"wallTop":53.03},
+     {"ring":0,"edge":2,"length":5.44,"groundMin":41.87,"groundMax":42,"rise":0.13,"wallTop":46.6},
+     {"ring":0,"edge":3,"length":4.71,"groundMin":41.86,"groundMax":42.42,"rise":0.56,"wallTop":46.6},
+     {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
+     {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
+     {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
+     {"ring":0,"edge":7,"length":39.85,"groundMin":40.03,"groundMax":41.86,"rise":1.82,"wallTop":65.67},
+     {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
+     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
+     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
+     {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
+     {"ring":0,"edge":12,"length":10.57,"groundMin":40.11,"groundMax":40.43,"rise":0.31,"wallTop":53.03},
+     {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
+     {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["collins-terrace","davis-museum"],
+    "path":"bespoke",
+    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":0,
+    "lowestSill":null,
+    "sillNearestGround":null,
+    "panes":0,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/davis-museum","_public-domain/davis-museum","davis-museum"],
+     "files":{"College":1,"Street View":8,"Wikimedia Commons":2},
+     "comparisonSheet":"sheets/davis-museum.jpg",
+     "sources":[
+      "https://commons.wikimedia.org/wiki/File%3ADavis_Museum_at_Wellesley_College.jpg",
+      "https://commons.wikimedia.org/wiki/File:Davis_Museum_at_Wellesley_College.jpg",
+      "https://rafaelmoneo.com/en/projects/davis-museum-wellesley-college-2/",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_museum.jpg",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=DAy7gzQknXQZrs13Ie2amQ",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=K_hgLiFJUtIF1l3un0mQMw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=aDbWjOmWjcXUI1tPvU_BqA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=kJ730mzP9iJAl8yyR_JyBA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=nSKvAkDbO2NGeev6wP-kgw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=sty6fRC7s9xRqvDX9lI2ow",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=zvkwwa3vllqGZhqECUq4YA",
+      "https://www.usmodernist.org/AR/AR-1993-10.pdf#page=43",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/davis-museum",
+      "https://www1.wellesley.edu/davismuseum/about-davis/building",
+      "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
+     ]
+    },
+    "streetView":[]
    },
    "disagreements":[]
   },
@@ -2884,9 +2958,9 @@
       "groundMax":49.07,
       "rise":4.33,
       "wallTop":67.31,
-      "panes":98,
+      "panes":101,
       "windowRows":5,
-      "rowSills":[49.31,52.78,56.01,59.35,63],
+      "rowSills":[49.32,52.78,56,59.28,63],
       "buriedSills":0
      },
      {
@@ -2935,10 +3009,10 @@
       "groundMin":45.39,
       "groundMax":47.93,
       "rise":2.54,
-      "wallTop":54.33,
-      "panes":30,
-      "windowRows":5,
-      "rowSills":[49.37,52.77,56.19,59.61,63.03],
+      "wallTop":57.77,
+      "panes":68,
+      "windowRows":6,
+      "rowSills":[46.4,49.36,52.6,55.85,58.92,62.95],
       "buriedSills":0
      }
     ]
@@ -2946,14 +3020,14 @@
    "modelled":{
     "drawnBy":["beebe-pavilion","beebe-quad-door","quad-court-bays","quad-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":55.68,"aboveGround":9.69,"low":54.3,"high":66.5,"coverage":0.64},
+    "wallTop":{"median":57.67,"aboveGround":11.68,"low":55.07,"high":61.84,"coverage":0.64},
     "eave":{"from":"surveyed roof rim","level":60.9},
     "windowRows":6,
     "lowestSill":46.12,
-    "sillNearestGround":{"level":49.37,"aboveGround":0.51},
-    "panes":202,
+    "sillNearestGround":{"level":46.4,"aboveGround":0.24},
+    "panes":243,
     "buriedSills":0,
-    "headsAboveWall":1
+    "headsAboveWall":0
    },
    "recorded":{
     "beebe-hall":{
@@ -3103,87 +3177,13 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
       "label":"March 2022 road panorama",
       "at":"EXTERIOR-NOTES.md:628"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15",
+      "label":"Service-court panorama, September 2012",
+      "at":"EXTERIOR-NOTES.md:667"
      }
     ]
-   },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 3.9 m under the LiDAR eave (9.69 m against 13.6 m over the ground; the surveyed roof rim is at 14.91 m)"
-    }
-   ]
-  },
-  {
-   "key":"collins-cinema+davis-museum",
-   "ids":["collins-cinema","davis-museum"],
-   "footprint":46,
-   "names":["Collins Cinema","Davis Museum"],
-   "outline":"Davis Museum",
-   "measured":{
-    "eave":{
-     "aboveGround":11.1,
-     "level":52.36,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":72.1,"rimMedian":53.1},
-    "ground":{"lowest":39.85,"highest":42.69,"meanAtCorners":41.26},
-    "walls":[
-     {"ring":0,"edge":0,"length":17.9,"groundMin":41.91,"groundMax":42.68,"rise":0.77,"wallTop":53.03},
-     {"ring":0,"edge":1,"length":5.35,"groundMin":42.04,"groundMax":42.6,"rise":0.56,"wallTop":53.03},
-     {"ring":0,"edge":2,"length":5.44,"groundMin":41.87,"groundMax":42,"rise":0.13,"wallTop":46.6},
-     {"ring":0,"edge":3,"length":4.71,"groundMin":41.86,"groundMax":42.42,"rise":0.56,"wallTop":46.6},
-     {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
-     {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
-     {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
-     {"ring":0,"edge":7,"length":39.85,"groundMin":40.03,"groundMax":41.86,"rise":1.82,"wallTop":65.67},
-     {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
-     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
-     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
-     {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
-     {"ring":0,"edge":12,"length":10.57,"groundMin":40.11,"groundMax":40.43,"rise":0.31,"wallTop":53.03},
-     {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
-     {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["collins-terrace","davis-museum"],
-    "path":"bespoke",
-    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/davis-museum","_public-domain/davis-museum","davis-museum"],
-     "files":{"College":1,"Street View":8,"Wikimedia Commons":2},
-     "comparisonSheet":"sheets/davis-museum.jpg",
-     "sources":[
-      "https://commons.wikimedia.org/wiki/File%3ADavis_Museum_at_Wellesley_College.jpg",
-      "https://commons.wikimedia.org/wiki/File:Davis_Museum_at_Wellesley_College.jpg",
-      "https://rafaelmoneo.com/en/projects/davis-museum-wellesley-college-2/",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_museum.jpg",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=DAy7gzQknXQZrs13Ie2amQ",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=K_hgLiFJUtIF1l3un0mQMw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=aDbWjOmWjcXUI1tPvU_BqA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=kJ730mzP9iJAl8yyR_JyBA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=nSKvAkDbO2NGeev6wP-kgw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=sty6fRC7s9xRqvDX9lI2ow",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=zvkwwa3vllqGZhqECUq4YA",
-      "https://www.usmodernist.org/AR/AR-1993-10.pdf#page=43",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/davis-museum",
-      "https://www1.wellesley.edu/davismuseum/about-davis/building",
-      "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
-     ]
-    },
-    "streetView":[]
    },
    "disagreements":[]
   },
@@ -3313,9 +3313,9 @@
       "groundMax":48.95,
       "rise":0.06,
       "wallTop":53.48,
-      "panes":14,
-      "windowRows":3,
-      "rowSills":[50.18,55.2,58.93],
+      "panes":23,
+      "windowRows":4,
+      "rowSills":[50.18,53.95,56.3,58.88],
       "buriedSills":0
      },
      {
@@ -3351,9 +3351,9 @@
       "groundMax":49.09,
       "rise":0.36,
       "wallTop":55.8,
-      "panes":36,
+      "panes":33,
       "windowRows":5,
-      "rowSills":[50.07,53.49,56.86,60.28,63.7],
+      "rowSills":[50.15,53.69,56.91,60.53,63.86],
       "buriedSills":0
      },
      {
@@ -3416,9 +3416,9 @@
       "groundMax":48.85,
       "rise":0.1,
       "wallTop":59.1,
-      "panes":59,
+      "panes":53,
       "windowRows":5,
-      "rowSills":[50.05,53.47,56.89,60.28,63.7],
+      "rowSills":[50.18,53.81,56.93,60.51,63.85],
       "buriedSills":0
      },
      {
@@ -3428,9 +3428,9 @@
       "groundMin":48.82,
       "groundMax":48.96,
       "rise":0.14,
-      "panes":26,
+      "panes":24,
       "windowRows":5,
-      "rowSills":[50.12,53.05,55.98,60.35,63.77],
+      "rowSills":[50.13,53.14,56.91,60.35,63.77],
       "buriedSills":0
      },
      {
@@ -3441,9 +3441,9 @@
       "groundMax":49,
       "rise":0.2,
       "wallTop":59.17,
-      "panes":31,
-      "windowRows":6,
-      "rowSills":[50.36,53.42,55.2,56.84,60.26,63.68],
+      "panes":36,
+      "windowRows":5,
+      "rowSills":[50.97,54.03,56.85,60.03,63.9],
       "buriedSills":0
      },
      {
@@ -3453,9 +3453,9 @@
       "groundMin":48.91,
       "groundMax":49.01,
       "rise":0.09,
-      "panes":33,
+      "panes":22,
       "windowRows":5,
-      "rowSills":[50.42,54.57,58.22,61.87,67.36],
+      "rowSills":[50.42,54.57,58.4,61.87,67.36],
       "buriedSills":0
      }
     ]
@@ -3463,12 +3463,12 @@
    "modelled":{
     "drawnBy":["quad-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":59.1,"aboveGround":10.2,"low":53.48,"high":60.4,"coverage":0.77},
+    "wallTop":{"median":59.1,"aboveGround":10.2,"low":53.48,"high":62.36,"coverage":0.77},
     "eave":{"from":"surveyed roof rim","level":59.1},
-    "windowRows":6,
+    "windowRows":5,
     "lowestSill":49.71,
     "sillNearestGround":{"level":49.71,"aboveGround":0.8},
-    "panes":250,
+    "panes":242,
     "buriedSills":0,
     "headsAboveWall":8
    },
@@ -3620,6 +3620,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
       "label":"March 2022 road panorama",
       "at":"EXTERIOR-NOTES.md:628"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=8",
+      "label":"Central Street panorama, March 2022",
+      "at":"EXTERIOR-NOTES.md:665"
      }
     ]
    },
@@ -3990,12 +3995,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90",
       "label":"Ramp from campus",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:736"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90",
       "label":"Portico from the drive",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:736"
      }
     ]
    },
@@ -4189,257 +4194,6 @@
     "streetView":[]
    },
    "disagreements":[{"kind":"storeys","note":"2 window rows on the fullest wall; the records allow 1"}]
-  },
-  {
-   "key":"shafer-hall",
-   "ids":["shafer-hall"],
-   "footprint":41,
-   "names":["Shafer Hall"],
-   "outline":"Shafer Hall",
-   "measured":{
-    "eave":{
-     "aboveGround":13,
-     "level":59.11,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":69,"rimMedian":62.4},
-    "ground":{"lowest":44.55,"highest":49.23,"meanAtCorners":46.11},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":32.8,
-      "groundMin":44.55,
-      "groundMax":44.73,
-      "rise":0.17,
-      "wallTop":59.34,
-      "panes":56,
-      "windowRows":5,
-      "rowSills":[49.34,52.76,56.17,59.59,63.01],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":47.5,
-      "groundMin":44.7,
-      "groundMax":48.7,
-      "rise":4,
-      "panes":62,
-      "windowRows":5,
-      "rowSills":[49.32,52.83,55.93,59.21,63],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":2,
-      "length":14.4,
-      "groundMin":48.45,
-      "groundMax":49.23,
-      "rise":0.78,
-      "wallTop":61.28,
-      "panes":9,
-      "windowRows":3,
-      "rowSills":[49.4,52.82,56.24],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":35.5,
-      "groundMin":45.26,
-      "groundMax":48.41,
-      "rise":3.15,
-      "wallTop":62.4,
-      "panes":42,
-      "windowRows":5,
-      "rowSills":[49.39,52.81,56.23,59.65,63.05],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":4,
-      "length":18.3,
-      "groundMin":45.18,
-      "groundMax":45.3,
-      "rise":0.11,
-      "wallTop":54.6,
-      "panes":25,
-      "windowRows":5,
-      "rowSills":[49.36,52.75,56.16,59.58,63],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":5,
-      "length":12.1,
-      "groundMin":44.56,
-      "groundMax":45.19,
-      "rise":0.63,
-      "wallTop":54.9,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[49.4,52.82],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["quad-court-bays","quad-exteriors","shafer-quad-door","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":61.4,"aboveGround":15.29,"low":54.6,"high":66.9,"coverage":0.64},
-    "eave":{"from":"surveyed roof rim","level":62.4},
-    "windowRows":5,
-    "lowestSill":49.26,
-    "sillNearestGround":{"level":49.4,"aboveGround":0.18},
-    "panes":198,
-    "buriedSills":0,
-    "headsAboveWall":3
-   },
-   "recorded":{
-    "shafer-hall":{
-     "year":{
-      "value":1909,
-      "source":"MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.456"
-     },
-     "makers":{
-      "value":["Olmsted, Frederick Law Jr.","Schweinfurth, Julius Adolphe"],
-      "source":"MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.456"
-     },
-     "style":{
-      "value":["English Revival","Gothic Revival"],
-      "source":"MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.456"
-     },
-     "storeys":{
-      "value":4,
-      "halfStorey":false,
-      "basement":true,
-      "parts":{"long north-south wing":"4B","south corner block":"6","east arm":"3"},
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
-      "readings":[
-       {
-        "value":4,
-        "halfStorey":false,
-        "basement":true,
-        "parts":{"long north-south wing":"4B","south corner block":"6","east arm":"3"},
-        "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-        "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
-       },
-       {
-        "value":4,
-        "halfStorey":false,
-        "basement":true,
-        "parts":{"long wing":"4B","south corner block":"6","east arm":"3"},
-        "source":"Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
-        "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1909,
-      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03), p.3-7",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"shafer-hall",
-     "what":"Route width and threshold coordinates of the main Quad door.",
-     "why":"Aligned with the photographed bay using the 2025 aerial.",
-     "source":"College housing photograph; 2025 MassGIS aerial",
-     "where":"dist/shafer-quad-door.js",
-     "stated":"EXTERIOR-NOTES.md#hazard-quadrangle"
-    },
-    {
-     "building":"shafer-hall",
-     "what":"Position of the separate accessible entrance (“Wheelchair access 39”), about (−153.56, −231.20).",
-     "why":"Placed from the College access map pin; no facade reference yet.",
-     "source":"College access map",
-     "where":"dist/shafer-quad-door.js",
-     "stated":"EXTERIOR-NOTES.md#hazard-quadrangle"
-    },
-    {
-     "building":"shafer-hall",
-     "what":"Stair dimensions and colours of the main west door.",
-     "why":"Scaled from photographs.",
-     "source":"College photographs",
-     "where":"dist/shafer-quad-door.js",
-     "stated":"EXTERIOR-NOTES.md#hazard-quadrangle"
-    },
-    {
-     "building":"shafer-hall",
-     "what":"Roof depth of the canted bay between the turrets and the end of the low brick edge.",
-     "why":"Read from ground photographs and the College plan.",
-     "source":"College photographs; 2018 College plan, p. 162",
-     "where":"dist/quad-court-bays.js",
-     "stated":"EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
-    },
-    {
-     "building":"shafer-hall",
-     "what":"Rear windows nobody photographed.",
-     "why":"They repeat the observed sash family, with an approximate horizontal rhythm below the eave.",
-     "source":"none",
-     "where":"dist/quad-exteriors.js"
-    },
-    {
-     "building":"shafer-hall",
-     "what":"Placement of the carved name cartouche over the recessed leaf.",
-     "why":"Approximate in the supplied photographs.",
-     "source":"Owner’s confirmation; photographs",
-     "where":"dist/quad-exteriors.js"
-    }
-   ],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/shafer-hall","_public-domain/hazard-quadrangle","hazard-quadrangle"],
-     "files":{"College":4,"Internet Archive":1,"Library of Congress":2,"Street View":8},
-     "comparisonSheet":"sheets/hazard-quadrangle.jpg",
-     "sources":[
-      "https://archive.org/details/wellesleylegenda1925bost/page/n145",
-      "https://tile.loc.gov/image-services/iiif/service:gmd:gmd376m:g3764m:g3764wm:g038801912:03880_1912-0012/full/pct:25/0/default.jpg",
-      "https://tile.loc.gov/image-services/iiif/service:gmd:gmd376m:g3764m:g3764wm:g038801919:03880_1919-0018/full/pct:25/0/default.jpg",
-      "https://wellesley-college.transforms.svdcdn.com/production/Life-At-Wellesley/Housing/CPA_20171018_ACH_Pomeroy_0093.jpg",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/CPA_20171020_ACH_Beebe_0061.jpg",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/CPA_20171020_ACH_Cazenove_0015.jpg",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/CPA_20171020_ACH_Shafer_0138.jpg",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=-gWzJQSGcP_15XGuTAlTkQ",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=7MtWRgJ3S_FEMzjDhIHZnw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=CAoSF0NJSE0wb2dLRUlDQWdJRFp4WWZ0dHdF",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=SJhesAJbexa18pGcuTFwUg",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=bXOzbk_Fvq2yDh2WO0YRag",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=yBISzY2ERKrWWeCESfOGCg",
-      "https://www.loc.gov/item/2016814682/",
-      "https://www.loc.gov/item/2016816364/",
-      "https://www.loc.gov/item/sanborn03880_005/",
-      "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12",
-      "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/beebe-hall",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/cazenove-hall",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/pomeroy-hall",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/shafer-hall",
-      "https://www.wellesleyma.gov/DocumentCenter/View/42760#page=1"
-     ]
-    },
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
-      "label":"March 2022 road panorama",
-      "at":"EXTERIOR-NOTES.md:628"
-     }
-    ]
-   },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.3 m over the LiDAR eave (15.29 m against 13 m over the ground; the surveyed roof rim is at 16.29 m)"
-    }
-   ]
   },
   {
    "key":"fiske-house",
@@ -4681,6 +4435,257 @@
    ]
   },
   {
+   "key":"shafer-hall",
+   "ids":["shafer-hall"],
+   "footprint":41,
+   "names":["Shafer Hall"],
+   "outline":"Shafer Hall",
+   "measured":{
+    "eave":{
+     "aboveGround":13,
+     "level":59.11,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":69,"rimMedian":62.4},
+    "ground":{"lowest":44.55,"highest":49.23,"meanAtCorners":46.11},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":32.8,
+      "groundMin":44.55,
+      "groundMax":44.73,
+      "rise":0.17,
+      "wallTop":59.34,
+      "panes":56,
+      "windowRows":5,
+      "rowSills":[49.34,52.76,56.17,59.59,63.01],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":47.5,
+      "groundMin":44.7,
+      "groundMax":48.7,
+      "rise":4,
+      "panes":65,
+      "windowRows":5,
+      "rowSills":[49.34,52.83,55.92,59.13,63],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":14.4,
+      "groundMin":48.45,
+      "groundMax":49.23,
+      "rise":0.78,
+      "wallTop":61.38,
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[49.4,52.82,56.24],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":35.5,
+      "groundMin":45.26,
+      "groundMax":48.41,
+      "rise":3.15,
+      "wallTop":62.4,
+      "panes":42,
+      "windowRows":5,
+      "rowSills":[49.39,52.81,56.23,59.65,63.05],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":4,
+      "length":18.3,
+      "groundMin":45.18,
+      "groundMax":45.3,
+      "rise":0.11,
+      "wallTop":54.6,
+      "panes":23,
+      "windowRows":5,
+      "rowSills":[49.35,52.74,56.16,59.58,63],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":5,
+      "length":12.1,
+      "groundMin":44.56,
+      "groundMax":45.19,
+      "rise":0.63,
+      "wallTop":54.9,
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[49.4,52.82],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["quad-court-bays","quad-exteriors","shafer-quad-door","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":61.4,"aboveGround":15.29,"low":54.6,"high":66.9,"coverage":0.63},
+    "eave":{"from":"surveyed roof rim","level":62.4},
+    "windowRows":5,
+    "lowestSill":49.26,
+    "sillNearestGround":{"level":49.4,"aboveGround":0.4},
+    "panes":196,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "shafer-hall":{
+     "year":{
+      "value":1909,
+      "source":"MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.456"
+     },
+     "makers":{
+      "value":["Olmsted, Frederick Law Jr.","Schweinfurth, Julius Adolphe"],
+      "source":"MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.456"
+     },
+     "style":{
+      "value":["English Revival","Gothic Revival"],
+      "source":"MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.456"
+     },
+     "storeys":{
+      "value":4,
+      "halfStorey":false,
+      "basement":true,
+      "parts":{"long north-south wing":"4B","south corner block":"6","east arm":"3"},
+      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "readings":[
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{"long north-south wing":"4B","south corner block":"6","east arm":"3"},
+        "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+        "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+       },
+       {
+        "value":4,
+        "halfStorey":false,
+        "basement":true,
+        "parts":{"long wing":"4B","south corner block":"6","east arm":"3"},
+        "source":"Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+        "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1909,
+      "source":"MHC Form A (area D/E \"Hazard Quadrangle\", forms #46-#50, G. Schuler) (1989-03), p.3-7",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.E"
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"shafer-hall",
+     "what":"Route width and threshold coordinates of the main Quad door.",
+     "why":"Aligned with the photographed bay using the 2025 aerial.",
+     "source":"College housing photograph; 2025 MassGIS aerial",
+     "where":"dist/shafer-quad-door.js",
+     "stated":"EXTERIOR-NOTES.md#hazard-quadrangle"
+    },
+    {
+     "building":"shafer-hall",
+     "what":"Position of the separate accessible entrance (“Wheelchair access 39”), about (−153.56, −231.20).",
+     "why":"Placed from the College access map pin; no facade reference yet.",
+     "source":"College access map",
+     "where":"dist/shafer-quad-door.js",
+     "stated":"EXTERIOR-NOTES.md#hazard-quadrangle"
+    },
+    {
+     "building":"shafer-hall",
+     "what":"Stair dimensions and colours of the main west door.",
+     "why":"Scaled from photographs.",
+     "source":"College photographs",
+     "where":"dist/shafer-quad-door.js",
+     "stated":"EXTERIOR-NOTES.md#hazard-quadrangle"
+    },
+    {
+     "building":"shafer-hall",
+     "what":"Roof depth of the canted bay between the turrets and the end of the low brick edge.",
+     "why":"Read from ground photographs and the College plan.",
+     "source":"College photographs; 2018 College plan, p. 162",
+     "where":"dist/quad-court-bays.js",
+     "stated":"EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
+    },
+    {
+     "building":"shafer-hall",
+     "what":"Rear windows nobody photographed.",
+     "why":"They repeat the observed sash family, with an approximate horizontal rhythm below the eave.",
+     "source":"none",
+     "where":"dist/quad-exteriors.js"
+    },
+    {
+     "building":"shafer-hall",
+     "what":"Placement of the carved name cartouche over the recessed leaf.",
+     "why":"Approximate in the supplied photographs.",
+     "source":"Owner’s confirmation; photographs",
+     "where":"dist/quad-exteriors.js"
+    }
+   ],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/shafer-hall","_public-domain/hazard-quadrangle","hazard-quadrangle"],
+     "files":{"College":4,"Internet Archive":1,"Library of Congress":2,"Street View":8},
+     "comparisonSheet":"sheets/hazard-quadrangle.jpg",
+     "sources":[
+      "https://archive.org/details/wellesleylegenda1925bost/page/n145",
+      "https://tile.loc.gov/image-services/iiif/service:gmd:gmd376m:g3764m:g3764wm:g038801912:03880_1912-0012/full/pct:25/0/default.jpg",
+      "https://tile.loc.gov/image-services/iiif/service:gmd:gmd376m:g3764m:g3764wm:g038801919:03880_1919-0018/full/pct:25/0/default.jpg",
+      "https://wellesley-college.transforms.svdcdn.com/production/Life-At-Wellesley/Housing/CPA_20171018_ACH_Pomeroy_0093.jpg",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/CPA_20171020_ACH_Beebe_0061.jpg",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/CPA_20171020_ACH_Cazenove_0015.jpg",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/CPA_20171020_ACH_Shafer_0138.jpg",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=-gWzJQSGcP_15XGuTAlTkQ",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=7MtWRgJ3S_FEMzjDhIHZnw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=CAoSF0NJSE0wb2dLRUlDQWdJRFp4WWZ0dHdF",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=SJhesAJbexa18pGcuTFwUg",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=bXOzbk_Fvq2yDh2WO0YRag",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=yBISzY2ERKrWWeCESfOGCg",
+      "https://www.loc.gov/item/2016814682/",
+      "https://www.loc.gov/item/2016816364/",
+      "https://www.loc.gov/item/sanborn03880_005/",
+      "https://www.loc.gov/resource/g3764wm.g038801912/?sp=12",
+      "https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/beebe-hall",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/cazenove-hall",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/pomeroy-hall",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/shafer-hall",
+      "https://www.wellesleyma.gov/DocumentCenter/View/42760#page=1"
+     ]
+    },
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
+      "label":"March 2022 road panorama",
+      "at":"EXTERIOR-NOTES.md:628"
+     }
+    ]
+   },
+   "disagreements":[
+    {
+     "kind":"eave",
+     "note":"walls top out 2.3 m over the LiDAR eave (15.29 m against 13 m over the ground; the surveyed roof rim is at 16.29 m)"
+    }
+   ]
+  },
+  {
    "key":"campus-center",
    "ids":["campus-center"],
    "footprint":43,
@@ -4831,9 +4836,9 @@
       "groundMax":48.77,
       "rise":0.21,
       "wallTop":59.5,
-      "panes":57,
+      "panes":53,
       "windowRows":5,
-      "rowSills":[50.05,53.47,56.89,60.28,63.7],
+      "rowSills":[50.18,53.77,56.93,60.51,63.85],
       "buriedSills":0
      },
      {
@@ -4883,9 +4888,9 @@
       "groundMax":49.09,
       "rise":0.21,
       "wallTop":58.69,
-      "panes":32,
+      "panes":27,
       "windowRows":5,
-      "rowSills":[50.06,53.48,56.89,60.3,63.72],
+      "rowSills":[50.14,53.7,56.91,60.44,63.81],
       "buriedSills":0
      },
      {
@@ -4896,9 +4901,9 @@
       "groundMax":48.89,
       "rise":0.33,
       "wallTop":62.4,
-      "panes":37,
+      "panes":36,
       "windowRows":5,
-      "rowSills":[50.09,53.51,56.93,60.35,63.68],
+      "rowSills":[50.12,53.6,56.94,60.39,63.9],
       "buriedSills":0
      },
      {
@@ -4935,9 +4940,9 @@
       "groundMax":48.95,
       "rise":0.09,
       "wallTop":53.48,
-      "panes":17,
+      "panes":28,
       "windowRows":4,
-      "rowSills":[50.15,53.29,55.39,59.15],
+      "rowSills":[50.15,53.88,56.32,59.15],
       "buriedSills":0
      },
      {"ring":0,"edge":9,"length":13.9,"groundMin":48.91,"groundMax":49,"rise":0.1},
@@ -4948,10 +4953,10 @@
       "groundMin":48.8,
       "groundMax":48.95,
       "rise":0.15,
-      "wallTop":59.17,
-      "panes":26,
+      "wallTop":61.86,
+      "panes":47,
       "windowRows":5,
-      "rowSills":[50.38,54.77,56.84,60.26,63.68],
+      "rowSills":[51.05,54.01,56.35,59.87,63.9],
       "buriedSills":0
      },
      {
@@ -4961,9 +4966,9 @@
       "groundMin":48.78,
       "groundMax":48.84,
       "rise":0.06,
-      "panes":21,
-      "windowRows":5,
-      "rowSills":[50.12,52.95,55.78,60.33,63.75],
+      "panes":16,
+      "windowRows":4,
+      "rowSills":[50.18,53.24,60.44,63.82],
       "buriedSills":0
      }
     ]
@@ -4971,14 +4976,14 @@
    "modelled":{
     "drawnBy":["quad-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":59.5,"aboveGround":10.67,"low":53.48,"high":62.4,"coverage":0.78},
+    "wallTop":{"median":59.63,"aboveGround":10.79,"low":53.48,"high":62.6,"coverage":0.78},
     "eave":{"from":"surveyed roof rim","level":59.6},
     "windowRows":5,
     "lowestSill":49.68,
     "sillNearestGround":{"level":49.68,"aboveGround":0.79},
-    "panes":231,
+    "panes":248,
     "buriedSills":0,
-    "headsAboveWall":3
+    "headsAboveWall":0
    },
    "recorded":{
     "pomeroy-hall":{
@@ -5109,6 +5114,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
       "label":"March 2022 road panorama",
       "at":"EXTERIOR-NOTES.md:628"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=8",
+      "label":"Central Street panorama, March 2022",
+      "at":"EXTERIOR-NOTES.md:665"
      }
     ]
    },
@@ -8013,12 +8023,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=SJHN31w4srXWIiwGAKA0Jg&heading=280&pitch=0&fov=90",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:734"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=wPW0WdgXu9MdYiSjAjdUCQ&heading=85&pitch=0&fov=90",
       "label":"Campus approach, July 2017",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:734"
      }
     ]
    },
@@ -8449,7 +8459,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:750"
      }
     ]
    },
@@ -8604,7 +8614,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=l3Bb43OqGJ5UM4ZpSp8fbA&heading=155&pitch=0&fov=62",
       "label":"Drive from Washington Street",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:760"
      }
     ]
    },
@@ -9684,7 +9694,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:722"
+      "at":"EXTERIOR-NOTES.md:728"
      }
     ]
    },
@@ -9787,7 +9797,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:734"
+      "at":"EXTERIOR-NOTES.md:740"
      }
     ]
    },
@@ -9899,7 +9909,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:746"
+      "at":"EXTERIOR-NOTES.md:752"
      }
     ]
    },
@@ -10327,7 +10337,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:716"
+      "at":"EXTERIOR-NOTES.md:722"
      }
     ]
    },
@@ -11060,7 +11070,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:724"
+      "at":"EXTERIOR-NOTES.md:730"
      }
     ]
    },
@@ -11434,7 +11444,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfrl4QADLnc&heading=178&pitch=6",
       "label":"North approach panorama",
-      "at":"EXTERIOR-NOTES.md:748"
+      "at":"EXTERIOR-NOTES.md:754"
      }
     ]
    },
@@ -12690,7 +12700,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:714"
+      "at":"EXTERIOR-NOTES.md:720"
      }
     ]
    },
@@ -13877,7 +13887,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:734"
+      "at":"EXTERIOR-NOTES.md:740"
      }
     ]
    },
@@ -14333,7 +14343,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:746"
+      "at":"EXTERIOR-NOTES.md:752"
      }
     ]
    },
@@ -14996,7 +15006,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90",
       "label":"Campus path panorama",
-      "at":"EXTERIOR-NOTES.md:752"
+      "at":"EXTERIOR-NOTES.md:758"
      }
     ]
    },

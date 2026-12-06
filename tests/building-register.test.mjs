@@ -19,7 +19,6 @@ const committed=JSON.parse(read(registerFile)),fresh=buildRegister({previous:com
 const pinned={
   'bates-hall+freeman-hall+mcafee-hall':{
     eave:'the walls follow the 12.8 m surveyed rim; the 6 m LiDAR eave is one percentile over a footprint holding three halls'},
-  'beebe-hall':{eave:'no wall face stands along a third of the outline, and the rest stop near 9.7 m against a 14.9 m surveyed rim'},
   'science-center':{eave:'walls 0.7 m under the surveyed rim, which itself lies 3.8 m under the LiDAR eave'},
   'shafer-hall':{eave:'walls 2.3 m over the LiDAR eave and 1 m under the 16.3 m surveyed rim'},
   'fiske-house':{eave:'walls 2 m over the LiDAR eave and 0.7 m over the surveyed rim',
