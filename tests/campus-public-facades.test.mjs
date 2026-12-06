@@ -11,6 +11,7 @@ import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-publi
 import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
 import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
+import {childrensCenterRoof} from '../dist/childrens-center-porch.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
@@ -85,7 +86,7 @@ test('public architectural studies render each roof’s measured or photograph-g
     const b=geo.buildings[index],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
     const add=createCampusPublicExteriors(geo,ground,{bricks,trim,roofs});
     assert.equal(add(b),true,b.name);
-    const survey=index===45?physicalPlantFootprint(b).roofSurvey:index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):b.roofSurvey;
+    const survey=index===45?physicalPlantFootprint(b).roofSurvey:index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):index===80?childrensCenterRoof(b.roofSurvey):b.roofSurvey;
     // Slopes are drawn in survey order, with upright faces and trims handled separately.
     let drawn=0;
     for(let j=0;j<survey.t.length;j+=3){

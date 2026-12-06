@@ -35,7 +35,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
-| [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
+| [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
@@ -244,7 +244,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="childrens-center"></a>Footprint 80 (“Wellesley Community Children's Center” on the map). Drawn by `campus-public-facades`, `childrens-center-porch`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 4.3 m. Surveyed roof up to 10.84 m, its rim at 3.14 m. Ground 51.04 to 51.74 m under the outline; the steepest wall (10 m) climbs 0.45 m.
-- **Modelled.** Walls top out at 3.14 m (2.64 to 6.74 m), over 100% of the outline. Eave: surveyed roof rim. 44 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 2 heads over the wall.
+- **Modelled.** Walls top out at 3.04 m (2.64 to 5.34 m), over 100% of the outline. Eave: surveyed roof rim. 42 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 1 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Porch supports, depth, floor datum, stair rails and walk width. Proportional estimates from operator photographs; the floor is fitted to local ground, not surveyed. Source: Operator photographs. Code: `dist/childrens-center-porch.js`, `dist/childrens-center-porch-site.js`, `dist/campus-stairs.js (childrensCenterStair)`.

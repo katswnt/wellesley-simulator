@@ -1,4 +1,4 @@
-import {addChildrensCenterPorch} from './childrens-center-porch.js';
+import {addChildrensCenterPorch,childrensCenterRoof} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
 import {addStudyEntry} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
@@ -768,7 +768,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     if(kind==='plant')building=physicalPlantFootprint(building);
     const poly=building.poly;
     const measured=building.roofSurvey;
-    const survey=kind==='fiske'?fiskeRoofSurvey(measured):kind==='music'&&!measured.cleaned?schneiderRoofSurvey(measured,poly):measured;
+    const survey=kind==='fiske'?fiskeRoofSurvey(measured):kind==='children'?childrensCenterRoof(measured):kind==='music'&&!measured.cleaned?schneiderRoofSurvey(measured,poly):measured;
     if(kind==='boat'){addButlerExterior(ground,trim,roofs,scene);return true;}
     if(kind==='golf'){addGolfPorch(ground,trim,roofs);return true;}
     const sign=Math.sign(poly.reduce((sum,[x,z],i)=>{const q=poly[(i+1)%poly.length];return sum+x*q[1]-z*q[0];},0));

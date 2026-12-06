@@ -40,3 +40,52 @@ export function addChildrensCenterPorch(batch,ground){
  box(531.82,532.88,floor+.10,floor+1.94,wall-.12,wall-.095,'#717f79');
  for(const x of [531.48,533.22])box(x-.12,x+.12,floor+.17,floor+1.88,wall-.12,wall-.02,'#81908d');
 }
+
+// The September 2012 panorama from the west shows the set-back north-west wing under a plain
+// hip. The surveyed roof there rises to a 62 m spike along the wing's east wall, a return the
+// height field drew from the taller block behind. Rebuild that wing as a hip on its 54.1 m
+// eave, its ridge at the height of the surveyed ridges beside it, and close it to the main roof.
+export const childrensWing={west:513.35,east:519.35,north:-199.4,south:-190.7,eave:54.1,ridge:57.0};
+export function childrensCenterRoof(survey){
+  const {west,east,north,south,eave,ridge}=childrensWing,v=[...survey.v],count=v.length/3;
+  const at=k=>[v[k*3]/10,v[k*3+1]/10,v[k*3+2]/10];
+  const inWing=([x,,z])=>x>west-.2&&x<east+.2&&z>north-.2&&z<south-.2;
+  const rim=new Set(survey.edges.flat()),ids=[...Array(count).keys()];
+  // The wing stands on its eave, as its measured west wall does; nothing inside it rises past the ridge.
+  for(const k of ids)if(inWing(at(k)))v[k*3+1]=Math.round((rim.has(k)?eave:Math.min(at(k)[1],ridge))*10);
+  const add=(x,y,z)=>{v.push(Math.round(x*10),Math.round(y*10),Math.round(z*10));return v.length/3-1;};
+  const mid=(west+east)/2,hip=north+(east-west)/2,apex=add(mid,ridge,hip),joint=add(mid,ridge,south);
+  const key=(a,b)=>a<b?`${a},${b}`:`${b},${a}`,kept=[],dropped=[];
+  for(let j=0;j<survey.t.length;j+=3){
+    const tri=survey.t.slice(j,j+3),p=tri.map(at);
+    (inWing([(p[0][0]+p[1][0]+p[2][0])/3,0,(p[0][2]+p[1][2]+p[2][2])/3])?dropped:kept).push(tri);
+  }
+  const t=kept.flat();
+  // Wind each new face as the survey winds its slopes: upward normal of the same sign.
+  const sign=(a,b,c)=>{const [p,q,r]=[a,b,c].map(at);return (q[2]-p[2])*(r[0]-p[0])-(q[0]-p[0])*(r[2]-p[2]);};
+  const ref=Math.sign(sign(...survey.t.slice(0,3)))||1;
+  const face=(a,b,c)=>{if(Math.abs(sign(a,b,c))<1e-6)return;t.push(...(Math.sign(sign(a,b,c))===ref?[a,b,c]:[a,c,b]));};
+  // Each long slope runs from its rim to the ridge; the north end is the hip.
+  const wingRim=ids.filter(k=>rim.has(k)&&inWing(at(k)));
+  const northRun=wingRim.filter(k=>Math.abs(at(k)[2]-north)<.3).sort((p,q)=>at(p)[0]-at(q)[0]);
+  for(const s of [-1,1]){
+    const run=wingRim.filter(k=>!northRun.includes(k)&&Math.sign(at(k)[0]-mid)===s).sort((p,q)=>at(q)[2]-at(p)[2]);
+    for(let i=1;i<run.length;i++){
+      const a=run[i-1],b=run[i],ra=at(a)[2]>hip?joint:apex,rb=at(b)[2]>hip?joint:apex;
+      face(a,b,rb);if(ra!==rb)face(a,rb,ra);
+    }
+    const corner=s<0?northRun[0]:northRun[northRun.length-1];
+    if(!run.length)continue;
+    face(corner,run[run.length-1],apex);
+    // The slope's south end meets the rim corner where the wing joins the main range.
+    const ring=survey.edges.find(r=>r.includes(run[0])),j=ring.indexOf(run[0]);
+    const joinAt=[ring[(j+1)%ring.length],ring[(j+ring.length-1)%ring.length]].find(k=>!inWing(at(k)));
+    if(joinAt!==undefined)face(run[0],joinAt,joint);
+  }
+  for(let i=1;i<northRun.length;i++)face(northRun[i-1],northRun[i],apex);
+  // Edges the dropped faces shared with kept ones are the seam with the main roof: the slopes
+  // reach them along the wall line, and the upright triangle under the ridge's end closes it.
+  const keptEdges=new Set();for(const tri of kept)for(let i=0;i<3;i++)keptEdges.add(key(tri[i],tri[(i+1)%3]));
+  for(const tri of dropped)for(let i=0;i<3;i++){const a=tri[i],b=tri[(i+1)%3];if(keptEdges.has(key(a,b)))t.push(a,b,joint);}
+  return {...survey,v,t};
+}
