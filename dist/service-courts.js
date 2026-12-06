@@ -13,4 +13,50 @@ export const cedarForecourt=[[628,282],[632,276],[639.5,278.2],[641.5,280.5],
 // Short estimated apron at the separately photographed gabled entrance;
 // its outer edge overlaps the existing mapped drive, not a new portal.
 export const cedarGabledApron=[[623.43,297.84],[628.91,293.48],[625.20,288.83],[619.72,293.19]];
-export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron].map(poly=>({poly}));
+// The Services Building's south apron, from its wall to the drive: the July 2017
+// south-drive panorama (42.2950355,-71.3140076, heading 315) shows asphalt with
+// marked accessible bays up to the storefront and the walk along the wall. The
+// July 2017 view from the west (42.2949632,-71.3143082, heading 345) shows a
+// curbed bed of shrubs along the west block's whole south face, about 3.5 m
+// deep, with asphalt from its curb to the drive. That bed and the planted bed
+// east of the walk stay ground, and the apron stops just short of
+// the mapped car park beyond it so the two sheets do not overlap.
+export const servicesSouthApron=[[-716.6,-208.4],[-717.5,-213.7],[-696.4,-218.0],[-695.8,-212.6],
+  [-693.0,-211.6],[-689.9,-213.5],[-688.1,-207.1],[-730.0,-197.4],[-729.3,-202.1],[-716.2,-204.9]];
+// Shafer Hall's service court under its east wing: the September 2012 panorama
+// (42.2952217,-71.3069794, heading 270) shows asphalt from the loading platform
+// to the camera, a stone wall on its north side and the green door at the
+// east block. The court stops at the foot of that wall; the shaded corner
+// beside the east block is left as ground.
+export const shaferEastCourt=[[-135.2,-230.9],[-127.0,-230.7],[-120.5,-230.4],[-116.0,-231.6],
+  [-112.5,-229.5],[-114.0,-224.0],[-115.5,-220.6],[-124.5,-220.3],[-124.6,-212.7],[-135.2,-212.7]];
+// The yard north of the Davis Museum and west of Jewett: the July 2017 drive
+// panorama (42.293899,-71.307037, headings 115 and 245) shows asphalt from the
+// loading dock along the whole north wall, the small lot north of the drive
+// with its curbed planted edge, and the strip beside Jewett's west wall. The lot
+// stops at the foot of the bank to its north-east, which the photograph shows
+// behind a retaining wall. The notch at the wall is the museum's raised service
+// landing (davis-service-landing-site.js), which keeps its own paving.
+export const davisNorthYard=[[-155.9,-76.3],[-157.6,-81.0],[-160.8,-85.8],[-135.0,-77.9],[-133.0,-81.2],
+  [-130.6,-83.0],[-129.4,-85.5],[-128.8,-88.8],[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],
+  [-114.6,-83.0],[-112.5,-81.0],[-111.2,-79.0],[-116.4,-61.5],[-121.5,-61.5],[-120.6,-65.3],
+  [-124.78,-66.61],[-124.63,-67.60],[-128.57,-68.84],[-128.85,-67.87]];
+// The car park along the Keohane Sports Center's west gable: the July 2017
+// panorama (42.295482,-71.3128076, heading 82) shows asphalt with marked bays
+// from the drive to a planted strip at the wall, and the apron round the
+// south-west corner to the walk. The planted strip stays ground.
+export const keohaneWestLot=[[-601.5,-268.5],[-588.4,-268.5],[-588.1,-241.8],[-583.4,-241.6],
+  [-582.0,-232.2],[-582.0,-229.3],[-589.5,-229.0],[-593.5,-232.5],[-598.5,-237.0],[-601.5,-240.0]];
+// The forecourt of the Davis Parking Facility and Campus Police, between their
+// south walls and the drive and car park: the July 2017 panorama
+// (42.2953479,-71.309297, heading 0) shows asphalt with hatched bays up to the
+// police entrance. It stops short of the mapped car park.
+export const policeForecourt=[[-333.0,-248.3],[-314.5,-251.9],[-304.0,-253.8],[-307.4,-247.9],
+  [-316.9,-246.4],[-316.6,-241.6],[-332.0,-239.2],[-334.0,-246.0]];
+// Fiske House's car park north of the house, off the drive from Central Street:
+// the September 2012 panorama (42.2957828,-71.2997855, heading 150) shows the
+// asphalt lot with parked cars to the right of the drive.
+export const fiskeNorthLot=[[471.5,-288.6],[493.6,-290.0],[496.2,-276.2],[470.0,-273.2]];
+export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron,
+  servicesSouthApron,shaferEastCourt,
+  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot].map(poly=>({poly}));
