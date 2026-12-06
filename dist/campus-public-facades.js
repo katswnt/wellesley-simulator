@@ -752,9 +752,11 @@ function alumnaeWestWall(f,trim,ground,eave){
 // dark-framed windows with obscured upper lights between brick piers, a blank run of brick and
 // two glazed doors under flat metal canopies. Both canopies also show in the 2025 state aerial.
 // Windows are [centre, width, lower lights, upper lights]; doors are [centre, width, mullions].
-// The wall east of `seen` is outside the photograph and keeps the generic windows.
-export const distributionRoad={seen:27,sill:1.15,bar:2.5,head:4.1,
-  windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1]],
+// A September 2012 panorama from the road at the east end shows the same windows from 33.6 m
+// to the corner: six, the last two paired. Neither view sees 27 to 33.6 m, left plain.
+export const distributionRoad={seen:48.2,sill:1.15,bar:2.5,head:4.1,
+  windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1],
+    [34.6,1.9,3,1],[36.6,1.9,3,1],[38.85,1.5,2,1],[41.65,1.7,3,1],[44,1.8,3,1],[46.55,1.9,3,1]],
   doors:[[4.6,1.8,[.5]],[22.3,2.3,[.17,.5,.83]]]};
 function distributionRoadWall(f,trim,ground,base){
   const {sill,bar,head,windows,doors}=distributionRoad,obscured='#b4bcb9',mid=base+bar,top=base+head;

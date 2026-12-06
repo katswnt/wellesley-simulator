@@ -53,7 +53,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
-| [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
+| [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | yes: 1 Street View link | — |
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
@@ -324,11 +324,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="distribution-center"></a>Footprint 55 (“Distribution Center” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.2 m. Surveyed roof up to 8.31 m, its rim at 5.81 m. Ground 46.96 to 48.29 m under the outline; the steepest wall (36.99 m) climbs 1.07 m.
-- **Modelled.** Walls top out at 5.81 m (3.11 to 6.51 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.02 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.81 m (3.11 to 6.51 m), over 100% of the outline. Eave: surveyed roof rim. 38 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.02 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1924 (MHC inventory WEL.480 (“Lake Waban Laundry”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.480)). No storey count recorded yet.
 - **Assumed.**
   - Front apron widths and curb height. Approximate; the mapped entrance is kept. Source: Photographs. Code: `dist/distribution-front-site.js`.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Street View, September 2012](https://www.google.com/maps/@42.2950635,-71.313969,3a,75y,180h,95t).
 
 ## Dower Hall and Orchard Apartments (historic)
 
