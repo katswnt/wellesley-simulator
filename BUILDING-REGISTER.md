@@ -13,12 +13,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 6 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders, 1 Street View link | eave, storeys |
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
-| [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 3 Street View links | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 2 Street View links | eave |
-| [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 1 Street View link | storeys |
+| [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 2 Street View links | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
 | [Weaver House](#weaver-house) | 3 / 4 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | storeys |
@@ -37,7 +36,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 1 Street View link | — |
-| [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
+| [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
@@ -48,11 +47,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Shepard House](#shepard-house) | — / 2 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
 | [Cazenove Hall](#cazenove-hall) | 3 / 5 | 11 / 10.27 | 0 | 0.36 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
+| [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 6.63 | 0 | 1.24 | 2 | yes: 2 folders, 3 Street View links | — |
 | [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / 5 | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders, 2 Street View links | — |
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
-| [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
+| [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | yes: 1 Street View link | — |
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
@@ -99,12 +99,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="alumnae-hall"></a>Footprint 44 (“Alumnae Hall” on the map). Drawn by `alumnae-north-portico`, `campus-public-facades`, `facade-climbers`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13 m. Surveyed roof up to 21.97 m, its rim at 11.27 m. Ground 37.89 to 43.02 m under the outline; the steepest wall (31.99 m) climbs 3.96 m.
-- **Modelled.** Walls top out at 11.27 m (10.03 to 16.69 m), over 100% of the outline. Eave: surveyed roof rim. 74 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.37 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.27 m (10.03 to 16.69 m), over 100% of the outline. Eave: surveyed roof rim. 72 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.37 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1923, makers Cram, Ralph Adams, style Neo Gothic Revival; Renaissance Revival (MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.435)). storeys 3 (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.435)). built 1922 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.435)).
 - **Assumed.**
   - Window recesses, pediment depth, carving and overall dimensions of the north portico. Read from photographs. Source: Commons photograph (2014); College photograph. Code: `dist/alumnae-north-portico.js`. [Stated](EXTERIOR-NOTES.md#diana-chapman-walsh-alumnae-hall).
   - Stone dimensions of the north drive wings. Photo estimates. Source: Photographs. Code: `dist/alumnae-north-site.js`.
-- **References.** Local: `_floorplans/alumnae-hall`, `_public-domain/alumnae-hall`, `alumnae-hall` (1 College, 1 Internet Archive, 9 Street View, 2 Wikimedia Commons); comparison sheet `sheets/alumnae-hall.jpg`; 15 source links in the register. Street View: [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90).
+- **References.** Local: `_floorplans/alumnae-hall`, `_public-domain/alumnae-hall`, `alumnae-hall` (1 College, 1 Internet Archive, 9 Street View, 2 Wikimedia Commons); comparison sheet `sheets/alumnae-hall.jpg`; 15 source links in the register. Street View: [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90) · [Street View, July 2017](https://www.google.com/maps/@42.2949902,-71.3101852,3a,40y,190h,100t).
 - **Disagreements.** 4 window rows on the fullest wall; the records allow 3.
 
 ## Bates Hall, Freeman Hall, McAfee Hall
@@ -136,16 +136,15 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Billings Hall, Schneider Center
 
-<a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `schneider-entry-exterior`, `survey-roof`; bespoke.
+<a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
-- **Measured.** Eave 7.3 m. Surveyed roof up to 12.43 m, its rim at 4.18 m. Ground 35.8 to 37.63 m under the outline; the steepest wall (33.08 m) climbs 1.24 m.
-- **Modelled.** Walls top out at 4.43 m (3.93 to 9.42 m), over 100% of the outline. Eave: surveyed roof rim. 88 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
+- **Measured.** Eave 7.3 m. Surveyed roof up to 12.43 m, its rim at 4.43 m. Ground 35.8 to 37.63 m under the outline; the steepest wall (33.08 m) climbs 1.24 m.
+- **Modelled.** Walls top out at 6.63 m (3.93 to 8.87 m), over 100% of the outline. Eave: surveyed roof rim. 94 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Billings Hall: year 1890, makers Angell and Swift; Gillespie, Donald; Hook and Hastings; Skinner, Ernest M. Company; Ware and Van Brunt, style Neo Gothic Revival (MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.458)). Billings Hall: storeys 1½; 2 more stated readings in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)). Schneider Center: year 1890, makers Angell and Swift; Gillespie, Donald; Hook and Hastings; Skinner, Ernest M. Company; Ware and Van Brunt, style Neo Gothic Revival (MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.458)).
 - **Assumed.**
   - Billings Hall: Gable returns and ridge heights. Estimated from the front photograph, survey and aerial. Source: College photograph; 2021 LiDAR; 2025 aerial. Code: `dist/campus-public-facades.js`. [Stated](EXTERIOR-NOTES.md#corrections-on-the-fidelity-branch).
   - Schneider Center: Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure. Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph. Source: Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR. Code: `dist/campus-public-facades.js`, `dist/lakeside-wing.js`. [Stated](DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35).
 - **References.** Local: `_floorplans/billings-hall`, `_floorplans/schneider-center` (notes only); no comparison sheet; 2 source links in the register. Street View: [Street View, July 2017](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90) · [Street View, west, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2911157,-71.3056393&heading=120&pitch=8&fov=90) · [Street View, south-west, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907855,-71.3057415&heading=35&pitch=6&fov=90).
-- **Disagreements.** walls top out 2.9 m under the LiDAR eave (4.43 m against 7.3 m over the ground; they follow the surveyed roof rim).
 
 ## Butler Boathouse
 
@@ -245,7 +244,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="childrens-center"></a>Footprint 80 (“Wellesley Community Children's Center” on the map). Drawn by `campus-public-facades`, `childrens-center-porch`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 4.3 m. Surveyed roof up to 10.84 m, its rim at 3.14 m. Ground 51.04 to 51.74 m under the outline; the steepest wall (10 m) climbs 0.45 m.
-- **Modelled.** Walls top out at 3.14 m (2.64 to 6.74 m), over 100% of the outline. Eave: surveyed roof rim. 44 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 2 heads over the wall.
+- **Modelled.** Walls top out at 3.04 m (2.64 to 5.34 m), over 100% of the outline. Eave: surveyed roof rim. 42 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 1 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Porch supports, depth, floor datum, stair rails and walk width. Proportional estimates from operator photographs; the floor is fitted to local ground, not surveyed. Source: Operator photographs. Code: `dist/childrens-center-porch.js`, `dist/childrens-center-porch-site.js`, `dist/campus-stairs.js (childrensCenterStair)`.
@@ -325,11 +324,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="distribution-center"></a>Footprint 55 (“Distribution Center” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.2 m. Surveyed roof up to 8.31 m, its rim at 5.81 m. Ground 46.96 to 48.29 m under the outline; the steepest wall (36.99 m) climbs 1.07 m.
-- **Modelled.** Walls top out at 5.81 m (3.11 to 6.51 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.02 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.81 m (3.11 to 6.51 m), over 100% of the outline. Eave: surveyed roof rim. 38 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.02 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1924 (MHC inventory WEL.480 (“Lake Waban Laundry”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.480)). No storey count recorded yet.
 - **Assumed.**
   - Front apron widths and curb height. Approximate; the mapped entrance is kept. Source: Photographs. Code: `dist/distribution-front-site.js`.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Street View, September 2012](https://www.google.com/maps/@42.2950635,-71.313969,3a,75y,180h,95t).
 
 ## Dower Hall and Orchard Apartments (historic)
 
@@ -358,7 +357,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="fiske-house"></a>Footprint 78 (“Fiske” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.4 m. Surveyed roof up to 15.45 m, its rim at 9.65 m. Ground 46.32 to 47.02 m under the outline; the steepest wall (23.38 m) climbs 0.43 m.
-- **Modelled.** Walls top out at 10.39 m (4.05 to 12.85 m), over 100% of the outline. Eave: surveyed roof rim. 48 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.59 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.39 m (4.05 to 12.85 m), over 100% of the outline. Eave: surveyed roof rim. 50 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.59 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1880, makers Hurd, Frank; Shepley, Rutan and Coolidge, style Second Empire (MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 13, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)). built 1870 by the inventory form (MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)).
 - **Assumed.**
   - Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure. Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph. Source: Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR. Code: `dist/campus-public-facades.js`, `dist/lakeside-wing.js`. [Stated](DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35).

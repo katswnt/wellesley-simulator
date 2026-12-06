@@ -55,7 +55,7 @@ const ceilings={
   'french-house'                            :[0, 18.2,   0,  0,  0,  0,     0],
   'nehoiden-golf-house'                     :[0,    0,  18,  0,  0,  0,     0],
   'structure-35'                            :[1, 16.7,   0,  0,  0,  0,  0.07],
-  'childrens-center'                        :[0,  6.8,   4,  3,  2,  0,     0],
+  'childrens-center'                        :[0,  6.8,   4,  3,  1,  0,     0],
   'college-club'                            :[0, 14.8,   0,  0,  0,  0,     0],
   'tau-zeta-epsilon'                        :[0, 11.3,   1,  2,  0,  0,     0],
   'homestead-instead'                       :[0, 13.3,   0,  0,  0,  0,     0],
