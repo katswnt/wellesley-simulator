@@ -9361,10 +9361,10 @@
       "groundMin":36.89,
       "groundMax":37.28,
       "rise":0.39,
-      "wallTop":44.89,
-      "panes":38,
-      "windowRows":3,
-      "rowSills":[38.04,41.16,44.01],
+      "wallTop":46.29,
+      "panes":27,
+      "windowRows":4,
+      "rowSills":[38.02,41.13,43.96,47.21],
       "buriedSills":0
      },
      {
@@ -9515,12 +9515,12 @@
    "modelled":{
     "drawnBy":["campus-public-facades","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":45.33,"coverage":1},
+    "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":46.39,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":41.15},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":37.21,
     "sillNearestGround":{"level":37.27,"aboveGround":0.15},
-    "panes":89,
+    "panes":78,
     "buriedSills":0,
     "headsAboveWall":0
    },

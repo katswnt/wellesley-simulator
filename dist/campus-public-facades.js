@@ -150,14 +150,27 @@ function classical(f,batch,ground,top,kind){
 function musicHall(f,bricks,trim,roofs,ground){
   const mid=f.len/2,q=f.p(mid,0),floor=ground(q[0],q[2]);
   const {eave}=billingsRoof,brick='#aa705c',stone='#b98b76',slate='#67717a';
-  // The photograph shows three full gables and two lower attic windows.
-  // Return each cap into the main roof so its silhouette also reads side-on.
+  // The towers and the centre bay between them rise clear of the 44.3 m main eave to one cornice.
+  const shoulder=Math.max(eave,floor+9.6)+.13,centre=2.44;
+  {
+    const l=f.len*.345,r=f.len*.665,lo=eave-.05;
+    bricks.quad(f.p(l,lo,.01),f.p(r,lo,.01),f.p(r,shoulder,.01),f.p(l,shoulder,.01),brick,
+      [[l/3.5,lo/3.5],[r/3.5,lo/3.5],[r/3.5,shoulder/3.5],[l/3.5,shoulder/3.5]]);
+    f.rect(l,r,shoulder-.3,shoulder-.15,stone,.12);
+    // The third-storey sash over the door stands in line with the towers' top tier.
+    const y=floor+7.03,sill=seatedSill(ground,y,y+1.67,f.p(mid-.57,y),f.p(mid+.57,y));
+    if(sill!==null)sash(f,mid,sill,1.13,y+1.67-sill,'#b28a74',.09,2,2);
+  }
+  // The photograph shows three full gables and two lower attic windows. The centre gable stands
+  // on the tower cornice; the outer gables and dormers are shaped, swelling out over a short
+  // kneeler and drawing in to a pointed finial. Return each cap into the main roof so its
+  // silhouette also reads side-on.
   for(const [position,half,rise,curved] of [
-    [.095,2.33,3.36,true],[.245,1.03,1.50,true],[.5,2.44,4.22,false],
+    [.095,2.33,3.36,true],[.245,1.03,1.50,true],[.5,centre,4.22,false],
     [.755,1.03,1.50,true],[.905,2.33,3.36,true],
   ]){
-    const x=f.len*position,front=.28,base=eave-.12,back=rise/.92+.20;
-    const profile=curved?[[1,0],[.83,.16],[.78,.34],[.61,.38],[.54,.58],[.30,.72],[.11,.90],[.04,1]]:[[1,0],[0,1]];
+    const x=f.len*position,front=.28,base=curved?eave-.12:shoulder,back=rise/.92+.20;
+    const profile=curved?[[1.07,0],[1.07,.07],[1,.09],[.9,.25],[.76,.38],[.6,.5],[.42,.64],[.26,.77],[.14,.87],[.07,.94],[.03,1],[0,1.08]]:[[1,0],[0,1]];
     for(const side of [-1,1]){
       for(let i=1;i<profile.length;i++){
         const [w0,h0]=profile[i-1],[w1,h1]=profile[i];
@@ -171,13 +184,13 @@ function musicHall(f,bricks,trim,roofs,ground){
       }
     }
     if(curved)f.rect(x-.04*half,x+.04*half,base-.3,base+rise,brick,front);
-    const w=half<1.1?.80:1.20,h=half<1.1?1.35:2.05;
-    sash(f,x,base-.65,w,h,stone,front+.10,2,3);
-    f.rect(x-w*.60,x+w*.60,base-.78,base-.62,'#a57765',front+.17);
+    const w=half<1.1?.80:1.20,h=half<1.1?1.35:2.05,sill=curved?base-.65:base+.2;
+    sash(f,x,sill,w,h,stone,front+.10,2,3);
+    f.rect(x-w*.60,x+w*.60,sill-.13,sill+.03,'#a57765',front+.17);
   }
   for(const u of [.345,.665]){
     // The round towers carry three tiers and rise clear of the 44.3 m main eave to their own cornice.
-    const x=f.len*u,r=1.76,centerDepth=.16,shoulder=Math.max(eave,floor+9.6)+.13;
+    const x=f.len*u,r=1.76,centerDepth=.16;
     // Only the forward half of each bay is outside the brick wall.
     for(let i=-5;i<5;i++){
       const point=(angle,y,extra=0)=>f.p(x+(r+extra)*Math.sin(angle),y,centerDepth+(r+extra)*Math.cos(angle));
@@ -195,11 +208,12 @@ function musicHall(f,bricks,trim,roofs,ground){
     ring(trim,f,x,centerDepth,shoulder+4.73,shoulder+5.15,.11,.06,'#778984',12);
     ring(trim,f,x,centerDepth,shoulder+5.12,shoulder+5.48,.055,.005,'#637771',8);
     for(const y of [floor+.8,floor+3.95,floor+7.03]){
-      for(const angle of [-.76,-.25,.25,.76]){
+      // Two sash a tier face the lawn, as in the College photograph and the 2017 panorama.
+      for(const angle of [-.36,.36]){
         const panel=(delta,h,offset)=>f.p(x+(r+offset)*Math.sin(angle+delta),h,centerDepth+(r+offset)*Math.cos(angle+delta));
         const pane=(w,lo,hi,c,off)=>trim.quad(panel(-w,lo,off),panel(w,lo,off),panel(w,hi,off),panel(-w,hi,off),c);
-        pane(.195,y-.08,y+1.91,stone,.07);
-        pane(.146,y,y+1.78,'#637278',.10);
+        pane(.245,y-.08,y+1.91,stone,.07);
+        pane(.196,y,y+1.78,'#637278',.10);
         pane(.15,y+1.21,y+1.26,stone,.115);
       }
     }
@@ -209,8 +223,9 @@ function musicHall(f,bricks,trim,roofs,ground){
 // Billings front sash, as [fraction along the front, row]. The College photograph shows one column
 // under each of the four outer gables and dormers, two storeys of sash with the gable or dormer window
 // as its third; the centre column over the door has two more under its gable window. The towers
-// carry their own three tiers. Rows stand 3.1 m apart from 0.67 m, as in the photograph.
-export const billingsFront=[[.095,0],[.095,1],[.245,0],[.245,1],[.5,1],[.5,2],[.755,0],[.755,1],[.905,0],[.905,1]];
+// carry their own three tiers. Rows stand 3.01 m apart from 0.67 m, as in the photograph; the
+// centre's third sash stands over the 44.3 m main eave, on the wall that rises to the tower cornice.
+export const billingsFront=[[.095,0],[.095,1],[.245,0],[.245,1],[.5,1],[.755,0],[.755,1],[.905,0],[.905,1]];
 function schneiderWestRoof(f,bricks,trim,roofs,ground){
   const {eave,ridge,halfWidth}=schneiderRoof;
   const pitch=(ridge-eave)/halfWidth,slate='#73777a';

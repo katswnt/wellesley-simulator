@@ -13,7 +13,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
-| [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 3 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 1 Street View link | eave |
+| [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 1 Street View link | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
@@ -139,7 +139,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.3 m. Surveyed roof up to 12.43 m, its rim at 4.18 m. Ground 35.8 to 37.63 m under the outline; the steepest wall (33.08 m) climbs 1.24 m.
-- **Modelled.** Walls top out at 4.43 m (3.93 to 8.36 m), over 100% of the outline. Eave: surveyed roof rim. 89 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.43 m (3.93 to 9.42 m), over 100% of the outline. Eave: surveyed roof rim. 78 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Billings Hall: year 1890, makers Angell and Swift; Gillespie, Donald; Hook and Hastings; Skinner, Ernest M. Company; Ware and Van Brunt, style Neo Gothic Revival (MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.458)). Billings Hall: storeys 1½; 2 more stated readings in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)). Schneider Center: year 1890, makers Angell and Swift; Gillespie, Donald; Hook and Hastings; Skinner, Ernest M. Company; Ware and Van Brunt, style Neo Gothic Revival (MHC inventory WEL.458 (“Music Hall - Billings Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.458)).
 - **Assumed.**
   - Billings Hall: Gable returns and ridge heights. Estimated from the front photograph, survey and aerial. Source: College photograph; 2021 LiDAR; 2025 aerial. Code: `dist/campus-public-facades.js`. [Stated](EXTERIOR-NOTES.md#corrections-on-the-fidelity-branch).
