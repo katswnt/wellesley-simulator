@@ -163,7 +163,8 @@ function addRidgewayPorch(f,ground,trim){
     for(const [s,key] of [[l,'l'],[r,'r']])trim.quad(f.p(s,a[key],a.d),f.p(s,f.grade(s,a.d)-.015,a.d),
       f.p(s,f.grade(s,b.d)-.015,b.d),f.p(s,b[key],b.d),'#867e6d');
   }
-  for(const side of [-1,1]){
+  // One rail, the same one ridgeway-entry-site.js makes a barrier.
+  for(const side of [-1]){
     const s=center+side*(stairHalf-.035),near=porchFront-.09,far=stairFoot-.04;
     for(const d of [near,5.22,5.78,far]){
       f.rect(s-.028,s+.028,base+.15,railTop(d),iron,d);

@@ -71,7 +71,7 @@ for(const mode of ['3D','Canvas'])test(mode+' walks between Norfolk Terrace and 
     geo:walk.walkingGeo,groundHeight:walk.hAt,passageAt:walk.passageAt,canTraverse:walk.canTraverse,
   }):createMapGame(element,geo).game;
   t.after(()=>game.dispose());
-  function follow([x,z],[tx,tz]){
+  function follow([x,z],[tx,tz],drop=false){
     game.start({x,z,yaw:Math.atan2(tx-x,tz-z)});
     game.setTouchMove(0,1);
     let entered=false,maxStep=0;
@@ -80,7 +80,7 @@ for(const mode of ['3D','Canvas'])test(mode+' walks between Norfolk Terrace and 
       game.update(1/60,i/60);
       const now=game.state;
       maxStep=Math.max(maxStep,Math.abs(now.y-before.y));
-      assert.equal(now.airborne,false);
+      if(!drop)assert.equal(now.airborne,false);
       if(nearestPortal(now.x,now.z)===portal&&crossesThreshold(portal,before,now))entered=true;
       if(Math.hypot(now.x-tx,now.z-tz)<.10)return {entered,maxStep};
     }
@@ -91,7 +91,9 @@ for(const mode of ['3D','Canvas'])test(mode+' walks between Norfolk Terrace and 
   assert.ok(down);
   if(mode==='3D')assert.ok(up.maxStep<.23&&down.maxStep<.23);
   assert.ok(follow(portal.arrival,station(.53))?.entered);
-  for(const side of [-1,1])assert.equal(follow(station(5.4),station(5.4,side*2.1)),null);
+  // The single rail, on the low side, stops a walker; the open side steps down to the lawn.
+  assert.equal(follow(station(5.4),station(5.4,-2.1)),null);
+  assert.ok(follow(station(5.4),station(5.4,2.1),true));
   for(const s of ridgewayPiers.slice(1,-1)){
     assert.equal(follow(ridgewayPoint(s,3.2),ridgewayPoint(s,porchFront+.8)),null);
   }
