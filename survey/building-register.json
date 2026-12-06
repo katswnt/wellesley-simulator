@@ -8427,7 +8427,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:920"
+      "at":"EXTERIOR-NOTES.md:922"
      }
     ]
    },
@@ -9847,10 +9847,10 @@
       "groundMin":36.89,
       "groundMax":37.28,
       "rise":0.39,
-      "wallTop":44.89,
-      "panes":38,
-      "windowRows":3,
-      "rowSills":[38.04,41.16,44.01],
+      "wallTop":46.29,
+      "panes":27,
+      "windowRows":4,
+      "rowSills":[38.02,41.13,43.96,47.21],
       "buriedSills":0
      },
      {
@@ -9926,9 +9926,9 @@
       "groundMax":37,
       "rise":0.15,
       "wallTop":45.08,
-      "panes":3,
+      "panes":4,
       "windowRows":1,
-      "rowSills":[37.58],
+      "rowSills":[37.66],
       "buriedSills":0
      },
      {
@@ -9938,10 +9938,10 @@
       "groundMin":36.93,
       "groundMax":37.63,
       "rise":0.7,
-      "wallTop":41.4,
-      "panes":20,
+      "wallTop":42.42,
+      "panes":29,
       "windowRows":3,
-      "rowSills":[38.03,40.15,45.31],
+      "rowSills":[38.06,40.58,45.31],
       "buriedSills":0
      },
      {
@@ -9999,14 +9999,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["campus-public-facades","survey-roof"],
+    "drawnBy":["campus-public-facades","schneider-entry-exterior","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":45.33,"coverage":1},
+    "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":46.39,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":41.15},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":37.21,
     "sillNearestGround":{"level":37.27,"aboveGround":0.15},
-    "panes":89,
+    "panes":88,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -10113,6 +10113,16 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
       "label":"Street View, July 2017",
       "at":"EXTERIOR-NOTES.md:916"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2911157,-71.3056393&heading=120&pitch=8&fov=90",
+      "label":"Street View, west, September 2012",
+      "at":"EXTERIOR-NOTES.md:918"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907855,-71.3057415&heading=35&pitch=6&fov=90",
+      "label":"Street View, south-west, September 2012",
+      "at":"EXTERIOR-NOTES.md:918"
      }
     ]
    },
@@ -10295,7 +10305,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:924"
+      "at":"EXTERIOR-NOTES.md:928"
      }
     ]
    },
@@ -10399,6 +10409,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
       "at":"EXTERIOR-NOTES.md:748"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
+      "label":"Street View, March 2025",
+      "at":"EXTERIOR-NOTES.md:930"
      }
     ]
    },
@@ -10798,9 +10813,9 @@
       "groundMax":36.65,
       "rise":0.13,
       "wallTop":45.5,
-      "panes":16,
+      "panes":7,
       "windowRows":2,
-      "rowSills":[37.32,40.42],
+      "rowSills":[36.74,40.1],
       "buriedSills":0
      },
      {
@@ -10915,9 +10930,9 @@
     "wallTop":{"median":45.2,"aboveGround":8.66,"low":41.51,"high":45.79,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":44.35},
     "windowRows":3,
-    "lowestSill":36.93,
-    "sillNearestGround":{"level":36.93,"aboveGround":0.42},
-    "panes":78,
+    "lowestSill":36.68,
+    "sillNearestGround":{"level":36.68,"aboveGround":0.03},
+    "panes":69,
     "buriedSills":0,
     "headsAboveWall":1
    },
@@ -10955,7 +10970,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
       "label":"Street View, July 2022",
-      "at":"EXTERIOR-NOTES.md:922"
+      "at":"EXTERIOR-NOTES.md:924"
      }
     ]
    },
@@ -12063,6 +12078,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
       "at":"EXTERIOR-NOTES.md:738"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2949091,-71.2996&heading=88&pitch=3&fov=45",
+      "label":"Street View, west, September 2012",
+      "at":"EXTERIOR-NOTES.md:932"
      }
     ]
    },
@@ -13010,7 +13030,13 @@
       "https://www.wellesley.edu/w100/acorns"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2910326,-71.3064962&heading=205&pitch=8&fov=90",
+      "label":"Street View, north-east, September 2012",
+      "at":"EXTERIOR-NOTES.md:934"
+     }
+    ]
    },
    "disagreements":[]
   },
@@ -14482,8 +14508,32 @@
     "ground":{"lowest":44.81,"highest":45.19,"meanAtCorners":45.01},
     "walls":[
      {"ring":0,"edge":0,"length":10.89,"groundMin":44.81,"groundMax":45.02,"rise":0.21,"wallTop":50.35},
-     {"ring":0,"edge":1,"length":11.17,"groundMin":45.01,"groundMax":45.16,"rise":0.15,"wallTop":50.5},
-     {"ring":0,"edge":2,"length":10.82,"groundMin":44.97,"groundMax":45.19,"rise":0.22,"wallTop":50.87},
+     {
+      "ring":0,
+      "edge":1,
+      "length":11.17,
+      "groundMin":45.01,
+      "groundMax":45.16,
+      "rise":0.15,
+      "wallTop":50.5,
+      "panes":8,
+      "windowRows":1,
+      "rowSills":[47.97],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":10.82,
+      "groundMin":44.97,
+      "groundMax":45.19,
+      "rise":0.22,
+      "wallTop":50.87,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[48.35],
+      "buriedSills":0
+     },
      {"ring":0,"edge":3,"length":11.1,"groundMin":44.85,"groundMax":45.07,"rise":0.22,"wallTop":50.7}
     ]
    },
@@ -14492,10 +14542,10 @@
     "path":"bespoke",
     "wallTop":{"median":50.5,"aboveGround":5.49,"low":50.31,"high":50.9,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":50.5},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
+    "windowRows":1,
+    "lowestSill":47.03,
+    "sillNearestGround":{"level":47.03,"aboveGround":1.89},
+    "panes":11,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -14522,6 +14572,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
       "at":"EXTERIOR-NOTES.md:748"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
+      "label":"Street View, March 2025",
+      "at":"EXTERIOR-NOTES.md:930"
      }
     ]
    },
