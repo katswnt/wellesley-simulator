@@ -298,7 +298,7 @@ function president(building,ground,{trim,roofs}) {
   // The College lawn photographs show pale blue-gray clapboard under white
   // trim, a deep white cornice and black shutters.
   const point=front.point,white='#f3f5f6',edge='#f8f8f3',frame='#fcf9eb';
-  const siding='#c2ccd4',lap='#aab6bf',shutter='#1e2224';
+  const siding='#c2ccd4',lap='#aab6bf',shutter='#1e2224',linkEave=47.0;
   function rectangle(l,r,near,far,lo,hi,color) {
     for(const [s,n,t,m] of [[l,near,r,near],[r,near,r,far],[r,far,l,far],[l,far,l,near]]) {
       trim.quad(point(s,lo,n),point(t,lo,m),point(t,hi,m),point(s,hi,n),color);
@@ -315,9 +315,16 @@ function president(building,ground,{trim,roofs}) {
     roofs.quad(a,b,right,left,'#c9d4cc');roofs.quad(c,d,left,right,'#b5c5bf');
     roofs.tri(d,a,left,'#c0cfc6');roofs.tri(b,c,right,'#becbc4');
   }
-  hip(4.74,23.73,.17,-8.70,47.70,1.57);
-  hip(4.74,17.89,-6.9,-12.34,47.70,1.18);
-  hip(23.53,34.64,2.25,-6.53,44.20,1.20);
+  // The plan is three blocks north of the sunroom: the square main block
+  // (local 4.85 to 17.8 along the lake front, back to the drive front), a
+  // two-storey link to 23.6 with its own lower cornice, and the north wing.
+  // The survey's returns inside the link read 47.6 to 48.1 m, under the
+  // main hip and over the wing's flat 44.2 m roof, which Google Earth's 2022
+  // mesh shows with a white rail and two skylights.
+  hip(4.74,17.89,.17,-12.34,47.70,1.57);
+  hip(17.8,23.7,.17,-8.75,linkEave,.85);
+  roofs.quad(point(23.58,44.2,2.2),point(34.55,44.2,2.2),point(34.55,44.2,-6.47),point(23.58,44.2,-6.47),'#7d8380');
+  for(const x of [27.2,31.0])rectangle(x-.45,x+.45,-1.6,-2.5,44.2,44.42,'#a9bcc2');
   front.slab(-.09,4.88,.10,-7.36,43.72,'#c7c9c3');
   // The College lawn photo shows the sunroom door five risers above the
   // lawn and full ground-floor windows on the uphill end, so the ground
@@ -373,7 +380,7 @@ function president(building,ground,{trim,roofs}) {
       for(let n=0;n<count;n++) {
         const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.02);
         const tall=terrace?2.45:low?2.1:2.35;
-        if(door&&n===(count-1)/2)entrance(w,x);
+        if(door&&n===(count-1)/2)(door==='portico'?portico:entrance)(w,x);
         else if(terrace?windowBay(w,x,floor,wide,tall,frame,true):sixOverSix(w,x,floor,wide,tall,frame)){
           w.rect(x-wide/2-.16,x+wide/2+.16,floor+tall+.08,floor+tall+.26,edge,.08);
           w.rect(x-wide/2-.21,x+wide/2+.21,floor+tall+.26,floor+tall+.33,edge,.11);
@@ -466,6 +473,69 @@ function president(building,ground,{trim,roofs}) {
     for(let s=.1;s<l;s+=.3)w.rect(s-.03,s+.03,hi+.04,top-.07,edge,.08);
     for(const s of [0,l])w.rect(s-.09,s+.09,hi+.04,top+.03,edge,.1);
   }
+  // The link's walls: siding to its own cornice at linkEave with a roof
+  // balustrade, six-over-six sash on the ground floor, and shuttered sash
+  // above. A double window is two sashes in one frame between shutters.
+  function linkFace(w,{from,ground:low=[],upper:high=[],double=false}={}) {
+    const l=w.length,hi=linkEave,bottom=from??Math.min(w.sill(0),w.sill(l))-.28,plinth=floor-.12;
+    if(from===undefined&&bottom<plinth)w.rect(0,l,bottom,plinth,base);
+    const start=from??Math.max(bottom,plinth);
+    w.rect(0,l,start,hi,siding);
+    for(let y=start+.21;y<hi-.25;y+=.21)w.rect(0,l,y,y+.016,lap,.014);
+    w.rect(-.04,l+.04,hi-.52,hi-.18,edge,.05);
+    w.rect(-.09,l+.09,hi-.38,hi-.18,'#dce0df',.08);
+    w.rect(-.15,l+.15,hi-.19,hi+.04,edge,.16);
+    w.slab(-.15,l+.15,0,.16,hi+.04,edge);
+    const top=hi+.6;
+    w.rect(-.12,l+.12,top-.08,top,edge,.1);
+    w.rect(-.12,l+.12,hi+.04,hi+.12,edge,.1);
+    for(let s=.12;s<l;s+=.24)w.rect(s-.035,s+.035,hi+.12,top-.08,edge,.08);
+    for(const s of [0,l])w.rect(s-.11,s+.11,hi+.04,top+.04,edge,.11);
+    for(const x of low)if(sixOverSix(w,x,floor,.98,1.85,frame)){
+      w.rect(x-.65,x+.65,floor+1.93,floor+2.11,edge,.08);
+    }
+    for(const x of high){
+      const half=double?.98:.46;
+      if(double){if(!sixOverSix(w,x-.49,upper,.9,1.75,frame)||!sixOverSix(w,x+.49,upper,.9,1.75,frame))continue;w.rect(x-.03,x+.03,upper,upper+1.75,edge,.075);}
+      else if(!sixOverSix(w,x,upper,.92,1.75,frame))continue;
+      for(const sign of [-1,1]){
+        const near=x+sign*(half+.075),far=x+sign*(half+.075+.46);
+        w.rect(Math.min(near,far),Math.max(near,far),upper-.06,upper+1.81,shutter,.075);
+      }
+    }
+  }
+  // Google Earth from the east-south-east: the drive front's centre door
+  // stands under a small portico, a pale green metal roof on two front
+  // columns, with steps down to the drive.
+  function portico(w,x) {
+    const half=.55,top=floor+2.45,depth=2.0,wide=1.55,roof=floor+2.95;
+    w.rect(x-half-.12,x+half+.12,floor,top+.12,edge,.035);
+    w.rect(x-half,x+half,floor,top,'#eef0ec',.05);
+    for(const k of [-1,1])for(const [lo,hi] of [[.15,1.05],[1.2,2.3]])w.rect(x+k*.27-.2,x+k*.27+.2,floor+lo,floor+hi,'#dfe3e0',.06);
+    w.rect(x+.36,x+.42,floor+1.05,floor+1.12,'#b39a5c',.07);
+    for(const k of [-1,1])w.rect(x+k*wide-.13,x+k*wide+.13,floor,roof-.12,edge,.06);
+    // Entablature on the two columns, and the shallow metal roof over it.
+    for(const n of [.04,depth+.12])w.rect(x-wide-.2,x+wide+.2,roof-.34,roof,edge,n);
+    for(const k of [-1,1])trim.quad(w.point(x+k*(wide+.2),roof-.34,.04),w.point(x+k*(wide+.2),roof-.34,depth+.12),w.point(x+k*(wide+.2),roof,depth+.12),w.point(x+k*(wide+.2),roof,.04),edge);
+    w.slab(x-wide-.2,x+wide+.2,.04,depth+.12,roof-.34,'#e8ebe8');
+    roofs.quad(w.point(x-wide-.3,roof+.02,depth+.25),w.point(x+wide+.3,roof+.02,depth+.25),w.point(x+wide+.3,roof+.32,.04),w.point(x-wide-.3,roof+.32,.04),'#b9d3c8');
+    for(const k of [-1,1]){
+      const c=x+k*wide,r=.13,y0=w.sill(c,depth)-.05;
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4,b=(j+1)*Math.PI/4;
+        trim.quad(w.point(c+Math.cos(a)*r,y0,depth+Math.sin(a)*r),w.point(c+Math.cos(b)*r,y0,depth+Math.sin(b)*r),
+          w.point(c+Math.cos(b)*r,roof-.34,depth+Math.sin(b)*r),w.point(c+Math.cos(a)*r,roof-.34,depth+Math.sin(a)*r),j%2?edge:'#eceeea');
+      }
+    }
+    // Steps from the drive: a landing at the door, then risers out under the roof.
+    const grade=Math.min(w.sill(x-1.1,depth+.6),w.sill(x+1.1,depth+.6));
+    const count=Math.max(1,Math.round((floor-grade)/.19)),rise=(floor-grade)/count;
+    for(let k=0;k<count;k++){
+      const y=floor-k*rise,near=k*.3,far=(k+1)*.3;
+      w.slab(x-1.1,x+1.1,near,far,y,'#b9b6ad');
+      w.rect(x-1.1,x+1.1,y-rise,y,'#a19e95',far);
+    }
+  }
   function localWall(l,n,r,m) {
     const a=point(l,0,n),b=point(r,0,m);
     return facade([a[0],a[2]],[b[0],b[2]],ground,trim);
@@ -473,20 +543,43 @@ function president(building,ground,{trim,roofs}) {
   for(let i=0;i<ring.length;i++) {
     const w=facade(ring[i],ring[(i+1)%ring.length],ground,trim);
     if(i===8) {
+      // The College lawn photograph: five bays round the central door on
+      // the main block; the link beyond its corner has two ground windows
+      // and one shuttered double window above, under its lower cornice.
       elevation(localWall(0,0,4.85,0),true,false);
-      elevation(localWall(4.85,0,23.61,0),false,false,5,true);
+      elevation(localWall(4.85,0,17.8,0),false,false,5,true);
+      linkFace(localWall(17.8,0,23.61,0),{ground:[1.5,4.2],upper:[4.2],double:true});
     } else if(i===7) {
       elevation(w,true,false,0);sunroomEnd(w);
-    } else elevation(w,i===6,[0,1,9,10,11].includes(i),i===11?3:undefined);
+    } else if(i===2) {
+      // Google Earth from the south-east: two shuttered windows above.
+      linkFace(w,{ground:[w.length*.27,w.length*.73],upper:[w.length*.27,w.length*.73]});
+    } else if(i===1)linkFace(w);
+    else if(i===4)elevation(w,false,false,5,'portico');
+    else elevation(w,i===6,[0,9,10,11].includes(i),i===11?3:undefined);
     if(i===11)wingNorthEnd(w);
-    if([0,1,9,10,11].includes(i))wingRail(w);
-    if([7,8].includes(i))for(let t=.1;t<w.length;t+=.88)lawnShrub(w,trim,t,1.05,.85,1.1+.13*Math.sin(t));
+    if([0,9,10,11].includes(i))wingRail(w);
+    // The hedge breaks for the steps up to the lake door (local 11.33).
+    if([7,8].includes(i))for(let t=.1;t<w.length;t+=.88)if(i!==8||Math.abs(t-11.33)>1.25)lawnShrub(w,trim,t,1.05,.85,1.1+.13*Math.sin(t));
   }
   // Three windows look over the terrace from the main block's lake end.
   elevation(localWall(4.85,-7.23,4.85,0),false,false,3);
+  // Over the wing's flat roof the link's north wall rises a storey with two
+  // windows (Google Earth from the north); above the link's cornice the main
+  // block's north wall shows a band of siding up to its own cornice.
+  linkFace(localWall(23.61,0,23.6,-6.38),{from:44.12,upper:[1.9,4.5]});
+  {
+    const w=localWall(17.8,0,17.8,-8.61),hi=47.70,l=w.length;
+    w.rect(0,l,linkEave-.1,hi,siding);
+    w.rect(-.04,l+.04,hi-.78,hi-.18,edge,.05);w.rect(-.09,l+.09,hi-.41,hi-.18,'#dce0df',.08);
+    w.rect(-.15,l+.15,hi-.19,hi+.04,edge,.16);w.slab(-.15,l+.15,0,.16,hi+.04,edge);
+    const top=hi+.66;
+    w.rect(-.12,l+.12,top-.08,top,edge,.1);w.rect(-.12,l+.12,hi+.04,hi+.12,edge,.1);
+    for(let s=.12;s<l;s+=.24)w.rect(s-.035,s+.035,hi+.12,top-.08,edge,.08);
+  }
   // Three dormers on the lake slope and one on the sunroom end of the roof.
   const lo=47.84,top=48.98,hw=.71;
-  for(const x of [7.6,12.35,17.1]) {
+  for(const x of [8.74,11.33,13.92]) {
     const face=-.86,back=-2.41;
     rectangle(x-hw,x+hw,face,back,lo,top,white);
     front.rect(x-.40,x+.40,lo+.10,top-.16,'#56696f',face+.022);
@@ -495,6 +588,15 @@ function president(building,ground,{trim,roofs}) {
     rectangle(x-hw-.08,x+hw+.08,face+.10,back,top-.06,top+.07,edge);
     front.slab(x-hw-.10,x+hw+.10,face+.10,back-.07,top+.07,'#b6c7c3');
   }
+  // Three dormers on the drive slope too, over the same bays.
+  for(const x of [8.74,11.33,13.92]) {
+    const face=-11.48,back=-9.93,side=localWall(x+hw,face,x-hw,face);
+    rectangle(x-hw,x+hw,back,face,lo,top,white);
+    side.rect(hw-.40,hw+.40,lo+.10,top-.16,'#56696f',.022);
+    for(const k of [-1,1])side.rect(hw+k*.133-.015,hw+k*.133+.015,lo+.10,top-.16,edge,.035);
+    rectangle(x-hw-.08,x+hw+.08,back,face-.10,top-.06,top+.07,edge);
+    front.slab(x-hw-.10,x+hw+.10,back+.07,face-.10,top+.07,'#b6c7c3');
+  }
   {
     const n=-4.27,face=5.6,back=7.15,side=localWall(face,n-hw,face,n+hw);
     rectangle(face,back,n+hw,n-hw,lo,top,white);
@@ -502,8 +604,9 @@ function president(building,ground,{trim,roofs}) {
     side.rect(hw-.024,hw+.024,lo+.14,top-.11,edge,.035);
     front.slab(face-.10,back+.07,n+hw+.10,n-hw-.10,top+.07,'#b6c7c3');
   }
-  for(const [x,n,top] of [[9.4,-6.0,51.1],[18.5,-5.6,50.7]]) {
-    rectangle(x-.50,x+.50,n+.46,n-.46,48.38,top,white);
+  // Two white stacks, near the main block's south and north ends.
+  for(const [x,n,top] of [[7.7,-5.2,51.1],[15.0,-5.2,50.7]]) {
+    rectangle(x-.50,x+.50,n+.46,n-.46,47.9,top,white);
     rectangle(x-.63,x+.63,n+.58,n-.58,top,top+.14,'#c5cecd');
     front.slab(x-.37,x+.37,n+.35,n-.35,top+.15,'#4c5555');
   }

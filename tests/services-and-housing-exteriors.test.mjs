@@ -66,6 +66,19 @@ test('the service roof and the stepped modular roofs cover the mapped plans',()=
   }
 });
 
+test('the President’s House link has its own lower roof and the wing a flat one at the surveyed eave',()=>{
+  const {roofs,building}=build("President's House"),ring=building.poly,a=ring[8],b=ring[9];
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/len,tz=(b[1]-a[1])/len;
+  const local=i=>[(roofs.pos[i]-a[0])*tx+(roofs.pos[i+2]-a[1])*tz,(roofs.pos[i]-a[0])*tz-(roofs.pos[i+2]-a[1])*tx,roofs.pos[i+1]];
+  let link=0,wing=0;
+  for(let i=0;i<roofs.pos.length;i+=3){
+    const [s,n,y]=local(i);
+    if(s>17.9&&s<23.5&&n<0&&n>-8.6){link++;assert.ok(y>=46.99&&y<=47.86,`link roof ${y}`);}
+    if(s>23.75&&s<34.6&&n<2.3&&n>-6.5){wing++;assert.equal(y,44.2);}
+  }
+  assert.ok(link>0&&wing>0);
+});
+
 test('the President’s House roof distinguishes the low wing, main crest and chimney caps',()=>{
   const {roofs,trim}=build("President's House");
   const heights=roofs.pos.filter((_,i)=>i%3===1);
