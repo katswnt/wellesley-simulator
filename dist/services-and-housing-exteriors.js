@@ -380,7 +380,7 @@ function president(building,ground,{trim,roofs}) {
       for(let n=0;n<count;n++) {
         const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.02);
         const tall=terrace?2.45:low?2.1:2.35;
-        if(door&&n===(count-1)/2)entrance(w,x);
+        if(door&&n===(count-1)/2)(door==='portico'?portico:entrance)(w,x);
         else if(terrace?windowBay(w,x,floor,wide,tall,frame,true):sixOverSix(w,x,floor,wide,tall,frame)){
           w.rect(x-wide/2-.16,x+wide/2+.16,floor+tall+.08,floor+tall+.26,edge,.08);
           w.rect(x-wide/2-.21,x+wide/2+.21,floor+tall+.26,floor+tall+.33,edge,.11);
@@ -504,6 +504,38 @@ function president(building,ground,{trim,roofs}) {
       }
     }
   }
+  // Google Earth from the east-south-east: the drive front's centre door
+  // stands under a small portico, a pale green metal roof on two front
+  // columns, with steps down to the drive.
+  function portico(w,x) {
+    const half=.55,top=floor+2.45,depth=2.0,wide=1.55,roof=floor+2.95;
+    w.rect(x-half-.12,x+half+.12,floor,top+.12,edge,.035);
+    w.rect(x-half,x+half,floor,top,'#eef0ec',.05);
+    for(const k of [-1,1])for(const [lo,hi] of [[.15,1.05],[1.2,2.3]])w.rect(x+k*.27-.2,x+k*.27+.2,floor+lo,floor+hi,'#dfe3e0',.06);
+    w.rect(x+.36,x+.42,floor+1.05,floor+1.12,'#b39a5c',.07);
+    for(const k of [-1,1])w.rect(x+k*wide-.13,x+k*wide+.13,floor,roof-.12,edge,.06);
+    // Entablature on the two columns, and the shallow metal roof over it.
+    for(const n of [.04,depth+.12])w.rect(x-wide-.2,x+wide+.2,roof-.34,roof,edge,n);
+    for(const k of [-1,1])trim.quad(w.point(x+k*(wide+.2),roof-.34,.04),w.point(x+k*(wide+.2),roof-.34,depth+.12),w.point(x+k*(wide+.2),roof,depth+.12),w.point(x+k*(wide+.2),roof,.04),edge);
+    w.slab(x-wide-.2,x+wide+.2,.04,depth+.12,roof-.34,'#e8ebe8');
+    roofs.quad(w.point(x-wide-.3,roof+.02,depth+.25),w.point(x+wide+.3,roof+.02,depth+.25),w.point(x+wide+.3,roof+.32,.04),w.point(x-wide-.3,roof+.32,.04),'#b9d3c8');
+    for(const k of [-1,1]){
+      const c=x+k*wide,r=.13,y0=w.sill(c,depth)-.05;
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4,b=(j+1)*Math.PI/4;
+        trim.quad(w.point(c+Math.cos(a)*r,y0,depth+Math.sin(a)*r),w.point(c+Math.cos(b)*r,y0,depth+Math.sin(b)*r),
+          w.point(c+Math.cos(b)*r,roof-.34,depth+Math.sin(b)*r),w.point(c+Math.cos(a)*r,roof-.34,depth+Math.sin(a)*r),j%2?edge:'#eceeea');
+      }
+    }
+    // Steps from the drive: a landing at the door, then risers out under the roof.
+    const grade=Math.min(w.sill(x-1.1,depth+.6),w.sill(x+1.1,depth+.6));
+    const count=Math.max(1,Math.round((floor-grade)/.19)),rise=(floor-grade)/count;
+    for(let k=0;k<count;k++){
+      const y=floor-k*rise,near=k*.3,far=(k+1)*.3;
+      w.slab(x-1.1,x+1.1,near,far,y,'#b9b6ad');
+      w.rect(x-1.1,x+1.1,y-rise,y,'#a19e95',far);
+    }
+  }
   function localWall(l,n,r,m) {
     const a=point(l,0,n),b=point(r,0,m);
     return facade([a[0],a[2]],[b[0],b[2]],ground,trim);
@@ -523,6 +555,7 @@ function president(building,ground,{trim,roofs}) {
       // Google Earth from the south-east: two shuttered windows above.
       linkFace(w,{ground:[w.length*.27,w.length*.73],upper:[w.length*.27,w.length*.73]});
     } else if(i===1)linkFace(w);
+    else if(i===4)elevation(w,false,false,5,'portico');
     else elevation(w,i===6,[0,9,10,11].includes(i),i===11?3:undefined);
     if(i===11)wingNorthEnd(w);
     if([0,9,10,11].includes(i))wingRail(w);
@@ -554,6 +587,15 @@ function president(building,ground,{trim,roofs}) {
     for(const k of [.33,.5,.67])front.rect(x-.40,x+.40,lo+.10+(top-.26-lo)*k-.014,lo+.10+(top-.26-lo)*k+.014,edge,face+.035);
     rectangle(x-hw-.08,x+hw+.08,face+.10,back,top-.06,top+.07,edge);
     front.slab(x-hw-.10,x+hw+.10,face+.10,back-.07,top+.07,'#b6c7c3');
+  }
+  // Three dormers on the drive slope too, over the same bays.
+  for(const x of [8.74,11.33,13.92]) {
+    const face=-11.48,back=-9.93,side=localWall(x+hw,face,x-hw,face);
+    rectangle(x-hw,x+hw,back,face,lo,top,white);
+    side.rect(hw-.40,hw+.40,lo+.10,top-.16,'#56696f',.022);
+    for(const k of [-1,1])side.rect(hw+k*.133-.015,hw+k*.133+.015,lo+.10,top-.16,edge,.035);
+    rectangle(x-hw-.08,x+hw+.08,back,face-.10,top-.06,top+.07,edge);
+    front.slab(x-hw-.10,x+hw+.10,back+.07,face-.10,top+.07,'#b6c7c3');
   }
   {
     const n=-4.27,face=5.6,back=7.15,side=localWall(face,n-hw,face,n+hw);
