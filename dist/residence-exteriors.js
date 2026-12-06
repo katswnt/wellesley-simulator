@@ -532,6 +532,19 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         if(lake&&k===0&&(i===0||i===3))sash(roundWindows,1.18,.11);
         else if(lake&&k===0)sash(gothicWindows,1.52,.11);
         else if(eastLake&&k===1)sash(roundWindows,1.18,.11);
+        // College court photograph (2017): the three middle ground-floor bays of
+        // the court front's projecting centre are glazed French doors.
+        else if(munger&&i===15&&k===1&&Math.abs(t-f.len/2)<f.len*.3){
+          const lo=floor+.04,hi=y+h,frame='#e6e1d3';
+          f.rect(trim,t-.70,t+.70,lo,hi+.08,.06,frame);
+          for(const s of [-1,1]){
+            const c=t+s*.33;
+            f.rect(trim,c-.29,c+.29,lo+.06,hi-.04,.075,'#5d6f70');
+            for(let r=1;r<6;r++){const v=lo+.06+(hi-lo-.1)*r/6;f.rect(trim,c-.29,c+.29,v-.018,v+.018,.085,frame);}
+            f.rect(trim,c-.015,c+.015,lo+.06,hi-.04,.085,frame);
+          }
+          f.rect(trim,t-.72,t+.72,lo-.02,lo+.05,.11,'#cfc8b6');
+        }
         else if(munger||lake)sash(plainWindows,munger?1.25:1.08,.072);
         // College Road panorama (July 2017): either side of the entrance the
         // road front has groups of five narrow leaded lights, not broad sash.

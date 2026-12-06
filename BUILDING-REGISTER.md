@@ -505,7 +505,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="munger-hall"></a>Footprint 52 (“Munger Hall” on the map). Drawn by `munger-court`, `munger-north-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 16.73 m, its rim at 11.43 m. Ground 41.89 to 46.05 m under the outline; the steepest wall (26.71 m) climbs 3.46 m.
-- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 215 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.16 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 218 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.08 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1933, makers Aldrich, William Truman; Cram, Ralph Adams, style Colonial Revival; Gothic Revival (MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 51, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). built 1933 by the inventory form (MHC Form B (area G, form 51, G. Schuler) (1989-03), p.3 [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)).
 - **Assumed.**
   - Centre gable profile on the north facade and hedge heights. Estimated from photographs. Source: Street View from Central Street. Code: `dist/munger-north-entry.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).

@@ -11161,9 +11161,9 @@
       "groundMax":45.89,
       "rise":0.08,
       "wallTop":56.2,
-      "panes":15,
+      "panes":18,
       "windowRows":3,
-      "rowSills":[46.7,49.6,52.5],
+      "rowSills":[46.13,49.6,52.5],
       "buriedSills":0
      },
      {
@@ -11241,8 +11241,8 @@
     "eave":{"from":"surveyed roof rim","level":55.7},
     "windowRows":4,
     "lowestSill":43.52,
-    "sillNearestGround":{"level":44.02,"aboveGround":0.16},
-    "panes":215,
+    "sillNearestGround":{"level":45.94,"aboveGround":0.08},
+    "panes":218,
     "buriedSills":0,
     "headsAboveWall":0
    },
