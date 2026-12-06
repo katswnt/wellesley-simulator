@@ -24,7 +24,7 @@ import {addSocietyExterior} from './society-exteriors.js';
 import {addPeacePlazaDoor,cutPeacePlazaWall,peacePlazaThreshold} from './houghton-peace-plaza.js';
 import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
-import {addHoughtonPeaceFlank} from './houghton-flank.js';
+import {addHoughtonPeaceFlank,addHoughtonNaveSide} from './houghton-flank.js';
 import {addHazardQuad} from './quad-exteriors.js';
 import {addPendletonWest} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
@@ -257,6 +257,10 @@ export function buildCampus(scene,geo,hAt) {
         if(chapel&&ring===facadePoly&&(i===3||i===4)){
           if(i===4)addPeacePlazaDoor(trim,doors,peaceFloor);
           addHoughtonPeaceFlank(trim,i,{vert,rect,len},peaceFloor);
+          continue;
+        }
+        if(chapel&&ring===facadePoly&&(i===0||i===10)){
+          addHoughtonNaveSide(i,{vert,rect,len},{trim,gothicWindows},hAt);
           continue;
         }
         if(chapel&&ring===facadePoly&&houghtonApproaches[i]){

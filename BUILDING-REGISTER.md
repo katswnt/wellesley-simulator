@@ -32,7 +32,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
-| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 2 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 2 Street View links | — |
+| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 2 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
@@ -462,7 +462,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="houghton-chapel"></a>Footprint 65 (“Houghton Chapel” on the map). Drawn by `campus-buildings`, `houghton-flank`, `houghton-peace-plaza`, `houghton-steeple`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 9.6 m. Surveyed roof up to 16.06 m, its rim at 8.06 m. Ground 37.17 to 39.82 m under the outline; the steepest wall (15.53 m) climbs 2.08 m.
-- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 27 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1898, makers Heins and LaFarge; LaFarge, John; Tiffany; Weston, Walter S., style Neo Gothic Revival (MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). storeys 1; 3 more stated readings in the register (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). built 1897 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-6 [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)).
 - **Assumed.**
   - Step heights, carving, glass and moulding depths. Not measured; read from photographs. Source: Photographs. Code: `dist/houghton-flank.js`. [Stated](DATA-SOURCES.md#houghton-chapel).

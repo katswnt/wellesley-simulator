@@ -1,3 +1,4 @@
+import {seatedSill} from './landscape-kit.js';
 // The short returns immediately south of the western sanctuary gable, shown
 // in Daderot's 2011 DSC09615. Widths and elevations are estimated from the
 // photograph. These raised openings have no registered player route.
@@ -56,4 +57,33 @@ export function addHoughtonPeaceFlank(trim,edge,{vert,rect,len},floor){
   pointed(window,windowBottom,.44,1.46,.38,'#53605b');
   rect(trim,window-.435,window+.435,floor+4.27,floor+4.33,lead,.102);
   sill(window,floor+windowBottom,.44);
+}
+
+// The two long sides of the north arm, between the north gable and the
+// transepts. Street View from the east (2017-07, pano sDDr5YyWVweMUqygLUpFYA)
+// and the north-east (2012-09) show the east side: three tall single lancets
+// set on a string course in its southern half, then, near the north gable, a
+// lower three-light traceried window with a small light over it. The 1989 form
+// gives the nave its windows in threes; the west side is drawn as the mirror.
+// Positions are read off the photograph against the 15.2 m surveyed wall.
+export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},ground){
+  const along=s=>edge===10?s:len-s,stone='#e1dac4',shade='#a49c88';
+  let floor=-Infinity;
+  for(let s=0;s<=len;s+=.5){const [x,,z]=vert(s,0);floor=Math.max(floor,ground(x,z));}
+  function light(batch,s,half,bottom,top){
+    const t=along(s),y=floor+bottom,head=floor+top;
+    const sill=seatedSill(ground,y,head,vert(t-half,y),vert(t+half,y));
+    if(sill===null)return;
+    const v=(sill-y)/(head-y);
+    rect(trim,t-half-.12,t+half+.12,sill-.03,head+.12,shade,.05);
+    if(batch)rect(batch,t-half,t+half,sill,head,0xffffff,.075,[[0,v],[1,v],[1,1],[0,1]]);
+    else rect(trim,t-half,t+half,sill,head,'#566674',.075);
+    rect(trim,t-half-.16,t+half+.16,sill-.12,sill,stone,.12);
+  }
+  // String course under the lancets.
+  const [l,r]=[along(1.9),along(8.1)].sort((a,b)=>a-b);
+  rect(trim,l,r,floor+2.48,floor+2.6,stone,.09);
+  for(const s of [3.4,4.95,6.5])light(gothicWindows,s,.47,2.6,5.7);
+  for(const s of [11.6,12.2,12.8])light(gothicWindows,s,.28,1.0,3.6);
+  light(null,12.0,.5,5.0,5.6);
 }

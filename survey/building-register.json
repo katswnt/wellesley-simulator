@@ -12501,9 +12501,9 @@
       "groundMax":39.59,
       "rise":0.17,
       "wallTop":45.8,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[40.46],
+      "panes":7,
+      "windowRows":3,
+      "rowSills":[40.59,42.19,44.59],
       "buriedSills":0
      },
      {
@@ -12631,9 +12631,9 @@
       "groundMax":39.62,
       "rise":0.18,
       "wallTop":46.9,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[40.49],
+      "panes":7,
+      "windowRows":3,
+      "rowSills":[40.62,42.22,44.62],
       "buriedSills":0
      },
      {
@@ -12656,10 +12656,10 @@
     "path":"generic walls in dist/campus-buildings.js",
     "wallTop":{"median":46.9,"aboveGround":8.06,"low":46.4,"high":51.81,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":46.9},
-    "windowRows":2,
+    "windowRows":3,
     "lowestSill":39.35,
     "sillNearestGround":{"level":39.35,"aboveGround":0.11},
-    "panes":27,
+    "panes":35,
     "buriedSills":0,
     "headsAboveWall":0
    },
