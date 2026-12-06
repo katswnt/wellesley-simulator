@@ -5,6 +5,7 @@ import * as T from './vendor/three.module.min.js';
 import {Batch,seeded,seatedSill} from './landscape-kit.js';
 import {addZetaAlpha} from './zeta-alpha-exterior.js';
 import {createShakespearePorch,shakespeareEast} from './shakespeare-porch-site.js';
+import {tzeShed} from './tze-shed-site.js';
 
 const wood='#4b3933',woodEdge='#68564a',plaster=new T.Color('#fff0d8').multiplyScalar(1.45),foundation='#a08e7d';
 const brick='#b87962',brickEdge='#c58d77',shutter='#7c2f27',windowFrame='#ece9df';
@@ -290,8 +291,9 @@ function tauZetaEpsilon(m) {
   windows(wall([0,0],[0,3.95],[-1,0]),[1.82],35.96,1.03,1.20);
   // The July 2017 trekker view of the north-east corner: the north block's
   // east end holds a recessed door, cream reveal and dark red door, over one
-  // step. (The white boarded lean-to shed in the corner beside it is not
-  // drawn: it would need its own collision block.)
+  // step. Beside it, in the inside corner, a white boarded lean-to shed stands
+  // against the east block under a slate roof; tze-shed-site.js holds its
+  // outline, which the walker also meets.
   {
     const f=wall([11.37,0],[11.37,3.95],[1,0]),t=1.75,half=.45,floor=Math.max(base,m.terrain(11.6,t))+.17,top=floor+2.0;
     f.rect(trim,t-half-.16,t+half+.16,floor-.02,top+.16,'#e6dcc4',.03);
@@ -301,6 +303,19 @@ function tauZetaEpsilon(m) {
     f.rect(trim,t-half,t+half,top-.09,top,'#4d1c17',.055);
     for(const [lo,hi] of [[.15,.9],[1.05,1.8]])f.rect(trim,t-half+.1,t+half-.1,floor+lo,floor+hi,'#62221c',.056);
     m.box(trim,11.37+.25,t,.5,1.3,Math.min(floor-.2,m.terrain(11.62,t)-.05),floor-.02,'#b9b4a8');
+  }
+  {
+    const {x0,x1,z0,z1,eave,top}=tzeShed,boards='#ecebe4',seam='#c9c7bd';
+    const foot=Math.min(m.terrain(x0,z0),m.terrain(x1,z0),m.terrain(x1,z1))-.08;
+    const low=Math.max(base,m.terrain(x0,z0),m.terrain(x1,z0))+eave,high=low+top-eave;
+    const front=wall([x0,z0],[x1,z0],[0,-1]),side=wall([x1,z0],[x1,z1],[1,0]);
+    front.rect(trim,0,front.length,foot,low,boards);
+    for(let t=.15;t<front.length-.05;t+=.15)front.rect(trim,t-.008,t+.008,foot+.05,low-.05,seam,.006);
+    m.quad(trim,[x1,foot,z0],[x1,foot,z1],[x1,high,z1],[x1,low,z0],boards);
+    for(let t=.15;t<side.length-.05;t+=.15)side.rect(trim,t-.008,t+.008,foot+.05,low+(high-low)*t/side.length-.05,seam,.006);
+    front.rect(trim,-.02,front.length+.02,low-.12,low,'#f6f4ee',.012);
+    // The slate lean-to, with a small overhang at the front and the free side.
+    roofFace([[x0,low-.03,z0-.18],[x1+.15,low-.03,z0-.18],[x1+.15,high+.02,z1],[x0,high+.02,z1]],'#ffffff');
   }
   // A small white dormer sits on the west slope against the tower; a dark
   // low light lies on the north slope toward the east end.

@@ -2,6 +2,7 @@
 // building, modular classrooms and President's House. The rings stay in the
 // shared map coordinate system, including the narrow modular connections.
 import {sillClears,triangles} from './landscape-kit.js';
+import {presidentFloor,presidentPortico,presidentPorticoSteps} from './presidents-portico-site.js';
 
 function facade(a,b,ground,batch) {
   const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
@@ -331,7 +332,7 @@ function president(building,ground,{trim,roofs}) {
   // floor stands 0.8 m above the 39.62 m it once had: every sill clears
   // the 40.25 m high ground there by the 0.15 m rule. The upper row,
   // shuttered, sits behind the terrace rail and under the surveyed eave.
-  const floor=40.42,upper=44.58,base='#a7a59c';
+  const floor=presidentFloor,upper=44.58,base='#a7a59c';
   // Sunroom, two-storey main house, and the low north wing step apart at
   // the survey returns. Split the lake elevation at the sunroom corner.
   // The centre of the lake front is a glazed door under a cap, with a black
@@ -508,7 +509,8 @@ function president(building,ground,{trim,roofs}) {
   // stands under a small portico, a pale green metal roof on two front
   // columns, with steps down to the drive.
   function portico(w,x) {
-    const half=.55,top=floor+2.45,depth=2.0,wide=1.55,roof=floor+2.95;
+    const {depth,wide,radius,stepHalf,tread}=presidentPortico;
+    const half=.55,top=floor+2.45,roof=floor+2.95;
     w.rect(x-half-.12,x+half+.12,floor,top+.12,edge,.035);
     w.rect(x-half,x+half,floor,top,'#eef0ec',.05);
     for(const k of [-1,1])for(const [lo,hi] of [[.15,1.05],[1.2,2.3]])w.rect(x+k*.27-.2,x+k*.27+.2,floor+lo,floor+hi,'#dfe3e0',.06);
@@ -520,7 +522,7 @@ function president(building,ground,{trim,roofs}) {
     w.slab(x-wide-.2,x+wide+.2,.04,depth+.12,roof-.34,'#e8ebe8');
     roofs.quad(w.point(x-wide-.3,roof+.02,depth+.25),w.point(x+wide+.3,roof+.02,depth+.25),w.point(x+wide+.3,roof+.32,.04),w.point(x-wide-.3,roof+.32,.04),'#b9d3c8');
     for(const k of [-1,1]){
-      const c=x+k*wide,r=.13,y0=w.sill(c,depth)-.05;
+      const c=x+k*wide,r=radius,y0=w.sill(c,depth)-.05;
       for(let j=0;j<8;j++){
         const a=j*Math.PI/4,b=(j+1)*Math.PI/4;
         trim.quad(w.point(c+Math.cos(a)*r,y0,depth+Math.sin(a)*r),w.point(c+Math.cos(b)*r,y0,depth+Math.sin(b)*r),
@@ -528,12 +530,11 @@ function president(building,ground,{trim,roofs}) {
       }
     }
     // Steps from the drive: a landing at the door, then risers out under the roof.
-    const grade=Math.min(w.sill(x-1.1,depth+.6),w.sill(x+1.1,depth+.6));
-    const count=Math.max(1,Math.round((floor-grade)/.19)),rise=(floor-grade)/count;
+    const {count,rise}=presidentPorticoSteps(w.ground);
     for(let k=0;k<count;k++){
-      const y=floor-k*rise,near=k*.3,far=(k+1)*.3;
-      w.slab(x-1.1,x+1.1,near,far,y,'#b9b6ad');
-      w.rect(x-1.1,x+1.1,y-rise,y,'#a19e95',far);
+      const y=floor-k*rise,near=k*tread,far=(k+1)*tread;
+      w.slab(x-stepHalf,x+stepHalf,near,far,y,'#b9b6ad');
+      w.rect(x-stepHalf,x+stepHalf,y-rise,y,'#a19e95',far);
     }
   }
   function localWall(l,n,r,m) {

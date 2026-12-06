@@ -7,6 +7,11 @@ import {campusCollision} from '../dist/world.js';
 import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
 import {cheeverPorch,cheeverPorchPoint,cheeverPorchBase} from '../dist/cheever-porch-site.js';
 import {westLodgeBay,westLodgePoint} from '../dist/west-lodge-site.js';
+import {presidentFloor,presidentPortico,presidentPorticoPoint,presidentPorticoSteps} from '../dist/presidents-portico-site.js';
+import {addServicesAndHousing} from '../dist/services-and-housing-exteriors.js';
+import {addSocietyExterior} from '../dist/society-exteriors.js';
+import {tzePoint,tzeShed} from '../dist/tze-shed-site.js';
+import * as T from '../dist/vendor/three.module.min.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 
@@ -58,4 +63,43 @@ test('Cheever House porch deck and steps are footing at their drawn heights',()=
     assert.equal(walk.canTraverse(x,z,y),true);
     assert.ok(drawnAt(x,z,y),`a surface is drawn at the footing ${d} m out`);
   }
+});
+
+// The President's House drive portico: its two round columns stop the walker,
+// the way between them stays open, and its steps carry the walker's feet.
+test('President’s House drive portico columns are solid and its steps are footing at their drawn heights',()=>{
+  const walk=campusCollision(ground),{center,depth,wide,radius,tread}=presidentPortico;
+  const house=geo.buildings.find(b=>b.name==="President's House"),trim=new Batch();
+  assert.ok(addServicesAndHousing(house,ground,{trim,roofs:new Batch()}));
+  for(const dx of [-wide,wide]){
+    const [x,z]=presidentPorticoPoint(center+dx,depth);assert.equal(walk.solid(x,z,0,walk.hAt(x,z)),true);
+    let ring=0;
+    for(let i=0;i<trim.pos.length;i+=3)if(Math.abs(Math.hypot(trim.pos[i]-x,trim.pos[i+2]-z)-radius)<.005)ring++;
+    assert.ok(ring>=32,`a column is drawn ${dx} m from the door`);
+  }
+  for(const d of [depth,depth+.6]){const [x,z]=presidentPorticoPoint(center,d);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);}
+  const {count,rise}=presidentPorticoSteps(ground);
+  assert.ok(count>=2&&rise<.2,'risers under 0.2 m');
+  const drawnAt=(x,z,y)=>{for(let i=0;i<trim.pos.length;i+=3)if(Math.abs(trim.pos[i+1]-y)<1e-6&&Math.hypot(trim.pos[i]-x,trim.pos[i+2]-z)<3)return true;return false;};
+  for(let k=1;k<count;k++){
+    const [x,z]=presidentPorticoPoint(center,(k+.5)*tread),y=walk.hAt(x,z);
+    assert.ok(Math.abs(y-(presidentFloor-k*rise))<1e-9,`footing on tread ${k}`);
+    assert.ok(drawnAt(x,z,y),`a tread is drawn at the footing on tread ${k}`);
+  }
+});
+
+// The lean-to shed in Tau Zeta Epsilon's north-east corner is drawn only with a
+// block of its own: without one the walker passed through its boards.
+test('Tau Zeta Epsilon’s corner shed is drawn and solid, and the door beside it stays reachable',()=>{
+  const walk=campusCollision(ground),{x0,x1,z0,z1}=tzeShed;
+  for(const [x,z] of [[(x0+x1)/2,(z0+z1)/2],[x1-.1,z0+.1],[x0+.1,z0+.1]]){
+    const p=tzePoint(x,z);assert.equal(walk.solid(...p,0,walk.hAt(...p)),true);
+  }
+  const out=tzePoint((x0+x1)/2,z0-.8);assert.equal(walk.canTraverse(...out,walk.hAt(...out)),true);
+  const door=tzePoint(x0+.6,1.75);assert.equal(walk.canTraverse(...door,walk.hAt(...door)),true,'the walker reaches the east door');
+  const house=geo.buildings.find(b=>b.name==='Tau Zeta Epsilon (TZE) House'),trim=new Batch();
+  assert.ok(addSocietyExterior(new T.Scene(),house,ground,{trim,bricks:new Batch(),roofs:new Batch()}));
+  const [fx,fz]=tzePoint((x0+x1)/2,z0);let front=0;
+  for(let i=0;i<trim.pos.length;i+=3)if(Math.hypot(trim.pos[i]-fx,trim.pos[i+2]-fz)<(x1-x0)/2+.01)front++;
+  assert.ok(front>=40,'the boarded front is drawn on the block line');
 });
