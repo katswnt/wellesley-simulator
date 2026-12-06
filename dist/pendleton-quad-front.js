@@ -1,3 +1,4 @@
+import {seatedSill} from './landscape-kit.js';
 import {addMiddleLeaf,addCornerTracery,addPortalLamp} from './pendleton-middle-door.js';
 import {westRange,eastRange,middleBay,upperDoorPosition,frontSteps,upperStepLevel} from './pendleton-front-site.js';
 
@@ -176,4 +177,44 @@ export function addPendletonCasement(parts,v,t,w,sill,head,lights=2){
     panel(parts.plainWindows,v,x+.04,x+span-.04,sill,head,.075,'#cfcec1');
   }
   panel(parts.trim,v,left-.16,left+w+.16,sill-.14,sill-.05,.11,cut);
+}
+// The gabled east end (footprint edge from 42.7,-46.1 to 47.3,-54.3). Street
+// View from the drive below it (September 2012) shows one column of grouped
+// windows up the gable: three lights in a stone surround on the ground floor,
+// a projecting stone bay of four lights with angled cheeks on corbels at the
+// middle floor, and four lights high in the gable. Heights follow the
+// generic rows; the column's place on the wall is read off the view.
+export const pendletonEastGable={a:[42.7,-46.1],b:[47.3,-54.3],t:4.3};
+export function addPendletonEastGable(parts,v,ground){
+  const t0=pendletonEastGable.t,seat=(t,w,lo,hi,u=v)=>seatedSill(ground,lo,hi,u(t-w/2,lo),u(t+w/2,lo));
+  const ground1=seat(t0,2.0,45.24,47.4);
+  if(ground1!==null)addPendletonCasement(parts,v,t0,2.0,ground1,47.4,3);
+  // Middle-floor bay: front 0.6 m out, cheeks back to the wall at 45 degrees.
+  const out=.6,half=1.4,bay=(t,y,d=0)=>v(t,y,d+out),sill=48.95,head=51.0;
+  const seated=seat(t0,2*half,sill,head,bay);
+  if(seated!==null){
+    addPendletonCasement(parts,bay,t0,2*half,seated,head,4);
+    for(const s of [-1,1]){
+      // Each cheek runs from the bay's front corner back to the wall.
+      const at=(k,y,d)=>v(t0+s*(half+out*k),y,out*(1-k)+d);
+      const cheek=(batch,y0,y1,d,color,k0,k1)=>{
+        const q=[at(k0,y0,d),at(k1,y0,d),at(k1,y1,d),at(k0,y1,d)];
+        batch.quad(...(s>0?q:[q[1],q[0],q[3],q[2]]),color);
+      };
+      cheek(parts.trim,seated-.1,head+.14,.02,stone,0,1);
+      cheek(parts.plainWindows,seated,head,.075,'#cfcec1',.18,.82);
+    }
+    // Stone cap over the bay and the corbelled base under it.
+    const capY=head+.14,lo=seated-.75;
+    for(const [y0,y1] of [[capY,capY+.22],[lo,seated-.1]]){
+      panel(parts.trim,bay,t0-half-.12,t0+half+.12,y0,y1,.06,y0>head?stone:cut);
+      for(const y of [y0,y1])parts.trim.quad(v(t0-half-.12,y,0),v(t0+half+.12,y,0),v(t0+half+.12,y,out+.06),v(t0-half-.12,y,out+.06),shade);
+    }
+    for(let i=0;i<4;i++){
+      const x=t0-half+.35+i*(2*half-.7)/3;
+      panel(parts.trim,v,x-.14,x+.14,lo-.45,lo,out-.05,stone);
+    }
+  }
+  const top=seat(t0,3.2,52.8,54.2);
+  if(top!==null)addPendletonCasement(parts,v,t0,3.2,top,54.2,4);
 }

@@ -171,7 +171,9 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
       block(u,v,.13,.075,sill,52.9,precast);
       block(u,v,.16,3.82,sill-.09,sill,precast);
     }
-    column(u,v+bay/2,bottom,53.35);
+    // On the west face the photographs show plain brick under the slab: the
+    // cross columns there start at the slab.
+    column(u,v+bay/2,u<0?48.2:bottom,53.35);
   }
   // From the Davis court and the north-west drive (July 2017) the west side also
   // has a pale floor slab under the upper storey, about 6 m over the court, with
@@ -202,6 +204,13 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     }
     block(.75,-73.8,3.3,3.0,slab+.26,56.3,red,bricks);
     block(.75,-73.8,3.42,3.12,56.3,56.45,precast);
+    // Under the stair tower, white double doors open at grade onto the yard
+    // by the Davis link (north-west drive view, July 2017).
+    const [dx,,dz]=point(-.86,0,-73.8),foot=raw(dx,dz)-.03;
+    facade(trim,-.84,-75.06,-.84,-72.54,foot,foot+2.58,'#b9b6a9');
+    facade(trim,-.88,-75.0,-.88,-72.6,foot,foot+2.52,'#e6e5dd');
+    facade(trim,-.9,-73.83,-.9,-73.77,foot,foot+2.52,'#a9a79c');
+    for(const v of [-74.0,-73.6])facade(trim,-.92,v-.03,-.92,v+.03,foot+1.0,foot+1.3,'#8f8d84');
   }
   for(let k=0;k<8;k++){
     const u=1.7+k*bay;

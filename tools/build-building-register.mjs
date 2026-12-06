@@ -268,6 +268,7 @@ const shortNames={
   'whitin-observatory':/whitin observatory|observatory/i,'whitin-house':/whitin house/i,'global-flora':/global flora|conservatory/i,
   'child-study-center':/child study|page school/i,'childrens-center':/children’s center|children's center/i,
   'french-carriage-house':/carriage house/i,'french-house':/french house(?! carriage)/i,'structure-238':/weston terrace/i,'structure-292':/weston terrace/i,
+  'structure-288':/footprint 288/i,'structure-308':/footprint 308/i,'structure-309':/footprint 309/i,
   'stone-center':/simpson|stone center/i,'health-services':/\bkao\b/i,'college-club':/college club/i,'butler-boathouse':/butler|boathouse/i,
   'homestead-instead':/homestead|instead/i,'dower-orchard':/dower/i,'keohane-sports-center':/keohane/i,'jewett-arts-center':/jewett/i,
   'science-center':/science center/i,'presidents-house':/president’s house|president's house/i,'ridgeway-apartments':/ridgeway/i
