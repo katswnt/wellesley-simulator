@@ -9002,9 +9002,9 @@
       "groundMax":44.86,
       "rise":0.08,
       "wallTop":50.7,
-      "panes":9,
-      "windowRows":3,
-      "rowSills":[45.5,48.44,50.63],
+      "panes":10,
+      "windowRows":4,
+      "rowSills":[45.5,48.44,50.63,52.59],
       "buriedSills":0
      }
     ]
@@ -9012,12 +9012,12 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":53,"aboveGround":8.12,"low":50.7,"high":53.42,"coverage":1},
+    "wallTop":{"median":53,"aboveGround":8.12,"low":50.7,"high":53.55,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.5},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":45.5,
     "sillNearestGround":{"level":45.61,"aboveGround":0.65},
-    "panes":70,
+    "panes":71,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -15049,6 +15049,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90",
       "label":"Campus path panorama",
       "at":"EXTERIOR-NOTES.md:752"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2958847,-71.3130625&heading=167",
+      "label":"Street View",
+      "at":"EXTERIOR-NOTES.md:878"
      }
     ]
    },

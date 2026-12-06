@@ -40,8 +40,13 @@ function hallowell(f,i,y,top){
         f.bar([t+k*w*.31,head+.10],[t+k*.15,head+peak*.82],.125,d+.08,timber);
       }
     }else{
-      gable(f,t,w+.12,head,peak,d,-1.62,'#a46e59',timber);
-      sash(f,t,head+.16,.85,1.11,d+.06,trim,2,3);
+      // The Faculty Housing photograph shows this as a tall, steep brick
+      // gable beside the dormered eaves of the next wall, and the survey's
+      // eave rises to 54.3 m there, 3.4 m from that corner.
+      const at=3.4,wide=4.6,rise=Math.max(peak,54.25-head);
+      gable(f,at,wide,head,rise,d,-rise-.4,'#a46e59',timber);
+      sash(f,at,head+.16,.85,1.11,d+.06,trim,2,3);
+      sash(f,at,head+rise*.56,.46,.70,d+.06,trim,1,2);
     }
   }
   if(i===13){

@@ -26,7 +26,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 2 Street View links | storeys |
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
-| [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 4.31 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
+| [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 4.31 | 0 | 0.31 | 2 | yes: 2 Street View links | — |
 | [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders | — |
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
@@ -62,7 +62,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
-| [Hallowell House](#hallowell-house) | — / 3 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
+| [Hallowell House](#hallowell-house) | — / 4 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
 | [Lakeside · mapped structure 304](#structure-304) | — / 1 | 3.6 / 3.85 | 0 | 0.19 | 1 | no | — |
 | [Observatory Hill · mapped structure 305](#structure-305) | — / 1 | 3.6 / 3.85 | 0 | 0.7 | 1 | no | — |
 | [West campus · mapped structure 307](#structure-307) | — / 1 | 3.6 / 3.85 | 0 | 0.13 | 1 | no | — |
@@ -420,7 +420,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="hallowell-house"></a>Footprint 181. Drawn by `campus-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.4 m. Surveyed roof up to 12.02 m, its rim at 7.62 m. Ground 44.77 to 45 m under the outline; the steepest wall (23.6 m) climbs 0.16 m.
-- **Modelled.** Walls top out at 8.12 m (5.82 to 8.54 m), over 100% of the outline. Eave: surveyed roof rim. 70 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.65 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.12 m (5.82 to 8.67 m), over 100% of the outline. Eave: surveyed roof rim. 71 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.65 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -872,7 +872,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Eave height 6.8 m over the ground. The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data). Source: none. Code: `dist/map-data.js geo.buildings[295].height`. [Stated](DATA-SOURCES.md#geometry-and-scale).
   - Dimensions of the pale oriel on the east gable. Estimated from the July 2017 campus-side view. Source: Street View (July 2017). Code: `dist/faculty-house-exteriors.js`.
-- **References.** Nothing in the local collection. Street View: [Campus path panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90).
+- **References.** Nothing in the local collection. Street View: [Campus path panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2958847,-71.3130625&heading=167).
 
 ## Whitin House
 
