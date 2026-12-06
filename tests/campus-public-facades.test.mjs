@@ -240,12 +240,13 @@ test('the Golf House enters from the sixth fairway and keeps the porch bay clear
   const approach=d=>{const [x,z]=golfPoint(11.75,d);return {x,z,move:'ground'};};
   assert.equal(crossesThreshold(place,approach(-.38),approach(-.17)),true);
   assert.equal(crossesThreshold(place,approach(-.17),approach(-.38)),false);
-  for(const [u,d] of [[11.75,-.20],[11.75,.40],[11.75,1.9],[13.0,2.5],[1.85,.94]]){
+  for(const [u,d] of [[11.75,-.20],[11.75,.40],[11.75,1.9],[13.0,2.5],[6.1,.94],[1.85,-.2]]){
     const point=golfPoint(u,d);assert.equal(golfPorchPassage(...point,44.35),true);
     assert.equal(golfPorchPassage(...point,48),false,'roof still supports traversal from above');
   }
   for(const u of golfPosts)assert.equal(golfPorchPassage(...golfPoint(u,golfPostDepth)),false,'post');
   assert.equal(golfPorchPassage(...golfPoint(7,2.09)),false,'enclosed building');
+  assert.equal(golfPorchPassage(...golfPoint(1.85,.94)),false,'flush west stone wall');
   assert.equal(golfPorchPassage(...golfPoint(7,0),47.5),false,'ceiling');
   assert.equal(golfPorchPassage(77,0),false);
 });

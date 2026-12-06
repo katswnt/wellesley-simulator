@@ -1,11 +1,12 @@
 import {addSurveyRoof} from './survey-roof.js';
 import {
   golfCornerStart,golfDepth,golfEave,golfPoint,golfPorchDepth,
-  golfPostDepth,golfPosts,golfRoof,golfWidth
+  golfPostDepth,golfPosts,golfRoof,golfWallFront,golfWestDoor,golfWidth
 } from './golf-porch-site.js';
 
-// The club's November 2017 course photograph shows the curved shoulders of
-// these posts, two dark recesses and an open bay at the fairway's right edge.
+// The club's November 2017 course photograph shows a stone west wall with one
+// door, then the curved shoulders of these posts, two dark recesses and an
+// open bay at the fairway's right edge.
 export function addGolfPorch(ground,trim,roofs){
   addSurveyRoof(roofs,golfRoof,'#59535a');
   const p=(u,y,d)=>{const [x,z]=golfPoint(u,d);return [x,y,z];};
@@ -16,7 +17,8 @@ export function addGolfPorch(ground,trim,roofs){
   const soffit=golfEave-.21,beamBottom=soffit-.18;
   const wallTone='#705e50',shadow='#443e3b',timber='#51413a';
   const front=golfPorchDepth,corner=golfCornerStart;
-  const footprint=[[.38,front],[corner,front],[corner,golfDepth-.38],[.38,golfDepth-.38]];
+  const flush=golfWallFront,west=golfPosts[0];
+  const footprint=[[.38,flush],[west,flush],[west,front],[corner,front],[corner,golfDepth-.38],[.38,golfDepth-.38]];
   for(let i=0;i<footprint.length;i++){
     const [u,d]=footprint[i],[v,e]=footprint[(i+1)%footprint.length];
     wall(u,d,v,e,Math.min(grade(u,d),grade(v,e))-.16,soffit,wallTone);
@@ -31,6 +33,8 @@ export function addGolfPorch(ground,trim,roofs){
     const base=grade((l+r)/2,front);
     wall(l,front-.018,r,front-.018,base+.03,beamBottom-.40,shadow);
   }
+  const [doorL,doorR]=golfWestDoor,doorBase=grade((doorL+doorR)/2,flush);
+  wall(doorL,flush-.018,doorR,flush-.018,doorBase+.03,doorBase+2.02,shadow);
   // A small light rectangle appears between the dark openings. Its text
   // and the function of either opening cannot be read in the photograph.
   const base=grade(7.02,front);

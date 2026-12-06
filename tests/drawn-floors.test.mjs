@@ -36,7 +36,6 @@ const ceilings={
   'Services Building'                             :[2, 11.4, 0,    0],
   // Lowered when the merge of Codex's playtest repairs (to af69c5f) into staging measured it.
   'Simpson Cottage · Wellesley Centers for Women / Vivian A. Kao ’04 Health and Counseling Center':[3,3.1,1,1.5],
-  'Waban House'                                   :[1,  1.7, 0,    0]
 };
 const {pieces}=drawnFloors(),measured=new Map();
 for(const p of pieces){
