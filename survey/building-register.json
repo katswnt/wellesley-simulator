@@ -1557,9 +1557,9 @@
       "groundMax":44.37,
       "rise":0.28,
       "wallTop":52.5,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[45.61],
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[45.61,48.9],
       "buriedSills":0
      },
      {"ring":0,"edge":4,"length":1.92,"groundMin":43.92,"groundMax":44.09,"rise":0.17,"wallTop":51.48},
@@ -1667,9 +1667,9 @@
       "groundMax":44.01,
       "rise":0.07,
       "wallTop":51.8,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[45.61],
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[45.61,48.9],
       "buriedSills":0
      },
      {"ring":0,"edge":18,"length":1.2,"groundMin":44.02,"groundMax":44.03,"rise":0.01,"wallTop":51.32},
@@ -1710,7 +1710,7 @@
     "windowRows":2,
     "lowestSill":45.55,
     "sillNearestGround":{"level":45.61,"aboveGround":0.91},
-    "panes":33,
+    "panes":35,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -9258,7 +9258,16 @@
    },
    "recorded":{},
    "assumptions":[],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45",
+      "label":"Washington Street Street View",
+      "at":"EXTERIOR-NOTES.md:868"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {

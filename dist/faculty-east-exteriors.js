@@ -58,13 +58,18 @@ function shepard(building,ground,trim,roofs) {
     if(gable) {
       const x=l*.50,crest=Math.min(53.50,Math.max(f.top(x)+.55,52.65));
       const half=l*.52;
-      trim.tri(f.p(x-half,shoulder-.06,.12),f.p(x+half,shoulder-.06,.12),f.p(x,crest,.12),pale);
+      // The College photograph shows the two middle gables, over the bays,
+      // hung dark with a wide three-light window; the outer two are white.
+      trim.tri(f.p(x-half,shoulder-.06,.12),f.p(x+half,shoulder-.06,.12),f.p(x,crest,.12),bay?'#4d4b45':pale);
       for(const sign of [-1,1]){
         const end=x+sign*half;
         trim.quad(f.p(end,shoulder,.16),f.p(x,crest+.05,.16),f.p(x,crest+.18,.18),f.p(end,shoulder+.13,.18),fascia);
         trim.quad(f.p(end,shoulder+.13,.18),f.p(x,crest+.18,.18),f.p(x,crest+.18,-.95),f.p(end,shoulder+.13,-.95),slate);
       }
-      window(f,x,49.40,bay?1.55:1.82,.92,fascia,.17,true);
+      if(bay){
+        window(f,x,49.40,1.95,.92,'#d6dad2',.17);
+        for(const k of [-.33,.33])f.rect(x+k*1.95-.03,x+k*1.95+.03,49.40,50.32,'#d6dad2',.21);
+      }else window(f,x,49.40,1.82,.92,fascia,.17,true);
       if(bay) {
         const {halfWidth,depth}=shepardBay,l=x-halfWidth,r=x+halfWidth,hi=48.17;
         f.rect(l,r,base,hi,wood,depth);
@@ -78,17 +83,30 @@ function shepard(building,ground,trim,roofs) {
       for(let k=0;k<n;k++)window(f,l*(k+.5)/n,sill+1.11,l/n>4?1.17:.84,1.54,'#d7dbd1');
     }
     if(publicSide&&l>2.5)f.rect(l-.17,l-.08,sill,shoulder,fascia,.12);
+    // One small gabled dormer on each of the two front roofs beside the bays.
+    if(i===3||i===17){
+      const x=l*(i===3?.30:.50),lo=shoulder-.10,hi=shoulder+1.15,face=.22,back=-1.10,w=.62;
+      f.rect(x-w,x+w,lo,hi,pale,face);
+      for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);
+      window(f,x,lo+.28,.78,.72,'#d6dad2',face+.03,true);
+      const peak=hi+.62;
+      trim.tri(f.p(x-w-.06,hi,face+.02),f.p(x+w+.06,hi,face+.02),f.p(x,peak,face+.02),pale);
+      for(const sign of [-1,1])trim.quad(f.p(x+sign*(w+.14),hi-.04,face+.12),f.p(x,peak+.04,face+.12),f.p(x,peak+.04,back),f.p(x+sign*(w+.14),hi-.04,back),'#626c72');
+    }
   }
   // The photograph shows a clipped hedge between the street and windows.
   // Register its ends to the two outer gables; leave the path at each end clear.
   const line=face(r[15],r[8],trim,ground,eaves);
   for(let s=3.2;s<line.len-3.2;s+=.97)shrub(line,s,4.42,.96,1.49+.12*Math.sin(s*.41),trim,'gold');
-  // The single warm masonry stack rises between the photographed gables.
-  const x=line.len*.48,n=-3.25,width=.64,y=55.13;
-  line.rect(x-width,x+width,51.65,y,'#956a54',n+.45);
-  line.rect(x-width,x+width,51.65,y,'#85604d',n-.45);
-  for(const edge of [x-width,x+width])line.side(edge,n-.45,n+.45,51.65,y,'#8e6651');
-  line.board(x-width-.09,x+width+.09,n-.53,n+.53,y+.08,'#746254');
+  // Three warm masonry stacks: between the middle gables, between the
+  // north-west pair, and beside the south-east gable.
+  for(const [at,y,width] of [[.48,55.13,.64],[.24,54.6,.46],[.84,54.6,.46]]){
+    const x=line.len*at,n=-3.25;
+    line.rect(x-width,x+width,51.65,y,'#956a54',n+.45);
+    line.rect(x-width,x+width,51.65,y,'#85604d',n-.45);
+    for(const edge of [x-width,x+width])line.side(edge,n-.45,n+.45,51.65,y,'#8e6651');
+    line.board(x-width-.09,x+width+.09,n-.53,n+.53,y+.08,'#746254');
+  }
 }
 
 function shake(f,l,r,lo,hi,offset) {
