@@ -23,7 +23,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
 | [Cheever House](#cheever-house) | 3½ / 3 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
-| [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 2 Street View links | storeys |
+| [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 3 Street View links | storeys |
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 3.84 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
@@ -282,7 +282,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="college-club"></a>Footprint 67 (“Wellesley College Club” on the map). Drawn by `campus-public-facades`, `college-club-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.5 m. Surveyed roof up to 10.46 m, its rim at 7.81 m. Ground 36.3 to 36.68 m under the outline; the steepest wall (18.46 m) climbs 0.22 m.
-- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 73 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.56 m over it; 0 buried, 1 heads over the wall.
+- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 78 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.42 m over it; 0 buried, 1 heads over the wall.
 - **Recorded.** year 1963, makers Cutting, H.; Geometrics, Inc. (MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.476)). No storey count recorded yet.
 - **Assumed.**
   - Terrace spacing and the masonry courses of the parapets. Approximations of the visible construction. Source: Ground photographs. Code: `dist/club-terrace-site.js`, `dist/college-club-site.js`.
@@ -556,7 +556,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** year 1903 (MHC inventory WEL.479 (“Power House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.479)). storeys 2; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Equipment heights and present-day fixtures. Read from a 2017 ground view and the 2025 aerial. Source: Street View (July 2017); 2025 aerial. Code: `dist/physical-plant-exterior.js`. [Stated](EXTERIOR-NOTES.md#december-3-service-courts-and-college-club-bridge).
-- **References.** Nothing in the local collection. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=Zup6h7pSjYvd2Iji_5Vfsg&heading=180&pitch=0&fov=90) · [West approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=mYp6c5awBiKmqqwg9VryDg&heading=66&pitch=0&fov=90).
+- **References.** Nothing in the local collection. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=Zup6h7pSjYvd2Iji_5Vfsg&heading=180&pitch=0&fov=90) · [West approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=mYp6c5awBiKmqqwg9VryDg&heading=66&pitch=0&fov=90) · [Street View, July 2017](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90).
 - **Disagreements.** 3 window rows on the fullest wall; the records allow 2.
 
 ## Pomeroy Hall

@@ -718,6 +718,18 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(kind==='alumnae'&&i===9){alumnaeWestWall(f,trim,ground,eaves);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
+      if(kind==='club'&&i===1){
+        // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
+        // of separately framed white sash, low ground-floor sills, rather than a ribbon.
+        const n=Math.floor(len/3.2),w=1.25;
+        for(let k=0;k<n;k++)for(const [lo,h] of [[.45,1.5],[3.2,1.8]]){
+          const x=(k+.5)*len/n,y=base+lo;
+          if(y+h>top-.17)continue;
+          const sill=seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));
+          if(sill!==null)sash(f,x,sill,w,y+h-sill,'#ece9df',.09,2,2);
+        }
+        continue;
+      }
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       // Alumnae Hall's wings stand three storeys of about 4 m; the College photograph of the east
       // front puts their sills near 1.0, 5.0 and 8.6 m over the lawn.

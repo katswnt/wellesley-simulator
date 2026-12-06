@@ -7876,6 +7876,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=mYp6c5awBiKmqqwg9VryDg&heading=66&pitch=0&fov=90",
       "label":"West approach",
       "at":"EXTERIOR-NOTES.md:90"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
+      "label":"Street View, July 2017",
+      "at":"EXTERIOR-NOTES.md:862"
      }
     ]
    },
@@ -10144,9 +10149,9 @@
       "groundMax":36.54,
       "rise":0.12,
       "wallTop":42.8,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[37.15],
+      "panes":10,
+      "windowRows":2,
+      "rowSills":[36.93,39.68],
       "buriedSills":0
      },
      {
@@ -10287,9 +10292,9 @@
     "wallTop":{"median":45.2,"aboveGround":8.66,"low":41.51,"high":45.79,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":44.35},
     "windowRows":3,
-    "lowestSill":37.11,
-    "sillNearestGround":{"level":37.11,"aboveGround":0.56},
-    "panes":73,
+    "lowestSill":36.93,
+    "sillNearestGround":{"level":36.93,"aboveGround":0.42},
+    "panes":78,
     "buriedSills":0,
     "headsAboveWall":1
    },
