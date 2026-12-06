@@ -787,6 +787,8 @@ Compared public player-eye views and the same viewpoints on main. The public bui
 
 **Casa Cervantes.** The College's 2017 front photograph shows a two-storey house whose porch stands three risers over the walk. The game set its floors 1.9 m too low, so the ground-floor row lay under the lawn and the only row drawn sat 1.7 m up, between the two storeys. The rows now stand at 49.7 and 52.6 m: the ground floor on every wall and the upper floor where the surveyed wall is tall enough. The survey makes the front a one-sided slope rather than the photographed centred cross-gable, so its single upper window is still missing. [College front photograph](https://www.wellesley.edu/ajax/campus-map/drawer/casa-cervantes)
 
+**Homestead and Instead.** The College's photograph of 18 October 2017 from the west lawn shows both west gables with a pair of shuttered windows upstairs and one attic window near the peak, the south one over its glazed sun porch. The game had a single upper window on the south gable and none in either attic, because its windows were spaced along the wall and the surveyed gable is low at the corners. Both gables now carry the pair 1.4 m either side of the surveyed peak and the attic window on it. The dormers on the wing between the gables and the oriel's bay need roof work and are not drawn; the surveyed rim at the south gable's corners is probably the sun porch roof, which makes that gable look squatter than the photograph. [College photograph](https://www1.wellesley.edu/sites/default/files/171018_instead_0807_0.jpg)
+
 ## Founders Hall
 
 Added as a fifteenth building. This section *was* written with matched

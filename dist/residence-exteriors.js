@@ -182,6 +182,16 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     // Casa Cervantes (College photograph, 2017): the porch stands three risers
     // over the walk and the front gable has one shuttered window upstairs.
     const base=kind==='homestead'?37.43:kind==='dower'?39.41:kind==='french'?44.87:48.92;
+    // Homestead's two west gables (College photograph, 2017) each show a pair
+    // of shuttered windows upstairs and one attic window, centred on the peak.
+    if(kind==='homestead'&&(i===3||i===7)){
+      let peak=f.len/2;for(let t=.5;t<f.len-.5;t+=.1)if(f.wallTop(t,.1)>f.wallTop(peak,.1))peak=t;
+      const shutters=(t,y,w,h)=>{for(const side of [-1,1]){const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,'#384f46');}};
+      for(const [t,y,w,h] of [[peak-1.4,base+.78+step,.92,1.51],[peak+1.4,base+.78+step,.92,1.51],[peak,base+.78+2*step-.55,.78,1.0]]){
+        if(y+h>f.wallTop(t,w+.5)-.17)continue;
+        shutters(t,y,w,h);glass(f,t,y,w,h,3,{frame:'#e3e2d4',divider:true});
+      }
+    }
     for(let j=0;j<n;j++){
       for(let k=0;k<levels;k++){
         const gable=kind==='casa'&&i===7&&k===1,t=gable?f.len/2:(j+.5)*f.len/n;
@@ -192,6 +202,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         if(y+h>f.wallTop(t,w+.5)-.17||y+.45<floor)continue;
         if(isFrench&&i===4&&!k&&Math.abs(t-(f.len-frenchDoor))<2.1)continue;
         if(kind==='homestead'&&i===7&&k===0)continue;
+        if(kind==='homestead'&&(i===3||i===7)&&k===1)continue;
         if(kind==='homestead'&&i===insteadWall&&Math.abs(t-(insteadStation-(k?2.46:0)))<1.38)continue;
         if(cover)for(const side of [-1,1]){
           const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,kind==='casa'?'#435b4a':'#384f46');
