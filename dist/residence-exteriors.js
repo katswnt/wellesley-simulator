@@ -330,7 +330,12 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       // The College's 2017 Dower photo shows a deep upper balcony carried by
       // posts from just south of the door to the north corner, an open lower
       // entry under the gable peak and two short steps from the approach.
-      box(f,m,depth/2,w,depth,floor-.04,floor+rise,'#bcbdb4');
+      // The deck runs to the north corner, where the lawn falls away: its
+      // skirt reaches the lowest ground just outside its edges.
+      const skirt=Math.min(floor-.04,...[[from-.08,.3],[from-.08,depth-.1],[to+.08,.3],[to+.08,depth-.1],
+        ...[0,.25,.5,.75,1].map(q=>[from+q*w,depth+.08])].filter(([u])=>Math.abs(u-t)>stairWidth/2+.1)
+        .map(([u,d])=>{const p=f.pt(u,0,d);return hAt(p[0],p[2])-.06;}));
+      box(f,m,depth/2,w,depth,skirt,floor+rise,'#bcbdb4');
       box(f,m,depth/2,w,depth,floor+2.64,floor+2.88,'#e6e3d5');
       box(f,t,depth+.22,stairWidth,.44,floor-.04,floor+rise*.5,'#b5b5a9');
       box(f,t,depth+.66,stairWidth,.44,floor-.04,floor+.035,'#b2b2a6');
