@@ -2,6 +2,7 @@
 // state address points. Photographic attribution lives in the public checklist.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding} from './campus-house-exteriors.js';
+import {sillClears} from './landscape-kit.js';
 
 const white='#e3dfd0',timber='#614938',brick='#a56b57';
 function houseWindows(f,y,top,step,frame,width=1.05){
@@ -216,12 +217,34 @@ function westLodge(b,hAt,{trim,roofs,stone}){
       }else {houseWindows(f,y,()=>eave,2.75,wood,.89);sash(f,mid,eave+.33,.91,1.20,.09,wood);}
     }else{
       const n=i===3?3:4;
-      for(let j=0;j<n;j++){const t=(j+.5)*l/n;if(i===3&&j===2)continue;sash(f,t,y+.71,1.03,1.54,.095,wood,2,3);}
+      for(let j=0;j<n;j++){const t=i===3&&j===1?l*.58:(j+.5)*l/n;if(i===3&&j===2)continue;sash(f,t,y+.71,1.03,1.54,.095,wood,2,3);}
       if(i===3){
         const t=l*.38,head=eave+.12,w=3.17,rx=l*.78;
         f.box(t-w/2,t+w/2,y+.06,head,-.04,.36,tone);
         gable(f,t,w+.28,head,2.49,.45,-2.21,tone,wood);
         for(const k of [-1,1])sash(f,t+k*.36,head+.10,.53,1.02,.48,wood,2,2);
+        // The archive and Central Street views show a three-sided ground
+        // bay under this gable: three sashes across its front, one on each
+        // angled side, on a panelled base under a slate hood.
+        const bay=.44,half=.80,outer=1.16,sill=y+.78,top=y+2.62;
+        f.box(t-half,t+half,y+.06,sill-.08,.36,bay,wood);
+        f.rect(t-half,t+half,sill-.08,top,bay,wood);
+        for(const k of [-1,1]){
+          const inner=t+k*half,edge=t+k*outer;
+          f.quad([[inner,y+.06,bay],[edge,y+.06,.36],[edge,sill-.08,.36],[inner,sill-.08,bay]],wood);
+          f.quad([[inner,sill-.08,bay],[edge,sill-.08,.36],[edge,top,.36],[inner,top,bay]],wood);
+          // Glazing a little proud of the angled side, inset from its ends.
+          const at=u=>[inner+k*(outer-half)*u,bay+(.36-bay)*u+.03];
+          const [s0,d0]=at(.17),[s1,d1]=at(.83);
+          if(sillClears(hAt,f.p(s0,sill,d0),f.p(s1,sill,d1)))
+            f.quad([[s0,sill,d0],[s1,sill,d1],[s1,top-.28,d1],[s0,top-.28,d0]],'#697a76');
+        }
+        for(const k of [-1,0,1])sash(f,t+k*.47,sill,.38,top-.28-sill,bay+.03,wood,1,2);
+        f.box(t-half-.10,t+half+.10,top,top+.16,.30,bay+.12,wood);
+        f.quad([[t-half-.10,top+.16,bay+.12],[t+half+.10,top+.16,bay+.12],[t+outer+.06,top+.16,.36],[t-outer-.06,top+.16,.36]],slate);
+        // The door has its own smaller cross gable, one window in its peak.
+        gable(f,rx,2.46,eave-.02,1.62,.12,-1.75,tone,wood);
+        sash(f,rx,eave+.18,.58,.92,.15,wood,2,2);
         entranceDoor(f,rx,y+.05,1.0,2.14,.11,wood,'#5e5b4e',true);
         f.box(rx-.99,rx+.99,y+2.26,y+2.41,-.02,.82,dark);
         for(const a of [.08,.96])shrub(f,l*a,.67,y-.11,.71,.70,Math.round(a*26));
@@ -229,13 +252,19 @@ function westLodge(b,hAt,{trim,roofs,stone}){
     }
   });
   const left=faces[0].p(faces[0].len/2,ridge),right=faces[2].p(faces[2].len/2,ridge);
+  // The slates are laid in bands of red and green across the gray.
+  const lerp=(a,b,k,lift)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k+lift,a[2]+(b[2]-a[2])*k];
   for(const i of [1,3]){
-    const f=faces[i];roofs.quad(f.p(-.20,eave+.035,.16),f.p(f.len+.20,eave+.035,.16),i===1?right:left,i===1?left:right,slate);
+    const f=faces[i],a=f.p(-.20,eave+.035,.16),b=f.p(f.len+.20,eave+.035,.16),c=i===1?right:left,d=i===1?left:right;
+    roofs.quad(a,b,c,d,slate);
+    for(const [k0,k1,band] of [[.24,.33,'#7d4f45'],[.52,.61,'#56675a']])
+      trim.quad(lerp(a,d,k0,.03),lerp(b,c,k0,.03),lerp(b,c,k1,.03),lerp(a,d,k1,.03),band);
   }
-  const north=faces[3],t=north.len*.47;
-  north.box(t-.36,t+.36,ridge-.9,ridge+1.13,-3.06,-2.38,'#8e7660');
-  north.box(t-.40,t+.40,ridge+.72,ridge+.82,-3.12,-2.31,'#a7947e');
-  north.box(t-.43,t+.43,ridge+1.04,ridge+1.25,-3.14,-2.30,'#8f816d');
+  // The chimney stands on the ridge between the two north cross gables.
+  const north=faces[3],t=north.len*.47,r=-faces[0].len/2;
+  north.box(t-.36,t+.36,ridge-.9,ridge+1.13,r-.34,r+.34,'#8e7660');
+  north.box(t-.40,t+.40,ridge+.72,ridge+.82,r-.40,r+.41,'#a7947e');
+  north.box(t-.43,t+.43,ridge+1.04,ridge+1.25,r-.42,r+.42,'#8f816d');
 }
 export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=trim}){
   const styles=new Map([[geo.buildings[16],'cheever'],[geo.buildings[181],'hallowell'],[geo.buildings[218],'horton']]);

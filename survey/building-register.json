@@ -8475,11 +8475,6 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
       "at":"EXTERIOR-NOTES.md:744"
-     },
-     {
-      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140",
-      "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:874"
      }
     ]
    },
@@ -14992,9 +14987,9 @@
       "groundMax":49.63,
       "rise":0.2,
       "wallTop":53.15,
-      "panes":5,
+      "panes":9,
       "windowRows":2,
-      "rowSills":[50.38,53.37],
+      "rowSills":[50.36,53.36],
       "buriedSills":0
      }
     ]
@@ -15002,12 +14997,12 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","faculty-house-exteriors"],
     "path":"bespoke",
-    "wallTop":{"median":53.18,"aboveGround":3.84,"low":53.15,"high":56.96,"coverage":1},
+    "wallTop":{"median":53.65,"aboveGround":4.31,"low":53.15,"high":56.96,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":2,
     "lowestSill":50.26,
-    "sillNearestGround":{"level":50.26,"aboveGround":0.63},
-    "panes":15,
+    "sillNearestGround":{"level":50.26,"aboveGround":0.66},
+    "panes":19,
     "buriedSills":0,
     "headsAboveWall":0
    },
