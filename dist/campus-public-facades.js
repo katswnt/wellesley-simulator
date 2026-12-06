@@ -306,6 +306,45 @@ function schneiderSouthBlock(f,bricks,trim,roofs,ground,pitch,slate){
     if(sill!==null)sash(f,x,sill,.55,y+h-sill,'#b28a74',.09,1,2);
   }
 }
+// The College Club's main block, as the July 2022 panorama from the drive shows its east front:
+// a concrete frame between brick end piers, the upper storey carried forward over a recessed,
+// glazed ground floor, three bays of curtain glazing behind a balcony rail, and a brick panel
+// with the door in the middle bay below. Heights are fractions of the measured wall.
+export const clubFront={pier:.9,column:.6,slab:[.33,.39],rail:.5,fascia:.86,reach:.95,lights:4,tiers:3};
+function clubMainFront(f,trim,base,top){
+  const {len}=f,{pier,column,slab,rail,fascia,reach,lights,tiers}=clubFront,h=top-base;
+  const concrete='#cfcbc1',frame='#33383a',brick='#9a5f4e';
+  const box=(l,r,lo,hi,d,tone)=>{
+    trim.quad(f.p(l,lo,d),f.p(r,lo,d),f.p(r,hi,d),f.p(l,hi,d),tone);
+    trim.quad(f.p(l,lo,0),f.p(l,lo,d),f.p(l,hi,d),f.p(l,hi,0),tone);
+    trim.quad(f.p(r,lo,d),f.p(r,lo,0),f.p(r,hi,0),f.p(r,hi,d),tone);
+    trim.quad(f.p(l,lo,0),f.p(r,lo,0),f.p(r,lo,d),f.p(l,lo,d),tone);
+  };
+  const bay=(len-2*pier-2*column)/3,bays=[0,1,2].map(k=>pier+k*(bay+column));
+  const floor=base+h*slab[0],deck=base+h*slab[1],head=base+h*fascia;
+  // Below the slab the piers and columns stand within half a metre of the outline a visitor meets.
+  for(const [l,r] of [[0,pier],[len-pier,len]]){box(l,r,base-.1,floor,.45,brick);box(l,r,floor,top,reach,brick);}
+  for(const k of [1,2]){const l=bays[k]-column;box(l,bays[k],base-.1,floor,.45,concrete);box(l,bays[k],floor,head,reach-.05,concrete);}
+  box(pier,len-pier,floor,deck,reach,concrete);
+  box(pier,len-pier,head,top,reach+.05,concrete);
+  for(const [k,l] of bays.entries()){
+    const r=l+bay;
+    // Upper storey: one curtain wall a bay, in four lights and three tiers.
+    f.rect(l,r,deck,head,glass,reach-.12);
+    for(let j=1;j<lights;j++){const x=l+j*bay/lights;f.rect(x-.035,x+.035,deck,head,frame,reach-.1);}
+    for(let j=1;j<tiers;j++){const y=deck+j*(head-deck)/tiers;f.rect(l,r,y-.03,y+.03,frame,reach-.1);}
+    for(const y of [deck+rail-.05,deck+.08])f.rect(l,r,y,y+.05,frame,reach-.02);
+    // Ground floor, set back under the slab: glazing in the outer bays, the door in the middle.
+    if(k===1){
+      const x=l+bay*.32;
+      f.rect(x-.95,x+.95,base,base+2.3,frame,.06);
+      f.rect(x-.88,x-.03,base+.03,base+2.23,glass,.075);f.rect(x+.03,x+.88,base+.03,base+2.23,glass,.075);
+    }else{
+      f.rect(l,r,base+.15,floor-.12,glass,.06);
+      for(let j=1;j<lights;j++){const x=l+j*bay/lights;f.rect(x-.035,x+.035,base+.15,floor-.12,frame,.08);}
+    }
+  }
+}
 // Wellesley Historical Commission inventory WEL.97 identifies this roof
 // as the relocated Hunnewell School. Dorin's Winter 2013 Fiske House image
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
@@ -780,6 +819,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         }
         continue;
       }
+      if(kind==='club'&&i===3){clubMainFront(f,trim,base,top);continue;}
       if(kind==='club'&&i===1){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
         // of separately framed white sash, low ground-floor sills, rather than a ribbon.

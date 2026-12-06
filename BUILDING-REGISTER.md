@@ -281,7 +281,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="college-club"></a>Footprint 67 (“Wellesley College Club” on the map). Drawn by `campus-public-facades`, `college-club-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.5 m. Surveyed roof up to 10.46 m, its rim at 7.81 m. Ground 36.3 to 36.68 m under the outline; the steepest wall (18.46 m) climbs 0.22 m.
-- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 78 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.42 m over it; 0 buried, 1 heads over the wall.
+- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 69 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.03 m over it; 0 buried, 1 heads over the wall.
 - **Recorded.** year 1963, makers Cutting, H.; Geometrics, Inc. (MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.476)). No storey count recorded yet.
 - **Assumed.**
   - Terrace spacing and the masonry courses of the parapets. Approximations of the visible construction. Source: Ground photographs. Code: `dist/club-terrace-site.js`, `dist/college-club-site.js`.

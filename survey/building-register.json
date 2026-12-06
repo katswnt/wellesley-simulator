@@ -9819,7 +9819,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:900"
+      "at":"EXTERIOR-NOTES.md:902"
      }
     ]
    },
@@ -10310,9 +10310,9 @@
       "groundMax":36.65,
       "rise":0.13,
       "wallTop":45.5,
-      "panes":16,
+      "panes":7,
       "windowRows":2,
-      "rowSills":[37.32,40.42],
+      "rowSills":[36.74,40.1],
       "buriedSills":0
      },
      {
@@ -10427,9 +10427,9 @@
     "wallTop":{"median":45.2,"aboveGround":8.66,"low":41.51,"high":45.79,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":44.35},
     "windowRows":3,
-    "lowestSill":36.93,
-    "sillNearestGround":{"level":36.93,"aboveGround":0.42},
-    "panes":78,
+    "lowestSill":36.68,
+    "sillNearestGround":{"level":36.68,"aboveGround":0.03},
+    "panes":69,
     "buriedSills":0,
     "headsAboveWall":1
    },
