@@ -16,10 +16,13 @@ export const cedarGabledApron=[[623.43,297.84],[628.91,293.48],[625.20,288.83],[
 // The Services Building's south apron, from its wall to the drive: the July 2017
 // south-drive panorama (42.2950355,-71.3140076, heading 315) shows asphalt with
 // marked accessible bays up to the storefront and the walk along the wall. The
-// planted bed east of the walk stays ground, and the apron stops just short of
+// July 2017 view from the west (42.2949632,-71.3143082, heading 345) shows a
+// curbed bed of shrubs along the west block's whole south face, about 3.5 m
+// deep, with asphalt from its curb to the drive. That bed and the planted bed
+// east of the walk stay ground, and the apron stops just short of
 // the mapped car park beyond it so the two sheets do not overlap.
-export const servicesSouthApron=[[-717.0,-207.7],[-717.5,-213.7],[-696.4,-218.0],[-695.8,-212.6],
-  [-693.0,-211.6],[-689.9,-213.5],[-688.1,-207.1],[-724.0,-198.9],[-724.5,-203.6]];
+export const servicesSouthApron=[[-716.6,-208.4],[-717.5,-213.7],[-696.4,-218.0],[-695.8,-212.6],
+  [-693.0,-211.6],[-689.9,-213.5],[-688.1,-207.1],[-730.0,-197.4],[-729.3,-202.1],[-716.2,-204.9]];
 // Shafer Hall's service court under its east wing: the September 2012 panorama
 // (42.2952217,-71.3069794, heading 270) shows asphalt from the loading platform
 // to the camera, a stone wall on its north side and the green door at the
