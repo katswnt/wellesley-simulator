@@ -10,8 +10,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 | Building | Storeys recorded / window rows | Eave measured / walls | Buried sills | Ground rise | Assumptions | References | Disagreements |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 6 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders, 1 Street View link | eave, storeys |
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
-| [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 3 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 1 Street View link | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
@@ -31,7 +31,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
-| [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
+| [Stone-Davis Hall](#stone-davis-hall) | — / 6 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
@@ -55,13 +55,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
 | [French House Carriage House](#french-carriage-house) | — / — | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 2 Street View links | — |
-| [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
+| [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
-| [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
+| [French House](#french-house) | — / 3 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Hallowell House](#hallowell-house) | — / 3 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
 | [Lakeside · mapped structure 304](#structure-304) | — / 1 | 3.6 / 3.85 | 0 | 0.19 | 1 | no | — |
 | [Observatory Hill · mapped structure 305](#structure-305) | — / 1 | 3.6 / 3.85 | 0 | 0.7 | 1 | no | — |
@@ -70,7 +70,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.85 | 0 | 1.45 | 1 | no | — |
 | [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | no | — |
 | [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders | — |
-| [Casa Cervantes](#casa-cervantes) | — / 1 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
+| [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
 | [Cedar Lodge](#cedar-lodge) | 2½ / 2 | 5.9 / 5.73 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder | — |
@@ -112,13 +112,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="bates-hall--freeman-hall--mcafee-hall"></a>Footprint 72 (“Bates/Freeman/McAfee (New Dorms)” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6 m. Surveyed roof up to 19.47 m, its rim at 12.77 m. Ground 41.4 to 52.46 m under the outline; the steepest wall (7.57 m) climbs 3 m.
-- **Modelled.** Walls top out at 12.77 m (3.29 to 16.27 m), over 97% of the outline. Eave: surveyed roof rim. 422 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.12 m over it; 0 buried, 2 heads over the wall.
+- **Modelled.** Walls top out at 12.77 m (3.29 to 16.27 m), over 97% of the outline. Eave: surveyed roof rim. 441 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 2 heads over the wall.
 - **Recorded.** Bates Hall: year 1953, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Bates Hall: storeys 4; 1 more stated reading in the register (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Bates Hall: built 1953 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Freeman Hall: year 1953, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). Freeman Hall: storeys 4 (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). Freeman Hall: built 1953 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). McAfee Hall: year 1961, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)). McAfee Hall: storeys 4 (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)). McAfee Hall: built 1961 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)).
 - **Assumed.**
   - Bates Hall: Parapet, pavement joints and fixture sizes of the roof courtyard. Read from the 2025 aerial; slab level is surveyed. Source: 2025 MassGIS aerial; 2021 LiDAR. Code: `dist/bates-courtyard.js`. [Stated](DATA-SOURCES.md#bates-roof-courtyard).
   - Bates Hall: Position of the Persephone statue in the court. Placed from the College grounds photograph; marked approximate in the code. Source: College grounds photograph. Code: `dist/bates-persephone-site.js`, `dist/bates-persephone.js`.
-- **References.** Local: `_floorplans/bates-hall`, `_floorplans/freeman-hall`, `_floorplans/mcafee-hall` (notes only); no comparison sheet; 3 source links in the register.
-- **Disagreements.** walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim).
+- **References.** Local: `_floorplans/bates-hall`, `_floorplans/freeman-hall`, `_floorplans/mcafee-hall` (notes only); no comparison sheet; 3 source links in the register. Street View: [College drive panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2925975,-71.3007653&heading=178&pitch=12).
+- **Disagreements.** walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim); 6 window rows on the fullest wall; the records allow 4 or 4 to 5.
 
 ## Beebe Hall
 
@@ -188,7 +188,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="casa-cervantes"></a>Footprint 81 (“Casa Cervantes” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.5 m. Surveyed roof up to 9.26 m, its rim at 6.46 m. Ground 47.26 to 48.47 m under the outline; the steepest wall (12.15 m) climbs 0.95 m.
-- **Modelled.** Walls top out at 7.3 m (3.66 to 8.16 m), over 100% of the outline. Eave: surveyed roof rim. 16 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.14 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.3 m (3.66 to 8.16 m), over 100% of the outline. Eave: surveyed roof rim. 29 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.14 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/casa-cervantes` (notes only); no comparison sheet; 1 source link in the register.
@@ -336,7 +336,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="dower-orchard"></a>Footprint 70 (“Dower House” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.9 m. Surveyed roof up to 10.96 m, its rim at 5.36 m. Ground 38.65 to 39.75 m under the outline; the steepest wall (12.43 m) climbs 0.66 m.
-- **Modelled.** Walls top out at 5.36 m (4.85 to 8.73 m), over 100% of the outline. Eave: surveyed roof rim. 77 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.86 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.36 m (4.85 to 8.73 m), over 100% of the outline. Eave: surveyed roof rim. 73 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.86 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1862, makers Voelckers, Theodore (MHC inventory WEL.442 (“Barn, The - Recreation and Exercise Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.442)). storeys 4; 2 more stated readings in the register (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.442)). built 1862 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.442)).
 - **Assumed.**
   - Rises of the front stairs; position and size of the arched attic light. Visual estimates from the College ground view, not surveyed grades. Source: College ground view. Code: `dist/dower-porch-site.js`, `dist/residence-exteriors.js`.
@@ -398,7 +398,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="french-house"></a>Footprint 215. Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.1 m. Surveyed roof up to 10.29 m, its rim at 7.39 m. Ground 44.7 to 45.36 m under the outline; the steepest wall (24.77 m) climbs 0.53 m.
-- **Modelled.** Walls top out at 7.39 m (1.93 to 7.89 m), over 100% of the outline. Eave: surveyed roof rim. 24 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.39 m (1.93 to 8.21 m), over 100% of the outline. Eave: surveyed roof rim. 27 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/french-house` (notes only); no comparison sheet; 1 source link in the register. Street View: [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90).
@@ -440,7 +440,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="homestead-instead"></a>Footprint 68 (“Homestead/Instead” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.4 m. Surveyed roof up to 9.85 m, its rim at 6.35 m. Ground 36.72 to 37.74 m under the outline; the steepest wall (19.78 m) climbs 0.75 m.
-- **Modelled.** Walls top out at 7.01 m (4.45 to 8.35 m), over 100% of the outline. Eave: surveyed roof rim. 64 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.01 m (4.45 to 8.35 m), over 100% of the outline. Eave: surveyed roof rim. 67 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1850, makers Newkirk, Eliza J., style Greek Revival (MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). storeys 2½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). built 1850 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)).
 - **Assumed.**
   - Porch dimensions. Modelled estimates. Source: Photographs. Code: `dist/instead-porch-site.js`.
@@ -495,7 +495,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="lake-house"></a>Footprint 50 (“Lake House” on the map). Drawn by `lake-house-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 10.5 m. Surveyed roof up to 13.56 m, its rim at 8.86 m. Ground 38.55 to 44.43 m under the outline; the steepest wall (14.73 m) climbs 4.08 m.
-- **Modelled.** Walls top out at 8.86 m (8.76 to 9.56 m), over 100% of the outline. Eave: surveyed roof rim. 93 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.86 m (8.76 to 9.56 m), over 100% of the outline. Eave: surveyed roof rim. 87 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1913, makers Shepley, Rutan and Coolidge, style Colonial Revival (MHC inventory WEL.478 (“Lake House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.478)). storeys 3½ over a basement (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/lake-house` (notes only); no comparison sheet; 5 source links in the register.
@@ -505,7 +505,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="munger-hall"></a>Footprint 52 (“Munger Hall” on the map). Drawn by `munger-court`, `munger-north-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 16.73 m, its rim at 11.43 m. Ground 41.89 to 46.05 m under the outline; the steepest wall (26.71 m) climbs 3.46 m.
-- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 151 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.12 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 215 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.16 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1933, makers Aldrich, William Truman; Cram, Ralph Adams, style Colonial Revival; Gothic Revival (MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 51, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). built 1933 by the inventory form (MHC Form B (area G, form 51, G. Schuler) (1989-03), p.3 [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)).
 - **Assumed.**
   - Centre gable profile on the north facade and hedge heights. Estimated from photographs. Source: Street View from Central Street. Code: `dist/munger-north-entry.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).
@@ -695,10 +695,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="stone-davis-hall"></a>Footprint 66 (“Stone-Davis Hall” on the map). Drawn by `residence-exteriors`, `stone-davis-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 10.5 m. Surveyed roof up to 16.8 m, its rim at 9.1 m. Ground 43.06 to 46.07 m under the outline; the steepest wall (19.94 m) climbs 2.24 m.
-- **Modelled.** Walls top out at 8.88 m (5.8 to 9.48 m), over 100% of the outline. Eave: surveyed roof rim. 413 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.88 m (5.8 to 9.52 m), over 100% of the outline. Eave: surveyed roof rim. 469 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1928, makers Klauder, Charles Zeller; Shepley, Bulfinch, Richardson and Abbott, style Neo Gothic Revival (MHC inventory WEL.463 (“Stone - Davis Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.463)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/stone-davis` (notes only); no comparison sheet; 13 source links in the register.
+- **References.** Local: `_floorplans/stone-davis` (notes only); no comparison sheet; 13 source links in the register. Street View: [College Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2914762,-71.3030235&heading=180&pitch=8).
 
 ## Weston Terrace · west row
 

@@ -17,6 +17,7 @@ import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
 const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60',
   homestead:'#c3bdb0',dower:'#d9d9cf',casa:'#d6ddc9',french:'#e4dac1',cedar:'#946e53'};
+const freemanEast={from:137.6,to:154.0};
 const cottage=new Set(['homestead','dower','casa','french','cedar']);
 // The French House front door faces Dover Road: on the long north-east wall, this far from the corner where the wing projects.
 export const frenchDoor=2.3;
@@ -177,17 +178,45 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       f.rect(trim,0,f.len,y,y+.010,.026,tone);
     }
     for(const t of [.05,f.len-.05])f.rect(trim,t-.048,t+.048,floor-.13,f.sidingTop-.18,.038,isFrench?'#a59982':'#e1ded0');
-    const n=Math.floor((f.len+.45)/(isFrench?3.7:2.86)),levels=kind==='dower'?3:2,step=kind==='dower'?2.54:2.85;
-    const base=kind==='homestead'?37.43:kind==='dower'?39.41:kind==='french'?44.87:46.50;
+    const n=Math.floor((f.len+.45)/(isFrench?3.7:2.86)),levels=kind==='dower'?3:2,step=kind==='dower'?2.54:kind==='casa'?2.9:2.85;
+    // Casa Cervantes (College photograph, 2017): the porch stands three risers
+    // over the walk and the front gable has one shuttered window upstairs.
+    const base=kind==='homestead'?37.43:kind==='dower'?39.41:kind==='french'?44.87:48.92;
+    // Homestead's two west gables (College photograph, 2017) each show a pair
+    // of shuttered windows upstairs and one attic window, centred on the peak.
+    const peakOf=()=>{let peak=f.len/2;for(let t=.5;t<f.len-.5;t+=.1)if(f.wallTop(t,.1)>f.wallTop(peak,.1))peak=t;return peak;};
+    if(kind==='homestead'&&(i===3||i===7)){
+      const peak=peakOf();
+      const shutters=(t,y,w,h)=>{for(const side of [-1,1]){const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,'#384f46');}};
+      for(const [t,y,w,h] of [[peak-1.4,base+.78+step,.92,1.51],[peak+1.4,base+.78+step,.92,1.51],[peak,base+.78+2*step-.55,.78,1.0]]){
+        if(y+h>f.wallTop(t,w+.5)-.17)continue;
+        shutters(t,y,w,h);glass(f,t,y,w,h,3,{frame:'#e3e2d4',divider:true});
+      }
+    }
+    // Dower's west gable (College photograph, 2017): beside the porch two
+    // windows a floor toward the south corner and one beyond the door, then
+    // a closely paired centre and two outer windows on the top floor.
+    if(kind==='dower'&&i===7){
+      const peak=peakOf(),door=dowerPorch.center;
+      for(const [k,t] of [[0,peak-6.2],[0,peak-2.9],[0,door+2.9],[1,peak-6.2],[1,peak-2.9],[1,door+2.9],
+        [2,peak-3.2],[2,peak-.75],[2,peak+.75],[2,peak+3.2]]){
+        const y=base+.78+k*step;
+        if(y+1.51>f.wallTop(t,1.42)-.17)continue;
+        glass(f,t,y,.92,1.51,3,{frame:'#e3e2d4',divider:true});
+      }
+    }
     for(let j=0;j<n;j++){
-      const t=(j+.5)*f.len/n;
       for(let k=0;k<levels;k++){
+        if(kind==='dower'&&i===7)break;
+        const gable=kind==='casa'&&i===7&&k===1,t=gable?f.len/2:(j+.5)*f.len/n;
+        if(gable&&j)continue;
         // The Dower photo shows two rows below the side eaves. Its upper
         // floor sill sits lower than the former uniform 2.54 m spacing.
         const y=base+.78+k*step-(kind==='dower'&&i===6&&k===1?.53:0),h=isFrench?1.31:1.51,w=isFrench?1.28:.92;
         if(y+h>f.wallTop(t,w+.5)-.17||y+.45<floor)continue;
         if(isFrench&&i===4&&!k&&Math.abs(t-(f.len-frenchDoor))<2.1)continue;
         if(kind==='homestead'&&i===7&&k===0)continue;
+        if(kind==='homestead'&&(i===3||i===7)&&k===1)continue;
         if(kind==='homestead'&&i===insteadWall&&Math.abs(t-(insteadStation-(k?2.46:0)))<1.38)continue;
         if(cover)for(const side of [-1,1]){
           const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,kind==='casa'?'#435b4a':'#384f46');
@@ -207,6 +236,38 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       box(f,t,.78,3.9,1.69,floor+2.36,floor+2.64,'#655740');
       for(const a of [-1,1])box(f,t+a*1.72,1.5,.15,.15,floor-.04,floor+2.42,'#77705d');
       door(f,t,floor+.05,1.37,'#897154');
+    }
+    // French House attic lights: the 2025 Dover Road panorama shows two small
+    // diamond-paned windows high in the east cross gable, and the College's
+    // 2017 drive photograph one under the peak of the big north gable. They
+    // sit on the surveyed peak, which is lower than the photographed one.
+    if(isFrench&&(i===0||i===4)){
+      const peak=peakOf(),lights=i===0?[[peak-.7,50.7,.56,.62],[peak+.7,50.7,.56,.62]]:[[peak+.4,51.3,1.0,1.1]];
+      for(const [t,y,w,h] of lights){
+        if(y+h>f.wallTop(t,w+.5)-.17)continue;
+        glass(f,t,y,w,h,i===0?1:2,{frame:'#595448',pane:'#5f6d6c'});
+        // Lead cames run corner to corner across the small diamond-paned lights.
+        if(i===0)for(const [y0,y1] of [[y,y+h],[y+h,y]]){
+          const a=f.pt(t-w/2,y0,.125),b=f.pt(t+w/2,y1,.125);
+          trim.quad(a,b,[b[0],b[1]+.03,b[2]],[a[0],a[1]+.03,a[2]],'#595448');
+        }
+      }
+    }
+    // The drive photograph shows a dormer with paired lights on the north
+    // wing's roof, between the porch and the round stair bay.
+    if(isFrench&&i===4){
+      // The wing roof climbs about 1 m a metre behind the wall head (survey section).
+      const t=13.8,w=2.4,lo=Math.max(...[-1,0,1].map(k=>f.wallTop(t+k,.1)))-.05,hi=lo+1.6,back=2.0,roofHi=hi+.3,tone='#e4dac1',roof='#6b6054';
+      const P=(x,y,d)=>f.pt(x,y,-d);
+      const both=(a,b,c,d,col)=>{trim.quad(a,b,c,d,col);trim.quad(d,c,b,a,col);};
+      both(P(t-w/2,lo,.3),P(t+w/2,lo,.3),P(t+w/2,hi,.3),P(t-w/2,hi,.3),tone);
+      for(const x of [t-w/2,t+w/2]){
+        trim.tri(P(x,lo,.3),P(x,hi,.3),P(x,hi,back),tone);trim.tri(P(x,hi,back),P(x,hi,.3),P(x,lo,.3),tone);
+      }
+      both(P(t-w/2-.12,hi+.04,.12),P(t+w/2+.12,hi+.04,.12),P(t+w/2+.12,roofHi,back+.4),P(t-w/2-.12,roofHi,back+.4),roof);
+      const front={pt:(x,y,d=0)=>f.pt(x,y,d-.3),rect:(batch,l,r,a,b,d,c)=>f.rect(batch,l,r,a,b,d-.3,c)};
+      front.rect(trim,t-w/2-.12,t+w/2+.12,hi-.06,hi+.06,.14,'#595448');
+      glass(front,t,lo+.32,1.7,.98,4,{frame:'#595448',pane:'#5f6d6c'});
     }
     if(kind==='homestead'&&i===insteadWall)insteadEntry(f);
     if(kind==='homestead'&&i===7)insteadSunroom(f,floor);
@@ -338,17 +399,42 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       f.rect(trim,0,f.len,top-.46,top-.23,.12,'#b7afa0');return;
     }
     if(f.evenEaves)f.rect(trim,0,f.len,top-.13,top+.015,.075,'#635e51');
+    // College photographs of 20 October 2017: four brick storeys of about
+    // 2.6 m stand on a taller ground storey of fieldstone and glass. Freeman
+    // and Bates have tall three-light sash, McAfee (1961) low two-light sash.
+    const east=i>=30&&i<=50,base=east?47.0:43.07,band=east?49.8:46.5;
+    const sill=k=>band+(east?1.6:1.7)+(k-1)*2.6,h=east?1.2:1.62;
+    const tower=i===22||i===23||i===24;
+    if(!tower&&!east){
+      f.rect(trim,0,f.len,floor-.6,band-.12,.05,'#8f877a');
+      f.rect(trim,0,f.len,band-.12,band+.1,.07,'#d3cec1');
+    }
+    if(tower){
+      // Bates's east stair block: a column of stair lights between the
+      // floors on its south face and one low ribbon on each floor of its
+      // east face, the lowest about 2 m over the lawn.
+      const lights=(t,y,w,hh,n)=>glass(f,t,y,w,hh,n,{frame:'#deded0',pane:'#6a8791'});
+      if(i===22){
+        for(let k=0;k<6;k++)lights(2.0,band-1.1+k*2.6,1.35,.95,2);
+        lights(2.0,band+13.25,2.3,1.1,4);
+      }
+      if(i===23)for(let k=0;k<5;k++)lights(5.6,band+.1+k*2.6,3.2,.55,4);
+      return;
+    }
     if(f.len<9)return;
-    const east=i>=30&&i<=50,base=east?47.0:43.07,step=east?3.12:3.10;
-    const n=Math.max(1,Math.floor((f.len+.25)/3.94));
+    // Bates's east front: a blank bay at the south corner, then six bays.
+    const stations=i===21?Array.from({length:6},(_,j)=>(1.16+j)*f.len/6.66):null;
+    const n=stations?6:Math.max(1,Math.floor((f.len+.25)/3.94));
+    if(i===21)glass(f,stations[0]/2,band-.7,stations[0]-1.6,.58,4,{frame:'#deded0',pane:'#6a8791'});
     for(let j=0;j<n;j++){
-      const t=(j+.5)*f.len/n;
+      const t=stations?stations[j]:(j+.5)*f.len/n,bay=stations?4.74:f.len/n;
       for(let k=0;k<5;k++){
-        const y=base+.88+k*step;
-        if(y+.46<floor||y+1.16>f.wallTop(t,2.68)-.24)continue;
-        if(k===0&&f.len>18){
-          glass(f,t,y-.52,Math.min(f.len/n-.16,3.66),1.9,3,{pane:'#73867e'});
-        }else glass(f,t,y,Math.min(f.len/n-.38,2.64),1.09,3,{frame:'#deded0',pane:j%5?'#6a8791':'#82979d'});
+        const y=k?sill(k):base+.35,hh=k?h:band-.15-y;
+        if(y+hh-.4<floor||y+hh>f.wallTop(t,2.68)-.24)continue;
+        if(k===0&&(f.len>18||east)){
+          glass(f,t,y,Math.min(bay-.16,3.66),hh,3,{pane:'#73867e'});
+        }else if(k===0)glass(f,t,band-.7,Math.min(bay-.38,2.64),.58,3,{frame:'#deded0',pane:'#6a8791'});
+        else glass(f,t,y,Math.min(bay-.38,2.64),h,3,{frame:'#deded0',pane:j%5?'#6a8791':'#82979d'});
       }
     }
     if(i===5||i===15||i===49){
@@ -373,16 +459,24 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
   function hall(f,i,kind,floor,top){
     if(f.len<1.6)return;
     const lake=kind==='lake',munger=kind==='munger',mungerNorth=munger&&i===mungerNorthEdge;
-    const step=lake?2.98:munger?3.28:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?4.45:4.72)));
+    // Munger (1933): the masonry and court photographs show three storeys of
+    // sash about 2.9 m apart over the court and Central Street, with bays near
+    // 3.7 m; the wings add a cut-stone storey below where the lawn falls south.
+    const step=lake?2.98:munger?2.9:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?3.7:4.72)));
     const westLake=lake&&i===lakeHouseEntry.wall,eastLake=lake&&i===lakeHouseEastWall;
-    const base=lake?40.35:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
-    for(let j=0;j<n;j++){
-      const t=(j+.5)*f.len/n;
-      for(let k=0;k<5;k++){
-        const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.68:2.06;
+    const base=lake?40.35:munger?43.29:44.05,portal=kind==='stoneDavis'&&i===2,stoneDavisRoad=kind==='stoneDavis'&&[1,3,4,5].includes(i),tDoor=f.len*(5.13/11.2);
+    // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
+    const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
+      .filter(t=>t>1&&t<f.len-1)
+      // Lake House's north end (Commons, 2006): two windows a row, the east third blank brick.
+      :lake&&i===0?[2.05,8.5]:Array.from({length:n},(_,j)=>(j+.5)*f.len/n);
+    if(munger&&top>floor+2)f.rect(trim,0,f.len,floor-.6,Math.min(45.75,top-1),.035,'#bdb7a8');
+    for(const t of stations){
+      for(let k=0;k<(munger?4:5);k++){
+        const y=base+.51+k*step,h=lake&&k===0?2.19:munger?1.55:2.06;
         if(y+h>f.wallTop(t,lake||munger?1.3:2.24)-.34||y+.55<floor)continue;
         if(portal&&Math.abs(t-tDoor)<3.85)continue;
-        if(mungerNorth&&(k>=3||Math.abs(t-mungerNorthStation)<mungerNorthGableHalf+.55))continue;
+        if(mungerNorth&&Math.abs(t-mungerNorthStation)<mungerNorthGableHalf+.55)continue;
         if(westLake&&k<=1&&Math.abs(t-lakeHouseEntry.center)<1.79)continue;
         if(eastLake&&Math.abs(t-lakeHouseEastStation-1.10)<4.86&&k>=1)continue;
         // On the rising drive, the east facade's first visible row is k=1.
@@ -395,6 +489,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         if(lake&&k===0)sash(gothicWindows,1.52,.11);
         else if(eastLake&&k===1)sash(roundWindows,1.18,.11);
         else if(munger||lake)sash(plainWindows,munger?1.25:1.08,.072);
+        // College Road panorama (July 2017): either side of the entrance the
+        // road front has groups of five narrow leaded lights, not broad sash.
+        else if(stoneDavisRoad)stoneDavisWindow(f,t,y+.3,Math.min(f.len/n-.30,2.4),1.55,5);
         else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }
     }
@@ -439,7 +536,12 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         const c=tDoor+j*.275;
         f.rect(trim,c-.11,c+.11,y+2.08,y+2.25,.229,'#8b9589');
       }
-      for(const y of [46.97,49.38,51.79])stoneDavisWindow(f,tDoor,y,5.16,1.50,5);
+      // Street View from College Road (July 2017): over the door a tall
+      // mullioned stair light, three rows of paired three-light windows and a
+      // four-light window in the brick gable the surveyed rim already draws.
+      stoneDavisWindow(f,tDoor,46.3,2.1,1.7,4);
+      for(const y of [49.3,51.3,53.3])stoneDavisWindow(f,tDoor,y,2.7,1.15,6);
+      stoneDavisWindow(f,tDoor,55.4,2.0,1.3,4);
     }
     if(mungerNorth){
       addMungerNorthDoor(trim,hAt);
@@ -460,7 +562,25 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
     const mcafee=b===geo.buildings[72];
     addSurveyWalls(isCottage?trim:bricks,trim,kind==='munger'?mungerNorthWallSurvey(survey):survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);
-    addSurveyRoof(roofs,survey,kind==='cedar'?'#806f61':kind==='french'?'#6b6054':kind==='east'?'#6f7066':'#6d7373');
+    const roofColor=kind==='cedar'?'#806f61':kind==='french'?'#6b6054':kind==='east'?'#6f7066':'#6d7373';
+    if(kind==='east'){
+      // Freeman's east wall over the Bates dining pavilion: the laser mesh
+      // slants it across 2.5 m. Only there is it stood upright, so it can
+      // carry the windows the College photograph shows above the pavilion.
+      const inside=k=>[0,1,2].every(j=>{const v=survey.t[k+j]*3,x=survey.v[v]/10,z=survey.v[v+2]/10;return x>386&&x<394&&z>freemanEast.from&&z<freemanEast.to;});
+      const split=[[],[]];
+      for(let k=0;k<survey.t.length;k+=3)split[inside(k)?1:0].push(survey.t[k],survey.t[k+1],survey.t[k+2]);
+      addSurveyRoof(roofs,{...survey,t:split[0]},roofColor);
+      // A face left steep after the step stays with the roof, so every surveyed roof triangle is still drawn there.
+      const wall={tri:(a,b,c)=>roofs.tri(a,b,c,roofColor),quad:(...q)=>bricks.quad(...q)};
+      addSurveyRoof(roofs,{...survey,t:split[1]},roofColor,{wall,color:color.east});
+      // A plane face over the ragged step, with the brick rows that clear the pavilion roof.
+      const f=face([[389.5,freemanEast.from],[390.05,153.8]],0,1),lo=47.4,hi=58.55;
+      bricks.quad(f.pt(0,lo),f.pt(f.len,lo),f.pt(f.len,hi),f.pt(0,hi),color.east,
+        [[0,lo/3.5],[f.len/3.5,lo/3.5],[f.len/3.5,hi/3.5],[0,hi/3.5]]);
+      for(const t of [2.0,5.9,9.8,13.7])for(const y of [50.8,53.4,56.0])
+        glass(f,t,y,2.64,1.62,3,{frame:'#deded0',pane:'#6a8791'});
+    }else addSurveyRoof(roofs,survey,roofColor);
     if(mcafee){
       // The measured roof stays in place. Its court wall becomes a sheltered
       // walk on the pale, narrow piers seen in the College photograph.
