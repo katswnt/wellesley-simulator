@@ -94,7 +94,6 @@ const sinceSurvey={
   'cheever-house':[[2,36,'one ray now stops 0.51 m short of the veranda roof, 1 cm over the limit']],
   'founders-hall+green-hall':[[3,28,walked]],
   'weaver-house':[[3,19,walked]],
-  'shafer-hall':[[3,3,'the column of sash drawn astride the south-west corner, older than the swap']],
   'keohane-sports-center':[[3,16,walked]],
   'science-modulars':[[3,32,walked]],
   'ridgeway-apartments':[[3,25,walked]],
