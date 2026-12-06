@@ -6,6 +6,10 @@ import {studyHeight,studyPavingPlan,studyTreadPlan} from './child-study-entry-si
 import {createHayAmphitheater,hayEastWalk,haySeatTrace,hayStairTrace,hayTerraceTrace,hayTreeBeds} from './hay-amphitheater-site.js';
 import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
+import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
+import {cheeverPorchColumns} from './cheever-porch-site.js';
+import {westLodgeBayBlock} from './west-lodge-site.js';
+import {davisServiceHeight,davisServiceBarrier,davisServiceMap,davisServiceTreads,davisServiceRails} from './davis-service-landing-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
 import {smoothAlumnaeValley} from './alumnae-valley.js';
 import {gradeTowerBankTrails} from './tower-court-bank.js';
@@ -139,7 +143,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,cheeverPorchColumns,westLodgeBayBlock,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
@@ -186,6 +190,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const insteadRailLines=insteadRails.map(points=>makePath(points,false));
   const dowerEntry=dowerPorchMap.map(poly=>feature({poly}));
   const dowerTreads=dowerPorchTreads.map(points=>makePath(points,false));
+  const davisService=davisServiceMap.map(poly=>feature({poly}));
+  const davisServiceLines=davisServiceTreads.map(points=>makePath(points,false)),davisServiceRailLines=davisServiceRails.map(points=>makePath(points,false));
   const batesDeck=feature({poly:batesCourtyard});
   const batesPaving=feature({poly:batesCourtyardApproach});
   const batesServiceRoof=feature({poly:batesKitchenProjection});
@@ -268,7 +274,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const instead=createInsteadPorch(terrain),whitinWest=createWhitinWestEntry(terrain),simpson=createSimpsonPorch(terrain);
   const hay=createHayAmphitheater(terrain),harris=createHarrisStair(terrain),westStair=createFoundersWestStair(terrain);
   const beebeRoad=createBeebeRoadSite(terrain);
-  const stairFloor=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
+  const stairFloor=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??davisServiceHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -305,7 +311,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   function openAt(px,pz,feet=-Infinity){
     if(childrensCenterPierBarrier(px,pz,.3)||feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||onSlaterColumn(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet)||lakeHouseEastGuard(px,pz,feet)||instead.guard(px,pz,feet)||simpson.guard(px,pz,feet)||beebeRoad.guard(px,pz,feet)||whitinWest.guard(px,pz,feet))return false;
     if(wangNorthGuard(px,pz)||wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!davisServiceBarrier(px,pz,feet,terrain)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
       !((shape.name==='Harambee House'||shape.name==='Shakespeare')&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
@@ -646,6 +652,13 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       for(const a of dowerEntry)ctx.fill(a.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.16;
       for(const line of dowerTreads)ctx.stroke(line);
+    }
+    if(davisService.some(visible)){
+      ctx.fillStyle=p.road;
+      for(const a of davisService)ctx.fill(a.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.14;
+      for(const line of davisServiceLines)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;for(const line of davisServiceRailLines)ctx.stroke(line);
     }
     if(visible(pendletonStair)){
       ctx.fillStyle=p.road;ctx.fill(pendletonStair.path);

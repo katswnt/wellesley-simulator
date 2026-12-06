@@ -36,3 +36,8 @@ export function davisServicePaving(x,z){
   const [t,d]=local(x,z);
   return d>=-.05&&d<=depth+.05&&t>=foot-.05&&t<=to+.05;
 }
+// The map draws the landing and flight as paving with a line at each riser.
+const rect=(l,r,p,q)=>[davisServicePoint(l,p),davisServicePoint(r,p),davisServicePoint(r,q),davisServicePoint(l,q)];
+export const davisServiceMap=[rect(foot,to,0,depth)];
+export const davisServiceTreads=Array.from({length:risers},(_,k)=>[davisServicePoint(foot+k*run,0),davisServicePoint(foot+k*run,depth)]);
+export const davisServiceRails=[[davisServicePoint(foot+.15,depth-.06),davisServicePoint(to-.06,depth-.06),davisServicePoint(to-.06,.08)]];
