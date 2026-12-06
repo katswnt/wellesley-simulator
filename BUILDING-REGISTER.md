@@ -34,7 +34,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 3 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
-| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder | — |
+| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 1 Street View link | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
@@ -479,14 +479,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Riser counts and material colours of the covered stair flights. The gallery canopy hides the stair from the survey. Source: 2021 LiDAR landings; Rudolph’s drawings; College photographs. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Span and soffit of the bridge between the two wings. Fitted to the two modelled facing walls. Source: Rudolph’s drawings; photographs. Code: `dist/jewett-arts.js`.
-- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register.
+- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t).
 
 ## Keohane Sports Center
 
 <a id="keohane-sports-center"></a>Footprint 53 (“Keohane Sports Center” on the map). Drawn by `campus-buildings`, `keohane-court`, `keohane-door`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.2 m. Surveyed roof up to 19.52 m, its rim at 10.27 m. Ground 45.34 to 49.3 m under the outline; the steepest wall (33.85 m) climbs 2.8 m.
-- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 239 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 164 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1938, makers Aldrich, William Truman; Pfeiffer, Hardy Holzman; Schweinfurth, Julius Adolphe (MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.481)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register.

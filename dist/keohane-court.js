@@ -98,6 +98,15 @@ function furnishBridge(batch,zone,endFaces,ground){
 }
 
 const floors=new WeakMap();
+// Street View shows the 1985 recladding without windows on the long south
+// front (August 2020, two louvred gables, pent roofs and one central door),
+// the west gable (July 2017), the north side along Central Street (2023,
+// November 2024) and the old brick east gable (September 2012). Their walls
+// draw no generic window grid. Faces inside the court and the other east
+// faces are hidden by trees or not covered, and keep theirs; one of them
+// (the west-facing court wall) has a large red-framed window in a 2012 view.
+export const keohaneBlindWalls=new Set([4,19,20,21,22]);
+
 export function createKeohaneFloor(ground,court){
   if(!court)return {height:()=>null};
   const cached=floors.get(ground);
