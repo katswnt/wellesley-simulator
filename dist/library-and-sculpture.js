@@ -625,12 +625,14 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
       g.block(0,n,high-.22,high,.045,.13,sill);
       // The south faces have small square lights clustered toward the
       // historic range. The northwest approach sees the plain stone return.
+      // From the south-east (September 2012) the east wing's lights alternate
+      // narrow slots and squares, a slot at each end of every row.
       if(i===1||i===5){
         const start=i===1?6.8:1.5;
         for(let row=0;row<3;row++)for(let col=0;col<5;col++){
-          const t=start+col*2.18,h=high-3.05-row*3.05;
-          g.panel(t,t+.68,h,h+.84,.065,'#50605d');
-          g.block(t-.025,t+.71,h-.06,h,.045,.12,sill);
+          const half=i===5&&col%2===0?.15:.34,t=start+col*2.18+.34-half,h=high-3.05-row*3.05;
+          g.panel(t,t+2*half,h,h+.84,.065,'#50605d');
+          g.block(t-.025,t+2*half+.03,h-.06,h,.045,.12,sill);
         }
       }
       continue;
@@ -641,7 +643,12 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
       const lowerTop=Math.min(y+5.1,high-3.4),upperTop=Math.min(high-.96,y+9.93);
       glazed(g,x,1.63,y+.81,lowerTop-y-.81,false,2);
       if(upperTop>lowerTop+1.12)glazed(g,x,1.53,Math.max(lowerTop+.0,upperTop-2.18),Math.min(upperTop-lowerTop,2.18),false,2);
-      if((i===3||i===4)&&y-1.90>floor+.25)glazed(g,x,1.58,y-2.70,1.72,false,2);
+      // The bottom row runs round both returns of the 1910 block: the south-west
+      // view (July 2017) shows it on the west return too, not vents.
+      if((i===2||i===3||i===4)&&y-1.90>floor+.25){
+        const lo=y-2.70,hi=lo+1.72,seat=seatedSill(raw,lo,hi,g.point(x-.79,lo,.133),g.point(x+.79,lo,.133));
+        if(seat!==null)glazed(g,x,1.58,seat,hi-seat,false,2);
+      }
       else if(y-.61>floor+.4)g.panel(x-.53,x+.53,y-1.17,y-.66,.065,'#656965');
     }
     g.block(0,n,high-.33,high-.17,.01,.23,sill);

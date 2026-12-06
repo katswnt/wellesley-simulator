@@ -5650,9 +5650,9 @@
       "groundMax":36.12,
       "rise":0.77,
       "wallTop":48.3,
-      "panes":6,
-      "windowRows":2,
-      "rowSills":[42.43,46.31],
+      "panes":9,
+      "windowRows":3,
+      "rowSills":[37.61,42.43,46.31],
       "buriedSills":0
      },
      {
@@ -5758,7 +5758,7 @@
     "windowRows":4,
     "lowestSill":37.09,
     "sillNearestGround":{"level":37.63,"aboveGround":0.15},
-    "panes":138,
+    "panes":141,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5883,6 +5883,16 @@
      ]
     },
     "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2911447,-71.3060443,3a,60y,323h,102t",
+      "label":"South-east panorama",
+      "at":"EXTERIOR-NOTES.md:886"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2910991,-71.3068737,3a,60y,39h,102t",
+      "label":"south-west panorama",
+      "at":"EXTERIOR-NOTES.md:886"
+     },
      {
       "url":"https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t",
       "label":"West end panorama",

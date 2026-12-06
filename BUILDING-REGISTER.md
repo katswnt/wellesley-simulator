@@ -14,7 +14,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 3 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 1 Street View link | eave |
-| [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
+| [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 2 Street View links | eave |
@@ -269,11 +269,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="clapp-library"></a>Footprint 57 (“Clapp Library” on the map). Drawn by `library-and-sculpture`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 12.1 m. Surveyed roof up to 14.54 m, its rim at 13.64 m. Ground 33.7 to 38.49 m under the outline; the steepest wall (43.27 m) climbs 2.48 m.
-- **Modelled.** Walls top out at 14.54 m (12.94 to 14.59 m), over 100% of the outline. Eave: surveyed roof rim. 138 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 14.54 m (12.94 to 14.59 m), over 100% of the outline. Eave: surveyed roof rim. 141 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1909, makers Bishop, J. W. Company; Longman, Evelyn Beatrice; Platt, Charles Adams; Shepley, Bulfinch, Richardson and Abbott; Shepley, Rutan and Coolidge; Whitfield, Henry D., style Renaissance Revival (MHC inventory WEL.437 (“Wellesley College Library”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)). storeys 2; 2 more stated readings in the register (MHC Form B (area G), photo (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)). built 1909 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.437)).
 - **Assumed.**
   - Window spacings and the details hidden by trees. Trees block the photographs. Source: Commons photographs. Code: `dist/library-and-sculpture.js`. [Stated](DATA-SOURCES.md#clapp-library-and-outdoor-art).
-- **References.** Local: `_floorplans/clapp-library`, `_floorplans/margaret-clapp-library-cafe`, `_public-domain/clapp-library`, `clapp-library` (1 College, 2 Library of Congress, 9 Street View, 8 Wikimedia Commons); comparison sheet `sheets/clapp-library.jpg`; 24 source links in the register. Street View: [West end panorama](https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t).
+- **References.** Local: `_floorplans/clapp-library`, `_floorplans/margaret-clapp-library-cafe`, `_public-domain/clapp-library`, `clapp-library` (1 College, 2 Library of Congress, 9 Street View, 8 Wikimedia Commons); comparison sheet `sheets/clapp-library.jpg`; 24 source links in the register. Street View: [South-east panorama](https://www.google.com/maps/@42.2911447,-71.3060443,3a,60y,323h,102t) · [south-west panorama](https://www.google.com/maps/@42.2910991,-71.3068737,3a,60y,39h,102t) · [West end panorama](https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t).
 - **Disagreements.** walls top out 2.4 m over the LiDAR eave (14.54 m against 12.1 m over the ground; the surveyed roof rim is at 13.64 m).
 
 ## Wellesley College Club
