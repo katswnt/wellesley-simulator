@@ -552,7 +552,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="physical-plant"></a>Footprint 45 (“Physical Plant” on the map). Drawn by `campus-public-facades`, `physical-plant-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.7 m. Surveyed roof up to 34.44 m, its rim at 6.54 m. Ground 34.22 to 41.01 m under the outline; the steepest wall (35.61 m) climbs 4.9 m.
-- **Modelled.** Walls top out at 6.44 m (4.74 to 6.64 m), over 92% of the outline. Eave: surveyed roof rim. 80 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.14 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.44 m (4.74 to 6.64 m), over 92% of the outline. Eave: surveyed roof rim. 62 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.14 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1903 (MHC inventory WEL.479 (“Power House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.479)). storeys 2; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Equipment heights and present-day fixtures. Read from a 2017 ground view and the 2025 aerial. Source: Street View (July 2017); 2025 aerial. Code: `dist/physical-plant-exterior.js`. [Stated](EXTERIOR-NOTES.md#december-3-service-courts-and-college-club-bridge).

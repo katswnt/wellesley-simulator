@@ -728,7 +728,6 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const slots=kind==='music'&&i===0?billingsFront.map(([u,j])=>[u*len,j]):
         Array.from({length:count*levels},(_,k)=>[(Math.floor(k/levels)+.5)*len/count,k%levels]);
       for(const [x,j] of slots){
-        if(kind==='plant'&&i===3&&x<14)continue;
         if(kind==='music'&&i===7&&j===0&&Math.abs(x-schneiderEntryStation)<2.95)continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
