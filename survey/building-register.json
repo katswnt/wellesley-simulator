@@ -3190,7 +3190,18 @@
       "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60",
+      "label":"North drive panorama",
+      "at":"EXTERIOR-NOTES.md:860"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
+      "label":"loading dock panorama",
+      "at":"EXTERIOR-NOTES.md:860"
+     }
+    ]
    },
    "disagreements":[]
   },
@@ -6654,7 +6665,7 @@
       "wallTop":53.42,
       "panes":24,
       "windowRows":2,
-      "rowSills":[49.55,53.59],
+      "rowSills":[51,53.59],
       "buriedSills":0
      },
      {
