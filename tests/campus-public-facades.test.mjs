@@ -16,7 +16,7 @@ import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPost
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
 import {facultyExteriorReview} from '../tools/faculty-exterior-review.mjs';
-import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
+import {createFacultyHouseExteriors,cheeverSurvey,cheeverWingEave,hallowellSurvey,hallowellGable,hallowellGableHeight} from '../dist/faculty-house-exteriors.js';
 import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
@@ -185,6 +185,30 @@ test('verified address points stay inside the correct faculty destination and su
     else {assert.equal(review.id,'west-lodge');assert.ok(batches.roofs.pos.length>=36);}
     assert.ok(batches.trim.pos.length>120&&batches.trim.pos.every(Number.isFinite));
   }
+});
+
+test('Cheever’s north wing has a wall under its north end, at the wing’s own eave',()=>{
+  const survey=geo.buildings[16].roofSurvey,clamped=cheeverSurvey(survey),eaves=surveyEaves(clamped);
+  // The north end (edge 23) and east end (edge 24) of the wing stand at the eave of its long side.
+  for(const [x,z] of [[185,1025.5],[189.5,1027],[194,1028.4],[195,1031],[194,1034]])
+    assert.equal(+eaves(x,z,0).toFixed(1),cheeverWingEave,`${x},${z}`);
+  // Only heights change, and only upward away from the two end walls.
+  assert.equal(clamped.v.length,survey.v.length);assert.equal(clamped.t,survey.t);
+  for(let i=0;i<survey.v.length;i++)if(i%3!==1)assert.equal(clamped.v[i],survey.v[i]);
+  assert.notEqual(survey.v,clamped.v,'the shared survey is not changed');
+});
+
+test('Hallowell’s north-east end is one gable to the main ridge',()=>{
+  const survey=geo.buildings[181].roofSurvey,clamped=hallowellSurvey(survey),eaves=surveyEaves(clamped);
+  const {from,to,ridgeAt,ridge}=hallowellGable,len=Math.hypot(to[0]-from[0],to[1]-from[1]);
+  const at=t=>[from[0]+(to[0]-from[0])*t/len,from[1]+(to[1]-from[1])*t/len];
+  // The wall top along the end rises to one peak and falls once: no second peak.
+  const tops=[...Array(11)].map((_,k)=>eaves(...at(len*k/10),0));
+  const peak=tops.indexOf(Math.max(...tops));
+  for(let k=1;k<tops.length;k++)assert.ok(k<=peak?tops[k]>=tops[k-1]-.05:tops[k]<=tops[k-1]+.05,`${k}: ${tops.join(' ')}`);
+  assert.ok(Math.abs(Math.max(...tops)-ridge)<.35&&Math.abs(len*peak/10-ridgeAt)<1.1);
+  assert.equal(+hallowellGableHeight(ridgeAt).toFixed(2),ridge);
+  for(let i=0;i<survey.v.length;i++)if(i%3!==1)assert.equal(clamped.v[i],survey.v[i]);
 });
 
 test('Alumnae Hall’s front pediment matches the College lawn photograph in arcade-bay units',()=>{

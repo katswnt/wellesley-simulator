@@ -1553,13 +1553,13 @@
       "groundMin":43.71,
       "groundMax":44.18,
       "rise":0.47,
-      "wallTop":52.22,
+      "wallTop":51.98,
       "panes":3,
       "windowRows":2,
       "rowSills":[45.66,49.4],
       "buriedSills":0
      },
-     {"ring":0,"edge":2,"length":1.42,"groundMin":44.2,"groundMax":44.23,"rise":0.03,"wallTop":53.69},
+     {"ring":0,"edge":2,"length":1.42,"groundMin":44.2,"groundMax":44.23,"rise":0.03,"wallTop":52.5},
      {
       "ring":0,
       "edge":3,
@@ -1716,7 +1716,7 @@
    "modelled":{
     "drawnBy":["faculty-east-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":52.2,"aboveGround":8.02,"low":50.29,"high":52.95,"coverage":1},
+    "wallTop":{"median":52.2,"aboveGround":8.02,"low":50.29,"high":52.89,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.2},
     "windowRows":2,
     "lowestSill":45.55,
@@ -1878,235 +1878,6 @@
    "assumptions":[],
    "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
    "disagreements":[]
-  },
-  {
-   "key":"cheever-house",
-   "ids":["cheever-house"],
-   "footprint":16,
-   "names":["Cheever House"],
-   "outline":null,
-   "measured":{
-    "eave":{
-     "aboveGround":9.4,
-     "level":54.51,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":59.2,"rimMedian":51.1},
-    "ground":{"lowest":45.02,"highest":45.43,"meanAtCorners":45.11},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":18.98,
-      "groundMin":45.1,
-      "groundMax":45.16,
-      "rise":0.06,
-      "wallTop":56.3,
-      "panes":18,
-      "windowRows":3,
-      "rowSills":[45.87,48.97,52.07],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":4.21,
-      "groundMin":45.08,
-      "groundMax":45.13,
-      "rise":0.04,
-      "wallTop":57.07,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[45.81,48.91,52.01],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":2,
-      "length":2.31,
-      "groundMin":45.09,
-      "groundMax":45.09,
-      "rise":0.01,
-      "wallTop":57.02,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[45.77,48.87,52.09],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":3,"length":0.51,"groundMin":45.09,"groundMax":45.09,"rise":0},
-     {"ring":0,"edge":4,"length":0.67,"groundMin":45.08,"groundMax":45.09,"rise":0.01},
-     {"ring":0,"edge":5,"length":0.78,"groundMin":45.07,"groundMax":45.08,"rise":0.01},
-     {"ring":0,"edge":6,"length":0.86,"groundMin":45.05,"groundMax":45.07,"rise":0.01},
-     {"ring":0,"edge":7,"length":0.85,"groundMin":45.05,"groundMax":45.06,"rise":0.01,"wallTop":48.46},
-     {"ring":0,"edge":8,"length":0.81,"groundMin":45.06,"groundMax":45.06,"rise":0},
-     {"ring":0,"edge":9,"length":0.9,"groundMin":45.04,"groundMax":45.05,"rise":0.01,"wallTop":48.45},
-     {"ring":0,"edge":10,"length":0.85,"groundMin":45.03,"groundMax":45.04,"rise":0},
-     {"ring":0,"edge":11,"length":0.81,"groundMin":45.03,"groundMax":45.03,"rise":0,"wallTop":48.43},
-     {"ring":0,"edge":12,"length":0.78,"groundMin":45.02,"groundMax":45.02,"rise":0},
-     {"ring":0,"edge":13,"length":0.86,"groundMin":45.02,"groundMax":45.02,"rise":0,"wallTop":48.42},
-     {"ring":0,"edge":14,"length":0.85,"groundMin":45.02,"groundMax":45.02,"rise":0},
-     {"ring":0,"edge":15,"length":0.82,"groundMin":45.03,"groundMax":45.05,"rise":0.02,"wallTop":48.44},
-     {"ring":0,"edge":16,"length":0.91,"groundMin":45.08,"groundMax":45.12,"rise":0.04},
-     {"ring":0,"edge":17,"length":0.63,"groundMin":45.13,"groundMax":45.15,"rise":0.02},
-     {
-      "ring":0,
-      "edge":18,
-      "length":2.31,
-      "groundMin":45.09,
-      "groundMax":45.15,
-      "rise":0.06,
-      "wallTop":56.27,
-      "panes":6,
-      "windowRows":3,
-      "rowSills":[45.77,48.87,52.09],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":19,
-      "length":3.79,
-      "groundMin":45.09,
-      "groundMax":45.16,
-      "rise":0.08,
-      "wallTop":56.33,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[45.83,48.93,52.03],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":20,
-      "length":18.88,
-      "groundMin":45.18,
-      "groundMax":45.36,
-      "rise":0.18,
-      "wallTop":55.4,
-      "panes":19,
-      "windowRows":4,
-      "rowSills":[46.3,49.37,53.22,55.2],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":21,
-      "length":2.94,
-      "groundMin":45.27,
-      "groundMax":45.4,
-      "rise":0.12,
-      "wallTop":53.1,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[46.08,49.18],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":22,
-      "length":17.65,
-      "groundMin":45.1,
-      "groundMax":45.43,
-      "rise":0.33,
-      "wallTop":50.9,
-      "panes":9,
-      "windowRows":2,
-      "rowSills":[45.87,48.97],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":23,"length":12.9,"groundMin":45.08,"groundMax":45.26,"rise":0.19,"wallTop":45.1},
-     {
-      "ring":0,
-      "edge":24,
-      "length":7.87,
-      "groundMin":45.08,
-      "groundMax":45.31,
-      "rise":0.22,
-      "wallTop":52.36,
-      "panes":4,
-      "windowRows":3,
-      "rowSills":[45.9,49,52.1],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":25,"length":1.36,"groundMin":45.13,"groundMax":45.15,"rise":0.02,"wallTop":54.49},
-     {
-      "ring":0,
-      "edge":26,
-      "length":9.77,
-      "groundMin":45.15,
-      "groundMax":45.18,
-      "rise":0.03,
-      "wallTop":51.9,
-      "panes":6,
-      "windowRows":2,
-      "rowSills":[45.88,48.98],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":27,"length":1.99,"groundMin":45.16,"groundMax":45.18,"rise":0.02,"wallTop":54.11}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["campus-house-exteriors","faculty-house-exteriors","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":53.74,"aboveGround":8.63,"low":45.1,"high":56.3,"coverage":0.91},
-    "eave":{"from":"surveyed roof rim","level":51.1},
-    "windowRows":4,
-    "lowestSill":45.77,
-    "sillNearestGround":{"level":45.87,"aboveGround":0.44},
-    "panes":73,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{
-    "cheever-house":{
-     "year":{
-      "value":1871,
-      "source":"MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
-     },
-     "makers":{
-      "value":["Shaw and Hunnewell"],
-      "source":"MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
-     },
-     "style":{
-      "value":["Colonial Revival"],
-      "source":"MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
-     },
-     "storeys":{
-      "value":3,
-      "halfStorey":true,
-      "basement":false,
-      "parts":{"4th storey":"ballroom in the roof, lit by dormers on all four sides (p.3)"},
-      "source":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10)",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135",
-      "readings":[
-       {
-        "value":3,
-        "halfStorey":true,
-        "basement":false,
-        "parts":{"4th storey":"ballroom in the roof, lit by dormers on all four sides (p.3)"},
-        "source":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1894,
-      "source":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
-     }
-    }
-   },
-   "assumptions":[],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
-   "disagreements":[
-    {
-     "kind":"year",
-     "note":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 gives 1894; MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it gives 1871"
-    }
-   ]
   },
   {
    "key":"founders-hall+green-hall",
@@ -3230,6 +3001,251 @@
     ]
    },
    "disagreements":[]
+  },
+  {
+   "key":"cheever-house",
+   "ids":["cheever-house"],
+   "footprint":16,
+   "names":["Cheever House"],
+   "outline":null,
+   "measured":{
+    "eave":{
+     "aboveGround":9.4,
+     "level":54.51,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":59.2,"rimMedian":51.1},
+    "ground":{"lowest":45.02,"highest":45.43,"meanAtCorners":45.11},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":18.98,
+      "groundMin":45.1,
+      "groundMax":45.16,
+      "rise":0.06,
+      "wallTop":56.3,
+      "panes":18,
+      "windowRows":3,
+      "rowSills":[45.87,48.97,52.07],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":4.21,
+      "groundMin":45.08,
+      "groundMax":45.13,
+      "rise":0.04,
+      "wallTop":57.07,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[45.81,48.91,52.01],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":2.31,
+      "groundMin":45.09,
+      "groundMax":45.09,
+      "rise":0.01,
+      "wallTop":57.02,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[45.77,48.87,52.09],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":3,"length":0.51,"groundMin":45.09,"groundMax":45.09,"rise":0},
+     {"ring":0,"edge":4,"length":0.67,"groundMin":45.08,"groundMax":45.09,"rise":0.01},
+     {"ring":0,"edge":5,"length":0.78,"groundMin":45.07,"groundMax":45.08,"rise":0.01},
+     {"ring":0,"edge":6,"length":0.86,"groundMin":45.05,"groundMax":45.07,"rise":0.01},
+     {"ring":0,"edge":7,"length":0.85,"groundMin":45.05,"groundMax":45.06,"rise":0.01,"wallTop":48.46},
+     {"ring":0,"edge":8,"length":0.81,"groundMin":45.06,"groundMax":45.06,"rise":0},
+     {"ring":0,"edge":9,"length":0.9,"groundMin":45.04,"groundMax":45.05,"rise":0.01,"wallTop":48.45},
+     {"ring":0,"edge":10,"length":0.85,"groundMin":45.03,"groundMax":45.04,"rise":0},
+     {"ring":0,"edge":11,"length":0.81,"groundMin":45.03,"groundMax":45.03,"rise":0,"wallTop":48.43},
+     {"ring":0,"edge":12,"length":0.78,"groundMin":45.02,"groundMax":45.02,"rise":0},
+     {"ring":0,"edge":13,"length":0.86,"groundMin":45.02,"groundMax":45.02,"rise":0,"wallTop":48.42},
+     {"ring":0,"edge":14,"length":0.85,"groundMin":45.02,"groundMax":45.02,"rise":0},
+     {"ring":0,"edge":15,"length":0.82,"groundMin":45.03,"groundMax":45.05,"rise":0.02,"wallTop":48.44},
+     {"ring":0,"edge":16,"length":0.91,"groundMin":45.08,"groundMax":45.12,"rise":0.04},
+     {"ring":0,"edge":17,"length":0.63,"groundMin":45.13,"groundMax":45.15,"rise":0.02},
+     {
+      "ring":0,
+      "edge":18,
+      "length":2.31,
+      "groundMin":45.09,
+      "groundMax":45.15,
+      "rise":0.06,
+      "wallTop":56.27,
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[45.77,48.87,52.09],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":19,
+      "length":3.79,
+      "groundMin":45.09,
+      "groundMax":45.16,
+      "rise":0.08,
+      "wallTop":56.33,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[45.83,48.93,52.03],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":20,
+      "length":18.88,
+      "groundMin":45.18,
+      "groundMax":45.36,
+      "rise":0.18,
+      "wallTop":55.4,
+      "panes":19,
+      "windowRows":4,
+      "rowSills":[46.3,49.37,53.22,55.2],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":21,
+      "length":2.94,
+      "groundMin":45.27,
+      "groundMax":45.4,
+      "rise":0.12,
+      "wallTop":53.1,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[46.08,49.18],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":22,
+      "length":17.65,
+      "groundMin":45.1,
+      "groundMax":45.43,
+      "rise":0.33,
+      "wallTop":50.9,
+      "panes":10,
+      "windowRows":2,
+      "rowSills":[45.87,48.97],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":23,
+      "length":12.9,
+      "groundMin":45.08,
+      "groundMax":45.26,
+      "rise":0.19,
+      "wallTop":50.9,
+      "panes":8,
+      "windowRows":2,
+      "rowSills":[45.88,48.98],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":24,
+      "length":7.87,
+      "groundMin":45.08,
+      "groundMax":45.31,
+      "rise":0.22,
+      "wallTop":50.9,
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[45.9,49],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":25,"length":1.36,"groundMin":45.13,"groundMax":45.15,"rise":0.02,"wallTop":51.27},
+     {
+      "ring":0,
+      "edge":26,
+      "length":9.77,
+      "groundMin":45.15,
+      "groundMax":45.18,
+      "rise":0.03,
+      "wallTop":51.9,
+      "panes":6,
+      "windowRows":2,
+      "rowSills":[45.88,48.98],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":27,"length":1.99,"groundMin":45.16,"groundMax":45.18,"rise":0.02,"wallTop":54.11}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["campus-house-exteriors","faculty-house-exteriors","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":51.9,"aboveGround":6.79,"low":50.9,"high":56.3,"coverage":0.91},
+    "eave":{"from":"surveyed roof rim","level":51.1},
+    "windowRows":4,
+    "lowestSill":45.77,
+    "sillNearestGround":{"level":45.87,"aboveGround":0.44},
+    "panes":82,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "cheever-house":{
+     "year":{
+      "value":1871,
+      "source":"MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
+     },
+     "makers":{
+      "value":["Shaw and Hunnewell"],
+      "source":"MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
+     },
+     "style":{
+      "value":["Colonial Revival"],
+      "source":"MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
+     },
+     "storeys":{
+      "value":3,
+      "halfStorey":true,
+      "basement":false,
+      "parts":{"4th storey":"ballroom in the roof, lit by dormers on all four sides (p.3)"},
+      "source":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135",
+      "readings":[
+       {
+        "value":3,
+        "halfStorey":true,
+        "basement":false,
+        "parts":{"4th storey":"ballroom in the roof, lit by dormers on all four sides (p.3)"},
+        "source":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1894,
+      "source":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.135"
+     }
+    }
+   },
+   "assumptions":[],
+   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "disagreements":[
+    {
+     "kind":"eave",
+     "note":"walls top out 2.6 m under the LiDAR eave (6.79 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m)"
+    },
+    {
+     "kind":"year",
+     "note":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 gives 1894; MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it gives 1871"
+    }
+   ]
   },
   {
    "key":"science-center",
@@ -7621,402 +7637,6 @@
    "disagreements":[]
   },
   {
-   "key":"science-modulars",
-   "ids":["science-modulars"],
-   "footprint":310,
-   "names":["Modular buildings"],
-   "outline":"Modular buildings",
-   "measured":{
-    "eave":{
-     "aboveGround":4.2,
-     "level":47.06,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":null,
-    "ground":{"lowest":40.28,"highest":44.67,"meanAtCorners":42.86},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":20.26,
-      "groundMin":40.28,
-      "groundMax":41.24,
-      "rise":0.96,
-      "wallTop":46.2,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[42.38],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":18.16,
-      "groundMin":41,
-      "groundMax":42.39,
-      "rise":1.39,
-      "wallTop":46.2,
-      "panes":4,
-      "windowRows":1,
-      "rowSills":[42.96],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":2,"length":5.69,"groundMin":42.26,"groundMax":42.4,"rise":0.13,"wallTop":46.65},
-     {
-      "ring":0,
-      "edge":3,
-      "length":15.95,
-      "groundMin":41.91,
-      "groundMax":42.26,
-      "rise":0.35,
-      "wallTop":46.65,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[43.35],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":4,
-      "length":20.25,
-      "groundMin":41.68,
-      "groundMax":41.91,
-      "rise":0.23,
-      "wallTop":46.65,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[43.12],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":5,
-      "length":12.78,
-      "groundMin":41.81,
-      "groundMax":41.9,
-      "rise":0.09,
-      "wallTop":46.65,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[43.12],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":6,
-      "length":7.35,
-      "groundMin":41.9,
-      "groundMax":42.11,
-      "rise":0.22,
-      "wallTop":47.15,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[43.27],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":7,
-      "length":13.67,
-      "groundMin":42.06,
-      "groundMax":42.13,
-      "rise":0.06,
-      "wallTop":47.15,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[43.37],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":14.87,
-      "groundMin":42.09,
-      "groundMax":42.68,
-      "rise":0.59,
-      "wallTop":47.15,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[43.6],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":9,
-      "length":15.13,
-      "groundMin":42.41,
-      "groundMax":42.79,
-      "rise":0.39,
-      "wallTop":47.15,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[43.96],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":10,"length":6.61,"groundMin":42.8,"groundMax":43.13,"rise":0.33,"wallTop":47.15},
-     {
-      "ring":0,
-      "edge":11,
-      "length":14.48,
-      "groundMin":42.78,
-      "groundMax":43.14,
-      "rise":0.36,
-      "wallTop":47.8,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[44.28],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":12,
-      "length":9.2,
-      "groundMin":42.9,
-      "groundMax":43.64,
-      "rise":0.74,
-      "wallTop":47.8,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[44.53],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":13,
-      "length":7.87,
-      "groundMin":43.55,
-      "groundMax":43.64,
-      "rise":0.1,
-      "wallTop":47.8,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[44.86],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":14,
-      "length":10.01,
-      "groundMin":43.55,
-      "groundMax":44.07,
-      "rise":0.51,
-      "wallTop":47.8,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[45.07],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":15,
-      "length":21.33,
-      "groundMin":44.07,
-      "groundMax":44.46,
-      "rise":0.39,
-      "wallTop":47.8,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[45.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":16,"length":1.13,"groundMin":44.1,"groundMax":44.13,"rise":0.03,"wallTop":47.8},
-     {
-      "ring":0,
-      "edge":17,
-      "length":10.27,
-      "groundMin":44.1,
-      "groundMax":44.46,
-      "rise":0.36,
-      "wallTop":47.8,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[45.55],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":18,
-      "length":17,
-      "groundMin":44.02,
-      "groundMax":44.48,
-      "rise":0.46,
-      "wallTop":47.8,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[45.54],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":19,
-      "length":20.66,
-      "groundMin":43.39,
-      "groundMax":44.14,
-      "rise":0.75,
-      "wallTop":47.8,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[44.97],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":20,"length":5.35,"groundMin":43.1,"groundMax":43.39,"rise":0.29,"wallTop":47.8},
-     {
-      "ring":0,
-      "edge":21,
-      "length":21.19,
-      "groundMin":43.06,
-      "groundMax":43.72,
-      "rise":0.66,
-      "wallTop":47.15,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[44.55],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":22,
-      "length":18.63,
-      "groundMin":43.08,
-      "groundMax":43.52,
-      "rise":0.43,
-      "wallTop":47.15,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[44.62],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":23,
-      "length":20.37,
-      "groundMin":42.43,
-      "groundMax":43.14,
-      "rise":0.71,
-      "wallTop":47.15,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[44.03],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":24,"length":6.3,"groundMin":42.21,"groundMax":42.4,"rise":0.19,"wallTop":46.65},
-     {
-      "ring":0,
-      "edge":25,
-      "length":21.99,
-      "groundMin":42.21,
-      "groundMax":43.13,
-      "rise":0.92,
-      "wallTop":46.65,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[43.92],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":26,
-      "length":18.69,
-      "groundMin":42.93,
-      "groundMax":43.13,
-      "rise":0.2,
-      "wallTop":46.65,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[44.38],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":27,
-      "length":20.38,
-      "groundMin":42.41,
-      "groundMax":43.06,
-      "rise":0.65,
-      "wallTop":46.65,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[43.99],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":28,"length":5.87,"groundMin":42.4,"groundMax":42.47,"rise":0.07,"wallTop":46.65},
-     {
-      "ring":0,
-      "edge":29,
-      "length":17.2,
-      "groundMin":42.46,
-      "groundMax":42.79,
-      "rise":0.33,
-      "wallTop":46.2,
-      "panes":4,
-      "windowRows":1,
-      "rowSills":[43.9],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":30,
-      "length":19.16,
-      "groundMin":42.81,
-      "groundMax":43.68,
-      "rise":0.87,
-      "wallTop":46.2,
-      "panes":5,
-      "windowRows":1,
-      "rowSills":[44.54],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":31,
-      "length":40.46,
-      "groundMin":41.42,
-      "groundMax":43.68,
-      "rise":2.26,
-      "wallTop":46.2,
-      "panes":10,
-      "windowRows":1,
-      "rowSills":[43.72],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["services-and-housing-exteriors"],
-    "path":"bespoke",
-    "wallTop":{"median":46.65,"aboveGround":3.79,"low":46.2,"high":47.8,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":1,
-    "lowestSill":42.38,
-    "sillNearestGround":{"level":43.72,"aboveGround":0.24},
-    "panes":104,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[
-    {
-     "building":"science-modulars",
-     "what":"Eave height 4.2 m over the ground, with a generic roof.",
-     "why":"A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
-     "source":"none",
-     "where":"dist/map-data.js geo.buildings[310].height",
-     "stated":"DATA-SOURCES.md#campus-structure-checklist"
-    },
-    {
-     "building":"science-modulars",
-     "what":"Ramp lengths, bay spacing, decks and planted edges.",
-     "why":"Read from College photographs and the aerial.",
-     "source":"College exterior photographs; 2025 state aerial",
-     "where":"dist/services-and-housing-exteriors.js",
-     "stated":"DATA-SOURCES.md#science-modulars-services-building-and-presidents-house"
-    }
-   ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
-   "disagreements":[]
-  },
-  {
    "key":"alumnae-hall",
    "ids":["alumnae-hall"],
    "footprint":44,
@@ -9450,7 +9070,7 @@
       "groundMax":36.89,
       "rise":0.07,
       "wallTop":44.2,
-      "panes":2,
+      "panes":3,
       "windowRows":1,
       "rowSills":[40.42],
       "buriedSills":0
@@ -9460,12 +9080,12 @@
    "modelled":{
     "drawnBy":["services-and-housing-exteriors"],
     "path":"bespoke",
-    "wallTop":{"median":44.72,"aboveGround":5.68,"low":44.2,"high":48.28,"coverage":1},
+    "wallTop":{"median":44.75,"aboveGround":5.71,"low":44.2,"high":48.28,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":3,
     "lowestSill":40.42,
     "sillNearestGround":{"level":40.42,"aboveGround":0.18},
-    "panes":52,
+    "panes":53,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -9618,7 +9238,7 @@
       "groundMin":44.84,
       "groundMax":44.97,
       "rise":0.13,
-      "wallTop":52.98,
+      "wallTop":54.2,
       "panes":7,
       "windowRows":3,
       "rowSills":[45.61,48.55,51.49],
@@ -9684,7 +9304,7 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":53,"aboveGround":8.12,"low":50.7,"high":53.55,"coverage":1},
+    "wallTop":{"median":53,"aboveGround":8.12,"low":50.7,"high":54.22,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.5},
     "windowRows":4,
     "lowestSill":45.5,
@@ -9695,7 +9315,16 @@
    },
    "recorded":{},
    "assumptions":[],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2906,-71.2965,60m/data=!3m1!1e3",
+      "label":"Satellite view",
+      "at":"EXTERIOR-NOTES.md:1018"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {
@@ -9937,6 +9566,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45",
       "label":"Washington Street Street View",
       "at":"EXTERIOR-NOTES.md:982"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=128&pitch=10&fov=35",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:1016"
      }
     ]
    },
@@ -11511,19 +11145,7 @@
       "rowSills":[36.01],
       "buriedSills":0
      },
-     {
-      "ring":0,
-      "edge":1,
-      "length":4.05,
-      "groundMin":34.78,
-      "groundMax":34.98,
-      "rise":0.2,
-      "wallTop":37.4,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[36.01],
-      "buriedSills":0
-     },
+     {"ring":0,"edge":1,"length":4.05,"groundMin":34.78,"groundMax":34.98,"rise":0.2,"wallTop":37.4},
      {"ring":0,"edge":2,"length":1.39,"groundMin":34.76,"groundMax":34.78,"rise":0.02,"wallTop":38.74},
      {
       "ring":0,
@@ -11616,7 +11238,7 @@
     "windowRows":2,
     "lowestSill":35.42,
     "sillNearestGround":{"level":35.42,"aboveGround":0.35},
-    "panes":34,
+    "panes":32,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -11658,7 +11280,13 @@
       "https://www.tauzetaepsilon.org/"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2902252,-71.3065584,3a,70y,170h,95t",
+      "label":"North-east corner, July 2017",
+      "at":"EXTERIOR-NOTES.md:1020"
+     }
+    ]
    },
    "disagreements":[]
   },
@@ -12414,10 +12042,10 @@
       "groundMin":48.45,
       "groundMax":49.17,
       "rise":0.72,
-      "wallTop":53.96,
-      "panes":12,
+      "wallTop":53.34,
+      "panes":4,
       "windowRows":1,
-      "rowSills":[50.72],
+      "rowSills":[50.07],
       "buriedSills":0
      },
      {
@@ -12428,12 +12056,24 @@
       "groundMax":48.47,
       "rise":0.15,
       "wallTop":53.13,
-      "panes":8,
+      "panes":2,
       "windowRows":1,
-      "rowSills":[50.54],
+      "rowSills":[48.49],
       "buriedSills":0
      },
-     {"ring":0,"edge":3,"length":5.94,"groundMin":48.46,"groundMax":48.47,"rise":0.01,"wallTop":53.13},
+     {
+      "ring":0,
+      "edge":3,
+      "length":5.94,
+      "groundMin":48.46,
+      "groundMax":48.47,
+      "rise":0.01,
+      "wallTop":53.13,
+      "panes":9,
+      "windowRows":2,
+      "rowSills":[48.57,50.84],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":4,
@@ -12441,24 +12081,36 @@
       "groundMin":48.45,
       "groundMax":48.48,
       "rise":0.03,
-      "wallTop":53.13,
-      "panes":4,
+      "wallTop":53.9,
+      "panes":6,
       "windowRows":1,
-      "rowSills":[49.19],
+      "rowSills":[49.34],
       "buriedSills":0
      },
-     {"ring":0,"edge":5,"length":49.31,"groundMin":48.41,"groundMax":48.67,"rise":0.26,"wallTop":53.13}
+     {
+      "ring":0,
+      "edge":5,
+      "length":49.31,
+      "groundMin":48.41,
+      "groundMax":48.67,
+      "rise":0.26,
+      "wallTop":53.13,
+      "panes":9,
+      "windowRows":1,
+      "rowSills":[49.67],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
     "drawnBy":["services-and-housing-exteriors"],
     "path":"bespoke",
-    "wallTop":{"median":53.13,"aboveGround":4.51,"low":53.13,"high":54.07,"coverage":1},
+    "wallTop":{"median":53.13,"aboveGround":4.51,"low":53.13,"high":54.21,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":1,
-    "lowestSill":48.47,
-    "sillNearestGround":{"level":48.47,"aboveGround":-0.01},
-    "panes":24,
+    "windowRows":2,
+    "lowestSill":48.49,
+    "sillNearestGround":{"level":48.49,"aboveGround":0.03},
+    "panes":30,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -12480,7 +12132,26 @@
      "where":"dist/services-and-housing-exteriors.js"
     }
    ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2950355,-71.3140076,3a,90y,315h,90t",
+      "label":"South drive, July 2017",
+      "at":"EXTERIOR-NOTES.md:1012"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2950848,-71.3146459,3a,90y,30h,90t",
+      "label":"West lot, September 2012",
+      "at":"EXTERIOR-NOTES.md:1012"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2951086,-71.3137207,3a,90y,300h,90t",
+      "label":"East yard, September 2012",
+      "at":"EXTERIOR-NOTES.md:1012"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {
@@ -14909,6 +14580,402 @@
      }
     ]
    },
+   "disagreements":[]
+  },
+  {
+   "key":"science-modulars",
+   "ids":["science-modulars"],
+   "footprint":310,
+   "names":["Modular buildings"],
+   "outline":"Modular buildings",
+   "measured":{
+    "eave":{
+     "aboveGround":4.2,
+     "level":47.06,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":null,
+    "ground":{"lowest":40.28,"highest":44.67,"meanAtCorners":42.86},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":20.26,
+      "groundMin":40.28,
+      "groundMax":41.24,
+      "rise":0.96,
+      "wallTop":46.2,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[42.82],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":18.16,
+      "groundMin":41,
+      "groundMax":42.39,
+      "rise":1.39,
+      "wallTop":46.2,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[43.4],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":2,"length":5.69,"groundMin":42.26,"groundMax":42.4,"rise":0.13,"wallTop":46.65},
+     {
+      "ring":0,
+      "edge":3,
+      "length":15.95,
+      "groundMin":41.91,
+      "groundMax":42.26,
+      "rise":0.35,
+      "wallTop":46.65,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[43.79],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":4,
+      "length":20.25,
+      "groundMin":41.68,
+      "groundMax":41.91,
+      "rise":0.23,
+      "wallTop":46.65,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[43.56],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":5,
+      "length":12.78,
+      "groundMin":41.81,
+      "groundMax":41.9,
+      "rise":0.09,
+      "wallTop":46.65,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[43.56],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":6,
+      "length":7.35,
+      "groundMin":41.9,
+      "groundMax":42.11,
+      "rise":0.22,
+      "wallTop":47.15,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[43.71],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":7,
+      "length":13.67,
+      "groundMin":42.06,
+      "groundMax":42.13,
+      "rise":0.06,
+      "wallTop":47.15,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[43.81],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":14.87,
+      "groundMin":42.09,
+      "groundMax":42.68,
+      "rise":0.59,
+      "wallTop":47.15,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[44.04],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":9,
+      "length":15.13,
+      "groundMin":42.41,
+      "groundMax":42.79,
+      "rise":0.39,
+      "wallTop":47.15,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[44.4],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":10,"length":6.61,"groundMin":42.8,"groundMax":43.13,"rise":0.33,"wallTop":47.15},
+     {
+      "ring":0,
+      "edge":11,
+      "length":14.48,
+      "groundMin":42.78,
+      "groundMax":43.14,
+      "rise":0.36,
+      "wallTop":47.8,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[44.72],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":12,
+      "length":9.2,
+      "groundMin":42.9,
+      "groundMax":43.64,
+      "rise":0.74,
+      "wallTop":47.8,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[44.97],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":13,
+      "length":7.87,
+      "groundMin":43.55,
+      "groundMax":43.64,
+      "rise":0.1,
+      "wallTop":47.8,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[45.3],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":14,
+      "length":10.01,
+      "groundMin":43.55,
+      "groundMax":44.07,
+      "rise":0.51,
+      "wallTop":47.8,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[45.51],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":15,
+      "length":21.33,
+      "groundMin":44.07,
+      "groundMax":44.46,
+      "rise":0.39,
+      "wallTop":47.8,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[45.8],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":16,"length":1.13,"groundMin":44.1,"groundMax":44.13,"rise":0.03,"wallTop":47.8},
+     {
+      "ring":0,
+      "edge":17,
+      "length":10.27,
+      "groundMin":44.1,
+      "groundMax":44.46,
+      "rise":0.36,
+      "wallTop":47.8,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[45.99],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":18,
+      "length":17,
+      "groundMin":44.02,
+      "groundMax":44.48,
+      "rise":0.46,
+      "wallTop":47.8,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[45.95],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":19,
+      "length":20.66,
+      "groundMin":43.39,
+      "groundMax":44.14,
+      "rise":0.75,
+      "wallTop":47.8,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[45.41],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":20,"length":5.35,"groundMin":43.1,"groundMax":43.39,"rise":0.29,"wallTop":47.8},
+     {
+      "ring":0,
+      "edge":21,
+      "length":21.19,
+      "groundMin":43.06,
+      "groundMax":43.72,
+      "rise":0.66,
+      "wallTop":47.15,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[44.99],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":22,
+      "length":18.63,
+      "groundMin":43.08,
+      "groundMax":43.52,
+      "rise":0.43,
+      "wallTop":47.15,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[45.03],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":23,
+      "length":20.37,
+      "groundMin":42.43,
+      "groundMax":43.14,
+      "rise":0.71,
+      "wallTop":47.15,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[44.47],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":24,"length":6.3,"groundMin":42.21,"groundMax":42.4,"rise":0.19,"wallTop":46.65},
+     {
+      "ring":0,
+      "edge":25,
+      "length":21.99,
+      "groundMin":42.21,
+      "groundMax":43.13,
+      "rise":0.92,
+      "wallTop":46.65,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[44.36],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":26,
+      "length":18.69,
+      "groundMin":42.93,
+      "groundMax":43.13,
+      "rise":0.2,
+      "wallTop":46.65,
+      "panes":4,
+      "windowRows":1,
+      "rowSills":[44.81],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":27,
+      "length":20.38,
+      "groundMin":42.41,
+      "groundMax":43.06,
+      "rise":0.65,
+      "wallTop":46.65,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[44.43],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":28,"length":5.87,"groundMin":42.4,"groundMax":42.47,"rise":0.07,"wallTop":46.65},
+     {
+      "ring":0,
+      "edge":29,
+      "length":17.2,
+      "groundMin":42.46,
+      "groundMax":42.79,
+      "rise":0.33,
+      "wallTop":46.2,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[44.34],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":30,
+      "length":19.16,
+      "groundMin":42.81,
+      "groundMax":43.68,
+      "rise":0.87,
+      "wallTop":46.2,
+      "panes":5,
+      "windowRows":1,
+      "rowSills":[44.41],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":31,
+      "length":40.46,
+      "groundMin":41.42,
+      "groundMax":43.68,
+      "rise":2.26,
+      "wallTop":46.2,
+      "panes":6,
+      "windowRows":1,
+      "rowSills":[44.16],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["services-and-housing-exteriors"],
+    "path":"bespoke",
+    "wallTop":{"median":46.65,"aboveGround":3.79,"low":46.2,"high":47.8,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":1,
+    "lowestSill":42.82,
+    "sillNearestGround":{"level":44.16,"aboveGround":0.79},
+    "panes":67,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[
+    {
+     "building":"science-modulars",
+     "what":"Eave height 4.2 m over the ground, with a generic roof.",
+     "why":"A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+     "source":"none",
+     "where":"dist/map-data.js geo.buildings[310].height",
+     "stated":"DATA-SOURCES.md#campus-structure-checklist"
+    },
+    {
+     "building":"science-modulars",
+     "what":"Ramp lengths, bay spacing, decks and planted edges.",
+     "why":"Read from College photographs and the aerial.",
+     "source":"College exterior photographs; 2025 state aerial",
+     "where":"dist/services-and-housing-exteriors.js",
+     "stated":"DATA-SOURCES.md#science-modulars-services-building-and-presidents-house"
+    }
+   ],
+   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
    "disagreements":[]
   },
   {

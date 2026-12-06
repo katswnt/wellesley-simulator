@@ -287,8 +287,20 @@ function tauZetaEpsilon(m) {
   m.block(0,11.37,0,10.30,32.6,37.40,brick,bricks);
   hip(-.20,11.57,-.20,10.45,37.39,41.35,[4.6,5.52],[6.9,5.52]);
   windows(north,[2.35,5.65,9.02],35.97,1.02,1.30);
-  for(const [x,n]of [[0,-1],[11.37,1]]){
-    const f=wall([x,0],[x,3.95],[n,0]);windows(f,[1.82],35.96,1.03,1.20);
+  windows(wall([0,0],[0,3.95],[-1,0]),[1.82],35.96,1.03,1.20);
+  // The July 2017 trekker view of the north-east corner: the north block's
+  // east end holds a recessed door, cream reveal and dark red door, over one
+  // step. (The white boarded lean-to shed in the corner beside it is not
+  // drawn: it would need its own collision block.)
+  {
+    const f=wall([11.37,0],[11.37,3.95],[1,0]),t=1.75,half=.45,floor=Math.max(base,m.terrain(11.6,t))+.17,top=floor+2.0;
+    f.rect(trim,t-half-.16,t+half+.16,floor-.02,top+.16,'#e6dcc4',.03);
+    // The reveal reads as a shaded cream band inside the frame.
+    f.rect(trim,t-half-.08,t+half+.08,floor,top+.08,'#c4b89d',.04);
+    f.rect(trim,t-half,t+half,floor,top,'#6e2620',.05);
+    f.rect(trim,t-half,t+half,top-.09,top,'#4d1c17',.055);
+    for(const [lo,hi] of [[.15,.9],[1.05,1.8]])f.rect(trim,t-half+.1,t+half-.1,floor+lo,floor+hi,'#62221c',.056);
+    m.box(trim,11.37+.25,t,.5,1.3,Math.min(floor-.2,m.terrain(11.62,t)-.05),floor-.02,'#b9b4a8');
   }
   // A small white dormer sits on the west slope against the tower; a dark
   // low light lies on the north slope toward the east end.

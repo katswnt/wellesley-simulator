@@ -4,7 +4,7 @@ import {geo} from '../dist/map-data.js';
 import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {addServicesAndHousing} from '../dist/services-and-housing-exteriors.js';
-import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
+import {createFacultyEastExteriors,shepardSurvey} from '../dist/faculty-east-exteriors.js';
 import {addSurveyRoof} from '../dist/survey-roof.js';
 import {campusCollision} from '../dist/world.js';
 import {roomBuildingById} from '../dist/room-buildings.js';
@@ -18,7 +18,12 @@ test('Shepard at 668 Washington and Ridgeway at 2 Norfolk retain their measured 
     assert.equal(paint(geo.buildings[181]),false);
     assert.equal(paint(b),true);
     assert.ok(trim.pos.length>1000&&trim.pos.every(Number.isFinite));
-    addSurveyRoof(expected,b.roofSurvey,'#ffffff');
+    // Shepard's one rim corner that the laser threw 1.2 m up is seated; nothing else moves.
+    const survey=footprint===206?shepardSurvey(b.roofSurvey):b.roofSurvey;
+    const moved=b.roofSurvey.v.map((v,i)=>[i,v-survey.v[i]]).filter(([,d])=>d!==0);
+    assert.equal(moved.length,footprint===206?1:0);
+    if(moved.length)assert.ok(moved[0][0]%3===1&&moved[0][1]>0&&moved[0][1]<=13);
+    addSurveyRoof(expected,survey,'#ffffff');
     assert.deepEqual(roofs.pos,expected.pos);
   }
 });
