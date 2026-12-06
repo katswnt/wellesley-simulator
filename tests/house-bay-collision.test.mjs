@@ -9,6 +9,9 @@ import {cheeverPorch,cheeverPorchPoint,cheeverPorchBase} from '../dist/cheever-p
 import {westLodgeBay,westLodgePoint} from '../dist/west-lodge-site.js';
 import {presidentFloor,presidentPortico,presidentPorticoPoint,presidentPorticoSteps} from '../dist/presidents-portico-site.js';
 import {addServicesAndHousing} from '../dist/services-and-housing-exteriors.js';
+import {addSocietyExterior} from '../dist/society-exteriors.js';
+import {tzePoint,tzeShed} from '../dist/tze-shed-site.js';
+import * as T from '../dist/vendor/three.module.min.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 
@@ -83,4 +86,20 @@ test('President’s House drive portico columns are solid and its steps are foot
     assert.ok(Math.abs(y-(presidentFloor-k*rise))<1e-9,`footing on tread ${k}`);
     assert.ok(drawnAt(x,z,y),`a tread is drawn at the footing on tread ${k}`);
   }
+});
+
+// The lean-to shed in Tau Zeta Epsilon's north-east corner is drawn only with a
+// block of its own: without one the walker passed through its boards.
+test('Tau Zeta Epsilon’s corner shed is drawn and solid, and the door beside it stays reachable',()=>{
+  const walk=campusCollision(ground),{x0,x1,z0,z1}=tzeShed;
+  for(const [x,z] of [[(x0+x1)/2,(z0+z1)/2],[x1-.1,z0+.1],[x0+.1,z0+.1]]){
+    const p=tzePoint(x,z);assert.equal(walk.solid(...p,0,walk.hAt(...p)),true);
+  }
+  const out=tzePoint((x0+x1)/2,z0-.8);assert.equal(walk.canTraverse(...out,walk.hAt(...out)),true);
+  const door=tzePoint(x0+.6,1.75);assert.equal(walk.canTraverse(...door,walk.hAt(...door)),true,'the walker reaches the east door');
+  const house=geo.buildings.find(b=>b.name==='Tau Zeta Epsilon (TZE) House'),trim=new Batch();
+  assert.ok(addSocietyExterior(new T.Scene(),house,ground,{trim,bricks:new Batch(),roofs:new Batch()}));
+  const [fx,fz]=tzePoint((x0+x1)/2,z0);let front=0;
+  for(let i=0;i<trim.pos.length;i+=3)if(Math.hypot(trim.pos[i]-fx,trim.pos[i+2]-fz)<(x1-x0)/2+.01)front++;
+  assert.ok(front>=40,'the boarded front is drawn on the block line');
 });
