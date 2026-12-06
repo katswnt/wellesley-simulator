@@ -43,10 +43,13 @@ export function plantServiceWall(f,i,ground,eaves,trim){
     return true;
   }
   if(i===3){
-    // The glazed west bay occupies the first span of the long lower wing.
-    const w=Math.min(13,f.len*.45);
-    glazing(f,.4,w,base+.38,Math.min(base+5.4,roof-.25),8);
-    return false;
+    // July 2017 Street View from the road to the south (and the west approach) shows this
+    // wall as brick with one full-height glazed bay from about 5.7 m to 26.4 m, a louvred
+    // band at its head, and blank brick on either side: no punched windows.
+    const l=Math.min(5.7,f.len*.15),r=Math.min(26.4,f.len*.7),top=roof-.35;
+    glazing(f,l,r,base+.38,top,12);
+    f.rect(l,r,top-.95,top-.85,'#504f47',.145);
+    return true;
   }
   const centers=[2.75,7.6,12.45];
   for(const s of centers){

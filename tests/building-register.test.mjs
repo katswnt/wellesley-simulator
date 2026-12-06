@@ -29,8 +29,8 @@ const pinned={
   'college-club':{eave:'walls 2.2 m over the LiDAR eave and 0.85 m over the surveyed rim'},
   'davis-garage':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'campus-police':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
-  'physical-plant':{storeys:'three rows on a 38 m wall where Sanborn 1912 and 1919 mark two storeys at most'},
-  'alumnae-hall':{storeys:'six window rows on the fullest wall against three storeys on the 1989 form, which says the hill drops from the north front; the oculi and the tall hall windows may count as rows of their own'},
+  'physical-plant':{storeys:'three rows remain only on the 10.7 m east end, which no photograph shows (foliage in the July 2017 views); Sanborn 1912 and 1919 mark two storeys at most'},
+  'alumnae-hall':{storeys:'four sill levels on the east front, as in the College photograph: the three small windows over the tall hall windows sit 2.3 m over the top row of the wings; three storeys elsewhere'},
   'zeta-alpha':{storeys:'a second row of one pane over a one-storey house (Sanborn 1912 and 1919)'},
   'slater-international-center':{storeys:'a second row of one pane where Sanborn 1919 marks one storey, low for a society house'}
 };
