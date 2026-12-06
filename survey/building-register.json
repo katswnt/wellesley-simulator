@@ -6810,7 +6810,7 @@
       "groundMax":40.3,
       "rise":0.26,
       "wallTop":48.77,
-      "panes":7,
+      "panes":5,
       "windowRows":2,
       "rowSills":[41.21,45.46],
       "buriedSills":0
@@ -6822,7 +6822,7 @@
       "groundMin":40.32,
       "groundMax":41.27,
       "rise":0.95,
-      "panes":3,
+      "panes":4,
       "windowRows":2,
       "rowSills":[41.54,45.46],
       "buriedSills":0
@@ -6862,9 +6862,9 @@
       "groundMax":46.34,
       "rise":0.73,
       "wallTop":55.51,
-      "panes":10,
+      "panes":12,
       "windowRows":3,
-      "rowSills":[47.17,50.07,52.86],
+      "rowSills":[47.17,50.07,52.72],
       "buriedSills":0
      },
      {
@@ -6960,7 +6960,7 @@
     "windowRows":3,
     "lowestSill":40.88,
     "sillNearestGround":{"level":46.13,"aboveGround":0.13},
-    "panes":66,
+    "panes":67,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -8475,6 +8475,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
       "at":"EXTERIOR-NOTES.md:744"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140",
+      "label":"Street View",
+      "at":"EXTERIOR-NOTES.md:874"
      }
     ]
    },

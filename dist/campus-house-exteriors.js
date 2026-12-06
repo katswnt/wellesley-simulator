@@ -331,7 +331,7 @@ function simpsonFront(f,y,porch){
     for(const ht of [split+.05,split+.36,split+(top-split)*.52,top-.25])f.rect(l,r,ht,ht+.115,depth+.037,dark);
     for(const lo of [split+.54,split+(top-split)*.52+.31]){
       if(lo+1.56>top-.17)continue;
-      sash(f,at,lo,1.18,1.54,depth+.07,dark,2,3);
+      for(const [x,w] of Array.isArray(at)?at:[[at,1.18]])sash(f,x,lo,w,1.54,depth+.07,dark,2,3);
     }
   }
   const towerL=7.05,towerR=12.97,head=y+9.17;
@@ -341,7 +341,9 @@ function simpsonFront(f,y,porch){
   const peak=[10.15,head+3.58,-1.28];
   f.tri([towerL-.18,head,.67],[towerR+.18,head,.67],peak,slate);
   for(const t of [towerL-.18,towerR+.18])f.tri([t,head,.67],[t,head,-3.55],peak,slate);
-  timberBay(.05,3.90,1.52,y+5.87,.34,6);
+  // The College's campus-map photograph shows two windows side by side
+  // in the west wing's timbered storey, under its dormer.
+  timberBay(.05,3.90,[[1.20,.84],[2.16,.84]],y+5.87,.34,6);
   timberBay(12.97,f.len,13.95,y+5.60,.17,3);
   f.rect(3.92,7.05,split,y+5.70,.039,'#89796a');
   sash(f,5.82,split+.49,1.08,1.49,.09,dark,2,3);
@@ -349,6 +351,11 @@ function simpsonFront(f,y,porch){
   f.box(dorm-1.02,dorm+1.02,dormY-.2,dormY+1.76,-1.18,.075,'#ad876d');
   sash(f,dorm,dormY+.02,1.02,1.45,.105,dark,2,3);
   gable(f,dorm,2.32,dormY+1.78,1.08,.17,-1.75,'#ad876d',dark);
+  // A second gabled dormer with one window rises over the east section.
+  const east=13.95,eastY=y+6.10;
+  f.box(east-.62,east+.62,eastY-.2,eastY+1.45,-1.0,.10,'#ad876d');
+  sash(f,east,eastY+.02,.76,1.18,.13,dark,2,3);
+  gable(f,east,1.46,eastY+1.47,.72,.19,-1.4,'#ad876d',dark);
   for(const at of [1.24,9.77,13.78]){
     sash(f,at,y+.68,1.00,1.72,.105,dark,2,4);fanlight(f,at,y+2.4,.49,.125,dark);
   }

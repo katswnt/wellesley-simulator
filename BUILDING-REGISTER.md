@@ -40,7 +40,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder | — |
-| [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
+| [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 3 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
 | [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 1 Street View link | — |
@@ -591,7 +591,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 10.68 m (9.58 to 11.68 m), over 100% of the outline. Eave: surveyed roof rim. 125 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.16 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Nothing in the local collection. Street View: [July 2022 Street View from Norfolk Terrace](https://www.google.com/maps/@?api=1&map_action=pano&pano=YYXjcZ0gcIg_LOnfhBX-eg&heading=75&pitch=0&fov=90) · [July 2022 Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0).
+- **References.** Nothing in the local collection. Street View: [July 2022 Street View from Norfolk Terrace](https://www.google.com/maps/@?api=1&map_action=pano&pano=YYXjcZ0gcIg_LOnfhBX-eg&heading=75&pitch=0&fov=90) · [July 2022 Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140).
 
 ## Science Center
 
@@ -683,7 +683,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="stone-center--health-services"></a>Footprint 77 (“Stone Center/Simpson Infirmary” on the map). Drawn by `campus-house-exteriors`, `kao-center-exterior`; bespoke.
 
 - **Measured.** Eave 8.2 m. Surveyed roof up to 16.4 m, its rim at 7.4 m. Ground 40.01 to 46.34 m under the outline; the steepest wall (16.78 m) climbs 2.84 m.
-- **Modelled.** Walls top out at 7.3 m (5.82 to 12.76 m), over 78% of the outline. Eave: set inside the bespoke module. 66 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.3 m (5.82 to 12.76 m), over 78% of the outline. Eave: set inside the bespoke module. 67 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Simpson Cottage · Wellesley Centers for Women: year 1882, makers Coolidge, Bulfinch and Abbott; Van Brunt and Howe, style English Revival; Queen Anne (MHC inventory WEL.460 (“Simpson Cottage”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.460)). No storey count recorded yet.
 - **Assumed.**
   - Simpson Cottage · Wellesley Centers for Women: Window spacing and precise terrace grades. Read from photographs. Source: College photographs. Code: `dist/kao-center-exterior.js`, `dist/simpson-porch-site.js`. [Stated](DATA-SOURCES.md#kao-center-and-simpson-cottage).
