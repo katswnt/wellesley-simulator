@@ -173,8 +173,10 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     wall.rect(trim,t-half-.06,t+half+.06,seated-.11,seated,'#cfc6b4',.10);
   }
   function loadingDock(wall){
-    // Flat concrete canopy over a grey loading door, with a raised landing,
-    // a white service door and steps falling toward the east corner.
+    // Flat concrete canopy over a grey loading door and a white service door.
+    // The photographed landing and steps up to the service door are left out:
+    // the walker has no footing on them, so they would be a floor to fall
+    // through. The door is drawn at grade until they get one.
     const g=wall.at(9,0),grade=ground(g[0],g[2]),slab=grade+3.4,deep=1.9;
     const box=(l,r,y,t,d,col)=>{
       wall.rect(trim,l,r,y,t,col,d);
@@ -184,9 +186,8 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     box(5.6,12.0,slab,slab+.24,deep,'#bdbab0');
     trim.quad(wall.at(5.6,slab,deep),wall.at(12.0,slab,deep),wall.at(12.0,slab,0),wall.at(5.6,slab,0),'#8e8c84');
     wall.rect(trim,8.7,10.9,grade-.1,grade+2.95,'#76797b',.04);
-    box(6.2,8.5,grade-.2,grade+.9,1.5,'#c3c0b6');
-    wall.rect(trim,7.1,8.05,grade+.9,grade+3.0,'#dcd9cf',.05);
-    for(let k=0;k<5;k++)box(6.2-(k+1)*.3,6.2-k*.3,grade-.2,grade+.9-(k+1)*.18,1.5,'#c3c0b6');
+    const d=wall.at(7.6,0),doorFoot=ground(d[0],d[2])-.05;
+    wall.rect(trim,7.1,8.05,doorFoot,doorFoot+2.2,'#dcd9cf',.05);
   }
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;
