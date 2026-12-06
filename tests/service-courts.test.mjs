@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {geo} from '../dist/map-data.js';
+import {contains,triangles} from '../dist/landscape-kit.js';
+import {parkingSites} from '../dist/parking-sites.js';
+import * as courts from '../dist/service-courts.js';
+import {parkingAt} from '../dist/parking.js';
+import {davisServicePaving} from '../dist/davis-service-landing-site.js';
+
+const {serviceCourts}=courts;
+// Yards traced from photographs in the paved-yards pass. Older courts were fitted
+// to the aerial against a building's own drawn yard and are checked only for overlap.
+const traced=['servicesSouthApron','shaferEastCourt','davisNorthYard'];
+
+// Sample points of a court: its corners, and the middle and edge midpoints of every face.
+function samples(poly){
+  const points=[...poly];
+  for(const face of triangles(poly)){
+    points.push([(face[0][0]+face[1][0]+face[2][0])/3,(face[0][1]+face[1][1]+face[2][1])/3]);
+    for(let i=0;i<3;i++)points.push([(face[i][0]+face[(i+1)%3][0])/2,(face[i][1]+face[(i+1)%3][1])/2]);
+  }
+  return points;
+}
+
+test('hand-traced service courts stay out of buildings and off the mapped car parks',()=>{
+  for(const name of traced){
+    const poly=courts[name];
+    assert.ok(serviceCourts.some(site=>site.poly===poly),name+' is drawn');
+    for(const [x,z] of samples(poly)){
+      const roof=geo.buildings.find(b=>contains(b.poly,x,z)&&!b.holes?.some(h=>contains(h,x,z)));
+      assert.ok(!roof,`${name} under ${roof?.name} at ${x.toFixed(1)},${z.toFixed(1)}`);
+    }
+  }
+  for(const [k,{poly}] of serviceCourts.entries()){
+    assert.ok(poly.length>=3);
+    for(const [x,z] of samples(poly)){
+      // A court that overlapped a car park would leave a seam with no verge.
+      assert.ok(!parkingSites.some(s=>contains(s.poly,x,z)),`court ${k} overlaps a car park at ${x.toFixed(1)},${z.toFixed(1)}`);
+    }
+  }
+});
+
+test('yards the photographs show paved are asphalt, not lawn',()=>{
+  const paved={
+    'Services Building south apron, in front of the storefront':[-712,-210],
+    'Services Building south apron, the accessible bays':[-700,-212],
+    'Shafer Hall east court, before the loading platform':[-130,-226],
+    'Shafer Hall east court, at the green door':[-132,-214],
+    'Davis Museum north yard, at the loading dock':[-130,-71],
+    'Davis Museum north yard, along the west of the north wall':[-150,-77],
+    'Davis Museum north yard, the small lot north of the drive':[-122,-82],
+    'Davis Museum north yard, beside Jewett':[-114,-70],
+  };
+  for(const [name,[x,z]] of Object.entries(paved))assert.ok(parkingAt(x,z),name);
+  // Left as ground: the planted bed east of the Services Building walk, the
+  // shaded corner beside Shafer's east block, and the bank north-east of the Davis lot.
+  for(const [x,z] of [[-693,-215],[-120,-216],[-118,-88]])assert.ok(!parkingAt(x,z),`${x},${z}`);
+});
+
+test('the Davis service landing keeps its own paving',()=>{
+  for(const [x,z] of [[-126,-67.2],[-128,-67.9]]){
+    assert.ok(davisServicePaving(x,z));
+    assert.ok(!parkingAt(x,z));
+  }
+});
