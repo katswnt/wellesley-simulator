@@ -17,6 +17,7 @@ import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
 const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60',
   homestead:'#c3bdb0',dower:'#d9d9cf',casa:'#d6ddc9',french:'#e4dac1',cedar:'#946e53'};
+const freemanEast={from:137.6,to:154.0};
 const cottage=new Set(['homestead','dower','casa','french','cedar']);
 // The French House front door faces Dover Road: on the long north-east wall, this far from the corner where the wing projects.
 export const frenchDoor=2.3;
@@ -501,7 +502,25 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
     const mcafee=b===geo.buildings[72];
     addSurveyWalls(isCottage?trim:bricks,trim,kind==='munger'?mungerNorthWallSurvey(survey):survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);
-    addSurveyRoof(roofs,survey,kind==='cedar'?'#806f61':kind==='french'?'#6b6054':kind==='east'?'#6f7066':'#6d7373');
+    const roofColor=kind==='cedar'?'#806f61':kind==='french'?'#6b6054':kind==='east'?'#6f7066':'#6d7373';
+    if(kind==='east'){
+      // Freeman's east wall over the Bates dining pavilion: the laser mesh
+      // slants it across 2.5 m. Only there is it stood upright, so it can
+      // carry the windows the College photograph shows above the pavilion.
+      const inside=k=>[0,1,2].every(j=>{const v=survey.t[k+j]*3,x=survey.v[v]/10,z=survey.v[v+2]/10;return x>386&&x<394&&z>freemanEast.from&&z<freemanEast.to;});
+      const split=[[],[]];
+      for(let k=0;k<survey.t.length;k+=3)split[inside(k)?1:0].push(survey.t[k],survey.t[k+1],survey.t[k+2]);
+      addSurveyRoof(roofs,{...survey,t:split[0]},roofColor);
+      // A face left steep after the step stays with the roof, so every surveyed roof triangle is still drawn there.
+      const wall={tri:(a,b,c)=>roofs.tri(a,b,c,roofColor),quad:(...q)=>bricks.quad(...q)};
+      addSurveyRoof(roofs,{...survey,t:split[1]},roofColor,{wall,color:color.east});
+      // A plane face over the ragged step, with the brick rows that clear the pavilion roof.
+      const f=face([[389.5,freemanEast.from],[390.05,153.8]],0,1),lo=47.4,hi=58.55;
+      bricks.quad(f.pt(0,lo),f.pt(f.len,lo),f.pt(f.len,hi),f.pt(0,hi),color.east,
+        [[0,lo/3.5],[f.len/3.5,lo/3.5],[f.len/3.5,hi/3.5],[0,hi/3.5]]);
+      for(const t of [2.0,5.9,9.8,13.7])for(const y of [50.8,53.4,56.0])
+        glass(f,t,y,2.64,1.62,3,{frame:'#deded0',pane:'#6a8791'});
+    }else addSurveyRoof(roofs,survey,roofColor);
     if(mcafee){
       // The measured roof stays in place. Its court wall becomes a sheltered
       // walk on the pale, narrow piers seen in the College photograph.
