@@ -66,11 +66,13 @@ export function addHoughtonPeaceFlank(trim,edge,{vert,rect,len},floor){
 // lower three-light traceried window with a small light over it. The 1989 form
 // gives the nave its windows in threes; the west side is drawn as the mirror.
 // Positions are read off the photograph against the 15.2 m surveyed wall.
-export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},ground){
-  const along=s=>edge===10?s:len-s,stone='#e1dac4',shade='#a49c88';
+const stone='#e1dac4',shade='#a49c88';
+// A lancet in a shaded surround on a stone sill, seated by the window rule.
+// Heights are over the highest ground along the face.
+function lights({vert,rect,len},trim,ground,along){
   let floor=-Infinity;
   for(let s=0;s<=len;s+=.5){const [x,,z]=vert(s,0);floor=Math.max(floor,ground(x,z));}
-  function light(batch,s,half,bottom,top){
+  const light=(batch,s,half,bottom,top)=>{
     const t=along(s),y=floor+bottom,head=floor+top;
     const sill=seatedSill(ground,y,head,vert(t-half,y),vert(t+half,y));
     if(sill===null)return;
@@ -79,7 +81,25 @@ export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},gr
     if(batch)rect(batch,t-half,t+half,sill,head,0xffffff,.075,[[0,v],[1,v],[1,1],[0,1]]);
     else rect(trim,t-half,t+half,sill,head,'#566674',.075);
     rect(trim,t-half-.16,t+half+.16,sill-.12,sill,stone,.12);
-  }
+  };
+  return {floor,light};
+}
+// The east transept's north wall, an eaves side under the transept roof.
+// Street View from the north entrance walk (July 2017, 42.2918996,-71.3043177,
+// heading 200) shows it nearly square on: three tall single lancets, evenly
+// spaced, over a string course. They are all in the part east of the north
+// arm, which is the only part the walk sees; in the survey that part is about
+// 4.6 m long, so they are set closer than the photograph's rhythm suggests.
+// Stations run from the east corner. The west transept's north wall is not
+// seen from any panorama and stays generic.
+export function addHoughtonTransept({vert,rect,len},{trim,gothicWindows},ground){
+  const {floor,light}=lights({vert,rect,len},trim,ground,s=>s);
+  rect(trim,.5,4.4,floor+2.28,floor+2.4,stone,.09);
+  for(const s of [1.1,2.45,3.8])light(gothicWindows,s,.42,2.4,6.0);
+}
+export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},ground){
+  const along=s=>edge===10?s:len-s;
+  const {floor,light}=lights({vert,rect,len},trim,ground,along);
   // String course under the lancets.
   const [l,r]=[along(1.9),along(8.1)].sort((a,b)=>a-b);
   rect(trim,l,r,floor+2.48,floor+2.6,stone,.09);

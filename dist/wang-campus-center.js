@@ -7,7 +7,7 @@ import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth
 import {wangNorthEntry,wangNorthDeck,wangNorthApronRows,wangNorthApronHeight,wangNorthCover,wangNorthDoorDistance} from './wang-north-entry.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
-const copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
+const westBrick='#87686a',copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
 const landingRoof=[[-291.2,-130.68],[-288.6,-130.81],[-287.82,-130.34],[-283.06,-123.06],[-286.52,-123.31],[-290.93,-129.57]];
 // This is the projection OVER the stairs. Its elevation is a roof-class return.
 const southwestRoofY=46.17;
@@ -162,9 +162,10 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
         trim.quad(tip(t,A-.22),tip(r,B-.22),tip(r,B),tip(t,A),bronze);
       }
     }
-    // The west dining bays step out obliquely, with a glazed short return
-    // and a sloping opaque underside. Keep them above pedestrian clearance.
-    const bayEdge=i===17||i===19||i===22;
+    // The west dining bay steps out obliquely, with a glazed short return
+    // and a sloping opaque underside. Keep it above pedestrian clearance.
+    // The August 2020 west lawn panorama shows a single projecting glazed box.
+    const bayEdge=i===19;
     function windowBand(start,end,lo,hi,depth){
       if(!bayEdge){f.glass(start,end,lo,hi,depth,true,west);return;}
       const left=start+(end-start)*.12,right=start+(end-start)*.88;
@@ -180,6 +181,40 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       trim.tri(a,b,[c[0],lo-.44,c[2]],soffit);
       trim.tri([a[0],hi,a[2]],[b[0],hi,b[2]],[c[0],hi,c[2]],oxide);
     }
+    // Above the undercroft the west front is two brick boxes with separate
+    // openings, not glass bands (west lawn, August 2020; south-west, July
+    // 2017): a ribbon at the head of the lower box, one tall window and two
+    // glazed corners in the upper box, a small square light, a dark recess,
+    // and a row of punched lights over the dining room at the south end.
+    // Each opening is [from, to, spans], a column of [sill, head, kind] spans
+    // with brick between them; kind 'recess' is a dark panel set back in the
+    // brick instead of glass.
+    function brickBox(from,to,lo,hi,depth,openings){
+      let x=from;
+      for(const [l,r,spans] of openings.filter(o=>o[0]>=from&&o[1]<=to).toSorted((m,n)=>m[0]-n[0])){
+        f.panel(skin,x,l,lo,hi,depth,westBrick);
+        let y=lo;
+        for(const [sill,head,kind] of spans.toSorted((m,n)=>m[0]-n[0])){
+          f.panel(skin,l,r,y,sill,depth,westBrick);
+          if(kind==='recess')f.panel(skin,l,r,sill,head,depth-.55,'#5c4b45');
+          else f.glass(l,r,sill,head,depth-.16,true,true);
+          y=head;
+        }
+        f.panel(skin,l,r,y,hi,depth,westBrick);
+        x=r;
+      }
+      f.panel(skin,x,to,lo,hi,depth,westBrick);
+    }
+    const punched=(n,sill,head,w=1.0,from=i===17?wangProwSide:0)=>Array.from({length:n},(_,k)=>{const c=from+(k+.5)*(l-from)/n;return [c-w/2,c+w/2,[[sill,head]]];});
+    const westMid={
+      17:punched(Math.round((l-wangProwSide)/1.7),43.75,45.85),18:punched(Math.round(l/1.7),43.75,45.85),
+      20:[[.9,2.15,[[44.65,45.9]]]],21:[[0,l,[[43.3,46.0,'recess']]]],
+      22:[[1.1,1.4,[[45.0,46.0]]],[1.4,4.0,[[43.35,44.9,'recess'],[45.0,46.0]]],[4.0,8.3,[[45.0,46.0]]]],23:[]
+    }[i];
+    const westUpper={
+      17:[],18:[],19:[[l-1.45,l-.15,[[47.0,49.75]]]],20:[],21:[[0,l,[[46.75,49.8]]]],
+      22:[[.3,4.0,[[47.05,49.7]]]],23:[[l-1.6,l-.1,[[47.0,49.75]]]]
+    }[i];
     // Edge 7 is open over the ramp but for a flush shingled stub at its west end.
     const recess=i===7?-.18:-wangSetback(i);
     const floor=Math.min(ground(...e.a),ground(...ring[(i+1)%ring.length]))-.42;
@@ -234,7 +269,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     const midFrom=i===1?6.55:firstLow,midTo=i===0?l-.54:to;
     const midBottom=i===0||i===1?43.18:43.21;
     f.panel(skin,firstLow,to,42.51,i===0||i===1?43.18:43.22,-.18,west?'#726968':copper);
-    if(glassMid)windowBand(midFrom,midTo,midBottom,46.10,-.24);
+    if(west&&westMid)brickBox(midFrom,midTo,midBottom,46.10,-.19,westMid);
+    else if(glassMid)windowBand(midFrom,midTo,midBottom,46.10,-.24);
     else if(i===0||i===2||i===24){
       f.panel(skin,midFrom,midTo,midBottom,46.1,-.21,slate);
       if(l>8)f.glass(l*.22,l*.72,44.35,45.68,-.19,false);
@@ -243,7 +279,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     // The fascia carries across the entrance recess.
     f.panel(skin,i===7||i===8?0:midFrom,i===0?midTo:l,46.1,46.66,.042,oxide);
     const upperGlazing=west||i===5||i===6||i===7||i===8||i===11||i===14||i===15||i===16||i===1;
-    if(upperGlazing){
+    if(west)brickBox(i===17?firstLow:0,l,46.65,49.87,-.04,westUpper);
+    else if(upperGlazing){
       if(bayEdge)windowBand(firstLow,l,46.65,49.87,-.42);
       else{
         f.glass(i===15||i===17?firstLow:i===1?midFrom:0,i===0?midTo:l,46.65,49.87,-.42,true,true);
@@ -258,7 +295,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       if(upperEnd){
         f.panel(skin,left,right,50.31,80,.10,oxideEnd?'#866b66':slate);
       }else{
-        const clerestory=Math.min(53.76,Math.min(f.top(left),f.top(right))-.26);
+        const clerestory=west?50.33:Math.min(53.76,Math.min(f.top(left),f.top(right))-.26);
         if(clerestory>50.35)f.glass(left,right,50.33,clerestory,-.18,true,true);
         f.panel(skin,left,right,Math.max(50.33,clerestory),80,.09,west?'#817578':slate);
       }

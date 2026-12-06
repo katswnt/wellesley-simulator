@@ -12,7 +12,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
-| [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
+| [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 3 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders, 1 Street View link | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
@@ -32,7 +32,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
-| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 3 Street View links | — |
+| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
@@ -58,7 +58,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
-| [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 1 Street View link | — |
+| [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
@@ -163,14 +163,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="campus-center"></a>Footprint 43 (“Lulu Chow Wang Campus Center” on the map). Drawn by `wang-campus-center`; bespoke.
 
 - **Measured.** Eave 15 m. Surveyed roof up to 27.48 m, its rim at 15.58 m. Ground 33.28 to 40.34 m under the outline; the steepest wall (24 m) climbs 6 m.
-- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 3.86 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 268 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projecting bays and eave: their depths and the side-wall junctions under the south prow. Only one side is photographed square-on; the survey cannot see under the projections. Source: Architects’ photographs and plans. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Grade at the walls, window subdivisions, setbacks beneath projections and the spaces seen through the glass. Not measured by any source used. Source: Architects’ photographs; 2025 aerial. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Risers, parapet heights and the short path connection of the south-west stair. The survey shows only a band of low returns along the treads. Source: 2021 LiDAR ground returns; architects’ photograph. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Door leaves and frame sections; north entry dimensions. Estimates relative to the surveyed north corner. Source: Architects’ photographs. Code: `dist/wang-campus-center.js`, `dist/wang-north-entry.js`.
-- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register. Street View: [West lawn panorama](https://www.google.com/maps/@42.294535,-71.3095864,3a,60y,91h,102t).
+- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register.
 
 ## Campus Police
 
@@ -405,10 +405,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Global Flora Conservatory
 
-<a id="global-flora"></a>Footprint 76 (“Global Flora Conservatory” on the map). No module can be told from the build: it is drawn before the per-footprint loop or outside `buildCampus`; bespoke.
+<a id="global-flora"></a>Footprint 76 (“Global Flora Conservatory” on the map). Drawn by `global-flora-exterior`, `greenhouse-planting`, `science-exteriors`; bespoke.
 
 - **Measured.** Eave 5.3 m. Surveyed roof up to 11.54 m, its rim at 4.29 m. Ground 42.9 to 47.56 m under the outline; the steepest wall (2.62 m) climbs 3.16 m.
-- **Modelled.** Walls top out at 3.26 m (1.49 to 7.58 m), over 85% of the outline. Eave: set outside the per-footprint loop. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 3.26 m (1.49 to 7.58 m), over 85% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Pitch of the entry roof. Estimated below the far lip in the entry photograph. Source: Architects’ photograph. Code: `dist/global-flora-exterior.js`.
@@ -461,12 +461,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="houghton-chapel"></a>Footprint 65 (“Houghton Chapel” on the map). Drawn by `campus-buildings`, `houghton-flank`, `houghton-peace-plaza`, `houghton-steeple`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 9.6 m. Surveyed roof up to 16.06 m, its rim at 8.06 m. Ground 37.17 to 39.82 m under the outline; the steepest wall (15.53 m) climbs 2.08 m.
-- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 36 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1898, makers Heins and LaFarge; LaFarge, John; Tiffany; Weston, Walter S., style Neo Gothic Revival (MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). storeys 1; 3 more stated readings in the register (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). built 1897 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-6 [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)).
 - **Assumed.**
   - Step heights, carving, glass and moulding depths. Not measured; read from photographs. Source: Photographs. Code: `dist/houghton-flank.js`. [Stated](DATA-SOURCES.md#houghton-chapel).
   - Nine risers and the ironwork of the west stair. Read from the July 2017 panorama. Source: Street View (July 2017). Code: `dist/campus-stairs.js`. [Stated](EXTERIOR-NOTES.md#houghton-memorial-chapel).
-- **References.** Local: `_floorplans/houghton-chapel`, `_public-domain/houghton-chapel`, `houghton-chapel` (2 Library of Congress, 9 Street View, 3 Wikimedia Commons); comparison sheet `sheets/houghton-chapel.jpg`; 14 source links in the register. Street View: [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65) · [East panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=sDDr5YyWVweMUqygLUpFYA&heading=278&pitch=12&fov=60) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80).
+- **References.** Local: `_floorplans/houghton-chapel`, `_public-domain/houghton-chapel`, `houghton-chapel` (2 Library of Congress, 9 Street View, 3 Wikimedia Commons); comparison sheet `sheets/houghton-chapel.jpg`; 14 source links in the register. Street View: [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65) · [East panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=sDDr5YyWVweMUqygLUpFYA&heading=278&pitch=12&fov=60) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80) · [North entrance walk panorama](https://www.google.com/maps/@42.2918996,-71.3043177,3a,45y,200h,90t).
 
 ## Jewett Arts Center
 
@@ -536,10 +536,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Pendleton East, Pendleton West
 
-<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `survey-roof`; bespoke.
+<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `campus-buildings`, `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `pendleton-west`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 20.54 m, its rim at 11.34 m. Ground 40.9 to 48.4 m under the outline; the steepest wall (16.8 m) climbs 3.35 m.
-- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 298 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.32 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 346 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Pendleton East: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)).
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.
@@ -594,10 +594,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Science Center
 
-<a id="science-center"></a>Footprint 75 (“Science Center” on the map). No module can be told from the build: it is drawn before the per-footprint loop or outside `buildCampus`; bespoke.
+<a id="science-center"></a>Footprint 75 (“Science Center” on the map). Drawn by `science-exteriors`; bespoke.
 
 - **Measured.** Eave 16.9 m. Surveyed roof up to 26.35 m, its rim at 13.15 m. Ground 37.13 to 47.34 m under the outline; the steepest wall (34.89 m) climbs 6.53 m.
-- **Modelled.** Walls top out at 12.46 m (6.83 to 16.5 m), over 99% of the outline. Eave: set outside the per-footprint loop. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 12.46 m (6.83 to 16.5 m), over 99% of the outline. Eave: set inside the bespoke module. 186 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.01 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projection and top heights of the court bay. The survey anchors only the two ends. Source: 2021 LiDAR; photographs. Code: `dist/science-court-bay.js`.

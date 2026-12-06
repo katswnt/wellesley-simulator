@@ -169,10 +169,14 @@ const glassTone=color=>{
   const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
   return g-r>=12&&b-r>=8&&r>=60&&r<=140&&g<=165;
 };
+// A mesh named for a curtain wall (the Campus Center, the Science Center, Pendleton West's
+// east front) is glazing that is itself the wall: its glass rectangles are counted as panes
+// and rows of kind 'curtain wall', but no wall stands behind them, so they skip the heads check.
+export const curtainWall=name=>/curtain wall/i.test(name||'');
 export function panes({made,shared}){
   const found=[];
   for(const [batch,mesh] of made){
-    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;
+    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:curtainWall(mesh?.name)?'curtain wall':batch===shared.trim?'trim glass':null;
     if(!kind||!mesh)continue;
     for(const [start,color,textured] of batch.quads||[]){
       if(kind==='trim glass'&&(textured||!glassTone(color)))continue;
@@ -213,7 +217,7 @@ function windowChecks(windows,tris,shared){
       return true;
     };
     const backed=s=>ways.some(k=>tris.cast(w.a[0]+w.ux*s+nx*k*.01,w.head-.04,w.a[2]+w.uz*s+nz*k*.01,nx*k,nz*k,limits.behind,skip));
-    if(![.08,w.width/2,w.width-.08].every(backed)){row.headsAbove++;row.bare.push([+mx.toFixed(1),+w.head.toFixed(1),+mz.toFixed(1),w.kind]);}
+    if(w.kind!=='curtain wall'&&![.08,w.width/2,w.width-.08].every(backed)){row.headsAbove++;row.bare.push([+mx.toFixed(1),+w.head.toFixed(1),+mz.toFixed(1),w.kind]);}
     if(sillBuried(w))row.sillsBelow++;
   }
   return out;
