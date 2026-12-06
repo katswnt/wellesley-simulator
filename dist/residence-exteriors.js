@@ -464,7 +464,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     // 3.7 m; the wings add a cut-stone storey below where the lawn falls south.
     const step=lake?2.98:munger?2.9:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?3.7:4.72)));
     const westLake=lake&&i===lakeHouseEntry.wall,eastLake=lake&&i===lakeHouseEastWall;
-    const base=lake?40.35:munger?43.29:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
+    const base=lake?40.35:munger?43.29:44.05,portal=kind==='stoneDavis'&&i===2,stoneDavisRoad=kind==='stoneDavis'&&[1,3,4,5].includes(i),tDoor=f.len*(5.13/11.2);
     // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
     const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
       .filter(t=>t>1&&t<f.len-1)
@@ -489,6 +489,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
         if(lake&&k===0)sash(gothicWindows,1.52,.11);
         else if(eastLake&&k===1)sash(roundWindows,1.18,.11);
         else if(munger||lake)sash(plainWindows,munger?1.25:1.08,.072);
+        // College Road panorama (July 2017): either side of the entrance the
+        // road front has groups of five narrow leaded lights, not broad sash.
+        else if(stoneDavisRoad)stoneDavisWindow(f,t,y+.3,Math.min(f.len/n-.30,2.4),1.55,5);
         else stoneDavisWindow(f,t,y,Math.min(f.len/n-.30,2.24),h,3);
       }
     }
