@@ -19,8 +19,12 @@ const panel=(half,near,far)=>[slaterPoint(center-half,near),slaterPoint(center+h
   slaterPoint(center+half,far),slaterPoint(center-half,far)];
 export const slaterPavingPlan=[panel(porchHalfWidth,landingBack,foot),panel(pathHalfWidth,foot,approachEnd)];
 const railSides=[center-railOffset,center+railOffset];
-// Four columns carry the pediment: an inner pair by the door and an outer pair at the landing's edge.
-export const slaterColumns=[.43,1.67].flatMap(d=>[-1,1].map(side=>({s:center+side*(d>1?2.05:1.63),d,radius:.256})));
+// Four supports carry the pediment along the landing's front, as the College's
+// campus-map photograph shows them: a round Ionic column either side of the
+// door and a square anta at each outer corner. A square one is held as the
+// circle round its shaft.
+export const slaterColumns=[[1.63,.256,false],[2.50,.30,true]].flatMap(([offset,radius,square])=>
+  [-1,1].map(side=>({s:center+side*offset,d:1.67,radius,square})));
 export const slaterColumnPlan=slaterColumns.map(c=>[...slaterPoint(c.s,c.d),c.radius]);
 export const slaterTreadLines=nosings.map(d=>[slaterPoint(center-porchHalfWidth,d),slaterPoint(center+porchHalfWidth,d)]);
 export const slaterRailLines=railSides.map(s=>[slaterPoint(s,railBack),slaterPoint(s,railFront)]);

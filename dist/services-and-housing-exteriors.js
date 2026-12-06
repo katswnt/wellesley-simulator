@@ -31,6 +31,18 @@ function windowBay(w,x,y,width,height,frame,grid=false) {
   return true;
 }
 
+// A six-over-six double-hung sash: three panes across, two up, in each sash.
+function sixOverSix(w,x,y,width,height,frame) {
+  const l=x-width/2,r=x+width/2;
+  if(!sillClears(w.ground,w.point(l,y),w.point(r,y)))return false;
+  w.rect(l-.075,r+.075,y-.075,y+height+.075,frame,.035);
+  w.rect(l,r,y,y+height,'#56696f',.055);
+  w.rect(l,r,y+height*.5-.03,y+height*.5+.03,frame,.071);
+  for(const k of [1,2])w.rect(l+width*k/3-.017,l+width*k/3+.017,y,y+height,frame,.071);
+  for(const k of [.25,.75])w.rect(l,r,y+height*k-.015,y+height*k+.015,frame,.071);
+  return true;
+}
+
 function lawnShrub(w,batch,s,n,radius,height) {
   const y=w.sill(s,n), palette=['#52683e','#728448','#5d783e'];
   const at=(i,r,h)=>w.point(s+r*radius*Math.cos(i*Math.PI/4),y+h*height,n+r*radius*.75*Math.sin(i*Math.PI/4));
@@ -162,7 +174,10 @@ function modulars(building,ground,{trim,roofs}) {
 
 function president(building,ground,{trim,roofs}) {
   const ring=building.poly,front=facade(ring[8],ring[9],ground,trim);
+  // The College lawn photographs show pale blue-gray clapboard under white
+  // trim, a deep white cornice and black shutters.
   const point=front.point,white='#f3f5f6',edge='#f8f8f3',frame='#fcf9eb';
+  const siding='#c2ccd4',lap='#aab6bf',shutter='#1e2224';
   function rectangle(l,r,near,far,lo,hi,color) {
     for(const [s,n,t,m] of [[l,near,r,near],[r,near,r,far],[r,far,l,far],[l,far,l,near]]) {
       trim.quad(point(s,lo,n),point(t,lo,m),point(t,hi,m),point(s,hi,n),color);
@@ -191,23 +206,61 @@ function president(building,ground,{trim,roofs}) {
   const floor=40.42,upper=44.58,base='#a7a59c';
   // Sunroom, two-storey main house, and the low north wing step apart at
   // the survey returns. Split the lake elevation at the sunroom corner.
-  function elevation(w,terrace,low,bays) {
+  // The centre of the lake front is a glazed door under a cap, with a black
+  // lantern either side, up a short flight from the lawn.
+  function entrance(w,x) {
+    const half=.6,top=floor+2.55;
+    w.rect(x-half-.1,x+half+.1,floor,top+.1,edge,.035);
+    w.rect(x-half,x+half,floor,top,'#eef0ec',.05);
+    w.rect(x-half+.12,x+half-.12,floor+1.0,top-.12,'#56696f',.06);
+    for(const k of [1,2])w.rect(x-half+.12+(2*half-.24)*k/3-.016,x-half+.12+(2*half-.24)*k/3+.016,floor+1.0,top-.12,edge,.07);
+    for(const k of [1,2])w.rect(x-half+.12,x+half-.12,floor+1.0+(top-.12-floor-1.0)*k/3-.015,floor+1.0+(top-.12-floor-1.0)*k/3+.015,edge,.07);
+    w.rect(x-.016,x+.016,floor,top,'#d9ddda',.072);
+    w.rect(x-half-.22,x+half+.22,top+.1,top+.3,edge,.08);
+    w.rect(x-half-.28,x+half+.28,top+.3,top+.38,edge,.11);
+    for(const sign of [-1,1]){
+      const c=x+sign*1.05,lo=floor+1.62;
+      w.rect(c-.03,c+.03,lo-.12,lo+.5,'#1b1d1e',.06);
+      w.rect(c-.13,c+.13,lo,lo+.40,'#1b1d1e',.16);
+      w.rect(c-.09,c+.09,lo+.05,lo+.33,'#d9c9a0',.165);
+      w.rect(c-.16,c+.16,lo+.40,lo+.46,'#1b1d1e',.17);
+    }
+    // Stone steps from the lawn: each riser below eye height a step out.
+    const grade=Math.min(w.sill(x-.75,1.6),w.sill(x+.75,1.6));
+    const count=Math.max(1,Math.round((floor-grade)/.19)),rise=(floor-grade)/count;
+    for(let k=0;k<count;k++){
+      const y=floor-k*rise,near=k*.3,far=(k+1)*.3;
+      w.slab(x-.8,x+.8,near,far,y,'#b9b6ad');
+      w.rect(x-.8,x+.8,y-rise,y,'#a19e95',far);
+      for(const e of [x-.8,x+.8])trim.quad(w.point(e,y,near),w.point(e,y,far),w.point(e,grade-.1,far),w.point(e,grade-.1,near),'#a19e95');
+    }
+  }
+  function elevation(w,terrace,low,bays,door=false) {
     const l=w.length,hi=terrace?43.72:low?44.2:47.70;
     const bottom=Math.min(w.sill(0),w.sill(l))-.28,plinth=floor-.12;
     if(bottom<plinth)w.rect(0,l,bottom,plinth,base);
-    w.rect(0,l,Math.max(bottom,plinth),hi,white);
-    for(let y=plinth+.21;y<hi-.25;y+=.21)w.rect(0,l,y,y+.014,'#d1d8d7',.014);
+    w.rect(0,l,Math.max(bottom,plinth),hi,siding);
+    for(let y=plinth+.21;y<hi-.25;y+=.21)w.rect(0,l,y,y+.016,lap,.014);
+    w.rect(-.04,l+.04,terrace||low?hi-.45:hi-.78,hi-.18,edge,.05);
     w.rect(-.09,l+.09,hi-.41,hi-.18,'#dce0df',.08);
     w.rect(-.15,l+.15,hi-.19,hi+.04,edge,.16);
     w.slab(-.15,l+.15,0,.16,hi+.04,edge);
+    // Modillions under the main cornice.
+    if(!terrace&&!low)for(let s=.2;s<l-.1;s+=.46)w.rect(s-.06,s+.06,hi-.36,hi-.21,'#e6e8e5',.13);
     if(l>2.7) {
       const count=bays??Math.max(1,Math.round(l/(terrace?2.45:3.5)));
       for(let n=0;n<count;n++) {
-        const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.45);
-        if(windowBay(w,x,floor,wide,terrace?2.45:1.98,frame,true))w.rect(x-wide/2-.14,x+wide/2+.14,floor+2,floor+2.18,edge,.08);
-        if(!terrace&&!low) {
-          windowBay(w,x,upper,1.25,1.82,frame,true);
-          for(const sign of [-1,1])w.rect(x+sign*.89-.18,x+sign*.89+.18,upper-.03,upper+1.87,'#293f3a',.065);
+        const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.02);
+        const tall=terrace?2.45:low?2.1:2.35;
+        if(door&&n===(count-1)/2)entrance(w,x);
+        else if(terrace?windowBay(w,x,floor,wide,tall,frame,true):sixOverSix(w,x,floor,wide,tall,frame)){
+          w.rect(x-wide/2-.16,x+wide/2+.16,floor+tall+.08,floor+tall+.26,edge,.08);
+          w.rect(x-wide/2-.21,x+wide/2+.21,floor+tall+.26,floor+tall+.33,edge,.11);
+        }
+        if(!terrace&&!low&&sixOverSix(w,x,upper,.92,1.85,frame))for(const sign of [-1,1]){
+          const near=x+sign*.535,far=x+sign*1.0;
+          w.rect(Math.min(near,far),Math.max(near,far),upper-.06,upper+1.91,shutter,.075);
+          w.rect(Math.min(near,far),Math.max(near,far),upper+.90,upper+.95,'#33393b',.082);
         }
       }
     }
@@ -224,11 +277,42 @@ function president(building,ground,{trim,roofs}) {
       for(let s=0;s<l+.1;s+=Math.max(1.5,l/Math.max(1,Math.round(l/2.4))))w.rect(s-.11,s+.11,hi+.04,top+.04,edge,.11);
     }
   }
-  // The lake end of the sunroom has one wide window of three sashes.
+  // The College photograph of the terrace end shows, from the main front:
+  // one window, a glazed door with steps running down along the wall, a
+  // lantern, and a wide window of two sashes.
   function sunroomEnd(w) {
-    const x=w.length*.55;
-    for(const d of [-.96,0,.96])windowBay(w,x+d,floor+.2,.9,2.1,frame,true);
-    w.rect(x-1.55,x+1.55,floor+2.3,floor+2.46,edge,.08);
+    sixOverSix(w,6.30,floor+.35,.74,1.95,frame);
+    w.rect(6.30-.53,6.30+.53,floor+2.38,floor+2.54,edge,.08);
+    const d=5.14,half=.44,top=floor+2.3;
+    w.rect(d-half-.09,d+half+.09,floor,top+.09,edge,.035);
+    w.rect(d-half,d+half,floor,top,'#eef0ec',.05);
+    w.rect(d-half+.1,d+half-.1,floor+.85,top-.1,'#56696f',.06);
+    w.rect(d-.016,d+.016,floor+.85,top-.1,edge,.07);
+    for(const k of [1,2])w.rect(d-half+.1,d+half-.1,floor+.85+(top-.1-floor-.85)*k/3-.015,floor+.85+(top-.1-floor-.85)*k/3+.015,edge,.07);
+    w.rect(d-half-.2,d+half+.2,top+.09,top+.25,edge,.08);
+    for(const x of [1.66,2.66])sixOverSix(w,x,floor+.45,.92,1.75,frame);
+    w.rect(1.66-.62,2.66+.62,floor+2.28,floor+2.46,edge,.08);
+    w.rect(3.30-.03,3.30+.03,floor+1.5,floor+2.1,'#1b1d1e',.06);
+    w.rect(3.30-.12,3.30+.12,floor+1.6,floor+1.98,'#1b1d1e',.15);
+    w.rect(3.30-.08,3.30+.08,floor+1.65,floor+1.92,'#d9c9a0',.155);
+    // Landing and steps stay within half a metre of the wall, with the
+    // white rail on their open side, as in the photograph.
+    const depth=.46,stepRise=.17;
+    w.slab(d-half-.1,d+half+.1,0,depth,floor,'#b9b6ad');
+    w.rect(d-half-.1,d+half+.1,w.sill(d,depth)-.1,floor,'#a19e95',depth);
+    let s=d-half-.1,y=floor;
+    while(y-stepRise>w.sill(s-.3,depth)+.04){
+      y-=stepRise;w.slab(s-.3,s,0,depth,y,'#b9b6ad');
+      w.rect(s-.3,s,Math.min(w.sill(s-.3,depth),w.sill(s,depth))-.1,y,'#a19e95',depth);
+      trim.quad(w.point(s,y,0),w.point(s,y,depth),w.point(s,y+stepRise,depth),w.point(s,y+stepRise,0),'#a19e95');
+      s-=.3;
+    }
+    const railN=depth-.05;
+    trim.quad(w.point(d+half+.1,floor+.88,railN),w.point(s,y+.88,railN),w.point(s,y+.80,railN),w.point(d+half+.1,floor+.80,railN),edge);
+    for(let t=d+half+.05;t>s;t-=.14){
+      const k=(d+half+.1-t)/(d+half+.1-s),yy=floor+(y-floor)*k;
+      w.rect(t-.022,t+.022,yy,yy+.82,edge,railN);
+    }
   }
   function localWall(l,n,r,m) {
     const a=point(l,0,n),b=point(r,0,m);
@@ -238,7 +322,7 @@ function president(building,ground,{trim,roofs}) {
     const w=facade(ring[i],ring[(i+1)%ring.length],ground,trim);
     if(i===8) {
       elevation(localWall(0,0,4.85,0),true,false);
-      elevation(localWall(4.85,0,23.61,0),false,false);
+      elevation(localWall(4.85,0,23.61,0),false,false,5,true);
     } else if(i===7) {
       elevation(w,true,false,0);sunroomEnd(w);
     } else elevation(w,i===6,[0,1,9,10,11].includes(i));
@@ -251,8 +335,10 @@ function president(building,ground,{trim,roofs}) {
   for(const x of [7.6,12.35,17.1]) {
     const face=-.86,back=-2.41;
     rectangle(x-hw,x+hw,face,back,lo,top,white);
-    front.rect(x-.52,x+.52,lo+.14,top-.11,'#71858a',face+.022);
-    front.rect(x-.024,x+.024,lo+.14,top-.11,edge,face+.035);
+    front.rect(x-.40,x+.40,lo+.10,top-.16,'#56696f',face+.022);
+    for(const k of [-1,1])front.rect(x+k*.133-.015,x+k*.133+.015,lo+.10,top-.16,edge,face+.035);
+    for(const k of [.33,.5,.67])front.rect(x-.40,x+.40,lo+.10+(top-.26-lo)*k-.014,lo+.10+(top-.26-lo)*k+.014,edge,face+.035);
+    rectangle(x-hw-.08,x+hw+.08,face+.10,back,top-.06,top+.07,edge);
     front.slab(x-hw-.10,x+hw+.10,face+.10,back-.07,top+.07,'#b6c7c3');
   }
   {

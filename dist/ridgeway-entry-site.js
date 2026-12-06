@@ -22,7 +22,9 @@ const panel=(left,right,near,far)=>[
 export const ridgewayPavingPlan=[panel(.07,width-.07,porchBack,porchFront),
   panel(center-stairHalf,center+stairHalf,porchFront,stairFoot),panel(center-pathHalf,center+pathHalf,stairFoot,walkEnd)];
 export const ridgewayTreads=nosings.map(d=>[ridgewayPoint(center-stairHalf,d),ridgewayPoint(center+stairHalf,d)]);
-const railOffsets=[center-stairHalf+.035,center+stairHalf-.035];
+// The July 2022 Norfolk Terrace view shows a single iron rail, on the
+// stair's right as one walks up (the low-s side of the notch wall).
+const railOffsets=[center-stairHalf+.035];
 export const ridgewayRails=railOffsets.map(s=>[ridgewayPoint(s,porchFront-.09),ridgewayPoint(s,stairFoot-.04)]);
 const nearby=(x,z)=>x>736&&x<755&&z>-34&&z<-18;
 const isRail=(s,d)=>d>=porchFront-.17&&d<=stairFoot+.07&&railOffsets.some(p=>Math.abs(s-p)<.14);

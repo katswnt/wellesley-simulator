@@ -4022,9 +4022,9 @@
       "groundMax":43.12,
       "rise":0.28,
       "wallTop":46.34,
-      "panes":5,
-      "windowRows":3,
-      "rowSills":[44.21,47.47,49.5],
+      "panes":6,
+      "windowRows":4,
+      "rowSills":[44.21,47.47,49.5,52.4],
       "buriedSills":0
      },
      {
@@ -4164,10 +4164,10 @@
     "path":"bespoke",
     "wallTop":{"median":51.7,"aboveGround":8.18,"low":47.3,"high":52.6,"coverage":0.97},
     "eave":{"from":"surveyed roof rim","level":51.7},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":43.94,
     "sillNearestGround":{"level":44.44,"aboveGround":0.17},
-    "panes":95,
+    "panes":96,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -4254,7 +4254,7 @@
      }
     ]
    },
-   "disagreements":[]
+   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 3"}]
   },
   {
    "key":"campus-center",
@@ -9346,9 +9346,9 @@
       "groundMax":40.09,
       "rise":0.44,
       "wallTop":44.54,
-      "panes":3,
+      "panes":4,
       "windowRows":1,
-      "rowSills":[40.62],
+      "rowSills":[40.95],
       "buriedSills":0
      },
      {
@@ -9361,7 +9361,7 @@
       "wallTop":48.28,
       "panes":17,
       "windowRows":3,
-      "rowSills":[40.42,44.58,47.98],
+      "rowSills":[40.55,44.58,47.94],
       "buriedSills":0
      },
      {"ring":0,"edge":9,"length":2.14,"groundMin":38.64,"groundMax":38.74,"rise":0.1,"wallTop":44.2},
@@ -9401,7 +9401,7 @@
     "windowRows":3,
     "lowestSill":40.42,
     "sillNearestGround":{"level":40.42,"aboveGround":0.18},
-    "panes":51,
+    "panes":52,
     "buriedSills":0,
     "headsAboveWall":0
    },

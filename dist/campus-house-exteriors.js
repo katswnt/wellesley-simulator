@@ -125,8 +125,13 @@ function slater(f,i,y,top,entry){
   }
   f.box(x-1.31,x+1.31,floor+3.60,floor+3.74,.048,.18,porchWhite);
   f.box(x-1.40,x+1.40,floor+3.73,floor+3.82,.040,.204,porchWhite);
-  for(const {s:c,d,radius} of slaterColumns){
-    column(f,c,d,floor,header-.16,radius,porchWhite);
+  for(const {s:c,d,radius,square} of slaterColumns){
+    if(square){
+      const h=radius*.86;
+      f.box(c-h-.06,c+h+.06,floor,floor+.22,d-h-.06,d+h+.06,porchWhite);
+      f.box(c-h,c+h,floor+.22,header-.42,d-h,d+h,porchWhite);
+      f.box(c-h-.04,c+h+.04,header-.62,header-.42,d-h-.04,d+h+.04,moulding);
+    }else column(f,c,d,floor,header-.16,radius,porchWhite);
     f.box(c-.30,c+.30,header-.42,header-.33,d-.30,d+.30,moulding);
     f.box(c-.35,c+.35,header-.34,header-.26,d-.35,d+.35,porchWhite);
   }
@@ -214,7 +219,32 @@ function weaverEntrance(f,y){
   f.box(sideL,sideR,base-.7,head,facade-3.60,facade,weaverWall);
   for(let h=base+.12;h<head-.09;h+=.183)f.rect(sideL,sideR,h,h+.014,facade+.018,'#9eac9b');
   f.box(sideL-.12,sideR+.12,head-.18,head+.09,facade-.33,facade+.19,'#5f5247');
-  f.quad([[sideL-.16,head+.09,facade+.14],[sideR+.16,head+.09,facade+.14],[sideR-2.34,head+2.51,facade-2.75],[sideL+2.21,head+2.51,facade-2.75]],'#767973');
+  // A gambrel over the central block: a steep, flared lower slope breaking to
+  // a shallow upper one, hipped at both ends (the College's drive photograph).
+  {
+    const shingle='#767973',end='#6f726c';
+    const foot=[[sideL-.16,head+.09,facade+.14],[sideR+.16,head+.09,facade+.14]];
+    const kick=[[sideL-.02,head+.42,facade-.06],[sideR+.02,head+.42,facade-.06]];
+    const bend=[[sideL+.62,head+1.58,facade-.62],[sideR-.62,head+1.58,facade-.62]];
+    const crest=[[sideL+2.21,head+2.51,facade-2.75],[sideR-2.34,head+2.51,facade-2.75]];
+    f.quad([foot[0],foot[1],kick[1],kick[0]],shingle);
+    f.quad([kick[0],kick[1],bend[1],bend[0]],shingle);
+    f.quad([bend[0],bend[1],crest[1],crest[0]],shingle);
+    for(const k of [0,1]){
+      const back=[k?sideR+.16:sideL-.16,head+.09,facade-3.76];
+      f.tri(foot[k],kick[k],back,end);f.tri(kick[k],bend[k],back,end);f.tri(bend[k],crest[k],back,end);
+    }
+    // One hipped dormer with a single window, centred over the middle bay.
+    const at=(sideL+1.20+sideR-1.23)/2,half=1.0,near=facade-.38,far=facade-2.45,lo=head+.30,hi=head+1.92;
+    f.box(at-half,at+half,lo,hi,far,near,weaverWall);
+    for(let h=lo+.12;h<hi-.08;h+=.183)f.rect(at-half,at+half,h,h+.014,near+.018,'#9eac9b');
+    sash(f,at,lo+.42,.82,1.0,near+.04,cream,2,4);
+    f.box(at-half-.08,at+half+.08,hi-.12,hi+.04,far,near+.16,'#5f5247');
+    const e=half+.30,t=half*.45,eaveD=near+.42,ridgeD=far+.25,peak=hi+.72;
+    f.quad([[at-e,hi+.04,eaveD],[at+e,hi+.04,eaveD],[at+t,peak,ridgeD],[at-t,peak,ridgeD]],shingle);
+    f.tri([at-e,hi+.04,eaveD],[at-t,peak,ridgeD],[at-e,hi+.04,ridgeD],end);
+    f.tri([at+e,hi+.04,eaveD],[at+e,hi+.04,ridgeD],[at+t,peak,ridgeD],end);
+  }
   // The College photograph from the drive: the east half-tower (low t) has
   // two ground-storey windows under its brackets; the west one stands over
   // the portico. The middle bay has two columns: a window over a small
