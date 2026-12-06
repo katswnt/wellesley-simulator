@@ -7,7 +7,7 @@ import {addZetaAlpha} from './zeta-alpha-exterior.js';
 import {createShakespearePorch,shakespeareEast} from './shakespeare-porch-site.js';
 
 const wood='#4b3933',woodEdge='#68564a',plaster=new T.Color('#fff0d8').multiplyScalar(1.45),foundation='#a08e7d';
-const brick='#b87962',brickEdge='#c58d77',shutter='#784b40',windowFrame='#cbc2a5';
+const brick='#b87962',brickEdge='#c58d77',shutter='#7c2f27',windowFrame='#ece9df';
 
 function surfaceTexture(kind) {
   const size=128, pixels=new Uint8Array(size*size*4),random=seeded(1898);
@@ -266,8 +266,10 @@ function tauZetaEpsilon(m) {
       windowGlass(m,f,x,lo,w,h,2,'sash',.077);
       for(const side of [-1,1]){
         const mid=x+side*(w*.5+.29);
+        // Plain red board shutters, two boards and two battens.
         f.rect(trim,mid-.18,mid+.18,lo-.07,lo+h+.07,shutter,.094);
-        for(let k=1;k<8;k++)f.rect(trim,mid-.15,mid+.15,lo+h*k/8-.014,lo+h*k/8+.010,'#976555',.108);
+        f.rect(trim,mid-.008,mid+.008,lo-.07,lo+h+.07,'#61241e',.104);
+        for(const k of [.2,.8])f.rect(trim,mid-.16,mid+.16,lo+h*k-.03,lo+h*k+.03,'#8b3a31',.108);
       }
     }
   }
@@ -278,6 +280,19 @@ function tauZetaEpsilon(m) {
   windows(north,[2.35,5.65,9.02],35.97,1.02,1.30);
   for(const [x,n]of [[0,-1],[11.37,1]]){
     const f=wall([x,0],[x,3.95],[n,0]);windows(f,[1.82],35.96,1.03,1.20);
+  }
+  // A small white dormer sits on the west slope against the tower; a dark
+  // low light lies on the north slope toward the east end.
+  {
+    const lo=37.62,top=38.86,l=2.35,r=3.45,face=.55,back=2.05,mid=(l+r)/2,peak=39.32;
+    m.block(face,back,l,r,lo,top,'#f1eee6',trim);
+    const f=wall([face,r],[face,l],[-1,0]);
+    windowGlass(m,f,f.length/2,37.95,.52,.62,2,'sash',.03);
+    m.tri(trim,[face,top,l-.06],[face,top,r+.06],[face,peak,mid],'#f1eee6');
+    roofFace([[face-.12,top,l-.12],[back,top,l-.12],[back,peak,mid],[face-.12,peak,mid]],'#ffffff');
+    roofFace([[face-.12,peak,mid],[back,peak,mid],[back,top,r+.12],[face-.12,top,r+.12]],'#ffffff');
+    const at=z=>37.39+(z+.2)*3.96/5.72+.05;
+    m.quad(trim,[8.0,at(1.0),1.0],[8.95,at(1.0),1.0],[8.95,at(1.85),1.85],[8.0,at(1.85),1.85],'#3b4142');
   }
   m.block(1.36,10.02,9.92,22.41,32.4,37.58,brick,bricks);
   for(const f of [west,east])windows(f,[2.25,6.12,10.08],35.37,1.69,1.80);
@@ -294,18 +309,26 @@ function tauZetaEpsilon(m) {
   hip(7.34,13.06,3.84,10.55,38.73,41.49,[10.20,6.70],[10.20,7.60]);
   const entry=wall([-1.12,3.77],[-1.12,10.10],[-1,0]),frontT=3.09;
   const floor=Math.max(base,m.terrain(-1.12,6.86))+.05,r=.72,spring=floor+1.55;
-  entry.rect(trim,frontT-r,frontT+r,floor,spring,'#543d30',.074);
+  // The arch is an open porch: plastered reveals and soffit in shadow,
+  // with the red panelled door set back inside it, left of centre.
+  entry.rect(trim,frontT-r,frontT+r,floor,spring,'#cbbd9f',.074);
   for(let i=0;i<16;i++){
     const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
     function arc(angle,R,d){return entry.at(frontT+Math.cos(angle)*R,spring+Math.sin(angle)*R,d);}
-    trim.tri(entry.at(frontT,spring,.08),arc(a,r,.08),arc(b,r,.08),'#583f31');
+    trim.tri(entry.at(frontT,spring,.08),arc(a,r,.08),arc(b,r,.08),'#b6a789');
     trim.quad(arc(a,r,.105),arc(b,r,.105),arc(b,r+.24,.105),arc(a,r+.24,.105),i%3===0?'#c79174':'#ac6f52');
   }
   for(const side of [-1,1]){
     for(let j=0;j<8;j++)entry.rect(trim,frontT+side*.86-.098,frontT+side*.86+.098,floor+1.55*j/8,floor+1.55*(j+1)/8-.018,brickEdge,.10);
     windowGlass(m,entry,frontT+side*1.30,floor+.73,.31,.86,1,'sash',.12);
   }
-  for(let i=-3;i<=3;i++)entry.rect(trim,frontT+i*.165-.009,frontT+i*.165+.009,floor+.03,spring+.30,'#614834',.091);
+  {
+    const door=frontT-.17,half=.42,top=floor+2.05;
+    entry.rect(trim,door-half-.07,door+half+.07,floor,top+.07,'#e3d8c2',.082);
+    entry.rect(trim,door-half,door+half,floor+.02,top,'#7a2a22',.09);
+    for(const [lo,hi] of [[.12,.92],[1.08,1.92]])for(const k of [-1,1])
+      entry.rect(trim,door+k*.21-.15,door+k*.21+.15,floor+lo,floor+hi,'#6a231d',.097);
+  }
   windows(entry,[frontT],38.74,1.32,1.12);
   const towerSide=wall([-1.12,3.77],[6.25,3.77],[0,-1]);windows(towerSide,[1.67],38.75,1.30,1.02);
   for(const f of [entry,towerSide]){

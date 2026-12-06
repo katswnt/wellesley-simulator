@@ -24,7 +24,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
 | [Cheever House](#cheever-house) | 3½ / 3 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
 | [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 2 Street View links | storeys |
-| [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder | storeys |
+| [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 3.84 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders | — |
@@ -675,7 +675,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** year 1901, makers Newkirk, Eliza J.; Shepley, Rutan and Coolidge, style Classical Revival (MHC inventory WEL.462 (“Agora Society House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.462)). storeys 1 (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Dimensions of the Tupelo Lane entrance stair, rails and portico. Read from one photograph. Source: College photograph. Code: `dist/slater-entry-site.js`. [Stated](EXTERIOR-NOTES.md#december-3-landmark-views).
-- **References.** Local: `_floorplans/slater-international-center` (notes only); no comparison sheet; 2 source links in the register.
+- **References.** Local: `_floorplans/slater-international-center` (notes only); no comparison sheet; 2 source links in the register. Street View: [Front Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.290558,-71.3070854&heading=71).
 - **Disagreements.** 2 window rows on the fullest wall; the records allow 1.
 
 ## Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center
