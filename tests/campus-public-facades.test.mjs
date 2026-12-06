@@ -286,6 +286,7 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   // Both photographs together cover the wall, so no generic window is left on it.
   assert.ok(seen>len);
   assert.equal(drawn.filter(([s,y])=>Math.abs(y-.58)<.001).length,0);
+  assert.match(campusExteriorReviewA.find(r=>r.id==='distribution-center').comparison,/six more of the same windows at the east end/);
 });
 
 test('the service courts connect to their entries and the north plant yard has open sky',()=>{
