@@ -9213,7 +9213,7 @@
       "groundMin":44.84,
       "groundMax":44.97,
       "rise":0.13,
-      "wallTop":52.98,
+      "wallTop":54.2,
       "panes":7,
       "windowRows":3,
       "rowSills":[45.61,48.55,51.49],
@@ -9279,7 +9279,7 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":53,"aboveGround":8.12,"low":50.7,"high":53.55,"coverage":1},
+    "wallTop":{"median":53,"aboveGround":8.12,"low":50.7,"high":54.22,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.5},
     "windowRows":4,
     "lowestSill":45.5,
@@ -9290,7 +9290,16 @@
    },
    "recorded":{},
    "assumptions":[],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2906,-71.2965,60m/data=!3m1!1e3",
+      "label":"Satellite view",
+      "at":"EXTERIOR-NOTES.md:1016"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {

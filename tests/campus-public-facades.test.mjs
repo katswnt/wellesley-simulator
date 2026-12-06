@@ -16,7 +16,7 @@ import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPost
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
 import {facultyExteriorReview} from '../tools/faculty-exterior-review.mjs';
-import {createFacultyHouseExteriors,cheeverSurvey,cheeverWingEave} from '../dist/faculty-house-exteriors.js';
+import {createFacultyHouseExteriors,cheeverSurvey,cheeverWingEave,hallowellSurvey,hallowellGable,hallowellGableHeight} from '../dist/faculty-house-exteriors.js';
 import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
@@ -196,6 +196,19 @@ test('Cheever’s north wing has a wall under its north end, at the wing’s own
   assert.equal(clamped.v.length,survey.v.length);assert.equal(clamped.t,survey.t);
   for(let i=0;i<survey.v.length;i++)if(i%3!==1)assert.equal(clamped.v[i],survey.v[i]);
   assert.notEqual(survey.v,clamped.v,'the shared survey is not changed');
+});
+
+test('Hallowell’s north-east end is one gable to the main ridge',()=>{
+  const survey=geo.buildings[181].roofSurvey,clamped=hallowellSurvey(survey),eaves=surveyEaves(clamped);
+  const {from,to,ridgeAt,ridge}=hallowellGable,len=Math.hypot(to[0]-from[0],to[1]-from[1]);
+  const at=t=>[from[0]+(to[0]-from[0])*t/len,from[1]+(to[1]-from[1])*t/len];
+  // The wall top along the end rises to one peak and falls once: no second peak.
+  const tops=[...Array(11)].map((_,k)=>eaves(...at(len*k/10),0));
+  const peak=tops.indexOf(Math.max(...tops));
+  for(let k=1;k<tops.length;k++)assert.ok(k<=peak?tops[k]>=tops[k-1]-.05:tops[k]<=tops[k-1]+.05,`${k}: ${tops.join(' ')}`);
+  assert.ok(Math.abs(Math.max(...tops)-ridge)<.35&&Math.abs(len*peak/10-ridgeAt)<1.1);
+  assert.equal(+hallowellGableHeight(ridgeAt).toFixed(2),ridge);
+  for(let i=0;i<survey.v.length;i++)if(i%3!==1)assert.equal(clamped.v[i],survey.v[i]);
 });
 
 test('Alumnae Hall’s front pediment matches the College lawn photograph in arcade-bay units',()=>{

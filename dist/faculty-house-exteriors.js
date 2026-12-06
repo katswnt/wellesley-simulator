@@ -23,7 +23,13 @@ function hallowell(f,i,y,top){
   const trim='#cdbda8',soffit=Math.min(top(.12),top(f.len-.12));
   if(soffit>y+3.4)f.rect(0,f.len,soffit-.16,soffit+.01,.086,timber);
   const pointed=i===11,secondGable=i===15;
-  if(!pointed)houseWindows(f,y,top,2.94,trim,.99);
+  // The north-east gable end: two full rows, and the third row is one
+  // window centred under the ridge.
+  if(i===8){
+    houseWindows(f,y,t=>Math.min(top(t),y+6.4),2.94,trim,.99);
+    const ridge=hallowellGable.ridgeAt;
+    if(y+.72+2*2.94+1.68<top(ridge))sash(f,ridge,y+.72+2*2.94,.99,1.43,.105,trim,2,3);
+  }else if(!pointed)houseWindows(f,y,top,2.94,trim,.99);
   if(pointed||secondGable){
     const t=f.len/2,w=Math.min(f.len-.04,pointed?5.05:5.56),lo=y+.12,head=y+(pointed?5.52:5.69),peak=2.57,d=.147;
     if(pointed){
@@ -307,12 +313,33 @@ export function cheeverSurvey(survey){
   }
   return {...survey,v};
 }
+// Hallowell's north-east end (edge 8): the satellite shows the main ridge
+// running straight out to a gable end, but the laser samples there are torn
+// into two peaks. The last 3.5 m of roof are set to one gable: the north-west
+// eave (53.3 m, the long side's) and the lower south-east eave (51.7 m) rise
+// to the 55.6 m ridge, 5.4 m along the end wall. A copy; the survey file is
+// untouched.
+export const hallowellGable={from:[732.5,289.7],to:[738.9,297.1],ridgeAt:5.4,ridge:55.6,eaves:[53.3,51.7],depth:3.5};
+export function hallowellGableHeight(t){
+  const {from,to,ridgeAt,ridge,eaves}=hallowellGable,len=Math.hypot(to[0]-from[0],to[1]-from[1]);
+  const u=Math.max(0,Math.min(len,t));
+  return u<=ridgeAt?eaves[0]+(ridge-eaves[0])*u/ridgeAt:eaves[1]+(ridge-eaves[1])*(len-u)/(len-ridgeAt);
+}
+export function hallowellSurvey(survey){
+  const v=Array.from(survey.v),{from,to,depth}=hallowellGable,len=Math.hypot(to[0]-from[0],to[1]-from[1]);
+  const ux=(to[0]-from[0])/len,uz=(to[1]-from[1])/len;
+  for(let i=0;i<v.length/3;i++){
+    const x=v[3*i]/10,z=v[3*i+2]/10,t=(x-from[0])*ux+(z-from[1])*uz,inward=-((x-from[0])*uz-(z-from[1])*ux);
+    if(t>-.3&&t<len+.3&&Math.abs(inward)<=depth)v[3*i+1]=Math.round(hallowellGableHeight(t)*10);
+  }
+  return {...survey,v};
+}
 export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=trim}){
   const styles=new Map([[geo.buildings[16],'cheever'],[geo.buildings[181],'hallowell'],[geo.buildings[218],'horton']]);
   return b=>{
     if(b===geo.buildings[295]){westLodge(b,hAt,{trim,roofs,stone});return true;}
     const style=styles.get(b);if(!style||!b.roofSurvey)return false;
-    const isCheever=style==='cheever',survey=isCheever?cheeverSurvey(b.roofSurvey):b.roofSurvey;
+    const isCheever=style==='cheever',survey=isCheever?cheeverSurvey(b.roofSurvey):style==='hallowell'?hallowellSurvey(b.roofSurvey):b.roofSurvey;
     const p=b.poly,base=Math.min(...p.map(v=>hAt(...v)))-.37,eave=surveyEaves(survey);
     if(isCheever){
       // The rounded southern survey ring marks the veranda eave. Its outer
@@ -328,7 +355,7 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
       chord.rect(0,chord.len,base+.02,y+12.15,-.06,'#d5d7c8');
       // The sash sits in front of the solid rear wall, not coplanar with it.
       for(const t of [.19,.50,.81])for(const h of [.68,3.78,7.0])sash(chord,chord.len*t,y+h,1.0,1.43,.04,white,2,3);
-    }else addSurveyWalls(bricks,trim,b.roofSurvey,base,style==='horton'?brick:'#996851','#866e58');
+    }else addSurveyWalls(bricks,trim,survey,base,style==='horton'?brick:'#996851','#866e58');
     // The survey triangulates the veranda eave to the upper house as steep
     // roof-coloured curtains. The 2013 photo shows a low open porch with the
     // pale house wall behind it. Remove only those steep south-end curtains;

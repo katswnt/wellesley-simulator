@@ -62,7 +62,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 3 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 2 Street View links | — |
-| [Hallowell House](#hallowell-house) | — / 4 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
+| [Hallowell House](#hallowell-house) | — / 4 | 8.4 / 8.12 | 0 | 0.16 | 0 | yes: 1 Street View link | — |
 | [Lakeside · mapped structure 304](#structure-304) | — / 1 | 3.6 / 3.85 | 0 | 0.19 | 1 | no | — |
 | [Observatory Hill · mapped structure 305](#structure-305) | — / 1 | 3.6 / 3.85 | 0 | 0.7 | 1 | no | — |
 | [West campus · mapped structure 307](#structure-307) | — / 1 | 3.6 / 3.85 | 0 | 0.13 | 1 | no | — |
@@ -418,10 +418,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="hallowell-house"></a>Footprint 181. Drawn by `campus-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.4 m. Surveyed roof up to 12.02 m, its rim at 7.62 m. Ground 44.77 to 45 m under the outline; the steepest wall (23.6 m) climbs 0.16 m.
-- **Modelled.** Walls top out at 8.12 m (5.82 to 8.67 m), over 100% of the outline. Eave: surveyed roof rim. 71 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.65 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.12 m (5.82 to 9.34 m), over 100% of the outline. Eave: surveyed roof rim. 71 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.65 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Satellite view](https://www.google.com/maps/@42.2906,-71.2965,60m/data=!3m1!1e3).
 
 ## Harambee House
 
