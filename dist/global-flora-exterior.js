@@ -178,7 +178,8 @@ export function drawGlobalFlora(scene,b,height,beam,finish) {
   const raised=(p,h)=>[p[0],p[1]+h,p[2]];
   const quad=(batch,a,b,bottom,top,color)=>batch.quad(up(a,bottom),up(b,bottom),up(b,top),up(a,top),color);
   // Nominal summit and eave levels are fitted to the falling west-to-east
-  // crest in the 3DEP returns. The 2025 orthophoto resolves 17 main bays.
+  // crest in the 3DEP returns. The 2025 orthophoto and the architect's
+  // courtyard photograph both resolve 17 main bays.
   function section(t) {
     const s=sample(outer,t),n=sample(inner,t);
     const interp=(u,y)=>up(mix(s,n,u),y);
@@ -233,7 +234,13 @@ export function drawGlobalFlora(scene,b,height,beam,finish) {
     const south=[-tangent[1]/d*.78,.63,tangent[0]/d*.78];
     const shade=i%4===1?'#e0ebf1':'#d5e4ed';
     cushion(film,a.nose,b.nose,b.crest,a.crest,south,.36,shade);
-    cushion(film,a.crest,b.crest,b.rear,a.rear,[-south[0]*.6,.83,-south[2]*.6],.13,'#cbdfe9');
+    // The architect's courtyard photograph shows two rows of panes on the
+    // short north slope: an upper row along the crest and a longer lower row
+    // down to the clerestory. The short upper row reads flat in the photograph.
+    const north=[-south[0]*.6,.83,-south[2]*.6],rowA=mix(a.crest,a.rear,.38),rowB=mix(b.crest,b.rear,.38);
+    film.quad(a.crest,b.crest,rowB,rowA,'#cbdfe9');
+    cushion(film,rowA,rowB,b.rear,a.rear,north,.11,'#cbdfe9');
+    bar(rowA,rowB,.08,silver);
     const glazelow=up(a.base,height(...a.base)-.14),glazeend=up(b.base,height(...b.base)-.14);
     frame.quad(glazelow,glazeend,b.frontCurb,a.frontCurb,'#8d948d');
     glass.quad(a.frontCurb,b.frontCurb,b.frontGlazing,a.frontGlazing,'#a0b7bb');
@@ -245,7 +252,9 @@ export function drawGlobalFlora(scene,b,height,beam,finish) {
     bar(a.timber,a.rear,.10);bar(a.crest,b.crest,.12,silver);
     bar(a.frontGlazing,b.frontGlazing,.14,gasket);bar(a.nose,b.nose,.15,metal);
     bar(a.rear,b.rear,.12,silver);
-    // Roof vents hinged at the crest are visible from the visitor courtyard.
+    // The upper row opens as a vent in every other bay, nine in all, with
+    // one at each gable, in the same photograph.
+    if(i%2)continue;
     const hinge1=mix(a.crest,b.crest,.07),hinge2=mix(a.crest,b.crest,.93);
     const toe1=raised(mix(hinge1,mix(a.rear,b.rear,.07),.38),.34);
     const toe2=raised(mix(hinge2,mix(a.rear,b.rear,.93),.38),.34);
