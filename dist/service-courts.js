@@ -41,6 +41,22 @@ export const davisNorthYard=[[-155.9,-76.3],[-157.6,-81.0],[-160.8,-85.8],[-135.
   [-130.6,-83.0],[-129.4,-85.5],[-128.8,-88.8],[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],
   [-114.6,-83.0],[-112.5,-81.0],[-111.2,-79.0],[-116.4,-61.5],[-121.5,-61.5],[-120.6,-65.3],
   [-124.78,-66.61],[-124.63,-67.60],[-128.57,-68.84],[-128.85,-67.87]];
+// The car park along the Keohane Sports Center's west gable: the July 2017
+// panorama (42.295482,-71.3128076, heading 82) shows asphalt with marked bays
+// from the drive to a planted strip at the wall, and the apron round the
+// south-west corner to the walk. The planted strip stays ground.
+export const keohaneWestLot=[[-601.5,-268.5],[-588.4,-268.5],[-588.1,-241.8],[-583.4,-241.6],
+  [-582.0,-232.2],[-582.0,-229.3],[-589.5,-229.0],[-593.5,-232.5],[-598.5,-237.0],[-601.5,-240.0]];
+// The forecourt of the Davis Parking Facility and Campus Police, between their
+// south walls and the drive and car park: the July 2017 panorama
+// (42.2953479,-71.309297, heading 0) shows asphalt with hatched bays up to the
+// police entrance. It stops short of the mapped car park.
+export const policeForecourt=[[-333.0,-248.3],[-314.5,-251.9],[-304.0,-253.8],[-307.4,-247.9],
+  [-316.9,-246.4],[-316.6,-241.6],[-332.0,-239.2],[-334.0,-246.0]];
+// Fiske House's car park north of the house, off the drive from Central Street:
+// the September 2012 panorama (42.2957828,-71.2997855, heading 150) shows the
+// asphalt lot with parked cars to the right of the drive.
+export const fiskeNorthLot=[[471.5,-288.6],[493.6,-290.0],[496.2,-276.2],[470.0,-273.2]];
 export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron,
   servicesSouthApron,shaferEastCourt,
-  davisNorthYard].map(poly=>({poly}));
+  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot].map(poly=>({poly}));
