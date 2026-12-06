@@ -702,6 +702,8 @@ The window recesses, pediment depth, carving and overall dimensions are approxim
 
 **Acorns end walls, December 2026.** Two July 2017 panoramas from the paths north and south-east of the house show both gable ends and the north wall. The north gable end has two windows and the short wall beside it one wide group of lights, as the model already had. The south-east gable end, toward the lake path, is blank brick under one band of six small lights tucked beneath the eave line, with a louvre in the gable. The model had two large windows there; it now has the band. The photographed gables stand steeper than the surveyed roof, which is kept. Neither view sees the long lakeside wall. [Street View, July 2017](https://www.google.com/maps/@42.2910477,-71.3068732,3a,75y,300h,95t)
 
+**Campus Police front, December 2026.** A July 2017 panorama from the south lot shows the police front beside the garage entry. It carries the same smoked reddish glass in horizontal bands, with the College Police sign over a dark door recess near the west end and an open steel frame toward the east. The model had drawn it as another open parking deck, in grey with rails. It now has the glass bands, the door recess and the frame. Stations come from one oblique view and may be a metre out. The east and north walls are hidden by evergreens from Central Street and the east lawn. [Street View, July 2017](https://www.google.com/maps/@42.2953479,-71.309297,3a,75y,0h,95t)
+
 ---
 
 ## Summary for the modeller

@@ -521,6 +521,29 @@ function garage(f,trim,ground,top,entry=false,screen=null){
   for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
     entry?(j%2?'#63483f':'#705149'):screen?screen.slats[j%2]:(j%2?'#786a5c':'#706458'),.30);
 }
+// July 2017 panorama from the south lot: the Campus Police front carries the same smoked reddish
+// glass bands as the garage entry beside it, with the sign over a dark door recess near its west
+// end and an open steel frame toward the east. Stations in metres from the east corner.
+export const policeFront={face:2,door:[8.1,9.4],frame:[2.0,5.0],band:.78};
+function policeSouthFront(f,ground,top){
+  const {door,frame,band}=policeFront,base=ground(...[f.p(f.len/2,0)[0],f.p(f.len/2,0)[2]])-.13;
+  if(top<base+2.1)return;
+  const glassTop=top-.16,spans=[[0,frame[0]],[frame[1],door[0]],[door[1],f.len]];
+  f.rect(0,f.len,base,top-.12,'#3c3433',.08);
+  for(const [l,r] of spans){
+    for(let y=base+.3,k=0;y<glassTop;y+=band,k++){
+      const hi=Math.min(y+band-.05,glassTop);
+      f.rect(l,r,y,hi,k%2?'#543a38':'#624442',.32);
+      f.rect(l,r,hi-.045,hi,'#aaa9a0',.35);
+    }
+    for(let t=l;t<=r+.01;t+=(r-l)/Math.max(1,Math.round((r-l)/1.3)))f.rect(t-.025,t+.025,base+.3,glassTop,'#827e76',.36);
+  }
+  const [l,r]=door;
+  f.rect(l,r,base,base+2.6,'#272c2d',.40);
+  for(const x of [l,r-.14])f.rect(x,x+.14,base,base+2.6,'#776c60',.42);
+  for(const x of [frame[0],(frame[0]+frame[1])/2,frame[1]])f.rect(x-.09,x+.09,base,top-.12,'#4a3530',.38);
+  for(const y of [base+2.9,top-.5])f.rect(frame[0],frame[1],y-.07,y+.07,'#4a3530',.38);
+}
 function garagePocket(trim,ground){
   const {start,end,divider,depth,lintel}=garageEntry;
   const p=(t,d,y)=>{const [x,z]=garageEntryPoint(t,d);return [x,y,z];};
@@ -876,6 +899,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         diamondSash(f,len/2,harambeeDeckBase(ground)+harambeeDeckRise+.19,.62,2.10,'#ebe8da',.09);
         continue;
       }
+      if(kind==='police'&&i===policeFront.face){policeSouthFront(f,ground,top);continue;}
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face,kind==='garage'?garageScreen:null);continue;}
       if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
