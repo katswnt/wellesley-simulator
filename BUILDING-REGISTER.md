@@ -32,7 +32,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
-| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 2 Street View links | — |
+| [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 3 Street View links | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
@@ -467,7 +467,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Step heights, carving, glass and moulding depths. Not measured; read from photographs. Source: Photographs. Code: `dist/houghton-flank.js`. [Stated](DATA-SOURCES.md#houghton-chapel).
   - Nine risers and the ironwork of the west stair. Read from the July 2017 panorama. Source: Street View (July 2017). Code: `dist/campus-stairs.js`. [Stated](EXTERIOR-NOTES.md#houghton-memorial-chapel).
-- **References.** Local: `_floorplans/houghton-chapel`, `_public-domain/houghton-chapel`, `houghton-chapel` (2 Library of Congress, 9 Street View, 3 Wikimedia Commons); comparison sheet `sheets/houghton-chapel.jpg`; 14 source links in the register. Street View: [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80).
+- **References.** Local: `_floorplans/houghton-chapel`, `_public-domain/houghton-chapel`, `houghton-chapel` (2 Library of Congress, 9 Street View, 3 Wikimedia Commons); comparison sheet `sheets/houghton-chapel.jpg`; 14 source links in the register. Street View: [West stair panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=0&fov=65) · [East panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=sDDr5YyWVweMUqygLUpFYA&heading=278&pitch=12&fov=60) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80).
 
 ## Jewett Arts Center
 
@@ -537,10 +537,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Pendleton East, Pendleton West
 
-<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `campus-buildings`, `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `survey-roof`; generic walls in dist/campus-buildings.js.
+<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 20.54 m, its rim at 11.34 m. Ground 40.9 to 48.4 m under the outline; the steepest wall (16.8 m) climbs 3.35 m.
-- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 201 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.32 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 298 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.32 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Pendleton East: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)).
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.

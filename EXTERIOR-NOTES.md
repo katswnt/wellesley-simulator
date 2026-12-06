@@ -852,3 +852,7 @@ holds Detroit Publishing Company negatives titled *Path to Tupelo Point* c.1908
 (<https://www.loc.gov/item/2016795945>), both public domain, both showing a
 broad path through woodland ending at the water. OSM maps neither the point nor
 Tupelo Lane, which is why OSM-derived path data will never produce it.
+
+## December 6 window counts: academic buildings
+
+**Pendleton Hall.** The Quad front was already drawn from photographs: two window rows of four-light casements under six gables on the straight wing, the tall hall windows on the east range, and the centre tower with its door, two pairs of lights, a wide window and a gable light. The register reads five rows on the angled wall because the tower's levels and the gable lights sit between the two Quad rows; that is the photographed front, not extra storeys. The 1989 form gives three and four storeys on the north side and says every window is rectangular, in pairs, threes or fours. The north, east and west walls had narrow single arched lights. Each of their bays is now a pair of rectangular lights in a limestone surround, in the same place and rows. Trees hide the north side in every panorama from the drive, so the grouping per bay there is still unknown. [Quad entrance panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100)

@@ -164,3 +164,16 @@ export function addPendletonQuadFront(parts,ground){
   }
   sideSteps(parts,east,ground);
 }
+// The generic walls elsewhere on Pendleton. The 1989 form says every window
+// is rectangular and grouped in pairs, threes or fours; the Quad photographs
+// show limestone surrounds round multi-light casements. Where no photograph
+// gives the grouping, a bay keeps its place and width as a pair of lights.
+export function addPendletonCasement(parts,v,t,w,sill,head,lights=2){
+  const left=t-w/2,span=w/lights;
+  panel(parts.trim,v,left-.12,left+w+.12,sill-.1,head+.14,.05,stone);
+  for(let i=0;i<lights;i++){
+    const x=left+i*span;
+    panel(parts.plainWindows,v,x+.04,x+span-.04,sill,head,.075,'#cfcec1');
+  }
+  panel(parts.trim,v,left-.16,left+w+.16,sill-.14,sill-.05,.11,cut);
+}

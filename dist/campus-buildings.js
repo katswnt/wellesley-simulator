@@ -1,4 +1,4 @@
-import {addPendletonQuadFront} from './pendleton-quad-front.js';
+import {addPendletonQuadFront,addPendletonCasement} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -305,6 +305,7 @@ export function buildCampus(scene,geo,hAt) {
           const y=face.datum+rise*f+sillHeight;
           const sill=seatedSill(hAt,y,y+glazing,vert(t-width/2,y),vert(t+width/2,y)),v=(sill-y)/glazing;
           if(sill===null)continue;
+          if(index===48){addPendletonCasement({trim,plainWindows},vert,t,width,sill,y+glazing);continue;}
           rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,sill,y+glazing,0xffffff,.075,[[0,v],[1,v],[1,1],[0,1]]);
         }
       }
