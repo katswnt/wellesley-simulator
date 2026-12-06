@@ -337,7 +337,9 @@ function schneiderSouthFront(f,bricks,trim,roofs,ground,slate){
 // glazed ground floor, three bays of curtain glazing behind a balcony rail, and a brick panel
 // with the door in the middle bay below. Heights are fractions of the measured wall.
 export const clubFront={pier:.9,column:.6,slab:[.33,.39],rail:.5,fascia:.86,reach:.95,lights:4,tiers:3};
-function clubMainFront(f,trim,base,top){
+// The August 2020 panorama from the lake lawn shows the west front built the same way, its ground
+// floor glazed doors in all three bays.
+function clubMainFront(f,trim,base,top,glazedMiddle=false){
   const {len}=f,{pier,column,slab,rail,fascia,reach,lights,tiers}=clubFront,h=top-base;
   const concrete='#cfcbc1',frame='#33383a',brick='#9a5f4e';
   const box=(l,r,lo,hi,d,tone)=>{
@@ -361,7 +363,7 @@ function clubMainFront(f,trim,base,top){
     for(let j=1;j<tiers;j++){const y=deck+j*(head-deck)/tiers;f.rect(l,r,y-.03,y+.03,frame,reach-.1);}
     for(const y of [deck+rail-.05,deck+.08])f.rect(l,r,y,y+.05,frame,reach-.02);
     // Ground floor, set back under the slab: glazing in the outer bays, the door in the middle.
-    if(k===1){
+    if(k===1&&!glazedMiddle){
       const x=l+bay*.32;
       f.rect(x-.95,x+.95,base,base+2.3,frame,.06);
       f.rect(x-.88,x-.03,base+.03,base+2.23,glass,.075);f.rect(x+.03,x+.88,base+.03,base+2.23,glass,.075);
@@ -925,10 +927,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         }
         continue;
       }
-      if(kind==='club'&&i===3){clubMainFront(f,trim,base,top);continue;}
-      if(kind==='club'&&i===1){
+      if(kind==='club'&&(i===3||i===9)){clubMainFront(f,trim,base,top,i===9);continue;}
+      if(kind==='club'&&(i===1||i===11)){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
-        // of separately framed white sash, low ground-floor sills, rather than a ribbon.
+        // of separately framed white sash, low ground-floor sills, rather than a ribbon. The August 2020
+        // lake-lawn panorama shows its west wall the same way.
         const n=Math.floor(len/3.2),w=1.25;
         for(let k=0;k<n;k++)for(const [lo,h] of [[.45,1.5],[3.2,1.8]]){
           const x=(k+.5)*len/n,y=base+lo;
