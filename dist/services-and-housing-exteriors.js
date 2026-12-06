@@ -435,6 +435,37 @@ function president(building,ground,{trim,roofs}) {
       w.rect(t-.022,t+.022,yy,yy+.82,edge,railN);
     }
   }
+  // Google Earth's 2022 mesh from the gravel court: the wing's north end
+  // stands two storeys over the lower grade, two panelled garage doors under
+  // three shuttered windows at the main floor, all below the 44.2 m eave.
+  function wingNorthEnd(w) {
+    const l=w.length,bottom=Math.min(w.sill(0),w.sill(l))-.28;
+    // The garage storey is clapboard like the floor above, not a stone plinth.
+    w.rect(0,l,bottom,floor-.12,siding,.02);
+    for(let y=bottom+.21;y<floor-.12;y+=.21)w.rect(0,l,y,y+.016,lap,.034);
+    for(const x of [l/6,l/2,l*5/6])for(const sign of [-1,1]){
+      const near=x+sign*.535,far=x+sign*1.0;
+      w.rect(Math.min(near,far),Math.max(near,far),floor-.06,floor+2.16,shutter,.075);
+      w.rect(Math.min(near,far),Math.max(near,far),floor+1.03,floor+1.08,'#33393b',.082);
+    }
+    for(const x of [l*.3,l*.7]) {
+      const y=Math.max(w.sill(x-1.3),w.sill(x+1.3))+.02,half=1.3,top=Math.min(y+2.4,floor-.35);
+      if(top-y<2)continue;
+      w.rect(x-half-.1,x+half+.1,y-.02,top+.1,edge,.04);
+      w.rect(x-half,x+half,y,top,'#e2e4df',.05);
+      for(let k=1;k<4;k++)w.rect(x-half,x+half,y+(top-y)*k/4-.02,y+(top-y)*k/4+.02,'#c4c8c4',.06);
+      for(let k=1;k<4;k++)w.rect(x-half+2*half*k/4-.015,x-half+2*half*k/4+.015,y,top,'#cdd0cc',.06);
+    }
+    for(const x of [l*.3-1.65,l*.7+1.65]){const y=w.sill(x)+1.6;w.rect(x-.1,x+.1,y,y+.32,'#1b1d1e',.08);}
+  }
+  // The white rail on the wing's flat roof edge.
+  function wingRail(w) {
+    const l=w.length,hi=44.2,top=hi+.62;
+    if(l<1)return;
+    w.rect(-.1,l+.1,top-.07,top,edge,.1);
+    for(let s=.1;s<l;s+=.3)w.rect(s-.03,s+.03,hi+.04,top-.07,edge,.08);
+    for(const s of [0,l])w.rect(s-.09,s+.09,hi+.04,top+.03,edge,.1);
+  }
   function localWall(l,n,r,m) {
     const a=point(l,0,n),b=point(r,0,m);
     return facade([a[0],a[2]],[b[0],b[2]],ground,trim);
@@ -446,7 +477,9 @@ function president(building,ground,{trim,roofs}) {
       elevation(localWall(4.85,0,23.61,0),false,false,5,true);
     } else if(i===7) {
       elevation(w,true,false,0);sunroomEnd(w);
-    } else elevation(w,i===6,[0,1,9,10,11].includes(i));
+    } else elevation(w,i===6,[0,1,9,10,11].includes(i),i===11?3:undefined);
+    if(i===11)wingNorthEnd(w);
+    if([0,1,9,10,11].includes(i))wingRail(w);
     if([7,8].includes(i))for(let t=.1;t<w.length;t+=.88)lawnShrub(w,trim,t,1.05,.85,1.1+.13*Math.sin(t));
   }
   // Three windows look over the terrace from the main block's lake end.

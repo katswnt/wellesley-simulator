@@ -9045,7 +9045,7 @@
       "groundMax":36.89,
       "rise":0.07,
       "wallTop":44.2,
-      "panes":2,
+      "panes":3,
       "windowRows":1,
       "rowSills":[40.42],
       "buriedSills":0
@@ -9055,12 +9055,12 @@
    "modelled":{
     "drawnBy":["services-and-housing-exteriors"],
     "path":"bespoke",
-    "wallTop":{"median":44.72,"aboveGround":5.68,"low":44.2,"high":48.28,"coverage":1},
+    "wallTop":{"median":44.75,"aboveGround":5.71,"low":44.2,"high":48.28,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":3,
     "lowestSill":40.42,
     "sillNearestGround":{"level":40.42,"aboveGround":0.18},
-    "panes":52,
+    "panes":53,
     "buriedSills":0,
     "headsAboveWall":0
    },
