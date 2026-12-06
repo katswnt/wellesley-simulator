@@ -9,7 +9,7 @@ import {quadCornerPorches,cornerPoint} from './quad-corner-porches.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {contains,lowestGround,sillClears} from './landscape-kit.js';
 import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js';
-import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
+import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeColumnRadius,arcadeSupports,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors},scene=null){
@@ -117,9 +117,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     return [face(...a,dx/l,dz/l,flip*dz/l,-flip*dx/l),l];
   }
   // The stone lining returns around each open arch.
-  function arch(f,t,lo,w,h,d,columns=false){
+  // Stone linings return down the jambs on the given sides (both by default).
+  function arch(f,t,lo,w,h,d,lined=[-1,1]){
     const r=w*.5,rise=h*.33,spring=lo+h-rise,depth=.12,segments=12;
-    for(const side of columns?[]:[-1,1]){
+    for(const side of lined){
       const edge=t+side*r;
       trim.quad(f.at(edge,lo,depth),f.at(edge,lo,depth-d),f.at(edge,spring,depth-d),f.at(edge,spring,depth),'#8d7a69');
       f.rect(trim,edge+(side<0?-.18:0),edge+(side<0?0:.18),lo,spring,sand,depth+.015);
@@ -499,35 +500,40 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         f.at(end,ceiling,arcadeRear-.12),f.at(end,ceiling,back),brick);
       centralGate();
     }
+    // Round stone columns carry the arches; quoined brick piers frame the
+    // bays in front of the tower. Brick fills the spandrel over each column.
+    const supports=arcadeSupports(front),inside=.12-arcadePierDepth,spring=lo+3.76-3.76*.33;
+    for(const {k,brick:solid,center:u,l,r} of supports){
+      if(solid){
+        for(const d of [.12,inside])f.rect(bricks,l,r,base,ceiling,brick,d);
+        for(let j=0;j<5;j++)f.rect(trim,l,r,lo+.1+j*.78,lo+.25+j*.78,sand,.135);
+        for(const jamb of [k>0&&l,k<n&&r])if(jamb!==false)
+          bricks.quad(f.at(jamb,base,.12),f.at(jamb,base,inside),f.at(jamb,lo,inside),f.at(jamb,lo,.12),brick);
+        continue;
+      }
+      for(const d of [.12,inside])f.rect(bricks,l,r,spring,ceiling,brick,d);
+      trim.quad(f.at(l,spring,.12),f.at(r,spring,.12),f.at(r,spring,inside),f.at(l,spring,inside),'#c7bba5');
+      const foot=hAt(...cornerPoint(u,-.27))+.025,R=arcadeColumnRadius;
+      for(let j=0;j<16;j++){
+        const a=j*Math.PI/8,b=(j+1)*Math.PI/8,p=(v,y)=>f.at(u+R*Math.cos(v),y,-.27+R*Math.sin(v));
+        trim.quad(p(a,foot),p(b,foot),p(b,lo+2.45),p(a,lo+2.45),'#c7bba5');
+        trim.quad(p(a,foot+.06),p(b,foot+.06),p(b,foot+.15),p(a,foot+.15),'#a99e8e');
+      }
+      f.rect(trim,u-.40,u+.40,lo+2.42,lo+2.62,'#d5c9b2',.06);
+      for(const v of [-.27,.27]){
+        const cx=u+v,cy=lo+2.54;
+        for(let j=0;j<16;j++){
+          const a=j*Math.PI/8,b=(j+1)*Math.PI/8;
+          const q=(angle,rad)=>f.at(cx+Math.cos(angle)*rad,cy+Math.sin(angle)*rad,.095);
+          trim.quad(q(a,.07),q(b,.07),q(b,.13),q(a,.13),'#e0d3ba');
+        }
+        f.rect(trim,cx-.028,cx+.028,cy-.028,cy+.028,'#938875',.103);
+      }
+    }
     for(let i=0;i<n;i++){
       const edge=first+i*span,t=edge+span/2,r=span*.395;
-      const inside=.12-arcadePierDepth,corner=front>0?i===0:i===n-1;
-      for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
-        if(corner){
-          const u=(l+h)/2,foot=hAt(...cornerPoint(u,-.27))+.025;
-          for(let k=0;k<16;k++){
-            const a=k*Math.PI/8,b=(k+1)*Math.PI/8,p=(v,y)=>f.at(u+.30*Math.cos(v),y,-.27+.30*Math.sin(v));
-            trim.quad(p(a,foot),p(b,foot),p(b,lo+2.45),p(a,lo+2.45),'#c7bba5');
-            trim.quad(p(a,foot+.06),p(b,foot+.06),p(b,foot+.15),p(a,foot+.15),'#a99e8e');
-          }
-          f.rect(trim,u-.40,u+.40,lo+2.42,lo+2.62,'#d5c9b2',.06);
-          for(const v of [-.27,.27]){
-            const cx=u+v,cy=lo+2.54;
-            for(let j=0;j<16;j++){
-              const a=j*Math.PI/8,b=(j+1)*Math.PI/8;
-              const q=(angle,r)=>f.at(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r,.095);
-              trim.quad(q(a,.07),q(b,.07),q(b,.13),q(a,.13),'#e0d3ba');
-            }
-            f.rect(trim,cx-.028,cx+.028,cy-.028,cy+.028,'#938875',.103);
-          }
-          continue;
-        }
-        for(const d of [.12,inside])f.rect(bricks,l,h,base,ceiling,brick,d);
-        for(let j=0;j<5;j++)f.rect(trim,l,h,lo+.1+j*.78,lo+.25+j*.78,sand,.135);
-        const jamb=l===edge?h:l;
-        bricks.quad(f.at(jamb,base,.12),f.at(jamb,base,inside),f.at(jamb,lo,inside),f.at(jamb,lo,.12),brick);
-      }
-      arch(f,t,lo,2*r,3.76,arcadePierDepth,corner);
+      const inside=.12-arcadePierDepth;
+      arch(f,t,lo,2*r,3.76,arcadePierDepth,[-1,1].filter((_,j)=>supports[i+j].brick));
       const rise=3.76*.33,spring=lo+3.76-rise;
       for(let k=0;k<12;k++){
         const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
@@ -751,8 +757,24 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
             g.at(m+rad*Math.cos(b),cy+rad*Math.sin(b),.08),sand);
         }
       }
+      // Dark headers laid in a diamond lattice (College photographs, October
+      // 2017; Central Street, March 2022), above the link roofs on the sides.
+      const regions=j===2?[[.1,l*.19-.02,ceiling,y-.24],[l*.81+.02,l-.1,ceiling,y-.24],[l*.19,l*.81,y-1.09,y-.24]]:
+        j===0?[[.1,l-.1,55.2,y-.24]]:[[.1,l-.1,63.25,y-.24]];
+      for(const region of regions)diaper(g,...region);
       g.rect(trim,0,l,y-.24,y-.08,sand,.06);
       for(const k of [0,.25,.5,.75,.89])g.rect(bricks,l*k,Math.min(l,l*k+.86),y+.36,y+.84,brick,.01);
+    }
+    // Diagonal lines of slope ±1, 1.1 m apart, each a single thin quad clipped to the panel.
+    function diaper(g,l0,l1,y0,y1){
+      const pitch=1.1,hw=.045;
+      for(const s of [1,-1])for(let c=l0-(y1-y0)-pitch;c<l1+(y1-y0)+pitch;c+=pitch){
+        // u = c + s·(v - y0) along the line; keep the part inside the panel.
+        const lo=Math.max(y0,y0+Math.min((l0-c)*s,(l1-c)*s)),hi=Math.min(y1,y0+Math.max((l0-c)*s,(l1-c)*s));
+        if(hi-lo<.15)continue;
+        const u=v=>c+s*(v-y0);
+        trim.quad(g.at(u(lo)-hw,lo,.015),g.at(u(lo)+hw,lo,.015),g.at(u(hi)+hw,hi,.015),g.at(u(hi)-hw,hi,.015),'#6e4a3f');
+      }
     }
     dome(x,z,1.42,[[66.52,1],[67.05,1.12],[67.18,1.02],[69.99,.95],[70.18,1.09],[70.41,1.08],[71.36,.85],[72.08,.43],[72.58,.10],[73.03,0]],
       [copper,sand,['#597c70','#718e7e'],copper,'#9bb5a3',copper,'#92b1a2',copper,shadow],8);
