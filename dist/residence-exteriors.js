@@ -237,6 +237,38 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       for(const a of [-1,1])box(f,t+a*1.72,1.5,.15,.15,floor-.04,floor+2.42,'#77705d');
       door(f,t,floor+.05,1.37,'#897154');
     }
+    // French House attic lights: the 2025 Dover Road panorama shows two small
+    // diamond-paned windows high in the east cross gable, and the College's
+    // 2017 drive photograph one under the peak of the big north gable. They
+    // sit on the surveyed peak, which is lower than the photographed one.
+    if(isFrench&&(i===0||i===4)){
+      const peak=peakOf(),lights=i===0?[[peak-.7,50.7,.56,.62],[peak+.7,50.7,.56,.62]]:[[peak+.4,51.3,1.0,1.1]];
+      for(const [t,y,w,h] of lights){
+        if(y+h>f.wallTop(t,w+.5)-.17)continue;
+        glass(f,t,y,w,h,i===0?1:2,{frame:'#595448',pane:'#5f6d6c'});
+        // Lead cames run corner to corner across the small diamond-paned lights.
+        if(i===0)for(const [y0,y1] of [[y,y+h],[y+h,y]]){
+          const a=f.pt(t-w/2,y0,.125),b=f.pt(t+w/2,y1,.125);
+          trim.quad(a,b,[b[0],b[1]+.03,b[2]],[a[0],a[1]+.03,a[2]],'#595448');
+        }
+      }
+    }
+    // The drive photograph shows a dormer with paired lights on the north
+    // wing's roof, between the porch and the round stair bay.
+    if(isFrench&&i===4){
+      // The wing roof climbs about 1 m a metre behind the wall head (survey section).
+      const t=13.8,w=2.4,lo=Math.max(...[-1,0,1].map(k=>f.wallTop(t+k,.1)))-.05,hi=lo+1.6,back=2.0,roofHi=hi+.3,tone='#e4dac1',roof='#6b6054';
+      const P=(x,y,d)=>f.pt(x,y,-d);
+      const both=(a,b,c,d,col)=>{trim.quad(a,b,c,d,col);trim.quad(d,c,b,a,col);};
+      both(P(t-w/2,lo,.3),P(t+w/2,lo,.3),P(t+w/2,hi,.3),P(t-w/2,hi,.3),tone);
+      for(const x of [t-w/2,t+w/2]){
+        trim.tri(P(x,lo,.3),P(x,hi,.3),P(x,hi,back),tone);trim.tri(P(x,hi,back),P(x,hi,.3),P(x,lo,.3),tone);
+      }
+      both(P(t-w/2-.12,hi+.04,.12),P(t+w/2+.12,hi+.04,.12),P(t+w/2+.12,roofHi,back+.4),P(t-w/2-.12,roofHi,back+.4),roof);
+      const front={pt:(x,y,d=0)=>f.pt(x,y,d-.3),rect:(batch,l,r,a,b,d,c)=>f.rect(batch,l,r,a,b,d-.3,c)};
+      front.rect(trim,t-w/2-.12,t+w/2+.12,hi-.06,hi+.06,.14,'#595448');
+      glass(front,t,lo+.32,1.7,.98,4,{frame:'#595448',pane:'#5f6d6c'});
+    }
     if(kind==='homestead'&&i===insteadWall)insteadEntry(f);
     if(kind==='homestead'&&i===7)insteadSunroom(f,floor);
     if(kind==='homestead'&&i===3){

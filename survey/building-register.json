@@ -9728,9 +9728,9 @@
       "groundMax":44.91,
       "rise":0.11,
       "wallTop":51.78,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[45.65,48.5],
+      "panes":4,
+      "windowRows":3,
+      "rowSills":[45.65,48.5,50.7],
       "buriedSills":0
      },
      {
@@ -9768,9 +9768,9 @@
       "groundMax":45.07,
       "rise":0.23,
       "wallTop":52.3,
-      "panes":7,
-      "windowRows":2,
-      "rowSills":[45.75,48.5],
+      "panes":8,
+      "windowRows":3,
+      "rowSills":[45.75,48.5,52.57],
       "buriedSills":0
      },
      {"ring":0,"edge":5,"length":2.69,"groundMin":44.85,"groundMax":44.91,"rise":0.06,"wallTop":49.98}
@@ -9779,12 +9779,12 @@
    "modelled":{
     "drawnBy":["residence-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":52.3,"aboveGround":7.39,"low":46.84,"high":52.8,"coverage":1},
+    "wallTop":{"median":52.3,"aboveGround":7.39,"low":46.84,"high":53.12,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.3},
-    "windowRows":2,
+    "windowRows":3,
     "lowestSill":45.65,
     "sillNearestGround":{"level":45.65,"aboveGround":0.44},
-    "panes":24,
+    "panes":27,
     "buriedSills":0,
     "headsAboveWall":0
    },
