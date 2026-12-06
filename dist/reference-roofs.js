@@ -24,7 +24,7 @@ export function fiskeRoofSurvey(survey){
 // Keep the mapped corners. Give the link and the upper roofs separate eaves
 // at their common wall, where a continuous height field used to invent a slope.
 export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72};
-export const billingsRoof={eave:47.25,rise:5.1};
+export const billingsRoof={eave:44.3,rise:5.1};
 export function schneiderRoofSurvey(survey,poly){
   const {eave,rise}=billingsRoof,low=40.9;
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);

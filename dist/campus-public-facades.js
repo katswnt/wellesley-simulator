@@ -176,7 +176,8 @@ function musicHall(f,bricks,trim,roofs,ground){
     f.rect(x-w*.60,x+w*.60,base-.78,base-.62,'#a57765',front+.17);
   }
   for(const u of [.345,.665]){
-    const x=f.len*u,r=1.76,centerDepth=.16,shoulder=eave+.13;
+    // The round towers carry three tiers and rise clear of the 44.3 m main eave to their own cornice.
+    const x=f.len*u,r=1.76,centerDepth=.16,shoulder=Math.max(eave,floor+9.6)+.13;
     // Only the forward half of each bay is outside the brick wall.
     for(let i=-5;i<5;i++){
       const point=(angle,y,extra=0)=>f.p(x+(r+extra)*Math.sin(angle),y,centerDepth+(r+extra)*Math.cos(angle));
