@@ -53,7 +53,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
-| [French House Carriage House](#french-carriage-house) | — / — | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 2 Street View links | — |
+| [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
@@ -61,7 +61,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 1 Street View link | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
-| [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
+| [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Hallowell House](#hallowell-house) | — / 3 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
 | [Lakeside · mapped structure 304](#structure-304) | — / 1 | 3.6 / 3.85 | 0 | 0.19 | 1 | no | — |
 | [Observatory Hill · mapped structure 305](#structure-305) | — / 1 | 3.6 / 3.85 | 0 | 0.7 | 1 | no | — |
@@ -387,11 +387,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="french-carriage-house"></a>Footprint 222. Drawn by `campus-public-facades`, `french-carriage-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.1 m. Surveyed roof up to 8.69 m, its rim at 5.49 m. Ground 44.81 to 45.19 m under the outline; the steepest wall (10.82 m) climbs 0.22 m.
-- **Modelled.** Walls top out at 5.49 m (5.3 to 5.89 m), over 100% of the outline. Eave: surveyed roof rim. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 5.49 m (5.3 to 5.89 m), over 100% of the outline. Eave: surveyed roof rim. 11 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.89 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Stucco wall finish. The assessor lists stucco for the shared parcel, not for the annex itself. Source: Town assessor record. Code: `dist/french-carriage-exterior.js`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
-- **References.** Nothing in the local collection. Street View: [March 2025 Dover Road view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=267&pitch=0&fov=36) · [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90).
+- **References.** Nothing in the local collection. Street View: [March 2025 Dover Road view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=267&pitch=0&fov=36) · [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90) · [Street View, March 2025](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70).
 
 ## French House
 
@@ -401,7 +401,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 7.39 m (1.93 to 7.89 m), over 100% of the outline. Eave: surveyed roof rim. 24 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/french-house` (notes only); no comparison sheet; 1 source link in the register. Street View: [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90).
+- **References.** Local: `_floorplans/french-house` (notes only); no comparison sheet; 1 source link in the register. Street View: [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90) · [Street View, March 2025](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70).
 
 ## Global Flora Conservatory
 

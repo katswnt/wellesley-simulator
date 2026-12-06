@@ -9923,6 +9923,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
       "at":"EXTERIOR-NOTES.md:744"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
+      "label":"Street View, March 2025",
+      "at":"EXTERIOR-NOTES.md:904"
      }
     ]
    },
@@ -13983,8 +13988,32 @@
     "ground":{"lowest":44.81,"highest":45.19,"meanAtCorners":45.01},
     "walls":[
      {"ring":0,"edge":0,"length":10.89,"groundMin":44.81,"groundMax":45.02,"rise":0.21,"wallTop":50.35},
-     {"ring":0,"edge":1,"length":11.17,"groundMin":45.01,"groundMax":45.16,"rise":0.15,"wallTop":50.5},
-     {"ring":0,"edge":2,"length":10.82,"groundMin":44.97,"groundMax":45.19,"rise":0.22,"wallTop":50.87},
+     {
+      "ring":0,
+      "edge":1,
+      "length":11.17,
+      "groundMin":45.01,
+      "groundMax":45.16,
+      "rise":0.15,
+      "wallTop":50.5,
+      "panes":8,
+      "windowRows":1,
+      "rowSills":[47.97],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":10.82,
+      "groundMin":44.97,
+      "groundMax":45.19,
+      "rise":0.22,
+      "wallTop":50.87,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[48.35],
+      "buriedSills":0
+     },
      {"ring":0,"edge":3,"length":11.1,"groundMin":44.85,"groundMax":45.07,"rise":0.22,"wallTop":50.7}
     ]
    },
@@ -13993,10 +14022,10 @@
     "path":"bespoke",
     "wallTop":{"median":50.5,"aboveGround":5.49,"low":50.31,"high":50.9,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":50.5},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
+    "windowRows":1,
+    "lowestSill":47.03,
+    "sillNearestGround":{"level":47.03,"aboveGround":1.89},
+    "panes":11,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -14023,6 +14052,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
       "at":"EXTERIOR-NOTES.md:744"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
+      "label":"Street View, March 2025",
+      "at":"EXTERIOR-NOTES.md:904"
      }
     ]
    },

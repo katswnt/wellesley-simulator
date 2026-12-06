@@ -164,8 +164,12 @@ function collisionRays(i,rules,tris){
 // batches and of a mesh named for its windows or casements, and upright glass-toned
 // rectangles in the shared trim batch, where the hand-built houses draw their sashes.
 // A trim quad drawn with texture coordinates is a surveyed wall, such as Shepard's slate, not glass.
+// Darker glass that is not blue-green enough for the rule below, named one tone at a time:
+// the French Carriage House's photographed panes.
+const darkGlass=new Set(['#4d5556']);
 const glassTone=color=>{
   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return false;
+  if(darkGlass.has(color.toLowerCase()))return true;
   const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
   return g-r>=12&&b-r>=8&&r>=60&&r<=140&&g<=165;
 };
