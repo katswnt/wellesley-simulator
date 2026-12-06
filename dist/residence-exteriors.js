@@ -338,17 +338,42 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       f.rect(trim,0,f.len,top-.46,top-.23,.12,'#b7afa0');return;
     }
     if(f.evenEaves)f.rect(trim,0,f.len,top-.13,top+.015,.075,'#635e51');
+    // College photographs of 20 October 2017: four brick storeys of about
+    // 2.6 m stand on a taller ground storey of fieldstone and glass. Freeman
+    // and Bates have tall three-light sash, McAfee (1961) low two-light sash.
+    const east=i>=30&&i<=50,base=east?47.0:43.07,band=east?49.8:46.5;
+    const sill=k=>band+(east?1.6:1.7)+(k-1)*2.6,h=east?1.2:1.62;
+    const tower=i===22||i===23||i===24;
+    if(!tower&&!east){
+      f.rect(trim,0,f.len,floor-.6,band-.12,.05,'#8f877a');
+      f.rect(trim,0,f.len,band-.12,band+.1,.07,'#d3cec1');
+    }
+    if(tower){
+      // Bates's east stair block: a column of stair lights between the
+      // floors on its south face and one low ribbon on each floor of its
+      // east face, the lowest about 2 m over the lawn.
+      const lights=(t,y,w,hh,n)=>glass(f,t,y,w,hh,n,{frame:'#deded0',pane:'#6a8791'});
+      if(i===22){
+        for(let k=0;k<6;k++)lights(2.0,band-1.1+k*2.6,1.35,.95,2);
+        lights(2.0,band+13.25,2.3,1.1,4);
+      }
+      if(i===23)for(let k=0;k<5;k++)lights(5.6,band+.1+k*2.6,3.2,.55,4);
+      return;
+    }
     if(f.len<9)return;
-    const east=i>=30&&i<=50,base=east?47.0:43.07,step=east?3.12:3.10;
-    const n=Math.max(1,Math.floor((f.len+.25)/3.94));
+    // Bates's east front: a blank bay at the south corner, then six bays.
+    const stations=i===21?Array.from({length:6},(_,j)=>(1.16+j)*f.len/6.66):null;
+    const n=stations?6:Math.max(1,Math.floor((f.len+.25)/3.94));
+    if(i===21)glass(f,stations[0]/2,band-.7,stations[0]-1.6,.58,4,{frame:'#deded0',pane:'#6a8791'});
     for(let j=0;j<n;j++){
-      const t=(j+.5)*f.len/n;
+      const t=stations?stations[j]:(j+.5)*f.len/n,bay=stations?4.74:f.len/n;
       for(let k=0;k<5;k++){
-        const y=base+.88+k*step;
-        if(y+.46<floor||y+1.16>f.wallTop(t,2.68)-.24)continue;
-        if(k===0&&f.len>18){
-          glass(f,t,y-.52,Math.min(f.len/n-.16,3.66),1.9,3,{pane:'#73867e'});
-        }else glass(f,t,y,Math.min(f.len/n-.38,2.64),1.09,3,{frame:'#deded0',pane:j%5?'#6a8791':'#82979d'});
+        const y=k?sill(k):base+.35,hh=k?h:band-.15-y;
+        if(y+hh-.4<floor||y+hh>f.wallTop(t,2.68)-.24)continue;
+        if(k===0&&(f.len>18||east)){
+          glass(f,t,y,Math.min(bay-.16,3.66),hh,3,{pane:'#73867e'});
+        }else if(k===0)glass(f,t,band-.7,Math.min(bay-.38,2.64),.58,3,{frame:'#deded0',pane:'#6a8791'});
+        else glass(f,t,y,Math.min(bay-.38,2.64),h,3,{frame:'#deded0',pane:j%5?'#6a8791':'#82979d'});
       }
     }
     if(i===5||i===15||i===49){

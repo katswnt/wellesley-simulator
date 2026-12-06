@@ -10,8 +10,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 | Building | Storeys recorded / window rows | Eave measured / walls | Buried sills | Ground rise | Assumptions | References | Disagreements |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 6 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders, 1 Street View link | eave, storeys |
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
-| [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
 | [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 9.69 | 0 | 4.33 | 4 | yes: 3 folders, 1 Street View link | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
@@ -112,13 +112,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="bates-hall--freeman-hall--mcafee-hall"></a>Footprint 72 (“Bates/Freeman/McAfee (New Dorms)” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6 m. Surveyed roof up to 19.47 m, its rim at 12.77 m. Ground 41.4 to 52.46 m under the outline; the steepest wall (7.57 m) climbs 3 m.
-- **Modelled.** Walls top out at 12.77 m (3.29 to 16.27 m), over 97% of the outline. Eave: surveyed roof rim. 422 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.12 m over it; 0 buried, 2 heads over the wall.
+- **Modelled.** Walls top out at 12.77 m (3.29 to 16.27 m), over 97% of the outline. Eave: surveyed roof rim. 429 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 2 heads over the wall.
 - **Recorded.** Bates Hall: year 1953, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Bates Hall: storeys 4; 1 more stated reading in the register (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Bates Hall: built 1953 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Freeman Hall: year 1953, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). Freeman Hall: storeys 4 (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). Freeman Hall: built 1953 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). McAfee Hall: year 1961, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)). McAfee Hall: storeys 4 (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)). McAfee Hall: built 1961 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)).
 - **Assumed.**
   - Bates Hall: Parapet, pavement joints and fixture sizes of the roof courtyard. Read from the 2025 aerial; slab level is surveyed. Source: 2025 MassGIS aerial; 2021 LiDAR. Code: `dist/bates-courtyard.js`. [Stated](DATA-SOURCES.md#bates-roof-courtyard).
   - Bates Hall: Position of the Persephone statue in the court. Placed from the College grounds photograph; marked approximate in the code. Source: College grounds photograph. Code: `dist/bates-persephone-site.js`, `dist/bates-persephone.js`.
-- **References.** Local: `_floorplans/bates-hall`, `_floorplans/freeman-hall`, `_floorplans/mcafee-hall` (notes only); no comparison sheet; 3 source links in the register.
-- **Disagreements.** walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim).
+- **References.** Local: `_floorplans/bates-hall`, `_floorplans/freeman-hall`, `_floorplans/mcafee-hall` (notes only); no comparison sheet; 3 source links in the register. Street View: [College drive panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2925975,-71.3007653&heading=178&pitch=12).
+- **Disagreements.** walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim); 6 window rows on the fullest wall; the records allow 4 or 4 to 5.
 
 ## Beebe Hall
 

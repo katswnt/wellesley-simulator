@@ -5427,7 +5427,7 @@
       "wallTop":58.6,
       "panes":20,
       "windowRows":5,
-      "rowSills":[43.43,47.05,50.15,53.25,56.35],
+      "rowSills":[43.42,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {"ring":0,"edge":2,"length":7.98,"groundMin":41.47,"groundMax":42.18,"rise":0.7,"wallTop":61},
@@ -5441,7 +5441,7 @@
       "wallTop":61,
       "panes":10,
       "windowRows":5,
-      "rowSills":[43.95,47.05,50.15,53.25,56.35],
+      "rowSills":[45.8,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {"ring":0,"edge":4,"length":8.08,"groundMin":43.01,"groundMax":43.62,"rise":0.61,"wallTop":61},
@@ -5453,9 +5453,9 @@
       "groundMax":44.43,
       "rise":0.81,
       "wallTop":58.6,
-      "panes":38,
+      "panes":40,
       "windowRows":5,
-      "rowSills":[44.18,47.05,50.15,53.25,56.35],
+      "rowSills":[44.28,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {
@@ -5466,9 +5466,9 @@
       "groundMax":44.45,
       "rise":0.05,
       "wallTop":58.6,
-      "panes":8,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
+      "panes":10,
+      "windowRows":5,
+      "rowSills":[45.8,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {"ring":0,"edge":7,"length":5.15,"groundMin":44.01,"groundMax":44.39,"rise":0.39,"wallTop":58.6},
@@ -5485,7 +5485,7 @@
       "wallTop":58.6,
       "panes":15,
       "windowRows":5,
-      "rowSills":[44.06,47.05,50.15,53.25,56.35],
+      "rowSills":[45.8,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {
@@ -5537,7 +5537,7 @@
       "wallTop":58.6,
       "panes":65,
       "windowRows":5,
-      "rowSills":[43.95,47.05,50.15,53.25,56.35],
+      "rowSills":[43.95,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {"ring":0,"edge":16,"length":1.6,"groundMin":43.65,"groundMax":43.68,"rise":0.04,"wallTop":58.6},
@@ -5554,7 +5554,7 @@
       "wallTop":58.6,
       "panes":10,
       "windowRows":5,
-      "rowSills":[43.95,47.05,50.15,53.25,56.35],
+      "rowSills":[45.8,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {
@@ -5565,12 +5565,24 @@
       "groundMax":44.43,
       "rise":1.08,
       "wallTop":58.6,
-      "panes":38,
+      "panes":31,
       "windowRows":5,
-      "rowSills":[43.93,47.05,50.15,53.25,56.35],
+      "rowSills":[44.39,48.2,50.8,53.4,56],
       "buriedSills":0
      },
-     {"ring":0,"edge":22,"length":7.91,"groundMin":44.42,"groundMax":44.66,"rise":0.24,"wallTop":61.1},
+     {
+      "ring":0,
+      "edge":22,
+      "length":7.91,
+      "groundMin":44.42,
+      "groundMax":44.66,
+      "rise":0.24,
+      "wallTop":61.1,
+      "panes":7,
+      "windowRows":6,
+      "rowSills":[45.4,48,50.6,53.2,55.8,59.08],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":23,
@@ -5579,9 +5591,9 @@
       "groundMax":44.62,
       "rise":0.72,
       "wallTop":61,
-      "panes":8,
-      "windowRows":4,
-      "rowSills":[47.05,50.15,53.25,56.35],
+      "panes":5,
+      "windowRows":5,
+      "rowSills":[46.6,49.2,51.8,54.4,57],
       "buriedSills":0
      },
      {"ring":0,"edge":24,"length":8.31,"groundMin":43.82,"groundMax":43.9,"rise":0.08,"wallTop":61},
@@ -5595,7 +5607,7 @@
       "wallTop":58.6,
       "panes":15,
       "windowRows":5,
-      "rowSills":[44,47.05,50.15,53.25,56.35],
+      "rowSills":[45.8,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {
@@ -5697,9 +5709,9 @@
       "groundMax":49.12,
       "rise":1.62,
       "wallTop":62,
-      "panes":30,
+      "panes":32,
       "windowRows":5,
-      "rowSills":[48.09,51,54.12,57.24,60.36],
+      "rowSills":[48.26,51.4,54,56.6,59.2],
       "buriedSills":0
      },
      {
@@ -5712,7 +5724,7 @@
       "wallTop":62.1,
       "panes":8,
       "windowRows":4,
-      "rowSills":[51,54.12,57.24,60.36],
+      "rowSills":[51.4,54,56.6,59.2],
       "buriedSills":0
      },
      {"ring":0,"edge":35,"length":4.74,"groundMin":49.92,"groundMax":50.16,"rise":0.24,"wallTop":62.1},
@@ -5727,9 +5739,9 @@
       "groundMax":51.08,
       "rise":0.47,
       "wallTop":62.1,
-      "panes":19,
+      "panes":20,
       "windowRows":4,
-      "rowSills":[51.05,54.12,57.24,60.36],
+      "rowSills":[51.4,54,56.6,59.2],
       "buriedSills":0
      },
      {"ring":0,"edge":40,"length":8.23,"groundMin":51.01,"groundMax":51.94,"rise":0.93,"wallTop":65.3},
@@ -5743,7 +5755,7 @@
       "wallTop":65.3,
       "panes":6,
       "windowRows":3,
-      "rowSills":[54.12,57.24,60.36],
+      "rowSills":[54,56.6,59.2],
       "buriedSills":0
      },
      {"ring":0,"edge":42,"length":7.91,"groundMin":51.75,"groundMax":52.46,"rise":0.71,"wallTop":65.3},
@@ -5755,9 +5767,9 @@
       "groundMax":51.81,
       "rise":0.55,
       "wallTop":62.1,
-      "panes":15,
-      "windowRows":3,
-      "rowSills":[54.12,57.24,60.36],
+      "panes":18,
+      "windowRows":4,
+      "rowSills":[51.53,54,56.6,59.2],
       "buriedSills":0
      },
      {"ring":0,"edge":44,"length":3.92,"groundMin":51.01,"groundMax":51.25,"rise":0.24,"wallTop":62.2},
@@ -5775,7 +5787,7 @@
       "wallTop":62,
       "panes":25,
       "windowRows":5,
-      "rowSills":[47.66,51,54.12,57.24,60.36],
+      "rowSills":[47.66,51.4,54,56.6,59.2],
       "buriedSills":0
      },
      {"ring":0,"edge":50,"length":20.28,"groundMin":47.39,"groundMax":47.57,"rise":0.17,"wallTop":50.1},
@@ -5854,7 +5866,7 @@
       "wallTop":58.6,
       "panes":25,
       "windowRows":5,
-      "rowSills":[43.5,47.05,50.15,53.25,56.35],
+      "rowSills":[43.49,48.2,50.8,53.4,56],
       "buriedSills":0
      },
      {"ring":0,"edge":57,"length":1.41,"groundMin":43.18,"groundMax":43.19,"rise":0.01,"wallTop":59.47},
@@ -5868,10 +5880,10 @@
     "path":"bespoke",
     "wallTop":{"median":58.6,"aboveGround":12.77,"low":49.12,"high":62.1,"coverage":0.97},
     "eave":{"from":"surveyed roof rim","level":58.6},
-    "windowRows":5,
-    "lowestSill":43.43,
-    "sillNearestGround":{"level":44.27,"aboveGround":0.12},
-    "panes":422,
+    "windowRows":6,
+    "lowestSill":43.42,
+    "sillNearestGround":{"level":51.56,"aboveGround":0.13},
+    "panes":429,
     "buriedSills":0,
     "headsAboveWall":2
    },
@@ -6055,13 +6067,20 @@
       "https://www.usmodernist.org/AF/AF-1953-06.pdf#page=145"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2925975,-71.3007653&heading=178&pitch=12",
+      "label":"College drive panorama",
+      "at":"EXTERIOR-NOTES.md:780"
+     }
+    ]
    },
    "disagreements":[
     {
      "kind":"eave",
      "note":"walls top out 6.8 m over the LiDAR eave (12.77 m against 6 m over the ground; they follow the surveyed roof rim)"
-    }
+    },
+    {"kind":"storeys","note":"6 window rows on the fullest wall; the records allow 4 or 4 to 5"}
    ]
   },
   {
