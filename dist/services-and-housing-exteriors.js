@@ -183,24 +183,31 @@ function president(building,ground,{trim,roofs}) {
   hip(4.74,17.89,-6.9,-12.34,47.70,1.18);
   hip(23.53,34.64,2.25,-6.53,44.20,1.20);
   front.slab(-.09,4.88,.10,-7.36,43.72,'#c7c9c3');
+  // The College lawn photo shows the sunroom door five risers above the
+  // lawn and full ground-floor windows on the uphill end, so the ground
+  // floor stands 0.8 m above the 39.62 m it once had: every sill clears
+  // the 40.25 m high ground there by the 0.15 m rule. The upper row,
+  // shuttered, sits behind the terrace rail and under the surveyed eave.
+  const floor=40.42,upper=44.58,base='#a7a59c';
   // Sunroom, two-storey main house, and the low north wing step apart at
   // the survey returns. Split the lake elevation at the sunroom corner.
-  function elevation(w,terrace,low) {
+  function elevation(w,terrace,low,bays) {
     const l=w.length,hi=terrace?43.72:low?44.2:47.70;
-    const bottom=Math.min(w.sill(0),w.sill(l))-.28;
-    w.rect(0,l,bottom,hi,white);
-    for(let y=38.78;y<hi-.25;y+=.21)w.rect(0,l,y,y+.014,'#d1d8d7',.014);
+    const bottom=Math.min(w.sill(0),w.sill(l))-.28,plinth=floor-.12;
+    if(bottom<plinth)w.rect(0,l,bottom,plinth,base);
+    w.rect(0,l,Math.max(bottom,plinth),hi,white);
+    for(let y=plinth+.21;y<hi-.25;y+=.21)w.rect(0,l,y,y+.014,'#d1d8d7',.014);
     w.rect(-.09,l+.09,hi-.41,hi-.18,'#dce0df',.08);
     w.rect(-.15,l+.15,hi-.19,hi+.04,edge,.16);
     w.slab(-.15,l+.15,0,.16,hi+.04,edge);
     if(l>2.7) {
-      const count=Math.max(1,Math.round(l/(terrace?2.45:3.5)));
+      const count=bays??Math.max(1,Math.round(l/(terrace?2.45:3.5)));
       for(let n=0;n<count;n++) {
         const x=l*(n+.5)/count, wide=Math.min(l/count*.82,terrace?1.97:1.45);
-        if(windowBay(w,x,39.62,wide,terrace?2.45:1.98,frame,true))w.rect(x-wide/2-.14,x+wide/2+.14,41.62,41.80,edge,.08);
+        if(windowBay(w,x,floor,wide,terrace?2.45:1.98,frame,true))w.rect(x-wide/2-.14,x+wide/2+.14,floor+2,floor+2.18,edge,.08);
         if(!terrace&&!low) {
-          windowBay(w,x,43.78,1.25,1.82,frame,true);
-          for(const sign of [-1,1])w.rect(x+sign*.89-.18,x+sign*.89+.18,43.75,45.65,'#293f3a',.065);
+          windowBay(w,x,upper,1.25,1.82,frame,true);
+          for(const sign of [-1,1])w.rect(x+sign*.89-.18,x+sign*.89+.18,upper-.03,upper+1.87,'#293f3a',.065);
         }
       }
     }
@@ -208,7 +215,20 @@ function president(building,ground,{trim,roofs}) {
       w.rect(-.05,l+.05,44.48,44.61,edge,.08);
       for(let s=.08;s<l;s+=.23)w.rect(s-.032,s+.032,hi,44.54,edge,.055);
       for(let x=.08;x<l+.1;x+=2.15)w.rect(x-.12,x+.12,hi,44.72,edge,.07);
+    } else if(!low) {
+      // The roof balustrade runs round the main block above the cornice.
+      const top=hi+.66;
+      w.rect(-.12,l+.12,top-.08,top,edge,.1);
+      w.rect(-.12,l+.12,hi+.04,hi+.12,edge,.1);
+      for(let s=.12;s<l;s+=.24)w.rect(s-.035,s+.035,hi+.12,top-.08,edge,.08);
+      for(let s=0;s<l+.1;s+=Math.max(1.5,l/Math.max(1,Math.round(l/2.4))))w.rect(s-.11,s+.11,hi+.04,top+.04,edge,.11);
     }
+  }
+  // The lake end of the sunroom has one wide window of three sashes.
+  function sunroomEnd(w) {
+    const x=w.length*.55;
+    for(const d of [-.96,0,.96])windowBay(w,x+d,floor+.2,.9,2.1,frame,true);
+    w.rect(x-1.55,x+1.55,floor+2.3,floor+2.46,edge,.08);
   }
   function localWall(l,n,r,m) {
     const a=point(l,0,n),b=point(r,0,m);
@@ -219,16 +239,28 @@ function president(building,ground,{trim,roofs}) {
     if(i===8) {
       elevation(localWall(0,0,4.85,0),true,false);
       elevation(localWall(4.85,0,23.61,0),false,false);
-    } else elevation(w,[6,7].includes(i),[0,1,9,10,11].includes(i));
+    } else if(i===7) {
+      elevation(w,true,false,0);sunroomEnd(w);
+    } else elevation(w,i===6,[0,1,9,10,11].includes(i));
     if([7,8].includes(i))for(let t=.1;t<w.length;t+=.88)lawnShrub(w,trim,t,1.05,.85,1.1+.13*Math.sin(t));
   }
-  elevation(localWall(4.85,-7.23,4.85,0),false,false);
+  // Three windows look over the terrace from the main block's lake end.
+  elevation(localWall(4.85,-7.23,4.85,0),false,false,3);
+  // Three dormers on the lake slope and one on the sunroom end of the roof.
+  const lo=47.84,top=48.98,hw=.71;
   for(const x of [7.6,12.35,17.1]) {
-    const face=-.86,back=-2.41,lo=47.84,hi=48.98,hw=.71;
-    rectangle(x-hw,x+hw,face,back,lo,hi,white);
-    front.rect(x-.52,x+.52,lo+.14,hi-.11,'#71858a',face+.022);
-    front.rect(x-.024,x+.024,lo+.14,hi-.11,edge,face+.035);
-    front.slab(x-hw-.10,x+hw+.10,face+.10,back-.07,hi+.07,'#b6c7c3');
+    const face=-.86,back=-2.41;
+    rectangle(x-hw,x+hw,face,back,lo,top,white);
+    front.rect(x-.52,x+.52,lo+.14,top-.11,'#71858a',face+.022);
+    front.rect(x-.024,x+.024,lo+.14,top-.11,edge,face+.035);
+    front.slab(x-hw-.10,x+hw+.10,face+.10,back-.07,top+.07,'#b6c7c3');
+  }
+  {
+    const n=-4.27,face=5.6,back=7.15,side=localWall(face,n-hw,face,n+hw);
+    rectangle(face,back,n+hw,n-hw,lo,top,white);
+    side.rect(.19,1.23,lo+.14,top-.11,'#71858a',.022);
+    side.rect(hw-.024,hw+.024,lo+.14,top-.11,edge,.035);
+    front.slab(face-.10,back+.07,n+hw+.10,n-hw-.10,top+.07,'#b6c7c3');
   }
   for(const [x,n,top] of [[9.4,-6.0,51.1],[18.5,-5.6,50.7]]) {
     rectangle(x-.50,x+.50,n+.46,n-.46,48.38,top,white);

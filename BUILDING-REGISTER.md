@@ -577,7 +577,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="presidents-house"></a>Footprint 282 (“President's House” on the map). Drawn by `services-and-housing-exteriors`; bespoke.
 
 - **Measured.** Eave 6.3 m. Surveyed roof up to 11.76 m, its rim at 8.66 m. Ground 36.82 to 40.26 m under the outline; the steepest wall (10.9 m) climbs 2.24 m.
-- **Modelled.** Walls top out at 5.68 m (5.16 to 8.66 m), over 100% of the outline. Eave: set inside the bespoke module. 31 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.19 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.68 m (5.16 to 9.24 m), over 100% of the outline. Eave: set inside the bespoke module. 51 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.18 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1854, makers Aldrich, William Truman; Klauder, Charles Zeller, style Colonial Revival; Federal; Italianate (MHC inventory WEL.477 (“Webber - Durant Estate”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.477)). storeys 3 over a basement; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Ramp lengths, bay spacing, decks and planted edges. Read from College photographs and the aerial. Source: College exterior photographs; 2025 state aerial. Code: `dist/services-and-housing-exteriors.js`. [Stated](DATA-SOURCES.md#science-modulars-services-building-and-presidents-house).
