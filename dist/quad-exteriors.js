@@ -16,7 +16,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
   const {centers,deck,cap,front,north}=model;
-  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',pomeroy=building.name==='Pomeroy Hall',brick=beebe?'#995e52':'#996e5c';
+  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',pomeroy=building.name==='Pomeroy Hall',cazenove=building.name==='Cazenove Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
   const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
   const base=lowestGround(building.poly,hAt)-.38;
@@ -49,6 +49,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     // surveyed over the south end stay.
     if(pomeroy&&x>-149&&z>-293.4&&z<-257.3)
       v[i+1]=Math.min(v[i+1],Math.min(63,courtEave+courtPitch*(-143.3-x))*10);
+    // Cazenove's outer wing face, from the 2017 panorama on the west drive: three
+    // storeys under the court eave, gables and dormers on the slate. The returns
+    // along this edge mix tree crowns (to 66 m) with low hits (55 m).
+    if(cazenove&&x<-219.5&&z>-289&&z<-254)
+      v[i+1]=Math.min(63,courtEave+courtPitch*Math.max(0,x+225.9+.8*(-254.3-z)/35.6))*10;
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
@@ -171,6 +176,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
     if(beebe&&x< -229&&z< -208){beebeWest(f,l);continue;}
     if(pomeroy&&Math.abs(x+143.35)<.6&&z>-294&&z<-258){pomeroyEast(f,l);continue;}
+    if(cazenove&&Math.abs(x+226.3)<.6&&z>-290&&z<-254){cazenoveWest(f,l);continue;}
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
@@ -361,6 +367,23 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     for(const k of [1,2])f.sash(door,level(k),.95,1.65,.09);
     for(const t of [6.0,13.2,20.4,27.6])shapedGable(f,t,{half:2.0,pair:.8,width:.95,height:1.65,depth:.09});
     for(const t of [door,9.8,16.8,24.0,32.1])hippedDormer(f,t,t===door?1.0:.78);
+  }
+  // Cazenove's west wing face, counted in the July 2017 panorama from the west
+  // drive. Stations run south from the north pavilion, in metres; the outline
+  // runs the other way. Single sash in three storeys and a dormer behind trees,
+  // two narrow shaped gables with pairs, a dormer over plain brick, and at the
+  // south end a third gable with single sash beside another dormer.
+  function cazenoveWest(f,l){
+    const level=k=>grade+.65+k*floorStep,at=t=>l-t;
+    f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
+    for(const t of [5.0,8.2,11.6,15.0])for(const k of [0,1,2])f.sash(at(t),level(k),.95,1.65,.09);
+    f.sash(at(10.1),level(0),.95,1.65,.09);
+    shapedGable(f,at(19.2),{half:1.2,pair:.5,width:.78,height:1.65,depth:.09});
+    shapedGable(f,at(23.2),{half:1.3,pair:.6,width:.85,height:1.65,depth:.09});
+    shapedGable(f,at(30.8),{half:1.0,floors:[],depth:.09});
+    for(const k of [0,1,2,3])f.sash(at(30.8),level(k),.85,1.65,.09);
+    for(const k of [0,1,2])f.sash(at(34.4),level(k),.95,1.65,.09);
+    for(const t of [13.3,25.8,33.0])hippedDormer(f,at(t));
   }
   if(!north){
     // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey
