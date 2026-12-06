@@ -337,7 +337,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="dower-orchard"></a>Footprint 70 (“Dower House” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.9 m. Surveyed roof up to 10.96 m, its rim at 5.36 m. Ground 38.65 to 39.75 m under the outline; the steepest wall (12.43 m) climbs 0.66 m.
-- **Modelled.** Walls top out at 5.36 m (4.85 to 8.73 m), over 100% of the outline. Eave: surveyed roof rim. 77 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.86 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.36 m (4.85 to 8.73 m), over 100% of the outline. Eave: surveyed roof rim. 73 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.86 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1862, makers Voelckers, Theodore (MHC inventory WEL.442 (“Barn, The - Recreation and Exercise Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.442)). storeys 4; 2 more stated readings in the register (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.442)). built 1862 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.442)).
 - **Assumed.**
   - Rises of the front stairs; position and size of the arched attic light. Visual estimates from the College ground view, not surveyed grades. Source: College ground view. Code: `dist/dower-porch-site.js`, `dist/residence-exteriors.js`.

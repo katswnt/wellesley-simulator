@@ -184,16 +184,30 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const base=kind==='homestead'?37.43:kind==='dower'?39.41:kind==='french'?44.87:48.92;
     // Homestead's two west gables (College photograph, 2017) each show a pair
     // of shuttered windows upstairs and one attic window, centred on the peak.
+    const peakOf=()=>{let peak=f.len/2;for(let t=.5;t<f.len-.5;t+=.1)if(f.wallTop(t,.1)>f.wallTop(peak,.1))peak=t;return peak;};
     if(kind==='homestead'&&(i===3||i===7)){
-      let peak=f.len/2;for(let t=.5;t<f.len-.5;t+=.1)if(f.wallTop(t,.1)>f.wallTop(peak,.1))peak=t;
+      const peak=peakOf();
       const shutters=(t,y,w,h)=>{for(const side of [-1,1]){const x=t+side*(w*.5+.19);f.rect(trim,x-.16,x+.16,y-.02,y+h+.02,.078,'#384f46');}};
       for(const [t,y,w,h] of [[peak-1.4,base+.78+step,.92,1.51],[peak+1.4,base+.78+step,.92,1.51],[peak,base+.78+2*step-.55,.78,1.0]]){
         if(y+h>f.wallTop(t,w+.5)-.17)continue;
         shutters(t,y,w,h);glass(f,t,y,w,h,3,{frame:'#e3e2d4',divider:true});
       }
     }
+    // Dower's west gable (College photograph, 2017): beside the porch two
+    // windows a floor toward the south corner and one beyond the door, then
+    // a closely paired centre and two outer windows on the top floor.
+    if(kind==='dower'&&i===7){
+      const peak=peakOf(),door=dowerPorch.center;
+      for(const [k,t] of [[0,peak-6.2],[0,peak-2.9],[0,door+2.9],[1,peak-6.2],[1,peak-2.9],[1,door+2.9],
+        [2,peak-3.2],[2,peak-.75],[2,peak+.75],[2,peak+3.2]]){
+        const y=base+.78+k*step;
+        if(y+1.51>f.wallTop(t,1.42)-.17)continue;
+        glass(f,t,y,.92,1.51,3,{frame:'#e3e2d4',divider:true});
+      }
+    }
     for(let j=0;j<n;j++){
       for(let k=0;k<levels;k++){
+        if(kind==='dower'&&i===7)break;
         const gable=kind==='casa'&&i===7&&k===1,t=gable?f.len/2:(j+.5)*f.len/n;
         if(gable&&j)continue;
         // The Dower photo shows two rows below the side eaves. Its upper
