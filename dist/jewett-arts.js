@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.min.js';
 import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
 import {Batch,seatedSill,triangles} from './landscape-kit.js';
-import {jewettPoint as point,passageTop,passageLeft,passageRight} from './campus-passages.js';
+import {jewettPoint as point,passageTop,passageLeft,passageRight,jewettRecess} from './campus-passages.js';
 export {jewettPassage,jewettPaving} from './campus-passages.js';
 
 // Paul Rudolph's ground and third-floor drawings, checked against the built
@@ -139,7 +139,11 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   }
   const asBuilt=b.roofSurvey;
   const music=[[-.78,-41.42],[-.73,-81.2],[18.23,-85.92],[37.3,-81.22],[37.21,-41.87]];
-  wallRing(music,bottom,53.42,red);
+  // The west face (the ring's first edge) is drawn below with the recess
+  // under the slab; the other faces run full height.
+  for(let i=1;i<music.length;i++){
+    const a=music[i],c=music[(i+1)%music.length];facade(bricks,...a,...c,bottom,53.42,red,true);
+  }
   // The clerestory surrounds the taller closed performance volume. Classified
   // roof returns put this crown 4.6 m above the surrounding practice rooms.
   const auditorium=[[5.1,-76.6],[15.8,-80.5],[20.0,-80.5],[29.0,-76.6],
@@ -185,11 +189,32 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   const slab=48.2,ribbon='#4d5556',paleGlass='#7f9599';
   block(-1.12,-61.3,.56,39.8,slab,slab+.26,precast);
   quad(trim,[[-1.39,slab-.005,-81.2],[-1.39,slab-.005,-41.4],[-.85,slab-.005,-41.4],[-.85,slab-.005,-81.2]],shadow);
+  // From the drive under the Davis link (September 2012) the lower wall
+  // beside and under the link stands back under the upper storey, which
+  // rests there on two thin round pale columns. The recess spans the three
+  // bays round the link; its depth and the columns' places are estimates
+  // from the view (campus-passages.js keeps the walk in step).
+  const recess={n:jewettRecess.n,s:jewettRecess.s,u:jewettRecess.back},westU=v=>-.78+(v+41.42)*(.05/-39.78);
+  facade(bricks,westU(-41.42),-41.42,westU(recess.s),recess.s,bottom,53.42,red,true);
+  facade(bricks,westU(recess.s),recess.s,westU(recess.n),recess.n,slab,53.42,red,true);
+  facade(bricks,westU(recess.n),recess.n,-.73,-81.2,bottom,53.42,red,true);
+  facade(bricks,recess.u,recess.s,recess.u,recess.n,bottom,slab,red,true);
+  facade(bricks,westU(recess.s),recess.s,recess.u,recess.s,bottom,slab,red,true);
+  facade(bricks,recess.u,recess.n,westU(recess.n),recess.n,bottom,slab,red,true);
+  quad(trim,[[-.84,slab-.004,recess.n],[recess.u,slab-.004,recess.n],[recess.u,slab-.004,recess.s],[-.84,slab-.004,recess.s]],shadow);
+  for(const v of jewettRecess.columns){
+    const cu=jewettRecess.columnU,r=jewettRecess.radius,[x,,z]=point(cu,0,v),foot=raw(x,z)-.1;
+    for(let i=0;i<10;i++){
+      const at=(j,y)=>{const a=Math.PI*2*j/10;return point(cu+r*Math.cos(a),y,v+r*Math.sin(a));};
+      trim.quad(at(i,foot),at(i+1,foot),at(i+1,slab),at(i,slab),i%2?offWhite:'#d0cfbf');
+    }
+  }
   for(let k=0;k<8;k++){
     const v=-78.37+k*bay;
     if(Math.abs(v-link.v)<link.d/2+1.88)continue;
-    const sill=seatedSill(raw,47.42,slab-.04,point(-.86,47.42,v-1.88),point(-.86,47.42,v+1.88));
-    if(sill!==null)facade(trim,-.86,v-1.88,-.86,v+1.88,sill,slab-.04,ribbon);
+    const inside=v>recess.n&&v<recess.s,u=inside?recess.u-.08:-.86;
+    const sill=seatedSill(raw,47.42,slab-.04,point(u,47.42,v-1.88),point(u,47.42,v+1.88));
+    if(sill!==null)facade(trim,u,v-1.88,u,v+1.88,sill,slab-.04,ribbon);
   }
   {
     const v=-78.37,front=-1.3,n=-80.62,s=v+1.86,lo=slab+.26,hi=52.85;

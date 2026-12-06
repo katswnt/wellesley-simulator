@@ -137,7 +137,23 @@ export function wangApproachPassage(x,z,feet=-Infinity){
 // behind each end, and cross columns 53 cm inside the long faces on the bays.
 const artLength=58,artDepth=17.02,artSoffit=52.97,artBay=4.572;
 export const jewettColumns=[-.53,.53-artDepth].flatMap(v=>Array.from({length:13},(_,k)=>[1.70+k*artBay,v]));
+// Jewett music wing, west side: beside and under the Davis link the lower
+// wall stands 1.8 m back under the upper storey (September 2012 Street View),
+// and the upper storey rests on two thin round columns (jewett-arts.js).
+export const jewettRecess={n:-66.94,s:-53.22,front:-.78,back:1.02,soffit:48.2,columnU:.1,columns:[-62.37,-57.80],radius:.15};
+export function jewettRecessPassage(x,z,feet=-Infinity){
+  if(x< -126||x> -104||z< -76||z> -48||feet+1.45>jewettRecess.soffit)return false;
+  const [u,v]=station(x,z),{n,s,front,back,columnU,columns,radius}=jewettRecess;
+  // Open from just outside the outline to the walker's radius off the back
+  // wall; the two short returns are let a little closer, so the walk meets
+  // the drawn brick at the recess ends rather than an unseen line.
+  if(u<front-.36||u>back-.36||v<n+.25||v>s-.25)return false;
+  // The columns stand under the overhang about 0.9 m behind the outline;
+  // the walker is held off each one at the usual clearance.
+  return !columns.some(cv=>Math.hypot(u-columnU,v-cv)<radius+.35);
+}
 export function jewettColonnade(x,z,feet=-Infinity){
+  if(jewettRecessPassage(x,z,feet))return true;
   if(x< -136||x> -73||z< -20||z>16.5||feet+1.45>artSoffit)return false;
   const [u,v]=station(x,z);
   // The surveyed north-west corner lies 8 cm beyond the modeled face.

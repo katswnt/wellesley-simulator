@@ -24,7 +24,7 @@ export const additionalBuildings=[
   ["davis-garage","Davis Parking Facility",38,[-355.2,-263.7],[-333.0,-248.93],[-332.4,-245.78],"davis-parking-facility","Wheelchair access 21"],
   ["continuing-education","Continuing Education",60,[-96.06,291.49],continuingEducationDoor,continuingEducationArrival,"continuing-education","Wheelchair access 4"],
   ["physical-plant","Physical Plant",45,[-231.6,-90.06],[-258.77,-78.17],[-260.28,-75.35],"physical-plant-building",null],
-  ["services-building","Services Building",54,[-716.66,-235.49],[-720.42,-207.55],[-719.76,-204.42],"service-building",null],
+  ["services-building","Services Building",54,[-716.66,-235.49],[-717.55,-211.2],[-714.43,-211.9],"service-building",null],
   ["distribution-center","Distribution Center",55,[-713.33,-173.58],[-725.02,-193.19],[-725.79,-196.3],"distribution-center","Wheelchair access 26"],
   ["weaver-house","Weaver House",69,[267.34,291.56],[265.38,281.48],[265.42,278.28],null,"Wheelchair access 1"],
   ["east-lodge","East Lodge",71,[602.43,235.94],[597.7,239.5],[595.44,241.76],null,null],
@@ -35,7 +35,7 @@ export const additionalBuildings=[
   ["childrens-center","Wellesley Community Children’s Center",80,[533.33,-186.4],[532.35,-197.07],[532.4,-200.27],"day-care-center",null],
   ["presidents-house","President’s House",282,[230.36,523.06],[233.6,531.9],[236.22,533.73],"presidents-house","Wheelchair access 12"],
   ["campus-police","Campus Police",291,[-312.45,-271.85],[-311.62,-253.0],[-311.04,-249.85],"campus-police",null],
-  ["science-modulars","Modular buildings",310,[392.99,-37.2],[413.93,-29.9],[417.11,-29.52],"modulars",null],
+  ["science-modulars","Modular buildings",310,[392.99,-37.2],[406.97,1.26],[410.15,1.64],"modulars",null],
   ["nehoiden-golf-house","Nehoiden Golf House",263,[466.82,461.71],golfEntrance.door,golfEntrance.arrival,null,null,.23],
   ["nehoiden-house","Nehoiden House",311,[891.06,972.22],[887.74,976.55],[887.04,979.67],null,null],
   ["french-carriage-house","French House Carriage House",222,[662.9,548.97],[666.8,545.2],[669.09,542.97],null,null],
@@ -58,5 +58,5 @@ export const additionalBuildings=[
   ["structure-305","Observatory Hill · mapped structure 305",305,[482.85,-136.06],[480.96,-128.94],[479.36,-126.17],null,null],
   ["structure-307","West campus · mapped structure 307",307,[-945.61,-159.06],[-945.01,-161.15],[-946.35,-164.05],null,null],
   ["structure-308","Observatory Hill · mapped structure 308",308,[358.72,-72.38],[363.23,-72.19],[364.61,-69.3],null,null],
-  ["structure-309","West campus · mapped structure 309",309,[-885.98,-188.86],[-884.19,-190.45],[-883.02,-193.43],null,null]
+  ["structure-309","West campus · mapped structure 309",309,[-885.98,-188.86],[-882.34,-189.73],[-881.17,-192.71],null,null]
 ];
