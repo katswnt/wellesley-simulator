@@ -175,19 +175,29 @@ test('3D movement clears the ramp and recessed south front in both directions',(
   }
 });
 
-// The August 2020 west lawn panorama shows brick boxes with separate openings on this
-// face, not angled glass bays: flat brick on both levels, a dark recess under the ribbon.
-test('the west front is brick with punched openings on both occupied levels',()=>{
-  const edge=wangEdge(22),cast=drawnWang();
-  const depth=(fraction,height)=>{
-    const [x,z]=edge.at(fraction*edge.l,4);
-    return 4-cast(x,height,z,-edge.nx,-edge.nz,8);
+// The August 2020 west lawn panorama shows brick boxes standing proud of one another
+// over a dark ground storey: the lower box cantilevers past the wall the walker stops
+// at, the upper box overhangs the lower one and rises to the fold, and the left box
+// carries a ribbon over a slatted recess.
+test('the west boxes overhang the undercroft and each other, with openings punched in brick',()=>{
+  const cast=drawnWang();
+  const depth=(i,station,height)=>{
+    const edge=wangEdge(i),[x,z]=edge.at(station,4);
+    return 4-cast(x,height,z,-edge.nx,-edge.nz,9);
   };
-  // depth is measured outward from the outline: the brick sits just behind it.
-  assert.ok(Math.abs(depth(.85,44.2)+.19)<.08,'lower box brick');
-  assert.ok(Math.abs(depth(.25,44.2)+.74)<.08,'dark recess under the ribbon');
-  assert.ok(Math.abs(depth(.85,48.2)+.04)<.08,'upper box brick');
-  assert.ok(depth(.25,48.2)<-.15,'the tall upper window is set into the brick');
+  const near=(value,expected,message)=>assert.ok(Math.abs(value-expected)<.08,`${message}: ${value.toFixed(2)} m`);
+  // Middle front (edge 22): lower box brick, upper box brick well out over it, right up under the fold.
+  near(depth(22,10.2,44.2),.45,'lower box brick');
+  near(depth(22,4.8,50.5),1.25,'upper box brick');
+  near(depth(22,4.8,55.6),1.25,'upper box under the fold');
+  assert.ok(depth(22,4.8,50.5)-depth(22,10.2,44.2)>.6,'the upper box overhangs the lower');
+  // The ground storey stands on the line the walker stops at, under both boxes.
+  near(depth(22,6,40),-wangSetback(22),'dark base wall');
+  near(depth(24,7,40),-wangSetback(24),'undercroft wall');
+  // Left box (edge 24): a ribbon in the head of the lower box over a slatted recess.
+  near(depth(24,2,45),-.10,'slatted recess');
+  near(depth(24,5,47.5),.29,'ribbon glass');
+  near(depth(24,10,45),.45,'left box brick');
 });
 
 test('the signed north bridge admits a walk both ways and the recessed leaves stop it',()=>{

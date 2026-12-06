@@ -58,7 +58,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
-| [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
+| [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
@@ -163,14 +163,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="campus-center"></a>Footprint 43 (“Lulu Chow Wang Campus Center” on the map). Drawn by `wang-campus-center`; bespoke.
 
 - **Measured.** Eave 15 m. Surveyed roof up to 27.48 m, its rim at 15.58 m. Ground 33.28 to 40.34 m under the outline; the steepest wall (24 m) climbs 6 m.
-- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 268 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 15.48 m (9.68 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 247 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projecting bays and eave: their depths and the side-wall junctions under the south prow. Only one side is photographed square-on; the survey cannot see under the projections. Source: Architects’ photographs and plans. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Grade at the walls, window subdivisions, setbacks beneath projections and the spaces seen through the glass. Not measured by any source used. Source: Architects’ photographs; 2025 aerial. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Risers, parapet heights and the short path connection of the south-west stair. The survey shows only a band of low returns along the treads. Source: 2021 LiDAR ground returns; architects’ photograph. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Door leaves and frame sections; north entry dimensions. Estimates relative to the surveyed north corner. Source: Architects’ photographs. Code: `dist/wang-campus-center.js`, `dist/wang-north-entry.js`.
-- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register.
+- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register. Street View: [West lawn panorama](https://www.google.com/maps/@42.294535,-71.3095864,3a,90y,91h,98t) · [south-west panorama](https://www.google.com/maps/@42.294309,-71.3095189,3a,90y,66h,98t).
 
 ## Campus Police
 
