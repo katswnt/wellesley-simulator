@@ -3,6 +3,7 @@ import {davisPassageOffset,davisPassagePoint,davisSoffit,davisStair} from './art
 import {Batch,seatedSill,seeded,triangles} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {davisDoorStation} from './davis-entry-site.js';
+import {davisServiceLanding,davisServiceBase} from './davis-service-landing-site.js';
 import {davisPavingLift,davisPavingPoint,davisPavingRows,davisPlantingIsland,davisReturnGlass} from './davis-plaza-site.js';
 
 // Moneo's Davis Museum, opened 1993. The staff's courtyard photograph shows
@@ -173,10 +174,9 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     wall.rect(trim,t-half-.06,t+half+.06,seated-.11,seated,'#cfc6b4',.10);
   }
   function loadingDock(wall){
-    // Flat concrete canopy over a grey loading door and a white service door.
-    // The photographed landing and steps up to the service door are left out:
-    // the walker has no footing on them, so they would be a floor to fall
-    // through. The door is drawn at grade until they get one.
+    // Flat concrete canopy over a grey loading door and a white service door
+    // on a concrete landing with a pipe rail, reached by steps falling east
+    // along the wall. davis-service-landing-site.js gives them footing.
     const g=wall.at(9,0),grade=ground(g[0],g[2]),slab=grade+3.4,deep=1.9;
     const box=(l,r,y,t,d,col)=>{
       wall.rect(trim,l,r,y,t,col,d);
@@ -186,8 +186,26 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     box(5.6,12.0,slab,slab+.24,deep,'#bdbab0');
     trim.quad(wall.at(5.6,slab,deep),wall.at(12.0,slab,deep),wall.at(12.0,slab,0),wall.at(5.6,slab,0),'#8e8c84');
     wall.rect(trim,8.7,10.9,grade-.1,grade+2.95,'#76797b',.04);
-    const d=wall.at(7.6,0),doorFoot=ground(d[0],d[2])-.05;
-    wall.rect(trim,7.1,8.05,doorFoot,doorFoot+2.2,'#dcd9cf',.05);
+    const {from,to,depth,run,rise,risers,foot,door,rail}=davisServiceLanding,base=davisServiceBase(ground),top=base+rise*risers;
+    // Concrete down to the lowest ground beside the flight, so no edge hangs.
+    const low=Math.min(...[foot,from,to].map(t=>{const q=wall.at(t,0,depth+.15);return ground(q[0],q[2]);}),...[0,depth].map(d=>{const q=wall.at(to+.15,0,d);return ground(q[0],q[2]);}))-.2;
+    box(from,to,low,top,depth,'#c3c0b6');
+    for(let k=1;k<risers;k++)box(foot+(k-1)*run,foot+k*run,low,base+rise*k,depth,'#c3c0b6');
+    wall.rect(trim,door[0],door[1],top,top+2.2,'#dcd9cf',.05);
+    // Pipe rail on the open front and the west end: posts, top rail, mid rail.
+    const metal='#9c9e9a',pipe=(p,q,r=.025)=>{
+      const [a0,a1]=[wall.at(p[0],p[1],p[2]),wall.at(q[0],q[1],q[2])];
+      trim.quad([a0[0],a0[1]-r,a0[2]],[a1[0],a1[1]-r,a1[2]],[a1[0],a1[1]+r,a1[2]],[a0[0],a0[1]+r,a0[2]],metal);
+      trim.quad([a0[0],a0[1]+r,a0[2]],[a1[0],a1[1]+r,a1[2]],[a1[0],a1[1]-r,a1[2]],[a0[0],a0[1]-r,a0[2]],metal);
+    };
+    const post=(t,dd,y)=>{
+      const h=y+rail;for(const e of [dd-.025,dd+.025])wall.rect(trim,t-.025,t+.025,y,h,metal,e);
+      for(const x of [t-.025,t+.025])trim.quad(wall.at(x,y,dd-.025),wall.at(x,y,dd+.025),wall.at(x,h,dd+.025),wall.at(x,h,dd-.025),metal);
+    },d=depth-.06,heightAt=t=>t>=from?top:base+rise*Math.max(1,Math.ceil((t-foot)/run-1e-9));
+    for(const t of [foot+.15,from,(from+to)/2,to-.06])post(t,d,heightAt(t));
+    for(const dd of [.08,depth/2])post(to-.06,dd,top);
+    for(const lift of [rail,rail*.5])pipe([foot+.15,heightAt(foot+.15)+lift,d],[from,top+lift,d]);
+    for(const lift of [rail,rail*.5]){pipe([from,top+lift,d],[to-.06,top+lift,d]);pipe([to-.06,top+lift,d],[to-.06,top+lift,.08]);}
   }
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;

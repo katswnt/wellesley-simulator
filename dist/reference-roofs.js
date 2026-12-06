@@ -23,7 +23,11 @@ export function fiskeRoofSurvey(survey){
 // The 2025 aerial resolves three distinct roof ranges on this shared outline.
 // Keep the mapped corners. Give the link and the upper roofs separate eaves
 // at their common wall, where a continuous height field used to invent a slope.
-export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72};
+// The September 2012 panoramas from the west and south-west show the south end of the
+// Schneider range as a two-storey block, its eave about 6.7 m over the ground, under a roof
+// hipped at the south. Its west face carries the oculus gable. The block runs 12.9 m north of
+// the south wall, to the arched gable beside it; north of that the eave drops to 41.4 m.
+export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72,block:{length:12.9,eave:43.6}};
 export const billingsRoof={eave:44.3,rise:5.1};
 export function schneiderRoofSurvey(survey,poly){
   const {eave,rise}=billingsRoof,low=40.9;
@@ -50,14 +54,24 @@ export function schneiderRoofSurvey(survey,poly){
   face(l[0],l[1],l[2]);face(l[0],l[2],l[6],l[7]);
   face(l[2],l[3],l[4],l[5]);face(l[2],l[5],l[6]);edges.push(l);
 
-  // Each gable is a brick triangle above the level eave of the south wing.
-  const south=[poly[8],poly[5],poly[6],poly[7]];
-  const h=south.map(p=>vertex(p,schneiderRoof.eave));
-  const near=vertex(mix(south[0],south[1],.5),schneiderRoof.ridge);
-  const far=vertex(mix(south[3],south[2],.5),schneiderRoof.ridge);
-  face(h[0],near,far,h[3]);face(near,h[1],h[2],far);
+  // The north end of the south wing is a brick gable over its level 41.4 m eave. The two-storey
+  // block at the south end is hipped; where its higher eave meets the lower range, a brick
+  // step closes each side under the common ridge.
+  const {ridge,block}=schneiderRoof,low2=schneiderRoof.eave;
+  const [nw,ne,se,sw]=[poly[8],poly[5],poly[6],poly[7]];
+  const at=(from,to,distance)=>mix(from,to,distance/Math.hypot(to[0]-from[0],to[1]-from[1]));
+  const southMid=mix(sw,se,.5),northMid=mix(nw,ne,.5),wing=Math.hypot(northMid[0]-southMid[0],northMid[1]-southMid[1]);
+  const pitch=(ridge-block.eave)/schneiderRoof.halfWidth;
+  const westLow=at(sw,nw,block.length+.05),westHigh=at(sw,nw,block.length);
+  const eastLow=at(se,ne,block.length+.05),eastHigh=at(se,ne,block.length);
+  const h=[vertex(nw,low2),vertex(ne,low2),vertex(eastLow,low2),vertex(eastHigh,block.eave),
+    vertex(se,block.eave),vertex(sw,block.eave),vertex(westHigh,block.eave),vertex(westLow,low2)];
+  const near=vertex(northMid,ridge),step=vertex(mix(southMid,northMid,block.length/wing),ridge);
+  const apex=vertex(mix(southMid,northMid,(ridge-block.eave)/pitch/wing),ridge);
+  face(h[0],near,step,h[7]);face(near,h[1],h[2],step);
+  face(h[6],step,apex,h[5]);face(step,h[3],h[4],apex);face(h[4],h[5],apex);
   edges.push(h);
-  const gableFaces=[[h[0],h[1],near],[h[2],h[3],far]];
+  const gableFaces=[[h[0],h[1],near],[h[7],step,h[6]],[h[3],step,h[2]]];
   return {...survey,v,t,edges,gableFaces};
 }
 

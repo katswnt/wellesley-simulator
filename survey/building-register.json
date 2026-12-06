@@ -113,7 +113,7 @@
      {
       "url":"https://www.google.com/maps/@42.2937111,-71.3012776,3a,90y,270h,93t",
       "label":"East path, March 2020",
-      "at":"EXTERIOR-NOTES.md:920"
+      "at":"EXTERIOR-NOTES.md:940"
      }
     ]
    },
@@ -1518,12 +1518,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60",
       "label":"North approach",
-      "at":"EXTERIOR-NOTES.md:742"
+      "at":"EXTERIOR-NOTES.md:758"
      },
      {
       "url":"https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t",
       "label":"Claflin west, Street View",
-      "at":"EXTERIOR-NOTES.md:800"
+      "at":"EXTERIOR-NOTES.md:820"
      }
     ]
    },
@@ -2847,7 +2847,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:744"
      }
     ]
    },
@@ -2939,12 +2939,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60",
       "label":"North drive panorama",
-      "at":"EXTERIOR-NOTES.md:904"
+      "at":"EXTERIOR-NOTES.md:924"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
       "label":"loading dock panorama",
-      "at":"EXTERIOR-NOTES.md:904"
+      "at":"EXTERIOR-NOTES.md:924"
      }
     ]
    },
@@ -3013,7 +3013,7 @@
       "groundMax":45.18,
       "rise":1.29,
       "wallTop":56.4,
-      "panes":12,
+      "panes":3,
       "windowRows":3,
       "rowSills":[46.12,49.52,52.92],
       "buriedSills":0
@@ -3054,7 +3054,7 @@
     "windowRows":6,
     "lowestSill":46.12,
     "sillNearestGround":{"level":46.4,"aboveGround":0.24},
-    "panes":243,
+    "panes":234,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -3211,6 +3211,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15",
       "label":"Service-court panorama, September 2012",
       "at":"EXTERIOR-NOTES.md:671"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2948809,-71.3085182,3a,90y,45h,95t",
+      "label":"College Road panorama, July 2017",
+      "at":"EXTERIOR-NOTES.md:673"
      }
     ]
    },
@@ -3862,7 +3867,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.295632,-71.308611&heading=85&pitch=10",
       "label":"West-drive panorama, July 2017",
-      "at":"EXTERIOR-NOTES.md:677"
+      "at":"EXTERIOR-NOTES.md:681"
      }
     ]
    },
@@ -4245,16 +4250,223 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90",
       "label":"Ramp from campus",
-      "at":"EXTERIOR-NOTES.md:750"
+      "at":"EXTERIOR-NOTES.md:768"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90",
       "label":"Portico from the drive",
-      "at":"EXTERIOR-NOTES.md:750"
+      "at":"EXTERIOR-NOTES.md:768"
      }
     ]
    },
    "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 3"}]
+  },
+  {
+   "key":"zeta-alpha",
+   "ids":["zeta-alpha"],
+   "footprint":61,
+   "names":["Zeta Alpha House"],
+   "outline":"Zeta Alpha House",
+   "measured":{
+    "eave":{
+     "aboveGround":6.4,
+     "level":44.34,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":51.8,"rimMedian":42.95},
+    "ground":{"lowest":36.78,"highest":38.7,"meanAtCorners":37.94},
+    "walls":[
+     {"ring":0,"edge":0,"length":2.17,"groundMin":36.97,"groundMax":37.14,"rise":0.17,"wallTop":43.52},
+     {"ring":0,"edge":1,"length":4.54,"groundMin":36.78,"groundMax":37.16,"rise":0.38,"wallTop":42.12},
+     {
+      "ring":0,
+      "edge":2,
+      "length":8.28,
+      "groundMin":37.17,
+      "groundMax":38.31,
+      "rise":1.14,
+      "wallTop":42.12,
+      "panes":3,
+      "windowRows":1,
+      "rowSills":[39.36],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":3.9,
+      "groundMin":38.24,
+      "groundMax":38.33,
+      "rise":0.09,
+      "wallTop":42.12,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.34],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":4,
+      "length":1.76,
+      "groundMin":38.35,
+      "groundMax":38.58,
+      "rise":0.23,
+      "wallTop":41.01,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.58],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":5,
+      "length":8.56,
+      "groundMin":38.46,
+      "groundMax":38.7,
+      "rise":0.24,
+      "wallTop":44.65,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[38.78,41.37],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":6,
+      "length":1.74,
+      "groundMin":38.47,
+      "groundMax":38.48,
+      "rise":0.01,
+      "wallTop":38.68,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.58],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":7,
+      "length":3.22,
+      "groundMin":38.41,
+      "groundMax":38.47,
+      "rise":0.05,
+      "wallTop":42.12,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[39.34],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":8.93,
+      "groundMin":38.01,
+      "groundMax":38.42,
+      "rise":0.41,
+      "wallTop":42.12,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[39.36],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":9,"length":4.04,"groundMin":37.7,"groundMax":37.96,"rise":0.26,"wallTop":42.12},
+     {"ring":0,"edge":10,"length":1.55,"groundMin":37.63,"groundMax":37.7,"rise":0.07,"wallTop":43.52},
+     {
+      "ring":0,
+      "edge":11,
+      "length":7.11,
+      "groundMin":36.98,
+      "groundMax":37.63,
+      "rise":0.65,
+      "wallTop":44.44,
+      "panes":15,
+      "windowRows":4,
+      "rowSills":[37.62,39.52,41.3,43.78],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["society-exteriors","zeta-alpha-exterior"],
+    "path":"bespoke",
+    "wallTop":{"median":42.12,"aboveGround":4.18,"low":42.12,"high":44.86,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":4,
+    "lowestSill":37.62,
+    "sillNearestGround":{"level":38.78,"aboveGround":0.27},
+    "panes":27,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "zeta-alpha":{
+     "year":{
+      "value":1901,
+      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
+     },
+     "makers":{
+      "value":["Sawyer, Ralph E."],
+      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
+     },
+     "style":{
+      "value":["Colonial Revival"],
+      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
+     },
+     "storeys":{
+      "value":1,
+      "halfStorey":false,
+      "basement":false,
+      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
+      "readings":[
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
+        "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
+       },
+       {
+        "value":1,
+        "halfStorey":false,
+        "basement":false,
+        "source":"Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
+        "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
+       }
+      ]
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"zeta-alpha",
+     "what":"Column profiles and the lantern position.",
+     "why":"Read from one town street photograph.",
+     "source":"Town exterior photograph",
+     "where":"dist/zeta-alpha-exterior.js",
+     "stated":"DATA-SOURCES.md#shakespeare-society-tau-zeta-epsilon-and-zeta-alpha-houses"
+    }
+   ],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/zeta-alpha-house"],
+     "files":{},
+     "comparisonSheet":null,
+     "sources":["https://www.historicnewengland.org/explore/collections-access/gusn/312615"]
+    },
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
+      "label":"East side Street View",
+      "at":"EXTERIOR-NOTES.md:970"
+     }
+    ]
+   },
+   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 1"}]
   },
   {
    "key":"campus-center",
@@ -4518,7 +4730,7 @@
       "groundMax":38.8,
       "rise":0.26,
       "wallTop":48.3,
-      "panes":8,
+      "panes":10,
       "windowRows":3,
       "rowSills":[44.6,46.6,49],
       "buriedSills":0
@@ -4547,7 +4759,7 @@
     "windowRows":4,
     "lowestSill":40.28,
     "sillNearestGround":{"level":40.39,"aboveGround":0.13},
-    "panes":247,
+    "panes":249,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -4611,223 +4823,16 @@
      {
       "url":"https://www.google.com/maps/@42.294535,-71.3095864,3a,90y,91h,98t",
       "label":"West lawn panorama",
-      "at":"EXTERIOR-NOTES.md:916"
+      "at":"EXTERIOR-NOTES.md:936"
      },
      {
       "url":"https://www.google.com/maps/@42.294309,-71.3095189,3a,90y,66h,98t",
       "label":"south-west panorama",
-      "at":"EXTERIOR-NOTES.md:916"
+      "at":"EXTERIOR-NOTES.md:936"
      }
     ]
    },
    "disagreements":[]
-  },
-  {
-   "key":"zeta-alpha",
-   "ids":["zeta-alpha"],
-   "footprint":61,
-   "names":["Zeta Alpha House"],
-   "outline":"Zeta Alpha House",
-   "measured":{
-    "eave":{
-     "aboveGround":6.4,
-     "level":44.34,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":51.8,"rimMedian":42.95},
-    "ground":{"lowest":36.78,"highest":38.7,"meanAtCorners":37.94},
-    "walls":[
-     {"ring":0,"edge":0,"length":2.17,"groundMin":36.97,"groundMax":37.14,"rise":0.17,"wallTop":43.52},
-     {"ring":0,"edge":1,"length":4.54,"groundMin":36.78,"groundMax":37.16,"rise":0.38,"wallTop":42.12},
-     {
-      "ring":0,
-      "edge":2,
-      "length":8.28,
-      "groundMin":37.17,
-      "groundMax":38.31,
-      "rise":1.14,
-      "wallTop":42.12,
-      "panes":3,
-      "windowRows":1,
-      "rowSills":[39.36],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":3.9,
-      "groundMin":38.24,
-      "groundMax":38.33,
-      "rise":0.09,
-      "wallTop":42.12,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.34],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":4,
-      "length":1.76,
-      "groundMin":38.35,
-      "groundMax":38.58,
-      "rise":0.23,
-      "wallTop":41.01,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.58],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":5,
-      "length":8.56,
-      "groundMin":38.46,
-      "groundMax":38.7,
-      "rise":0.24,
-      "wallTop":44.65,
-      "panes":3,
-      "windowRows":2,
-      "rowSills":[38.78,41.37],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":6,
-      "length":1.74,
-      "groundMin":38.47,
-      "groundMax":38.48,
-      "rise":0.01,
-      "wallTop":38.68,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.58],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":7,
-      "length":3.22,
-      "groundMin":38.41,
-      "groundMax":38.47,
-      "rise":0.05,
-      "wallTop":42.12,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[39.34],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":8.93,
-      "groundMin":38.01,
-      "groundMax":38.42,
-      "rise":0.41,
-      "wallTop":42.12,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[39.36],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":9,"length":4.04,"groundMin":37.7,"groundMax":37.96,"rise":0.26,"wallTop":42.12},
-     {"ring":0,"edge":10,"length":1.55,"groundMin":37.63,"groundMax":37.7,"rise":0.07,"wallTop":43.52},
-     {
-      "ring":0,
-      "edge":11,
-      "length":7.11,
-      "groundMin":36.98,
-      "groundMax":37.63,
-      "rise":0.65,
-      "wallTop":44.44,
-      "panes":15,
-      "windowRows":4,
-      "rowSills":[37.62,39.52,41.3,43.78],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["society-exteriors","zeta-alpha-exterior"],
-    "path":"bespoke",
-    "wallTop":{"median":42.12,"aboveGround":4.18,"low":42.12,"high":44.86,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":4,
-    "lowestSill":37.62,
-    "sillNearestGround":{"level":38.78,"aboveGround":0.27},
-    "panes":27,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{
-    "zeta-alpha":{
-     "year":{
-      "value":1901,
-      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
-     },
-     "makers":{
-      "value":["Sawyer, Ralph E."],
-      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
-     },
-     "style":{
-      "value":["Colonial Revival"],
-      "source":"MHC inventory WEL.468 (“Zeta Alpha Society House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.468"
-     },
-     "storeys":{
-      "value":1,
-      "halfStorey":false,
-      "basement":false,
-      "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-      "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18",
-      "readings":[
-       {
-        "value":1,
-        "halfStorey":false,
-        "basement":false,
-        "source":"Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11)",
-        "url":"https://www.loc.gov/resource/g3764wm.g038801919/?sp=18"
-       },
-       {
-        "value":1,
-        "halfStorey":false,
-        "basement":false,
-        "source":"Sanborn fire-insurance map, Wellesley, sheet 12 (1912-03)",
-        "url":"https://www.loc.gov/resource/g3764wm.g038801912/?sp=12"
-       }
-      ]
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"zeta-alpha",
-     "what":"Column profiles and the lantern position.",
-     "why":"Read from one town street photograph.",
-     "source":"Town exterior photograph",
-     "where":"dist/zeta-alpha-exterior.js",
-     "stated":"DATA-SOURCES.md#shakespeare-society-tau-zeta-epsilon-and-zeta-alpha-houses"
-    }
-   ],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/zeta-alpha-house"],
-     "files":{},
-     "comparisonSheet":null,
-     "sources":["https://www.historicnewengland.org/explore/collections-access/gusn/312615"]
-    },
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907204,-71.3059815&heading=245",
-      "label":"East side Street View",
-      "at":"EXTERIOR-NOTES.md:950"
-     }
-    ]
-   },
-   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 1"}]
   },
   {
    "key":"fiske-house",
@@ -4853,12 +4858,24 @@
       "groundMax":46.74,
       "rise":0.43,
       "wallTop":57.01,
-      "panes":15,
+      "panes":18,
       "windowRows":3,
-      "rowSills":[47.39,50.87,54.35],
+      "rowSills":[47.39,50.87,54.01],
       "buriedSills":0
      },
-     {"ring":0,"edge":1,"length":2.75,"groundMin":46.61,"groundMax":46.62,"rise":0.01,"wallTop":54.97},
+     {
+      "ring":0,
+      "edge":1,
+      "length":2.75,
+      "groundMin":46.61,
+      "groundMax":46.62,
+      "rise":0.01,
+      "wallTop":54.97,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[52.1,55.91],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":2,
@@ -4867,12 +4884,24 @@
       "groundMax":46.64,
       "rise":0.04,
       "wallTop":51.2,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[47.31],
+      "panes":5,
+      "windowRows":3,
+      "rowSills":[47.31,52.1,55.91],
       "buriedSills":0
      },
-     {"ring":0,"edge":3,"length":3.06,"groundMin":46.64,"groundMax":46.66,"rise":0.02,"wallTop":59.5},
+     {
+      "ring":0,
+      "edge":3,
+      "length":3.06,
+      "groundMin":46.64,
+      "groundMax":46.66,
+      "rise":0.02,
+      "wallTop":59.5,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[52.1],
+      "buriedSills":0
+     },
      {"ring":0,"edge":4,"length":1.94,"groundMin":46.65,"groundMax":46.66,"rise":0.01,"wallTop":59.5},
      {
       "ring":0,
@@ -4960,9 +4989,9 @@
       "groundMax":46.4,
       "rise":0.08,
       "wallTop":54.3,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[47.04,50.52],
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[48.77],
       "buriedSills":0
      }
     ]
@@ -4973,9 +5002,9 @@
     "wallTop":{"median":57.04,"aboveGround":10.39,"low":50.7,"high":59.5,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":56.3},
     "windowRows":3,
-    "lowestSill":47.04,
+    "lowestSill":47.22,
     "sillNearestGround":{"level":47.3,"aboveGround":0.59},
-    "panes":48,
+    "panes":56,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5091,10 +5120,10 @@
       "groundMin":44.55,
       "groundMax":44.73,
       "rise":0.17,
-      "wallTop":59.34,
-      "panes":56,
-      "windowRows":5,
-      "rowSills":[49.34,52.76,56.17,59.59,63.01],
+      "wallTop":55.4,
+      "panes":59,
+      "windowRows":6,
+      "rowSills":[46.25,49.33,52.71,56.17,59.59,63.01],
       "buriedSills":0
      },
      {
@@ -5116,7 +5145,7 @@
       "groundMin":48.45,
       "groundMax":49.23,
       "rise":0.78,
-      "wallTop":61.17,
+      "wallTop":60.52,
       "panes":6,
       "windowRows":3,
       "rowSills":[49.4,52.82,56.24],
@@ -5129,10 +5158,10 @@
       "groundMin":45.26,
       "groundMax":48.41,
       "rise":3.15,
-      "wallTop":62.4,
-      "panes":42,
-      "windowRows":5,
-      "rowSills":[49.39,52.81,56.23,59.65,63.05],
+      "wallTop":57.92,
+      "panes":53,
+      "windowRows":6,
+      "rowSills":[46.3,49.37,52.63,55.88,59.05,63.05],
       "buriedSills":0
      },
      {
@@ -5143,9 +5172,9 @@
       "groundMax":45.3,
       "rise":0.11,
       "wallTop":54.6,
-      "panes":23,
-      "windowRows":5,
-      "rowSills":[49.35,52.74,56.16,59.58,63],
+      "panes":34,
+      "windowRows":6,
+      "rowSills":[46.25,49.35,52.65,56.16,59.58,63],
       "buriedSills":0
      },
      {
@@ -5156,22 +5185,22 @@
       "groundMax":45.19,
       "rise":0.63,
       "wallTop":54.9,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[49.4,52.82],
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[46.25,49.37,52.59],
       "buriedSills":0
      }
     ]
    },
    "modelled":{
-    "drawnBy":["quad-court-bays","quad-exteriors","shafer-quad-door","survey-roof"],
+    "drawnBy":["quad-exteriors","shafer-quad-door","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":61.4,"aboveGround":15.29,"low":54.6,"high":66.9,"coverage":0.65},
+    "wallTop":{"median":57.81,"aboveGround":11.7,"low":54.6,"high":66.9,"coverage":0.65},
     "eave":{"from":"surveyed roof rim","level":62.4},
-    "windowRows":5,
-    "lowestSill":48.78,
+    "windowRows":6,
+    "lowestSill":46.25,
     "sillNearestGround":{"level":48.78,"aboveGround":0.21},
-    "panes":198,
+    "panes":225,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5309,15 +5338,15 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
       "label":"March 2022 road panorama",
       "at":"EXTERIOR-NOTES.md:632"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t",
+      "label":"Service-court panorama, September 2012",
+      "at":"EXTERIOR-NOTES.md:677"
      }
     ]
    },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.3 m over the LiDAR eave (15.29 m against 13 m over the ground; the surveyed roof rim is at 16.29 m)"
-    }
-   ]
+   "disagreements":[]
   },
   {
    "key":"pomeroy-hall",
@@ -5630,7 +5659,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=bXOzbk_Fvq2yDh2WO0YRag&heading=265&pitch=12",
       "label":"Service-drive panorama, July 2017",
-      "at":"EXTERIOR-NOTES.md:675"
+      "at":"EXTERIOR-NOTES.md:679"
      }
     ]
    },
@@ -5922,17 +5951,17 @@
      {
       "url":"https://www.google.com/maps/@42.2911447,-71.3060443,3a,60y,323h,102t",
       "label":"South-east panorama",
-      "at":"EXTERIOR-NOTES.md:912"
+      "at":"EXTERIOR-NOTES.md:932"
      },
      {
       "url":"https://www.google.com/maps/@42.2910991,-71.3068737,3a,60y,39h,102t",
       "label":"south-west panorama",
-      "at":"EXTERIOR-NOTES.md:912"
+      "at":"EXTERIOR-NOTES.md:932"
      },
      {
       "url":"https://www.google.com/maps/@42.2918923,-71.3070233,3a,60y,130h,102t",
       "label":"West end panorama",
-      "at":"EXTERIOR-NOTES.md:912"
+      "at":"EXTERIOR-NOTES.md:932"
      }
     ]
    },
@@ -6614,7 +6643,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2925975,-71.3007653&heading=178&pitch=12",
       "label":"College drive panorama",
-      "at":"EXTERIOR-NOTES.md:806"
+      "at":"EXTERIOR-NOTES.md:826"
      }
     ]
    },
@@ -7060,7 +7089,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DXpYl-jmYeRBM5JVbdibsA&heading=20&pitch=8&fov=100",
       "label":"Quad entrance panorama",
-      "at":"EXTERIOR-NOTES.md:902"
+      "at":"EXTERIOR-NOTES.md:922"
      }
     ]
    },
@@ -7092,7 +7121,7 @@
       "wallTop":53.42,
       "panes":28,
       "windowRows":2,
-      "rowSills":[49.74,53.59],
+      "rowSills":[50.9,53.59],
       "buriedSills":0
      },
      {
@@ -7317,7 +7346,12 @@
      {
       "url":"https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t",
       "label":"East lawn panorama",
-      "at":"EXTERIOR-NOTES.md:906"
+      "at":"EXTERIOR-NOTES.md:926"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t",
+      "label":"Davis court panorama",
+      "at":"EXTERIOR-NOTES.md:926"
      }
     ]
    },
@@ -8089,9 +8123,9 @@
       "groundMax":38.21,
       "rise":0.04,
       "wallTop":49.7,
-      "panes":6,
-      "windowRows":3,
-      "rowSills":[39.2,43.2,47.2],
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[39.2,43.2],
       "buriedSills":0
      },
      {"ring":0,"edge":13,"length":3.1,"groundMin":38.19,"groundMax":38.78,"rise":0.6,"wallTop":49.65}
@@ -8105,7 +8139,7 @@
     "windowRows":4,
     "lowestSill":38.61,
     "sillNearestGround":{"level":38.61,"aboveGround":0.37},
-    "panes":74,
+    "panes":72,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -8203,7 +8237,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90",
       "label":"Street View, September 2012",
-      "at":"EXTERIOR-NOTES.md:695"
+      "at":"EXTERIOR-NOTES.md:699"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2949902,-71.3101852,3a,40y,190h,100t",
+      "label":"Street View, July 2017",
+      "at":"EXTERIOR-NOTES.md:701"
      }
     ]
    },
@@ -8460,7 +8499,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:932"
+      "at":"EXTERIOR-NOTES.md:952"
      }
     ]
    },
@@ -8611,12 +8650,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=SJHN31w4srXWIiwGAKA0Jg&heading=280&pitch=0&fov=90",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:760"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=wPW0WdgXu9MdYiSjAjdUCQ&heading=85&pitch=0&fov=90",
       "label":"Campus approach, July 2017",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:760"
      }
     ]
    },
@@ -8924,12 +8963,12 @@
      {
       "url":"https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t",
       "label":"South lawn panorama",
-      "at":"EXTERIOR-NOTES.md:910"
+      "at":"EXTERIOR-NOTES.md:930"
      },
      {
       "url":"https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t",
       "label":"west gable panorama",
-      "at":"EXTERIOR-NOTES.md:910"
+      "at":"EXTERIOR-NOTES.md:930"
      }
     ]
    },
@@ -9082,7 +9121,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
-      "at":"EXTERIOR-NOTES.md:764"
+      "at":"EXTERIOR-NOTES.md:782"
      }
     ]
    },
@@ -9237,7 +9276,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=l3Bb43OqGJ5UM4ZpSp8fbA&heading=155&pitch=0&fov=62",
       "label":"Drive from Washington Street",
-      "at":"EXTERIOR-NOTES.md:774"
+      "at":"EXTERIOR-NOTES.md:794"
      }
     ]
    },
@@ -9872,7 +9911,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45",
       "label":"Washington Street Street View",
-      "at":"EXTERIOR-NOTES.md:960"
+      "at":"EXTERIOR-NOTES.md:980"
      }
     ]
    },
@@ -9891,7 +9930,7 @@
      "estimated":false,
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
-    "roof":{"highest":49.4,"rimMedian":41.15},
+    "roof":{"highest":49.4,"rimMedian":41.4},
     "ground":{"lowest":35.8,"highest":37.63,"meanAtCorners":36.97},
     "walls":[
      {
@@ -9979,10 +10018,10 @@
       "groundMin":36.85,
       "groundMax":37,
       "rise":0.15,
-      "wallTop":45.08,
-      "panes":4,
-      "windowRows":1,
-      "rowSills":[37.66],
+      "wallTop":43.6,
+      "panes":10,
+      "windowRows":2,
+      "rowSills":[37.66,41.41],
       "buriedSills":0
      },
      {
@@ -9992,7 +10031,7 @@
       "groundMin":36.93,
       "groundMax":37.63,
       "rise":0.7,
-      "wallTop":42.42,
+      "wallTop":43.6,
       "panes":29,
       "windowRows":3,
       "rowSills":[38.06,40.58,45.31],
@@ -10053,14 +10092,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["campus-public-facades","schneider-entry-exterior","survey-roof"],
+    "drawnBy":["campus-public-facades","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":46.39,"coverage":1},
-    "eave":{"from":"surveyed roof rim","level":41.15},
+    "wallTop":{"median":43.6,"aboveGround":6.63,"low":40.9,"high":45.84,"coverage":1},
+    "eave":{"from":"surveyed roof rim","level":41.4},
     "windowRows":4,
     "lowestSill":37.21,
     "sillNearestGround":{"level":37.27,"aboveGround":0.15},
-    "panes":88,
+    "panes":94,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -10166,26 +10205,21 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:926"
+      "at":"EXTERIOR-NOTES.md:946"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2911157,-71.3056393&heading=120&pitch=8&fov=90",
       "label":"Street View, west, September 2012",
-      "at":"EXTERIOR-NOTES.md:928"
+      "at":"EXTERIOR-NOTES.md:948"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907855,-71.3057415&heading=35&pitch=6&fov=90",
       "label":"Street View, south-west, September 2012",
-      "at":"EXTERIOR-NOTES.md:928"
+      "at":"EXTERIOR-NOTES.md:948"
      }
     ]
    },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.9 m under the LiDAR eave (4.43 m against 7.3 m over the ground; they follow the surveyed roof rim)"
-    }
-   ]
+   "disagreements":[]
   },
   {
    "key":"child-study-center",
@@ -10354,12 +10388,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:738"
+      "at":"EXTERIOR-NOTES.md:754"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:938"
+      "at":"EXTERIOR-NOTES.md:958"
      }
     ]
    },
@@ -10462,76 +10496,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:772"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
       "label":"Street View, March 2025",
-      "at":"EXTERIOR-NOTES.md:940"
-     }
-    ]
-   },
-   "disagreements":[]
-  },
-  {
-   "key":"nehoiden-golf-house",
-   "ids":["nehoiden-golf-house"],
-   "footprint":263,
-   "names":["Nehoiden Golf House"],
-   "outline":null,
-   "measured":{
-    "eave":{
-     "aboveGround":5.1,
-     "level":49.45,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":52.5,"rimMedian":47.3},
-    "ground":{"lowest":44.16,"highest":44.57,"meanAtCorners":44.35},
-    "walls":[
-     {"ring":0,"edge":0,"length":10.8,"groundMin":44.33,"groundMax":44.56,"rise":0.23},
-     {"ring":0,"edge":1,"length":10.44,"groundMin":44.16,"groundMax":44.33,"rise":0.17},
-     {"ring":0,"edge":2,"length":10.75,"groundMin":44.16,"groundMax":44.37,"rise":0.21,"wallTop":47.79},
-     {"ring":0,"edge":3,"length":10.36,"groundMin":44.38,"groundMax":44.57,"rise":0.2}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["golf-porch","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":47.79,"aboveGround":3.44,"low":47.79,"high":47.79,"coverage":0.12},
-    "eave":{"from":"surveyed roof rim","level":47.3},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[
-    {
-     "building":"nehoiden-golf-house",
-     "what":"Porch depth and timber dimensions.",
-     "why":"Read from photographs.",
-     "source":"Photographs",
-     "where":"dist/golf-porch.js",
-     "stated":"DATA-SOURCES.md#sixth-fairway-golf-house"
-    },
-    {
-     "building":"nehoiden-golf-house",
-     "what":"Porch recesses.",
-     "why":"Approximate.",
-     "source":"Photographs",
-     "where":"dist/golf-porch-site.js"
-    }
-   ],
-   "references":{
-    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
-      "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:918"
+      "at":"EXTERIOR-NOTES.md:960"
      }
     ]
    },
@@ -10588,7 +10558,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:766"
+      "at":"EXTERIOR-NOTES.md:784"
      }
     ]
    },
@@ -10954,9 +10924,9 @@
       "groundMax":36.61,
       "rise":0.05,
       "wallTop":45.5,
-      "panes":16,
+      "panes":6,
       "windowRows":2,
-      "rowSills":[37.27,40.37],
+      "rowSills":[36.75,40.07],
       "buriedSills":0
      },
      {
@@ -10982,7 +10952,7 @@
       "wallTop":43.2,
       "panes":10,
       "windowRows":2,
-      "rowSills":[37.19,40.29],
+      "rowSills":[36.97,39.72],
       "buriedSills":0
      }
     ]
@@ -10995,7 +10965,7 @@
     "windowRows":3,
     "lowestSill":36.68,
     "sillNearestGround":{"level":36.68,"aboveGround":0.03},
-    "panes":69,
+    "panes":59,
     "buriedSills":0,
     "headsAboveWall":1
    },
@@ -11026,14 +10996,19 @@
     "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
     "streetView":[
      {
+      "url":"https://www.google.com/maps/@42.2896914,-71.3018051,3a,35y,80h,96t",
+      "label":"Street View, August 2020",
+      "at":"EXTERIOR-NOTES.md:711"
+     },
+     {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:732"
+      "at":"EXTERIOR-NOTES.md:748"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
       "label":"Street View, July 2022",
-      "at":"EXTERIOR-NOTES.md:934"
+      "at":"EXTERIOR-NOTES.md:954"
      }
     ]
    },
@@ -11412,7 +11387,71 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfrl4QADLnc&heading=178&pitch=6",
       "label":"North approach panorama",
-      "at":"EXTERIOR-NOTES.md:768"
+      "at":"EXTERIOR-NOTES.md:788"
+     }
+    ]
+   },
+   "disagreements":[]
+  },
+  {
+   "key":"nehoiden-golf-house",
+   "ids":["nehoiden-golf-house"],
+   "footprint":263,
+   "names":["Nehoiden Golf House"],
+   "outline":null,
+   "measured":{
+    "eave":{
+     "aboveGround":5.1,
+     "level":49.45,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":52.5,"rimMedian":47.3},
+    "ground":{"lowest":44.16,"highest":44.57,"meanAtCorners":44.35},
+    "walls":[
+     {"ring":0,"edge":0,"length":10.8,"groundMin":44.33,"groundMax":44.56,"rise":0.23},
+     {"ring":0,"edge":1,"length":10.44,"groundMin":44.16,"groundMax":44.33,"rise":0.17},
+     {"ring":0,"edge":2,"length":10.75,"groundMin":44.16,"groundMax":44.37,"rise":0.21,"wallTop":47.79},
+     {"ring":0,"edge":3,"length":10.36,"groundMin":44.38,"groundMax":44.57,"rise":0.2,"wallTop":47.79}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["golf-porch","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":47.79,"aboveGround":3.44,"low":47.79,"high":47.79,"coverage":0.14},
+    "eave":{"from":"surveyed roof rim","level":47.3},
+    "windowRows":0,
+    "lowestSill":null,
+    "sillNearestGround":null,
+    "panes":0,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[
+    {
+     "building":"nehoiden-golf-house",
+     "what":"Porch depth and timber dimensions.",
+     "why":"Read from photographs.",
+     "source":"Photographs",
+     "where":"dist/golf-porch.js",
+     "stated":"DATA-SOURCES.md#sixth-fairway-golf-house"
+    },
+    {
+     "building":"nehoiden-golf-house",
+     "what":"Porch recesses.",
+     "why":"Approximate.",
+     "source":"Photographs",
+     "where":"dist/golf-porch-site.js"
+    }
+   ],
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:938"
      }
     ]
    },
@@ -11753,6 +11792,11 @@
       "url":"https://www.google.com/maps/@42.2946413,-71.3025692,3a,90y,0h,98t",
       "label":"South drive, September 2012",
       "at":"EXTERIOR-NOTES.md:444"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2949693,-71.3027934,3a,90y,90h,90t",
+      "label":"West lawn, July 2017",
+      "at":"EXTERIOR-NOTES.md:1004"
      }
     ]
    },
@@ -12071,10 +12115,10 @@
       "groundMin":51.33,
       "groundMax":51.39,
       "rise":0.06,
-      "wallTop":60.15,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[52.01,55.11],
+      "wallTop":54.1,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[52.01],
       "buriedSills":0
      },
      {
@@ -12084,7 +12128,7 @@
       "groundMin":51.26,
       "groundMax":51.36,
       "rise":0.1,
-      "wallTop":56.17,
+      "wallTop":54.1,
       "panes":1,
       "windowRows":1,
       "rowSills":[52.01],
@@ -12121,14 +12165,14 @@
    "modelled":{
     "drawnBy":["campus-public-facades","childrens-center-porch","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":54.6,"aboveGround":3.14,"low":54.1,"high":58.2,"coverage":1},
+    "wallTop":{"median":54.5,"aboveGround":3.04,"low":54.1,"high":56.8,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":54.6},
     "windowRows":2,
     "lowestSill":51.63,
     "sillNearestGround":{"level":51.63,"aboveGround":0.09},
-    "panes":44,
+    "panes":42,
     "buriedSills":0,
-    "headsAboveWall":2
+    "headsAboveWall":1
    },
    "recorded":{},
    "assumptions":[
@@ -12146,12 +12190,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:740"
+      "at":"EXTERIOR-NOTES.md:756"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2949091,-71.2996&heading=88&pitch=3&fov=45",
       "label":"Street View, west, September 2012",
-      "at":"EXTERIOR-NOTES.md:942"
+      "at":"EXTERIOR-NOTES.md:962"
      }
     ]
    },
@@ -12181,9 +12225,9 @@
       "groundMax":48.27,
       "rise":0.28,
       "wallTop":53.4,
-      "panes":11,
+      "panes":14,
       "windowRows":1,
-      "rowSills":[48.94],
+      "rowSills":[49.11],
       "buriedSills":0
      },
      {
@@ -12287,7 +12331,7 @@
     "windowRows":1,
     "lowestSill":47.82,
     "sillNearestGround":{"level":48.21,"aboveGround":0.02},
-    "panes":35,
+    "panes":38,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -12309,7 +12353,16 @@
      "where":"dist/distribution-front-site.js"
     }
    ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2950635,-71.313969,3a,75y,180h,95t",
+      "label":"Street View, September 2012",
+      "at":"EXTERIOR-NOTES.md:703"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {
@@ -12706,7 +12759,16 @@
      "stated":"EXTERIOR-NOTES.md#harris-lower-stair-and-davis-garage-approach"
     }
    ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2954944,-71.3104916,3a,50y,70h,100t",
+      "label":"Street View, July 2017",
+      "at":"EXTERIOR-NOTES.md:705"
+     }
+    ]
+   },
    "disagreements":[
     {
      "kind":"eave",
@@ -13103,7 +13165,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2910326,-71.3064962&heading=205&pitch=8&fov=90",
       "label":"Street View, north-east, September 2012",
-      "at":"EXTERIOR-NOTES.md:944"
+      "at":"EXTERIOR-NOTES.md:964"
      }
     ]
    },
@@ -13418,12 +13480,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:746"
      },
      {
       "url":"https://www.google.com/maps/@42.2918996,-71.3043177,3a,45y,200h,90t",
       "label":"North entrance walk panorama",
-      "at":"EXTERIOR-NOTES.md:908"
+      "at":"EXTERIOR-NOTES.md:928"
      }
     ]
    },
@@ -13518,163 +13580,22 @@
    },
    "recorded":{},
    "assumptions":[],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2953479,-71.309297,3a,75y,0h,95t",
+      "label":"Street View, July 2017",
+      "at":"EXTERIOR-NOTES.md:709"
+     }
+    ]
+   },
    "disagreements":[
     {
      "kind":"eave",
      "note":"walls top out 1.6 m over the LiDAR eave (5.06 m against 3.5 m over the ground; they follow the surveyed roof rim)"
     }
    ]
-  },
-  {
-   "key":"waban-house",
-   "ids":["waban-house"],
-   "footprint":15,
-   "names":["Waban House"],
-   "outline":null,
-   "measured":{
-    "eave":{
-     "aboveGround":7.3,
-     "level":44,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":null,
-    "ground":{"lowest":36.18,"highest":36.89,"meanAtCorners":36.7},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":14,
-      "groundMin":36.18,
-      "groundMax":36.8,
-      "rise":0.62,
-      "wallTop":44.3,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[37.51,40.5],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":14.8,
-      "groundMin":36.18,
-      "groundMax":36.74,
-      "rise":0.56,
-      "wallTop":43.56,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[37.49,40.49],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":2,
-      "length":10.16,
-      "groundMin":36.7,
-      "groundMax":36.87,
-      "rise":0.17,
-      "wallTop":42.65,
-      "panes":3,
-      "windowRows":2,
-      "rowSills":[37.51,40.5],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":1.25,
-      "groundMin":36.77,
-      "groundMax":36.8,
-      "rise":0.03,
-      "wallTop":43.57,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[37.5,40.45],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":4,
-      "length":2.6,
-      "groundMin":36.76,
-      "groundMax":36.76,
-      "rise":0.01,
-      "wallTop":43.57,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[37.49,40.4],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":5,
-      "length":1.25,
-      "groundMin":36.76,
-      "groundMax":36.78,
-      "rise":0.02,
-      "wallTop":43.57,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[37.49,40.4],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":6,"length":2,"groundMin":36.75,"groundMax":36.79,"rise":0.04,"wallTop":43.75},
-     {
-      "ring":0,
-      "edge":7,
-      "length":7.8,
-      "groundMin":36.71,
-      "groundMax":36.76,
-      "rise":0.05,
-      "wallTop":45.1,
-      "panes":5,
-      "windowRows":3,
-      "rowSills":[37.64,40.59,44.13],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":8,"length":2,"groundMin":36.71,"groundMax":36.75,"rise":0.03,"wallTop":43.75},
-     {
-      "ring":0,
-      "edge":9,
-      "length":7,
-      "groundMin":36.74,
-      "groundMax":36.8,
-      "rise":0.06,
-      "wallTop":43.75,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[41.61],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["waban-exterior"],
-    "path":"bespoke",
-    "wallTop":{"median":43.75,"aboveGround":7.05,"low":41.97,"high":45.39,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":3,
-    "lowestSill":37.49,
-    "sillNearestGround":{"level":37.51,"aboveGround":0.68},
-    "panes":26,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[],
-   "references":{
-    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@42.2862614,-71.3029452,3a,90y,60h,95t",
-      "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:748"
-     }
-    ]
-   },
-   "disagreements":[]
   },
   {
    "key":"acorns-house",
@@ -13792,9 +13713,9 @@
       "groundMax":36.37,
       "rise":0.25,
       "wallTop":39.57,
-      "panes":2,
+      "panes":1,
       "windowRows":1,
-      "rowSills":[36.96],
+      "rowSills":[38.14],
       "buriedSills":0
      },
      {
@@ -13848,7 +13769,7 @@
     "windowRows":1,
     "lowestSill":36.81,
     "sillNearestGround":{"level":37.4,"aboveGround":0.52},
-    "panes":20,
+    "panes":19,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -13874,7 +13795,13 @@
       "https://www.wellesley.edu/w100/acorns"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2910477,-71.3068732,3a,75y,300h,95t",
+      "label":"Street View, July 2017",
+      "at":"EXTERIOR-NOTES.md:707"
+     }
+    ]
    },
    "disagreements":[]
   },
@@ -14440,7 +14367,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2914762,-71.3030235&heading=180&pitch=8",
       "label":"College Road panorama",
-      "at":"EXTERIOR-NOTES.md:810"
+      "at":"EXTERIOR-NOTES.md:830"
      }
     ]
    },
@@ -14649,12 +14576,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:772"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70",
       "label":"Street View, March 2025",
-      "at":"EXTERIOR-NOTES.md:940"
+      "at":"EXTERIOR-NOTES.md:960"
      }
     ]
    },
@@ -14929,7 +14856,7 @@
      {
       "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:918"
+      "at":"EXTERIOR-NOTES.md:938"
      }
     ]
    },
@@ -15092,7 +15019,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.290558,-71.3070854&heading=71",
       "label":"Front Street View",
-      "at":"EXTERIOR-NOTES.md:952"
+      "at":"EXTERIOR-NOTES.md:972"
      }
     ]
    },
@@ -15123,9 +15050,9 @@
       "groundMax":57.47,
       "rise":0.34,
       "wallTop":62.9,
-      "panes":12,
+      "panes":24,
       "windowRows":2,
-      "rowSills":[58.45,60.9],
+      "rowSills":[58.45,60.87],
       "buriedSills":0
      },
      {"ring":0,"edge":2,"length":7.32,"groundMin":57.2,"groundMax":58.6,"rise":1.4,"wallTop":62.9},
@@ -15140,7 +15067,7 @@
     "windowRows":2,
     "lowestSill":58.42,
     "sillNearestGround":{"level":58.42,"aboveGround":1.18},
-    "panes":12,
+    "panes":24,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -15161,7 +15088,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:766"
+      "at":"EXTERIOR-NOTES.md:784"
      }
     ]
    },
@@ -15790,6 +15717,156 @@
    "disagreements":[]
   },
   {
+   "key":"waban-house",
+   "ids":["waban-house"],
+   "footprint":15,
+   "names":["Waban House"],
+   "outline":null,
+   "measured":{
+    "eave":{
+     "aboveGround":7.3,
+     "level":44,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":null,
+    "ground":{"lowest":36.18,"highest":36.89,"meanAtCorners":36.7},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":14,
+      "groundMin":36.18,
+      "groundMax":36.8,
+      "rise":0.62,
+      "wallTop":44.3,
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[37.51,40.5],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":14.8,
+      "groundMin":36.18,
+      "groundMax":36.74,
+      "rise":0.56,
+      "wallTop":43.56,
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[37.49,40.49],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":10.16,
+      "groundMin":36.7,
+      "groundMax":36.87,
+      "rise":0.17,
+      "wallTop":42.65,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[37.51,40.5],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":1.25,
+      "groundMin":36.77,
+      "groundMax":36.8,
+      "rise":0.03,
+      "wallTop":43.57,
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[37.5,40.45],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":4,
+      "length":2.6,
+      "groundMin":36.76,
+      "groundMax":36.76,
+      "rise":0.01,
+      "wallTop":43.57,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[37.49,40.4],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":5,
+      "length":1.25,
+      "groundMin":36.76,
+      "groundMax":36.78,
+      "rise":0.02,
+      "wallTop":43.57,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[37.49,40.4],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":6,"length":2,"groundMin":36.75,"groundMax":36.79,"rise":0.04,"wallTop":43.75},
+     {
+      "ring":0,
+      "edge":7,
+      "length":7.8,
+      "groundMin":36.71,
+      "groundMax":36.76,
+      "rise":0.05,
+      "wallTop":45.1,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[37.64,40.59,44.13],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":8,"length":2,"groundMin":36.71,"groundMax":36.75,"rise":0.03,"wallTop":43.75},
+     {
+      "ring":0,
+      "edge":9,
+      "length":7,
+      "groundMin":36.74,
+      "groundMax":36.8,
+      "rise":0.06,
+      "wallTop":43.75,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[41.61],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["waban-exterior"],
+    "path":"bespoke",
+    "wallTop":{"median":43.75,"aboveGround":7.05,"low":41.97,"high":45.39,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":3,
+    "lowestSill":37.49,
+    "sillNearestGround":{"level":37.51,"aboveGround":0.68},
+    "panes":24,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[],
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2862614,-71.3029452,3a,90y,60h,95t",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:764"
+     }
+    ]
+   },
+   "disagreements":[]
+  },
+  {
    "key":"west-lodge",
    "ids":["west-lodge"],
    "footprint":295,
@@ -15847,9 +15924,9 @@
       "groundMax":49.63,
       "rise":0.2,
       "wallTop":53.15,
-      "panes":9,
+      "panes":11,
       "windowRows":2,
-      "rowSills":[50.36,53.36],
+      "rowSills":[50.35,53.36],
       "buriedSills":0
      }
     ]
@@ -15862,7 +15939,7 @@
     "windowRows":2,
     "lowestSill":50.26,
     "sillNearestGround":{"level":50.26,"aboveGround":0.66},
-    "panes":19,
+    "panes":21,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -15908,12 +15985,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90",
       "label":"Campus path panorama",
-      "at":"EXTERIOR-NOTES.md:772"
+      "at":"EXTERIOR-NOTES.md:792"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2958847,-71.3130625&heading=167",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:970"
+      "at":"EXTERIOR-NOTES.md:990"
      }
     ]
    },

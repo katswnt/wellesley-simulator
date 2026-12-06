@@ -1,4 +1,4 @@
-import {addChildrensCenterPorch} from './childrens-center-porch.js';
+import {addChildrensCenterPorch,childrensCenterRoof} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
 import {addStudyEntry} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
@@ -242,7 +242,7 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
     const q=f.p(center,0),base=ground(q[0],q[2])+1.11;
     arch(f,trim,center,base,half<2?2.2:2.9,eave+rise*.53-base,'#aa7c68');
   }
-  schneiderSouthBlock(f,bricks,trim,roofs,ground,pitch,slate);
+  schneiderSouthBlock(f,bricks,trim,roofs,ground,slate);
   // One long glazed dormer sits above the approach. Its flared end cheeks
   // close against the measured roof rather than extending down to the wall.
   const start=17.9,end=30.1,front=4.25,back=7.4;
@@ -278,21 +278,14 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
 // panoramas show one window each side of the north gable, four narrow sash on the two-storey
 // south end, and two pairs on the south front either side of its chimney gable.
 export const schneiderSash={west:[[1.6,.55],[2.8,.55],[4.0,.55],[5.2,.55],[24.95,1.13],[29.8,1.13]],south:[[1.4,.8],[2.8,.8],[12.1,.8],[13.9,.8]]};
-export const schneiderBlock={center:9.7,half:2.9,lift:2,rise:2.9};
+export const schneiderBlock={center:9.7,half:2.9,rise:2.7};
 // The 2012 panorama from the west shows the south end of the west wall as a two-storey block. Its
-// gable stands about 2 m over the main eave and is lit by an oculus; under it are four narrow sash
-// a storey between brick piers.
-function schneiderSouthBlock(f,bricks,trim,roofs,ground,pitch,slate){
-  const {eave}=schneiderRoof,{center:c,half,lift,rise}=schneiderBlock,brick='#ad6f59';
-  const l=c-half,r=c+half,top=eave+lift,peak=top+rise,meet=lift/pitch,q=f.p(c,0),floor=ground(q[0],q[2]);
-  const uv=pts=>pts.map(([u,y])=>[u/3.5,y/3.5]);
-  bricks.quad(f.p(l,eave-.05,.01),f.p(r,eave-.05,.01),f.p(r,top,.01),f.p(l,top,.01),brick,uv([[l,eave],[r,eave],[r,top],[l,top]]));
-  bricks.tri(f.p(l,top,.01),f.p(r,top,.01),f.p(c,peak,.01),brick,uv([[l,top],[r,top],[c,peak]]));
-  for(const side of [l,r]){
-    bricks.tri(f.p(side,eave-.05,.01),f.p(side,top,.01),f.p(side,top,-meet),brick);
-    f.beam(side,top,c,peak,.15,'#7d8e80',.11);
-    roofs.quad(f.p(side,top,.10),f.p(c,peak,.10),f.p(c,peak,-(peak-eave)/pitch-.18),f.p(side,top,-meet),slate);
-  }
+// gable stands on the block's eave, about 2 m over the main one, and is lit by an oculus; under it
+// are four narrow sash a storey between brick piers.
+function schneiderSouthBlock(f,bricks,trim,roofs,ground,slate){
+  const {ridge,halfWidth,block}=schneiderRoof,{center:c,half,rise}=schneiderBlock,brick='#ad6f59';
+  const pitch=(ridge-block.eave)/halfWidth,l=c-half,r=c+half,top=block.eave,peak=top+rise,q=f.p(c,0),floor=ground(q[0],q[2]);
+  shapedGable(f,bricks,roofs,c,half,top,rise,pitch,slate);
   f.rect(l,r,top-.14,top,'#aa7c68',.06);
   f.rect(l,r,floor+3.3,floor+3.42,'#aa7c68',.06);
   const oculus=top+rise*.42;
@@ -306,12 +299,47 @@ function schneiderSouthBlock(f,bricks,trim,roofs,ground,pitch,slate){
     if(sill!==null)sash(f,x,sill,.55,y+h-sill,'#b28a74',.09,1,2);
   }
 }
+// A brick gable standing on the face at `top`, its roof returned into a slope of `pitch`.
+function shapedGable(f,bricks,roofs,c,half,top,rise,pitch,slate){
+  const l=c-half,r=c+half,peak=top+rise,brick='#ad6f59';
+  bricks.tri(f.p(l,top-.03,.01),f.p(r,top-.03,.01),f.p(c,peak,.01),brick,[[l/3.5,top/3.5],[r/3.5,top/3.5],[c/3.5,peak/3.5]]);
+  for(const side of [l,r]){
+    f.beam(side,top,c,peak,.15,'#7d8e80',.11);
+    roofs.tri(f.p(side,top,.10),f.p(c,peak,.10),f.p(c,peak,-rise/pitch-.18),slate);
+  }
+}
+// The 2012 panorama from the south-west shows the south front two storeys high under the hip:
+// two sash at each end of the upper floor, and between them a chimney gable with an arched
+// window each side of the stack.
+export const schneiderSouth={upper:[1.7,3.2,12.4,14.0],arched:[5.5,9.6],gable:{center:7.7,half:3.4,rise:3.3}};
+function schneiderSouthFront(f,bricks,trim,roofs,ground,slate){
+  const {ridge,halfWidth,block}=schneiderRoof,pitch=(ridge-block.eave)/halfWidth;
+  const {center:c,half,rise}=schneiderSouth.gable,q=f.p(f.len/2,0),floor=ground(q[0],q[2]);
+  shapedGable(f,bricks,roofs,c,half,block.eave,rise,pitch,slate);
+  const brick='#a8654f',w=.5,front=.38,lo=floor+3.2,hi=block.eave+rise+1.4;
+  trim.quad(f.p(c-w,lo,front),f.p(c+w,lo,front),f.p(c+w,hi,front),f.p(c-w,hi,front),brick);
+  for(const side of [c-w,c+w])trim.quad(f.p(side,lo,0),f.p(side,lo,front),f.p(side,hi,front),f.p(side,hi,0),'#9c5c48');
+  trim.quad(f.p(c-w,hi,0),f.p(c+w,hi,0),f.p(c+w,hi,front),f.p(c-w,hi,front),'#7b4a3b');
+  for(const x of schneiderSouth.upper){
+    const y=floor+4.5;if(y+1.55<=block.eave-.17)sash(f,x,y,.8,1.55,'#b28a74',.09,1,2);
+  }
+  for(const x of schneiderSouth.arched){
+    const y=floor+4.5,h=1.9,r=.42;
+    sash(f,x,y,.84,h,'#b28a74',.09,1,2);
+    for(let i=0;i<6;i++){
+      const at=j=>f.p(x+r*Math.cos(j*Math.PI/6),y+h+r*Math.sin(j*Math.PI/6),.104);
+      trim.tri(f.p(x,y+h,.104),at(i),at(i+1),'#58666b');
+    }
+  }
+}
 // The College Club's main block, as the July 2022 panorama from the drive shows its east front:
 // a concrete frame between brick end piers, the upper storey carried forward over a recessed,
 // glazed ground floor, three bays of curtain glazing behind a balcony rail, and a brick panel
 // with the door in the middle bay below. Heights are fractions of the measured wall.
 export const clubFront={pier:.9,column:.6,slab:[.33,.39],rail:.5,fascia:.86,reach:.95,lights:4,tiers:3};
-function clubMainFront(f,trim,base,top){
+// The August 2020 panorama from the lake lawn shows the west front built the same way, its ground
+// floor glazed doors in all three bays.
+function clubMainFront(f,trim,base,top,glazedMiddle=false){
   const {len}=f,{pier,column,slab,rail,fascia,reach,lights,tiers}=clubFront,h=top-base;
   const concrete='#cfcbc1',frame='#33383a',brick='#9a5f4e';
   const box=(l,r,lo,hi,d,tone)=>{
@@ -335,7 +363,7 @@ function clubMainFront(f,trim,base,top){
     for(let j=1;j<tiers;j++){const y=deck+j*(head-deck)/tiers;f.rect(l,r,y-.03,y+.03,frame,reach-.1);}
     for(const y of [deck+rail-.05,deck+.08])f.rect(l,r,y,y+.05,frame,reach-.02);
     // Ground floor, set back under the slab: glazing in the outer bays, the door in the middle.
-    if(k===1){
+    if(k===1&&!glazedMiddle){
       const x=l+bay*.32;
       f.rect(x-.95,x+.95,base,base+2.3,frame,.06);
       f.rect(x-.88,x-.03,base+.03,base+2.23,glass,.075);f.rect(x+.03,x+.88,base+.03,base+2.23,glass,.075);
@@ -348,6 +376,34 @@ function clubMainFront(f,trim,base,top){
 // Wellesley Historical Commission inventory WEL.97 identifies this roof
 // as the relocated Hunnewell School. Dorin's Winter 2013 Fiske House image
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
+// North wall: the 2012 Central Street panorama places the east two columns 1.4 and 3.6 m from the
+// east corner; a tree hides the third, kept on that spacing at 6.0 m, and the regular ones beyond.
+// The west end's landing sash sits 2.4 m over the ground.
+const fiskeNorth={cornice:53.7,mansardFrom:56.5,landing:2.4,
+  columns:(len,n)=>[...Array.from({length:n-2},(_,i)=>(i+.5)*len/n).filter(x=>x<len-7.4),...[6.0,3.6,1.4].map(d=>len-d)]};
+// The east block's north face rises behind the one-storey north projection, along the surveyed
+// step from the projection roof (about 51.5 m) to the block's 59.5 m eave. The same panorama shows
+// it with two upper sashes, each under a dormer in the block's mansard, about 1.0 and 3.3 m from its west
+// end; the January 2013 gate photograph shows one more column on the return seen from the east.
+export const fiskeEastBlockNorth={from:[499.0,-260.0],to:[507.3,-260.8],sill:52.1,cornice:55.60,eave:59.5,
+  columns:[1.0,3.3,5.6]};
+function fiskeEastBlockFace(f,trim){
+  const {sill,cornice,eave,columns}=fiskeEastBlockNorth,{len}=f;
+  for(let h=sill-.35;h<cornice-.03;h+=.23)f.rect(0,len,h,h+.023,'#bebfa9',.023);
+  trim.quad(f.p(0,cornice,.34),f.p(len,cornice,.34),f.p(len,eave-.06,.035),f.p(0,eave-.06,.035),'#b5a596');
+  f.beam(0,eave-.06,len,eave-.06,.14,'#555a59',.082);
+  f.rect(0,len,cornice-.20,cornice+.035,'#d6d7c8',.38);
+  f.rect(0,len,cornice-.055,cornice+.07,'#eff0df',.40);
+  for(let t=0;t<1;t+=.10){
+    const h=cornice+(eave-.06-cornice)*t,d=.348-.305*t;
+    trim.quad(f.p(0,h,d),f.p(len,h,d),f.p(len,h+.031,d),f.p(0,h+.031,d),'#998d82');
+  }
+  for(const x of columns){
+    sash(f,x,sill,1.03,1.55,'#e7e7da',.07,2,2);
+    sash(f,x,cornice+.31,.84,1.66,'#d4d5c8',.36,1,2);
+    f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
+  }
+}
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
   // July 2017 campus-side ground view shows an exposed gray foundation
@@ -362,7 +418,11 @@ function fiskeWing(f,edge,ground,topAt,trim){
       trim.quad(f.p(a,ya-.05,.055),f.p(b,yb-.05,.055),f.p(b,yb+.37,.055),f.p(a,ya+.37,.055),'#898982');
     }
   }
-  const mansard=[3,4,5,6,7].includes(edge),cornice=55.60;
+  // September 2012 Central Street panorama: the north wall's taller range (survey eave 57.2 m)
+  // carries the same shingled mansard over a cornice near 53.7 m, three dormers over three
+  // closely set upper sashes at its east end; the lower west range keeps plain walls.
+  const north=edge===0,mansard=north||[3,4,5,6,7].includes(edge),cornice=north?fiskeNorth.cornice:55.60;
+  const minTop=north?fiskeNorth.mansardFrom:cornice+.20;
   const eave=s=>{const v=f.p(s,0);return topAt(v[0],v[2],base+5);};
   const sectionCount=Math.max(1,Math.ceil(len/2.3));
   const tops=Array.from({length:sectionCount+1},(_,j)=>eave(len*j/sectionCount)-.06);
@@ -374,14 +434,15 @@ function fiskeWing(f,edge,ground,topAt,trim){
   let corniceStart=0;
   for(let j=0;j<sectionCount;j++){
     const l=j*len/sectionCount,r=(j+1)*len/sectionCount;
-    const hl=tops[j],hr=tops[j+1],wallTop=Math.min(hl,hr,mansard?cornice:Infinity);
+    const hl=tops[j],hr=tops[j+1],shingled=mansard&&Math.min(hl,hr)>=minTop;
+    const wallTop=Math.min(hl,hr,shingled?cornice:Infinity);
     for(let h=firstPartial;h<wallTop-.03;h+=.23)
       f.rect(l,r,h,h+.023,'#bebfa9',.023);
-    if(!mansard||Math.min(hl,hr)<cornice+.20){corniceStart=r;continue;}
+    if(!shingled){corniceStart=r;continue;}
     trim.quad(f.p(l,cornice,.34),f.p(r,cornice,.34),f.p(r,hr,.035),f.p(l,hl,.035),'#b5a596');
     f.beam(l,hl,r,hr,.14,'#555a59',.082);
     // The two level strips can span adjoining sections of the same wall.
-    if(j+1===sectionCount||tops[j+2]<cornice+.20){
+    if(j+1===sectionCount||tops[j+2]<minTop){
       f.rect(corniceStart,r,cornice-.20,cornice+.035,'#d6d7c8',.38);
       f.rect(corniceStart,r,cornice-.055,cornice+.07,'#eff0df',.40);
     }
@@ -395,8 +456,11 @@ function fiskeWing(f,edge,ground,topAt,trim){
   // The 2013 photograph from the Central Street gate shows the east face of the mansard block
   // three bays wide: three dormers over three upper sashes, the chimney beside the north dormer.
   const n=edge===5?3:Math.floor(len/3.65);
-  for(let i=0;i<n;i++){
-    const x=(i+.5)*len/n,top=eave(x),limit=mansard?Math.min(cornice,top):top;
+  const columns=north?fiskeNorth.columns(len,n):Array.from({length:n},(_,i)=>(i+.5)*len/n);
+  // The west end of the west ell shows one small sash at the stair landing and a blank upper storey.
+  if(edge===11){sash(f,len/2,base+fiskeNorth.landing,1.03,1.2,'#e7e7da',.07,2,2);return;}
+  for(const x of columns){
+    const top=eave(x),limit=mansard&&top>=minTop?Math.min(cornice,top):top;
     for(let y=base+.67;y+1.55<limit-.14;y+=3.48)sash(f,x,y,1.03,1.55,'#e7e7da',.07,2,2);
     if(mansard&&top>cornice+2.05){
       sash(f,x,cornice+.31,.84,Math.min(1.66,top-cornice-.52),'#d4d5c8',.36,1,2);
@@ -411,7 +475,10 @@ function fiskeWing(f,edge,ground,topAt,trim){
   }
 }
 
-function garage(f,trim,ground,top,entry=false){
+// The July 2017 panoramas from the west and south show the parking structure clad in a dark brown
+// screen of vertical rods, with narrow open bands at each deck and no pale posts or edges.
+const garageScreen={wall:'#30251f',edge:'#4e3d35',rail:'#57453c',post:'#45362f',slats:['#5c463d','#644d43']};
+function garage(f,trim,ground,top,entry=false,screen=null){
   const base=ground(...[f.p(f.len/2,0)[0],f.p(f.len/2,0)[2]])-.13;
   if(top<base+2.1)return;
   const rect=(l,r,lo,hi,tone,d)=>{
@@ -441,20 +508,43 @@ function garage(f,trim,ground,top,entry=false){
     f.rect(r-.14,r,base,glassTop-.14,'#776c60',.42);
     return;
   }
-  rect(0,f.len,base,top-.12,'#444849',.08);
+  rect(0,f.len,base,top-.12,screen?screen.wall:'#444849',.08);
   const decks=Math.max(1,Math.round((top-base)/3.05)),height=(top-base)/decks;
   for(let j=0;j<decks;j++){
     const bottom=base+j*height;
-    rect(0,f.len,bottom,bottom+.24,'#9c978a',.18);
-    rect(0,f.len,bottom+.46,bottom+.54,'#757d7b',.20);
-    for(let t=.5;t<f.len;t+=1.35)rect(t-.026,t+.026,bottom+.22,bottom+.82,'#828a87',.23);
-    rect(0,f.len,bottom+.77,bottom+.82,'#9a9e95',.22);
+    rect(0,f.len,bottom,bottom+.24,screen?screen.edge:'#9c978a',.18);
+    rect(0,f.len,bottom+.46,bottom+.54,screen?screen.rail:'#757d7b',.20);
+    for(let t=.5;t<f.len;t+=1.35)rect(t-.026,t+.026,bottom+.22,bottom+.82,screen?screen.rail:'#828a87',.23);
+    rect(0,f.len,bottom+.77,bottom+.82,screen?screen.rail:'#9a9e95',.22);
   }
-  for(let t=.25;t<f.len;t+=5.5)rect(t-.13,t+.13,base,top,'#a19a89',.24);
+  for(let t=.25;t<f.len;t+=5.5)rect(t-.13,t+.13,base,top,screen?screen.post:'#a19a89',.24);
   // The upper screen is weathered metal, with thin horizontal openings.
   const slats=Math.min(8,Math.floor((top-base)*.32/.36));
   for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
-    entry?(j%2?'#63483f':'#705149'):(j%2?'#786a5c':'#706458'),.30);
+    entry?(j%2?'#63483f':'#705149'):screen?screen.slats[j%2]:(j%2?'#786a5c':'#706458'),.30);
+}
+// July 2017 panorama from the south lot: the Campus Police front carries the same smoked reddish
+// glass bands as the garage entry beside it, with the sign over a dark door recess near its west
+// end and an open steel frame toward the east. Stations in metres from the east corner.
+export const policeFront={face:2,door:[8.1,9.4],frame:[2.0,5.0],band:.78};
+function policeSouthFront(f,ground,top){
+  const {door,frame,band}=policeFront,base=ground(...[f.p(f.len/2,0)[0],f.p(f.len/2,0)[2]])-.13;
+  if(top<base+2.1)return;
+  const glassTop=top-.16,spans=[[0,frame[0]],[frame[1],door[0]],[door[1],f.len]];
+  f.rect(0,f.len,base,top-.12,'#3c3433',.08);
+  for(const [l,r] of spans){
+    for(let y=base+.3,k=0;y<glassTop;y+=band,k++){
+      const hi=Math.min(y+band-.05,glassTop);
+      f.rect(l,r,y,hi,k%2?'#543a38':'#624442',.32);
+      f.rect(l,r,hi-.045,hi,'#aaa9a0',.35);
+    }
+    for(let t=l;t<=r+.01;t+=(r-l)/Math.max(1,Math.round((r-l)/1.3)))f.rect(t-.025,t+.025,base+.3,glassTop,'#827e76',.36);
+  }
+  const [l,r]=door;
+  f.rect(l,r,base,base+2.6,'#272c2d',.40);
+  for(const x of [l,r-.14])f.rect(x,x+.14,base,base+2.6,'#776c60',.42);
+  for(const x of [frame[0],(frame[0]+frame[1])/2,frame[1]])f.rect(x-.09,x+.09,base,top-.12,'#4a3530',.38);
+  for(const y of [base+2.9,top-.5])f.rect(frame[0],frame[1],y-.07,y+.07,'#4a3530',.38);
 }
 function garagePocket(trim,ground){
   const {start,end,divider,depth,lintel}=garageEntry;
@@ -664,6 +754,11 @@ function alumnaeHayWall(f,trim,base,top){
 // single balconied door over the middle arch, then blank brick crossed by stone bands up to the
 // rake. The south end is the three-storey wing, one window wide. Stations are read from that one
 // oblique view and may be a metre out; a tree hides the north end of the gable's ground floor.
+// July 2017 panorama from the north drive: the north face of the north-west block has one
+// three-light stone-framed window on the ground floor and, above it, a two-light window and two
+// single lights; the brick over them is blank to the cornice. [station, sill, width, height, lights]
+export const acornsGable={face:8,from:.16,to:.84,sill:1.85,height:.5,lights:6};
+export const alumnaeNorthWest=[[4.93,1,2.3,2.0,3],[7.36,5,1.3,1.45,2],[4.28,5,.7,1.45,1],[2.52,5,.7,1.45,1]];
 export const alumnaeWest={gable:5.8,arches:[11.45,15.2,18.95],small:7.5,wing:2.9,
   bands:[[0,4.92],[0,12.1],[5.8,15.2]],
   wingSashes:[[1.1,2.0,1.6,2],[5.7,2.0,.78,1],[9.4,1.6,.72,1]]};
@@ -710,9 +805,11 @@ function alumnaeWestWall(f,trim,ground,eave){
 // dark-framed windows with obscured upper lights between brick piers, a blank run of brick and
 // two glazed doors under flat metal canopies. Both canopies also show in the 2025 state aerial.
 // Windows are [centre, width, lower lights, upper lights]; doors are [centre, width, mullions].
-// The wall east of `seen` is outside the photograph and keeps the generic windows.
-export const distributionRoad={seen:27,sill:1.15,bar:2.5,head:4.1,
-  windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1]],
+// A September 2012 panorama from the road at the east end shows the same windows from 33.6 m
+// to the corner: six, the last two paired. Neither view sees 27 to 33.6 m, left plain.
+export const distributionRoad={seen:48.2,sill:1.15,bar:2.5,head:4.1,
+  windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1],
+    [34.6,1.9,3,1],[36.6,1.9,3,1],[38.85,1.5,2,1],[41.65,1.7,3,1],[44,1.8,3,1],[46.55,1.9,3,1]],
   doors:[[4.6,1.8,[.5]],[22.3,2.3,[.17,.5,.83]]]};
 function distributionRoadWall(f,trim,ground,base){
   const {sill,bar,head,windows,doors}=distributionRoad,obscured='#b4bcb9',mid=base+bar,top=base+head;
@@ -742,7 +839,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     if(kind==='plant')building=physicalPlantFootprint(building);
     const poly=building.poly;
     const measured=building.roofSurvey;
-    const survey=kind==='fiske'?fiskeRoofSurvey(measured):kind==='music'&&!measured.cleaned?schneiderRoofSurvey(measured,poly):measured;
+    const survey=kind==='fiske'?fiskeRoofSurvey(measured):kind==='children'?childrensCenterRoof(measured):kind==='music'&&!measured.cleaned?schneiderRoofSurvey(measured,poly):measured;
     if(kind==='boat'){addButlerExterior(ground,trim,roofs,scene);return true;}
     if(kind==='golf'){addGolfPorch(ground,trim,roofs);return true;}
     const sign=Math.sign(poly.reduce((sum,[x,z],i)=>{const q=poly[(i+1)%poly.length];return sum+x*q[1]-z*q[0];},0));
@@ -793,7 +890,10 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         const groundAt=t=>{const [x,,z]=f.p(t,0);return ground(x,z);};
         if(continuingEducationFront(i,f.p,rect,len,groundAt,trim))continue;
       }
-      if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
+      if(kind==='fiske'){
+        if(i===0)fiskeEastBlockFace(facade(fiskeEastBlockNorth.from,fiskeEastBlockNorth.to,sign,trim),trim);
+        fiskeWing(f,i,ground,eaves,trim);continue;
+      }
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
       if(kind==='harambee'&&i===2){
         // The College ground view shows the same tall patterned sash on the
@@ -801,10 +901,18 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         diamondSash(f,len/2,harambeeDeckBase(ground)+harambeeDeckRise+.19,.62,2.10,'#ebe8da',.09);
         continue;
       }
-      if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
+      if(kind==='police'&&i===policeFront.face){policeSouthFront(f,ground,top);continue;}
+      if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face,kind==='garage'?garageScreen:null);continue;}
       if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(kind==='alumnae'&&i===9){alumnaeWestWall(f,trim,ground,eaves);continue;}
+      if(kind==='alumnae'&&i===12){
+        for(const [x,lo,w,h,cols] of alumnaeNorthWest){
+          const y=base+lo,sill=seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));
+          if(sill!==null)sash(f,x,sill,w,y+h-sill,pale,.11,cols,3);
+        }
+        continue;
+      }
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       if(kind==='study'){
         // The July 2017 campus-walk panorama shows tall classroom sash on the main floor, an upper sash
@@ -819,10 +927,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         }
         continue;
       }
-      if(kind==='club'&&i===3){clubMainFront(f,trim,base,top);continue;}
-      if(kind==='club'&&i===1){
+      if(kind==='club'&&(i===3||i===9)){clubMainFront(f,trim,base,top,i===9);continue;}
+      if(kind==='club'&&(i===1||i===11)){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
-        // of separately framed white sash, low ground-floor sills, rather than a ribbon.
+        // of separately framed white sash, low ground-floor sills, rather than a ribbon. The August 2020
+        // lake-lawn panorama shows its west wall the same way.
         const n=Math.floor(len/3.2),w=1.25;
         for(let k=0;k<n;k++)for(const [lo,h] of [[.45,1.5],[3.2,1.8]]){
           const x=(k+.5)*len/n,y=base+lo;
@@ -839,6 +948,13 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
           const sill=seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));
           if(sill!==null)sash(f,x,sill,w,y+h-sill,'#b28a74',.09,w<1?1:2,2);
         }
+        continue;
+      }
+      if(kind==='acorns'&&i===acornsGable.face){
+        // July 2017 panorama from the south-east path: the lakeside gable end is blank brick under
+        // one band of small lights tucked beneath the eave line, with a louvre in the gable above.
+        const {from,to,sill,height,lights}=acornsGable,y=base+sill;
+        sash(f,len*(from+to)/2,y,len*(to-from),Math.min(height,top-y-.12),pale,.09,lights,1);
         continue;
       }
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
@@ -873,6 +989,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       musicHall(faces[0],bricks,trim,roofs,ground);
       schneiderWestRoof(faces[7],bricks,trim,roofs,ground);
+      schneiderSouthFront(faces[6],bricks,trim,roofs,ground,'#73777a');
       addSchneiderEntry(faces[7],trim,ground);
     }
     if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);

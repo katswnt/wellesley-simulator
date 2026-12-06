@@ -43,7 +43,7 @@ export const openings=[
   // Each porch is entered at the middle of its clear width, up to its rear wall.
   ...porches.map(p=>({name:p.name,building:porchBuildings[p.name],
     line:[porchPoint(p,(p.l+p.r)/2,-3),porchPoint(p,(p.l+p.r)/2,p.depth-.05)],oneWay:true})),
-  {name:'Nehoiden Golf House porch, end to end',building:'Nehoiden Golf House',line:[golfPoint(1.6,1.1),golfPoint(12.6,1.1)]},
+  {name:'Nehoiden Golf House porch, end to end',building:'Nehoiden Golf House',line:[golfPoint(5.6,1.1),golfPoint(12.6,1.1)]},
 ];
 
 // Lines that cross drawn masonry or glass beside an opening and stay closed.
@@ -57,5 +57,6 @@ export const closed=[
   {name:'Tower Court north arch, east jamb',line:[towerPlan(2.4,-11),towerPlan(2.4,-4.21)]},
   {name:'Jewett south glazing behind the colonnade',line:[jewett(20,2),jewett(20,-3)]},
   {name:'Jewett column on the bay line',line:[jewett(jewettColumns[3][0],2),jewett(jewettColumns[3][0],-1.2)]},
+  {name:'Nehoiden Golf House west stone wall',line:[golfPoint(2.4,-1.5),golfPoint(2.4,1.2)]},
   {name:'Jewett gallery bridge pier behind the north colonnade',line:[jewett(4,-19),jewett(4,-15.92),jewett(18,-15.92),jewett(18,-17.3)]},
 ];

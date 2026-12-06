@@ -16,6 +16,9 @@
 // A height is flagged when it lies more than 0.25 m under the ground, or more than 0.6 m over it
 // without being raised on purpose. A piece of footing is raised on purpose when a walker can step
 // onto it from the ground somewhere along its rim (a stair, a ramp, a terrace with a way up).
+// The lattice finds the pieces, but a 1 m lattice can step over a short flight's first tread, so the
+// way up is walked finely: from each plain ground cell beside a piece to the piece cell next to it,
+// every limits.rim metres, taking the largest rise met on the way and stopping at a rail or wall.
 // A flight marked cut lies in a trench where the ground is not drawn, so it is not held to the
 // ground above it: Jewett's, Founders Terrace's and Tower Court's flights run through banks.
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -33,7 +36,7 @@ import {lakeHousePaving} from '../dist/lake-house-entry-site.js';
 import {harrisStairPaving} from '../dist/harris-stair.js';
 import {hayGroundCutContains} from '../dist/hay-amphitheater-site.js';
 
-export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6};
+export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6,rim:.05};
 const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
 const read=name=>JSON.parse(readFileSync(new URL('../survey/'+name,import.meta.url),'utf8'));
 const round=(v,d=2)=>+v.toFixed(d);
@@ -71,6 +74,18 @@ function setRows(){
   });
 }
 
+// The largest rise a walker takes going straight from plain ground at (ax, az) to footing at
+// (bx, bz), read every limits.rim metres; Infinity where a rail or wall stands in the way.
+function climb(rules,ax,az,bx,bz){
+  const n=Math.ceil(Math.hypot(bx-ax,bz-az)/limits.rim);
+  let last=rules.hAt(ax,az),most=0;
+  for(let k=1;k<=n;k++){
+    const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n,h=rules.hAt(x,z);
+    if(rules.solid(x,z,0,Math.max(h,last)))return Infinity;
+    most=Math.max(most,Math.abs(h-last));last=h;
+  }
+  return most;
+}
 function footingRows(rules,ground){
   const [west,north,east,south]=geo.bounds,step=limits.lattice,cols=Math.floor((east-west-8)/step),rows=Math.floor((south-north-8)/step);
   const kind=new Uint8Array(cols*rows),gap=new Float32Array(cols*rows),at=i=>[west+4+(i%cols)*step,north+4+Math.floor(i/cols)*step];
@@ -100,7 +115,7 @@ function footingRows(rules,ground){
         // Plain ground beside the piece: the step a walker takes onto it.
         const [nx,nz]=at(j);
         if(rules.solid(nx,nz,0,ground(nx,nz)))continue;
-        meets=Math.min(meets,Math.abs(rules.hAt(x,z)-ground(nx,nz)));
+        meets=Math.min(meets,climb(rules,nx,nz,x,z));
       }
     }
     if(cells.length<2)continue;

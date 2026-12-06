@@ -8,6 +8,7 @@ import {createResidenceExteriors} from '../dist/residence-exteriors.js';
 import {mungerCourtHeight,mungerCourtBarrier} from '../dist/munger-court.js';
 import {dowerPorch,dowerPorchPoint,dowerPorchHeight,dowerPorchBarrier,dowerPorchBase} from '../dist/dower-porch-site.js';
 import {campusCollision} from '../dist/world.js';
+import {stoneDavisOriel,stoneDavisOrielPoint} from '../dist/stone-davis-oriel-site.js';
 import {roomBuildings} from '../dist/room-buildings.js';
 import {residenceExteriorReview} from '../tools/residence-exterior-review.mjs';
 
@@ -84,6 +85,23 @@ test('Dower’s front stairs lead onto a raised porch while its side rail stops 
   const side=dowerPorchPoint(dowerPorch.to,1.4);
   assert.equal(dowerPorchBarrier(...side,walk.hAt(...side),ground),true);
   assert.equal(walk.canTraverse(...side,walk.hAt(...side)),false);
+});
+
+test('Stone–Davis’s College Road oriel stands proud of the wall and the walker keeps outside it',()=>{
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),walk=campusCollision(ground);
+  const {from,to,depth}=stoneDavisOriel,mid=(from+to)/2;
+  for(const d of [.3,depth/2,depth-.1]){
+    const [x,z]=stoneDavisOrielPoint(mid,d);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),false);
+  }
+  const [x,z]=stoneDavisOrielPoint(mid,depth+1.2);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);
+  const parts=Object.fromEntries(['bricks','trim','roofs','gothicWindows','roundWindows','plainWindows'].map(k=>[k,new Batch()]));
+  createResidenceExteriors(geo,ground,parts)(geo.buildings[66]);
+  const [ax,az]=stoneDavisOrielPoint(0,0),[bx,bz]=stoneDavisOrielPoint(1,0),ux=bx-ax,uz=bz-az;let front=0;
+  for(let i=0;i<parts.bricks.pos.length;i+=3){
+    const dx=parts.bricks.pos[i]-ax,dz=parts.bricks.pos[i+2]-az,t=dx*ux+dz*uz,d=dz*ux-dx*uz;
+    if(t>from-.01&&t<to+.01&&Math.abs(d-depth)<.01)front++;
+  }
+  assert.ok(front>=4,'the oriel front is drawn at its full depth');
 });
 
 test('Slater and Weaver retain their complete surveyed roof meshes',()=>{

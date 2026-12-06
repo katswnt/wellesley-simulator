@@ -11,6 +11,7 @@ import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-publi
 import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
 import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
+import {childrensCenterRoof} from '../dist/childrens-center-porch.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
 import {crossesThreshold} from '../dist/walk-in.js';
@@ -85,7 +86,7 @@ test('public architectural studies render each roof’s measured or photograph-g
     const b=geo.buildings[index],bricks=new Batch(),trim=new Batch(),roofs=new Batch();
     const add=createCampusPublicExteriors(geo,ground,{bricks,trim,roofs});
     assert.equal(add(b),true,b.name);
-    const survey=index===45?physicalPlantFootprint(b).roofSurvey:index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):b.roofSurvey;
+    const survey=index===45?physicalPlantFootprint(b).roofSurvey:index===golfHouseIndex?golfRoof:index===56?butlerRoof:index===64?schneiderRoofSurvey(b.roofSurvey,b.poly):index===78?fiskeRoofSurvey(b.roofSurvey):index===80?childrensCenterRoof(b.roofSurvey):b.roofSurvey;
     // Slopes are drawn in survey order, with upright faces and trims handled separately.
     let drawn=0;
     for(let j=0;j<survey.t.length;j+=3){
@@ -111,8 +112,9 @@ test('public architectural studies render each roof’s measured or photograph-g
   }
   // The photo-backed Child Study stair and door add geometry to the prior
   // 18,795-triangle 2 m baseline for these merged studies, as do Schneider's
-  // two-storey south block and the extra gable on its west wall.
-  assert.ok(totalTriangles<19300,'all 16 studies fit within the merged scenery batches');
+  // two-storey south block, its chimney gable and the extra gable on its west wall, and Fiske's
+  // mansard face over its north projection.
+  assert.ok(totalTriangles<19500,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{
@@ -238,12 +240,13 @@ test('the Golf House enters from the sixth fairway and keeps the porch bay clear
   const approach=d=>{const [x,z]=golfPoint(11.75,d);return {x,z,move:'ground'};};
   assert.equal(crossesThreshold(place,approach(-.38),approach(-.17)),true);
   assert.equal(crossesThreshold(place,approach(-.17),approach(-.38)),false);
-  for(const [u,d] of [[11.75,-.20],[11.75,.40],[11.75,1.9],[13.0,2.5],[1.85,.94]]){
+  for(const [u,d] of [[11.75,-.20],[11.75,.40],[11.75,1.9],[13.0,2.5],[6.1,.94],[1.85,-.2]]){
     const point=golfPoint(u,d);assert.equal(golfPorchPassage(...point,44.35),true);
     assert.equal(golfPorchPassage(...point,48),false,'roof still supports traversal from above');
   }
   for(const u of golfPosts)assert.equal(golfPorchPassage(...golfPoint(u,golfPostDepth)),false,'post');
   assert.equal(golfPorchPassage(...golfPoint(7,2.09)),false,'enclosed building');
+  assert.equal(golfPorchPassage(...golfPoint(1.85,.94)),false,'flush west stone wall');
   assert.equal(golfPorchPassage(...golfPoint(7,0),47.5),false,'ceiling');
   assert.equal(golfPorchPassage(77,0),false);
 });
@@ -253,12 +256,14 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   const {seen,sill,head,windows,doors}=distributionRoad;
   assert.ok(a[0]<c[0]&&a[1]>c[1]&&Math.abs(len-48.12)<.01,'edge 0 runs east from the north-west corner beside the service road');
   // September 2024 photograph, west to east: window, door, three windows, blank brick, two windows either side of the main door.
-  assert.deepEqual(windows.map(w=>w.slice(0,2)),[[2,1.8],[7.2,1.8],[10.4,1.6],[13.4,2.75],[19,2.2],[25.5,2.2]]);
+  // September 2012 panorama at the east end: six more from 33.6 m to the corner, the first two paired.
+  assert.deepEqual(windows.map(w=>w.slice(0,2)),[[2,1.8],[7.2,1.8],[10.4,1.6],[13.4,2.75],[19,2.2],[25.5,2.2],
+    [34.6,1.9],[36.6,1.9],[38.85,1.5],[41.65,1.7],[44,1.8],[46.55,1.9]]);
   assert.deepEqual(doors.map(d=>d.slice(0,2)),[[4.6,1.8],[22.3,2.3]]);
   const spans=[...windows,...doors].map(([x,w])=>[x-w/2,x+w/2]).sort((p,q)=>p[0]-q[0]);
   const piers=spans.slice(1).map(([l],k)=>+(l-spans[k][1]).toFixed(2));
-  assert.ok(spans[0][0]>1&&spans.at(-1)[1]<seen&&piers.every(w=>w>=.7));
-  assert.ok(piers[4]>3&&piers.filter(w=>w>1.6).length===1,'one blank run of brick, between the fourth and fifth windows');
+  assert.ok(spans[0][0]>1&&spans.at(-1)[1]<Math.min(seen,len-.5)&&piers.every((w,k)=>k<7?w>=.7:k===8?w>0:w>=.5));
+  assert.ok(piers[4]>3&&piers[7]>6&&piers.filter(w=>w>1.6).length===2,'blank brick between the fourth and fifth windows, and the stretch neither view sees');
 
   const bricks=new Batch(),trim=new Batch(),roofs=new Batch();
   createCampusPublicExteriors(geo,ground,{bricks,trim,roofs})(b);
@@ -271,7 +276,8 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   const low=drawn.filter(([s,y,d])=>s<seen&&d<.5&&y<sill-.08);
   assert.ok(low.length>0&&low.every(([s])=>inDoor(s)),'only the two doors reach below the photographed sill');
   assert.ok(drawn.filter(([s])=>s<seen).every(([,y])=>y<=head+.071));
-  for(let s=0;s<seen;s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+.5,'brick above each head');
+  // The survey's eave dips to about 4.1 m near the east corner, where the 2012 panorama shows a level parapet.
+  for(let s=0;s<Math.min(seen,len);s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+(s<27?.5:0),'brick above each head');
   // Each flat canopy is centred on its door and can be walked beneath.
   const canopy=drawn.filter(([,,d])=>d>1.2);
   assert.ok(canopy.length>0&&canopy.every(([s,y])=>y>2.4&&y<2.7&&doors.some(([x,w])=>Math.abs(s-x)<=w/2+.751)));
@@ -279,11 +285,10 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
     const reach=canopy.filter(([s])=>Math.abs(s-x)<w).map(([s])=>s);
     assert.ok(Math.abs(Math.min(...reach)-(x-w/2-.75))<.001&&Math.abs(Math.max(...reach)-(x+w/2+.75))<.001);
   }
-  // East of the main entrance the wall is not photographed. Three generic windows remain there.
-  const jambs=[...new Set(drawn.filter(([s,y])=>s>seen&&Math.abs(y-.58)<.001).map(([s])=>+s.toFixed(2)))].sort((p,q)=>p-q);
-  assert.equal(jambs.length,6);
-  for(const k of [0,1,2])assert.ok(Math.abs((jambs[2*k]+jambs[2*k+1])/2-(k+5.5)*len/8)<.02);
-  assert.match(campusExteriorReviewA.find(r=>r.id==='distribution-center').comparison,/east of the entrance is outside the photograph/);
+  // Both photographs together cover the wall, so no generic window is left on it.
+  assert.ok(seen>len);
+  assert.equal(drawn.filter(([s,y])=>Math.abs(y-.58)<.001).length,0);
+  assert.match(campusExteriorReviewA.find(r=>r.id==='distribution-center').comparison,/six more of the same windows at the east end/);
 });
 
 test('the service courts connect to their entries and the north plant yard has open sky',()=>{

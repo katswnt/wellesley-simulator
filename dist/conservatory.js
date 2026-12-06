@@ -4,7 +4,9 @@ import {conservatoryTexture} from './conservatory-materials.js';
 
 // Scale the arc to the MassGIS roof outline. The college's May 2021 guide,
 // pages 10–18, documents the adjoining sectors, planting forms and two paths.
-const inner=31,outer=43.8,west=-.655,east=.665,divide=.19;
+// The glass partition between the biomes stands on the eleventh of the
+// seventeen portals, as it meets a column in the architect's dry-biome photograph.
+const inner=31,outer=43.8,west=-.655,east=.665,portals=17,divide=west+(east-west)*11/portals;
 const polar=(angle,r,y=0)=>[r*Math.sin(angle),y,r*Math.cos(angle)-35];
 const middle=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const pav=[17.15,2.1,-16.78],pavilionRadius=2.86,pavilionWalk=2.20;
@@ -119,10 +121,14 @@ function drawPaths(mesh,paths){
   }
 }
 
-// KVA's section has an asymmetric ridge. The long south roof plane ends at
-// a bank of operable vents, and clerestory panels rise out of the north wall.
+// KVA's section has an asymmetric ridge, and clerestory panels rise out of
+// the north wall. The architect's 2025 photograph from the visitor court counts
+// seventeen portal bays between the gables. The short north slope has two rows
+// of panes; the upper row is an operable vent in every other bay, beginning at
+// the west gable. Inside, each long south cushion runs from the crest to the
+// eave with no purlin across it.
 function structure(mesh,glass){
-  const spans=20,stations=[0,.23,.49,.75,1];
+  const spans=portals,stations=[0,.143,.23,1];
   function profile(a,t){
     const along=(a-west)/(east-west),peak=11.65-3.42*along;
     const h=t<=.23?peak-2.18*(1-t/.23):peak-(peak-2.6)*(t-.23)/.77;
@@ -150,10 +156,17 @@ function structure(mesh,glass){
     rod(mesh,polar(a,inner+.09,wall),profile(a,0),.075,.075,face,5);
     for(let j=0;j<stations.length-1;j++){
       const p=profile(a,stations[j]),q=profile(b,stations[j]),u=profile(b,stations[j+1]),v=profile(a,stations[j+1]);
-      glass.quad(p,q,u,v,j%2?'#c1d9df':'#d9e7ec');
+      const crest=stations[j]===.23,vent=j===1&&i%2===0;
+      glass.quad(p,q,u,v,vent?'#bcd2d8':j%2?'#c1d9df':'#d9e7ec');
       rod(mesh,p,v,.095,.095,face,5);
-      rod(mesh,p,q,j===1?.1:.048,j===1?.1:.048,metal,5);
+      rod(mesh,p,q,crest?.1:.048,crest?.1:.048,metal,5);
       if(i===spans-1)rod(mesh,q,u,.09,.09,face,5);
+      if(vent){
+        // The vent sash is framed inside the portal, clear of both rafters.
+        const l=middle(p,q,.1),r=middle(p,q,.9),m=middle(v,u,.1),n=middle(v,u,.9);
+        rod(mesh,l,m,.04,.04,face,4);rod(mesh,r,n,.04,.04,face,4);
+        rod(mesh,l,r,.055,.055,socket,5);
+      }
     }
     const su=profile(a,1),sv=profile(b,1);
     glass.quad(polar(a,outer,.4),polar(b,outer,.4),sv,su,'#c2d8d9');

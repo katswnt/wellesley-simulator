@@ -43,6 +43,10 @@ test('the audit sees every kind of height it claims to walk',()=>{
   const harris=footing.find(r=>Math.hypot(r.x-41.5,r.z-44.9)<1);
   assert.ok(harris?.low<-.25&&harris.open>=-.25&&!harris.allowed,
     'Harris’s measured footing difference is confined to the rendered stair cut');
+  // A short flight is found by walking its rim, not by where the 1 m lattice happens to fall:
+  // the Davis service steps rise 0.17 m a tread, and that is the step the audit reads.
+  const service=footing.find(r=>Math.hypot(r.x+127,r.z+67.5)<3);
+  assert.ok(service?.raised&&service.meets<=.2&&service.high>.8,'the Davis service landing is reached by its steps');
   const slater=footing.find(r=>r.building==='Slater International Center');
   assert.ok(slater?.raised&&slater.meets<.1&&slater.low>=-.05&&slater.high>.6&&!slater.allowed,
     'Slater’s raised landing meets the carved lawn at the stair approach');

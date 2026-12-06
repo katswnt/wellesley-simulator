@@ -159,22 +159,17 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
       facade(trim,u-dx*.57,v-dv*.57,u+dx*.57,v+dv*.57,53.59,54.32,glass);
     }
   }
-  // On the east face (September 2012 Street View from the east lawn) the
-  // glass is a clerestory band right under the roof slab, filling each bay
-  // between the cross columns over a plain brick panel. The west face is not
-  // seen in any panorama and keeps its mid-wall lights.
+  // On both long faces the glass is a clerestory band right under the roof
+  // slab, filling each bay between the cross columns over a plain brick panel:
+  // the east face from the east lawn (September 2012 Street View), the west face
+  // from the Davis court (July 2017).
   for(const u of [-.84,37.33])for(let k=0;k<8;k++){
     const v=-78.37+k*bay;
-    if(u>0){
-      const sill=seatedSill(raw,51.0,52.85,point(u,51,v-1.88),point(u,51,v+1.88));
-      if(sill!==null){
-        facade(trim,u,v-1.88,u,v+1.88,sill,52.85,glass);
-        block(u,v,.13,.075,sill,52.9,precast);
-        block(u,v,.16,3.82,sill-.09,sill,precast);
-      }
-    }else{
-      facade(trim,u,v-1.38,u,v+1.38,49.55,51.52,glass);
-      block(u,v,.13,.075,49.55,51.57,precast);
+    const sill=seatedSill(raw,51.0,52.85,point(u,51,v-1.88),point(u,51,v+1.88));
+    if(sill!==null){
+      facade(trim,u,v-1.88,u,v+1.88,sill,52.85,glass);
+      block(u,v,.13,.075,sill,52.9,precast);
+      block(u,v,.16,3.82,sill-.09,sill,precast);
     }
     column(u,v+bay/2,bottom,53.35);
   }

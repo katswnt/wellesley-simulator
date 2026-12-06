@@ -30,7 +30,7 @@ test('masonry, glass and columns beside the openings stay solid',()=>{
   for(const {name,line} of closed){
     const out=walk(line);
     assert.equal(out.open,false,name);
-    assert.match(out.by,/^(Tower Court|Jewett|Harambee|Weaver|Shakespeare)/,name);
+    assert.match(out.by,/^(Tower Court|Jewett|Harambee|Weaver|Shakespeare|Nehoiden Golf House)/,name);
   }
 });
 

@@ -49,7 +49,7 @@ export const campusExteriorReviewA=[
   entry('distribution-center',drawer('distribution-center'),
     'The low rectangular service building has a red-brick front, broad openings and a flat roof along a paved drive.',
     'A large evergreen appears beyond the building. Small shrubs sit near the frontage.',
-    'West of the main entrance, the road wall follows the photographed tall windows, blank brick and two canopied glazed doors. Bay widths are estimates, and the wall east of the entrance is outside the photograph.'),
+    'West of the main entrance, the road wall follows the photographed tall windows, blank brick and two canopied glazed doors. A September 2012 road panorama adds six more of the same windows at the east end. Bay widths are estimates. About 6 m east of the entrance is in neither view and stays plain brick.'),
   entry('east-lodge','https://wellesleyhistory.wordpress.com/townsman-articles/where-is-east-lodge/',
     'The 1893 Legenda and circa-1908 College photographs show a two-storey stone gatehouse, steep roof, grouped bay windows, a shallow porch and twin capped masonry gateway piers. A 2014 street view confirms the taller lodge and gateway remain, but trees hide much of the facade.',
     'The period approach has deciduous trunks. The 2014 street view shows denser screening around the lodge.',
