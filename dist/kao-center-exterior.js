@@ -158,10 +158,21 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
   // window ribbon. Positive depth from the west face points downhill.
   const lower=face([1.05,0],[1.05,6.05]);
   glass(lower,.10,5.98,40.83,mid-.18,3);
-  glass(west,6.19,18.50,mid+.56,high-.80,6);
+  // The upper ribbon is eleven storey-high panes, wide and narrow in turn.
+  for(let i=0,x=6.19,w=(18.50-6.19)/8.75;i<11;i++){
+    const r=x+(i%2?.75*w:w);glass(west,x,r,mid+.56,high-.80,1);x=r;
+  }
   for(const y of [mid+.08,high-.23])west.rect(6.06,18.64,y,y+.045,.069,'#95988e');
-  glass(west,6.19,18.48,41.49,mid-.20,6);
+  // Ground glazing runs past the lobby door; the rest of the storey is dark
+  // gray stacked masonry stepping into the slope, as the campus map shows.
+  glass(west,6.19,13.10,41.49,mid-.20,3);
+  const foot=Math.min(grade(kaoWestLobbyU,13.1),grade(kaoWestLobbyU,18.64))-.1;
+  west.rect(13.22,18.64,foot,mid-.12,.07,'#5d5e5a');
+  for(let y=foot+.19;y<mid-.16;y+=.19)west.rect(13.22,18.64,y,y+.022,.076,'#4b4c49');
   const lobbyY=grade(kaoWestLobbyU,10.35)+.045;door(west,10.35,lobbyY,.135);
+  // A flat glass canopy on dark brackets shelters the lobby door.
+  west.box(10.35-1.25,10.35+1.25,lobbyY+2.78,lobbyY+2.86,.12,1.45,'#a9bbb8');
+  for(const x of [10.35-.95,10.35+.95])west.box(x-.04,x+.04,lobbyY+2.86,lobbyY+3.05,.12,1.32,iron);
   const upper=face([1.55,19.35],[10.35,19.35]);
   glass(upper,.15,4.99,mid-.32,high-.74,3);
   door(upper,5.72-1.55,Math.max(grade(5.72,19.35)+.09,mid-.32),.143);

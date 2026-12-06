@@ -29,7 +29,7 @@ const ceilings={
   'founders-hall+green-hall'                :[2, 25.6,  15, 21,  0,  0,     0],
   'collins-cinema+davis-museum'             :[0, 55.4,   2,  6,  0,  0,     0],
   'science-center'                          :[0, 30.3,   4, 28,  0,  0,     0],
-  'zeta-alpha'                              :[0, 39.8,  17,  2,  0,  0,     0],
+  'zeta-alpha'                              :[0, 39.8,  10,  2,  0,  0,     0],
   'waban-house'                             :[0, 43.6,   0, 13,  0,  0,     0],
   'clapp-library'                           :[0, 15.2,   0, 39,  0,  0,     0],
   'billings-hall+schneider-center'          :[0, 35.6,   0, 14,  3,  0,     0],

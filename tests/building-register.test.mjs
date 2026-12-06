@@ -32,8 +32,8 @@ const pinned={
   'campus-police':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'physical-plant':{storeys:'three rows remain only on the 10.7 m east end, which no photograph shows (foliage in the July 2017 views); Sanborn 1912 and 1919 mark two storeys at most'},
   'alumnae-hall':{storeys:'four sill levels on the east front, as in the College photograph: the three small windows over the tall hall windows sit 2.3 m over the top row of the wings; three storeys elsewhere'},
-  'zeta-alpha':{storeys:'a second row of one pane over a one-storey house (Sanborn 1912 and 1919)'},
-  'slater-international-center':{storeys:'a second row of one pane where Sanborn 1919 marks one storey, low for a society house'}
+  'zeta-alpha':{storeys:'one storey, as photographed: the rear gable stacks cellar windows, the main row, its transom lights and two gable lights; the front’s upper pane is the door transom'},
+  'slater-international-center':{storeys:'one storey, as Sanborn 1919 and every photograph show; the upper pane is the lattice transom over the door'}
 };
 
 test('the committed register matches a fresh build',()=>{

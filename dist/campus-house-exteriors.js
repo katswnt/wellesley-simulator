@@ -10,6 +10,7 @@ import {weaverEntry} from './weaver-entry-site.js';
 import {createSlaterEntry,slaterEntry,slaterColumns} from './slater-entry-site.js';
 import {createSimpsonPorch,simpsonPorch,simpsonStairBands,simpsonStairFoot,simpsonWalkRows} from './simpson-porch-site.js';
 
+const weaverWall='#b4c1b1';
 const cream='#e4ded0', warmWhite='#d9d9c9', slate='#797c80', timber='#715746', brick='#ad7566';
 const active=new Map([[63,'slater'],[69,'weaver'],[77,'simpson']]);
 
@@ -29,7 +30,7 @@ function makeFace(a,b,orientation,trim,hAt){
     const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),ox=-dy*w/(length*2),oy=dx*w/(length*2);
     quad([[a[0]+ox,a[1]+oy,d],[a[0]-ox,a[1]-oy,d],[b[0]-ox,b[1]-oy,d],[b[0]+ox,b[1]+oy,d]],tone);
   };
-  return {p,quad,rect,tri,box,bar,len,hAt};
+  return {p,quad,rect,tri,box,bar,len,hAt,trim};
 }
 
 function sash(f,x,y,w,h,d,frame=cream,cols=2,rows=4){
@@ -104,12 +105,16 @@ function slater(f,i,y,top,entry){
   const {center:x,porchHalfWidth,pathHalfWidth,landingBack,landingFront,railBack,railFront,railOffset,doorDepth}=slaterEntry;
   const {floor,treads,approach:walk,railTop}=entry,w=5.75,header=floor+5.25;
   const porchWhite='#e9e7de',moulding='#d8d6cc';
-  // The two taller lights have an opening fan and short flanking sidelights.
+  // Two Palladian windows: a tall round-headed light whose arch reaches
+  // nearly to the frieze, between narrow sidelights under small entablatures.
   for(const t of [1.84,10.53]){
-    sash(f,t,floor+.65,.92,1.98,.12,cream,3,5);
-    fanlight(f,t,floor+2.66,.47,.15,cream);
-    for(const k of [-1,1])sash(f,t+k*.82,floor+.68,.40,1.78,.12,cream,1,5);
-    f.box(t-1.15,t+1.15,floor+2.45,floor+2.58,.02,.18,cream);
+    sash(f,t,floor+.55,1.05,2.45,.12,cream,3,6);
+    fanlight(f,t,floor+3.0,.53,.15,cream);
+    for(const k of [-1,1]){
+      sash(f,t+k*.93,floor+.58,.44,2.18,.12,cream,1,6);
+      f.box(t+k*.93-.33,t+k*.93+.33,floor+2.80,floor+2.94,.02,.18,cream);
+    }
+    f.box(t-1.32,t+1.32,floor+.40,floor+.49,.02,.18,cream);
   }
   f.rect(x-1.43,x+1.43,floor,floor+3.74,.045,'#b2c7bd');
   for(const side of [-1,1]){
@@ -176,30 +181,59 @@ function slater(f,i,y,top,entry){
   for(const t of [1.0,11.9])shrub(f,t,.79,y-.06,.76,.56,Math.round(t*18));
 }
 
+// A face along one facet of a bay, its +d pointing away from the wall at d=back.
+function facet(f,[t0,d0],[t1,d1],back){
+  const a=f.p(t0,0,d0),b=f.p(t1,0,d1),mid=f.p((t0+t1)/2,0,back);
+  for(const o of [1,-1]){
+    const g=makeFace([a[0],a[2]],[b[0],b[2]],o,f.trim,f.hAt),q=g.p(g.len/2,0,1),r=g.p(g.len/2,0,0);
+    if(Math.hypot(q[0]-mid[0],q[2]-mid[2])>Math.hypot(r[0]-mid[0],r[2]-mid[2]))return g;
+  }
+}
+// The two half-towers: three-sided bays corbelled out over the ground
+// storey, three windows on storey two, one on storey three, turret hips.
+function weaverHalfTower(f,t,y,facade,lo,top,wall){
+  const out=facade+.80,corners=[[t-1.30,facade],[t-.72,out],[t+.72,out],[t+1.30,facade]];
+  for(let j=0;j<3;j++){
+    const g=facet(f,corners[j],corners[j+1],facade),front=j===1;
+    g.rect(0,g.len,lo,top,0,wall);
+    for(let h=lo+.12;h<top-.09;h+=.183)g.rect(0,g.len,h,h+.014,.018,'#9eac9b');
+    sash(g,g.len/2,y+4.13,front?1.0:.55,1.51,.058,cream,2,3);
+    if(front)sash(g,g.len/2,y+6.54,.95,1.48,.058,cream,2,3);
+  }
+  f.quad([[corners[0][0],lo,facade],[corners[1][0],lo,out],[corners[2][0],lo,out],[corners[3][0],lo,facade]],'#a4ae9f');
+  for(const k of [-.6,.6])f.box(t+k-.07,t+k+.07,lo-.42,lo,facade,out-.08,cream);
+  const eave=[[t-1.44,facade],[t-.80,out+.14],[t+.80,out+.14],[t+1.44,facade]].map(([x,d])=>[x,top,d]);
+  const apex=[t,top+1.55,facade+.18];
+  for(let j=0;j<3;j++)f.tri(eave[j],eave[j+1],apex,'#646862');
+}
 function weaverEntrance(f,y){
   const x=f.len*.51,w=f.len+.12,base=weaverEntry.sill,eave=y+2.76,back=-2.92;
   // The survey marks the roof perimeter of this open porch. Recess its door
   // behind the column line, and leave the existing visitor trigger at the step.
   const sideL=-2.50,sideR=f.len+2.21,facade=-1.70,head=y+8.80;
-  f.box(sideL,sideR,base-.7,head,facade-3.60,facade,'#d3d4c8');
-  for(let h=base+.12;h<head-.09;h+=.183)f.rect(sideL,sideR,h,h+.014,facade+.018,'#b0b4a8');
-  f.box(sideL-.12,sideR+.12,head-.18,head+.09,facade-.33,facade+.19,'#c4c7b8');
+  f.box(sideL,sideR,base-.7,head,facade-3.60,facade,weaverWall);
+  for(let h=base+.12;h<head-.09;h+=.183)f.rect(sideL,sideR,h,h+.014,facade+.018,'#9eac9b');
+  f.box(sideL-.12,sideR+.12,head-.18,head+.09,facade-.33,facade+.19,'#5f5247');
   f.quad([[sideL-.16,head+.09,facade+.14],[sideR+.16,head+.09,facade+.14],[sideR-2.34,head+2.51,facade-2.75],[sideL+2.21,head+2.51,facade-2.75]],'#767973');
-  for(const t of [sideL+1.20,x,sideR-1.23]){
-    sash(f,t,y+4.13,1.10,1.51,facade+.058,cream,2,3);
-    if(t===x){
-      sash(f,t,y+6.05,1.15,1.60,facade+.058,cream,2,2);
-      fanlight(f,t,y+7.68,.575,facade+.081,cream);
-    }else sash(f,t,y+6.54,1.10,1.48,facade+.058,cream,2,3);
-  }
-  f.rect(0,f.len,y-.45,eave+.14,facade+.025,'#c7c9bc');
+  // The College photograph from the drive: the east half-tower (low t) has
+  // two ground-storey windows under its brackets; the west one stands over
+  // the portico. The middle bay has two columns: a window over a small
+  // attic window on the east, the tall round-headed stair window on the west.
+  for(const t of [sideL+1.20,sideR-1.23])weaverHalfTower(f,t,y,facade,y+3.70,head-.05,weaverWall);
+  for(const k of [-.55,.55])sash(f,sideL+1.20+k,base+.72,.86,1.52,facade+.058,cream,2,3);
+  sash(f,x-.68,y+4.13,1.0,1.51,facade+.058,cream,2,3);
+  sash(f,x-.68,y+6.62,.82,1.18,facade+.058,cream,2,3);
+  sash(f,x+.70,y+5.05,1.10,2.35,facade+.058,cream,2,4);
+  fanlight(f,x+.70,y+7.40,.55,facade+.081,cream);
+  f.rect(0,f.len,y-.45,eave+.14,facade+.025,weaverWall);
+  entranceDoor(f,x-.57,base,1.05,2.08,facade+.08,'#b1b3a5','#5a2f26',true);
+  sash(f,x+.57,base+.62,.98,1.62,facade+.06,cream,1,1);
   for(const a of [-1,1]){
-    entranceDoor(f,x+a*.57,base,1.05,2.08,facade+.08,'#b1b3a5','#544c3c',true);
-    f.box(x+a*2.21-.56,x+a*2.21+.56,y-.06,base+.72,back+.19,-.10,'#c1c2b3');
+    f.box(x+a*2.21-.56,x+a*2.21+.56,y-.06,base+.72,back+.19,-.10,'#a9b5a5');
     for(const v of [-.29,.29])column(f,x+a*2.21+v,-.18,base+.73,eave-.08,.17,cream);
   }
   f.box(-.12,f.len+.12,eave-.19,eave+.06,back,.17,cream);
-  gable(f,x,w+.15,eave+.07,1.27,.19,back,'#cbd0c3','#bfc3b5');
+  gable(f,x,w+.15,eave+.07,1.27,.19,back,weaverWall,'#e4ded0');
   for(let j=0;j<6;j++){const rise=.13+j*.16,span=(1-rise/1.27)*w/2;f.rect(x-span,x+span,eave+.07+rise,eave+.083+rise,.21,'#aab0a5');}
   // A low semicircular sign panel sits in the shingled porch pediment.
   for(let j=0;j<12;j++){
@@ -233,7 +267,17 @@ function weaverEntrance(f,y){
 function weaver(f,i,y,eTop){
   if(i>=10&&i<=12){if(i===11)weaverEntrance(f,y);return;}
   const top=Math.min(...eTop),base=43.28;
-  cladding(f,y-.45,top,'#b5b7aa',.19);f.rect(0,f.len,top-.20,top-.03,.072,warmWhite);
+  cladding(f,y-.45,top,'#9eac9b',.19);f.rect(0,f.len,top-.20,top-.03,.072,warmWhite);
+  if(i===5){
+    // The clapboarded east block: two pairs of sashes in each of three rows,
+    // in dark red-brown frames (2017 Street View from the drive).
+    for(const at of [.25,.75])for(const lo of [base+.66,base+3.53,base+6.39]){
+      if(lo+1.54>f.top(f.len*at)-.23||lo+.5<y)continue;
+      for(const k of [-.56,.56])sash(f,f.len*at+k,lo,1.0,1.55,.08,'#6a3a2e',2,3);
+    }
+    for(const t of [.075,f.len-.075])f.rect(t-.06,t+.06,y-.25,top-.08,.077,'#dddbcf');
+    return;
+  }
   const n=Math.floor((f.len+.46)/2.78);
   for(let j=0;j<n;j++){
     const x=(j+.5)*f.len/n;
@@ -287,7 +331,7 @@ function simpsonFront(f,y,porch){
     for(const ht of [split+.05,split+.36,split+(top-split)*.52,top-.25])f.rect(l,r,ht,ht+.115,depth+.037,dark);
     for(const lo of [split+.54,split+(top-split)*.52+.31]){
       if(lo+1.56>top-.17)continue;
-      sash(f,at,lo,1.18,1.54,depth+.07,dark,2,3);
+      for(const [x,w] of Array.isArray(at)?at:[[at,1.18]])sash(f,x,lo,w,1.54,depth+.07,dark,2,3);
     }
   }
   const towerL=7.05,towerR=12.97,head=y+9.17;
@@ -297,7 +341,9 @@ function simpsonFront(f,y,porch){
   const peak=[10.15,head+3.58,-1.28];
   f.tri([towerL-.18,head,.67],[towerR+.18,head,.67],peak,slate);
   for(const t of [towerL-.18,towerR+.18])f.tri([t,head,.67],[t,head,-3.55],peak,slate);
-  timberBay(.05,3.90,1.52,y+5.87,.34,6);
+  // The College's campus-map photograph shows two windows side by side
+  // in the west wing's timbered storey, under its dormer.
+  timberBay(.05,3.90,[[1.20,.84],[2.16,.84]],y+5.87,.34,6);
   timberBay(12.97,f.len,13.95,y+5.60,.17,3);
   f.rect(3.92,7.05,split,y+5.70,.039,'#89796a');
   sash(f,5.82,split+.49,1.08,1.49,.09,dark,2,3);
@@ -305,6 +351,11 @@ function simpsonFront(f,y,porch){
   f.box(dorm-1.02,dorm+1.02,dormY-.2,dormY+1.76,-1.18,.075,'#ad876d');
   sash(f,dorm,dormY+.02,1.02,1.45,.105,dark,2,3);
   gable(f,dorm,2.32,dormY+1.78,1.08,.17,-1.75,'#ad876d',dark);
+  // A second gabled dormer with one window rises over the east section.
+  const east=13.95,eastY=y+6.10;
+  f.box(east-.62,east+.62,eastY-.2,eastY+1.45,-1.0,.10,'#ad876d');
+  sash(f,east,eastY+.02,.76,1.18,.13,dark,2,3);
+  gable(f,east,1.46,eastY+1.47,.72,.19,-1.4,'#ad876d',dark);
   for(const at of [1.24,9.77,13.78]){
     sash(f,at,y+.68,1.00,1.72,.105,dark,2,4);fanlight(f,at,y+2.4,.49,.125,dark);
   }
@@ -357,7 +408,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
         if(!kept)continue;
         const [p,q]=kept,x=(p[0]+q[0])/2,z=(p[2]+q[2])/2;
         if(style==='weaver'&&x>260.12&&x<267.21&&z<284.18)continue;
-        const batch=style==='simpson'?bricks:trim,tone=style==='simpson'?brick:style==='weaver'?'#d3d4c8':'#a3c5c6';
+        const batch=style==='simpson'?bricks:trim,tone=style==='simpson'?brick:style==='weaver'?weaverWall:'#a4d9da';
         const length=Math.hypot(q[0]-p[0],q[2]-p[2]);
         if(style==='simpson'){
           // On the front the survey's roof boundary runs through pitched
@@ -378,7 +429,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
     if(style==='simpson'){
       addCottageRoof(roofs,roof,'#666673');
       addKaoExterior({bricks,trim,roofs},hAt,makeFace,shrub);
-    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370',{wall:trim,color:style==='weaver'?'#d3d4c8':'#a3c5c6'});
+    }else addSurveyRoof(roofs,roof,style==='slater'?'#717977':'#727370',{wall:trim,color:style==='weaver'?weaverWall:'#a4d9da'});
     faces.forEach((f,i)=>{
       const p=f.p(f.len/2,0),y=hAt(p[0],p[2]);
       f.ground=(t,d)=>{const q=f.p(t,0,d);return hAt(q[0],q[2]);};

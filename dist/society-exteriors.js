@@ -7,7 +7,7 @@ import {addZetaAlpha} from './zeta-alpha-exterior.js';
 import {createShakespearePorch,shakespeareEast} from './shakespeare-porch-site.js';
 
 const wood='#4b3933',woodEdge='#68564a',plaster=new T.Color('#fff0d8').multiplyScalar(1.45),foundation='#a08e7d';
-const brick='#b87962',brickEdge='#c58d77',shutter='#784b40',windowFrame='#cbc2a5';
+const brick='#b87962',brickEdge='#c58d77',shutter='#7c2f27',windowFrame='#ece9df';
 
 function surfaceTexture(kind) {
   const size=128, pixels=new Uint8Array(size*size*4),random=seeded(1898);
@@ -130,7 +130,12 @@ function shakespeare(m,east) {
       const h=crest-(crest-eave)*d/gableHalf-.13;
       f.curve(gableHalf+side*d*1.12,eave+.02,gableHalf+side*(d+.05),h-.95,gableHalf+side*d,h,.15,.07);
     }
-    windowGlass(m,f,gableHalf,eave-.84,1.46,.83,2);
+    // The north-east gable (2006 photographs) has a three-light window, a
+    // small stair light near the north corner and its chimney outside the wall.
+    if(normal>0){
+      windowGlass(m,f,gableHalf,eave-.84,2.05,.83,3);
+      windowGlass(m,f,1.0,eave-1.30,.52,1.0,1);
+    }else windowGlass(m,f,gableHalf,eave-.84,1.46,.83,2);
     for(const t of [1.7,5.95])windowGlass(m,f,t,base+.85,1.55,1.39,3,'rect');
   }
   const a=left-.23,b=right+.23,backOver=back-.25,frontOver=front+.25;
@@ -145,8 +150,10 @@ function shakespeare(m,east) {
     f.strip(w/2,top,w/2,peak,.14,wood,.09);
     for(const s of [-1,1])f.curve(w/2,top+.04,w/2+s*w*.11,top+.62,w/2+s*w*.31,top+(peak-top)*.37,.13,.093);
     f.rect(trim,0,w,top-.14,top+.03,wood,.097);
-    const lower=widePorch?top-1.06:faceBottom+.08;
+    // The dormer lights are about as tall as they are wide, high under the gable.
+    const lower=widePorch?top-1.06:top-1.67;
     windowGlass(m,f,w/2,lower,w-.45,top-lower-.12,widePorch?4:3,'leaded',.12);
+    if(!widePorch)f.rect(trim,0,w,lower-.16,lower+.01,wood,.097);
     if(widePorch){
       f.rect(trim,0,w,faceBottom,faceBottom+.175,wood,.07);
       for(const t of [.1,w*.32,w*.66,w-.1])f.rect(trim,t-.08,t+.08,faceBottom,lower,wood,.076);
@@ -219,11 +226,13 @@ function shakespeare(m,east) {
   const {left:eastLeft,right:eastRight,front:eastFront}=shakespeareEast;
   porch(eastLeft,eastRight,front,eastFront,base+2.58,east);
   roofFace([[14.93,base+2.68,11.66],[19.10,base+2.68,11.66],[19.10,eave+.32,front-.17],[14.93,eave+.32,front-.17]],'#fff9f2');
-  windowGlass(m,near,10.72-left,base+.92,5.95,1.46,6,'rect');
+  // Five separate casements with posts between them, not one strip.
+  for(let k=-2;k<=2;k++)windowGlass(m,near,10.30+k*1.2,base+.97,.74,1.32,1,'rect');
   for(const t of [3.8,10.0,15.3])windowGlass(m,far,t,base+.84,2.7,1.44,4,'rect');
-  for(const [x,z,h,w] of [[9.62,5.1,51.63,1.06],[18.37,6.38,50.78,.82]]){
-    m.box(bricks,x,z,w,.64,45.36,h,'#b07e69');m.box(bricks,x,z,w+.16,.81,h-.31,h+.04,'#b78470');
-  }
+  m.box(bricks,9.62,5.1,1.06,.64,45.36,51.63,'#b07e69');m.box(bricks,9.62,5.1,1.22,.81,51.32,51.67,'#b78470');
+  // The north-east chimney stands proud of its gable wall, south of the ridge.
+  m.box(bricks,right-.30,7.55,.72,.98,39.9,51.05,'#b07e69');
+  m.box(bricks,right-.30,7.55,.86,1.12,50.74,51.09,'#b78470');
   // Low planting beds frame the photographed porch. Tiny crown facets are
   // independent of the mapped tall-tree inventory.
   const random=seeded(909);
@@ -266,8 +275,10 @@ function tauZetaEpsilon(m) {
       windowGlass(m,f,x,lo,w,h,2,'sash',.077);
       for(const side of [-1,1]){
         const mid=x+side*(w*.5+.29);
+        // Plain red board shutters, two boards and two battens.
         f.rect(trim,mid-.18,mid+.18,lo-.07,lo+h+.07,shutter,.094);
-        for(let k=1;k<8;k++)f.rect(trim,mid-.15,mid+.15,lo+h*k/8-.014,lo+h*k/8+.010,'#976555',.108);
+        f.rect(trim,mid-.008,mid+.008,lo-.07,lo+h+.07,'#61241e',.104);
+        for(const k of [.2,.8])f.rect(trim,mid-.16,mid+.16,lo+h*k-.03,lo+h*k+.03,'#8b3a31',.108);
       }
     }
   }
@@ -278,6 +289,19 @@ function tauZetaEpsilon(m) {
   windows(north,[2.35,5.65,9.02],35.97,1.02,1.30);
   for(const [x,n]of [[0,-1],[11.37,1]]){
     const f=wall([x,0],[x,3.95],[n,0]);windows(f,[1.82],35.96,1.03,1.20);
+  }
+  // A small white dormer sits on the west slope against the tower; a dark
+  // low light lies on the north slope toward the east end.
+  {
+    const lo=37.62,top=38.86,l=2.35,r=3.45,face=.55,back=2.05,mid=(l+r)/2,peak=39.32;
+    m.block(face,back,l,r,lo,top,'#f1eee6',trim);
+    const f=wall([face,r],[face,l],[-1,0]);
+    windowGlass(m,f,f.length/2,37.95,.52,.62,2,'sash',.03);
+    m.tri(trim,[face,top,l-.06],[face,top,r+.06],[face,peak,mid],'#f1eee6');
+    roofFace([[face-.12,top,l-.12],[back,top,l-.12],[back,peak,mid],[face-.12,peak,mid]],'#ffffff');
+    roofFace([[face-.12,peak,mid],[back,peak,mid],[back,top,r+.12],[face-.12,top,r+.12]],'#ffffff');
+    const at=z=>37.39+(z+.2)*3.96/5.72+.05;
+    m.quad(trim,[8.0,at(1.0),1.0],[8.95,at(1.0),1.0],[8.95,at(1.85),1.85],[8.0,at(1.85),1.85],'#3b4142');
   }
   m.block(1.36,10.02,9.92,22.41,32.4,37.58,brick,bricks);
   for(const f of [west,east])windows(f,[2.25,6.12,10.08],35.37,1.69,1.80);
@@ -294,18 +318,26 @@ function tauZetaEpsilon(m) {
   hip(7.34,13.06,3.84,10.55,38.73,41.49,[10.20,6.70],[10.20,7.60]);
   const entry=wall([-1.12,3.77],[-1.12,10.10],[-1,0]),frontT=3.09;
   const floor=Math.max(base,m.terrain(-1.12,6.86))+.05,r=.72,spring=floor+1.55;
-  entry.rect(trim,frontT-r,frontT+r,floor,spring,'#543d30',.074);
+  // The arch is an open porch: plastered reveals and soffit in shadow,
+  // with the red panelled door set back inside it, left of centre.
+  entry.rect(trim,frontT-r,frontT+r,floor,spring,'#cbbd9f',.074);
   for(let i=0;i<16;i++){
     const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
     function arc(angle,R,d){return entry.at(frontT+Math.cos(angle)*R,spring+Math.sin(angle)*R,d);}
-    trim.tri(entry.at(frontT,spring,.08),arc(a,r,.08),arc(b,r,.08),'#583f31');
+    trim.tri(entry.at(frontT,spring,.08),arc(a,r,.08),arc(b,r,.08),'#b6a789');
     trim.quad(arc(a,r,.105),arc(b,r,.105),arc(b,r+.24,.105),arc(a,r+.24,.105),i%3===0?'#c79174':'#ac6f52');
   }
   for(const side of [-1,1]){
     for(let j=0;j<8;j++)entry.rect(trim,frontT+side*.86-.098,frontT+side*.86+.098,floor+1.55*j/8,floor+1.55*(j+1)/8-.018,brickEdge,.10);
     windowGlass(m,entry,frontT+side*1.30,floor+.73,.31,.86,1,'sash',.12);
   }
-  for(let i=-3;i<=3;i++)entry.rect(trim,frontT+i*.165-.009,frontT+i*.165+.009,floor+.03,spring+.30,'#614834',.091);
+  {
+    const door=frontT-.17,half=.42,top=floor+2.05;
+    entry.rect(trim,door-half-.07,door+half+.07,floor,top+.07,'#e3d8c2',.082);
+    entry.rect(trim,door-half,door+half,floor+.02,top,'#7a2a22',.09);
+    for(const [lo,hi] of [[.12,.92],[1.08,1.92]])for(const k of [-1,1])
+      entry.rect(trim,door+k*.21-.15,door+k*.21+.15,floor+lo,floor+hi,'#6a231d',.097);
+  }
   windows(entry,[frontT],38.74,1.32,1.12);
   const towerSide=wall([-1.12,3.77],[6.25,3.77],[0,-1]);windows(towerSide,[1.67],38.75,1.30,1.02);
   for(const f of [entry,towerSide]){
