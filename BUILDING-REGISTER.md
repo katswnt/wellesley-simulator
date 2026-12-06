@@ -563,7 +563,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="pomeroy-hall"></a>Footprint 42 (“Pomeroy Hall” on the map). Drawn by `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.3 m. Surveyed roof up to 20.47 m, its rim at 10.77 m. Ground 48.55 to 49.09 m under the outline; the steepest wall (37.11 m) climbs 0.33 m.
-- **Modelled.** Walls top out at 10.79 m (4.65 to 13.77 m), over 78% of the outline. Eave: surveyed roof rim. 251 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 3 heads over the wall.
+- **Modelled.** Walls top out at 10.79 m (4.65 to 13.77 m), over 78% of the outline. Eave: surveyed roof rim. 248 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1904, makers Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.455 (“Pomeroy Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.455)). storeys 4; 2 more stated readings in the register (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)). built 1904 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Gate-leaf proportions and individual window positions on the Central Street link. Read from one road panorama and one 1922 photograph. Source: Street View (March 2022); 1922 architectural photograph. Code: `dist/quad-exteriors.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).
@@ -633,7 +633,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="shafer-hall"></a>Footprint 41 (“Shafer Hall” on the map). Drawn by `quad-court-bays`, `quad-exteriors`, `shafer-quad-door`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13 m. Surveyed roof up to 22.89 m, its rim at 16.29 m. Ground 44.55 to 49.23 m under the outline; the steepest wall (47.5 m) climbs 4 m.
-- **Modelled.** Walls top out at 15.29 m (8.49 to 20.79 m), over 64% of the outline. Eave: surveyed roof rim. 198 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.18 m over it; 0 buried, 3 heads over the wall.
+- **Modelled.** Walls top out at 15.29 m (8.49 to 20.79 m), over 63% of the outline. Eave: surveyed roof rim. 196 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.4 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1909, makers Olmsted, Frederick Law Jr.; Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.456)). storeys 4 over a basement; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)). built 1909 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Route width and threshold coordinates of the main Quad door. Aligned with the photographed bay using the 2025 aerial. Source: College housing photograph; 2025 MassGIS aerial. Code: `dist/shafer-quad-door.js`. [Stated](EXTERIOR-NOTES.md#hazard-quadrangle).

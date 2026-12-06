@@ -169,6 +169,9 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
       if(galleryEdge(u,w)||Math.abs(u-px)<8.4&&Math.abs(w-pz)<6.9||inZone(u,w)||onCourt(u,w))continue;
       if(Math.abs(u-courtX)<4.4&&w<Math.max(...model.gables)+5&&w>Math.min(...model.gables)-5)continue;
+      // No sash astride a corner: the end walls stop at the court facade and at
+      // the turret shafts, so a pane there would hang past its wall.
+      if((u-facadeX)*front>-.75||centers.some(([cx,cz])=>Math.hypot(u-cx,w-cz)<2.85))continue;
       const head=heightAt(u,w,60);
       for(let y=grade+.68;y+1.72<head-.25;y+=3.42)f.sash(t,y,1.10,1.65);
     }
@@ -336,13 +339,15 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
     hippedDormer(f,20.0);
   }
-  if(beebe){
-    // The College's 2017 Quad photograph: a third-storey sash over the door's
-    // framed window, a hipped dormer above it, and one narrow ground-floor
-    // light between the first two gables.
+  if(!north){
+    // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey
+    // sash over the door's framed window, a hipped dormer above it, and one
+    // narrow ground-floor light between two of the gables.
     main.sash(model.door,grade+.65+2*floorStep,1.0,1.74,.12);
     hippedDormer(main,model.door);
-    main.sash(-219.2,grade+.9,.6,1.3,.12);
+    main.sash(beebe?-219.2:-222.4,grade+.9,.6,1.3,.12);
+  }
+  if(beebe){
     addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
     addBeebeRoadDoor(trim,plainWindows,hAt);
   }
