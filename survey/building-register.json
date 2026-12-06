@@ -1512,7 +1512,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60",
       "label":"North approach",
-      "at":"EXTERIOR-NOTES.md:726"
+      "at":"EXTERIOR-NOTES.md:728"
      }
     ]
    },
@@ -2836,7 +2836,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:712"
+      "at":"EXTERIOR-NOTES.md:714"
      }
     ]
    },
@@ -3985,12 +3985,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90",
       "label":"Ramp from campus",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:732"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90",
       "label":"Portico from the drive",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:732"
      }
     ]
    },
@@ -6982,252 +6982,6 @@
    "disagreements":[]
   },
   {
-   "key":"alumnae-hall",
-   "ids":["alumnae-hall"],
-   "footprint":44,
-   "names":["Diana Chapman Walsh Alumnae Hall"],
-   "outline":"Alumnae Hall",
-   "measured":{
-    "eave":{
-     "aboveGround":13,
-     "level":51.53,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":60.5,"rimMedian":49.8},
-    "ground":{"lowest":37.89,"highest":43.02,"meanAtCorners":38.53},
-    "walls":[
-     {"ring":0,"edge":0,"length":31.99,"groundMin":39.05,"groundMax":43.01,"rise":3.96,"wallTop":48.56},
-     {"ring":0,"edge":1,"length":3.52,"groundMin":40.01,"groundMax":41.2,"rise":1.19,"wallTop":51.7},
-     {
-      "ring":0,
-      "edge":2,
-      "length":7.74,
-      "groundMin":39.05,
-      "groundMax":40,
-      "rise":0.95,
-      "wallTop":49.8,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[39.81,42.91,46.01],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":30.34,
-      "groundMin":37.89,
-      "groundMax":39.05,
-      "rise":1.16,
-      "wallTop":52,
-      "panes":22,
-      "windowRows":4,
-      "rowSills":[38.72,43.66,47,49.36],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":4,
-      "length":9.07,
-      "groundMin":37.9,
-      "groundMax":38.04,
-      "rise":0.14,
-      "wallTop":49.6,
-      "panes":6,
-      "windowRows":3,
-      "rowSills":[38.69,41.79,44.89],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":5,"length":2.79,"groundMin":38,"groundMax":38.04,"rise":0.04,"wallTop":49.55},
-     {
-      "ring":0,
-      "edge":6,
-      "length":5.26,
-      "groundMin":37.92,
-      "groundMax":37.98,
-      "rise":0.06,
-      "wallTop":49.5,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[38.59,41.69,44.79],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":7,
-      "length":6.79,
-      "groundMin":37.93,
-      "groundMax":38.07,
-      "rise":0.14,
-      "wallTop":49.37,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[38.72,41.82,44.92],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":36.84,
-      "groundMin":38.01,
-      "groundMax":38.17,
-      "rise":0.15,
-      "wallTop":52.59,
-      "panes":17,
-      "windowRows":3,
-      "rowSills":[38.81,43.12,46.35],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":9,
-      "length":22.6,
-      "groundMin":37.97,
-      "groundMax":38.24,
-      "rise":0.26,
-      "wallTop":56.48,
-      "panes":30,
-      "windowRows":6,
-      "rowSills":[38.89,41.99,45.09,48.19,51.29,54.39],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":10,"length":3.08,"groundMin":38.18,"groundMax":38.18,"rise":0,"wallTop":54.45},
-     {
-      "ring":0,
-      "edge":11,
-      "length":4.12,
-      "groundMin":38.17,
-      "groundMax":38.18,
-      "rise":0.01,
-      "wallTop":50.08,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[38.85,41.95,45.05],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":12,
-      "length":8.46,
-      "groundMin":38.17,
-      "groundMax":38.21,
-      "rise":0.04,
-      "wallTop":49.7,
-      "panes":6,
-      "windowRows":3,
-      "rowSills":[38.87,41.97,45.07],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":13,"length":3.1,"groundMin":38.19,"groundMax":38.78,"rise":0.6,"wallTop":49.65}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["alumnae-north-portico","campus-public-facades","facade-climbers","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":49.8,"aboveGround":11.27,"low":48.56,"high":55.38,"coverage":1},
-    "eave":{"from":"surveyed roof rim","level":49.8},
-    "windowRows":6,
-    "lowestSill":38.59,
-    "sillNearestGround":{"level":38.61,"aboveGround":0.37},
-    "panes":93,
-    "buriedSills":0,
-    "headsAboveWall":3
-   },
-   "recorded":{
-    "alumnae-hall":{
-     "year":{
-      "value":1923,
-      "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
-     },
-     "makers":{
-      "value":["Cram, Ralph Adams"],
-      "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
-     },
-     "style":{
-      "value":["Neo Gothic Revival","Renaissance Revival"],
-      "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
-     },
-     "storeys":{
-      "value":3,
-      "halfStorey":false,
-      "basement":false,
-      "parts":{
-       "main block":"3 storeys (p.3)",
-       "pavilions":"3-storey projecting gable-end pavilions near the end bays of each facade (p.3-4)",
-       "north":"two 1-storey square blocks flank the arcaded loggia (p.3)"
-      },
-      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435",
-      "readings":[
-       {
-        "value":3,
-        "halfStorey":false,
-        "basement":false,
-        "parts":{
-         "main block":"3 storeys (p.3)",
-         "pavilions":"3-storey projecting gable-end pavilions near the end bays of each facade (p.3-4)",
-         "north":"two 1-storey square blocks flank the arcaded loggia (p.3)"
-        },
-        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1922,
-      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-5",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"alumnae-hall",
-     "what":"Window recesses, pediment depth, carving and overall dimensions of the north portico.",
-     "why":"Read from photographs.",
-     "source":"Commons photograph (2014); College photograph",
-     "where":"dist/alumnae-north-portico.js",
-     "stated":"EXTERIOR-NOTES.md#diana-chapman-walsh-alumnae-hall"
-    },
-    {
-     "building":"alumnae-hall",
-     "what":"Stone dimensions of the north drive wings.",
-     "why":"Photo estimates.",
-     "source":"Photographs",
-     "where":"dist/alumnae-north-site.js"
-    }
-   ],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/alumnae-hall","_public-domain/alumnae-hall","alumnae-hall"],
-     "files":{"College":1,"Internet Archive":1,"Street View":9,"Wikimedia Commons":2},
-     "comparisonSheet":"sheets/alumnae-hall.jpg",
-     "sources":[
-      "https://archive.org/details/wellesleylegenda1925bost/page/n147",
-      "https://archives.wellesley.edu/repositories/2/archival_objects/141",
-      "https://commons.wikimedia.org/wiki/File%3AAlumnae_Hall%2C_Wellesley_College%2C_Wellesley_MA.jpg",
-      "https://commons.wikimedia.org/wiki/File:Alumnae_Hall,_Wellesley_College,_Wellesley_MA.jpg",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Alumnae_hall.jpg",
-      "https://www.fisherdachs.com/portfolio/wellesley-college-barstow-stage-at-alumnae-hall/",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=-IV3SdTECzKKTu-k1Aq_ww",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=4wq1r_gZVzchLFj5CF-QYA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=9TGPVnbU1JxGSHRRHzlD0Q",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=SUbeHz_-0C9jKztNJL5C5w",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=_RutoDy17gklY3N7lIZ8jQ",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=eo9qy8RxGjAWtcozlfKLhA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=jv6K_GDgqRU3VubwOzSVTQ",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=siItarAVBWmoz_lN6P5nfA",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/diana-chapman-walsh-alumnae-hall"
-     ]
-    },
-    "streetView":[]
-   },
-   "disagreements":[{"kind":"storeys","note":"6 window rows on the fullest wall; the records allow 3"}]
-  },
-  {
    "key":"science-modulars",
    "ids":["science-modulars"],
    "footprint":310,
@@ -7624,6 +7378,258 @@
    "disagreements":[]
   },
   {
+   "key":"alumnae-hall",
+   "ids":["alumnae-hall"],
+   "footprint":44,
+   "names":["Diana Chapman Walsh Alumnae Hall"],
+   "outline":"Alumnae Hall",
+   "measured":{
+    "eave":{
+     "aboveGround":13,
+     "level":51.53,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":60.5,"rimMedian":49.8},
+    "ground":{"lowest":37.89,"highest":43.02,"meanAtCorners":38.53},
+    "walls":[
+     {"ring":0,"edge":0,"length":31.99,"groundMin":39.05,"groundMax":43.01,"rise":3.96,"wallTop":48.56},
+     {"ring":0,"edge":1,"length":3.52,"groundMin":40.01,"groundMax":41.2,"rise":1.19,"wallTop":51.7},
+     {
+      "ring":0,
+      "edge":2,
+      "length":7.74,
+      "groundMin":39.05,
+      "groundMax":40,
+      "rise":0.95,
+      "wallTop":49.8,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[40.14,44.14,48.14],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":30.34,
+      "groundMin":37.89,
+      "groundMax":39.05,
+      "rise":1.16,
+      "wallTop":52,
+      "panes":22,
+      "windowRows":4,
+      "rowSills":[38.72,43.66,47,49.36],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":4,
+      "length":9.07,
+      "groundMin":37.9,
+      "groundMax":38.04,
+      "rise":0.14,
+      "wallTop":49.6,
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[39.02,43.02,47.02],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":5,"length":2.79,"groundMin":38,"groundMax":38.04,"rise":0.04,"wallTop":49.55},
+     {
+      "ring":0,
+      "edge":6,
+      "length":5.26,
+      "groundMin":37.92,
+      "groundMax":37.98,
+      "rise":0.06,
+      "wallTop":49.5,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[38.92,42.92,46.92],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":7,
+      "length":6.79,
+      "groundMin":37.93,
+      "groundMax":38.07,
+      "rise":0.14,
+      "wallTop":49.37,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[39.05,43.05,47.05],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":36.84,
+      "groundMin":38.01,
+      "groundMax":38.17,
+      "rise":0.15,
+      "wallTop":52.59,
+      "panes":17,
+      "windowRows":3,
+      "rowSills":[38.81,43.12,46.35],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":9,
+      "length":22.6,
+      "groundMin":37.97,
+      "groundMax":38.24,
+      "rise":0.26,
+      "wallTop":56.48,
+      "panes":11,
+      "windowRows":3,
+      "rowSills":[38.8,43.77,47.62],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":10,"length":3.08,"groundMin":38.18,"groundMax":38.18,"rise":0,"wallTop":54.45},
+     {
+      "ring":0,
+      "edge":11,
+      "length":4.12,
+      "groundMin":38.17,
+      "groundMax":38.18,
+      "rise":0.01,
+      "wallTop":50.08,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[39.18,43.18,47.18],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":12,
+      "length":8.46,
+      "groundMin":38.17,
+      "groundMax":38.21,
+      "rise":0.04,
+      "wallTop":49.7,
+      "panes":6,
+      "windowRows":3,
+      "rowSills":[39.2,43.2,47.2],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":13,"length":3.1,"groundMin":38.19,"groundMax":38.78,"rise":0.6,"wallTop":49.65}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["alumnae-north-portico","campus-public-facades","facade-climbers","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":49.8,"aboveGround":11.27,"low":48.56,"high":55.22,"coverage":1},
+    "eave":{"from":"surveyed roof rim","level":49.8},
+    "windowRows":4,
+    "lowestSill":38.61,
+    "sillNearestGround":{"level":38.61,"aboveGround":0.37},
+    "panes":74,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "alumnae-hall":{
+     "year":{
+      "value":1923,
+      "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+     },
+     "makers":{
+      "value":["Cram, Ralph Adams"],
+      "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+     },
+     "style":{
+      "value":["Neo Gothic Revival","Renaissance Revival"],
+      "source":"MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+     },
+     "storeys":{
+      "value":3,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "main block":"3 storeys (p.3)",
+       "pavilions":"3-storey projecting gable-end pavilions near the end bays of each facade (p.3-4)",
+       "north":"two 1-storey square blocks flank the arcaded loggia (p.3)"
+      },
+      "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435",
+      "readings":[
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "main block":"3 storeys (p.3)",
+         "pavilions":"3-storey projecting gable-end pavilions near the end bays of each facade (p.3-4)",
+         "north":"two 1-storey square blocks flank the arcaded loggia (p.3)"
+        },
+        "source":"MHC Form B (area G, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1922,
+      "source":"MHC Form B (area G, G. Schuler) (1989-03), p.3-5",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.435"
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"alumnae-hall",
+     "what":"Window recesses, pediment depth, carving and overall dimensions of the north portico.",
+     "why":"Read from photographs.",
+     "source":"Commons photograph (2014); College photograph",
+     "where":"dist/alumnae-north-portico.js",
+     "stated":"EXTERIOR-NOTES.md#diana-chapman-walsh-alumnae-hall"
+    },
+    {
+     "building":"alumnae-hall",
+     "what":"Stone dimensions of the north drive wings.",
+     "why":"Photo estimates.",
+     "source":"Photographs",
+     "where":"dist/alumnae-north-site.js"
+    }
+   ],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/alumnae-hall","_public-domain/alumnae-hall","alumnae-hall"],
+     "files":{"College":1,"Internet Archive":1,"Street View":9,"Wikimedia Commons":2},
+     "comparisonSheet":"sheets/alumnae-hall.jpg",
+     "sources":[
+      "https://archive.org/details/wellesleylegenda1925bost/page/n147",
+      "https://archives.wellesley.edu/repositories/2/archival_objects/141",
+      "https://commons.wikimedia.org/wiki/File%3AAlumnae_Hall%2C_Wellesley_College%2C_Wellesley_MA.jpg",
+      "https://commons.wikimedia.org/wiki/File:Alumnae_Hall,_Wellesley_College,_Wellesley_MA.jpg",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Alumnae_hall.jpg",
+      "https://www.fisherdachs.com/portfolio/wellesley-college-barstow-stage-at-alumnae-hall/",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=-IV3SdTECzKKTu-k1Aq_ww",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=4wq1r_gZVzchLFj5CF-QYA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=9TGPVnbU1JxGSHRRHzlD0Q",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=SUbeHz_-0C9jKztNJL5C5w",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=_RutoDy17gklY3N7lIZ8jQ",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=eo9qy8RxGjAWtcozlfKLhA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=jv6K_GDgqRU3VubwOzSVTQ",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=siItarAVBWmoz_lN6P5nfA",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/diana-chapman-walsh-alumnae-hall"
+     ]
+    },
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90",
+      "label":"Street View, September 2012",
+      "at":"EXTERIOR-NOTES.md:681"
+     }
+    ]
+   },
+   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 3"}]
+  },
+  {
    "key":"physical-plant",
    "ids":["physical-plant"],
    "footprint":45,
@@ -8008,12 +8014,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=SJHN31w4srXWIiwGAKA0Jg&heading=280&pitch=0&fov=90",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:730"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=wPW0WdgXu9MdYiSjAjdUCQ&heading=85&pitch=0&fov=90",
       "label":"Campus approach, July 2017",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:730"
      }
     ]
    },
@@ -8444,7 +8450,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:746"
      }
     ]
    },
@@ -8599,7 +8605,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=l3Bb43OqGJ5UM4ZpSp8fbA&heading=155&pitch=0&fov=62",
       "label":"Drive from Washington Street",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:756"
      }
     ]
    },
@@ -9679,7 +9685,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:722"
+      "at":"EXTERIOR-NOTES.md:724"
      }
     ]
    },
@@ -9782,7 +9788,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:734"
+      "at":"EXTERIOR-NOTES.md:736"
      }
     ]
    },
@@ -9894,7 +9900,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:746"
+      "at":"EXTERIOR-NOTES.md:748"
      }
     ]
    },
@@ -10322,7 +10328,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:716"
+      "at":"EXTERIOR-NOTES.md:718"
      }
     ]
    },
@@ -11055,7 +11061,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:724"
+      "at":"EXTERIOR-NOTES.md:726"
      }
     ]
    },
@@ -11429,7 +11435,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfrl4QADLnc&heading=178&pitch=6",
       "label":"North approach panorama",
-      "at":"EXTERIOR-NOTES.md:748"
+      "at":"EXTERIOR-NOTES.md:750"
      }
     ]
    },
@@ -12685,7 +12691,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:714"
+      "at":"EXTERIOR-NOTES.md:716"
      }
     ]
    },
@@ -13872,7 +13878,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:734"
+      "at":"EXTERIOR-NOTES.md:736"
      }
     ]
    },
@@ -14328,7 +14334,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:746"
+      "at":"EXTERIOR-NOTES.md:748"
      }
     ]
    },
@@ -14991,7 +14997,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90",
       "label":"Campus path panorama",
-      "at":"EXTERIOR-NOTES.md:752"
+      "at":"EXTERIOR-NOTES.md:754"
      }
     ]
    },

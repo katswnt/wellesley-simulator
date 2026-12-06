@@ -678,6 +678,8 @@ The first reference pass recorded no north coverage. Its nearest panorama was a 
 
 The window recesses, pediment depth, carving and overall dimensions are approximate. The [opposite-side photo](https://commons.wikimedia.org/wiki/File:Alumnae_Hall,_Wellesley_College,_Wellesley_MA.jpg) shows the theatre side, which still uses the surveyed roof. The arcade entrances remain subject to the exterior-preview limit.
 
+**Alumnae Hall west wall and storey heights, December 2026.** The valley-drive panorama shows the stage-house gable as blank brick above the ground floor. At its foot are three arched French doors and one small two-light window, with a single balconied door over the middle arch. Stone bands cross the gable at about 5, 12 and 15 m. The south end is the three-storey wing, one window wide. The model had drawn six rows of five plain sashes up this gable. It now draws the doors, the balconied door, the bands and the wing column. The other side walls drew three rows 3.1 m apart, ending 4 m under the eave. They now follow the east-front wings in the College photograph: sills near 1, 5 and 9 m. The east front keeps four sill levels, because its three small attic windows sit above the wings' top row. Stations come from one oblique view and may be a metre out. A tree hides the north end of the gable's ground floor. [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90)
+
 ---
 
 ## Summary for the modeller

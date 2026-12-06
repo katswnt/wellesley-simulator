@@ -37,7 +37,7 @@ const ceilings={
   'fiske-house'                             :[0, 50.4,   0,  0,  0,  0,     0],
   'jewett-arts-center'                      :[0, 21.3,   7,  6,  0,  0,     0],
   'stone-center+health-services'            :[0, 29.2,   2,  4,  3,  0,     0],
-  'alumnae-hall'                            :[0, 29.6,   0,  0,  6,  0,     0],
+  'alumnae-hall'                            :[0, 29.6,   0,  0,  0,  0,     0],
   'pendleton-east+pendleton-west'           :[4, 19.4,   0,  1,  0,  0, 12.08],
   'physical-plant'                          :[0, 29.9,   0,  1,  0,  0,     0],
   'munger-hall'                             :[0,  5.6,   0, 15,  0,  0,     0],

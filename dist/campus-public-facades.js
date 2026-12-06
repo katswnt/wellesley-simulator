@@ -563,6 +563,53 @@ function alumnaeHayWall(f,trim,base,top){
     for(const y of [.72,4.77,8.26])f.rect(x-.60,x+.60,base+y,base+y+1.74,glass,.104);
   }
 }
+// Alumnae Hall west wall, in metres north from its south-west corner. The September 2012 Street
+// View from the valley drive (pano -IV3SdTECzKKTu-k1Aq_ww, heading 92) shows the stage-house gable
+// over the north 16.8 m: three arched French doors and one small two-light window at the foot, a
+// single balconied door over the middle arch, then blank brick crossed by stone bands up to the
+// rake. The south end is the three-storey wing, one window wide. Stations are read from that one
+// oblique view and may be a metre out; a tree hides the north end of the gable's ground floor.
+export const alumnaeWest={gable:5.8,arches:[11.45,15.2,18.95],small:7.5,wing:2.9,
+  bands:[[0,4.92],[0,12.1],[5.8,15.2]],
+  wingSashes:[[1.1,2.0,1.6,2],[5.7,2.0,.78,1],[9.4,1.6,.72,1]]};
+function alumnaeWestWall(f,trim,ground,eave){
+  const {gable,arches,small,wing,bands,wingSashes}=alumnaeWest,len=f.len;
+  const groundAt=t=>{const [x,,z]=f.p(t,0);return ground(x,z);},base=groundAt(len/2);
+  const pane=(x,lo,w,h,cols,rows,d=.1)=>{
+    const sill=seatedSill(ground,lo,lo+h,f.p(x-w/2,lo),f.p(x+w/2,lo));
+    if(sill!==null)sash(f,x,sill,w,lo+h-sill,pale,d,cols,rows);
+  };
+  // Each band runs only where the surveyed wall stands over it.
+  const clear=(t,y)=>{const [x,,z]=f.p(t,0);return eave(x,z,y)>y+.3;};
+  for(const [from,h] of bands){
+    const y=base+h;let start=null;
+    const steps=Math.ceil((len-from)/.5);
+    for(let k=0;k<=steps;k++){
+      const u=Math.min(from+k*.5,len),ok=clear(u,y);
+      if(ok&&start===null)start=u;
+      if(start!==null&&(!ok||u>=len)){if(u>start)f.rect(start,u,y-.08,y+.12,limestone,.11);start=null;}
+    }
+  }
+  for(const [sill,h,w,cols] of wingSashes)pane(wing,base+sill,w,h,cols,cols>1?3:2);
+  pane(small,groundAt(small)+1.1,1.3,1.3,2,2);
+  for(const x of arches){
+    const floor=groundAt(x)+.03,radius=.85,spring=floor+2.65;
+    f.rect(x-radius-.17,x+radius+.17,floor,spring,pale,.098);
+    f.rect(x-radius,x+radius,floor,spring,dark,.104);
+    for(const side of [-1,1])pane(x+side*.42,floor+.38,.7,spring-floor-.45,2,4,.105);
+    for(let i=0;i<6;i++){
+      const point=(j,r,d)=>f.p(x+r*Math.cos(j*Math.PI/6),spring+r*Math.sin(j*Math.PI/6),d);
+      trim.tri(f.p(x,spring,.104),point(i,radius,.104),point(i+1,radius,.104),glass);
+      trim.quad(point(i,radius,.113),point(i,radius+.17,.113),point(i+1,radius+.17,.113),point(i+1,radius,.113),pale);
+    }
+  }
+  // The balconied door over the middle arch, with a shallow iron rail.
+  const door=arches[1],sill=base+5.4,rail='#2f3332';
+  pane(door,sill,1.15,2.9,2,4);
+  f.rect(door-.78,door+.78,sill-.16,sill-.02,limestone,.36);
+  for(const y of [sill+.02,sill+.9])f.rect(door-.74,door+.74,y,y+.04,rail,.40);
+  for(let x=door-.7;x<=door+.71;x+=.14)f.rect(x-.012,x+.012,sill,sill+.92,rail,.40);
+}
 // Distribution Center road (north) wall, in metres from its north-west corner. The College's
 // September 2024 campus-map photograph looks west along it from the main entrance: tall
 // dark-framed windows with obscured upper lights between brick piers, a blank run of brick and
@@ -662,9 +709,13 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
       if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
+      if(kind==='alumnae'&&i===9){alumnaeWestWall(f,trim,ground,eaves);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
-      const levels=Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
+      // Alumnae Hall's wings stand three storeys of about 4 m; the College photograph of the east
+      // front puts their sills near 1.0, 5.0 and 8.6 m over the lawn.
+      const storey=kind==='alumnae'?4:3.1,firstSill=kind==='alumnae'?1:.67;
+      const levels=kind==='alumnae'?3:Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
       const road=kind==='distribution'&&i===0;
       if(road)distributionRoadWall(f,trim,ground,base);
       for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
@@ -674,10 +725,10 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
-        const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:1.13;
-        const y=base+.67+j*3.1,h=Math.min(kind==='club'?2.24:1.67,top-y-.17);
-        const sill=h>.55?seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y)):null;
-        if(sill!==null)sash(f,x,sill,w,y+h-sill,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,2);
+        const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:kind==='alumnae'?1.33:1.13;
+        const y=base+firstSill+j*storey,h=Math.min(kind==='club'?2.24:kind==='alumnae'?1.94:1.67,top-y-.17);
+        const sill=h>(kind==='alumnae'?1.2:.55)?seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y)):null;
+        if(sill!==null)sash(f,x,sill,w,y+h-sill,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,kind==='alumnae'?3:2);
       }
     }
     if(kind==='children'){
