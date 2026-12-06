@@ -852,3 +852,7 @@ holds Detroit Publishing Company negatives titled *Path to Tupelo Point* c.1908
 (<https://www.loc.gov/item/2016795945>), both public domain, both showing a
 broad path through woodland ending at the water. OSM maps neither the point nor
 Tupelo Lane, which is why OSM-derived path data will never produce it.
+
+## December 6 facade counts: public buildings
+
+**Billings Hall.** The College front photograph shows one sash column under each of the four outer gables and dormers. Each column has two storeys of sash, and the gable or dormer window above is its third. The centre column over the door has two more windows under its gable window. The model had spread seven evenly spaced columns of three rows across the front, out of line with the gables, which added a fourth window to every outer column. The front now draws those five columns under their gables. The towers keep their three tiers. In the photograph the main eave sits about 3 m below the drawn wall top, near the 7.3 m LiDAR eave, so a tall blank band remains between the second row and the gable windows. [College front photograph](https://www.wellesley.edu/ajax/campus-map/drawer/billings) · [Street View, July 2017](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90)

@@ -205,6 +205,11 @@ function musicHall(f,bricks,trim,roofs,ground){
   }
   arch(f,trim,mid,floor+.08,2.34,3.45,'#986954',.32);
 }
+// Billings front sash, as [fraction along the front, row]. The College photograph shows one column
+// under each of the four outer gables and dormers, two storeys of sash with the gable or dormer window
+// as its third; the centre column over the door has two more under its gable window. The towers
+// carry their own three tiers. Rows stand 3.1 m apart from 0.67 m, as in the photograph.
+export const billingsFront=[[.095,0],[.095,1],[.245,0],[.245,1],[.5,1],[.5,2],[.755,0],[.755,1],[.905,0],[.905,1]];
 function schneiderWestRoof(f,bricks,trim,roofs,ground){
   const {eave,ridge,halfWidth}=schneiderRoof;
   const pitch=(ridge-eave)/halfWidth,slate='#73777a';
@@ -718,11 +723,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const levels=kind==='alumnae'?3:Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
       const road=kind==='distribution'&&i===0;
       if(road)distributionRoadWall(f,trim,ground,base);
-      for(let n=0;n<count;n++)for(let j=0;j<levels;j++){
-        const x=(n+.5)*len/count;
+      const slots=kind==='music'&&i===0?billingsFront.map(([u,j])=>[u*len,j]):
+        Array.from({length:count*levels},(_,k)=>[(Math.floor(k/levels)+.5)*len/count,k%levels]);
+      for(const [x,j] of slots){
         if(kind==='plant'&&i===3&&x<14)continue;
         if(kind==='music'&&i===7&&j===0&&Math.abs(x-schneiderEntryStation)<2.95)continue;
-        if(kind==='music'&&i===0&&[.345,.5,.665].some(u=>Math.abs(x/len-u)<.06))continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:kind==='alumnae'?1.33:1.13;
