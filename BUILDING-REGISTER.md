@@ -81,7 +81,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Academic Quad · mapped structure 286](#structure-286) | — / 1 | 6.8 (est.) / 6.85 | 0 | 1.11 | 1 | no | — |
 | [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.47 | 0 | 3.35 | 2 | yes: 2 folders, 2 Street View links | — |
 | [Butler Boathouse](#butler-boathouse) | — / 1 | 3.5 / 3.48 | 0 | 0.53 | 1 | no | — |
-| [Services Building](#services-building) | — / 1 | 4.5 / 4.51 | 0 | 0.72 | 2 | no | — |
+| [Services Building](#services-building) | — / 2 | 4.5 / 4.51 | 0 | 0.72 | 2 | yes: 3 Street View links | — |
 
 ## Acorns House
 
@@ -620,12 +620,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="services-building"></a>Footprint 54 (“Services Building” on the map). Drawn by `services-and-housing-exteriors`; bespoke.
 
 - **Measured.** Eave 4.5 m. Surveyed roof up to 5.08 m, its rim at 4.28 m. Ground 48.31 to 49.19 m under the outline; the steepest wall (42.03 m) climbs 0.72 m.
-- **Modelled.** Walls top out at 4.51 m (4.51 to 5.45 m), over 100% of the outline. Eave: set inside the bespoke module. 24 panes in 1 rows on the fullest wall; the sill nearest the ground stands -0.01 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.51 m (4.51 to 5.59 m), over 100% of the outline. Eave: set inside the bespoke module. 30 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.1 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Ramp lengths, bay spacing, decks and planted edges. Read from College photographs and the aerial. Source: College exterior photographs; 2025 state aerial. Code: `dist/services-and-housing-exteriors.js`. [Stated](DATA-SOURCES.md#science-modulars-services-building-and-presidents-house).
   - Parapet height of the long loading wing. Estimated from the College yard view. Source: College photograph. Code: `dist/services-and-housing-exteriors.js`.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [South drive, July 2017](https://www.google.com/maps/@42.2950355,-71.3140076,3a,90y,315h,90t) · [West lot, September 2012](https://www.google.com/maps/@42.2950848,-71.3146459,3a,90y,30h,90t) · [East yard, September 2012](https://www.google.com/maps/@42.2951086,-71.3137207,3a,90y,300h,90t).
 
 ## Shafer Hall
 

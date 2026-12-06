@@ -12405,10 +12405,10 @@
       "groundMin":48.45,
       "groundMax":49.17,
       "rise":0.72,
-      "wallTop":53.96,
-      "panes":12,
+      "wallTop":53.34,
+      "panes":4,
       "windowRows":1,
-      "rowSills":[50.72],
+      "rowSills":[50.07],
       "buriedSills":0
      },
      {
@@ -12419,12 +12419,24 @@
       "groundMax":48.47,
       "rise":0.15,
       "wallTop":53.13,
-      "panes":8,
+      "panes":2,
       "windowRows":1,
-      "rowSills":[50.54],
+      "rowSills":[48.63],
       "buriedSills":0
      },
-     {"ring":0,"edge":3,"length":5.94,"groundMin":48.46,"groundMax":48.47,"rise":0.01,"wallTop":53.13},
+     {
+      "ring":0,
+      "edge":3,
+      "length":5.94,
+      "groundMin":48.46,
+      "groundMax":48.47,
+      "rise":0.01,
+      "wallTop":53.13,
+      "panes":9,
+      "windowRows":2,
+      "rowSills":[48.57,50.84],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":4,
@@ -12432,24 +12444,36 @@
       "groundMin":48.45,
       "groundMax":48.48,
       "rise":0.03,
-      "wallTop":53.13,
-      "panes":4,
+      "wallTop":53.9,
+      "panes":6,
       "windowRows":1,
-      "rowSills":[49.19],
+      "rowSills":[49.34],
       "buriedSills":0
      },
-     {"ring":0,"edge":5,"length":49.31,"groundMin":48.41,"groundMax":48.67,"rise":0.26,"wallTop":53.13}
+     {
+      "ring":0,
+      "edge":5,
+      "length":49.31,
+      "groundMin":48.41,
+      "groundMax":48.67,
+      "rise":0.26,
+      "wallTop":53.13,
+      "panes":9,
+      "windowRows":1,
+      "rowSills":[49.67],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
     "drawnBy":["services-and-housing-exteriors"],
     "path":"bespoke",
-    "wallTop":{"median":53.13,"aboveGround":4.51,"low":53.13,"high":54.07,"coverage":1},
+    "wallTop":{"median":53.13,"aboveGround":4.51,"low":53.13,"high":54.21,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":1,
-    "lowestSill":48.47,
-    "sillNearestGround":{"level":48.47,"aboveGround":-0.01},
-    "panes":24,
+    "windowRows":2,
+    "lowestSill":48.57,
+    "sillNearestGround":{"level":48.57,"aboveGround":0.1},
+    "panes":30,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -12471,7 +12495,26 @@
      "where":"dist/services-and-housing-exteriors.js"
     }
    ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2950355,-71.3140076,3a,90y,315h,90t",
+      "label":"South drive, July 2017",
+      "at":"EXTERIOR-NOTES.md:1010"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2950848,-71.3146459,3a,90y,30h,90t",
+      "label":"West lot, September 2012",
+      "at":"EXTERIOR-NOTES.md:1010"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2951086,-71.3137207,3a,90y,300h,90t",
+      "label":"East yard, September 2012",
+      "at":"EXTERIOR-NOTES.md:1010"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {
