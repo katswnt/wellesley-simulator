@@ -21,6 +21,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 1 Street View link | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
+| [Weaver House](#weaver-house) | 3 / 4 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | storeys |
 | [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
 | [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 3 Street View links | storeys |
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder, 1 Street View link | storeys |
@@ -38,7 +39,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 1 Street View link | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
-| [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
@@ -855,11 +855,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="weaver-house"></a>Footprint 69 (“Weaver House” on the map). Drawn by `campus-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.1 m. Surveyed roof up to 12.58 m, its rim at 8.18 m. Ground 41.33 to 46.11 m under the outline; the steepest wall (8.13 m) climbs 1.86 m.
-- **Modelled.** Walls top out at 8.18 m (3.78 to 9.08 m), over 97% of the outline. Eave: surveyed roof rim. 95 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.17 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.18 m (3.78 to 9.08 m), over 97% of the outline. Eave: surveyed roof rim. 96 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.17 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1902, makers Angell and Swift, style Shingle Style (MHC inventory WEL.452 (“Oakwoods”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.452)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 23, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.452)). built 1901 by the inventory form (MHC Form B (area G, form 23, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.452)).
 - **Assumed.**
   - Height and tread dimensions of the raised front landing. Read from one Admission photograph. Source: College Admission photograph. Code: `dist/campus-house-exteriors.js`. [Stated](EXTERIOR-NOTES.md#second-building-photo-pass).
 - **References.** Nothing in the local collection. Street View: [Ramp from campus](https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90) · [Portico from the drive](https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90).
+- **Disagreements.** 4 window rows on the fullest wall; the records allow 3.
 
 ## West Lodge
 

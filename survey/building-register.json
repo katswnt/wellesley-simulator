@@ -4016,9 +4016,9 @@
       "groundMax":43.12,
       "rise":0.28,
       "wallTop":46.34,
-      "panes":5,
-      "windowRows":3,
-      "rowSills":[44.21,47.47,49.5],
+      "panes":6,
+      "windowRows":4,
+      "rowSills":[44.21,47.47,49.5,52.4],
       "buriedSills":0
      },
      {
@@ -4158,10 +4158,10 @@
     "path":"bespoke",
     "wallTop":{"median":51.7,"aboveGround":8.18,"low":47.3,"high":52.6,"coverage":0.97},
     "eave":{"from":"surveyed roof rim","level":51.7},
-    "windowRows":3,
+    "windowRows":4,
     "lowestSill":43.94,
     "sillNearestGround":{"level":44.44,"aboveGround":0.17},
-    "panes":95,
+    "panes":96,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -4248,7 +4248,7 @@
      }
     ]
    },
-   "disagreements":[]
+   "disagreements":[{"kind":"storeys","note":"4 window rows on the fullest wall; the records allow 3"}]
   },
   {
    "key":"zeta-alpha",
