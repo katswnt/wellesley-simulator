@@ -374,10 +374,34 @@ function clubMainFront(f,trim,base,top){
 // Wellesley Historical Commission inventory WEL.97 identifies this roof
 // as the relocated Hunnewell School. Dorin's Winter 2013 Fiske House image
 // shows pale siding below a patterned shingle mansard and a shallow dark cap.
-// Photographed north wall: the east three columns stand 1.4, 3.6 and 6.0 m from the east corner;
-// the rest keep the regular spacing. The west end's landing sash sits 2.4 m over the ground.
+// North wall: the 2012 Central Street panorama places the east two columns 1.4 and 3.6 m from the
+// east corner; a tree hides the third, kept on that spacing at 6.0 m, and the regular ones beyond.
+// The west end's landing sash sits 2.4 m over the ground.
 const fiskeNorth={cornice:53.7,mansardFrom:56.5,landing:2.4,
   columns:(len,n)=>[...Array.from({length:n-2},(_,i)=>(i+.5)*len/n).filter(x=>x<len-7.4),...[6.0,3.6,1.4].map(d=>len-d)]};
+// The east block's north face rises behind the one-storey north projection, along the surveyed
+// step from the projection roof (about 51.5 m) to the block's 59.5 m eave. The same panorama shows
+// it with two upper sashes, each under a dormer in the block's mansard, about 1.0 and 3.3 m from its west
+// end; the January 2013 gate photograph shows one more column on the return seen from the east.
+export const fiskeEastBlockNorth={from:[499.0,-260.0],to:[507.3,-260.8],sill:52.1,cornice:55.60,eave:59.5,
+  columns:[1.0,3.3,5.6]};
+function fiskeEastBlockFace(f,trim){
+  const {sill,cornice,eave,columns}=fiskeEastBlockNorth,{len}=f;
+  for(let h=sill-.35;h<cornice-.03;h+=.23)f.rect(0,len,h,h+.023,'#bebfa9',.023);
+  trim.quad(f.p(0,cornice,.34),f.p(len,cornice,.34),f.p(len,eave-.06,.035),f.p(0,eave-.06,.035),'#b5a596');
+  f.beam(0,eave-.06,len,eave-.06,.14,'#555a59',.082);
+  f.rect(0,len,cornice-.20,cornice+.035,'#d6d7c8',.38);
+  f.rect(0,len,cornice-.055,cornice+.07,'#eff0df',.40);
+  for(let t=0;t<1;t+=.10){
+    const h=cornice+(eave-.06-cornice)*t,d=.348-.305*t;
+    trim.quad(f.p(0,h,d),f.p(len,h,d),f.p(len,h+.031,d),f.p(0,h+.031,d),'#998d82');
+  }
+  for(const x of columns){
+    sash(f,x,sill,1.03,1.55,'#e7e7da',.07,2,2);
+    sash(f,x,cornice+.31,.84,1.66,'#d4d5c8',.36,1,2);
+    f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
+  }
+}
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
   // July 2017 campus-side ground view shows an exposed gray foundation
@@ -837,7 +861,10 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         const groundAt=t=>{const [x,,z]=f.p(t,0);return ground(x,z);};
         if(continuingEducationFront(i,f.p,rect,len,groundAt,trim))continue;
       }
-      if(kind==='fiske'){fiskeWing(f,i,ground,eaves,trim);continue;}
+      if(kind==='fiske'){
+        if(i===0)fiskeEastBlockFace(facade(fiskeEastBlockNorth.from,fiskeEastBlockNorth.to,sign,trim),trim);
+        fiskeWing(f,i,ground,eaves,trim);continue;
+      }
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
       if(kind==='harambee'&&i===2){
         // The College ground view shows the same tall patterned sash on the
