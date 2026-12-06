@@ -783,6 +783,8 @@ Compared public player-eye views and the same viewpoints on main. The public bui
 
 **Stone–Davis Hall.** The July 2017 College Road panorama shows the entrance under a steep brick gable: over the door a tall mullioned stair light, then three rows of paired three-light windows and a four-light window in the gable itself. The game had three rows of single five-light windows 5.2 m wide over the door and left the gable blank. The entrance now carries the stair light, three paired rows at 49.3, 51.3 and 53.3 m and the gable window; the gable wall is the one the surveyed rim already drew. The wings either side keep their generic windows: the photograph shows grouped narrow Gothic lights, an oriel bay with battlements and gabled dormers, which need roof work. [College Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2914762,-71.3030235&heading=180&pitch=8)
 
+**Lake House, north end.** The 2006 Commons photograph from the drive shows the north end with two windows a row, the lower one round-headed, its third nearest the drive plain brick, and a copper canopy over a stair at the lake corner. The game had five windows a row there; it now has two, 2 m and 8.5 m from the lake corner. The south end is behind trees in every photograph found, so its five windows a row and the two east ground-floor windows the sill rule drops (where Sanborn marks two storeys and a basement) are left as they were. The lake front's ground row uses the pointed texture where the College's photograph shows round arches, and the dormers are not drawn. [Commons photograph](https://commons.wikimedia.org/wiki/File:Wellesley_College_Lake_House.jpg)
+
 ## Founders Hall
 
 Added as a fifteenth building. This section *was* written with matched

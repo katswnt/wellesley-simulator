@@ -406,7 +406,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const base=lake?40.35:munger?43.29:44.05,portal=kind==='stoneDavis'&&i===2,tDoor=f.len*(5.13/11.2);
     // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
     const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
-      .filter(t=>t>1&&t<f.len-1):Array.from({length:n},(_,j)=>(j+.5)*f.len/n);
+      .filter(t=>t>1&&t<f.len-1)
+      // Lake House's north end (Commons, 2006): two windows a row, the east third blank brick.
+      :lake&&i===0?[2.05,8.5]:Array.from({length:n},(_,j)=>(j+.5)*f.len/n);
     if(munger&&top>floor+2)f.rect(trim,0,f.len,floor-.6,Math.min(45.75,top-1),.035,'#bdb7a8');
     for(const t of stations){
       for(let k=0;k<(munger?4:5);k++){
