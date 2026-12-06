@@ -16,7 +16,7 @@ import {exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoof} from '../
 const ceilings={
   'campus-center'                           :[0,   36,  57, 13,  0,  0,     0],
   'claflin-hall+severance-hall+tower-court' :[0, 25.6,   9, 70,  0,  0,     0],
-  'global-flora'                            :[0,  6.6,  97, 31,  0,  0,     0],
+  'global-flora'                            :[0,  6.6,  96, 10,  0,  0,     0],
   'pomeroy-hall'                            :[0,   45,   0,  1,  0,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 34,  6,  0,     0],
   'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  0,     0],

@@ -893,6 +893,10 @@ Tupelo Lane, which is why OSM-derived path data will never produce it.
 
 **Lulu Chow Wang Campus Center.** No change. The register's one row and two panes is a counter limit: the glass is drawn as curtain walls, and naming that mesh as windows makes every head fail the wall check, because the glass is the wall. The photographs agree on four levels: the open undercroft on pilotis and three floors above. They disagree on the west front: the 2020 lawn view shows brick boxes with separate strip windows, glazed corners and one projecting glazed box, while the model wraps that front in continuous glass bands. Reworking the west bays is left for a later pass. [West lawn panorama](https://www.google.com/maps/@42.294535,-71.3095864,3a,60y,91h,102t)
 
+**Nehoiden golf house, December 2026 count.** No change. The nearest panorama, on Washington Street by the club car park (August 2023), looks across the lot into trees; the house is not visible from any road. The model keeps the hipped roof from the 2021 survey and the open south-east porch, posts and two dark recesses from the club's sixth-fairway photograph. [Washington Street, August 2023](https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t)
+
+**Global Flora, December 2026 count.** No change. The only new panorama tried, on the path east of the building (March 2020), is a construction-fence view before the conservatory was finished; with the earlier eight-sided search it leaves no Street View of the finished building. The model keeps the architect's courtyard photograph as its reference. [East path, March 2020](https://www.google.com/maps/@42.2937111,-71.3012776,3a,90y,270h,93t)
+
 **Nehoiden House.** No change. The house at 91 Dover Road has no Street View coverage from either road, and the College's page has no photograph. The model keeps one row of twelve generic windows under a 6.4 m LiDAR eave.
 
 ## December 6 facade counts: public buildings

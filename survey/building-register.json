@@ -109,7 +109,13 @@
       "https://www.kvarch.net/projects/wellesley-college-global-flora"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2937111,-71.3012776,3a,90y,270h,93t",
+      "label":"East path, March 2020",
+      "at":"EXTERIOR-NOTES.md:898"
+     }
+    ]
    },
    "disagreements":[]
   },
@@ -7951,7 +7957,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:904"
+      "at":"EXTERIOR-NOTES.md:908"
      }
     ]
    },
@@ -9636,7 +9642,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:900"
+      "at":"EXTERIOR-NOTES.md:904"
      }
     ]
    },
@@ -9819,7 +9825,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:908"
+      "at":"EXTERIOR-NOTES.md:912"
      }
     ]
    },
@@ -9980,7 +9986,16 @@
      "where":"dist/golf-porch-site.js"
     }
    ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:896"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {
@@ -10467,7 +10482,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
       "label":"Street View, July 2022",
-      "at":"EXTERIOR-NOTES.md:906"
+      "at":"EXTERIOR-NOTES.md:910"
      }
     ]
    },
@@ -14306,7 +14321,16 @@
    },
    "recorded":{},
    "assumptions":[],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:896"
+     }
+    ]
+   },
    "disagreements":[]
   },
   {

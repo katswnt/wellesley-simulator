@@ -26,10 +26,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 3.84 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
-| [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders | — |
+| [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders, 1 Street View link | — |
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
-| [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | no | — |
+| [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | yes: 1 Street View link | — |
 | [Lake House](#lake-house) | 3½ / 3 | 10.5 / 8.86 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 4 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 3 Street View links | — |
@@ -75,7 +75,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder | — |
 | [Founders Hall, Green Hall](#founders-hall--green-hall) | 4 / 4 | 12.6 / 12.67 | 0 | 5.36 | 6 | yes: 12 folders, 2 Street View links | — |
-| [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | no | — |
+| [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | yes: 1 Street View link | — |
 | [Lakeside · mapped structure 285](#structure-285) | — / 1 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
 | [Observatory Hill · mapped structure 284](#structure-284) | — / 1 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
 | [Academic Quad · mapped structure 286](#structure-286) | — / 1 | 6.8 (est.) / 6.85 | 0 | 1.11 | 1 | no | — |
@@ -412,7 +412,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Pitch of the entry roof. Estimated below the far lip in the entry photograph. Source: Architects’ photograph. Code: `dist/global-flora-exterior.js`.
-- **References.** Local: `_floorplans/global-flora`, `_public-domain/botanic-gardens`, `botanic-gardens` (10 Street View, 5 Wikimedia Commons); comparison sheet `sheets/botanic-gardens.jpg`; 14 source links in the register.
+- **References.** Local: `_floorplans/global-flora`, `_public-domain/botanic-gardens`, `botanic-gardens` (10 Street View, 5 Wikimedia Commons); comparison sheet `sheets/botanic-gardens.jpg`; 14 source links in the register. Street View: [East path, March 2020](https://www.google.com/maps/@42.2937111,-71.3012776,3a,90y,270h,93t).
 
 ## Hallowell House
 
@@ -522,7 +522,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Porch depth and timber dimensions. Read from photographs. Source: Photographs. Code: `dist/golf-porch.js`. [Stated](DATA-SOURCES.md#sixth-fairway-golf-house).
   - Porch recesses. Approximate. Source: Photographs. Code: `dist/golf-porch-site.js`.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t).
 
 ## Nehoiden House
 
@@ -532,7 +532,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 6.45 m (6.45 to 6.45 m), over 100% of the outline. Eave: LiDAR eave height. 12 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.96 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t).
 
 ## Pendleton East, Pendleton West
 
