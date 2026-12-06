@@ -27,7 +27,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 4.31 | 0 | 0.31 | 2 | yes: 2 Street View links | — |
 | [Global Flora Conservatory](#global-flora) | — / — | 5.3 / 3.26 | 0 | 3.16 | 1 | yes: 3 folders, 1 Street View link | — |
 | [Beebe Hall](#beebe-hall) | 4 / 6 | 13.6 / 11.68 | 0 | 4.33 | 4 | yes: 3 folders, 3 Street View links | — |
-| [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder | — |
+| [Tau Zeta Epsilon House](#tau-zeta-epsilon) | — / 2 | 4.4 / 2.68 | 0 | 0.65 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Nehoiden Golf House](#nehoiden-golf-house) | — / — | 5.1 / 3.44 | 0 | 0.23 | 2 | yes: 1 Street View link | — |
 | [Stone-Davis Hall](#stone-davis-hall) | — / 6 | 10.5 / 8.88 | 0 | 2.24 | 0 | yes: 1 folder, 1 Street View link | — |
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
@@ -833,10 +833,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="tau-zeta-epsilon"></a>Footprint 59 (“Tau Zeta Epsilon (TZE) House” on the map). Drawn by `society-exteriors`; bespoke.
 
 - **Measured.** Eave 4.4 m. Surveyed roof up to 8.4 m, its rim at 2.8 m. Ground 34.39 to 35.17 m under the outline; the steepest wall (12.08 m) climbs 0.65 m.
-- **Modelled.** Walls top out at 2.68 m (2.5 to 6.05 m), over 100% of the outline. Eave: set inside the bespoke module. 34 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.35 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 2.68 m (2.5 to 6.05 m), over 100% of the outline. Eave: set inside the bespoke module. 32 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.35 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1929, makers Associated Architects; Custance Brothers; Parsons, Esther; Perrin, Helen Baxter; Raymond, Eleanor Agnes; Shurcliff, Arthur Asahel, style English Revival (MHC inventory WEL.464 (“Tau Zeta Epsilon Society House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.464)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/tau-zeta-epsilon-house` (notes only); no comparison sheet; 3 source links in the register.
+- **References.** Local: `_floorplans/tau-zeta-epsilon-house` (notes only); no comparison sheet; 3 source links in the register. Street View: [North-east corner, July 2017](https://www.google.com/maps/@42.2902252,-71.3065584,3a,70y,170h,95t).
 
 ## Waban House
 

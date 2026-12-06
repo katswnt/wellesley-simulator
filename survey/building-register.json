@@ -11120,19 +11120,7 @@
       "rowSills":[36.01],
       "buriedSills":0
      },
-     {
-      "ring":0,
-      "edge":1,
-      "length":4.05,
-      "groundMin":34.78,
-      "groundMax":34.98,
-      "rise":0.2,
-      "wallTop":37.4,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[36.01],
-      "buriedSills":0
-     },
+     {"ring":0,"edge":1,"length":4.05,"groundMin":34.78,"groundMax":34.98,"rise":0.2,"wallTop":37.4},
      {"ring":0,"edge":2,"length":1.39,"groundMin":34.76,"groundMax":34.78,"rise":0.02,"wallTop":38.74},
      {
       "ring":0,
@@ -11225,7 +11213,7 @@
     "windowRows":2,
     "lowestSill":35.42,
     "sillNearestGround":{"level":35.42,"aboveGround":0.35},
-    "panes":34,
+    "panes":32,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -11267,7 +11255,13 @@
       "https://www.tauzetaepsilon.org/"
      ]
     },
-    "streetView":[]
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2902252,-71.3065584,3a,70y,170h,95t",
+      "label":"North-east corner, July 2017",
+      "at":"EXTERIOR-NOTES.md:1018"
+     }
+    ]
    },
    "disagreements":[]
   },
