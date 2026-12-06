@@ -7941,7 +7941,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2936137,-71.308508&heading=28&pitch=10&fov=90",
       "label":"Street View, July 2017",
-      "at":"EXTERIOR-NOTES.md:894"
+      "at":"EXTERIOR-NOTES.md:896"
      }
     ]
    },
@@ -9440,9 +9440,9 @@
       "groundMax":37,
       "rise":0.15,
       "wallTop":45.08,
-      "panes":3,
+      "panes":4,
       "windowRows":1,
-      "rowSills":[37.58],
+      "rowSills":[37.66],
       "buriedSills":0
      },
      {
@@ -9452,10 +9452,10 @@
       "groundMin":36.93,
       "groundMax":37.63,
       "rise":0.7,
-      "wallTop":41.4,
-      "panes":20,
+      "wallTop":42.42,
+      "panes":29,
       "windowRows":3,
-      "rowSills":[38.03,40.15,45.31],
+      "rowSills":[38.06,40.58,45.31],
       "buriedSills":0
      },
      {
@@ -9513,14 +9513,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["campus-public-facades","survey-roof"],
+    "drawnBy":["campus-public-facades","schneider-entry-exterior","survey-roof"],
     "path":"bespoke",
     "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":46.39,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":41.15},
     "windowRows":4,
     "lowestSill":37.21,
     "sillNearestGround":{"level":37.27,"aboveGround":0.15},
-    "panes":78,
+    "panes":88,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -9627,6 +9627,16 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2915505,-71.3050584&heading=199&pitch=12&fov=90",
       "label":"Street View, July 2017",
       "at":"EXTERIOR-NOTES.md:890"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2911157,-71.3056393&heading=120&pitch=8&fov=90",
+      "label":"Street View, west, September 2012",
+      "at":"EXTERIOR-NOTES.md:892"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2907855,-71.3057415&heading=35&pitch=6&fov=90",
+      "label":"Street View, south-west, September 2012",
+      "at":"EXTERIOR-NOTES.md:892"
      }
     ]
    },
@@ -9809,7 +9819,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
       "label":"Campus walk, July 2017",
-      "at":"EXTERIOR-NOTES.md:898"
+      "at":"EXTERIOR-NOTES.md:900"
      }
     ]
    },
@@ -10457,7 +10467,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
       "label":"Street View, July 2022",
-      "at":"EXTERIOR-NOTES.md:896"
+      "at":"EXTERIOR-NOTES.md:898"
      }
     ]
    },

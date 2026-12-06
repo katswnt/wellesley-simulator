@@ -110,8 +110,9 @@ test('public architectural studies render each roof’s measured or photograph-g
     if(index===64)assert.ok(roofs.pos.length>survey.t.length*3,'the two Music Hall conical turret roofs supplement the measured surface');
   }
   // The photo-backed Child Study stair and door add geometry to the prior
-  // 18,795-triangle 2 m baseline for these merged studies.
-  assert.ok(totalTriangles<19200,'all 16 studies fit within the merged scenery batches');
+  // 18,795-triangle 2 m baseline for these merged studies, as do Schneider's
+  // two-storey south block and the extra gable on its west wall.
+  assert.ok(totalTriangles<19300,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{

@@ -16,7 +16,6 @@ import {addAlumnaeNorthPortico,alumnaeNorth,alumnaeNorthFloor} from './alumnae-n
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {addSchneiderEntry} from './schneider-entry-exterior.js';
-import {schneiderEntryStation} from './schneider-entry-site.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
@@ -230,9 +229,10 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
   const {eave,ridge,halfWidth}=schneiderRoof;
   const pitch=(ridge-eave)/halfWidth,slate='#73777a';
   const roof=(u,y,inset)=>f.p(u,y,-inset);
-  // The approach photograph shows the brick gables interrupting this eave.
-  // Each roof returns into the main slope at the height of its crest.
-  for(const [center,half,rise] of [[6.15,2.7,4.1],[15.1,2.2,3.25],[24.1,2.25,3.25]]){
+  // The approach photograph and the 2012 panorama from the west show three brick gables
+  // interrupting this eave, the north one narrower. Each roof returns into the main slope at
+  // the height of its crest.
+  for(const [center,half,rise] of [[15.1,2.2,3.25],[22.4,2.25,3.25],[27.4,1.7,3.0]]){
     const peak=eave+rise,left=center-half,right=center+half;
     bricks.tri(f.p(left,eave-.03),f.p(right,eave-.03),f.p(center,peak),'#ad6f59',[[0,0],[2*half/3.5,0],[half/3.5,rise/3.5]]);
     for(const side of [left,right]){
@@ -240,8 +240,9 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
       roofs.tri(f.p(side,eave,.10),f.p(center,peak,.10),roof(center,peak,rise/pitch+.18),slate);
     }
     const q=f.p(center,0),base=ground(q[0],q[2])+1.11;
-    arch(f,trim,center,base,2.9,eave+rise*.53-base,'#aa7c68');
+    arch(f,trim,center,base,half<2?2.2:2.9,eave+rise*.53-base,'#aa7c68');
   }
+  schneiderSouthBlock(f,bricks,trim,roofs,ground,pitch,slate);
   // One long glazed dormer sits above the approach. Its flared end cheeks
   // close against the measured roof rather than extending down to the wall.
   const start=17.9,end=30.1,front=4.25,back=7.4;
@@ -271,6 +272,38 @@ function schneiderWestRoof(f,bricks,trim,roofs,ground){
       trim.quad(corner(i,h,.68),corner(i+1,h,.68),corner(i+1,h+.056,.68),corner(i,h+.056,.68),'#9bafa5');
     }
     roofs.tri(corner(i,top,.79),corner(i+1,top,.79),roof(cupola[0],top+.78,cupola[1]),'#698679');
+  }
+}
+// Schneider's west and south sash, as [station, width]: the College photograph and the 2012
+// panoramas show one window each side of the north gable, four narrow sash on the two-storey
+// south end, and two pairs on the south front either side of its chimney gable.
+export const schneiderSash={west:[[1.6,.55],[2.8,.55],[4.0,.55],[5.2,.55],[24.95,1.13],[29.8,1.13]],south:[[1.4,.8],[2.8,.8],[12.1,.8],[13.9,.8]]};
+export const schneiderBlock={center:9.7,half:2.9,lift:2,rise:2.9};
+// The 2012 panorama from the west shows the south end of the west wall as a two-storey block. Its
+// gable stands about 2 m over the main eave and is lit by an oculus; under it are four narrow sash
+// a storey between brick piers.
+function schneiderSouthBlock(f,bricks,trim,roofs,ground,pitch,slate){
+  const {eave}=schneiderRoof,{center:c,half,lift,rise}=schneiderBlock,brick='#ad6f59';
+  const l=c-half,r=c+half,top=eave+lift,peak=top+rise,meet=lift/pitch,q=f.p(c,0),floor=ground(q[0],q[2]);
+  const uv=pts=>pts.map(([u,y])=>[u/3.5,y/3.5]);
+  bricks.quad(f.p(l,eave-.05,.01),f.p(r,eave-.05,.01),f.p(r,top,.01),f.p(l,top,.01),brick,uv([[l,eave],[r,eave],[r,top],[l,top]]));
+  bricks.tri(f.p(l,top,.01),f.p(r,top,.01),f.p(c,peak,.01),brick,uv([[l,top],[r,top],[c,peak]]));
+  for(const side of [l,r]){
+    bricks.tri(f.p(side,eave-.05,.01),f.p(side,top,.01),f.p(side,top,-meet),brick);
+    f.beam(side,top,c,peak,.15,'#7d8e80',.11);
+    roofs.quad(f.p(side,top,.10),f.p(c,peak,.10),f.p(c,peak,-(peak-eave)/pitch-.18),f.p(side,top,-meet),slate);
+  }
+  f.rect(l,r,top-.14,top,'#aa7c68',.06);
+  f.rect(l,r,floor+3.3,floor+3.42,'#aa7c68',.06);
+  const oculus=top+rise*.42;
+  for(let i=0;i<8;i++){
+    const at=(j,rr,d)=>f.p(c+rr*Math.cos(j*Math.PI/4),oculus+rr*Math.sin(j*Math.PI/4),d);
+    trim.tri(f.p(c,oculus,.05),at(i,.42,.05),at(i+1,.42,.05),'#58666b');
+    trim.quad(at(i,.42,.07),at(i,.6,.07),at(i+1,.6,.07),at(i+1,.42,.07),'#aa7c68');
+  }
+  for(const x of [c-1.5,c-.5,c+.5,c+1.5])for(const [lo,h] of [[.7,1.7],[3.7,2.0]]){
+    const y=floor+lo,sill=seatedSill(ground,y,y+h,f.p(x-.28,y),f.p(x+.28,y));
+    if(sill!==null)sash(f,x,sill,.55,y+h-sill,'#b28a74',.09,1,2);
   }
 }
 // Wellesley Historical Commission inventory WEL.97 identifies this roof
@@ -759,6 +792,15 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         }
         continue;
       }
+      if(kind==='music'&&(i===6||i===7)){
+        for(const [x,w] of i===6?schneiderSash.south:schneiderSash.west){
+          const y=base+(w<1?.75:.67),h=w<1?(i===6?1.9:1.7):1.67;
+          if(y+h>top-.17)continue;
+          const sill=seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));
+          if(sill!==null)sash(f,x,sill,w,y+h-sill,'#b28a74',.09,w<1?1:2,2);
+        }
+        continue;
+      }
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
       // Alumnae Hall's wings stand three storeys of about 4 m; the College photograph of the east
       // front puts their sills near 1.0, 5.0 and 8.6 m over the lawn.
@@ -769,7 +811,6 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const slots=kind==='music'&&i===0?billingsFront.map(([u,j])=>[u*len,j]):
         Array.from({length:count*levels},(_,k)=>[(Math.floor(k/levels)+.5)*len/count,k%levels]);
       for(const [x,j] of slots){
-        if(kind==='music'&&i===7&&j===0&&Math.abs(x-schneiderEntryStation)<2.95)continue;
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:kind==='alumnae'?1.33:1.13;
