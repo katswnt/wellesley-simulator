@@ -107,6 +107,74 @@ const floors=new WeakMap();
 // (the west-facing court wall) has a large red-framed window in a 2012 view.
 export const keohaneBlindWalls=new Set([4,19,20,21,22]);
 
+// The 1985 metal cladding is a pale warm grey over a low brick base on
+// every photographed wall. Survey wall segments along those four edges are
+// drawn here in the cladding colour; the rest keep the generic colour.
+export const keohaneCladdingColor='#c6c5bd';
+const cladding=keohaneCladdingColor,claddingCap='#a9a69d',cladEdges=[19,20,21,22];
+function nearestEdge(poly,x,z){
+  let best=-1,dist=Infinity;
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz||1;
+    const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l2)),d=Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);
+    if(d<dist){dist=d;best=i;}
+  }
+  return dist<2?best:-1;
+}
+// The skip hook of addSurveyWalls: returns true when it has drawn the segment.
+export function keohaneCladding(p,q,{wall,trim},base,poly){
+  if(!cladEdges.includes(nearestEdge(poly,(p[0]+q[0])/2,(p[2]+q[2])/2)))return false;
+  const dx=q[0]-p[0],dz=q[2]-p[2],len=Math.hypot(dx,dz);
+  wall.quad([p[0],base,p[2]],[q[0],base,q[2]],q,p,cladding,[[0,0],[len/3.5,0],[len/3.5,(q[1]-base)/3.5],[0,(p[1]-base)/3.5]]);
+  const a=[p[0],p[1]-.15,p[2]],b=[q[0],q[1]-.15,q[2]];
+  for(const side of [-1,1]){
+    const ox=side*dz/len*.055,oz=-side*dx/len*.055;
+    trim.quad([a[0]+ox,a[1],a[2]+oz],[b[0]+ox,b[1],b[2]+oz],[q[0]+ox,q[1]+.02,q[2]+oz],[p[0]+ox,p[1]+.02,p[2]+oz],claddingCap);
+  }
+  return true;
+}
+// The south lawn panorama (August 2020) shows the long south front: one
+// central entrance in a pale portal, a low standing-seam pent roof on each
+// side of it, and a square louvre in each of the two gables. The west gable
+// and the north side show the same brick base. Stations run from the east end.
+export function addKeohaneFront(i,{vert,len,groundAt},{trim,bricks,roofs,doors}){
+  if(!cladEdges.includes(i))return;
+  for(let t=0;t<len-.01;t+=4){
+    const r=Math.min(len,t+4),a=groundAt(t),b=groundAt(r);
+    // Proud of the outline by enough to clear the surveyed wall where it bows out.
+    bricks.quad(vert(t,a-.3,.3),vert(r,b-.3,.3),vert(r,b+.9,.3),vert(t,a+.9,.3),'#8f5a4a',
+      [[t/3.5,0],[r/3.5,0],[r/3.5,1.2/3.5],[t/3.5,1.2/3.5]]);
+    trim.quad(vert(t,a+.9,-.2),vert(r,b+.9,-.2),vert(r,b+.9,.32),vert(t,a+.9,.32),'#9e9a90');
+  }
+  if(i!==19)return;
+  const rect=(batch,l,r,y0,y1,color,d)=>batch.quad(vert(l,y0,d),vert(r,y0,d),vert(r,y1,d),vert(l,y1,d),color);
+  // Central entrance: a pale portal 6.6 m wide and 5.4 m high round a
+  // red-framed pair of glazed doors.
+  const door=len/2,g=groundAt(door);
+  rect(trim,door-3.3,door+3.3,g-.1,g+5.4,'#d6d2c6',.3);
+  for(const x of [door-3.3,door+3.3])trim.quad(vert(x,g-.1,0),vert(x,g-.1,.3),vert(x,g+5.4,.3),vert(x,g+5.4,0),'#b9b5aa');
+  trim.quad(vert(door-3.3,g+5.4,0),vert(door+3.3,g+5.4,0),vert(door+3.3,g+5.4,.3),vert(door-3.3,g+5.4,.3),'#cfcbc0');
+  rect(trim,door-2.35,door+2.35,g-.05,g+2.95,'#a5373a',.33);
+  for(const [l,r] of [[door-2.2,door-.04],[door+.04,door+2.2]])rect(doors,l,r,g,g+2.8,0xffffff,.36);
+  // Pent roofs: from just beside the portal to the east end, and to the
+  // west of the second gable. Their tops meet the wall 4.2 m up.
+  for(const [l,r] of [[1.0,door-4.3],[door+4.4,door+30]]){
+    const gl=groundAt(l),gr=groundAt(r),top=Math.max(gl,gr)+4.2,eave=top-1.2,out=2.2;
+    roofs.quad(vert(l,top,0),vert(r,top,0),vert(r,eave,out),vert(l,eave,out),'#a3a6a3');
+    trim.quad(vert(l,eave-.18,out),vert(r,eave-.18,out),vert(r,eave,out),vert(l,eave,out),'#8f9290');
+    roofs.quad(vert(l,eave-.18,out),vert(r,eave-.18,out),vert(r,top-.18,0),vert(l,top-.18,0),'#8a8c89');
+    for(const x of [l,r])trim.tri(vert(x,top,0),vert(x,eave,out),vert(x,eave-.18,out),'#9a9d9a');
+  }
+  // Gable louvres, square, centred under each apex and set over the eave.
+  for(const c of [door-21.5,door+21.5]){
+    const lo=55.5,hi=58.6,d=.06,back=-.8;
+    rect(trim,c-1.6,c+1.6,lo,hi,'#8d8a82',d);
+    for(let y=lo+.2;y<hi-.1;y+=.26)rect(trim,c-1.45,c+1.45,y,y+.09,'#6f6c66',d+.03);
+    for(const x of [c-1.6,c+1.6])trim.quad(vert(x,lo,back),vert(x,lo,d),vert(x,hi,d),vert(x,hi,back),'#b2ada2');
+    trim.quad(vert(c-1.6,hi,back),vert(c+1.6,hi,back),vert(c+1.6,hi,d),vert(c-1.6,hi,d),'#b2ada2');
+  }
+}
+
 export function createKeohaneFloor(ground,court){
   if(!court)return {height:()=>null};
   const cached=floors.get(ground);
