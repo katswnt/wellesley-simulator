@@ -41,9 +41,9 @@ function shrub(f,s,n,w,h,trim,shade) {
 
 // The laser rim of Shepard's first front gable jumps to 54.3 m at the gable's
 // east corner, 1.2 m over both neighbours, and the slate return drawn on that
-// rim stood up as a shard beside the gable. Seat that one corner at the
-// higher neighbour, in a copy, so the roof and its walls still meet.
-function shepardSurvey(survey){
+// roof and its slate return stood up as a shard beside the gable. Seat that
+// one corner at the higher neighbour, in a copy, so roof and walls still meet.
+export function shepardSurvey(survey){
   const v=Array.from(survey.v);
   for(const ring of survey.edges??[])for(let k=0;k<ring.length;k++){
     const i=ring[k],x=v[3*i]/10,z=v[3*i+2]/10;
