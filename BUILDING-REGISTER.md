@@ -50,6 +50,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Shepard House](#shepard-house) | — / 2 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
 | [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / — | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders | — |
+| [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 2 Street View links | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
@@ -57,7 +58,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
-| [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.79 | 0 | 0.33 | 3 | yes: 3 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
@@ -563,7 +563,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="pomeroy-hall"></a>Footprint 42 (“Pomeroy Hall” on the map). Drawn by `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.3 m. Surveyed roof up to 20.47 m, its rim at 10.77 m. Ground 48.55 to 49.09 m under the outline; the steepest wall (37.11 m) climbs 0.33 m.
-- **Modelled.** Walls top out at 10.79 m (4.65 to 13.77 m), over 78% of the outline. Eave: surveyed roof rim. 248 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.67 m (4.65 to 13.92 m), over 78% of the outline. Eave: surveyed roof rim. 256 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1904, makers Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.455 (“Pomeroy Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.455)). storeys 4; 2 more stated readings in the register (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)). built 1904 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Gate-leaf proportions and individual window positions on the Central Street link. Read from one road panorama and one 1922 photograph. Source: Street View (March 2022); 1922 architectural photograph. Code: `dist/quad-exteriors.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).

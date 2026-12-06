@@ -16,7 +16,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
   const {centers,deck,cap,front,north}=model;
-  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',brick=beebe?'#995e52':'#996e5c';
+  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',pomeroy=building.name==='Pomeroy Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
   const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
   const base=lowestGround(building.poly,hAt)-.38;
@@ -43,6 +43,12 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     // the court side's eave and pitch up to the surveyed flat at 63 m.
     if(beebe&&x>-231.6&&x<-224.5&&z<-207.55&&z>-243.8&&!(x>-226.5&&z>-209.6))
       v[i+1]=Math.min(63,courtEave+courtPitch*(x+231))*10;
+    // Pomeroy's east wing face, from the 2017 panorama on the service drive: the
+    // same eave as the court with slate pitching up behind gables and dormers.
+    // The flat returns at 62–63 m along this edge come down; the low hips
+    // surveyed over the south end stay.
+    if(pomeroy&&x>-149&&z>-293.4&&z<-257.3)
+      v[i+1]=Math.min(v[i+1],Math.min(63,courtEave+courtPitch*(-143.3-x))*10);
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
@@ -164,6 +170,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       beebeWing(g,length,base,head,masonry);continue;
     }
     if(beebe&&x< -229&&z< -208){beebeWest(f,l);continue;}
+    if(pomeroy&&Math.abs(x+143.35)<.6&&z>-294&&z<-258){pomeroyEast(f,l);continue;}
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
@@ -274,7 +281,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   // Paired fourth-storey sash rise through the eave. Beebe and Shafer
   // have shaped shoulders, as do the residential wings at the north.
   // The arcade facing the lawn has straight gables instead.
-  function shapedGable(g,t,{half=2.35,pair=.91,width=1.13,height=1.74,floors=[0,1,2,3]}={}){
+  function shapedGable(g,t,{half=2.35,pair=.91,width=1.13,height=1.74,floors=[0,1,2,3],depth=.12}={}){
     const shoulder=roofSill+1.84,peak=shoulder+(north?1.35:1.5),s=half/2.35;
     const profile=[
       [-2.35,shoulder-.32],[-1.78,shoulder],[-1.52,shoulder+.32],
@@ -296,7 +303,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       bricks.tri(g.at(edge,courtEave,0),g.at(edge,sideTop,0),g.at(edge,sideTop,sideDepth),brick);
       roofs.quad(g.at(edge,sideTop,-.10),g.at(t,ridge,-.10),
         g.at(t,ridge,ridgeDepth),g.at(edge,sideTop,sideDepth),slate);
-      for(const floor of floors)g.sash(t+side*pair,grade+.65+floor*floorStep,width,height,.12);
+      for(const floor of floors)g.sash(t+side*pair,grade+.65+floor*floorStep,width,height,depth);
     }
   }
   // A small hipped dormer stands on the slate with one sash under its hip.
@@ -338,6 +345,22 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       f.sash(g,low,.6,.9,.09);
     }
     hippedDormer(f,20.0);
+  }
+  // Pomeroy's east wing face, counted in the July 2017 panorama from the
+  // service drive. Stations run south from the north pavilion, in metres. An
+  // entrance bay with an arched ground-floor opening and a dormer, then shaped
+  // gables with paired sash on every floor about 7 m apart, with a dormer on the
+  // slate between each pair of gables. A pine hides 16–26 m; the gable and
+  // dormers there follow the rhythm on either side. The south end is plain
+  // brick under a dormer.
+  function pomeroyEast(f,l){
+    const level=k=>grade+.65+k*floorStep;
+    f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
+    const door=1.8;
+    f.sash(door,level(0),1.3,1.95,.09);
+    for(const k of [1,2])f.sash(door,level(k),.95,1.65,.09);
+    for(const t of [6.0,13.2,20.4,27.6])shapedGable(f,t,{half:2.0,pair:.8,width:.95,height:1.65,depth:.09});
+    for(const t of [door,9.8,16.8,24.0,32.1])hippedDormer(f,t,t===door?1.0:.78);
   }
   if(!north){
     // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey

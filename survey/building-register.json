@@ -4900,10 +4900,10 @@
       "groundMin":48.55,
       "groundMax":48.89,
       "rise":0.33,
-      "wallTop":62.4,
-      "panes":36,
+      "wallTop":60.42,
+      "panes":44,
       "windowRows":5,
-      "rowSills":[50.12,53.6,56.94,60.39,63.9],
+      "rowSills":[50.09,53.38,56.51,59.46,63.9],
       "buriedSills":0
      },
      {
@@ -4913,7 +4913,7 @@
       "groundMin":48.81,
       "groundMax":48.86,
       "rise":0.06,
-      "wallTop":62.3,
+      "wallTop":61.72,
       "panes":9,
       "windowRows":3,
       "rowSills":[50.1,53.52,56.94],
@@ -4976,12 +4976,12 @@
    "modelled":{
     "drawnBy":["quad-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":59.63,"aboveGround":10.79,"low":53.48,"high":62.6,"coverage":0.78},
+    "wallTop":{"median":59.5,"aboveGround":10.67,"low":53.48,"high":62.75,"coverage":0.78},
     "eave":{"from":"surveyed roof rim","level":59.6},
     "windowRows":5,
     "lowestSill":49.68,
     "sillNearestGround":{"level":49.68,"aboveGround":0.79},
-    "panes":248,
+    "panes":256,
     "buriedSills":0,
     "headsAboveWall":0
    },
