@@ -39,6 +39,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
+| [Observatory Hill · mapped structure 308](#structure-308) | — / — | 3.6 / 2.69 | 0 | 0.29 | 1 | no | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
 | [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 2 Street View links | — |
@@ -60,14 +61,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
-| [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
+| [West campus · mapped structure 288](#structure-288) | — / 2 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
+| [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.22 | 0 | 1.45 | 1 | no | — |
 | [French House](#french-house) | — / 3 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Hallowell House](#hallowell-house) | — / 4 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
 | [Lakeside · mapped structure 304](#structure-304) | — / 1 | 3.6 / 3.85 | 0 | 0.19 | 1 | no | — |
 | [Observatory Hill · mapped structure 305](#structure-305) | — / 1 | 3.6 / 3.85 | 0 | 0.7 | 1 | no | — |
 | [West campus · mapped structure 307](#structure-307) | — / 1 | 3.6 / 3.85 | 0 | 0.13 | 1 | no | — |
-| [Observatory Hill · mapped structure 308](#structure-308) | — / 1 | 3.6 / 3.85 | 0 | 0.29 | 1 | no | — |
-| [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.85 | 0 | 1.45 | 1 | no | — |
 | [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | yes: 1 Street View link | — |
 | [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 1 Street View link | — |
 | [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
@@ -744,10 +744,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## West campus · mapped structure 288
 
-<a id="structure-288"></a>Footprint 288. Drawn by `campus-buildings`, `survey-roof`; generic walls in dist/campus-buildings.js.
+<a id="structure-288"></a>Footprint 288. Drawn by `campus-outbuildings`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 4.8 m. Surveyed roof up to 6.8 m, its rim at 4.4 m. Ground 42.42 to 46.46 m under the outline; the steepest wall (11.73 m) climbs 3.85 m.
-- **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.88 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 5 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
@@ -798,10 +798,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Observatory Hill · mapped structure 308
 
-<a id="structure-308"></a>Footprint 308. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
+<a id="structure-308"></a>Footprint 308. Drawn by `campus-outbuildings`; bespoke.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.57 to 42.9 m under the outline; the steepest wall (7.3 m) climbs 0.29 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 4 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.89 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 2.69 m (2.42 to 3.69 m), over 100% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[308].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
@@ -809,10 +809,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## West campus · mapped structure 309
 
-<a id="structure-309"></a>Footprint 309. Drawn by `campus-buildings`; generic walls in dist/campus-buildings.js.
+<a id="structure-309"></a>Footprint 309. Drawn by `campus-outbuildings`; bespoke.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.2 to 43.85 m under the outline; the steepest wall (4.28 m) climbs 1.45 m.
-- **Modelled.** Walls top out at 3.85 m (3.85 to 3.85 m), over 100% of the outline. Eave: LiDAR eave height. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.06 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.22 m (3.22 to 3.22 m), over 100% of the outline. Eave: set inside the bespoke module. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.05 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[309].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).

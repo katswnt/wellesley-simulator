@@ -30,6 +30,7 @@ import {addPendletonWest} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
 import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
+import {addOutbuilding} from './campus-outbuildings.js';
 import * as T from './vendor/three.module.min.js';
 import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround, seatedSill } from './landscape-kit.js';
 import { makeTower } from './tower.js';
@@ -223,6 +224,8 @@ export function buildCampus(scene,geo,hAt) {
     if(addClappLibrary(scene,b,hAt,{trim,roofs}))continue;
     if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors},scene))continue;
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
+    // Three photographed timber outbuildings (footprints 288, 308 and 309) have their own module.
+    if(addOutbuilding(index,b,hAt,{modernWall,trim,roofs,plainWindows,doors}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     // Pendleton West is drawn with its footprint so the register owns its curtain wall.
     if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
