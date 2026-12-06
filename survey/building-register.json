@@ -14025,9 +14025,9 @@
       "groundMax":44.13,
       "rise":0.56,
       "wallTop":53.7,
-      "panes":45,
-      "windowRows":3,
-      "rowSills":[44.86,47.98,51.1],
+      "panes":52,
+      "windowRows":4,
+      "rowSills":[44.86,47.98,51.1,54.21],
       "buriedSills":0
      },
      {
@@ -14282,12 +14282,12 @@
    "modelled":{
     "drawnBy":["residence-exteriors","stone-davis-exterior","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":53.37,"aboveGround":8.88,"low":50.3,"high":54.02,"coverage":1},
+    "wallTop":{"median":53.37,"aboveGround":8.88,"low":50.3,"high":54.1,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":53.6},
     "windowRows":6,
     "lowestSill":44.56,
     "sillNearestGround":{"level":45.13,"aboveGround":0.09},
-    "panes":469,
+    "panes":476,
     "buriedSills":0,
     "headsAboveWall":0
    },
