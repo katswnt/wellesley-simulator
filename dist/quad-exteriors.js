@@ -426,7 +426,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const [wingFace,length]=along(...endWall);
     wingFace.rect(bricks,0,length,base,arcadeCeiling,brick);
     // The 1916–19 link spans two named footprints. The seam is internal.
-    const {start,end,n,span}=arcade(front);
+    const {start,end,n,span,first}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=arcadeBackingDepth;
     const galleryEave=58.0,ridgeDepth=-7.55,ridgeHeight=63.1;
     const depthAtHeight=y=>back+(ridgeDepth-back)*(y-galleryEave)/(ridgeHeight-galleryEave);
@@ -447,6 +447,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const {center:gate,half:gateHalf,passageCenter,passageHalf}=arcadeGate;
     const openingLeft=passageCenter-passageHalf,openingRight=passageCenter+passageHalf;
     const porch=quadCornerPorches[front>0?0:1],left=porch.station-.88,right=porch.station+.88;
+    // The leaded window bank stands behind the next arch along from the porch.
+    const bank=porch.station+(front>0?span:-span);
     for(const [l,r] of [[start,left],[right,end]]){
       f.rect(bricks,l,r,backY,ceiling,brick,back);
       f.rect(trim,l,r,lo+.67,lo+.80,'#ab9d87',back+.018);
@@ -465,7 +467,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       centralGate();
     }
     for(let i=0;i<n;i++){
-      const edge=start+i*span,t=edge+span/2,r=span*.395;
+      const edge=first+i*span,t=edge+span/2,r=span*.395;
       const inside=.12-arcadePierDepth,corner=front>0?i===0:i===n-1;
       for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
         if(corner){
@@ -500,17 +502,19 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         for(const d of [.12,inside])bricks.quad(f.at(l,spring+Math.sin(a)*rise,d),f.at(h,spring+Math.sin(b)*rise,d),
           f.at(h,ceiling,d),f.at(l,ceiling,d),brick);
       }
-      if((passageCenter<edge||passageCenter>=edge+span)&&Math.abs(t-porch.station)>1.55)f.sash(t,lo+1.12,1.48,1.68,back+.066);
+      if((passageCenter<edge||passageCenter>=edge+span)&&Math.abs(t-porch.station)>1.55&&Math.abs(t-bank)>.5)f.sash(t,lo+1.12,1.48,1.68,back+.066);
       const floorPoint=(u,d)=>{
         const [x,z]=arcadePoint(u,d);
         return [x,hAt(x,z)+.025,z];
       };
       const depths=[.12,.12-1.5,arcadeRear-.12+1.5,arcadeRear-.12];
+      const l0=front>0&&i===0?start:edge,r0=front<0&&i===n-1?end:edge+span;
       for(let j=1;j<depths.length;j++){
         const d0=depths[j-1],d1=depths[j];
-        trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a5786a');
+        trim.quad(floorPoint(l0,d0),floorPoint(r0,d0),floorPoint(r0,d1),floorPoint(l0,d1),'#a5786a');
       }
-      const wl=front>0?edge:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):edge+span;
+      // The end bays carry the floor and upper wall on into the wing's corner.
+      const wl=front>0?l0:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):r0;
       if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,galleryEave,brick,back);
     }
     // Stations are counted out from the tower's side walls on each elevation.
@@ -607,13 +611,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       trim.quad(f.at(rail-.025,baseY+.97,-2.7),f.at(rail+.025,baseY+.97,-2.7),
         f.at(rail+.025,threshold+.83,-4.25),f.at(rail-.025,threshold+.83,-4.25),'#343b39');
       // The ground-level window bank has narrow leaded panes and stone edging.
-      const window=front>0?t+2.0:t-2.0;
+      const window=bank;
       f.sash(window,baseY+.75,1.70,1.83,back+.07);
       for(let k=-2;k<=2;k++)f.rect(trim,window+k*.28-.012,window+k*.28+.012,baseY+.83,baseY+2.50,'#87908a',back+.09);
       for(let y=baseY+1.10;y<baseY+2.47;y+=.27)f.rect(trim,window-.75,window+.75,y,y+.018,'#87908a',back+.091);
       // Narrow mortar joints suggest the square brick paving without painting
       // across the stair or the rest of the arcade.
-      const {start:bayStart,n:bayCount,span:baySpan}=arcade(front),bay=front>0?bayStart:bayStart+(bayCount-1)*baySpan;
+      const {first:bayStart,n:bayCount,span:baySpan}=arcade(front),bay=front>0?bayStart:bayStart+(bayCount-1)*baySpan;
       const pavement=(u,d)=>{const [x,z]=cornerPoint(u,d);return f.at(u,hAt(x,z)+.033,d);};
       for(let u=bay+.1;u<bay+baySpan;u+=.48)for(let d=-3.7;d<0;d+=.48){
         if(Math.abs(u-t)<1.0&&d< -2.4)continue;
@@ -623,7 +627,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       }
       // Boarded soffit, transverse beams, and pendant lanterns are confined to
       // the corner bay rather than duplicating the longer through gallery.
-      const {start,n,span}=arcade(front),edge=front>0?start:start+(n-1)*span;
+      const {first,n,span}=arcade(front),edge=front>0?first:first+(n-1)*span;
       for(let u=edge+.08;u<edge+span;u+=.24)
         trim.quad(f.at(u,ceiling-.025,.05),f.at(u+.025,ceiling-.025,.05),f.at(u+.025,ceiling-.025,back),f.at(u,ceiling-.025,back),'#8e8575');
       for(const u of [edge+1.3,edge+span-1.3]){

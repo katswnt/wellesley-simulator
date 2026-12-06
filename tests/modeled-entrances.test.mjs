@@ -3,7 +3,7 @@ import test from 'node:test';
 import {geo} from '../dist/map-data.js';
 import {pendletonChemistryArch} from '../dist/pendleton-site.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
-import {cornerEntrances,cornerPoint} from '../dist/quad-corner-porches.js';
+import {cornerEntrances,cornerPoint,quadCornerPorches} from '../dist/quad-corner-porches.js';
 import {currentBuildingFootprint,kaoLobby,kaoUpperEntrance} from '../dist/kao-site.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
 import {pomeroyWingWalk,shaferQuadWalk} from '../dist/quad-plan.js';
@@ -162,7 +162,7 @@ test('Pomeroy’s plan-based side door and Cazenove’s covered entry keep separ
     const hall=roomBuildingById.get(id),portal=nearestPortal(...hall.arrival);
     assert.equal(portal.building.id,id);
     assert.ok(crossesThreshold(portal,along(portal,1.6),along(portal,1.2)));
-    const [x,z]=hall.door,doorway=id==='pomeroy-hall'?[x-.58,z]:cornerPoint(-209.15,-4.4);
+    const [x,z]=hall.door,doorway=id==='pomeroy-hall'?[x-.58,z]:cornerPoint(quadCornerPorches[0].station,-4.4);
     const route=id==='pomeroy-hall'?[...pomeroyWingWalk.points.slice(0,-1),doorway]:[hall.arrival,doorway];
     assert.ok(campusWalk(route).open);
     assert.ok(campusWalk([...route].reverse()).open);
@@ -175,7 +175,7 @@ test('Pomeroy’s plan-based side door and Cazenove’s covered entry keep separ
 
 test('both south-facing Quad corner porches reach their recessed leaves',()=>{
   for(const p of cornerEntrances){
-    const station=p.buildingId==='cazenove-hall'?-209.15:-160.70;
+    const station=quadCornerPorches.find(q=>q.buildingId===p.buildingId).station;
     const route=[cornerPoint(station,1.5),cornerPoint(station,-1.5),cornerPoint(station,-4.4)];
     for(const points of [route,[...route].reverse()]){
       const result=campusWalk(points);assert.ok(result.open,JSON.stringify(result));assert.ok(result.rise<.18);

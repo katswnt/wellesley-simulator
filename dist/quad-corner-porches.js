@@ -1,8 +1,10 @@
 // South-facing corner entries from the owner's July 2017 Street View images.
-// Positions and the depth of the recess are estimates within the mapped link.
+// Positions and the depth of the recess are estimates within the mapped link;
+// each stands behind the corner arch, at the centre of the end bay of the eight
+// (see arcade() in quad-plan.js).
 export const quadCornerPorches=[
-  {buildingId:'cazenove-hall',station:-209.15},
-  {buildingId:'pomeroy-hall',station:-160.70}
+  {buildingId:'cazenove-hall',station:-208.79},
+  {buildingId:'pomeroy-hall',station:-159.43}
 ];
 const outer=t=>-279.6+(t+185.7)*-.019;
 export const cornerPoint=(t,d)=>[t+.019*d,outer(t)+d];

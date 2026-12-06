@@ -55,9 +55,14 @@ export function plan(building){
   const end=north?z1:Math.max(Math.max(...gables)+3.55,door+2),jamb=[tx+front*cant,tz-flat];
   return {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone:(x,z)=>x>w&&x<e&&z>n&&z<s};
 }
+// The link's lawn front runs from start to end on each hall's side of the seam.
+// The MHC area form (p.4) counts eight arched bays each side of the tower: the
+// sixteen bays share one width between the two wings' court faces, and each
+// hall draws its eight from first.
 export function arcade(front){
-  const start=front>0?-212.38:-185.70,end=front>0?-185.70:-157.37;
-  return {start,end,n:4,span:(end-start)/4};
+  const start=front>0?-212.38:-185.70,end=front>0?-185.70:-157.37,n=8;
+  const west=courtFaceX(pavilions['Cazenove Hall']),east=courtFaceX(pavilions['Pomeroy Hall']),span=(east-west)/(2*n);
+  return {start,end,n,span,first:front>0?west:west+n*span};
 }
 // Mapped corners p, turret centres c (north-west, north-east, south-east,
 // south-west), facade plane f, a point on a mapped edge at a given x, and
@@ -105,9 +110,9 @@ export const arcadeBackings=[1,-1].flatMap(front=>{
 });
 export const arcadePiers=[];
 for(const front of [1,-1]){
-  const {start,n,span}=arcade(front);
+  const {first,n,span}=arcade(front);
   for(let i=0;i<n;i++){
-    const edge=start+i*span,pier=span*.105,hall=front>0?'Cazenove Hall':'Pomeroy Hall';
+    const edge=first+i*span,pier=span*.105,hall=front>0?'Cazenove Hall':'Pomeroy Hall';
     const corner=front>0?i===0:i===n-1;
     for(const [l,r] of [[edge,edge+pier],[edge+span-pier,edge+span]]){
       const poly=corner?Array.from({length:12},(_,k)=>{const a=k*Math.PI/6;return arcadePoint((l+r)/2+.30*Math.cos(a),-.27+.30*Math.sin(a));}):rectangle(l,r,.12,.12-arcadePierDepth);
