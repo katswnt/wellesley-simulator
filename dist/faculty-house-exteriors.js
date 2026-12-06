@@ -102,6 +102,13 @@ function horton(f,i,y,top){
       gable(f,x,1.72,eave+1.20,.62,-.50,-2.4,'#d8d2c4',surround);
     }
     for(const x of [3.6,10.4])shrub(f,x,.9,y-.15,1.0,.75,Math.round(x*7));
+    // The wing's one chimney (August 2023 Street View and the satellite): a
+    // plain brick stack just south-east of the ridge, behind the south-west
+    // dormer, about a metre clear of the 55 m ridge under a pale cap and a
+    // round rain cap.
+    f.box(3.5,4.5,53.0,56.0,-5.25,-4.55,brick);
+    f.box(3.42,4.58,56.0,56.12,-5.33,-4.47,'#bdb6a8');
+    f.box(3.88,4.12,56.12,56.32,-5.02,-4.78,'#8f9496');
   }
   if(i===12){
     const t=f.len*.46;

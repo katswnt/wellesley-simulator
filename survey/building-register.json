@@ -9532,6 +9532,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45",
       "label":"Washington Street Street View",
       "at":"EXTERIOR-NOTES.md:980"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=128&pitch=10&fov=35",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:1014"
      }
     ]
    },
