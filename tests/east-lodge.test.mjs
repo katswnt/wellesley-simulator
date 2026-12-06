@@ -22,5 +22,5 @@ test('East Lodge roof, porch and gateway keep the mapped entrance walk open',()=
   assert.equal(walk.canTraverse(595.44,241.76),true,'mapped door approach remains open');
   for(const pier of eastLodgeGatewayPiers)assert.equal(walk.canTraverse(pier.x,pier.z),false);
   for(const post of eastLodgePorchPosts)assert.equal(eastLodgeBlocks(post.x,post.z),true);
-  assert.equal(eastLodgeBlocks(605.7,237.6),true,'projecting window bay blocks the walker');
+  assert.equal(eastLodgeBlocks(602.38,241.07),true,'projecting window bay blocks the walker');
 });

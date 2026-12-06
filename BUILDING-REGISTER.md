@@ -37,7 +37,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | no | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.14 | 0 | 0.45 | 1 | yes: 1 Street View link | — |
-| [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 6.22 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Weaver House](#weaver-house) | 3 / 3 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 4 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
@@ -56,6 +55,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | no | — |
 | [French House Carriage House](#french-carriage-house) | — / — | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 2 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
+| [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 1 Street View link | — |
@@ -347,7 +347,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="east-lodge"></a>Footprint 71 (“East Lodge” on the map). Drawn by `east-lodge`; bespoke.
 
 - **Measured.** Eave 5.1 m. Surveyed roof up to 7.8 m, its rim at 5.9 m. Ground 45.84 to 46.12 m under the outline; the steepest wall (6.58 m) climbs 0.28 m.
-- **Modelled.** Walls top out at 6.22 m (6.22 to 8.31 m), over 100% of the outline. Eave: set inside the bespoke module. 14 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.07 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.5 m (3.72 to 6.9 m), over 100% of the outline. Eave: set inside the bespoke module. 20 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.97 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1869, makers Billings, Hammatt, style Second Empire (MHC inventory WEL.438 (“East Lodge”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). storeys 1½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)). built 1869 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.438)).
 - **Assumed.**
   - Setting of the gateway piers on the imported footway. The images establish the gateway but not its modern position. Source: Historic and 2014 images. Code: `dist/east-lodge-site.js`.

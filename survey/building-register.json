@@ -7980,10 +7980,10 @@
       "groundMin":46.02,
       "groundMax":46.1,
       "rise":0.08,
-      "wallTop":52.22,
+      "wallTop":49.72,
       "panes":4,
       "windowRows":2,
-      "rowSills":[47.17,49.87],
+      "rowSills":[47.07,50.17],
       "buriedSills":0
      },
      {
@@ -7993,10 +7993,10 @@
       "groundMin":45.84,
       "groundMax":46.12,
       "rise":0.28,
-      "wallTop":53.79,
+      "wallTop":51.59,
       "panes":2,
       "windowRows":2,
-      "rowSills":[47.17,49.87],
+      "rowSills":[47.07,50.17],
       "buriedSills":0
      },
      {
@@ -8006,10 +8006,10 @@
       "groundMin":45.84,
       "groundMax":46.02,
       "rise":0.18,
-      "wallTop":52.22,
-      "panes":6,
+      "wallTop":51.56,
+      "panes":10,
       "windowRows":2,
-      "rowSills":[47.17,49.87],
+      "rowSills":[47.07,50.14],
       "buriedSills":0
      },
      {
@@ -8019,10 +8019,10 @@
       "groundMin":45.99,
       "groundMax":46.02,
       "rise":0.03,
-      "wallTop":53.79,
-      "panes":2,
-      "windowRows":1,
-      "rowSills":[49.87],
+      "wallTop":51.59,
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[47.07,50.12],
       "buriedSills":0
      }
     ]
@@ -8030,12 +8030,12 @@
    "modelled":{
     "drawnBy":["east-lodge"],
     "path":"bespoke",
-    "wallTop":{"median":52.22,"aboveGround":6.22,"low":52.22,"high":54.31,"coverage":1},
+    "wallTop":{"median":50.5,"aboveGround":4.5,"low":49.72,"high":52.9,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":2,
-    "lowestSill":47.17,
-    "sillNearestGround":{"level":47.17,"aboveGround":1.07},
-    "panes":14,
+    "lowestSill":47.07,
+    "sillNearestGround":{"level":47.07,"aboveGround":0.97},
+    "panes":20,
     "buriedSills":0,
     "headsAboveWall":0
    },
