@@ -163,3 +163,29 @@ test('Davis east sidewalk renders the same connected, grade-following strip used
   assert.ok(Math.abs(surface.groundAt(...stations.at(-1))-land(...stations.at(-1))-roadLift)<.006);
   assert.equal(surface.groundAt(-119.7,-58),null,'does not cover the drive');
 });
+
+// The loading-dock panorama shows the service door on a concrete landing with a
+// pipe rail, reached by steps along the wall. The walker climbs them to the door,
+// and the rail keeps it from stepping off the landing's front or west end.
+test('Davis service landing and steps are drawn where the walker has footing',async()=>{
+  const {davisServiceLanding:L,davisServicePoint:at,davisServiceBase}=await import('../dist/davis-service-landing-site.js');
+  const {sampleGrid}=await import('../dist/swimming.js');
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),walk=campusCollision(ground),base=davisServiceBase(ground);
+  const middle=L.depth/2,stations=[L.foot-.2,...Array.from({length:L.risers-1},(_,k)=>L.foot+(k+.5)*L.run),(L.door[0]+L.door[1])/2];
+  let last=null;
+  for(const t of stations){
+    const [x,z]=at(t,middle),y=walk.hAt(x,z);
+    assert.equal(walk.canTraverse(x,z,y),true,`stands at ${t}`);
+    if(last!==null)assert.ok(y-last>.1&&y-last<.35,'each step is a rise the walker can take');
+    last=y;
+  }
+  assert.ok(Math.abs(last-(base+L.rise*L.risers))<1e-9);
+  for(const [t,d] of [[7.6,L.depth-.06],[L.to-.06,.7]]){
+    const [x,z]=at(t,d);assert.equal(walk.canTraverse(x,z,last),false,'the rail holds');
+    assert.equal(walk.canTraverse(x,z,ground(x,z)),false,'the landing is solid from the drive');
+  }
+  // The door stands on the landing, and the landing top is drawn at its footing.
+  const {walls}=makeMuseum(walk.hAt),pos=walls.trim.pos,[x,z]=at(7.6,middle);let top=0;
+  for(let i=0;i<pos.length;i+=3)if(Math.hypot(pos[i]-x,pos[i+2]-z)<1.2&&Math.abs(pos[i+1]-last)<1e-6)top++;
+  assert.ok(top>=4,'landing top drawn at the walker’s footing');
+});
