@@ -9186,7 +9186,7 @@
       "wallTop":53.2,
       "panes":7,
       "windowRows":3,
-      "rowSills":[45.06,47.79,50.59],
+      "rowSills":[45.15,47.89,50.51],
       "buriedSills":0
      },
      {
@@ -9209,10 +9209,10 @@
       "groundMin":43.03,
       "groundMax":44.41,
       "rise":1.38,
-      "wallTop":48.4,
-      "panes":5,
+      "wallTop":49.87,
+      "panes":12,
       "windowRows":2,
-      "rowSills":[44.66,47.57],
+      "rowSills":[46.12,48.63],
       "buriedSills":0
      },
      {
@@ -9247,12 +9247,12 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":52.02,"aboveGround":7.58,"low":48.71,"high":54.1,"coverage":1},
+    "wallTop":{"median":52.02,"aboveGround":7.58,"low":49.6,"high":54.1,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52},
     "windowRows":3,
     "lowestSill":43.96,
-    "sillNearestGround":{"level":44.66,"aboveGround":0.31},
-    "panes":78,
+    "sillNearestGround":{"level":45.19,"aboveGround":0.55},
+    "panes":85,
     "buriedSills":0,
     "headsAboveWall":0
    },

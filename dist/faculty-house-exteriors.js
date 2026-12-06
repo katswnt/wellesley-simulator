@@ -54,20 +54,46 @@ function hallowell(f,i,y,top){
 function horton(f,i,y,top){
   if(f.len<1.6)return;
   const main=i===14,surround='#ccbea6',head=Math.min(top(.12),top(f.len-.12));
-  if(!main)houseWindows(f,y,top,2.91,surround,1.00);
+  if(!main&&i!==16)houseWindows(f,y,top,2.91,surround,1.00);
   if(head>y+3.50)f.rect(0,f.len,head-.13,head+.015,.065,'#746b5a');
+  // August 2023 Street View from Washington Street. The tall pavilion gable
+  // (edge 14) is plain brick: two windows a storey over a string course and
+  // a triple window in the gable.
   if(main){
-    const t=f.len*.50,w=4.86,lo=y+.22,mid=lo+2.77,hi=lo+5.65,front=.39;
-    f.box(t-w/2,t+w/2,lo,hi,-.05,front,surround);
-    for(const h of [lo+.23,mid+.19]){
-      for(const k of [-1,0,1])sash(f,t+k*1.38,h+.35,.98,1.70,front+.035,surround,2,3);
+    const t=f.len*.50;
+    for(const k of [-1,1]){
+      sash(f,t+k*1.55,y+.72+(k<0?.35:0),1.0,k<0?1.20:1.55,.105,surround,2,3);
+      sash(f,t+k*1.55,y+3.63,1.0,1.55,.105,surround,2,3);
     }
-    f.rect(t-w/2+.12,t+w/2-.12,mid-.43,mid+.13,front+.024,brick);
-    for(const k of [-1,1])f.rect(t+k*1.91-.065,t+k*1.91+.065,lo+.06,hi,front+.033,surround);
-    f.box(t-w*.52,t+w*.52,hi-.11,hi+.09,.02,front+.13,surround);
-    const gableTop=Math.min(top(t)-.36,hi+2.0);
-    if(gableTop>hi+1.05)sash(f,t,hi+.46,1.06,.74,.126,surround,2,2);
+    f.rect(0,f.len,y+3.05,y+3.17,.06,surround);
+    const g=y+6.25;
+    if(top(t)-.40>g+1.15){
+      for(const k of [-.68,0,.68])sash(f,t+k,g,.60,1.15,.11,surround,2,3);
+      f.box(t-1.08,t+1.08,g+1.20,g+1.32,.02,.15,surround);
+    }
     for(const k of [-1,1])shrub(f,t+k*2.89,.89,y-.18,1.33,.82,Math.round(20+k));
+  }
+  // Edge 16, the set-back wing on the road (t runs south-west to north-east):
+  // a small front gable at its south-west end, the round-arched entrance,
+  // two rows tucked under the low eave and two gabled dormers on the slope.
+  if(i===16){
+    const floor=44.62,low=45.0,high=46.75,eave=head;
+    for(const x of [1.05,2.45])sash(f,x,high,.78,1.30,.105,surround,2,3);
+    sash(f,1.75,low,1.60,1.40,.105,surround,3,3);
+    gable(f,1.75,3.55,eave,2.55,.12,-2.2,brick,'#b8ab96');
+    sash(f,1.75,eave+.42,.66,.78,.16,surround,2,2);
+    for(const x of [4.9,7.9])sash(f,x,high,1.0,1.30,.105,surround,2,3);
+    sash(f,7.9,low,1.0,1.40,.105,surround,2,3);
+    sash(f,11.4,low+.85,.90,1.10,.105,surround,2,3);
+    const at=f.p(4.9,0),doorFoot=f.hAt(at[0],at[2])+.12;
+    entranceDoor(f,4.9,doorFoot,1.0,2.0,.14,surround,'#5d4636',false);
+    fanlight(f,4.9,doorFoot+2.02,.42,.15,surround);
+    for(const x of [4.9,9.0]){
+      f.box(x-.78,x+.78,eave-.15,eave+1.20,-2.3,-.55,'#6f706b');
+      for(const k of [-.3,.3])sash(f,x+k,eave+.18,.50,.78,-.53,surround,2,2);
+      gable(f,x,1.72,eave+1.20,.62,-.50,-2.4,'#d8d2c4',surround);
+    }
+    for(const x of [3.6,10.4])shrub(f,x,.9,y-.15,1.0,.75,Math.round(x*7));
   }
   if(i===12){
     const t=f.len*.46;
