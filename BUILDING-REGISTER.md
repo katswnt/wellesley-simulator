@@ -163,7 +163,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="campus-center"></a>Footprint 43 (“Lulu Chow Wang Campus Center” on the map). Drawn by `wang-campus-center`; bespoke.
 
 - **Measured.** Eave 15 m. Surveyed roof up to 27.48 m, its rim at 15.58 m. Ground 33.28 to 40.34 m under the outline; the steepest wall (24 m) climbs 6 m.
-- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 306 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 268 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projecting bays and eave: their depths and the side-wall junctions under the south prow. Only one side is photographed square-on; the survey cannot see under the projections. Source: Architects’ photographs and plans. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).

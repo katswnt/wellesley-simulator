@@ -5121,9 +5121,9 @@
       "groundMax":38.58,
       "rise":1.9,
       "wallTop":55.6,
-      "panes":33,
-      "windowRows":4,
-      "rowSills":[40.41,43.21,46.5,50.33],
+      "panes":21,
+      "windowRows":3,
+      "rowSills":[40.41,43.75,46.06],
       "buriedSills":0
      },
      {
@@ -5134,9 +5134,9 @@
       "groundMax":38.49,
       "rise":0.13,
       "wallTop":49.94,
-      "panes":13,
-      "windowRows":3,
-      "rowSills":[40.43,43.21,46.65],
+      "panes":11,
+      "windowRows":2,
+      "rowSills":[40.43,43.75],
       "buriedSills":0
      },
      {
@@ -5147,9 +5147,9 @@
       "groundMax":38.46,
       "rise":0.11,
       "wallTop":49.94,
-      "panes":14,
+      "panes":12,
       "windowRows":3,
-      "rowSills":[40.43,43.21,46.65],
+      "rowSills":[40.43,43.21,47],
       "buriedSills":0
      },
      {
@@ -5160,9 +5160,9 @@
       "groundMax":38.5,
       "rise":0.08,
       "wallTop":55.4,
-      "panes":13,
-      "windowRows":4,
-      "rowSills":[40.43,43.21,46.65,50.33],
+      "panes":5,
+      "windowRows":2,
+      "rowSills":[40.43,44.65],
       "buriedSills":0
      },
      {
@@ -5173,9 +5173,9 @@
       "groundMax":38.54,
       "rise":0.12,
       "wallTop":55.94,
-      "panes":4,
-      "windowRows":3,
-      "rowSills":[40.43,43.21,46.65],
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[40.43,46.75],
       "buriedSills":0
      },
      {
@@ -5186,9 +5186,9 @@
       "groundMax":38.8,
       "rise":0.26,
       "wallTop":56.3,
-      "panes":22,
-      "windowRows":4,
-      "rowSills":[40.43,43.21,46.65,50.33],
+      "panes":14,
+      "windowRows":3,
+      "rowSills":[40.43,45,47.05],
       "buriedSills":0
      },
      {
@@ -5199,9 +5199,9 @@
       "groundMax":38.57,
       "rise":0.08,
       "wallTop":56.9,
-      "panes":10,
-      "windowRows":3,
-      "rowSills":[40.43,43.21,46.65],
+      "panes":5,
+      "windowRows":2,
+      "rowSills":[40.43,47],
       "buriedSills":0
      },
      {
@@ -5227,7 +5227,7 @@
     "windowRows":4,
     "lowestSill":40.28,
     "sillNearestGround":{"level":40.39,"aboveGround":0.13},
-    "panes":306,
+    "panes":268,
     "buriedSills":0,
     "headsAboveWall":0
    },

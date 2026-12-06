@@ -175,16 +175,19 @@ test('3D movement clears the ramp and recessed south front in both directions',(
   }
 });
 
-test('west glazing angles out on both occupied levels',()=>{
+// The August 2020 west lawn panorama shows brick boxes with separate openings on this
+// face, not angled glass bays: flat brick on both levels, a dark recess under the ribbon.
+test('the west front is brick with punched openings on both occupied levels',()=>{
   const edge=wangEdge(22),cast=drawnWang();
   const depth=(fraction,height)=>{
     const [x,z]=edge.at(fraction*edge.l,4);
     return 4-cast(x,height,z,-edge.nx,-edge.nz,8);
   };
-  for(const h of [44.7,48.2]){
-    assert.ok(depth(.72,h)>.90);
-    assert.ok(depth(.72,h)-depth(.26,h)>.8);
-  }
+  // depth is measured outward from the outline: the brick sits just behind it.
+  assert.ok(Math.abs(depth(.85,44.2)+.19)<.08,'lower box brick');
+  assert.ok(Math.abs(depth(.25,44.2)+.74)<.08,'dark recess under the ribbon');
+  assert.ok(Math.abs(depth(.85,48.2)+.04)<.08,'upper box brick');
+  assert.ok(depth(.25,48.2)<-.15,'the tall upper window is set into the brick');
 });
 
 test('the signed north bridge admits a walk both ways and the recessed leaves stop it',()=>{
