@@ -16,7 +16,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
   const {centers,deck,cap,front,north}=model;
-  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',brick=beebe?'#995e52':'#996e5c';
+  const beebe=building.name==='Beebe Hall',shafer=building.name==='Shafer Hall',pomeroy=building.name==='Pomeroy Hall',cazenove=building.name==='Cazenove Hall',brick=beebe?'#995e52':'#996e5c';
   const masonry={bricks,trim,plainWindows};
   const {courtX,facadeX,px,pz,z0,z1,end,jamb,onCourt,inZone}=plan(building);
   const base=lowestGround(building.poly,hAt)-.38;
@@ -43,6 +43,17 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     // the court side's eave and pitch up to the surveyed flat at 63 m.
     if(beebe&&x>-231.6&&x<-224.5&&z<-207.55&&z>-243.8&&!(x>-226.5&&z>-209.6))
       v[i+1]=Math.min(63,courtEave+courtPitch*(x+231))*10;
+    // Pomeroy's east wing face, from the 2017 panorama on the service drive: the
+    // same eave as the court with slate pitching up behind gables and dormers.
+    // The flat returns at 62–63 m along this edge come down; the low hips
+    // surveyed over the south end stay.
+    if(pomeroy&&x>-149&&z>-293.4&&z<-257.3)
+      v[i+1]=Math.min(v[i+1],Math.min(63,courtEave+courtPitch*(-143.3-x))*10);
+    // Cazenove's outer wing face, from the 2017 panorama on the west drive: three
+    // storeys under the court eave, gables and dormers on the slate. The returns
+    // along this edge mix tree crowns (to 66 m) with low hits (55 m).
+    if(cazenove&&x<-219.5&&z>-289&&z<-254)
+      v[i+1]=Math.min(63,courtEave+courtPitch*Math.max(0,x+225.9+.8*(-254.3-z)/35.6))*10;
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
@@ -164,6 +175,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       beebeWing(g,length,base,head,masonry);continue;
     }
     if(beebe&&x< -229&&z< -208){beebeWest(f,l);continue;}
+    if(pomeroy&&Math.abs(x+143.35)<.6&&z>-294&&z<-258){pomeroyEast(f,l);continue;}
+    if(cazenove&&Math.abs(x+226.3)<.6&&z>-290&&z<-254){cazenoveWest(f,l);continue;}
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
@@ -274,7 +287,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   // Paired fourth-storey sash rise through the eave. Beebe and Shafer
   // have shaped shoulders, as do the residential wings at the north.
   // The arcade facing the lawn has straight gables instead.
-  function shapedGable(g,t,{half=2.35,pair=.91,width=1.13,height=1.74,floors=[0,1,2,3]}={}){
+  function shapedGable(g,t,{half=2.35,pair=.91,width=1.13,height=1.74,floors=[0,1,2,3],depth=.12}={}){
     const shoulder=roofSill+1.84,peak=shoulder+(north?1.35:1.5),s=half/2.35;
     const profile=[
       [-2.35,shoulder-.32],[-1.78,shoulder],[-1.52,shoulder+.32],
@@ -296,7 +309,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       bricks.tri(g.at(edge,courtEave,0),g.at(edge,sideTop,0),g.at(edge,sideTop,sideDepth),brick);
       roofs.quad(g.at(edge,sideTop,-.10),g.at(t,ridge,-.10),
         g.at(t,ridge,ridgeDepth),g.at(edge,sideTop,sideDepth),slate);
-      for(const floor of floors)g.sash(t+side*pair,grade+.65+floor*floorStep,width,height,.12);
+      for(const floor of floors)g.sash(t+side*pair,grade+.65+floor*floorStep,width,height,depth);
     }
   }
   // A small hipped dormer stands on the slate with one sash under its hip.
@@ -339,6 +352,39 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
     hippedDormer(f,20.0);
   }
+  // Pomeroy's east wing face, counted in the July 2017 panorama from the
+  // service drive. Stations run south from the north pavilion, in metres. An
+  // entrance bay with an arched ground-floor opening and a dormer, then shaped
+  // gables with paired sash on every floor about 7 m apart, with a dormer on the
+  // slate between each pair of gables. A pine hides 16–26 m; the gable and
+  // dormers there follow the rhythm on either side. The south end is plain
+  // brick under a dormer.
+  function pomeroyEast(f,l){
+    const level=k=>grade+.65+k*floorStep;
+    f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
+    const door=1.8;
+    f.sash(door,level(0),1.3,1.95,.09);
+    for(const k of [1,2])f.sash(door,level(k),.95,1.65,.09);
+    for(const t of [6.0,13.2,20.4,27.6])shapedGable(f,t,{half:2.0,pair:.8,width:.95,height:1.65,depth:.09});
+    for(const t of [door,9.8,16.8,24.0,32.1])hippedDormer(f,t,t===door?1.0:.78);
+  }
+  // Cazenove's west wing face, counted in the July 2017 panorama from the west
+  // drive. Stations run south from the north pavilion, in metres; the outline
+  // runs the other way. Single sash in three storeys and a dormer behind trees,
+  // two narrow shaped gables with pairs, a dormer over plain brick, and at the
+  // south end a third gable with single sash beside another dormer.
+  function cazenoveWest(f,l){
+    const level=k=>grade+.65+k*floorStep,at=t=>l-t;
+    f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
+    for(const t of [5.0,8.2,11.6,15.0])for(const k of [0,1,2])f.sash(at(t),level(k),.95,1.65,.09);
+    f.sash(at(10.1),level(0),.95,1.65,.09);
+    shapedGable(f,at(19.2),{half:1.2,pair:.5,width:.78,height:1.65,depth:.09});
+    shapedGable(f,at(23.2),{half:1.3,pair:.6,width:.85,height:1.65,depth:.09});
+    shapedGable(f,at(30.8),{half:1.0,floors:[],depth:.09});
+    for(const k of [0,1,2,3])f.sash(at(30.8),level(k),.85,1.65,.09);
+    for(const k of [0,1,2])f.sash(at(34.4),level(k),.95,1.65,.09);
+    for(const t of [13.3,25.8,33.0])hippedDormer(f,at(t));
+  }
   if(!north){
     // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey
     // sash over the door's framed window, a hipped dormer above it, and one
@@ -360,7 +406,40 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
   }
   if(beebe)addBeebeCourtBay(along,masonry,hAt);
-  if(shafer)addShaferCourtBay(along,masonry,hAt);
+  if(shafer){
+    addShaferCourtBay(along,masonry,hAt);
+    shaferNorthDoor(-246.1);
+    // Two basement lights under the first gable's pair, just over the lawn.
+    for(const u of [-.91,.91])main.sash(model.gables[0]+u,48.78,.72,.34,.09);
+  }
+  // The College photograph shows a side door at the north end of Shafer's court
+  // face, a few steps up under a flared copper canopy on brackets. The steps
+  // and landing are drawn only: they rise less than half a metre.
+  function shaferNorthDoor(t){
+    const sill=49.3,[gx,,gz]=main.at(t,0,1.2),ground=hAt(gx,gz),copperDark='#6f9284';
+    main.rect(trim,t-.72,t+.72,sill,sill+2.42,sand,.03);
+    main.rect(trim,t-.52,t+.52,sill,sill+2.18,'#2f4a3c',.05);
+    main.rect(trim,t-.02,t+.02,sill+.05,sill+2.12,'#22362c',.055);
+    // Landing and two steps out to the walk.
+    const box=(l,r,d0,d1,y0,y1)=>{
+      main.rect(trim,l,r,y0,y1,sand,d1);
+      for(const e of [l,r])trim.quad(main.at(e,y0,d0),main.at(e,y0,d1),main.at(e,y1,d1),main.at(e,y1,d0),sand);
+      trim.quad(main.at(l,y1,d0),main.at(r,y1,d0),main.at(r,y1,d1),main.at(l,y1,d1),'#c9bba0');
+    };
+    const lo=Math.min(ground,sill-.05);
+    box(t-.85,t+.85,0,1.05,lo-.1,sill);
+    for(const [k,d] of [[1,1.35],[2,1.65]])box(t-.85,t+.85,1.05,d,lo-.1,sill-k*(sill-lo)/3);
+    // Copper canopy: a flared hip over a shallow fascia, on two brackets.
+    const y=sill+2.62,top=y+.62,w=1.0,dep=1.15;
+    main.rect(trim,t-w,t+w,y-.16,y,copperDark,dep);
+    for(const e of [-1,1]){
+      trim.quad(main.at(t+e*w,y-.16,0),main.at(t+e*w,y-.16,dep),main.at(t+e*w,y,dep),main.at(t+e*w,y,0),copperDark);
+      bricks.tri(main.at(t+e*(w-.15),y-.16,.02),main.at(t+e*(w-.15),y-.95,.02),main.at(t+e*(w-.15),y-.16,.75),'#5a4c40');
+    }
+    roofs.quad(main.at(t-w-.12,y,dep+.12),main.at(t+w+.12,y,dep+.12),main.at(t+.35,top,.15),main.at(t-.35,top,.15),copper);
+    for(const e of [-1,1])roofs.tri(main.at(t+e*(w+.12),y,dep+.12),main.at(t+e*(w+.12),y,0),main.at(t+e*.35,top,.15),copper);
+    trim.quad(main.at(t-.35,top,.15),main.at(t+.35,top,.15),main.at(t+.35,top,0),main.at(t-.35,top,0),copper);
+  }
   if(building.name==='Pomeroy Hall'){
     // The plan locates the single exit. The leaf and trim are illustrative.
     const [x,z]=pomeroyWingEntrance.door,lo=hAt(x,z);
@@ -380,7 +459,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const [wingFace,length]=along(...endWall);
     wingFace.rect(bricks,0,length,base,arcadeCeiling,brick);
     // The 1916–19 link spans two named footprints. The seam is internal.
-    const {start,end,n,span}=arcade(front);
+    const {start,end,n,span,first}=arcade(front);
     const f=face(0,outer(0),1,slope,-slope,1),lo=49.30,ceiling=53.48,back=arcadeBackingDepth;
     const galleryEave=58.0,ridgeDepth=-7.55,ridgeHeight=63.1;
     const depthAtHeight=y=>back+(ridgeDepth-back)*(y-galleryEave)/(ridgeHeight-galleryEave);
@@ -401,6 +480,8 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const {center:gate,half:gateHalf,passageCenter,passageHalf}=arcadeGate;
     const openingLeft=passageCenter-passageHalf,openingRight=passageCenter+passageHalf;
     const porch=quadCornerPorches[front>0?0:1],left=porch.station-.88,right=porch.station+.88;
+    // The leaded window bank stands behind the next arch along from the porch.
+    const bank=porch.station+(front>0?span:-span);
     for(const [l,r] of [[start,left],[right,end]]){
       f.rect(bricks,l,r,backY,ceiling,brick,back);
       f.rect(trim,l,r,lo+.67,lo+.80,'#ab9d87',back+.018);
@@ -419,7 +500,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       centralGate();
     }
     for(let i=0;i<n;i++){
-      const edge=start+i*span,t=edge+span/2,r=span*.395;
+      const edge=first+i*span,t=edge+span/2,r=span*.395;
       const inside=.12-arcadePierDepth,corner=front>0?i===0:i===n-1;
       for(const [l,h] of [[edge,t-r],[t+r,edge+span]]){
         if(corner){
@@ -454,17 +535,19 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         for(const d of [.12,inside])bricks.quad(f.at(l,spring+Math.sin(a)*rise,d),f.at(h,spring+Math.sin(b)*rise,d),
           f.at(h,ceiling,d),f.at(l,ceiling,d),brick);
       }
-      if((passageCenter<edge||passageCenter>=edge+span)&&Math.abs(t-porch.station)>1.55)f.sash(t,lo+1.12,1.48,1.68,back+.066);
+      if((passageCenter<edge||passageCenter>=edge+span)&&Math.abs(t-porch.station)>1.55&&Math.abs(t-bank)>.5)f.sash(t,lo+1.12,1.48,1.68,back+.066);
       const floorPoint=(u,d)=>{
         const [x,z]=arcadePoint(u,d);
         return [x,hAt(x,z)+.025,z];
       };
       const depths=[.12,.12-1.5,arcadeRear-.12+1.5,arcadeRear-.12];
+      const l0=front>0&&i===0?start:edge,r0=front<0&&i===n-1?end:edge+span;
       for(let j=1;j<depths.length;j++){
         const d0=depths[j-1],d1=depths[j];
-        trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a5786a');
+        trim.quad(floorPoint(l0,d0),floorPoint(r0,d0),floorPoint(r0,d1),floorPoint(l0,d1),'#a5786a');
       }
-      const wl=front>0?edge:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):edge+span;
+      // The end bays carry the floor and upper wall on into the wing's corner.
+      const wl=front>0?l0:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):r0;
       if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,galleryEave,brick,back);
     }
     // Stations are counted out from the tower's side walls on each elevation.
@@ -561,13 +644,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       trim.quad(f.at(rail-.025,baseY+.97,-2.7),f.at(rail+.025,baseY+.97,-2.7),
         f.at(rail+.025,threshold+.83,-4.25),f.at(rail-.025,threshold+.83,-4.25),'#343b39');
       // The ground-level window bank has narrow leaded panes and stone edging.
-      const window=front>0?t+2.0:t-2.0;
+      const window=bank;
       f.sash(window,baseY+.75,1.70,1.83,back+.07);
       for(let k=-2;k<=2;k++)f.rect(trim,window+k*.28-.012,window+k*.28+.012,baseY+.83,baseY+2.50,'#87908a',back+.09);
       for(let y=baseY+1.10;y<baseY+2.47;y+=.27)f.rect(trim,window-.75,window+.75,y,y+.018,'#87908a',back+.091);
       // Narrow mortar joints suggest the square brick paving without painting
       // across the stair or the rest of the arcade.
-      const {start:bayStart,n:bayCount,span:baySpan}=arcade(front),bay=front>0?bayStart:bayStart+(bayCount-1)*baySpan;
+      const {first:bayStart,n:bayCount,span:baySpan}=arcade(front),bay=front>0?bayStart:bayStart+(bayCount-1)*baySpan;
       const pavement=(u,d)=>{const [x,z]=cornerPoint(u,d);return f.at(u,hAt(x,z)+.033,d);};
       for(let u=bay+.1;u<bay+baySpan;u+=.48)for(let d=-3.7;d<0;d+=.48){
         if(Math.abs(u-t)<1.0&&d< -2.4)continue;
@@ -577,7 +660,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       }
       // Boarded soffit, transverse beams, and pendant lanterns are confined to
       // the corner bay rather than duplicating the longer through gallery.
-      const {start,n,span}=arcade(front),edge=front>0?start:start+(n-1)*span;
+      const {first,n,span}=arcade(front),edge=front>0?first:first+(n-1)*span;
       for(let u=edge+.08;u<edge+span;u+=.24)
         trim.quad(f.at(u,ceiling-.025,.05),f.at(u+.025,ceiling-.025,.05),f.at(u+.025,ceiling-.025,back),f.at(u,ceiling-.025,back),'#8e8575');
       for(const u of [edge+1.3,edge+span-1.3]){

@@ -329,7 +329,7 @@ test('the Canvas Quad and Green passages match the 3D ground routes and solid wa
     {name:'Hazard Quad covered gallery',line:[arcadePoint(-209,-2.4),arcadePoint(-161,-2.4)]},
   ];
   for(const front of [1,-1]){
-    const {start,span,n}=arcade(front);
+    const {first:start,span,n}=arcade(front);
     for(let i=0;i<n;i++){
       const center=start+(i+.5)*span;
       routes.push({name:'Hazard Quad lawn arch '+center,line:[arcadePoint(center,2),arcadePoint(center,-2.4)]});
