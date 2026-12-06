@@ -698,6 +698,8 @@ The window recesses, pediment depth, carving and overall dimensions are approxim
 
 **Distribution Center road wall, east end, December 2026.** The College photograph from the main entrance covers only the west 27 m of the road wall. A September 2012 panorama from the road at the east end shows the rest from about 33.6 m to the corner. It has six more of the same tall windows, with obscured upper lights over glazed lower ones between narrow brick piers; the two furthest west are paired. The model had three generic four-pane windows there. It now has the six photographed windows. Neither view sees 27 to 33.6 m, which is left as plain brick. Near the east corner the survey's eave dips to about 4.1 m over the ground, while the panorama shows a level parapet about a metre above the window heads. The windows keep their photographed height, just under that eave. [Street View, September 2012](https://www.google.com/maps/@42.2950635,-71.313969,3a,75y,180h,95t)
 
+**Davis Parking Facility side walls, December 2026.** Two July 2017 panoramas, from the west lawn and the south path, show the west and south walls. They are clad in a dark brown screen of vertical rods, with narrow open bands at three decks and rods standing up past the top edge. The model had the same three decks, but in grey with pale posts and deck edges. The garage walls now take the screen's dark browns; the Campus Police walls keep their tones, because no photograph shows them. The west view also shows a glazed stair tower at the north end of the west wall, taller than the deck. It is not on the mapped outline and is not modelled. [Street View, July 2017](https://www.google.com/maps/@42.2954944,-71.3104916,3a,50y,70h,100t)
+
 ---
 
 ## Summary for the modeller

@@ -473,7 +473,10 @@ function fiskeWing(f,edge,ground,topAt,trim){
   }
 }
 
-function garage(f,trim,ground,top,entry=false){
+// The July 2017 panoramas from the west and south show the parking structure clad in a dark brown
+// screen of vertical rods, with narrow open bands at each deck and no pale posts or edges.
+const garageScreen={wall:'#30251f',edge:'#4e3d35',rail:'#57453c',post:'#45362f',slats:['#5c463d','#644d43']};
+function garage(f,trim,ground,top,entry=false,screen=null){
   const base=ground(...[f.p(f.len/2,0)[0],f.p(f.len/2,0)[2]])-.13;
   if(top<base+2.1)return;
   const rect=(l,r,lo,hi,tone,d)=>{
@@ -503,20 +506,20 @@ function garage(f,trim,ground,top,entry=false){
     f.rect(r-.14,r,base,glassTop-.14,'#776c60',.42);
     return;
   }
-  rect(0,f.len,base,top-.12,'#444849',.08);
+  rect(0,f.len,base,top-.12,screen?screen.wall:'#444849',.08);
   const decks=Math.max(1,Math.round((top-base)/3.05)),height=(top-base)/decks;
   for(let j=0;j<decks;j++){
     const bottom=base+j*height;
-    rect(0,f.len,bottom,bottom+.24,'#9c978a',.18);
-    rect(0,f.len,bottom+.46,bottom+.54,'#757d7b',.20);
-    for(let t=.5;t<f.len;t+=1.35)rect(t-.026,t+.026,bottom+.22,bottom+.82,'#828a87',.23);
-    rect(0,f.len,bottom+.77,bottom+.82,'#9a9e95',.22);
+    rect(0,f.len,bottom,bottom+.24,screen?screen.edge:'#9c978a',.18);
+    rect(0,f.len,bottom+.46,bottom+.54,screen?screen.rail:'#757d7b',.20);
+    for(let t=.5;t<f.len;t+=1.35)rect(t-.026,t+.026,bottom+.22,bottom+.82,screen?screen.rail:'#828a87',.23);
+    rect(0,f.len,bottom+.77,bottom+.82,screen?screen.rail:'#9a9e95',.22);
   }
-  for(let t=.25;t<f.len;t+=5.5)rect(t-.13,t+.13,base,top,'#a19a89',.24);
+  for(let t=.25;t<f.len;t+=5.5)rect(t-.13,t+.13,base,top,screen?screen.post:'#a19a89',.24);
   // The upper screen is weathered metal, with thin horizontal openings.
   const slats=Math.min(8,Math.floor((top-base)*.32/.36));
   for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
-    entry?(j%2?'#63483f':'#705149'):(j%2?'#786a5c':'#706458'),.30);
+    entry?(j%2?'#63483f':'#705149'):screen?screen.slats[j%2]:(j%2?'#786a5c':'#706458'),.30);
 }
 function garagePocket(trim,ground){
   const {start,end,divider,depth,lintel}=garageEntry;
@@ -872,7 +875,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         diamondSash(f,len/2,harambeeDeckBase(ground)+harambeeDeckRise+.19,.62,2.10,'#ebe8da',.09);
         continue;
       }
-      if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face);continue;}
+      if(kind==='garage'||kind==='police'){garage(f,trim,ground,top,kind==='garage'&&i===garageEntry.face,kind==='garage'?garageScreen:null);continue;}
       if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(kind==='alumnae'&&i===9){alumnaeWestWall(f,trim,ground,eaves);continue;}

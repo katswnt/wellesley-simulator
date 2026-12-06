@@ -18,7 +18,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 2 Street View links | eave |
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 2 Street View links | storeys |
-| [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
+| [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | yes: 1 Street View link | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
 | [Weaver House](#weaver-house) | 3 / 4 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | storeys |
 | [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
@@ -316,7 +316,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Recess and louvred roof tower dimensions. Read from two ground photographs. Source: Owner’s view from the drive; College photograph. Code: `dist/campus-public-facades.js`. [Stated](EXTERIOR-NOTES.md#harris-lower-stair-and-davis-garage-approach).
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Street View, July 2017](https://www.google.com/maps/@42.2954944,-71.3104916,3a,50y,70h,100t).
 - **Disagreements.** walls top out 1.6 m over the LiDAR eave (9.52 m against 7.9 m over the ground; they follow the surveyed roof rim).
 
 ## Distribution Center
