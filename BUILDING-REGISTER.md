@@ -17,7 +17,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 2 Street View links | eave |
-| [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 1 Street View link | storeys |
+| [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 2 Street View links | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
 | [Cheever House](#cheever-house) | 3½ / 3 | 9.4 / 8.63 | 0 | 0.33 | 0 | no | year |
@@ -99,12 +99,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="alumnae-hall"></a>Footprint 44 (“Alumnae Hall” on the map). Drawn by `alumnae-north-portico`, `campus-public-facades`, `facade-climbers`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13 m. Surveyed roof up to 21.97 m, its rim at 11.27 m. Ground 37.89 to 43.02 m under the outline; the steepest wall (31.99 m) climbs 3.96 m.
-- **Modelled.** Walls top out at 11.27 m (10.03 to 16.69 m), over 100% of the outline. Eave: surveyed roof rim. 74 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.37 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.27 m (10.03 to 16.69 m), over 100% of the outline. Eave: surveyed roof rim. 72 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.37 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1923, makers Cram, Ralph Adams, style Neo Gothic Revival; Renaissance Revival (MHC inventory WEL.435 (“Alumnae Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.435)). storeys 3 (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.435)). built 1922 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.435)).
 - **Assumed.**
   - Window recesses, pediment depth, carving and overall dimensions of the north portico. Read from photographs. Source: Commons photograph (2014); College photograph. Code: `dist/alumnae-north-portico.js`. [Stated](EXTERIOR-NOTES.md#diana-chapman-walsh-alumnae-hall).
   - Stone dimensions of the north drive wings. Photo estimates. Source: Photographs. Code: `dist/alumnae-north-site.js`.
-- **References.** Local: `_floorplans/alumnae-hall`, `_public-domain/alumnae-hall`, `alumnae-hall` (1 College, 1 Internet Archive, 9 Street View, 2 Wikimedia Commons); comparison sheet `sheets/alumnae-hall.jpg`; 15 source links in the register. Street View: [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90).
+- **References.** Local: `_floorplans/alumnae-hall`, `_public-domain/alumnae-hall`, `alumnae-hall` (1 College, 1 Internet Archive, 9 Street View, 2 Wikimedia Commons); comparison sheet `sheets/alumnae-hall.jpg`; 15 source links in the register. Street View: [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90) · [Street View, July 2017](https://www.google.com/maps/@42.2949902,-71.3101852,3a,40y,190h,100t).
 - **Disagreements.** 4 window rows on the fullest wall; the records allow 3.
 
 ## Bates Hall, Freeman Hall, McAfee Hall

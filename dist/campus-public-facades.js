@@ -702,6 +702,10 @@ function alumnaeHayWall(f,trim,base,top){
 // single balconied door over the middle arch, then blank brick crossed by stone bands up to the
 // rake. The south end is the three-storey wing, one window wide. Stations are read from that one
 // oblique view and may be a metre out; a tree hides the north end of the gable's ground floor.
+// July 2017 panorama from the north drive: the north face of the north-west block has one
+// three-light stone-framed window on the ground floor and, above it, a two-light window and two
+// single lights; the brick over them is blank to the cornice. [station, sill, width, height, lights]
+export const alumnaeNorthWest=[[4.93,1,2.3,2.0,3],[7.36,5,1.3,1.45,2],[4.28,5,.7,1.45,1],[2.52,5,.7,1.45,1]];
 export const alumnaeWest={gable:5.8,arches:[11.45,15.2,18.95],small:7.5,wing:2.9,
   bands:[[0,4.92],[0,12.1],[5.8,15.2]],
   wingSashes:[[1.1,2.0,1.6,2],[5.7,2.0,.78,1],[9.4,1.6,.72,1]]};
@@ -843,6 +847,13 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(kind==='alumnae'&&i===alumnaeNorth.face){addAlumnaeNorthPortico(f,ground,trim,bricks,color,scene);continue;}
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(kind==='alumnae'&&i===9){alumnaeWestWall(f,trim,ground,eaves);continue;}
+      if(kind==='alumnae'&&i===12){
+        for(const [x,lo,w,h,cols] of alumnaeNorthWest){
+          const y=base+lo,sill=seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));
+          if(sill!==null)sash(f,x,sill,w,y+h-sill,pale,.11,cols,3);
+        }
+        continue;
+      }
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
       if(kind==='study'){
         // The July 2017 campus-walk panorama shows tall classroom sash on the main floor, an upper sash
