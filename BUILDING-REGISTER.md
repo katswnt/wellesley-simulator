@@ -405,10 +405,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Global Flora Conservatory
 
-<a id="global-flora"></a>Footprint 76 (“Global Flora Conservatory” on the map). No module can be told from the build: it is drawn before the per-footprint loop or outside `buildCampus`; bespoke.
+<a id="global-flora"></a>Footprint 76 (“Global Flora Conservatory” on the map). Drawn by `global-flora-exterior`, `greenhouse-planting`, `science-exteriors`; bespoke.
 
 - **Measured.** Eave 5.3 m. Surveyed roof up to 11.54 m, its rim at 4.29 m. Ground 42.9 to 47.56 m under the outline; the steepest wall (2.62 m) climbs 3.16 m.
-- **Modelled.** Walls top out at 3.26 m (1.49 to 7.58 m), over 85% of the outline. Eave: set outside the per-footprint loop. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 3.26 m (1.49 to 7.58 m), over 85% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Pitch of the entry roof. Estimated below the far lip in the entry photograph. Source: Architects’ photograph. Code: `dist/global-flora-exterior.js`.
@@ -594,10 +594,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Science Center
 
-<a id="science-center"></a>Footprint 75 (“Science Center” on the map). No module can be told from the build: it is drawn before the per-footprint loop or outside `buildCampus`; bespoke.
+<a id="science-center"></a>Footprint 75 (“Science Center” on the map). Drawn by `science-exteriors`; bespoke.
 
 - **Measured.** Eave 16.9 m. Surveyed roof up to 26.35 m, its rim at 13.15 m. Ground 37.13 to 47.34 m under the outline; the steepest wall (34.89 m) climbs 6.53 m.
-- **Modelled.** Walls top out at 12.46 m (6.83 to 16.5 m), over 99% of the outline. Eave: set outside the per-footprint loop. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 12.46 m (6.83 to 16.5 m), over 99% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projection and top heights of the court bay. The survey anchors only the two ends. Source: 2021 LiDAR; photographs. Code: `dist/science-court-bay.js`.

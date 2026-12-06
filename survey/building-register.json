@@ -66,10 +66,10 @@
     ]
    },
    "modelled":{
-    "drawnBy":[],
+    "drawnBy":["global-flora-exterior","greenhouse-planting","science-exteriors"],
     "path":"bespoke",
     "wallTop":{"median":47.52,"aboveGround":3.26,"low":45.75,"high":51.84,"coverage":0.85},
-    "eave":{"from":"set outside the per-footprint loop","level":null},
+    "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":0,
     "lowestSill":null,
     "sillNearestGround":null,
@@ -3258,10 +3258,10 @@
     ]
    },
    "modelled":{
-    "drawnBy":[],
+    "drawnBy":["science-exteriors"],
     "path":"bespoke",
     "wallTop":{"median":56.31,"aboveGround":12.46,"low":50.68,"high":60.35,"coverage":0.99},
-    "eave":{"from":"set outside the per-footprint loop","level":null},
+    "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":0,
     "lowestSill":null,
     "sillNearestGround":null,
