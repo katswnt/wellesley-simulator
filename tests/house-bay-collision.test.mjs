@@ -5,7 +5,7 @@ import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {campusCollision} from '../dist/world.js';
 import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
-import {cheeverPorch,cheeverPorchPoint} from '../dist/cheever-porch-site.js';
+import {cheeverPorch,cheeverPorchPoint,cheeverPorchBase} from '../dist/cheever-porch-site.js';
 import {westLodgeBay,westLodgePoint} from '../dist/west-lodge-site.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -43,4 +43,19 @@ test('West Lodge north bay window projects 0.7 m and the walker keeps outside it
     if(Math.abs(t-at)<half+.01&&Math.abs(d-depth)<.01)front++;
   }
   assert.ok(front>=4,'the bay front is drawn at its full depth');
+});
+
+// The deck and its steps were drawn on the lawn with no footing: the walker's
+// feet passed through them. They now stand where the walker stands.
+test('Cheever House porch deck and steps are footing at their drawn heights',()=>{
+  const walk=campusCollision(ground),{center,slabTop,steps}=cheeverPorch,base=cheeverPorchBase(ground);
+  const trim=new Batch();
+  createFacultyHouseExteriors(geo,ground,{trim,roofs:new Batch(),bricks:new Batch()})(geo.buildings[16]);
+  const drawnAt=(x,z,y)=>{for(let i=0;i<trim.pos.length;i+=3)if(Math.abs(trim.pos[i+1]-y)<1e-6&&Math.hypot(trim.pos[i]-x,trim.pos[i+2]-z)<4)return true;return false;};
+  for(const [d,lift] of [[1.2,slabTop],[2.67,steps[0][1]],[2.85,steps[1][1]]]){
+    const [x,z]=cheeverPorchPoint(center,d),y=walk.hAt(x,z);
+    assert.ok(Math.abs(y-(base+lift))<1e-9,`footing at ${d} m out`);
+    assert.equal(walk.canTraverse(x,z,y),true);
+    assert.ok(drawnAt(x,z,y),`a surface is drawn at the footing ${d} m out`);
+  }
 });
