@@ -10503,70 +10503,6 @@
    "disagreements":[]
   },
   {
-   "key":"nehoiden-golf-house",
-   "ids":["nehoiden-golf-house"],
-   "footprint":263,
-   "names":["Nehoiden Golf House"],
-   "outline":null,
-   "measured":{
-    "eave":{
-     "aboveGround":5.1,
-     "level":49.45,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":52.5,"rimMedian":47.3},
-    "ground":{"lowest":44.16,"highest":44.57,"meanAtCorners":44.35},
-    "walls":[
-     {"ring":0,"edge":0,"length":10.8,"groundMin":44.33,"groundMax":44.56,"rise":0.23},
-     {"ring":0,"edge":1,"length":10.44,"groundMin":44.16,"groundMax":44.33,"rise":0.17},
-     {"ring":0,"edge":2,"length":10.75,"groundMin":44.16,"groundMax":44.37,"rise":0.21,"wallTop":47.79},
-     {"ring":0,"edge":3,"length":10.36,"groundMin":44.38,"groundMax":44.57,"rise":0.2}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["golf-porch","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":47.79,"aboveGround":3.44,"low":47.79,"high":47.79,"coverage":0.12},
-    "eave":{"from":"surveyed roof rim","level":47.3},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[
-    {
-     "building":"nehoiden-golf-house",
-     "what":"Porch depth and timber dimensions.",
-     "why":"Read from photographs.",
-     "source":"Photographs",
-     "where":"dist/golf-porch.js",
-     "stated":"DATA-SOURCES.md#sixth-fairway-golf-house"
-    },
-    {
-     "building":"nehoiden-golf-house",
-     "what":"Porch recesses.",
-     "why":"Approximate.",
-     "source":"Photographs",
-     "where":"dist/golf-porch-site.js"
-    }
-   ],
-   "references":{
-    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
-    "streetView":[
-     {
-      "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
-      "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:930"
-     }
-    ]
-   },
-   "disagreements":[]
-  },
-  {
    "key":"structure-292",
    "ids":["structure-292"],
    "footprint":292,
@@ -11447,6 +11383,70 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfrl4QADLnc&heading=178&pitch=6",
       "label":"North approach panorama",
       "at":"EXTERIOR-NOTES.md:780"
+     }
+    ]
+   },
+   "disagreements":[]
+  },
+  {
+   "key":"nehoiden-golf-house",
+   "ids":["nehoiden-golf-house"],
+   "footprint":263,
+   "names":["Nehoiden Golf House"],
+   "outline":null,
+   "measured":{
+    "eave":{
+     "aboveGround":5.1,
+     "level":49.45,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":52.5,"rimMedian":47.3},
+    "ground":{"lowest":44.16,"highest":44.57,"meanAtCorners":44.35},
+    "walls":[
+     {"ring":0,"edge":0,"length":10.8,"groundMin":44.33,"groundMax":44.56,"rise":0.23},
+     {"ring":0,"edge":1,"length":10.44,"groundMin":44.16,"groundMax":44.33,"rise":0.17},
+     {"ring":0,"edge":2,"length":10.75,"groundMin":44.16,"groundMax":44.37,"rise":0.21,"wallTop":47.79},
+     {"ring":0,"edge":3,"length":10.36,"groundMin":44.38,"groundMax":44.57,"rise":0.2,"wallTop":47.79}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["golf-porch","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":47.79,"aboveGround":3.44,"low":47.79,"high":47.79,"coverage":0.14},
+    "eave":{"from":"surveyed roof rim","level":47.3},
+    "windowRows":0,
+    "lowestSill":null,
+    "sillNearestGround":null,
+    "panes":0,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[
+    {
+     "building":"nehoiden-golf-house",
+     "what":"Porch depth and timber dimensions.",
+     "why":"Read from photographs.",
+     "source":"Photographs",
+     "where":"dist/golf-porch.js",
+     "stated":"DATA-SOURCES.md#sixth-fairway-golf-house"
+    },
+    {
+     "building":"nehoiden-golf-house",
+     "what":"Porch recesses.",
+     "why":"Approximate.",
+     "source":"Photographs",
+     "where":"dist/golf-porch-site.js"
+    }
+   ],
+   "references":{
+    "collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},
+    "streetView":[
+     {
+      "url":"https://www.google.com/maps/@42.2894428,-71.3004666,3a,90y,128h,93t",
+      "label":"Washington Street, August 2023",
+      "at":"EXTERIOR-NOTES.md:930"
      }
     ]
    },

@@ -16,8 +16,11 @@ export const golfRoof={
 };
 // The below-roof dimensions follow the photograph's proportions. The east
 // corner stays open to the turf through both faces. Recesses are approximate.
-export const golfPorchDepth=2.0,golfCornerStart=10.12;
-export const golfPosts=[.48,4.94,7.20,10.02,13.46],golfPostDepth=.37;
+// West of the first post the photograph shows a flush stone wall with one
+// door, not a porch bay, so the porch starts there.
+export const golfPorchDepth=2.0,golfCornerStart=10.12,golfWallFront=.38;
+export const golfPosts=[4.94,7.20,10.02,13.46],golfPostDepth=.37;
+export const golfWestDoor=[1.9,2.9];
 export const golfEntrance={door:golfPoint(11.75,0),arrival:golfPoint(11.75,-3.2)};
 
 export function golfPorchPassage(x,z,feet=0){
@@ -27,6 +30,6 @@ export function golfPorchPassage(x,z,feet=0){
   if(u>golfCornerStart+.33){
     if(d>golfDepth+.46)return false;
     if(Math.abs(u-golfPosts.at(-1))<.43&&Math.abs(d-golfDepth+.37)<.43)return false;
-  }else if(d>golfPorchDepth-.33)return false;
+  }else if(d>(u<golfPosts[0]?golfWallFront:golfPorchDepth)-.33)return false;
   return !golfPosts.some(post=>Math.abs(u-post)<.43&&Math.abs(d-golfPostDepth)<.43);
 }
