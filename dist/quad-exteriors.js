@@ -36,6 +36,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const x=v[i]/10,z=v[i+2]/10;
     if(Math.abs(x-px)<8.8&&Math.abs(z-pz)<7.9&&v[i+1]>deck*10)v[i+1]=deck*10;
     if(north&&Math.abs(x+183.65)<5.1&&Math.abs(z+288.85)<5.5&&v[i+1]>665)v[i+1]=665;
+    // Beebe's outer (west) wing face: the 2012 service-court panorama shows a
+    // basement and three storeys under an eave level with the third-storey heads,
+    // and slate rising behind shaped gables and dormers. The returns along this
+    // edge mix pine crowns (to 68 m) with low hits (54 m); the roof here takes
+    // the court side's eave and pitch up to the surveyed flat at 63 m.
+    if(beebe&&x>-231.6&&x<-224.5&&z<-207.55&&z>-243.8&&!(x>-226.5&&z>-209.6))
+      v[i+1]=Math.min(63,courtEave+courtPitch*(x+231))*10;
   }
   // The roof edge runs to the facade for the whole length of the wing.
   const court=new Set();
@@ -156,6 +163,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const head=t=>{const [u,,v]=g.at(t,0);return heightAt(u,v,55.6);};
       beebeWing(g,length,base,head,masonry);continue;
     }
+    if(beebe&&x< -229&&z< -208){beebeWest(f,l);continue;}
     const n=Math.max(1,Math.floor(l/4.4));
     for(let j=0;j<n;j++){
       const t=(j+.5)*l/n,[u,,w]=f.at(t,0);
@@ -256,32 +264,78 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   // Paired fourth-storey sash rise through the eave. Beebe and Shafer
   // have shaped shoulders, as do the residential wings at the north.
   // The arcade facing the lawn has straight gables instead.
-  for(const t of model.gables){
-    const shoulder=roofSill+1.84,peak=shoulder+(north?1.35:1.5),half=2.35;
+  function shapedGable(g,t,{half=2.35,pair=.91,width=1.13,height=1.74,floors=[0,1,2,3]}={}){
+    const shoulder=roofSill+1.84,peak=shoulder+(north?1.35:1.5),s=half/2.35;
     const profile=[
-      [-half,shoulder-.32],[-1.78,shoulder],[-1.52,shoulder+.32],
+      [-2.35,shoulder-.32],[-1.78,shoulder],[-1.52,shoulder+.32],
       [-1.10,shoulder+.82],[-.74,shoulder+.82],[-.50,shoulder+1.07],
       [0,peak],[.50,shoulder+1.07],
       [.74,shoulder+.82],[1.10,shoulder+.82],[1.52,shoulder+.32],
-      [1.78,shoulder],[half,shoulder-.32]];
+      [1.78,shoulder],[2.35,shoulder-.32]].map(([u,y])=>[u*s,y]);
     for(let k=1;k<profile.length;k++){
       const [l,y]=profile[k-1],[r,hi]=profile[k];
-      bricks.quad(main.at(t+l,courtEave,.06),main.at(t+r,courtEave,.06),main.at(t+r,hi,.06),main.at(t+l,y,.06),brick,
+      bricks.quad(g.at(t+l,courtEave,.06),g.at(t+r,courtEave,.06),g.at(t+r,hi,.06),g.at(t+l,y,.06),brick,
         [[l/3,courtEave/3],[r/3,courtEave/3],[r/3,hi/3],[l/3,y/3]]);
-      trim.quad(main.at(t+l,y-.12,.12),main.at(t+r,hi-.12,.12),main.at(t+r,hi,-.20),main.at(t+l,y,-.20),sand);
+      trim.quad(g.at(t+l,y-.12,.12),g.at(t+r,hi-.12,.12),g.at(t+r,hi,-.20),g.at(t+l,y,-.20),sand);
     }
     // The gable has two cheeks and a slate saddle meeting the main pitch.
     const sideTop=profile[0][1]-.15,ridge=peak-.26;
     const sideDepth=(courtEave-sideTop)/courtPitch,ridgeDepth=(courtEave-ridge)/courtPitch;
     for(const side of [-1,1]){
       const edge=t+side*half;
-      bricks.tri(main.at(edge,courtEave,0),main.at(edge,sideTop,0),main.at(edge,sideTop,sideDepth),brick);
-      roofs.quad(main.at(edge,sideTop,-.10),main.at(t,ridge,-.10),
-        main.at(t,ridge,ridgeDepth),main.at(edge,sideTop,sideDepth),slate);
-      for(let floor=0;floor<4;floor++)main.sash(t+side*.91,grade+.65+floor*floorStep,1.13,1.74,.12);
+      bricks.tri(g.at(edge,courtEave,0),g.at(edge,sideTop,0),g.at(edge,sideTop,sideDepth),brick);
+      roofs.quad(g.at(edge,sideTop,-.10),g.at(t,ridge,-.10),
+        g.at(t,ridge,ridgeDepth),g.at(edge,sideTop,sideDepth),slate);
+      for(const floor of floors)g.sash(t+side*pair,grade+.65+floor*floorStep,width,height,.12);
     }
   }
+  // A small hipped dormer stands on the slate with one sash under its hip.
+  function hippedDormer(g,t,half=.78){
+    const top=courtEave+1.95,rise=.75,run=.55,depth=d=>-(d-courtEave)/courtPitch;
+    g.rect(bricks,t-half,t+half,courtEave-.05,top,brick,.02);
+    g.rect(trim,t-half-.06,t+half+.06,top-.12,top+.02,sand,.05);
+    const apex=g.at(t,top+rise,-run);
+    roofs.tri(g.at(t-half-.08,top,.08),g.at(t+half+.08,top,.08),apex,slate);
+    for(const side of [-1,1]){
+      const edge=t+side*half;
+      bricks.tri(g.at(edge,courtEave,.02),g.at(edge,top,.02),g.at(edge,top,depth(top)),brick);
+      roofs.quad(g.at(edge+side*.08,top,.08),apex,g.at(t,top+rise,depth(top+rise)),g.at(edge+side*.08,top,depth(top)),slate);
+    }
+    g.sash(t,courtEave+.33,half*1.25,1.38,.06);
+  }
+  for(const t of model.gables)shapedGable(main,t);
+  // Beebe's west wing face, counted in the September 2012 panorama from the
+  // service court: from the turret north, a stair bay with a broad first-floor
+  // light and a dormer, two narrow shaped gables with paired sash, then paired
+  // sash under the slate. Basement openings sit wherever the ground falls away.
+  // Stations run north from the road wing, in metres; those past 26 m are behind a pine.
+  function beebeWest(f,l){
+    const level=k=>grade+.65+k*floorStep,low=level(-1)+.25;
+    f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
+    const t=4.5;
+    for(const u of [-.75,.75])f.sash(t+u,low,.78,1.05,.09);
+    f.sash(t,level(0),2.2,1.95,.09);
+    for(const u of [-.55,0,.55])f.rect(trim,t+u-.035,t+u+.035,level(0),level(0)+1.95,sill,.13);
+    f.rect(trim,t-1.1,t+1.1,level(0)+1.28,level(0)+1.34,sill,.13);
+    for(const k of [1,2])f.sash(t,level(k),.95,1.65,.09);
+    hippedDormer(f,t);
+    for(const g of [8.5,13.2]){
+      shapedGable(f,g,{half:1.45,pair:.5,width:.78,height:1.65});
+      for(const u of [-.5,.5])f.sash(g+u,low,.55,.9,.09);
+    }
+    for(let g=18;g<l-2;g+=3.8){
+      for(const k of [0,1,2])for(const u of [-.5,.5])f.sash(g+u,level(k),.78,1.65,.09);
+      f.sash(g,low,.6,.9,.09);
+    }
+    hippedDormer(f,20.0);
+  }
   if(beebe){
+    // The College's 2017 Quad photograph: a third-storey sash over the door's
+    // framed window, a hipped dormer above it, and one narrow ground-floor
+    // light between the first two gables.
+    main.sash(model.door,grade+.65+2*floorStep,1.0,1.74,.12);
+    hippedDormer(main,model.door);
+    main.sash(-219.2,grade+.9,.6,1.3,.12);
     addBeebeQuadDoor(main,model.door,{bricks,trim,doors});
     addBeebeRoadDoor(trim,plainWindows,hAt);
   }

@@ -24,7 +24,7 @@ const ceilings={
   'cazenove-hall'                           :[0, 46.2,   0,  2, 17,  0,  0.05],
   'shepard-house'                           :[0, 14.9,   0, 57,  0,  0,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2, 11,  0, 15.84],
-  'beebe-hall'                              :[0, 44.7,   0,  0,  9,  0, 17.87],
+  'beebe-hall'                              :[0, 44.7,   0,  0,  0,  0, 17.87],
   'weaver-house'                            :[0,   26,  10, 18,  0,  0,     0],
   'founders-hall+green-hall'                :[2, 25.6,  15, 21,  0,  0,     0],
   'collins-cinema+davis-museum'             :[0, 55.4,   2,  6,  0,  0,     0],

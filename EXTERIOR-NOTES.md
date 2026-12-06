@@ -662,6 +662,8 @@ From Central Street, the March 2022 Google road panorama shows the north facade 
 
 The first reference pass recorded no north coverage. Its nearest panorama was a contributor’s view that faced along the street. Selecting **See more dates → March 2022** at 106 MA-135 revealed Google’s head-on capture. For an obscured facade on a public road, inspect the actual panorama heading and available dates before closing the review.
 
+**Beebe Hall, December 2026 count.** The September 2012 panorama from the service court west of the wing shows the outer face in five levels: basement openings where the ground falls away, three storeys of sash with a stone belt under the second, and a fourth level in two narrow shaped gables and hipped dormers. From the turret north come a stair bay with a broad first-floor light and a dormer, the two gables with paired sash, then paired sash under the slate. The simulator drew one to five rows of single sash under a roof edge that followed pine crowns and low returns (54 to 68 m); the west half of the roof now takes the court eave and pitch up to the surveyed 63 m flat, and the face carries the counted rows, gables and dormers. North of about 26 m a pine hides the face, so the paired rhythm there is carried on, not counted. On the Quad side the College photograph adds a third-storey sash and a hipped dormer over the entrance bay and a narrow ground-floor light between the first two gables. [Service-court panorama, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15) · [College photograph](https://wellesley-college.files.svdcdn.com/production/components/CPA_20171020_ACH_Beebe_0061.jpg)
+
 
 ---
 

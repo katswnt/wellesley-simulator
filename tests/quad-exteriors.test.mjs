@@ -68,7 +68,8 @@ test('Beebe’s copper domes sit on the surveyed octagonal shafts and its road w
     assert.equal(neck.size,8,'faceted copper finial knop');
   }
   assert.ok(plainWindows.pos.some((x,i,p)=>i%3===0&&x< -230&&Math.abs(p[i+1]-46.12)<.001&&Math.abs(p[i+2]+194.44)<.12));
-  assert.ok(trim.pos.length/9<7800,'shared trim including the sculpted entrance remains bounded');
+  // 7800 until the west wing face was counted from the 2012 service-court panorama (about 90 more).
+  assert.ok(trim.pos.length/9<7900,'shared trim including the sculpted entrance remains bounded');
 });
 
 test('the Beebe road stairs and continuous asphalt branch share their drawn footing',()=>{

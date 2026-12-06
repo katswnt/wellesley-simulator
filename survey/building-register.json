@@ -1512,7 +1512,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60",
       "label":"North approach",
-      "at":"EXTERIOR-NOTES.md:726"
+      "at":"EXTERIOR-NOTES.md:728"
      }
     ]
    },
@@ -2836,9 +2836,83 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:712"
+      "at":"EXTERIOR-NOTES.md:714"
      }
     ]
+   },
+   "disagreements":[]
+  },
+  {
+   "key":"collins-cinema+davis-museum",
+   "ids":["collins-cinema","davis-museum"],
+   "footprint":46,
+   "names":["Collins Cinema","Davis Museum"],
+   "outline":"Davis Museum",
+   "measured":{
+    "eave":{
+     "aboveGround":11.1,
+     "level":52.36,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":72.1,"rimMedian":53.1},
+    "ground":{"lowest":39.85,"highest":42.69,"meanAtCorners":41.26},
+    "walls":[
+     {"ring":0,"edge":0,"length":17.9,"groundMin":41.91,"groundMax":42.68,"rise":0.77,"wallTop":53.03},
+     {"ring":0,"edge":1,"length":5.35,"groundMin":42.04,"groundMax":42.6,"rise":0.56,"wallTop":53.03},
+     {"ring":0,"edge":2,"length":5.44,"groundMin":41.87,"groundMax":42,"rise":0.13,"wallTop":46.6},
+     {"ring":0,"edge":3,"length":4.71,"groundMin":41.86,"groundMax":42.42,"rise":0.56,"wallTop":46.6},
+     {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
+     {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
+     {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
+     {"ring":0,"edge":7,"length":39.85,"groundMin":40.03,"groundMax":41.86,"rise":1.82,"wallTop":65.67},
+     {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
+     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
+     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
+     {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
+     {"ring":0,"edge":12,"length":10.57,"groundMin":40.11,"groundMax":40.43,"rise":0.31,"wallTop":53.03},
+     {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
+     {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
+    ]
+   },
+   "modelled":{
+    "drawnBy":["collins-terrace","davis-museum"],
+    "path":"bespoke",
+    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
+    "eave":{"from":"set inside the bespoke module","level":null},
+    "windowRows":0,
+    "lowestSill":null,
+    "sillNearestGround":null,
+    "panes":0,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{},
+   "assumptions":[],
+   "references":{
+    "collection":{
+     "folders":["_floorplans/davis-museum","_public-domain/davis-museum","davis-museum"],
+     "files":{"College":1,"Street View":8,"Wikimedia Commons":2},
+     "comparisonSheet":"sheets/davis-museum.jpg",
+     "sources":[
+      "https://commons.wikimedia.org/wiki/File%3ADavis_Museum_at_Wellesley_College.jpg",
+      "https://commons.wikimedia.org/wiki/File:Davis_Museum_at_Wellesley_College.jpg",
+      "https://rafaelmoneo.com/en/projects/davis-museum-wellesley-college-2/",
+      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_museum.jpg",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=DAy7gzQknXQZrs13Ie2amQ",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=K_hgLiFJUtIF1l3un0mQMw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=aDbWjOmWjcXUI1tPvU_BqA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=kJ730mzP9iJAl8yyR_JyBA",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=nSKvAkDbO2NGeev6wP-kgw",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=sty6fRC7s9xRqvDX9lI2ow",
+      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=zvkwwa3vllqGZhqECUq4YA",
+      "https://www.usmodernist.org/AR/AR-1993-10.pdf#page=43",
+      "https://www.wellesley.edu/ajax/campus-map/drawer/davis-museum",
+      "https://www1.wellesley.edu/davismuseum/about-davis/building",
+      "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
+     ]
+    },
+    "streetView":[]
    },
    "disagreements":[]
   },
@@ -2879,9 +2953,9 @@
       "groundMax":49.07,
       "rise":4.33,
       "wallTop":67.31,
-      "panes":98,
+      "panes":101,
       "windowRows":5,
-      "rowSills":[49.31,52.78,56.01,59.35,63],
+      "rowSills":[49.32,52.78,56,59.28,63],
       "buriedSills":0
      },
      {
@@ -2930,10 +3004,10 @@
       "groundMin":45.39,
       "groundMax":47.93,
       "rise":2.54,
-      "wallTop":54.33,
-      "panes":30,
-      "windowRows":5,
-      "rowSills":[49.37,52.77,56.19,59.61,63.03],
+      "wallTop":57.77,
+      "panes":68,
+      "windowRows":6,
+      "rowSills":[46.4,49.36,52.6,55.85,58.92,62.95],
       "buriedSills":0
      }
     ]
@@ -2941,14 +3015,14 @@
    "modelled":{
     "drawnBy":["beebe-pavilion","beebe-quad-door","quad-court-bays","quad-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":55.68,"aboveGround":9.69,"low":54.3,"high":66.5,"coverage":0.64},
+    "wallTop":{"median":57.67,"aboveGround":11.68,"low":55.07,"high":61.84,"coverage":0.64},
     "eave":{"from":"surveyed roof rim","level":60.9},
     "windowRows":6,
     "lowestSill":46.12,
-    "sillNearestGround":{"level":49.37,"aboveGround":0.51},
-    "panes":202,
+    "sillNearestGround":{"level":46.4,"aboveGround":0.24},
+    "panes":243,
     "buriedSills":0,
-    "headsAboveWall":1
+    "headsAboveWall":0
    },
    "recorded":{
     "beebe-hall":{
@@ -3098,87 +3172,13 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38",
       "label":"March 2022 road panorama",
       "at":"EXTERIOR-NOTES.md:628"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=-gWzJQSGcP_15XGuTAlTkQ&heading=55&pitch=15",
+      "label":"Service-court panorama, September 2012",
+      "at":"EXTERIOR-NOTES.md:665"
      }
     ]
-   },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 3.9 m under the LiDAR eave (9.69 m against 13.6 m over the ground; the surveyed roof rim is at 14.91 m)"
-    }
-   ]
-  },
-  {
-   "key":"collins-cinema+davis-museum",
-   "ids":["collins-cinema","davis-museum"],
-   "footprint":46,
-   "names":["Collins Cinema","Davis Museum"],
-   "outline":"Davis Museum",
-   "measured":{
-    "eave":{
-     "aboveGround":11.1,
-     "level":52.36,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":72.1,"rimMedian":53.1},
-    "ground":{"lowest":39.85,"highest":42.69,"meanAtCorners":41.26},
-    "walls":[
-     {"ring":0,"edge":0,"length":17.9,"groundMin":41.91,"groundMax":42.68,"rise":0.77,"wallTop":53.03},
-     {"ring":0,"edge":1,"length":5.35,"groundMin":42.04,"groundMax":42.6,"rise":0.56,"wallTop":53.03},
-     {"ring":0,"edge":2,"length":5.44,"groundMin":41.87,"groundMax":42,"rise":0.13,"wallTop":46.6},
-     {"ring":0,"edge":3,"length":4.71,"groundMin":41.86,"groundMax":42.42,"rise":0.56,"wallTop":46.6},
-     {"ring":0,"edge":4,"length":12.18,"groundMin":42.33,"groundMax":42.45,"rise":0.13,"wallTop":67.92},
-     {"ring":0,"edge":5,"length":18.88,"groundMin":42.32,"groundMax":42.61,"rise":0.29,"wallTop":53.03},
-     {"ring":0,"edge":6,"length":18.53,"groundMin":41.85,"groundMax":42.53,"rise":0.68,"wallTop":53.03},
-     {"ring":0,"edge":7,"length":39.85,"groundMin":40.03,"groundMax":41.86,"rise":1.82,"wallTop":65.67},
-     {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
-     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
-     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
-     {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
-     {"ring":0,"edge":12,"length":10.57,"groundMin":40.11,"groundMax":40.43,"rise":0.31,"wallTop":53.03},
-     {"ring":0,"edge":13,"length":16.72,"groundMin":40.43,"groundMax":41.04,"rise":0.62,"wallTop":53.03},
-     {"ring":0,"edge":14,"length":16.96,"groundMin":41.05,"groundMax":41.87,"rise":0.82,"wallTop":53.03}
-    ]
-   },
-   "modelled":{
-    "drawnBy":["collins-terrace","davis-museum"],
-    "path":"bespoke",
-    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
-    "eave":{"from":"set inside the bespoke module","level":null},
-    "windowRows":0,
-    "lowestSill":null,
-    "sillNearestGround":null,
-    "panes":0,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{},
-   "assumptions":[],
-   "references":{
-    "collection":{
-     "folders":["_floorplans/davis-museum","_public-domain/davis-museum","davis-museum"],
-     "files":{"College":1,"Street View":8,"Wikimedia Commons":2},
-     "comparisonSheet":"sheets/davis-museum.jpg",
-     "sources":[
-      "https://commons.wikimedia.org/wiki/File%3ADavis_Museum_at_Wellesley_College.jpg",
-      "https://commons.wikimedia.org/wiki/File:Davis_Museum_at_Wellesley_College.jpg",
-      "https://rafaelmoneo.com/en/projects/davis-museum-wellesley-college-2/",
-      "https://wellesley-college.transforms.svdcdn.com/production/campus-map/Davis_museum.jpg",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=DAy7gzQknXQZrs13Ie2amQ",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=K_hgLiFJUtIF1l3un0mQMw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=aDbWjOmWjcXUI1tPvU_BqA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=kJ730mzP9iJAl8yyR_JyBA",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=nSKvAkDbO2NGeev6wP-kgw",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=sty6fRC7s9xRqvDX9lI2ow",
-      "https://www.google.com/maps/@?api=1&map_action=pano&pano_id=zvkwwa3vllqGZhqECUq4YA",
-      "https://www.usmodernist.org/AR/AR-1993-10.pdf#page=43",
-      "https://www.wellesley.edu/ajax/campus-map/drawer/davis-museum",
-      "https://www1.wellesley.edu/davismuseum/about-davis/building",
-      "https://www1.wellesley.edu/sites/default/files/assets/prdavis_rediscoveredfinal_1.pdf"
-     ]
-    },
-    "streetView":[]
    },
    "disagreements":[]
   },
@@ -3985,12 +3985,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=nlfO5XtVYYV4INtP6xUlog&heading=68&pitch=0&fov=90",
       "label":"Ramp from campus",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:732"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=UY_YixuX0GbgGmu3idohDg&heading=178&pitch=0&fov=90",
       "label":"Portico from the drive",
-      "at":"EXTERIOR-NOTES.md:730"
+      "at":"EXTERIOR-NOTES.md:732"
      }
     ]
    },
@@ -8008,12 +8008,12 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=SJHN31w4srXWIiwGAKA0Jg&heading=280&pitch=0&fov=90",
       "label":"Washington Street, August 2023",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:730"
      },
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=wPW0WdgXu9MdYiSjAjdUCQ&heading=85&pitch=0&fov=90",
       "label":"Campus approach, July 2017",
-      "at":"EXTERIOR-NOTES.md:728"
+      "at":"EXTERIOR-NOTES.md:730"
      }
     ]
    },
@@ -8444,7 +8444,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
-      "at":"EXTERIOR-NOTES.md:744"
+      "at":"EXTERIOR-NOTES.md:746"
      }
     ]
    },
@@ -8599,7 +8599,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=l3Bb43OqGJ5UM4ZpSp8fbA&heading=155&pitch=0&fov=62",
       "label":"Drive from Washington Street",
-      "at":"EXTERIOR-NOTES.md:754"
+      "at":"EXTERIOR-NOTES.md:756"
      }
     ]
    },
@@ -9679,7 +9679,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:722"
+      "at":"EXTERIOR-NOTES.md:724"
      }
     ]
    },
@@ -9782,7 +9782,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:734"
+      "at":"EXTERIOR-NOTES.md:736"
      }
     ]
    },
@@ -9894,7 +9894,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:746"
+      "at":"EXTERIOR-NOTES.md:748"
      }
     ]
    },
@@ -10322,7 +10322,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:716"
+      "at":"EXTERIOR-NOTES.md:718"
      }
     ]
    },
@@ -11055,7 +11055,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=xclxRrMEvV3lwyA8iridGw&heading=154&pitch=0&fov=90",
       "label":"Campus walk",
-      "at":"EXTERIOR-NOTES.md:724"
+      "at":"EXTERIOR-NOTES.md:726"
      }
     ]
    },
@@ -11429,7 +11429,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=CIABIhADycKzeiebUWfrl4QADLnc&heading=178&pitch=6",
       "label":"North approach panorama",
-      "at":"EXTERIOR-NOTES.md:748"
+      "at":"EXTERIOR-NOTES.md:750"
      }
     ]
    },
@@ -12685,7 +12685,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=v0esShkPK99zMgjPaJUuHw&heading=117&pitch=20&fov=80",
       "label":"Street View",
-      "at":"EXTERIOR-NOTES.md:714"
+      "at":"EXTERIOR-NOTES.md:716"
      }
     ]
    },
@@ -13872,7 +13872,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90",
       "label":"Dover Road panorama",
-      "at":"EXTERIOR-NOTES.md:734"
+      "at":"EXTERIOR-NOTES.md:736"
      }
     ]
    },
@@ -14328,7 +14328,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_DTxz9i5tTXN2ryZWmmwWA&heading=270&pitch=0&fov=90",
       "label":"July 2017 Street View",
-      "at":"EXTERIOR-NOTES.md:746"
+      "at":"EXTERIOR-NOTES.md:748"
      }
     ]
    },
@@ -14991,7 +14991,7 @@
      {
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DH5xnQeoAktC9T7QMgjscw&heading=300&pitch=0&fov=90",
       "label":"Campus path panorama",
-      "at":"EXTERIOR-NOTES.md:752"
+      "at":"EXTERIOR-NOTES.md:754"
      }
     ]
    },
