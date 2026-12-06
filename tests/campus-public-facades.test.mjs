@@ -112,8 +112,9 @@ test('public architectural studies render each roof’s measured or photograph-g
   }
   // The photo-backed Child Study stair and door add geometry to the prior
   // 18,795-triangle 2 m baseline for these merged studies, as do Schneider's
-  // two-storey south block, its chimney gable and the extra gable on its west wall.
-  assert.ok(totalTriangles<19400,'all 16 studies fit within the merged scenery batches');
+  // two-storey south block, its chimney gable and the extra gable on its west wall, and Fiske's
+  // mansard face over its north projection.
+  assert.ok(totalTriangles<19500,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{
@@ -286,6 +287,7 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   // Both photographs together cover the wall, so no generic window is left on it.
   assert.ok(seen>len);
   assert.equal(drawn.filter(([s,y])=>Math.abs(y-.58)<.001).length,0);
+  assert.match(campusExteriorReviewA.find(r=>r.id==='distribution-center').comparison,/six more of the same windows at the east end/);
 });
 
 test('the service courts connect to their entries and the north plant yard has open sky',()=>{
