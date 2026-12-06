@@ -19,8 +19,8 @@ test('the photographed outbuildings leave the generic path',()=>{
 test('each outbuilding has the photographed openings and a door at its entrance',()=>{
   // 288: the north overhead door's lower-wing window, two high lights on the north-west block,
   // and a square window under a smaller light on the south face. 308: no windows seen.
-  // 309: one sash beside the entrance door.
-  assert.deepEqual(outbuildingFootprints.map(i=>row(i).windows),[5,0,1]);
+  // 309: two sash windows west of the entrance door.
+  assert.deepEqual(outbuildingFootprints.map(i=>row(i).windows),[5,0,2]);
   for(const i of outbuildingFootprints){
     assert.ok(row(i).doors>=1,i+' has a door');
     assert.ok(row(i).doorGap<=.1,i+' door stands on its entrance');

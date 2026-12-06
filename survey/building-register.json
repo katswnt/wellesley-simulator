@@ -15798,7 +15798,7 @@
       "groundMax":43.85,
       "rise":0.31,
       "wallTop":46.23,
-      "panes":1,
+      "panes":2,
       "windowRows":1,
       "rowSills":[44.66],
       "buriedSills":0
@@ -15812,8 +15812,8 @@
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":1,
     "lowestSill":44.66,
-    "sillNearestGround":{"level":44.66,"aboveGround":1.05},
-    "panes":1,
+    "sillNearestGround":{"level":44.66,"aboveGround":0.81},
+    "panes":2,
     "buriedSills":0,
     "headsAboveWall":0
    },

@@ -811,7 +811,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-309"></a>Footprint 309. Drawn by `campus-outbuildings`; bespoke.
 
 - **Measured.** Eave 3.6 m. No surveyed roof. Ground 42.2 to 43.85 m under the outline; the steepest wall (4.28 m) climbs 1.45 m.
-- **Modelled.** Walls top out at 3.22 m (3.22 to 3.22 m), over 100% of the outline. Eave: set inside the bespoke module. 1 panes in 1 rows on the fullest wall; the sill nearest the ground stands 1.05 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.22 m (3.22 to 3.22 m), over 100% of the outline. Eave: set inside the bespoke module. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.81 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[309].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).

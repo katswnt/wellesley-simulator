@@ -58,5 +58,5 @@ export const additionalBuildings=[
   ["structure-305","Observatory Hill · mapped structure 305",305,[482.85,-136.06],[480.96,-128.94],[479.36,-126.17],null,null],
   ["structure-307","West campus · mapped structure 307",307,[-945.61,-159.06],[-945.01,-161.15],[-946.35,-164.05],null,null],
   ["structure-308","Observatory Hill · mapped structure 308",308,[358.72,-72.38],[363.23,-72.19],[364.61,-69.3],null,null],
-  ["structure-309","West campus · mapped structure 309",309,[-885.98,-188.86],[-884.19,-190.45],[-883.02,-193.43],null,null]
+  ["structure-309","West campus · mapped structure 309",309,[-885.98,-188.86],[-882.34,-189.73],[-881.17,-192.71],null,null]
 ];

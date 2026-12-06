@@ -71,11 +71,10 @@ function cabin(b,ground,batches){
     batches.trim.quad([p[0],eave-.16,p[1]],[q[0],eave-.16,q[1]],c,a,'#3e3128');
   }
   // North face toward the path (face 3, measured from its west end): two sash windows with dark
-  // trim and a door near the east end. The model-room door keeps its mapped station, about 2 m
-  // west of the photographed door, which takes the place of the middle window.
+  // trim and a door near the east end, where the model-room entrance is.
   const north=fs[3];
-  sash(north,2.7,.8,floor+.85,floor+2.0,ground,batches);
-  door(north,5.32,.9,2.0,ground,batches);
+  for(const t of [2.7,5.55])sash(north,t,.8,floor+.85,floor+2.0,ground,batches);
+  door(north,7.3,.9,2.0,ground,batches);
   return true;
 }
 

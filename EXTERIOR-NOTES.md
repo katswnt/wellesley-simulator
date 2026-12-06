@@ -947,7 +947,7 @@ Tupelo Lane, which is why OSM-derived path data will never produce it.
 
 **Footprint 308, the garage.** It is a long garage under a steep gable among the trees east of the Botanic Gardens (July 2017). The gable end facing the drive has a wide open bay, the wider west end has a lean-to, the boards stand on a low concrete base, and no windows show. [Garage drive panorama](https://www.google.com/maps/@42.2938311,-71.3010203,3a,100y,276h,95t)
 
-**Footprint 309, the cabin.** It is a one-storey cabin under a low hipped roof of dark shingles above the softball field (September 2012). Where the ground falls away to the south a concrete foundation shows. Its north face has a door near the east end and two sash windows. Its model-room door is mapped about 2 m west of that door, so the drawn door stays on the entrance and takes the place of the middle window. [Cabin path panorama](https://www.google.com/maps/@42.294954,-71.3162368,3a,90y,180h,90t)
+**Footprint 309, the cabin.** It is a one-storey cabin under a low hipped roof of dark shingles above the softball field (September 2012). Where the ground falls away to the south a concrete foundation shows. Its north face has a door near the east end and two sash windows. The model-room entrance has been moved east to the photographed door, so the door is drawn there and both windows are back. [Cabin path panorama](https://www.google.com/maps/@42.294954,-71.3162368,3a,90y,180h,90t)
 
 ## December 6 facade counts: public buildings
 
