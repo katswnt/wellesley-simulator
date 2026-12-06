@@ -57,7 +57,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [French House Carriage House](#french-carriage-house) | — / — | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 2 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 2 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
-| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 1 Street View link | — |
+| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
@@ -263,7 +263,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Tower Court: Widths and vertical clearances of the passages through the range. The mapped ways fix only the passage axes. Source: OpenStreetMap ways (axes only). Code: `dist/tower-court-passages.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
   - Tower Court: Individual recess depths and repeated window spacing. Photographs show the pattern but do not measure it. Source: 2023 restoration photographs. Code: `dist/tower-court.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
   - Tower Court: Details and dimensions of the courtyard crown screen. Read from the owner’s photograph and restoration views. Source: Owner’s photograph; restoration contractor’s views. Code: `dist/tower-court.js`. [Stated](EXTERIOR-NOTES.md#walking-patrol-findings-december-2).
-- **References.** Local: `_floorplans/claflin-hall`, `_floorplans/severance-hall`, `_floorplans/tower-court`, `_public-domain/tower-court`, `tower-court` (1 College, 1 Internet Archive, 6 Street View, 8 Wikimedia Commons, 3 html, 4 other image); comparison sheet `sheets/tower-court.jpg`; 35 source links in the register. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60).
+- **References.** Local: `_floorplans/claflin-hall`, `_floorplans/severance-hall`, `_floorplans/tower-court`, `_public-domain/tower-court`, `tower-court` (1 College, 1 Internet Archive, 6 Street View, 8 Wikimedia Commons, 3 html, 4 other image); comparison sheet `sheets/tower-court.jpg`; 35 source links in the register. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60) · [Claflin west, Street View](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t).
 
 ## Clapp Library
 
@@ -372,7 +372,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="founders-hall--green-hall"></a>Footprint 49 (“Green Hall and Founders Hall” on the map). Drawn by `facade-climbers`, `founders-entry`, `green-drive-arches`, `green-hall`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 12.6 m. Surveyed roof up to 23.24 m, its rim at 12.64 m. Ground 38.13 to 48.18 m under the outline; the steepest wall (49.73 m) climbs 5.36 m.
-- **Modelled.** Walls top out at 12.67 m (8.77 to 17.15 m), over 100% of the outline. Eave: surveyed roof rim. 274 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.39 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 12.67 m (8.77 to 17.15 m), over 100% of the outline. Eave: surveyed roof rim. 281 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Founders Hall: year 1919, makers Corning, Edward Company; Day and Klauder, style Neo Gothic Revival (MHC inventory WEL.439 (“Founders Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.439)). Founders Hall: storeys 4; 1 more stated reading in the register (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.439)). Founders Hall: built 1918 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.439)). Green Hall: year 1931, makers Day and Klauder; Willcutt, Lyman D. and Sons, style Neo Gothic Revival (MHC inventory WEL.443 (“Green, Hetty H.R. Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.443)). Green Hall: built 1931 by the inventory form (MHC Form B (Academic Quad area A/C, form A-2, G. Schuler) (1989-03), p.3-6 [record](https://mhc-macris.net/#!/details?mhcid=WEL.443)).
 - **Assumed.**
   - Founders Hall: Façade relief, sill depths, individual carvings and glazing. Modelled at game scale from photographs. Source: Photographs; Society of Architectural Historians description. Code: `dist/green-hall.js`. [Stated](DATA-SOURCES.md#green-hall-founders-hall-and-galen-stone-tower).

@@ -5,7 +5,7 @@ import {addFoundersClimbers} from './facade-climbers.js';
 import {foundersEntry} from './founders-entry.js';
 import {createGreenDrive} from './green-drive.js';
 import {buildDriveArches} from './green-drive-arches.js';
-import {Batch,lowestGround,sillClears} from './landscape-kit.js';
+import {Batch,lowestGround,seatedSill} from './landscape-kit.js';
 import {greenEaves as eave} from './survey-clean.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 
@@ -65,9 +65,13 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
   }
   function window(f,t,y,width,height,lights=3,offset=.065){
     if(arches.windowOverlap(f.index,t,y,width))return;
-    if(!sillClears(hAt,f.pt(t-width/2,y),f.pt(t+width/2,y)))return;
-    const u=(lights-1)/4+.002,v=lights/4-.002;
-    f.rect(windows,t-width/2,t+width/2,y,y+height,offset,0xffffff,[[u,.003],[v,.003],[v,.997],[u,.997]]);
+    // Where the hill has risen into a pane its sill is raised level to the higher jamb's ground and the
+    // casement cropped from below, its pointed head kept; with under 0.9 m of glass left it is not drawn.
+    const sill=seatedSill(hAt,y,y+height,f.pt(t-width/2,y),f.pt(t+width/2,y));
+    if(sill===null)return;
+    const u=(lights-1)/4+.002,v=lights/4-.002,low=.003+.994*(sill-y)/height;
+    height-=sill-y;y=sill;
+    f.rect(windows,t-width/2,t+width/2,y,y+height,offset,0xffffff,[[u,low],[v,low],[v,.997],[u,.997]]);
     block(f,t,y-.085,width+.22,.13,offset+.14,limestone);
     f.rect(trim,t-width/2-.04,t+width/2+.04,y+height-.03,y+height+.08,offset+.038,limestone);
     for(const edge of [t-width/2,t+width/2])f.rect(trim,edge-.055,edge+.055,y,y+height,offset+.042,limestone);
@@ -320,6 +324,10 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       window(f,t,base+.05,w-.29,1.55,3,front+.023);
     }
   }
+  // The July 2017 south-path panorama shows glass just over the terrace wall on Founders' south range and
+  // beside the green-door stair, so there the lowest row is left to window() and raised where the ground
+  // is higher. Elsewhere a row whose sill is under the ground at the bay's middle stays out unphotographed.
+  const lowRowSeen=new Set([46,48]);
   for(let i=0;i<faces.length;i++){
     const f=faces[i],parts=Math.max(1,Math.ceil(f.len/1.6));
     if(!Number.isFinite(f.eave))continue;
@@ -354,7 +362,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       const lights=quad?4:mainCourt||founders?3:f.len>7?3:2;
       for(let k=0;k<stories;k++){
         const y=f.eave-.57-storey*k-(quad?2.16:2.32);
-        if(y<f.floor(t)+.24||omitDoor&&y<floor+(i===34?7.2:5.8)||
+        if(y<f.floor(t)+.24&&!lowRowSeen.has(i)||omitDoor&&y<floor+(i===34?7.2:5.8)||
           i===50&&Math.abs(t-2.34)<2&&y<46.8)continue;
         if(quad&&k===0&&centers.some(c=>Math.abs(t-f.len*c)<2.34))continue;
         window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,quad?2.16:2.32,lights);
