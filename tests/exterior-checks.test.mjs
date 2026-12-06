@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs';
+import {curtainWall,exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs';
 
 // The scripted exterior audit, pinned. Each College footprint may be no worse than
 // it is today, on every side: a measure that is zero stays zero, and one that is not
@@ -157,4 +157,19 @@ test('Cheever veranda stays open while its rear-wall windows have backing',()=>{
   assert.equal(row.headsAbove,0);
   assert.equal(row.bareHeads.length,0);
   assert.equal(row.rayNotes.filter(([x,z,,note])=>z>1062&&z<1067&&note==='nothing drawn').length,27);
+});
+
+// The Campus Center's and the Science Center's glass is the wall itself. It is counted as
+// panes and rows of kind 'curtain wall', owned by its footprint, and skips the heads check.
+test('curtain walls are counted as glass, owned, and not asked for a wall behind them',()=>{
+  assert.ok(curtainWall('Wang Campus Center curtain walls'));
+  assert.ok(curtainWall('Science Center · lab and timber curtain walls'));
+  assert.ok(!curtainWall('TZE · pleated burgundy stage curtains'));
+  const curtain=exteriorCampus().windows.filter(w=>w.kind==='curtain wall');
+  for(const key of ['campus-center','science-center']){
+    const row=rows.find(r=>r.key===key),own=curtain.filter(w=>w.owner===row.footprint);
+    assert.ok(own.length>=150,`${own.length} curtain-wall panes at ${key}`);
+    assert.equal(row.headsAbove,0);
+  }
+  assert.deepEqual(curtain.filter(w=>w.owner<0).map(w=>w.a.map(v=>+v.toFixed(1))),[]);
 });

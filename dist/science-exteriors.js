@@ -391,8 +391,10 @@ function drawScience(scene,building,height) {
     wall.quad(end.at(start,y),end.at(stop,y),end.at(stop,y,depth),end.at(start,y,depth),col);
     frontage.rect(wall,0,frontage.length,y-.07,y+.07,'#7a838a',.08);
   }
+  // Its glazed screen stands on the higher of the two jambs' ground, so no
+  // corner of the glass is sunk into the slope.
   const eastDoor=facade([274.92,-71.8],[278.21,-68.6]);
-  timberDoor(eastDoor,height(277,-71)+.02,49.08,1.68,wall,windows);
+  timberDoor(eastDoor,Math.max(height(274.92,-71.8),height(278.21,-68.6))+.02,49.08,1.68,wall,windows);
   const footLevel=Math.min(...p.map(q=>height(...q)))-.27;
   for(let i=0;i<p.length;i++){
     const f=facade(p[i],p[(i+1)%p.length]);if(f.length<.15)continue;

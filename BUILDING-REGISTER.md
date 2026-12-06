@@ -12,7 +12,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 5 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders | eave |
-| [Science Center](#science-center) | — / — | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
+| [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 4.43 | 0 | 1.24 | 2 | yes: 2 folders | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 1 Street View link | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
@@ -58,7 +58,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.79 | 0 | 0.33 | 3 | yes: 3 folders, 2 Street View links | — |
-| [Lulu Chow Wang Campus Center](#campus-center) | — / 1 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 1 Street View link | — |
+| [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 1 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
 | [French House](#french-house) | — / 2 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 1 Street View link | — |
@@ -163,14 +163,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="campus-center"></a>Footprint 43 (“Lulu Chow Wang Campus Center” on the map). Drawn by `wang-campus-center`; bespoke.
 
 - **Measured.** Eave 15 m. Surveyed roof up to 27.48 m, its rim at 15.58 m. Ground 33.28 to 40.34 m under the outline; the steepest wall (24 m) climbs 6 m.
-- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 2 panes in 1 rows on the fullest wall; the sill nearest the ground stands 3.86 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 15.48 m (11.28 to 17.58 m), over 100% of the outline. Eave: set inside the bespoke module. 306 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projecting bays and eave: their depths and the side-wall junctions under the south prow. Only one side is photographed square-on; the survey cannot see under the projections. Source: Architects’ photographs and plans. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Grade at the walls, window subdivisions, setbacks beneath projections and the spaces seen through the glass. Not measured by any source used. Source: Architects’ photographs; 2025 aerial. Code: `dist/wang-campus-center.js`. [Stated](DATA-SOURCES.md#lulu-chow-wang-campus-center).
   - Risers, parapet heights and the short path connection of the south-west stair. The survey shows only a band of low returns along the treads. Source: 2021 LiDAR ground returns; architects’ photograph. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Door leaves and frame sections; north entry dimensions. Estimates relative to the surveyed north corner. Source: Architects’ photographs. Code: `dist/wang-campus-center.js`, `dist/wang-north-entry.js`.
-- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register. Street View: [West lawn panorama](https://www.google.com/maps/@42.294535,-71.3095864,3a,60y,91h,102t).
+- **References.** Local: `_floorplans/campus-center`, `_public-domain/campus-center`, `campus-center` (1 College, 10 Street View, 2 Wikimedia Commons); comparison sheet `sheets/campus-center.jpg`; 14 source links in the register.
 
 ## Campus Police
 
@@ -536,10 +536,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Pendleton East, Pendleton West
 
-<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `survey-roof`; bespoke.
+<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `campus-buildings`, `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `pendleton-west`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 20.54 m, its rim at 11.34 m. Ground 40.9 to 48.4 m under the outline; the steepest wall (16.8 m) climbs 3.35 m.
-- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 298 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.32 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.47 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 346 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Pendleton East: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)).
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.
@@ -597,7 +597,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="science-center"></a>Footprint 75 (“Science Center” on the map). Drawn by `science-exteriors`; bespoke.
 
 - **Measured.** Eave 16.9 m. Surveyed roof up to 26.35 m, its rim at 13.15 m. Ground 37.13 to 47.34 m under the outline; the steepest wall (34.89 m) climbs 6.53 m.
-- **Modelled.** Walls top out at 12.46 m (6.83 to 16.5 m), over 99% of the outline. Eave: set inside the bespoke module. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 12.46 m (6.83 to 16.5 m), over 99% of the outline. Eave: set inside the bespoke module. 186 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.01 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Projection and top heights of the court bay. The survey anchors only the two ends. Source: 2021 LiDAR; photographs. Code: `dist/science-court-bay.js`.

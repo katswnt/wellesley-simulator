@@ -175,7 +175,6 @@ export function buildCampus(scene,geo,hAt) {
   const facultyHouseExterior=createFacultyHouseExteriors(geo,hAt,{bricks,trim,roofs,stone});
   const houseExterior=createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs});
   const residenceExterior=createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,roundWindows,plainWindows});
-  addPendletonWest(scene,hAt,{trim,roofs,bricks});
   for(const [index,b] of geo.buildings.entries()) {
     if(scienceHill.has(b))continue;
     const poly=b.poly.filter((p,i)=>!i||p[0]!==b.poly[0][0]||p[1]!==b.poly[0][1]);
@@ -225,7 +224,8 @@ export function buildCampus(scene,geo,hAt) {
     if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors},scene))continue;
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
-    if(index===48)addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);
+    // Pendleton West is drawn with its footprint so the register owns its curtain wall.
+    if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
     const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors,bricks,roofs});
     const peaceFloor=chapel?peacePlazaThreshold(hAt):null;
     if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f',
