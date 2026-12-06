@@ -9,7 +9,7 @@ import {campusCollision} from '../dist/world.js';
 import {wangNorthEntry,wangNorthDeck,wangNorthDoorDistance} from '../dist/wang-north-entry.js';
 
 const canvasStub=()=>({getContext:()=>({fillRect(){},fillText(){},translate(){},scale(){},measureText(){return {width:28};}})});
-import {wangDeck,wangEdge,wangEntrance,wangSetback,wangUndercroft,wangPiers,wangRamp} from '../dist/campus-passages.js';
+import {wangDeck,wangEdge,wangEntrance,wangSetback,wangUndercroft,wangPiers,wangRamp,wangOpenDepth} from '../dist/campus-passages.js';
 
 test('Wang retains the survey topology, corrects two undercroft returns and builds separate glazed curtain walls',()=>{
   const building=geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center');
@@ -121,9 +121,11 @@ test('a walker steps under the Wang overhang and stops at the drawn ground-store
     // Waist height where the walker stops: the surveyed ground climbs under the overhang.
     return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,3-s))+1.2,z,-e.nx,-e.nz,12)};
   };
-  for(const [i,part] of [[0,.5],[1,.62],[2,.4],[3,.5],[4,.5],[5,.5],[6,.6],[8,.6],[9,.6],[10,.5],[11,.5],[12,.5],[13,.32],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[21,.8],[22,.6],[23,.7],[24,.5]]){
+  for(const [i,part] of [[0,.8],[1,.62],[2,.4],[3,.5],[4,.5],[5,.5],[6,.6],[8,.6],[9,.6],[10,.5],[11,.5],[12,.5],[13,.32],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[21,.8],[22,.6],[23,.7],[24,.5]]){
+    // Under the north-west box the walker goes on past the outline's setback to the inner wall.
+    const inset=i===24?wangOpenDepth:wangSetback(i);
     const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part);
-    assert.ok(Math.abs(wall-3-wangSetback(i))<.03,`edge ${i} is drawn ${wall-3} m inside the outline`);
+    assert.ok(Math.abs(wall-3-inset)<.03,`edge ${i} is drawn ${wall-3} m inside the outline`);
     assert.ok(wall-stopped>.25&&wall-stopped<.45,`edge ${i}: stopped ${wall-stopped} m short of the drawn wall`);
   }
   // The deep recess under the south prow is bounded by the glazing.
@@ -136,7 +138,7 @@ test('a walker steps under the Wang overhang and stops at the drawn ground-store
   assert.equal(wangUndercroft(x,z),true);
   assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),true);
   assert.equal(rules.rooted(x,z,0),true);
-  assert.equal(wangPiers.length,12);
+  assert.equal(wangPiers.length,16);
   for(const [px,pz] of wangPiers)assert.equal(rules.canTraverse(px,pz,rules.hAt(px,pz)),false);
   // The map keeps the roof outline.
   assert.equal(geo.buildings.find(b=>b.name==='Lulu Chow Wang Campus Center').poly.length,25);
@@ -183,7 +185,7 @@ test('the west boxes overhang the undercroft and each other, with openings punch
   const cast=drawnWang();
   const depth=(i,station,height)=>{
     const edge=wangEdge(i),[x,z]=edge.at(station,4);
-    return 4-cast(x,height,z,-edge.nx,-edge.nz,9);
+    return 4-cast(x,height,z,-edge.nx,-edge.nz,14);
   };
   const near=(value,expected,message)=>assert.ok(Math.abs(value-expected)<.08,`${message}: ${value.toFixed(2)} m`);
   // Middle front (edge 22): lower box brick, upper box brick well out over it, right up under the fold.
@@ -193,11 +195,32 @@ test('the west boxes overhang the undercroft and each other, with openings punch
   assert.ok(depth(22,4.8,50.5)-depth(22,10.2,44.2)>.6,'the upper box overhangs the lower');
   // The ground storey stands on the line the walker stops at, under both boxes.
   near(depth(22,6,40),-wangSetback(22),'dark base wall');
-  near(depth(24,7,40),-wangSetback(24),'undercroft wall');
+  near(depth(24,7,40),-wangOpenDepth,'the undercroft runs back to its inner wall');
   // Left box (edge 24): a ribbon in the head of the lower box over a slatted recess.
   near(depth(24,2,45),-.10,'slatted recess');
   near(depth(24,5,47.5),.29,'ribbon glass');
   near(depth(24,10,45),.45,'left box brick');
+});
+
+// The west lawn panorama sees planting through the undercroft under the north-west
+// box: a walker goes in from the lawn, between its pilotis, and out on the north side.
+test('the north-west undercroft is open from the west lawn through to the north side',()=>{
+  const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z)),west=wangEdge(24),north=wangEdge(0);
+  const route=[west.at(8.5,3),west.at(8.5,-3),north.at(2.6,-1.5),north.at(2.6,1.6)];
+  for(const points of [route,route.slice().reverse()]){
+    for(let i=1;i<points.length;i++){
+      const [ax,az]=points[i-1],[bx,bz]=points[i],steps=Math.ceil(Math.hypot(bx-ax,bz-az)/.1);
+      for(let j=1;j<=steps;j++){
+        const t=j/steps,x=ax+(bx-ax)*t,z=az+(bz-az)*t;
+        assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),true,'blocked at '+[x.toFixed(2),z.toFixed(2)]);
+      }
+    }
+  }
+  // Nothing is planted under the box, and every piloti there is solid.
+  const [x,z]=west.at(8.5,-3);
+  assert.equal(wangUndercroft(x,z),true);
+  const under=wangPiers.filter(([px,pz])=>{const [t,d]=west.station(px,pz);return t>0&&t<west.l&&d<0&&d>-wangOpenDepth;});
+  assert.equal(under.length,4);
 });
 
 test('the signed north bridge admits a walk both ways and the recessed leaves stop it',()=>{

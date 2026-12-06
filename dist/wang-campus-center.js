@@ -3,7 +3,7 @@
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
 import {addDoorwayLettering} from './doorway-lettering.js';
-import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers} from './campus-passages.js';
+import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers,wangOpenCorners,wangOpenCeiling} from './campus-passages.js';
 import {wangNorthEntry,wangNorthDeck,wangNorthApronRows,wangNorthApronHeight,wangNorthCover,wangNorthDoorDistance} from './wang-north-entry.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
@@ -328,22 +328,31 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       skin.tri(a,b,c,'#8d736e',[[0,1],[firstLow/3.8,0],[firstLow/3.8,1]]);
       if(i===17)f.endReturn(firstLow,floor,49.42,-3.85,oxide);
     }
+    // Where the open undercroft under the north-west box meets edge 0.
+    const openEnd=i===0?wangEdge(0).station(...wangOpenCorners[1])[0]:0;
     if(i>=20&&i<=24){
       // Under the boxes in the west lawn panorama: a dark brown base wall under the
-      // middle front, and under the left box the open undercroft, dark behind its
-      // pilotis. Both stand on the line the walker stops at.
+      // middle front, and under the left box the undercroft, open on its pilotis
+      // through to the north side. Its walls stand on the line the walker stops at:
+      // the wall under edge 23 runs on to the inner line, which turns north to the
+      // wall under edge 0.
       if(i<=22)f.panel(skin,0,l,floor,42.52,recess,'#4d3b34');
-      else f.panel(trim,0,l,floor,42.52,recess,'#2b2725');
+      else if(i===23)f.panel(trim,0,wangEdge(23).station(...wangOpenCorners[0])[0],floor,42.52,recess,'#2b2725');
+      else{
+        const [p,q]=wangOpenCorners;
+        trim.quad([p[0],floor,p[1]],[q[0],floor,q[1]],[q[0],42.52,q[1]],[p[0],42.52,p[1]],'#2b2725');
+        const c=wangOpenCeiling.map(([x,z])=>[x,42.5,z]);
+        trim.quad(c[0],c[1],c[2],c[3],'#3a312d');
+      }
+    }else if(i===0){
+      f.panel(skin,openEnd,to,floor,42.52,recess,oxide);
     }else if(glassLow){
       const lo=west?40.43:40.77;
       f.panel(skin,firstLow,to,floor,lo,recess,oxideEnd?copper:oxide);
       f.glass(firstLow,to,lo,42.52,recess,false);
     }else f.panel(skin,firstLow,to,floor,42.52,recess,side?'#827d7b':oxide);
-    f.reveal(firstLow,to,42.52,recess,pushed?0:-.19,pushed&&i>=20?'#4a3d38':soffit);
+    if(i!==24)f.reveal(firstLow,to,42.52,recess,pushed?0:-.19,pushed&&i>=20?'#4a3d38':soffit);
     if(pushed)ledge(42.52,0,lowerOut,i>=20?'#4a3d38':soffit);
-    // Round pilotis stand in the undercroft against its dark wall, close enough to it
-    // that the walker, who stops 35 cm short of the wall, never reaches them.
-    if(i===24)for(const t of [3.6,10.6]){const [x,,z]=f.at(t,0,recess+.18);pier(x,z,ground(x,z)-.12,42.55,.16);}
     // Keep the lower storey below the north bridge. The bridge recess opens
     // through the next storey, at the junction of edges 0 and 1.
     const midFrom=i===1?6.55:firstLow,midTo=i===0?l-.54:to;
@@ -377,8 +386,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
         const [left]=f.samples[j],[right]=f.samples[j+1],A=f.top(left),B=f.top(right);
         trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
       }
-      if(i!==17)f.endReturn(0,floor,42.53,recess,oxide);
-      f.endReturn(l,floor,42.53,recess,oxide);
+      if(i!==17&&i!==24)f.endReturn(0,floor,42.53,recess,oxide);
+      if(i<23)f.endReturn(l,floor,42.53,recess,oxide);
       continue;
     }
     f.panel(skin,firstLow,to,42.51,i===0||i===1?43.18:43.22,-.18,west?'#726968':copper);
@@ -417,7 +426,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
     }
     // Nothing returns across the ramp landing at the corner of edges 7 and 8.
-    if(i!==7&&i!==15){if(i!==17)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
+    if(i!==7&&i!==15){if(i!==17&&i!==0)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
   }
   function pier(x,z,low,high,radius){
     for(let j=0;j<8;j++){
