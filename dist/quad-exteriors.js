@@ -406,7 +406,40 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
   }
   if(beebe)addBeebeCourtBay(along,masonry,hAt);
-  if(shafer)addShaferCourtBay(along,masonry,hAt);
+  if(shafer){
+    addShaferCourtBay(along,masonry,hAt);
+    shaferNorthDoor(-246.1);
+    // Two basement lights under the first gable's pair, just over the lawn.
+    for(const u of [-.91,.91])main.sash(model.gables[0]+u,48.78,.72,.34,.09);
+  }
+  // The College photograph shows a side door at the north end of Shafer's court
+  // face, a few steps up under a flared copper canopy on brackets. The steps
+  // and landing are drawn only: they rise less than half a metre.
+  function shaferNorthDoor(t){
+    const sill=49.3,[gx,,gz]=main.at(t,0,1.2),ground=hAt(gx,gz),copperDark='#6f9284';
+    main.rect(trim,t-.72,t+.72,sill,sill+2.42,sand,.03);
+    main.rect(trim,t-.52,t+.52,sill,sill+2.18,'#2f4a3c',.05);
+    main.rect(trim,t-.02,t+.02,sill+.05,sill+2.12,'#22362c',.055);
+    // Landing and two steps out to the walk.
+    const box=(l,r,d0,d1,y0,y1)=>{
+      main.rect(trim,l,r,y0,y1,sand,d1);
+      for(const e of [l,r])trim.quad(main.at(e,y0,d0),main.at(e,y0,d1),main.at(e,y1,d1),main.at(e,y1,d0),sand);
+      trim.quad(main.at(l,y1,d0),main.at(r,y1,d0),main.at(r,y1,d1),main.at(l,y1,d1),'#c9bba0');
+    };
+    const lo=Math.min(ground,sill-.05);
+    box(t-.85,t+.85,0,1.05,lo-.1,sill);
+    for(const [k,d] of [[1,1.35],[2,1.65]])box(t-.85,t+.85,1.05,d,lo-.1,sill-k*(sill-lo)/3);
+    // Copper canopy: a flared hip over a shallow fascia, on two brackets.
+    const y=sill+2.62,top=y+.62,w=1.0,dep=1.15;
+    main.rect(trim,t-w,t+w,y-.16,y,copperDark,dep);
+    for(const e of [-1,1]){
+      trim.quad(main.at(t+e*w,y-.16,0),main.at(t+e*w,y-.16,dep),main.at(t+e*w,y,dep),main.at(t+e*w,y,0),copperDark);
+      bricks.tri(main.at(t+e*(w-.15),y-.16,.02),main.at(t+e*(w-.15),y-.95,.02),main.at(t+e*(w-.15),y-.16,.75),'#5a4c40');
+    }
+    roofs.quad(main.at(t-w-.12,y,dep+.12),main.at(t+w+.12,y,dep+.12),main.at(t+.35,top,.15),main.at(t-.35,top,.15),copper);
+    for(const e of [-1,1])roofs.tri(main.at(t+e*(w+.12),y,dep+.12),main.at(t+e*(w+.12),y,0),main.at(t+e*.35,top,.15),copper);
+    trim.quad(main.at(t-.35,top,.15),main.at(t+.35,top,.15),main.at(t+.35,top,0),main.at(t-.35,top,0),copper);
+  }
   if(building.name==='Pomeroy Hall'){
     // The plan locates the single exit. The leaf and trim are illustrative.
     const [x,z]=pomeroyWingEntrance.door,lo=hAt(x,z);
