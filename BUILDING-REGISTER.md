@@ -704,7 +704,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="structure-238"></a>Footprint 238. Drawn by `survey-roof`, `weston-terrace`; bespoke.
 
 - **Measured.** Eave 4.2 m. Surveyed roof up to 5.06 m, its rim at 5.01 m. Ground 57.13 to 58.65 m under the outline; the steepest wall (7.32 m) climbs 1.4 m.
-- **Modelled.** Walls top out at 5.01 m (4.96 to 5.06 m), over 100% of the outline. Eave: surveyed roof rim. 12 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.18 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.01 m (4.96 to 5.06 m), over 100% of the outline. Eave: surveyed roof rim. 24 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.18 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Profiles of the projecting bays and the neutral wall finishes; door stations repeat an observed unit. No surveyed door stations; repeated from the units that were photographed. Source: Ground photographs. Code: `dist/weston-terrace.js`. [Stated](DATA-SOURCES.md#weston-terrace-faculty-housing).

@@ -52,7 +52,9 @@ export function addWestonWestPathFace(building,height,trim){
   }
   // Limit detailing to the photographed path-facing part of the row; the
   // observed repeating units give approximate stationing, not entrance IDs.
-  for(const center of [22.5,31,39.5,48]){
+  // The same panorama sees four boxes west of the nearest, so the units now
+  // run the whole row, on the aerial's 8.45 m rhythm.
+  for(const center of [5.6,14.05,22.5,31,39.5,48]){
     const [x,,z]=point(center,0,.8),grade=height(x,z);
     const low=grade+.08,upper=grade+3.05;
     const left=center-3.4,right=Math.min(len,center+3.4),depth=.68;
@@ -60,7 +62,10 @@ export function addWestonWestPathFace(building,height,trim){
     // The upper cladding projects over the lower lattice, with real returns
     // and an underside instead of a floating painted sheet.
     trim.quad(point(left,upper,0),point(left,upper,depth),point(left,grade+5.65,depth),point(left,grade+5.65,0),'#babdb5');
-    trim.quad(point(right,upper,depth),point(right,upper,0),point(right,grade+5.65,0),point(right,grade+5.65,depth),'#babdb5');
+    // Each box's east return is painted tan and has one tall narrow light.
+    trim.quad(point(right,upper,depth),point(right,upper,0),point(right,grade+5.65,0),point(right,grade+5.65,depth),'#c9b994');
+    const side=(n0,n1,lo,hi,color,out)=>trim.quad(point(right+out,lo,n1),point(right+out,lo,n0),point(right+out,hi,n0),point(right+out,hi,n1),color);
+    side(.14,.56,grade+3.62,grade+5.2,trimColor,.02);side(.2,.5,grade+3.69,grade+5.13,glass,.04);
     trim.quad(point(left,upper,0),point(right,upper,0),point(right,upper,depth),point(left,upper,depth),'#b9bcb4');
     trim.quad(point(left,grade+5.65,depth),point(right,grade+5.65,depth),
       point(right,grade+5.65,0),point(left,grade+5.65,0),'#a4a59b');
