@@ -39,7 +39,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
-| [Observatory Hill · mapped structure 308](#structure-308) | — / — | 3.6 / 2.69 | 0 | 0.29 | 1 | no | — |
+| [Observatory Hill · mapped structure 308](#structure-308) | — / — | 3.6 / 2.69 | 0 | 0.29 | 1 | yes: 1 Street View link | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder, 1 Street View link | — |
 | [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 2 Street View links | — |
@@ -61,8 +61,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
-| [West campus · mapped structure 288](#structure-288) | — / 2 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
-| [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.22 | 0 | 1.45 | 1 | no | — |
+| [West campus · mapped structure 288](#structure-288) | — / 2 | 4.8 / 4.42 | 0 | 3.85 | 0 | yes: 2 Street View links | — |
+| [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.22 | 0 | 1.45 | 1 | yes: 1 Street View link | — |
 | [French House](#french-house) | — / 3 | 7.1 / 7.39 | 0 | 0.53 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Hallowell House](#hallowell-house) | — / 4 | 8.4 / 8.12 | 0 | 0.16 | 0 | no | — |
 | [Lakeside · mapped structure 304](#structure-304) | — / 1 | 3.6 / 3.85 | 0 | 0.19 | 1 | no | — |
@@ -749,7 +749,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 4.42 m (3.8 to 4.9 m), over 100% of the outline. Eave: surveyed roof rim. 5 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Car park panorama](https://www.google.com/maps/@42.2944416,-71.3149819,3a,35y,209h,94t) · [field house south-west panorama](https://www.google.com/maps/@42.294095,-71.3152912,3a,55y,38h,102t).
 
 ## Weston Terrace · east row
 
@@ -804,7 +804,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[308].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Garage drive panorama](https://www.google.com/maps/@42.2938311,-71.3010203,3a,100y,276h,95t).
 
 ## West campus · mapped structure 309
 
@@ -815,7 +815,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 3.6 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[309].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
-- **References.** Nothing in the local collection.
+- **References.** Nothing in the local collection. Street View: [Cabin path panorama](https://www.google.com/maps/@42.294954,-71.3162368,3a,90y,180h,90t).
 
 ## Lakeside · mapped structure 35
 
