@@ -856,7 +856,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="weaver-house"></a>Footprint 69 (“Weaver House” on the map). Drawn by `campus-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.1 m. Surveyed roof up to 12.58 m, its rim at 8.18 m. Ground 41.33 to 46.11 m under the outline; the steepest wall (8.13 m) climbs 1.86 m.
-- **Modelled.** Walls top out at 8.18 m (3.78 to 9.08 m), over 97% of the outline. Eave: surveyed roof rim. 85 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.17 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.18 m (3.78 to 9.08 m), over 97% of the outline. Eave: surveyed roof rim. 95 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.17 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1902, makers Angell and Swift, style Shingle Style (MHC inventory WEL.452 (“Oakwoods”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.452)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 23, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.452)). built 1901 by the inventory form (MHC Form B (area G, form 23, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.452)).
 - **Assumed.**
   - Height and tread dimensions of the raised front landing. Read from one Admission photograph. Source: College Admission photograph. Code: `dist/campus-house-exteriors.js`. [Stated](EXTERIOR-NOTES.md#second-building-photo-pass).

@@ -3709,7 +3709,7 @@
       "groundMax":43.21,
       "rise":1.86,
       "wallTop":52.2,
-      "panes":9,
+      "panes":12,
       "windowRows":3,
       "rowSills":[43.94,46.81,49.67],
       "buriedSills":0
@@ -3749,9 +3749,9 @@
       "groundMax":43.24,
       "rise":0.06,
       "wallTop":51.26,
-      "panes":2,
+      "panes":4,
       "windowRows":2,
-      "rowSills":[43.94,46.81],
+      "rowSills":[44.03,46.91],
       "buriedSills":0
      },
      {
@@ -3761,9 +3761,9 @@
       "groundMin":42.99,
       "groundMax":43.16,
       "rise":0.17,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[47.01,49.42],
+      "panes":4,
+      "windowRows":3,
+      "rowSills":[44.12,47.01,49.42],
       "buriedSills":0
      },
      {
@@ -3774,12 +3774,24 @@
       "groundMax":43.12,
       "rise":0.28,
       "wallTop":46.34,
-      "panes":4,
+      "panes":5,
       "windowRows":3,
-      "rowSills":[44.4,47.01,48.93],
+      "rowSills":[44.21,47.47,49.5],
       "buriedSills":0
      },
-     {"ring":0,"edge":12,"length":2.5,"groundMin":43.14,"groundMax":43.73,"rise":0.58,"wallTop":44.12},
+     {
+      "ring":0,
+      "edge":12,
+      "length":2.5,
+      "groundMin":43.14,
+      "groundMax":43.73,
+      "rise":0.58,
+      "wallTop":46.58,
+      "panes":3,
+      "windowRows":2,
+      "rowSills":[47.01,49.42],
+      "buriedSills":0
+     },
      {
       "ring":0,
       "edge":13,
@@ -3788,9 +3800,9 @@
       "groundMax":43.73,
       "rise":0.54,
       "wallTop":47.3,
-      "panes":5,
-      "windowRows":3,
-      "rowSills":[43.94,47.01,49.42],
+      "panes":4,
+      "windowRows":2,
+      "rowSills":[43.94,47.01],
       "buriedSills":0
      },
      {
@@ -3907,7 +3919,7 @@
     "windowRows":3,
     "lowestSill":43.94,
     "sillNearestGround":{"level":44.44,"aboveGround":0.17},
-    "panes":85,
+    "panes":95,
     "buriedSills":0,
     "headsAboveWall":0
    },
