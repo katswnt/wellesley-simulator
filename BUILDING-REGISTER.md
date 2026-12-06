@@ -49,7 +49,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Cazenove Hall](#cazenove-hall) | 3 / 5 | 11 / 10.27 | 0 | 0.36 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 6.63 | 0 | 1.24 | 2 | yes: 2 folders, 3 Street View links | — |
-| [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / 5 | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders, 3 Street View links | — |
+| [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / 5 | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders, 4 Street View links | — |
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.68 | 0 | 2.24 | 1 | no | — |
@@ -295,7 +295,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Modelled.** Walls top out at 11.77 m (11.77 to 24.41 m), over 100% of the outline. Eave: set inside the bespoke module. 7 panes in 5 rows on the fullest wall; the sill nearest the ground stands 5.19 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
-- **References.** Local: `_floorplans/davis-museum`, `_public-domain/davis-museum`, `davis-museum` (1 College, 8 Street View, 2 Wikimedia Commons); comparison sheet `sheets/davis-museum.jpg`; 15 source links in the register. Street View: [North drive panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60) · [loading dock panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60) · [south-west corner panorama](https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t).
+- **References.** Local: `_floorplans/davis-museum`, `_public-domain/davis-museum`, `davis-museum` (1 College, 8 Street View, 2 Wikimedia Commons); comparison sheet `sheets/davis-museum.jpg`; 15 source links in the register. Street View: [North drive panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=K_hgLiFJUtIF1l3un0mQMw&heading=172&pitch=12&fov=60) · [loading dock panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60) · [south-west corner panorama](https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t) · [west drive panorama](https://www.google.com/maps/@42.2935713,-71.3079166,3a,70y,73h,98t).
 
 ## Continuing Education
 

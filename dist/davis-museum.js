@@ -223,6 +223,21 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       f.rect(trim,2.32,4.48,foot,foot+2.56,'#9c958a',.03);
       f.rect(trim,2.4,4.4,foot,foot+2.5,'#dcd9cf',.05);
     }
+    if(i===10){
+      // The gallery block's west wall from the west drive (July 2017): a pale
+      // concrete base about three metres high, a white stone band where the
+      // lower wall meets the upper block, four pale strips rising from the
+      // base to the band about four metres apart, and a framed louvre box
+      // standing on the band. Stations are read off the view by bearing.
+      const pale='#d6d2c6';
+      f.rect(trim,0,n,floor,43.0,'#bdb9ae',.04);
+      f.rect(trim,0,n,43.0,43.08,'#cfcabe',.06);
+      f.rect(trim,0,n,top-.3,top,pale,.07);
+      for(const t of [4.9,9.1,13.3,17.5])f.rect(trim,t-.15,t+.15,43.0,top-.3,pale,.05);
+      f.rect(trim,14.3,16.3,top+.03,top+2.4,'#e4e1d8',.12);
+      f.rect(trim,14.45,16.15,top+.18,top+2.25,'#4a4744',.14);
+      for(let y=top+.3;y<top+2.2;y+=.18)f.rect(trim,14.45,16.15,y,y+.06,'#8f8b84',.16);
+    }
     if(i===4||i===5){
       panels(f,45.26,i===4?52.05:49.78);
       if(i===4)vestibule(f);
