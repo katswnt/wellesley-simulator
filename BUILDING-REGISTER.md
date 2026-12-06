@@ -56,9 +56,9 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
-| [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.71 | 0 | 2.24 | 1 | no | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
+| [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 2 | 4.8 / 4.42 | 0 | 3.85 | 0 | no | — |
@@ -575,7 +575,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="presidents-house"></a>Footprint 282 (“President's House” on the map). Drawn by `services-and-housing-exteriors`; bespoke.
 
 - **Measured.** Eave 6.3 m. Surveyed roof up to 11.76 m, its rim at 8.66 m. Ground 36.82 to 40.26 m under the outline; the steepest wall (10.9 m) climbs 2.24 m.
-- **Modelled.** Walls top out at 5.71 m (5.16 to 9.24 m), over 100% of the outline. Eave: set inside the bespoke module. 53 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.18 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.81 m (5.16 to 9.24 m), over 100% of the outline. Eave: set inside the bespoke module. 59 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.18 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1854, makers Aldrich, William Truman; Klauder, Charles Zeller, style Colonial Revival; Federal; Italianate (MHC inventory WEL.477 (“Webber - Durant Estate”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.477)). storeys 3 over a basement; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Ramp lengths, bay spacing, decks and planted edges. Read from College photographs and the aerial. Source: College exterior photographs; 2025 state aerial. Code: `dist/services-and-housing-exteriors.js`. [Stated](DATA-SOURCES.md#science-modulars-services-building-and-presidents-house).
