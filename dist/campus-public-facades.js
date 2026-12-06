@@ -732,6 +732,7 @@ function alumnaeHayWall(f,trim,base,top){
 // July 2017 panorama from the north drive: the north face of the north-west block has one
 // three-light stone-framed window on the ground floor and, above it, a two-light window and two
 // single lights; the brick over them is blank to the cornice. [station, sill, width, height, lights]
+export const acornsGable={face:8,from:.16,to:.84,sill:1.85,height:.5,lights:6};
 export const alumnaeNorthWest=[[4.93,1,2.3,2.0,3],[7.36,5,1.3,1.45,2],[4.28,5,.7,1.45,1],[2.52,5,.7,1.45,1]];
 export const alumnaeWest={gable:5.8,arches:[11.45,15.2,18.95],small:7.5,wing:2.9,
   bands:[[0,4.92],[0,12.1],[5.8,15.2]],
@@ -920,6 +921,13 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
           const sill=seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y));
           if(sill!==null)sash(f,x,sill,w,y+h-sill,'#b28a74',.09,w<1?1:2,2);
         }
+        continue;
+      }
+      if(kind==='acorns'&&i===acornsGable.face){
+        // July 2017 panorama from the south-east path: the lakeside gable end is blank brick under
+        // one band of small lights tucked beneath the eave line, with a louvre in the gable above.
+        const {from,to,sill,height,lights}=acornsGable,y=base+sill;
+        sash(f,len*(from+to)/2,y,len*(to-from),Math.min(height,top-y-.12),pale,.09,lights,1);
         continue;
       }
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);

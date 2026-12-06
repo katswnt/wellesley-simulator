@@ -40,7 +40,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
-| [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
+| [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder, 1 Street View link | — |
 | [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 2 Street View links | — |
 | [Weston Terrace · west row](#structure-238) | — / 2 | 4.2 / 5.01 | 0 | 1.4 | 1 | yes: 1 Street View link | — |
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
@@ -88,11 +88,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="acorns-house"></a>Footprint 58 (“Acorns” on the map). Drawn by `acorns-lakeside`, `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 3.7 m. Surveyed roof up to 4.88 m, its rim at 2.88 m. Ground 36.11 to 36.91 m under the outline; the steepest wall (14.62 m) climbs 0.36 m.
-- **Modelled.** Walls top out at 2.88 m (2.68 to 3.08 m), over 100% of the outline. Eave: surveyed roof rim. 20 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.52 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 2.88 m (2.68 to 3.08 m), over 100% of the outline. Eave: surveyed roof rim. 19 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.52 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Terrace dimensions and the stair through the terrace guard. Read from one College photograph. Source: College photograph. Code: `dist/acorns-lakeside.js`. [Stated](EXTERIOR-NOTES.md#december-3-landmark-views).
-- **References.** Local: `_floorplans/acorns-house` (notes only); no comparison sheet; 3 source links in the register.
+- **References.** Local: `_floorplans/acorns-house` (notes only); no comparison sheet; 3 source links in the register. Street View: [Street View, July 2017](https://www.google.com/maps/@42.2910477,-71.3068732,3a,75y,300h,95t).
 
 ## Diana Chapman Walsh Alumnae Hall
 

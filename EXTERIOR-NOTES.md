@@ -700,6 +700,8 @@ The window recesses, pediment depth, carving and overall dimensions are approxim
 
 **Davis Parking Facility side walls, December 2026.** Two July 2017 panoramas, from the west lawn and the south path, show the west and south walls. They are clad in a dark brown screen of vertical rods, with narrow open bands at three decks and rods standing up past the top edge. The model had the same three decks, but in grey with pale posts and deck edges. The garage walls now take the screen's dark browns; the Campus Police walls keep their tones, because no photograph shows them. The west view also shows a glazed stair tower at the north end of the west wall, taller than the deck. It is not on the mapped outline and is not modelled. [Street View, July 2017](https://www.google.com/maps/@42.2954944,-71.3104916,3a,50y,70h,100t)
 
+**Acorns end walls, December 2026.** Two July 2017 panoramas from the paths north and south-east of the house show both gable ends and the north wall. The north gable end has two windows and the short wall beside it one wide group of lights, as the model already had. The south-east gable end, toward the lake path, is blank brick under one band of six small lights tucked beneath the eave line, with a louvre in the gable. The model had two large windows there; it now has the band. The photographed gables stand steeper than the surveyed roof, which is kept. Neither view sees the long lakeside wall. [Street View, July 2017](https://www.google.com/maps/@42.2910477,-71.3068732,3a,75y,300h,95t)
+
 ---
 
 ## Summary for the modeller
