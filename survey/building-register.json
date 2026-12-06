@@ -2945,6 +2945,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=DAy7gzQknXQZrs13Ie2amQ&heading=242&pitch=12&fov=60",
       "label":"loading dock panorama",
       "at":"EXTERIOR-NOTES.md:908"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.293254,-71.3077483,3a,70y,61h,98t",
+      "label":"south-west corner panorama",
+      "at":"EXTERIOR-NOTES.md:908"
      }
     ]
    },
