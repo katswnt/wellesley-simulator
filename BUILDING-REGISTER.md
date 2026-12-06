@@ -34,7 +34,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
 | [Lake House](#lake-house) | 3½ / 4 | 10.5 / 8.96 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
-| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 2 Street View links | — |
+| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 4 Street View links | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 1 Street View link | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
@@ -472,12 +472,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="jewett-arts-center"></a>Footprint 47 (“Jewett Arts Center” on the map). Drawn by `jewett-arts`; bespoke.
 
 - **Measured.** Eave 9.5 m. Surveyed roof up to 15.64 m, its rim at 8.04 m. Ground 41.75 to 47.97 m under the outline; the steepest wall (57.96 m) climbs 5.45 m.
-- **Modelled.** Walls top out at 8.06 m (7.96 to 14.99 m), over 100% of the outline. Eave: set inside the bespoke module. 149 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.06 m (7.96 to 14.99 m), over 100% of the outline. Eave: set inside the bespoke module. 148 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1958, makers Anderson, Beckwith and Haible; Bolt, Beranek and Newman; Goldberg, LeMessurier and Associates; Rudolph, Paul Marvin, style Moderne (MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.474)). built 1958 by the inventory form (MHC Form A (area A/C "Academic Quadrangle", G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.C)). No storey count recorded yet.
 - **Assumed.**
   - Riser counts and material colours of the covered stair flights. The gallery canopy hides the stair from the survey. Source: 2021 LiDAR landings; Rudolph’s drawings; College photographs. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Span and soffit of the bridge between the two wings. Fitted to the two modelled facing walls. Source: Rudolph’s drawings; photographs. Code: `dist/jewett-arts.js`.
-- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t) · [Davis court panorama](https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t).
+- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t) · [Davis court panorama](https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t) · [north-west drive panorama](https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t) · [drive under the link](https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t).
 
 ## Keohane Sports Center
 

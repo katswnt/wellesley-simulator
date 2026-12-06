@@ -165,7 +165,7 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   // from the Davis court (July 2017).
   for(const u of [-.84,37.33])for(let k=0;k<8;k++){
     const v=-78.37+k*bay;
-    const sill=seatedSill(raw,51.0,52.85,point(u,51,v-1.88),point(u,51,v+1.88));
+    const sill=u<0&&k===1?null:seatedSill(raw,51.0,52.85,point(u,51,v-1.88),point(u,51,v+1.88));
     if(sill!==null){
       facade(trim,u,v-1.88,u,v+1.88,sill,52.85,glass);
       block(u,v,.13,.075,sill,52.9,precast);
@@ -173,11 +173,13 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     }
     column(u,v+bay/2,bottom,53.35);
   }
-  // From the Davis court (July 2017) the west side also has a pale floor slab
-  // under the upper storey, about 6 m over the court, with a dark ribbon of
-  // lower-level lights tucked under it, and the southmost bay is a pale glazed
-  // bay from the slab to the roof slab, standing a little proud of the wall.
-  // The ribbon stops at the Davis link, which the photograph does not show.
+  // From the Davis court and the north-west drive (July 2017) the west side also
+  // has a pale floor slab under the upper storey, about 6 m over the court, with
+  // a dark ribbon of lower-level lights tucked under it. At the north corner a
+  // pale glazed bay runs from the slab to the roof slab, a little proud of the
+  // wall and wrapping the corner, and beside it a brick stair tower rises about
+  // 3 m over the roof in place of the second clerestory light. The ribbon stops
+  // at the Davis link, where the drive passes under.
   const slab=48.2,ribbon='#4d5556',paleGlass='#7f9599';
   block(-1.12,-61.3,.56,39.8,slab,slab+.26,precast);
   quad(trim,[[-1.39,slab-.005,-81.2],[-1.39,slab-.005,-41.4],[-.85,slab-.005,-41.4],[-.85,slab-.005,-81.2]],shadow);
@@ -188,15 +190,18 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     if(sill!==null)facade(trim,-.86,v-1.88,-.86,v+1.88,sill,slab-.04,ribbon);
   }
   {
-    const v=-78.37+7*bay,front=-1.3,n=v-1.86,s=v+1.86,lo=slab+.26,hi=52.85;
+    const v=-78.37,front=-1.3,n=-80.62,s=v+1.86,lo=slab+.26,hi=52.85;
     const sill=seatedSill(raw,lo,hi,point(front,lo,n),point(front,lo,s));
     if(sill!==null){
       facade(trim,front,n,front,s,sill,hi,paleGlass);
       facade(trim,-.84,n,front,n,sill,hi,paleGlass);facade(trim,front,s,-.84,s,sill,hi,paleGlass);
       for(const m of [n,n+1.24,s-1.24,s])block(front-.02,m,.08,.08,sill,hi,offWhite);
-      block(front-.02,v,.08,3.72,50.62,50.7,offWhite);
-      block((front-.84)/2,v,.5,3.8,hi,hi+.14,offWhite);
+      block(front-.02,(n+s)/2,.08,s-n,50.62,50.7,offWhite);
+      block((front-.84)/2-.02,-80.93,.54,.52,lo,hi,offWhite); // the pale pier at the north corner
+      block((front-.84)/2,(n+s)/2,.5,s-n+.08,hi,hi+.14,offWhite);
     }
+    block(.75,-73.8,3.3,3.0,slab+.26,56.3,red,bricks);
+    block(.75,-73.8,3.42,3.12,56.3,56.45,precast);
   }
   for(let k=0;k<8;k++){
     const u=1.7+k*bay;

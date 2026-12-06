@@ -7090,9 +7090,9 @@
       "groundMax":43.57,
       "rise":1.82,
       "wallTop":53.42,
-      "panes":37,
+      "panes":36,
       "windowRows":3,
-      "rowSills":[47.77,50.9,53.59],
+      "rowSills":[47.77,50.88,53.59],
       "buriedSills":0
      },
      {
@@ -7250,7 +7250,7 @@
     "windowRows":3,
     "lowestSill":46.3,
     "sillNearestGround":{"level":46.44,"aboveGround":0.15},
-    "panes":149,
+    "panes":148,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -7322,6 +7322,16 @@
      {
       "url":"https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t",
       "label":"Davis court panorama",
+      "at":"EXTERIOR-NOTES.md:910"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t",
+      "label":"north-west drive panorama",
+      "at":"EXTERIOR-NOTES.md:910"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t",
+      "label":"drive under the link",
       "at":"EXTERIOR-NOTES.md:910"
      }
     ]
