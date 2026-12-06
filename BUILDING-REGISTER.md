@@ -608,7 +608,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="science-modulars"></a>Footprint 310 (“Modular buildings” on the map). Drawn by `services-and-housing-exteriors`; bespoke.
 
 - **Measured.** Eave 4.2 m. No surveyed roof. Ground 40.28 to 44.67 m under the outline; the steepest wall (40.46 m) climbs 2.26 m.
-- **Modelled.** Walls top out at 3.79 m (3.34 to 4.94 m), over 100% of the outline. Eave: set inside the bespoke module. 104 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.24 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 3.79 m (3.34 to 4.94 m), over 100% of the outline. Eave: set inside the bespoke module. 67 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.79 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Eave height 4.2 m over the ground, with a generic roof. A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates. Source: none. Code: `dist/map-data.js geo.buildings[310].height`. [Stated](DATA-SOURCES.md#campus-structure-checklist).
