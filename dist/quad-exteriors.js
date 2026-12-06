@@ -190,7 +190,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       f.rect(bricks,0,l,base,cap-1.68,brick);
       if(Math.hypot(cx-px,cz-pz)<Math.hypot(x-px,z-pz)-.35)continue;
       if(i%2===1||Math.hypot(cx-px,cz-pz)>Math.hypot(x-px,z-pz)+1.65){
-        for(let y=grade+.58;y<deck-1;y+=3.42)f.sash(mid,y,.68,1.58,.055);
+        // The northern turrets, from Central Street: a banded first storey, a
+        // second storey of very tall lights, and two ordinary storeys above.
+        if(north)for(const [y,h] of [[50.3,1.8],[54.2,3.4],[60.6,1.6],[63.9,1.55]])f.sash(mid,y,.64,h,.055);
+        else for(let y=grade+.58;y<deck-1;y+=3.42)f.sash(mid,y,.68,1.58,.055);
       }
       for(let y=grade;y<cap-2.3;y+=1.38)f.rect(trim,0,.21,y,y+.48,sand,.055);
       f.rect(trim,0,l,cap-2.74,cap-2.59,sand,.04);
@@ -211,8 +214,12 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     f.rect(trim,0,l,deck-.18,deck-.02,sand,.05);
     for(let t=.4;t<l;t+=1.72)f.rect(bricks,t,Math.min(t+.97,l),deck+.72,deck+1.22,brick,.02);
     if(north&&j===(front>0?1:3)){
+      // A two-storey bay of five lights a storey, the upper lights very tall,
+      // under a green metal roof (Central Street panorama, March 2022).
       f.rect(trim,l*.19,l*.81,grade+.45,grade+8.6,sand,.075);
-      for(let y=grade+.73;y<grade+7.8;y+=2.68)for(const k of [.28,.43,.57,.72])f.sash(l*k,y,1.15,2.34,.10);
+      for(const [y,h] of [[50.15,2.0],[53.0,4.4]])for(const k of [.25,.375,.5,.625,.75])f.sash(l*k,y,.92,h,.10);
+      f.rect(trim,l*.19,l*.81,52.45,52.75,sand,.13);
+      f.rect(trim,l*.18,l*.82,grade+8.6,grade+8.95,copper,.16);
       for(const t of [.30,.70])for(let y=grade+10.94;y<deck-1.2;y+=3.42)f.sash(t*l,y,1.09,1.6);
     }else{
       for(let y=grade+.65;y+1.7<deck-.43;y+=3.42)for(const k of [.34,.66]){
@@ -399,7 +406,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     rear.rect(bricks,start,end,gateTop,59.17,brick,.12);
     for(const [l,r] of arcadeWallSpans(start,end,gate,gateHalf)){
       rear.rect(bricks,l,r,backY,gateTop,brick,.12);
-      for(const y of [lo+.69,lo+3.08,lo+4.79])rear.rect(trim,l,r,y,y+.115,'#a99b85',.145);
+      for(const y of [lo+.69,52.75,53.55])rear.rect(trim,l,r,y,y+.115,'#a99b85',.145);
     }
     if(front<0){
       bricks.quad(f.at(end,backY,back),f.at(end,backY,arcadeRear-.12),
@@ -452,36 +459,61 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         const d0=depths[j-1],d1=depths[j];
         trim.quad(floorPoint(edge,d0),floorPoint(edge+span,d0),floorPoint(edge+span,d1),floorPoint(edge,d1),'#a5786a');
       }
-      for(const station of [t-.78,t+.78]){
-        if(Math.abs(station-gate)>gateHalf+.74)rear.sash(station,lo+1.20,1.08,1.50,.17);
-        if(front>0||t> -179.3)rear.sash(station,55.20,1.08,1.60,.17);
-      }
       const wl=front>0?edge:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):edge+span;
       if(wr>wl)f.rect(bricks,wl,wr,ceiling-.05,galleryEave,brick,back);
-      if(t>wl+1.2&&t<wr-1.2){
-        for(const k of [-.80,.80])f.sash(t+k,55.20,1.11,1.60,back+.075);
-        // The broad brick wall gables flank the tower. Smaller hipped
-        // dormers stand back on the slate, with one sash under each hip.
-        const wide=i%2===0,half=wide?2.05:1.16;
-        const depth=wide?back+.10:back-.75,baseY=wide?galleryEave:galleryEave+1.00;
-        const shoulder=wide?60.85:60.70,high=wide?62.55:61.42;
-        f.rect(bricks,t-half,t+half,baseY,shoulder,brick,depth);
-        const run=wide?0:.62,apex=f.at(t,high,depth-run);
-        if(wide)bricks.tri(f.at(t-half,shoulder,depth),f.at(t+half,shoulder,depth),apex,brick);
-        else roofs.tri(f.at(t-half,shoulder,depth),f.at(t+half,shoulder,depth),apex,slate);
-        for(const side of [-1,1]){
-          const edge=t+side*half,foot=depthAtHeight(shoulder);
-          bricks.tri(f.at(edge,baseY,depth),f.at(edge,shoulder,depth),f.at(edge,shoulder,foot),brick);
-          roofs.quad(f.at(edge,shoulder,depth),apex,
-            f.at(t,high,depthAtHeight(high)),f.at(edge,shoulder,foot),slate);
-          if(wide){
-            trim.quad(f.at(edge,shoulder,depth+.03),f.at(t,high,depth+.03),
-              f.at(t,high+.13,depth+.03),f.at(edge,shoulder+.13,depth+.03),sand);
-            f.sash(t+side*.73,58.88,1.08,1.63,depth+.07);
-          }
+    }
+    // Stations are counted out from the tower's side walls on each elevation.
+    const towerEdge=front>0?-187.975:-179.325,out=front>0?-1:1,at=d=>towerEdge+out*d;
+    // Central Street, March 2022: three bays of paired sash each side of the
+    // tower, a low first storey in banded brick, a taller second, a third, and
+    // a gabled wall dormer with a pair over each bay, rising through the eave.
+    for(const d of [5.0,11.2,17.4]){
+      const t=at(d);
+      for(const [y,h] of [[51.3,1.3],[53.95,1.9],[56.85,1.55]])for(const u of [-.52,.52])rear.sash(t+u,y,.9,h,.17);
+      wallDormer(t);
+    }
+    // From the lawn (College photographs, October 2017): next to the tower a
+    // hipped dormer over single sash, then a broad brick gable over pairs,
+    // then plain slate. Two storeys of sash stand over the loggia roof.
+    // Past the gable the photographs show trees; the paired rhythm is assumed.
+    for(const [d,kind] of [[2.0,'hipped'],[6.0,'wide'],[10.5],[14.5],[18.5]]){
+      const t=at(d),pair=kind==='hipped'?[0]:kind==='wide'?[-.73,.73]:[-.62,.62];
+      for(const [y,h] of [[53.95,1.45],[56.3,1.5]])for(const u of pair)f.sash(t+u,y,kind==='hipped'?1.0:1.08,h,back+.075);
+      if(!kind)continue;
+      const wide=kind==='wide',half=wide?2.05:1.16;
+      const depth=wide?back+.10:back-.75,baseY=wide?galleryEave:galleryEave+1.00;
+      const shoulder=wide?60.85:60.70,high=wide?62.55:61.42;
+      f.rect(bricks,t-half,t+half,baseY,shoulder,brick,depth);
+      const run=wide?0:.62,apex=f.at(t,high,depth-run);
+      if(wide)bricks.tri(f.at(t-half,shoulder,depth),f.at(t+half,shoulder,depth),apex,brick);
+      else roofs.tri(f.at(t-half,shoulder,depth),f.at(t+half,shoulder,depth),apex,slate);
+      for(const side of [-1,1]){
+        const edge=t+side*half,foot=depthAtHeight(shoulder);
+        bricks.tri(f.at(edge,baseY,depth),f.at(edge,shoulder,depth),f.at(edge,shoulder,foot),brick);
+        roofs.quad(f.at(edge,shoulder,depth),apex,
+          f.at(t,high,depthAtHeight(high)),f.at(edge,shoulder,foot),slate);
+        if(wide){
+          trim.quad(f.at(edge,shoulder,depth+.03),f.at(t,high,depth+.03),
+            f.at(t,high+.13,depth+.03),f.at(edge,shoulder+.13,depth+.03),sand);
+          f.sash(t+side*.73,58.88,1.08,1.63,depth+.07);
         }
-        if(!wide)f.sash(t,baseY+.12,1.16,1.36,depth+.07);
       }
+      if(!wide)f.sash(t,baseY+.12,1.16,1.36,depth+.07);
+    }
+    // A brick wall dormer on the street slope: a plain gable with stone coping
+    // and a small finial, its face in the wall plane.
+    function wallDormer(t){
+      const half=1.35,eave=59.17,shoulder=61.35,peak=62.6,roofAt=y=>-(y-59.13)*3.72/3.97;
+      rear.rect(bricks,t-half,t+half,eave-.06,shoulder,brick,.12);
+      bricks.tri(rear.at(t-half,shoulder,.12),rear.at(t+half,shoulder,.12),rear.at(t,peak,.12),brick);
+      for(const side of [-1,1]){
+        const edge=t+side*half,lip=edge+side*.1;
+        bricks.tri(rear.at(edge,eave-.06,.12),rear.at(edge,shoulder,.12),rear.at(edge,shoulder,roofAt(shoulder)),brick);
+        roofs.quad(rear.at(lip,shoulder-.06,.2),rear.at(t,peak+.06,.2),rear.at(t,peak+.06,roofAt(peak)),rear.at(lip,shoulder-.06,roofAt(shoulder)),slate);
+        trim.quad(rear.at(lip,shoulder-.06,.21),rear.at(t,peak+.06,.21),rear.at(t,peak+.2,.21),rear.at(lip,shoulder+.08,.21),sand);
+        rear.sash(t+side*.45,59.75,.74,1.2,.17);
+      }
+      trim.tri(rear.at(t-.07,peak+.18,.21),rear.at(t+.07,peak+.18,.21),rear.at(t,peak+.62,.21),sand);
     }
     function addCornerPorch(){
       const t=porch.station,baseY=hAt(...cornerPoint(t,-2.65))+.025,threshold=baseY+.48;
@@ -550,13 +582,32 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         for(const a of [-.14,.14])f.rect(trim,u+a-.018,u+a+.018,ceiling-1.12,ceiling-.65,'#343b39',-1.88);
       }
     }
+    // The three-storey stone oriel over the street arch (MHC area form; the
+    // March 2022 panorama): a canted bay of three lights in front and one
+    // on each return, stone panels between, carried on a tapering corbel.
+    function oriel(t){
+      const bottom=55.0,top=63.45,inner=-.22,face=.95,half=1.2,flare=.85;
+      const plan=[[t-half-flare,inner],[t-half,face],[t+half,face],[t+half+flare,inner]];
+      const P=([u,d],y)=>rear.at(u,y,d),xz=p=>{const q=P(p,0);return [q[0],q[2]];};
+      for(let k=0;k<3;k++){
+        const [g,len]=along(xz(plan[k]),xz(plan[k+1])),lights=k===1?3:1;
+        g.rect(trim,0,len,bottom,top,sand);
+        for(const y of [bottom+.05,57.95,60.65,top-.25])g.rect(trim,-.01,len+.01,y,y+.2,'#cbbd9f',.03);
+        for(const y of [55.75,58.45,61.15])for(let n=0;n<lights;n++)g.sash(len*(n+.5)/lights,y,k===1?.6:.5,1.5,.04);
+      }
+      for(let k=0;k<3;k++){
+        trim.quad(P(plan[k],top),P(plan[k+1],top),P(plan[k+1],top+.18),P(plan[k],top+.18),'#cbbd9f');
+        trim.tri(P(plan[k],bottom),P(plan[k+1],bottom),P([t,inner],bottom-1.1),'#b9aa8c');
+      }
+      trim.quad(P(plan[0],top+.18),P(plan[1],top+.18),P(plan[2],top+.18),P(plan[3],top+.18),'#b5a688');
+    }
     function centralGate(){
       const leafBase=lo-.49,leafTop=arcadeGate.head,gateRise=gateHeight*.33,gateSpring=gateTop-gateRise;
       const green='#829982',rail='#354740',depth=.07;
       const gateLeft=gate-gateHalf,gateRight=gate+gateHalf;
       arch(rear,gate,lo,gateHalf*2,gateHeight,.28);
-      rear.rect(trim,gateLeft+.13,gateRight-.13,gateTop,59.19,sand,.165);
-      for(const offset of [-1.45,-.48,.48,1.45])rear.sash(gate+offset,grade+5.37,.72,2.02,.191);
+      rear.rect(trim,gateLeft+.13,gateRight-.13,gateTop,55.05,sand,.165);
+      oriel(gate);
       for(let k=0;k<12;k++){
         const a=Math.PI*k/12,b=Math.PI*(k+1)/12;
         const l=gate+Math.cos(a)*gateHalf,r=gate+Math.cos(b)*gateHalf;
@@ -593,10 +644,14 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     for(let j=0;j<4;j++){
       const [g,l]=along(corners[j],corners[(j+1)%4]);g.rect(bricks,0,l,ceiling,y+.38,brick);
       if(j===2||j===0){
-        g.rect(trim,l*.19,l*.81,ceiling,y-1.09,sand,.09);
-        for(const level of [grade+5.15,grade+8.8,grade+12.45]){
-          g.rect(trim,l*.185,l*.815,level-.27,level-.09,'#a99a7e',.14);
-          for(const k of [.275,.425,.575,.725])g.sash(l*k,level,1.03,2.22,.17);
+        // Over the Quad arch, a stone panel of four sash on three storeys. The
+        // street face is brick round the oriel drawn with the gate.
+        if(j===2){
+          g.rect(trim,l*.19,l*.81,ceiling,y-1.09,sand,.09);
+          for(const level of [grade+5.15,grade+8.8,grade+12.45]){
+            g.rect(trim,l*.185,l*.815,level-.27,level-.09,'#a99a7e',.14);
+            for(const k of [.275,.425,.575,.725])g.sash(l*k,level,1.03,2.22,.17);
+          }
         }
         for(const t of [.07,.93])for(let h=grade+4.28;h<y-.45;h+=1.28)
           g.rect(trim,l*t-.10,l*t+.10,h,h+.34,sand,.05);
