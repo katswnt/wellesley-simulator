@@ -11,7 +11,7 @@ import {drawnFloors,limits} from '../tools/audit-drawn-floors.mjs';
 // and take it out at nothing. SURVEY-REBUILD.md says what each is, as far as it has been looked at.
 const ceilings={
   'Casa Cervantes'                                :[1,  3.6, 0,    0],
-  'Cheever House'                                 :[1, 10.8, 0,    0],
+  'Cheever House'                                 :[1,  7.7, 0,    0],
   'Clapp Library'                                 :[1,    1, 2,  3.3],
   // 213.4 before the plaza vestibule and glazing base were modelled (4fedef5), which drew
   // 5.9 m² more floor that the walker is not yet given. The repair is footing under them.

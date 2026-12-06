@@ -1,6 +1,7 @@
 // Facade geometry is registered to the 2025 roof outlines and the individual
 // state address points. Photographic attribution lives in the public checklist.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
+import {cheeverPorch} from './cheever-porch-site.js';
 import {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding} from './campus-house-exteriors.js';
 import {sillClears} from './landscape-kit.js';
 
@@ -163,7 +164,10 @@ function cheever(f,i,y,top){
     f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
   }
   f.box(t-w/2,t+w/2,headPorch-.18,headPorch+.075,-.015,2.38,whitewash);
-  for(const d of [.45,2.10])for(const dx of [-2.81,2.81])column(f,t+dx,d,floor,headPorch-.13,.159,white);
+  // Four columns across the front in two pairs (2015 drive photograph); the
+  // outer two stand again at the wall. Each has its own collision block.
+  for(const dx of cheeverPorch.columns)column(f,t+dx,cheeverPorch.front,floor,headPorch-.13,cheeverPorch.radius,white);
+  for(const dx of [-2.81,2.81])column(f,t+dx,cheeverPorch.back,floor,headPorch-.13,cheeverPorch.radius,white);
   entranceDoor(f,t,floor,1.45,2.27,.13,white,'#53574b',true);
   f.box(t-w/2,t+w/2,floor-.18,floor-.015,.05,2.59,'#b3b1a1');
   for(let j=0;j<3;j++)f.box(t-w*.43,t+w*.43,floor-.31,floor-.27+.095*j,.05,3.15-.20*j,'#aaad9e');
