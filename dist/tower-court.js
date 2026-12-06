@@ -3,7 +3,7 @@
 // Stone & Lime's restoration photographs and Hoffmann's courtyard elevation
 // document the dressed-stone bays, slate gables, parapet and copper lanterns.
 import * as T from './vendor/three.module.min.js';
-import {Batch,seeded,sillClears} from './landscape-kit.js';
+import {Batch,seeded,seatedSill} from './landscape-kit.js';
 import {makeTowerPassages} from './tower-court-passages.js';
 import {addTowerCourtDrive} from './tower-court-drive.js';
 import {addTowerFigure} from './tower-court-figure.js';
@@ -136,13 +136,22 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   function face(u,v,du,dv,nu,nv){
     const at=(t,y,d=0)=>[u+t*du+d*nu,y,v+t*dv+d*nv];
     const panel=(batch,a,b,lo,hi,color,d=0,uv)=>quad(batch,[at(a,lo,d),at(b,lo,d),at(b,hi,d),at(a,hi,d)],color,uv);
-    function window(t,y,w,h,kind='triple',d=.09){
+    // crop is the share of the frame cut from below when a sill is raised; the head and mullions keep their place.
+    function window(t,y,w,h,kind='triple',d=.09,crop=0){
       const i=winFrames.indexOf(kind),x=(i%4)/4,top=1-Math.floor(i/4)/2;
-      const l=x+.001,r=x+.249,b=top-.499,hv=top-.001;
+      const l=x+.001,r=x+.249,hv=top-.001,b=top-.499+.498*crop;
       panel(windows,t-w/2,t+w/2,y,y+h,'#ffffff',d,[[l,b],[r,b],[r,hv],[l,hv]]);
       panel(trim,t-w/2-.12,t+w/2+.12,y-.105,y+.055,stone,d+.065);
     }
-    return {at,panel,window};
+    // A pane on the ground keeps its head. Where the ground has risen into it, its sill is raised level to the
+    // higher jamb's ground (seatedSill in landscape-kit.js); a pane with too little glass left is not drawn.
+    // raise=false keeps the drop-only rule on walls no photograph shows near the ground.
+    function seated(t,y,w,h,kind,d,jambs=[t-w/2,t+w/2],raise=true){
+      const sill=seatedSill(ground,y,y+h,...jambs.map(s=>at(s,y)));
+      if(sill===null||sill>y&&!raise)return;
+      window(t,sill,w,h-(sill-y),kind,d,(sill-y)/h);
+    }
+    return {at,panel,window,seated};
   }
   function box(u,v,w,d,lo,hi,color){
     if(hi<=lo)return;
@@ -170,8 +179,9 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       tri(hips?roofs:bricks,[a,b,p],hips?slate:masonry,[[0,0],[width/3,0],[width/6,(peak-eave)/3]]);
     }
   }
-  // The court panorama shows four window rows on each long wing and three
-  // beside the tower. The next row breaks the eave in banded wall dormers.
+  // The College's 2017 court photograph and the Commons court panorama show three window rows in the
+  // wall of each long wing, level with the end pavilions' rows, and a fourth in banded wall dormers
+  // that break the eave. Beside the tower the dormers stand over three rows.
   // Indices follow the building outline from the east pavilion to the west.
   const ranges=[
     {first:76,last:77,bays:5,floors:4,eave:59.98,pitch:.96},
@@ -208,6 +218,10 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     if(v>50)return 53.8;
     return 56.2;
   }
+  // Claflin's west range over the service court (Street View, July 2017, from (-350, 79) looking east):
+  // four bays of paired windows in three rows, the fourth row in four banded wall dormers through the eave,
+  // with small roof dormers between them. The dormers are drawn once roofDormer exists, below.
+  const claflinWest={edge:8,dormers:[]};
   const passages=makeTowerPassages(hAt);
   const claflinArches=buildDriveArches(building.poly,{routes:[passages.foot]},trim);
   function shell(loop,interior=false){
@@ -241,21 +255,29 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       }
       if(e>68)continue;
       f.panel(trim,0,len,e-.18,e+.18,stone,.05);
-      if(main || len>6)f.panel(trim,0,len,e-2.85,e-2.63,stone,.065);
+      const westRange=!interior&&i===claflinWest.edge;
+      if((main || len>6)&&!westRange)f.panel(trim,0,len,e-2.85,e-2.63,stone,.065);
       if(court)continue; // One set of bays spans the short wall segments beside the tower.
+      if(westRange){
+        for(let j=0;j<4;j++){
+          const c=(j+.5)*len/4;
+          for(const [y,h] of [[e-12.32,1.88],[e-7.5,1.88],[e-4.4,1.75]])for(const side of [-1,1])f.seated(c+side,y,1.4,h,'pair',.09,undefined,false);
+          claflinWest.dormers.push([f,c,e]);
+        }
+        continue;
+      }
       if(main&&v>43.9&&v<46.3&&Math.abs(dx)>12)continue; // modeled end bays
       if(len<2.15)continue;
       const bays=Math.max(1,Math.round(len/(main?6.85:4.45))),spacing=len/bays;
       for(let j=0;j<bays;j++){
         const t=(j+.5)*spacing,w=Math.min(spacing*.72,main?3.65:2);
         // Storeys hang from the surveyed eave, so where the hill rises along a wing the lowest one runs
-        // into it. A bay has a window only where the stone sill clears the ground at both jambs: the
-        // rule this replaces read the 15 m grid at the bay's middle and let a pane stand 1.85 m deep.
-        // What the real base has at those bays (blank plinth, areaway, short light) is not photographed.
+        // into it. A pane is drawn only where its sill clears the ground at both jambs and the bay's middle.
+        // No photograph found shows these outer walls at the ground (Severance's east and lake sides,
+        // Claflin's south side, the east light court), so a low pane is left out here, not raised.
         for(let y=groundFloor+.68;y+1.55<e-.22;y+=main?3.32:3.25){
-          if(!sillClears(ground,...[t-w/2,t,t+w/2].map(s=>[a[0]+dx*s/len,y,a[1]+dz*s/len])))continue;
           if(!interior&&claflinArches.windowOverlap(i,t,y,w))continue;
-          f.window(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair');
+          f.seated(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair',.09,[t-w/2,t,t+w/2],false);
         }
       }
     }
@@ -404,8 +426,9 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     f.panel(trim,c-1.12,c+1.12,64.77,65.04,stone,.18);
   }
   endElevation(-21.55,44.88,15.45,-12.3);endElevation(23.68,45.81,14.0,31.7);
-  function roofDormer(f,t,e,w,pitch){
-    const faceY=e-.08,shoulder=e+1.75,top=e+3.25;
+  // sill: where the dormer's window starts. Under the eave, the dormer face comes down to frame it.
+  function roofDormer(f,t,e,w,pitch,sill=e+.12,height=1.48,kind='triple'){
+    const faceY=Math.min(e-.08,sill-.2),shoulder=e+1.75,top=e+3.25;
     f.panel(bricks,t-w/2,t+w/2,faceY,shoulder,masonry,.09);
     stripeGable(f,t,w/2,shoulder,top,.10);
     const ridgeDepth=pitch?(top-e)/pitch:4.2,sideDepth=pitch?(shoulder-e)/pitch:2;
@@ -415,17 +438,19 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       if(pitch)tri(bricks,[f.at(t+side*w/2,e,.1),f.at(t+side*w/2,shoulder,.1),
         f.at(t+side*w/2,shoulder,-sideDepth)],masonry);
     }
-    f.window(t,e+.12,w*.74,1.48,'triple',.19);
+    f.window(t,sill,w*.74,height,kind,.19);
     f.panel(trim,t-w/2-.12,t+w/2+.12,shoulder-.12,shoulder+.1,stone,.16);
   }
   for(const r of ranges){
     const spacing=r.length/r.bays;
     for(let i=0;i<r.bays;i++){
       const t=(i+.5)*spacing;
-      const [u,,v]=r.frame.at(t,0);
-      const sill=Math.max(48.50,ground(u,v)+.30);
-      for(let floor=0;floor<r.floors;floor++)r.frame.window(t,sill+3.08*floor,3.25,1.95,'triple');
-      roofDormer(r.frame,t,r.eave,Math.min(4.15,spacing*.72),r.pitch);
+      // The storeys are level along the court. They used to start 0.3 m over the ground at each bay, so where
+      // the court rises toward the tower the top row stood over the surveyed eave; the lowest row now meets the grass.
+      // A long wing's rows match the pavilions' (51.68, 55.10, 58.58); its fourth is the dormer's.
+      const wing=r.floors===4,step=wing?3.36:3.08;
+      for(let floor=0;floor<3;floor++)r.frame.seated(t,48.50+step*floor,3.25,1.95,'triple');
+      roofDormer(r.frame,t,r.eave,Math.min(4.15,spacing*.72),r.pitch,...(wing?[48.50+step*3,1.95]:[]));
     }
   }
   for(const [u,start,end,dir] of [[-20.16,13,32.8,-1],[37.75,17.2,41.5,1]]){
@@ -577,8 +602,10 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   ridge(38.15,80.95,57.5,90.0,52.5,56.8,false,2.0);
   for(const [u,v,e] of [[-48.53,44.05,57.5],[-35.22,44.06,57.5],[58.23,52.2,53.8]]){
     const f=face(u,v,0,1,u===-48.53?-1:1,0);
-    for(const t of [4.5,13.5,23])roofDormer(f,t,e,2.75);
+    // On Claflin's west range the small dormers sit between the wall dormers.
+    for(const t of u===-48.53?[8.44,17.74,27.04]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
   }
+  for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
   // Claflin's garden fronts show grouped chimney flues, banded brick gables
   // and a pale pointed arch at the end of the lawn.
   function chimneyStack(u,v,top,w=1.55){

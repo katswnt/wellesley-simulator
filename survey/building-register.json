@@ -216,10 +216,10 @@
       "groundMin":43.99,
       "groundMax":44.6,
       "rise":0.61,
-      "wallTop":59.5,
-      "panes":35,
-      "windowRows":5,
-      "rowSills":[45.18,48.43,51.68,54.93,57.62],
+      "wallTop":60.02,
+      "panes":31,
+      "windowRows":4,
+      "rowSills":[45.18,50,53.1,56.81],
       "buriedSills":0
      },
      {
@@ -957,9 +957,9 @@
       "groundMax":49.28,
       "rise":1.05,
       "wallTop":62.32,
-      "panes":25,
+      "panes":20,
       "windowRows":4,
-      "rowSills":[49.13,52.21,55.29,59.23],
+      "rowSills":[49,51.86,55.22,58.58],
       "buriedSills":0
      },
      {"ring":0,"edge":77,"length":3.4,"groundMin":49.03,"groundMax":49.19,"rise":0.16,"wallTop":59.4},
@@ -973,7 +973,7 @@
       "wallTop":59.69,
       "panes":6,
       "windowRows":5,
-      "rowSills":[49.49,52.57,55.65,57.47,66.85],
+      "rowSills":[49.34,51.58,54.66,57.47,66.85],
       "buriedSills":0
      },
      {"ring":0,"edge":79,"length":1.5,"groundMin":49.04,"groundMax":49.3,"rise":0.25,"wallTop":71.15},
@@ -1014,7 +1014,7 @@
       "wallTop":60.01,
       "panes":4,
       "windowRows":4,
-      "rowSills":[49.26,52.34,55.42,57.47],
+      "rowSills":[49.11,51.58,54.66,57.47],
       "buriedSills":0
      },
      {
@@ -1025,9 +1025,9 @@
       "groundMax":49.21,
       "rise":0.99,
       "wallTop":62.32,
-      "panes":25,
+      "panes":20,
       "windowRows":4,
-      "rowSills":[49.09,52.17,55.25,59.22],
+      "rowSills":[48.96,51.86,55.22,58.58],
       "buriedSills":0
      },
      {
@@ -1250,9 +1250,9 @@
     "windowRows":6,
     "lowestSill":42.18,
     "sillNearestGround":{"level":48.17,"aboveGround":0.04},
-    "panes":512,
+    "panes":498,
     "buriedSills":0,
-    "headsAboveWall":7
+    "headsAboveWall":0
    },
    "recorded":{
     "claflin-hall":{
