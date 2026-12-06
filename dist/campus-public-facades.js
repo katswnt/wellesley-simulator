@@ -718,6 +718,19 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(kind==='alumnae'&&i===8){alumnaeHayWall(f,trim,base,top);continue;}
       if(kind==='alumnae'&&i===9){alumnaeWestWall(f,trim,ground,eaves);continue;}
       if(len<3.2||(kind==='alumnae'&&i===3))continue;
+      if(kind==='study'){
+        // The July 2017 campus-walk panorama shows tall classroom sash on the main floor, an upper sash
+        // over a many-light lower one, from about 0.9 m over the portico floor nearly to the cornice.
+        // The 1989 form records a basement; it is lit only where the ground falls away below the floor.
+        const floor=studyBase(ground)+studyRise,n=Math.max(1,Math.floor(len/4.01)),w=1.8;
+        for(let k=0;k<n;k++)for(const [lo,hi,rows] of [[floor+.9,Math.min(floor+4.2,top-.2),4],[floor-1.75,floor-.65,2]]){
+          const x=(k+.5)*len/n;
+          if(hi-lo<.9)continue;
+          const sill=seatedSill(ground,lo,hi,f.p(x-w/2,lo),f.p(x+w/2,lo));
+          if(sill!==null)sash(f,x,sill,w,hi-sill,pale,.09,2,rows);
+        }
+        continue;
+      }
       if(kind==='club'&&i===1){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
         // of separately framed white sash, low ground-floor sills, rather than a ribbon.

@@ -18,7 +18,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders | eave |
 | [Shafer Hall](#shafer-hall) | 4 / 5 | 13 / 15.29 | 0 | 4 | 6 | yes: 3 folders, 1 Street View link | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 2 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder | storeys |
-| [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 1 Street View link | eave |
+| [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 2 Street View links | eave |
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 1 Street View link | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | no | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | no | eave |
@@ -43,7 +43,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 4 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
 | [Simpson Cottage · Wellesley Centers for Women, Vivian A. Kao ’04 Health and Counseling Center](#stone-center--health-services) | — / 3 | 8.2 / 7.3 | 0 | 2.84 | 3 | no | — |
 | [Acorns House](#acorns-house) | — / 1 | 3.7 / 2.88 | 0 | 0.36 | 1 | yes: 1 folder | — |
-| [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 1 Street View link | — |
+| [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 2 Street View links | — |
 | [Weston Terrace · west row](#structure-238) | — / 2 | 4.2 / 5.01 | 0 | 1.4 | 1 | yes: 1 Street View link | — |
 | [Cazenove Hall](#cazenove-hall) | 3 / 6 | 11 / 10.2 | 0 | 0.36 | 3 | yes: 3 folders, 1 Street View link | — |
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
@@ -235,11 +235,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="child-study-center"></a>Footprint 79 (“Child Study Center” on the map). Drawn by `campus-public-facades`, `child-study-entry-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.4 m. Surveyed roof up to 8.08 m, its rim at 5.58 m. Ground 43.39 to 46.4 m under the outline; the steepest wall (24.45 m) climbs 3 m.
-- **Modelled.** Walls top out at 5.58 m (5.38 to 6 m), over 100% of the outline. Eave: surveyed roof rim. 25 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.14 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.58 m (5.38 to 6 m), over 100% of the outline. Eave: surveyed roof rim. 24 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1913, makers Kilham and Hopkins, style Classical Revival (MHC inventory WEL.453 (“Page, Anne L. Memorial Kindergarten”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.453)). storeys 1½ over a basement (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.453)). built 1913 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.453)).
 - **Assumed.**
   - Entrance dimensions and the four shallow risers. From the College’s undated ground photograph. Source: College photograph. Code: `dist/child-study-entry-site.js`, `dist/child-study-entry-exterior.js`.
-- **References.** Nothing in the local collection. Street View: [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90).
+- **References.** Nothing in the local collection. Street View: [Campus walk](https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90) · [Campus walk, July 2017](https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90).
 
 ## Wellesley Community Children’s Center
 
@@ -286,7 +286,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Recorded.** year 1963, makers Cutting, H.; Geometrics, Inc. (MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.476)). No storey count recorded yet.
 - **Assumed.**
   - Terrace spacing and the masonry courses of the parapets. Approximations of the visible construction. Source: Ground photographs. Code: `dist/club-terrace-site.js`, `dist/college-club-site.js`.
-- **References.** Nothing in the local collection. Street View: [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90).
+- **References.** Nothing in the local collection. Street View: [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90) · [Street View, July 2022](https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90).
 - **Disagreements.** walls top out 2.2 m over the LiDAR eave (8.66 m against 6.5 m over the ground; the surveyed roof rim is at 7.81 m).
 
 ## Collins Cinema, Davis Museum

@@ -9543,7 +9543,7 @@
       "wallTop":50.6,
       "panes":2,
       "windowRows":1,
-      "rowSills":[46.84],
+      "rowSills":[46.82],
       "buriedSills":0
      },
      {
@@ -9554,9 +9554,9 @@
       "groundMax":46.4,
       "rise":3,
       "wallTop":50.6,
-      "panes":11,
+      "panes":10,
       "windowRows":2,
-      "rowSills":[44.29,47.28],
+      "rowSills":[44.17,46.82],
       "buriedSills":0
      },
      {
@@ -9569,7 +9569,7 @@
       "wallTop":50.4,
       "panes":6,
       "windowRows":2,
-      "rowSills":[44.06,47.16],
+      "rowSills":[44.17,46.82],
       "buriedSills":0
      },
      {
@@ -9582,7 +9582,7 @@
       "wallTop":50.9,
       "panes":1,
       "windowRows":1,
-      "rowSills":[45.5],
+      "rowSills":[46.82],
       "buriedSills":0
      },
      {"ring":0,"edge":4,"length":2.43,"groundMin":45,"groundMax":45.06,"rise":0.06,"wallTop":50.98},
@@ -9610,7 +9610,7 @@
       "wallTop":51,
       "panes":2,
       "windowRows":1,
-      "rowSills":[46.4],
+      "rowSills":[46.82],
       "buriedSills":0
      }
     ]
@@ -9621,9 +9621,9 @@
     "wallTop":{"median":50.6,"aboveGround":5.58,"low":50.4,"high":51.02,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":50.6},
     "windowRows":2,
-    "lowestSill":44.06,
-    "sillNearestGround":{"level":44.76,"aboveGround":0.14},
-    "panes":25,
+    "lowestSill":44.17,
+    "sillNearestGround":{"level":46.82,"aboveGround":0.51},
+    "panes":24,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -9685,6 +9685,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=-3&fov=90",
       "label":"Campus walk",
       "at":"EXTERIOR-NOTES.md:724"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=06LbNwA9CY0pWfEaTMuuHw&heading=112&pitch=4&fov=90",
+      "label":"Campus walk, July 2017",
+      "at":"EXTERIOR-NOTES.md:866"
      }
     ]
    },
@@ -10328,6 +10333,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90",
       "label":"Street View",
       "at":"EXTERIOR-NOTES.md:718"
+     },
+     {
+      "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90",
+      "label":"Street View, July 2022",
+      "at":"EXTERIOR-NOTES.md:864"
      }
     ]
    },
