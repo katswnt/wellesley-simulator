@@ -125,8 +125,13 @@ function slater(f,i,y,top,entry){
   }
   f.box(x-1.31,x+1.31,floor+3.60,floor+3.74,.048,.18,porchWhite);
   f.box(x-1.40,x+1.40,floor+3.73,floor+3.82,.040,.204,porchWhite);
-  for(const {s:c,d,radius} of slaterColumns){
-    column(f,c,d,floor,header-.16,radius,porchWhite);
+  for(const {s:c,d,radius,square} of slaterColumns){
+    if(square){
+      const h=radius*.86;
+      f.box(c-h-.06,c+h+.06,floor,floor+.22,d-h-.06,d+h+.06,porchWhite);
+      f.box(c-h,c+h,floor+.22,header-.42,d-h,d+h,porchWhite);
+      f.box(c-h-.04,c+h+.04,header-.62,header-.42,d-h-.04,d+h+.04,moulding);
+    }else column(f,c,d,floor,header-.16,radius,porchWhite);
     f.box(c-.30,c+.30,header-.42,header-.33,d-.30,d+.30,moulding);
     f.box(c-.35,c+.35,header-.34,header-.26,d-.35,d+.35,porchWhite);
   }
