@@ -9837,7 +9837,7 @@
      "estimated":false,
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
-    "roof":{"highest":49.4,"rimMedian":41.15},
+    "roof":{"highest":49.4,"rimMedian":41.4},
     "ground":{"lowest":35.8,"highest":37.63,"meanAtCorners":36.97},
     "walls":[
      {
@@ -9925,10 +9925,10 @@
       "groundMin":36.85,
       "groundMax":37,
       "rise":0.15,
-      "wallTop":45.08,
-      "panes":4,
-      "windowRows":1,
-      "rowSills":[37.66],
+      "wallTop":43.6,
+      "panes":10,
+      "windowRows":2,
+      "rowSills":[37.66,41.41],
       "buriedSills":0
      },
      {
@@ -9938,7 +9938,7 @@
       "groundMin":36.93,
       "groundMax":37.63,
       "rise":0.7,
-      "wallTop":42.42,
+      "wallTop":43.6,
       "panes":29,
       "windowRows":3,
       "rowSills":[38.06,40.58,45.31],
@@ -9999,14 +9999,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["campus-public-facades","schneider-entry-exterior","survey-roof"],
+    "drawnBy":["campus-public-facades","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":41.4,"aboveGround":4.43,"low":40.9,"high":46.39,"coverage":1},
-    "eave":{"from":"surveyed roof rim","level":41.15},
+    "wallTop":{"median":43.6,"aboveGround":6.63,"low":40.9,"high":45.84,"coverage":1},
+    "eave":{"from":"surveyed roof rim","level":41.4},
     "windowRows":4,
     "lowestSill":37.21,
     "sillNearestGround":{"level":37.27,"aboveGround":0.15},
-    "panes":88,
+    "panes":94,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -10126,12 +10126,7 @@
      }
     ]
    },
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.9 m under the LiDAR eave (4.43 m against 7.3 m over the ground; they follow the surveyed roof rim)"
-    }
-   ]
+   "disagreements":[]
   },
   {
    "key":"child-study-center",

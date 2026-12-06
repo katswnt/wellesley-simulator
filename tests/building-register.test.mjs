@@ -26,7 +26,6 @@ const pinned={
     year:'the 1977 form says built 1870 as the Hunnewell School and moved here in 1893; MassGIS gives 1880'},
   'cheever-house':{year:'the 1978 form says built 1891, burned 1893 and rebuilt by 1894; MassGIS gives 1871, perhaps the estate'},
   'clapp-library':{eave:'walls 2.4 m over the LiDAR eave and 0.9 m over the surveyed rim'},
-  'billings-hall+schneider-center':{eave:'walls follow the surveyed rim, which lies 2.9 m under the LiDAR eave'},
   'college-club':{eave:'walls 2.2 m over the LiDAR eave and 0.85 m over the surveyed rim'},
   'davis-garage':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'campus-police':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
