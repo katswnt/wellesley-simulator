@@ -20,7 +20,7 @@ const ceilings={
   'pomeroy-hall'                            :[0,   45,   0,  1,  0,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 34,  6,  0,     0],
   'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  0,     0],
-  'cheever-house'                           :[0, 36.6,  35,  2,  0,  0,     0],
+  'cheever-house'                           :[0, 36.6,  35,  1,  0,  0,     0],
   'cazenove-hall'                           :[0, 46.2,   0,  2,  8,  0,  0.05],
   'shepard-house'                           :[0, 14.9,   0, 57,  0,  0,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2,  0,  0, 15.84],
@@ -63,7 +63,7 @@ const ceilings={
   'distribution-center'                     :[0, 10.3,   0,  0,  0,  0,     0],
   'services-building'                       :[0,  8.7,   0,  0,  0,  0,     0],
   'harambee-house'                          :[0,  3.3,   2,  0,  2,  0,     0],
-  'west-lodge'                              :[0,    0,   0,  7,  0,  0,     0],
+  'west-lodge'                              :[0,    0,   0,  0,  0,  0,     0],
   'lake-house'                              :[0,    0,   0,  0,  0,  0,     0],
   'davis-garage'                            :[0,    5,   0,  0,  0,  0,     0],
   'dower-orchard'                           :[0,  2.1,   0,  1,  0,  0,     0],
@@ -91,7 +91,7 @@ const walked='the waist-height ray follows the ground and now meets trim drawn 1
 const stack='a window row placed from the ground now reaches over its surveyed wall top';
 const sinceSurvey={
   'shepard-house':[[3,73,walked]],
-  'cheever-house':[[2,36,'one ray now stops 0.51 m short of the veranda roof, 1 cm over the limit'],[3,3,walked]],
+  'cheever-house':[[2,36,'one ray now stops 0.51 m short of the veranda roof, 1 cm over the limit']],
   'founders-hall+green-hall':[[3,28,walked]],
   'weaver-house':[[3,19,walked]],
   'shafer-hall':[[3,3,'the column of sash drawn astride the south-west corner, older than the swap']],

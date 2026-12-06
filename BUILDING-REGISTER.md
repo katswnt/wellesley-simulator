@@ -866,7 +866,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="west-lodge"></a>Footprint 295. Drawn by `campus-house-exteriors`, `faculty-house-exteriors`; bespoke.
 
 - **Measured.** Eave 6.8 m (estimated, not surveyed). No surveyed roof. Ground 49.2 to 49.63 m under the outline; the steepest wall (11.64 m) climbs 0.31 m.
-- **Modelled.** Walls top out at 4.31 m (3.81 to 7.62 m), over 100% of the outline. Eave: set inside the bespoke module. 19 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.66 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 4.31 m (3.81 to 7.62 m), over 100% of the outline. Eave: set inside the bespoke module. 21 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.66 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1870, makers Billings, Hammatt, style Gothic Revival (MHC inventory WEL.466 (“West Lodge”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.466)). No storey count recorded yet.
 - **Assumed.**
   - Eave height 6.8 m over the ground. The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data). Source: none. Code: `dist/map-data.js geo.buildings[295].height`. [Stated](DATA-SOURCES.md#geometry-and-scale).

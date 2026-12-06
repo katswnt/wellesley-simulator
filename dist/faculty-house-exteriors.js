@@ -1,6 +1,8 @@
 // Facade geometry is registered to the 2025 roof outlines and the individual
 // state address points. Photographic attribution lives in the public checklist.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
+import {cheeverPorch} from './cheever-porch-site.js';
+import {westLodgeBay} from './west-lodge-site.js';
 import {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding} from './campus-house-exteriors.js';
 import {sillClears} from './landscape-kit.js';
 
@@ -163,7 +165,10 @@ function cheever(f,i,y,top){
     f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
   }
   f.box(t-w/2,t+w/2,headPorch-.18,headPorch+.075,-.015,2.38,whitewash);
-  for(const d of [.45,2.10])for(const dx of [-2.81,2.81])column(f,t+dx,d,floor,headPorch-.13,.159,white);
+  // Four columns across the front in two pairs (2015 drive photograph); the
+  // outer two stand again at the wall. Each has its own collision block.
+  for(const dx of cheeverPorch.columns)column(f,t+dx,cheeverPorch.front,floor,headPorch-.13,cheeverPorch.radius,white);
+  for(const dx of [-2.81,2.81])column(f,t+dx,cheeverPorch.back,floor,headPorch-.13,cheeverPorch.radius,white);
   entranceDoor(f,t,floor,1.45,2.27,.13,white,'#53574b',true);
   f.box(t-w/2,t+w/2,floor-.18,floor-.015,.05,2.59,'#b3b1a1');
   for(let j=0;j<3;j++)f.box(t-w*.43,t+w*.43,floor-.31,floor-.27+.095*j,.05,3.15-.20*j,'#aaad9e');
@@ -224,14 +229,15 @@ function westLodge(b,hAt,{trim,roofs,stone}){
       const n=i===3?3:4;
       for(let j=0;j<n;j++){const t=i===3&&j===1?l*.58:(j+.5)*l/n;if(i===3&&j===2)continue;sash(f,t,y+.71,1.03,1.54,.095,wood,2,3);}
       if(i===3){
-        const t=l*.38,head=eave+.12,w=3.17,rx=l*.78;
-        f.box(t-w/2,t+w/2,y+.06,head,-.04,.36,tone);
+        const t=westLodgeBay.at,head=eave+.12,w=westLodgeBay.gableWidth,rx=l*.78;
+        f.box(t-w/2,t+w/2,y+.06,head,-.04,westLodgeBay.gableDepth,tone);
         gable(f,t,w+.28,head,2.49,.45,-2.21,tone,wood);
         for(const k of [-1,1])sash(f,t+k*.36,head+.10,.53,1.02,.48,wood,2,2);
         // The archive and Central Street views show a three-sided ground
         // bay under this gable: three sashes across its front, one on each
-        // angled side, on a panelled base under a slate hood.
-        const bay=.44,half=.80,outer=1.16,sill=y+.78,top=y+2.62;
+        // angled side, on a panelled base under a slate hood. It stands about
+        // 0.7 m proud of the gable; the walking outline in west-lodge-site.js follows it.
+        const {depth:bay,half,outer}=westLodgeBay,sill=y+.78,top=y+2.62;
         f.box(t-half,t+half,y+.06,sill-.08,.36,bay,wood);
         f.rect(t-half,t+half,sill-.08,top,bay,wood);
         for(const k of [-1,1]){

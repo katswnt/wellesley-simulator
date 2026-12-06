@@ -4,6 +4,7 @@ import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {cedarGabledEntry} from './cedar-gabled-site.js';
 import {addStoneDavisSteps} from './stone-davis-exterior.js';
 import {stoneDavisThreshold} from './stone-davis-site.js';
+import {stoneDavisOriel as orielSite} from './stone-davis-oriel-site.js';
 import {addMungerCourt} from './munger-court.js';
 import {addLakeHouseEastEntry,addLakeHouseEntry} from './lake-house-entry.js';
 import {lakeHouseEntry} from './lake-house-entry-site.js';
@@ -507,9 +508,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const step=lake?2.98:munger?2.9:3.12,n=Math.max(1,Math.round(f.len/(lake?3.1:munger?3.7:4.72)));
     const westLake=lake&&i===lakeHouseEntry.wall,eastLake=lake&&i===lakeHouseEastWall;
     const base=lake?40.35:munger?43.29:44.05,portal=kind==='stoneDavis'&&i===2,stoneDavisRoad=kind==='stoneDavis'&&[1,3,4,5].includes(i),
-      // College Road panorama: a two-storey battlemented oriel west of the entrance (station estimated from the view).
-      // It is drawn 0.32 m deep: deeper, the walker would pass into it, as the collision outline is the mapped wall.
-      stoneDavisOriel=kind==='stoneDavis'&&i===3?{from:5.5,to:9.8,depth:.32,top:50.45}:null,tDoor=f.len*(5.13/11.2);
+      // College Road panorama: a two-storey battlemented oriel west of the entrance (station estimated from the view),
+      // about 1.2 m deep; its collision block shares the stations in stone-davis-oriel-site.js.
+      stoneDavisOriel=kind==='stoneDavis'&&i===orielSite.wall?orielSite:null,tDoor=f.len*(5.13/11.2);
     // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
     const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
       .filter(t=>t>1&&t<f.len-1)
@@ -563,7 +564,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(lake&&i===1)for(let k=0;k<6;k++)dormer(f,(k+.5)*f.len/6,1.6,1.5,{front:'#a77d6a',roof:'#5d5a52'});
     if(stoneDavisOriel){
       const {from,to,depth,top}=stoneDavisOriel,m=(from+to)/2,w=to-from,stone='#c9bea6';
-      const g=Math.min(...[from,to].map(u=>{const p=f.pt(u,0,depth);return hAt(p[0],p[2]);}))-.3;
+      const g=Math.min(...[from,to].flatMap(u=>[0,depth].map(d=>{const p=f.pt(u,0,d);return hAt(p[0],p[2]);})))-.3;
       const brick=(a,b,c,d,u0,u1)=>bricks.quad(a,b,c,d,color.stoneDavis,[[u0/3.5,g/3.5],[u1/3.5,g/3.5],[u1/3.5,top/3.5],[u0/3.5,top/3.5]]);
       brick(f.pt(from,g,depth),f.pt(to,g,depth),f.pt(to,top,depth),f.pt(from,top,depth),from,to);
       brick(f.pt(from,g,0),f.pt(from,g,depth),f.pt(from,top,depth),f.pt(from,top,0),0,depth);
@@ -571,6 +572,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       box(f,m,depth/2,w+.12,depth+.12,top,top+.12,stone);
       for(const u of [from+.07,to-.07])box(f,u,depth-.07,.16,.16,g,top,stone);
       for(let x=from+.16;x<to-.1;x+=.62)box(f,x,depth-.03,.30,.22,top+.12,top+.56,stone);
+      for(let d=depth-.65;d>.2;d-=.62)for(const u of [from+.08,to-.08])box(f,u,d,.22,.30,top+.12,top+.56,stone);
       const out={pt:(u,y,d=0)=>f.pt(u,y,d+depth),rect:(b,l,r,a,c,d,col)=>f.rect(b,l,r,a,c,d+depth,col)};
       for(let k=0;k<2;k++)stoneDavisWindow(out,m,base+.51+k*step+.3,3.4,1.55,7);
       out.rect(trim,from,to,base+.51+step-.32,base+.51+step-.2,.03,stone);
