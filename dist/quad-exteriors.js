@@ -306,6 +306,20 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       f.rect(trim,-.04,l+.04,stackTop-.22,stackTop-.06,'#9a8170',.05);
     }
   }
+  if(shafer){
+    // Google Earth's 3D mesh (June 2022) shows two more stacks on Shafer's
+    // pavilion: one at the middle of the east wall and a taller one on the
+    // north wall about 2.6 m west of the north-east turret.
+    for(const [cx,cz,hx,hz,top] of [[-133.93,-205.4,.42,.55,68.9],[-136.5,-210.35,.55,.42,69.4]]){
+      const corners=[[cx-hx,cz-hz],[cx+hx,cz-hz],[cx+hx,cz+hz],[cx-hx,cz+hz]];
+      for(let i=0;i<4;i++){
+        const [f,l]=along(corners[i],corners[(i+1)%4]);
+        f.rect(bricks,0,l,deck-.5,top,brick);
+        f.rect(trim,-.04,l+.04,top-.22,top-.06,'#9a8170',.05);
+      }
+      trim.quad([cx-hx,top,cz-hz],[cx-hx,top,cz+hz],[cx+hx,top,cz+hz],[cx+hx,top,cz-hz],'#3b3230');
+    }
+  }
 
   const main=face(facadeX,0,0,1,front,0),gEnd=Math.max(...model.gables)+3.55,gStart=Math.min(...model.gables)-3.55;
   const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=north?Math.max(z1,gEnd):end;
@@ -473,6 +487,28 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const ground=hAt(...f.at(13.6,0,1.2).filter((_,i)=>i!==1));
     f.rect(trim,13.6-.8,13.6+.8,ground+.05,ground+2.45,sand,.07);
     f.rect(trim,13.6-.68,13.6+.68,ground+.05,ground+2.3,'#2e6a47',.11);
+    // The black steel fire escape (service-court panorama, September 2012):
+    // a balcony along the middle storey, one flight down toward the east end,
+    // and two flights rising west past the top storey to a landing against
+    // the turret just above the flat roof.
+    const iron='#1f2221',P=(t,y,d)=>f.at(t,y,d);
+    const slab=(t0,y0,t1,y1,d0,d1)=>{
+      trim.quad(P(t0,y0,d0),P(t1,y1,d0),P(t1,y1,d1),P(t0,y0,d1),iron);
+      trim.quad(P(t0,y0,d1),P(t1,y1,d1),P(t1,y1,d0),P(t0,y0,d0),iron);
+    };
+    const rail=(t0,y0,t1,y1,lo,hi,d)=>trim.quad(P(t0,y0+lo,d),P(t1,y1+lo,d),P(t1,y1+hi,d),P(t0,y0+hi,d),iron);
+    const deckAt=(t0,t1,y)=>{
+      slab(t0,y,t1,y,.12,1.0);
+      for(const [lo,hi] of [[-.12,0],[.45,.5],[.93,1.0]])rail(t0,y,t1,y,lo,hi,1.0);
+      for(let t=t0;t<=t1+.01;t+=Math.max(.5,(t1-t0)/Math.ceil((t1-t0)/1.1)))f.rect(trim,t-.025,t+.025,y,y+1.0,iron,1.0);
+      for(const t of [t0,t1])for(const [lo,hi] of [[.45,.5],[.93,1.0]])trim.quad(P(t,y+lo,.12),P(t,y+lo,1.0),P(t,y+hi,1.0),P(t,y+hi,.12),iron);
+    };
+    const flight=(t0,y0,t1,y1)=>{slab(t0,y0,t1,y1,.2,.92);rail(t0,y0,t1,y1,-.2,0,.95);rail(t0,y0,t1,y1,.86,.92,.95);};
+    const mid=level(0)-.45,top=level(1)-.5,roof=55.1;
+    deckAt(9.6,14.6,mid);
+    flight(14.6,mid,16.3,47.7);deckAt(16.3,17.3,47.7);
+    flight(9.6,mid,7.2,top);deckAt(6.4,7.2,top);
+    flight(6.4,top,4.4,roof);deckAt(3.9,4.4,roof);
   }
   if(!north){
     // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey
