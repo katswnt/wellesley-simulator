@@ -15,6 +15,10 @@ import {curtainWall,exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoo
 // one walking clearance (0.35 m) short of it, where a walker can stand; before, it stood
 // against that thing and read the trim on it as a wall in front of the outline. Eleven
 // footprints fell and their lines were lowered.
+// Later on 7 December the probe gave the walker its body's width: when nothing is drawn
+// on the centre line where a walk stops, a post or rail within the gap at either side
+// of the walker, 0.35 m off the line, is what stopped it. Invisible-wall counts fell on
+// thirteen footprints, most at open porches and arcades; no other measure moved.
 // Sills in the ground are 0 on every building: each exterior draws a window only where
 // sillClears in dist/landscape-kit.js finds its sill 0.15 m over the ground at both jambs.
 const ceilings={
@@ -156,7 +160,9 @@ test('Cheever veranda stays open while its rear-wall windows have backing',()=>{
   const row=rows.find(r=>r.key==='cheever-house');
   assert.equal(row.headsAbove,0);
   assert.equal(row.bareHeads.length,0);
-  assert.equal(row.rayNotes.filter(([x,z,,note])=>z>1062&&z<1067&&note==='nothing drawn').length,27);
+  // 18 rays cross the open veranda and meet nothing; the other 9 that once did stop at a
+  // veranda post within the walker's width, since the probe gave the walker its body.
+  assert.equal(row.rayNotes.filter(([x,z,,note])=>z>1062&&z<1067&&note==='nothing drawn').length,18);
 });
 
 // The Campus Center's and the Science Center's glass is the wall itself. It is counted as
