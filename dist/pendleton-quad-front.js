@@ -1,4 +1,4 @@
-import {seatedSill} from './landscape-kit.js';
+import {seatedSill,sillClears,Batch} from './landscape-kit.js';
 import {addMiddleLeaf,addCornerTracery,addPortalLamp} from './pendleton-middle-door.js';
 import {westRange,eastRange,middleBay,upperDoorPosition,frontSteps,upperStepLevel} from './pendleton-front-site.js';
 
@@ -285,4 +285,100 @@ export function addPendletonWestGable(parts,ground){
   }
   box(l,r,lo,top,-back,.25,parts.wallColor,parts.bricks);
   box(l-.06,r+.06,top,top+.2,-back-.06,.31,stone,parts.trim,false);
+}
+
+// West of the second gable the outline is a low block, not a slated wing.
+// Google Earth's 3D mesh (June 2022; straight down and from the north-west and
+// south-west) shows a flat planted roof with a white coping, crossed along its
+// north side by a white, flat-roofed glazed link with mullioned glass on both
+// faces, which runs east into a white flat roof between the gable and the north
+// wing. The surveyed roof gives the heights: 53.5 m for the planted roof, 56.85 m
+// for the link between z -89.45 and -86.15, and 57.0 m for the white roof.
+export const pendletonWestEnd={x0:-68.9,x1:-57.6,z0:-93.0,z1:-76.2,roof:53.5,
+  link:{z0:-89.45,z1:-86.15,top:56.85,bays:7},flat:{x0:-57.6,x1:-52.25,z0:-93.05,z1:-85.3,top:57.0}};
+// The survey's faces over that ground (the low block and the white roof) are
+// replaced by the drawing below; the rest of the surveyed roof stays. Its
+// outline ring is kept, but where the laser ring ramps between the 53.5 m
+// block and a taller neighbour it is given the step the mesh shows: up at the
+// gable's face (x -57.6) on the north and south sides, and a square-ended
+// rise for the link at the west end, in place of one sloped point.
+export function clearPendletonWestEnd(survey){
+  const {flat,link,roof,x0,x1}=pendletonWestEnd,t=[],v=[...survey.v];
+  for(let i=0;i<survey.t.length;i+=3){
+    const ids=survey.t.slice(i,i+3);
+    const x=ids.reduce((s,k)=>s+survey.v[3*k],0)/30,z=ids.reduce((s,k)=>s+survey.v[3*k+2],0)/30;
+    if(x< -57.45||(x<flat.x1-.1&&z<flat.z1))continue;
+    t.push(...ids);
+  }
+  const at=k=>[v[3*k]/10,v[3*k+1]/10,v[3*k+2]/10],add=(x,y,z)=>(v.push(Math.round(10*x),Math.round(10*y),Math.round(10*z)),v.length/3-1);
+  const edges=survey.edges.map(ring=>{
+    const out=[];
+    for(let i=0;i<ring.length;i++){
+      const p=at(ring[i]),q=at(ring[(i+1)%ring.length]);
+      if(Math.abs(p[0]-x0)<.3&&p[1]>roof+1){
+        out.push(add(p[0],roof,link.z0),add(p[0],link.top,link.z0),add(p[0],link.top,link.z1),add(p[0],roof,link.z1));continue;
+      }
+      out.push(ring[i]);
+      // A side that climbs across the gable's face line steps there instead.
+      const low=Math.min(p[1],q[1]),high=Math.max(p[1],q[1]);
+      if((p[0]-x1)*(q[0]-x1)<0&&Math.abs(low-roof)<.3&&high>roof+1){
+        const f=(x1-p[0])/(q[0]-p[0]),z=p[2]+f*(q[2]-p[2]);
+        const top=Math.abs(z-flat.z0)<.3?flat.top:p[1]+f*(q[1]-p[1]);
+        const pair=[add(x1,roof,z),add(x1,top,z)];
+        out.push(...(p[1]<q[1]?pair:pair.reverse()));
+      }
+    }
+    return out;
+  });
+  return {...survey,v,t,edges};
+}
+export function addPendletonWestEnd(scene,parts,ground){
+  const e=pendletonWestEnd,{link,flat}=e,white='#e6e4da',glassTone='#7d9aa3';
+  const flatQuad=(batch,x0,z0,x1,z1,y,c)=>batch.quad([x0,y,z0],[x0,y,z1],[x1,y,z1],[x1,y,z0],c);
+  const faceX=(batch,x,z0,z1,y0,y1,c,uv)=>batch.quad([x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0],c,uv);
+  const faceZ=(batch,z,x0,x1,y0,y1,c,uv)=>batch.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],c,uv);
+  const brickUV=(a,b,y0,y1)=>[[a/3.5,y0/3.5],[b/3.5,y0/3.5],[b/3.5,y1/3.5],[a/3.5,y1/3.5]];
+  function box(batch,x0,z0,x1,z1,y0,y1,c){
+    faceX(batch,x0,z0,z1,y0,y1,c);faceX(batch,x1,z0,z1,y0,y1,c);
+    faceZ(batch,z0,x0,x1,y0,y1,c);faceZ(batch,z1,x0,x1,y0,y1,c);flatQuad(batch,x0,z0,x1,z1,y1,c);
+  }
+  // The planted roof either side of the link, inside a white coping.
+  // Sedum mats in a few greens, as the mesh shows them mottled; flat colour, not tile.
+  const greens=['#7f8a4c','#86904f','#768446','#8b9157'];
+  for(const [z0,z1] of [[e.z0,link.z0],[link.z1,e.z1]]){
+    const nx=Math.ceil((e.x1-e.x0)/1.6),nz=Math.ceil((z1-z0)/1.6);
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const a=e.x0+(e.x1-e.x0)*i/nx,b=e.x0+(e.x1-e.x0)*(i+1)/nx,c=z0+(z1-z0)*j/nz,d=z0+(z1-z0)*(j+1)/nz;
+      flatQuad(parts.trim,a,c,b,d,e.roof,greens[(i*7+j*3+(i*j)%3)%4]);
+    }
+  }
+  const cope=e.roof+.3;
+  box(parts.trim,e.x0-.02,e.z0,e.x1,e.z0+.3,e.roof-.05,cope,white);
+  box(parts.trim,e.x0+.08,e.z1-.3,e.x1,e.z1+.02,e.roof-.05,cope,white);
+  box(parts.trim,e.x0-.02,e.z0,e.x0+.3,link.z0,e.roof-.05,cope,white);
+  box(parts.trim,e.x0+.03,link.z1,e.x0+.35,e.z1,e.roof-.05,cope,white);
+  // The link: a white curb, mullioned glass on both long faces, a white fascia and roof.
+  const glass=new Batch(),sill=e.roof+.15,head=link.top-.35,span=(e.x1-e.x0)/link.bays;
+  box(parts.trim,e.x0,link.z0,e.x1,link.z1,e.roof-.05,sill,white);
+  for(const z of [link.z0,link.z1]){
+    for(let i=0;i<link.bays;i++){
+      const a=e.x0+i*span+.06,b=a+span-.12;
+      if(sillClears(ground,[a,sill,z],[b,sill,z]))faceZ(glass,z,a,b,sill,head,glassTone);
+    }
+    for(let i=0;i<=link.bays;i++){
+      const x=e.x0+i*span,out=z===link.z0?-1:1;
+      box(parts.trim,x-.06,Math.min(z,z+.07*out),x+.06,Math.max(z,z+.07*out),sill,head,white);
+    }
+  }
+  box(parts.trim,e.x0-.05,link.z0-.08,e.x1,link.z1+.08,head,link.top,white);
+  faceX(parts.trim,e.x0-.06,link.z0,link.z1,sill,head,white);
+  const panes=glass.mesh(scene);
+  if(panes)panes.name='Pendleton west end link curtain wall';
+  // The white flat roof the link runs into, over brick, between the gable and the north wing.
+  flatQuad(parts.trim,flat.x0,flat.z0,flat.x1,flat.z1,flat.top,white);
+  box(parts.trim,flat.x0-.06,flat.z0-.06,flat.x1,flat.z0+.25,flat.top-.3,flat.top+.12,white);
+  box(parts.trim,flat.x0-.06,flat.z0,flat.x0+.25,flat.z1,flat.top-.3,flat.top+.12,white);
+  faceZ(parts.bricks,flat.z0-.03,flat.x0,flat.x1,e.roof,flat.top-.3,parts.wallColor,brickUV(flat.x0,flat.x1,e.roof,flat.top-.3));
+  for(const [z0,z1] of [[flat.z0,link.z0],[link.z1,flat.z1]])
+    faceX(parts.bricks,flat.x0,z0,z1,e.roof,flat.top-.3,parts.wallColor,brickUV(z0,z1,e.roof,flat.top-.3));
 }
