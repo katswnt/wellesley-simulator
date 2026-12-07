@@ -340,7 +340,7 @@ function roofAt(survey,x,z){
 // at z ≈ 287.3, and a chimney on the south slope at (261.9, 293.3) rising
 // to about 56 m.
 export const weaverWestGable={x:256.5,from:285.5,to:296.0,dormers:[259.2,262.5],dormerFace:287.3,chimney:[261.9,293.3]};
-function weaverGable(trim,roofs,roof,hAt){
+function weaverGable(trim,roof,hAt){
   const {x,from,to,dormers,dormerFace,chimney}=weaverWestGable;
   // One clean gable: its two eaves and its peak are the survey's roof just
   // east of the wall; its foot is tucked under the ell's roof.
@@ -358,7 +358,7 @@ function weaverGable(trim,roofs,roof,hAt){
     const lo=roofAt(roof,cx,dormerFace+.1)-.1,hi=lo+1.15,back=-2.9;
     face.box(0,1.7,lo,hi,back,0,weaverWall);
     sash(face,.85,lo+.3,.8,.7,.03,cream,2,2);
-    face.quad([[-.1,hi+.08,.12],[1.8,hi+.08,.12],[1.8,hi+.45,back],[-.1,hi+.45,back]],'#727370',roofs);
+    face.quad([[-.1,hi+.08,.12],[1.8,hi+.08,.12],[1.8,hi+.45,back],[-.1,hi+.45,back]],'#727370');
   }
   const [cx,cz]=chimney,c=makeFace([cx-.35,cz],[cx+.35,cz],1,trim,hAt),stack=roofAt(roof,cx,cz)-.4;
   c.box(0,.7,stack,56.3,-.7,0,'#8e6651');c.box(-.06,.76,56.3,56.42,-.76,.06,'#7a5a49');
@@ -512,7 +512,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
       const eTop=[f.top(.01),f.top(f.len-.01)];
       if(style==='slater')slater(f,i,y,eTop,slaterFront);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop,simpsonEntry);
     });
-    if(style==='weaver')weaverGable(trim,roofs,roof,hAt);
+    if(style==='weaver')weaverGable(trim,roof,hAt);
     return true;
   };
 }
