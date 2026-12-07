@@ -66,10 +66,10 @@ export const jewettUpperLanding=jewettDockTop+jewettUpperStair.risers*jewettUppe
 // Shafer's loading platform (campus x/z): the wing's east wall is at x -135.6. Scaled from
 // the door (1.5 m wide in quad-exteriors.js, at z -221.1): 1.95 m south of it to 6.35 m
 // north, steps 1.1 m long south of that. Its top is held one door step (0.2 m) under the
-// modelled door sill, 46.10 m; the photograph has the door higher over the court (see
-// EXTERIOR-NOTES), which is the facade's to settle.
-export const shaferDock={west:-135.6,east:-133.2,north:-227.45,south:-219.15,top:45.9};
-export const shaferDockStair={north:-219.15,south:-218.04,risers:4,run:.37};
+// door sill, 46.6 m, about 1.3 m over the court as photographed (quad-exteriors.js shaferDoorSill);
+// the photograph shows six risers up to the deck.
+export const shaferDock={west:-135.6,east:-133.2,north:-227.45,south:-219.15,top:46.4};
+export const shaferDockStair={north:-219.15,south:-217.65,risers:6,run:.3};
 const shaferDockFoot=shaferLevel(-134.4,-218.6);
 const shaferStepTop=z=>{const {north,run,risers}=shaferDockStair,rise=(shaferDock.top-shaferDockFoot)/risers;
   return shaferDock.top-rise*Math.min(risers,Math.floor((z-north)/run)+1);};

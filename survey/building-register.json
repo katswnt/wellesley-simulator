@@ -4650,9 +4650,9 @@
       "groundMax":48.41,
       "rise":3.15,
       "wallTop":57.92,
-      "panes":53,
-      "windowRows":6,
-      "rowSills":[46.3,49.37,52.63,55.88,59.05,63.05],
+      "panes":55,
+      "windowRows":5,
+      "rowSills":[48.59,52.63,55.88,59.05,63.05],
       "buriedSills":0
      },
      {
@@ -4684,14 +4684,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["quad-exteriors","shafer-quad-door","survey-roof"],
+    "drawnBy":["quad-court-bays","quad-exteriors","shafer-quad-door","survey-roof"],
     "path":"bespoke",
     "wallTop":{"median":57.81,"aboveGround":11.7,"low":54.6,"high":66.9,"coverage":0.65},
     "eave":{"from":"surveyed roof rim","level":62.4},
     "windowRows":6,
     "lowestSill":46.25,
     "sillNearestGround":{"level":48.78,"aboveGround":0.21},
-    "panes":225,
+    "panes":227,
     "buriedSills":0,
     "headsAboveWall":0
    },

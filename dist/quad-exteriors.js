@@ -12,6 +12,9 @@ import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js
 import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeColumnRadius,arcadeSupports,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
+// Shafer's east wing face over the service court: the green door's sill and the basement lights' sills.
+// yard-walls.js holds the loading platform's deck (shaferDock.top) one door step under the door sill.
+export const shaferDoorSill=46.6,shaferBasementSill=47.6;
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors},scene=null){
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
@@ -442,8 +445,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   // with pairs on every storey; arched basement lights, a narrow light, a
   // double door at the loading dock and wide two-light windows below them.
   // Stations are the campus z of each opening; the outline runs north to south.
+  // The same panorama, turned to the loading platform, puts the basement lights' sills about 2.3 m over
+  // the court (45.3 m at the door, yard-walls.js shaferLevel) and the green door's sill about 1.0 m under
+  // them, level with the bollard's top plus the door step: about 1.3 m over the court.
   function shaferEast(f,l){
-    const level=k=>grade+.65+k*floorStep,at=z=>z+247.6,low=level(-1)+.1;
+    const level=k=>grade+.65+k*floorStep,at=z=>z+247.6,low=shaferBasementSill;
     f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
     const bay=at(-214.1);
     for(const k of [1,2])f.sash(bay,level(k),.95,1.65,.09);
@@ -460,12 +466,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     for(const [z,w] of [[-213.4,.8],[-215.0,.8],[-217.6,.85],[-223.7,1.4],[-227.2,.85],[-229.1,.8],[-232.8,1.4],[-235.9,1.4]]){
       const t=at(z),[u,,v]=f.at(t,0);
       if(!sillClears(hAt,f.at(t-w/2,low),f.at(t+w/2,low)))continue;
-      f.sash(t,low,w,1.35,.09);
-      if(w>1)f.rect(trim,t-.04,t+.04,low,low+1.35,sill,.13);
-      f.rect(bricks,t-w/2-.12,t+w/2+.12,low+1.43,low+1.68,'#7f4f43',.05);
+      // Under the ground-floor sills (level 0), so the lights are a little shorter than before.
+      f.sash(t,low,w,1.3,.09);
+      if(w>1)f.rect(trim,t-.04,t+.04,low,low+1.3,sill,.13);
+      f.rect(bricks,t-w/2-.12,t+w/2+.12,low+1.38,low+1.63,'#7f4f43',.05);
     }
     f.sash(at(-219.2),low+.35,.42,.95,.09);
-    const door=at(-221.1),sillY=Math.max(low-.15,hAt(...f.at(door,0,1.2).filter((_,i)=>i!==1))+.05);
+    const door=at(-221.1),sillY=shaferDoorSill;
     f.rect(trim,door-.86,door+.86,sillY,sillY+2.5,sand,.07);
     f.rect(trim,door-.75,door+.75,sillY,sillY+2.3,'#2e6a47',.11);
     f.rect(trim,door-.02,door+.02,sillY,sillY+2.3,'#24563a',.12);
