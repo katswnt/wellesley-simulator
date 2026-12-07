@@ -623,16 +623,15 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     // feet about 56.5, the cheeks running back into the 45° roof, and a flat sill return at 54.85 under the
     // gable window (Earth: a pair of lights high in the gable). A small dormer sits between them near
     // z 102.5, its front about 0.4 m up the slope. Under each wall dormer a flat return at 49.0 m, about
-    // 1 m over the grass, 2.2 m long and 0.4 m out from the wall, is drawn as a stone ledge: the deep
-    // sill of the ground-floor window over it.
+    // 1 m over the grass, 2.2 m long and 0.4 m out from the wall, is drawn as a stone ledge carried down to
+    // the grass, the deep sill of the ground-floor window over it; whether it is open underneath is unknown.
     const f=face(56.59,52.2,-.0061,1,1,.0061),e=53.8;
     roofDormer(f,23,e,2.75);
     for(const t of [2.69,13.0]){
       roofDormer(f,t,e,3.0,.98,54.85,1.4,'pair',58.2,56.5);
       f.panel(bricks,t-1.5,t+1.5,53.6,53.75,masonry,.09); // the gable's brick runs through the eave course
       const [u,,v]=f.at(t,0,.1);
-      box(u,v,.4,2.2,48.82,49.0,stone);
-      quad(trim,[[u-.2,48.82,v-1.1],[u+.2,48.82,v-1.1],[u+.2,48.82,v+1.1],[u-.2,48.82,v+1.1]],stone);
+      box(u,v,.4,2.2,Math.min(ground(u,v-1.1),ground(u,v+1.1))-.3,49.0,stone);
     }
     // The small dormer's front stands about 2.8 m high over the roof at x −215.6 and its top runs back
     // nearly level into the slope by x −217.5, so its gable is kept low.
