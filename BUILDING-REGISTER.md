@@ -54,8 +54,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | yes: 1 Street View link | — |
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
-| [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
+| [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 5.85 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 3 Street View links | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
@@ -439,7 +439,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="homestead-instead"></a>Footprint 68 (“Homestead/Instead” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.4 m. Surveyed roof up to 9.85 m, its rim at 6.35 m. Ground 36.72 to 37.74 m under the outline; the steepest wall (19.78 m) climbs 0.75 m.
-- **Modelled.** Walls top out at 7.01 m (4.45 to 8.35 m), over 100% of the outline. Eave: surveyed roof rim. 69 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.85 m (4.57 to 8.07 m), over 100% of the outline. Eave: surveyed roof rim. 76 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1850, makers Newkirk, Eliza J., style Greek Revival (MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). storeys 2½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). built 1850 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)).
 - **Assumed.**
   - Porch dimensions. Modelled estimates. Source: Photographs. Code: `dist/instead-porch-site.js`.

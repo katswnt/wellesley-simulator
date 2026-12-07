@@ -13,6 +13,7 @@ import {addMungerNorthDoor,addMungerNorthGable,mungerNorthEdge,mungerNorthGableH
 import {seeded,lowestGround,seatedSill} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {createInsteadPorch,insteadWall,insteadStation,insteadPoint,insteadPorch,insteadTreadBands,insteadStairFoot,insteadRailOffset,insteadWalkRow,insteadWalkDepths} from './instead-porch-site.js';
+import {homesteadRoofSurvey} from './homestead-roof.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
@@ -20,8 +21,8 @@ const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60'
   homestead:'#c3bdb0',dower:'#d9d9cf',casa:'#d6ddc9',french:'#e4dac1',cedar:'#946e53'};
 const freemanEast={from:137.6,to:154.0};
 // Homestead stations along its north side (edge 0) and courtyard side (edge 10), Google Earth 3D:
-// the window column under the north cross gable (the gable itself is roof work), and the box dormer.
-const homesteadGable=3.3,homesteadBox=3.6;
+// the window column under the north cross gable, the box dormer, and the gable over the oriel (edge 5).
+const homesteadGable=3.3,homesteadBox=3.6,homesteadOriel=2.5;
 const cottage=new Set(['homestead','dower','casa','french','cedar']);
 // The French House front door faces Dover Road: on the long north-east wall, this far from the corner where the wing projects.
 export const frenchDoor=2.3;
@@ -312,14 +313,18 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       glass(front,t,lo+.32,1.7,.98,4,{frame:'#595448',pane:'#5f6d6c'});
     }
     // Google Earth's 3D view (June 2022), its points pinned by hovering them and reading the
-    // coordinates Earth gives: two small dormers on the north slope and a wide box dormer of
-    // two windows looking north over the courtyard. Stations are read off the coarse mesh, to
-    // about a metre. Earth also shows dormers on the south block's slopes and the wing's west
-    // slope, but the surveyed roof there is too flat to stand them on; they wait on roof work.
+    // coordinates Earth gives: two small dormers on the north slope, one on the north block's
+    // courtyard slope, two on the south block's south slope, and a wide box dormer of two
+    // windows looking north over the courtyard. Stations are read off the coarse mesh, to about
+    // a metre. They stand on the house's own roof (homestead-roof.js). The College photograph
+    // shows one window high in the gable over the oriel bay on the link's west face.
     if(kind==='homestead'){
-      const look={front:color.homestead,roof:'#5f625c',frame:'#e3e2d4',pane:'#5f6d6c'};
-      if(i===0)for(const t of [9.3,15.5])dormer(f,t,1.4,1.4,look);
-      if(i===10)dormer(f,homesteadBox,2.4,1.3,{...look,lights:4,ridge:.2});
+      const look={front:color.homestead,roof:'#5f625c',frame:'#e3e2d4',pane:'#5f6d6c'},small=t=>dormer(f,t,1.4,1.4,look);
+      ({0:()=>{small(9.3);small(15.5);},8:()=>{small(3.9);small(10.2);},12:()=>small(4.9),
+        10:()=>dormer(f,homesteadBox,2.4,1.3,{...look,lights:4,ridge:.2}),
+        [insteadWall]:()=>glass(f,homesteadOriel,base+.78+2*step-.55,.72,.9,2,{frame:'#e3e2d4',divider:true}),
+        // The east gable of the south block: Earth's view past the tree shows a window high in it.
+        9:()=>{const t=peakOf(),y=base+.78+2*step-.55;if(y+1.0<f.wallTop(t,1.28)-.17)glass(f,t,y,.78,1.0,3,{frame:'#e3e2d4',divider:true});}})[i]?.();
     }
     if(kind==='homestead'&&i===insteadWall)insteadEntry(f);
     if(kind==='homestead'&&i===7)insteadSunroom(f,floor);
@@ -676,7 +681,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(!kind||!b.roofSurvey)return false;
     if(kind==='munger')addMungerCourt(trim,hAt);
     if(kind==='stoneDavis')addStoneDavisSteps(trim,hAt);
-    const poly=b.poly,survey=b.roofSurvey,ground=lowestGround(poly,hAt)-.46;
+    const poly=b.poly,survey=kind==='homestead'?homesteadRoofSurvey(b.roofSurvey,poly):b.roofSurvey,ground=lowestGround(poly,hAt)-.46;
     const eave=surveyEaves(survey),isCottage=cottage.has(kind);
     const mcafee=b===geo.buildings[72];
     addSurveyWalls(isCottage?trim:bricks,trim,kind==='munger'?mungerNorthWallSurvey(survey):survey,ground,color[kind],isCottage?'#c5bcaa':'#a69a88',mcafee?mcafeeCanopyWall:undefined);
