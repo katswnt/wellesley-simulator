@@ -10,7 +10,7 @@ import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js
 import * as T from './vendor/three.module.min.js';
 import { Batch,triangles } from './landscape-kit.js';
 import {gradeBanks} from './graded-banks.js';
-import {gradeYardWalls,yardWallBounds,yardWallTerrainCut,addYardWalls} from './yard-walls.js';
+import {gradeYardWalls,yardWallBounds,yardWallTerrainCut,addYardWalls,alumnaeTerraceGrass} from './yard-walls.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
 import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
 import {foundersWestBounds,foundersWestTerrainCut} from './founders-west-stair.js';
@@ -463,6 +463,12 @@ export function buildTerrain(scene,geo) {
   hayLawn.side=T.DoubleSide;
   hayLawn.onBeforeCompile=shader=>shadeLawn(shader,'');
   addHayAmphitheater(scene,groundHeight,hayLawn);
+  // Alumnae's west terrace is level to the back of its wall, over the grid's ramp: its grass
+  // takes the lawn's own shading (dist/yard-walls.js).
+  const terraceGrass=new Batch();
+  alumnaeTerraceGrass(terraceGrass);
+  const terraceMesh=terraceGrass.mesh(scene);
+  if(terraceMesh){terraceMesh.material.dispose();terraceMesh.material=hayLawn;terraceMesh.name='Alumnae west terrace grass';terraceMesh.receiveShadow=true;}
   // The retaining walls at the Davis/Jewett yard and Shafer's east court, in one mesh: split,
   // both halves stay in the frustum from the bench views and cost a draw call each.
   const yardWalls=new Batch();

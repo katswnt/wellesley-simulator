@@ -1,4 +1,4 @@
-// Retaining walls at the edges of two paved yards. The 2 m survey grid cannot hold
+// Retaining walls at the edges of two paved yards and a terrace. The 2 m survey grid cannot hold
 // a vertical step: it ramps from the yard up the bank across the wall's line, so the
 // yard tilts up into a lawn in front of the wall and the windows over it are buried.
 // Each yard is graded to a plane fitted to the survey's own points inside it, the
@@ -23,6 +23,14 @@
 // along the wall, nine black bumpers on its face, a concrete step up to the door and
 // four risers down to the court at its south end, with a pipe rail; a dumpster
 // stands at its north end.
+// Alumnae Hall's west terrace: the September 2012 panorama from the drive west of the
+// hall (pano -IV3SdTECzKKTu-k1Aq_ww, heading 92) shows the three arched French doors
+// opening onto a terrace held up by a brick retaining wall with a brownstone cap and a
+// stone base course, a planted bed falling from its foot to the drive. The survey has the
+// terrace flat at 38.2 m about 3 m out from the gable and the bed below it, but smooths
+// the wall into a slope. Here the bed is the low side: it is graded to a plane fitted to
+// the survey's points 2 to 5 m in front of the wall, and the wall stands on the line where
+// the survey's terrace ends.
 import {contains,jewettPoint} from './campus-passages.js';
 import {davisNorthYard,shaferEastCourt} from './service-courts.js';
 
@@ -32,7 +40,11 @@ import {davisNorthYard,shaferEastCourt} from './service-courts.js';
 // survey does along x -114 to -112.
 const davisLevel=(x,z)=>41.595+.0214*(x+120)+.0155*(z+75);
 const shaferLevel=(x,z)=>45.019-.0267*(x+125)+.0041*(z+225)+.095*Math.max(0,-231-z);
+// 15 survey points of the bed in front of Alumnae's west terrace wall (within 0.03 m).
+const alumnaeBedLevel=(x,z)=>37.018+.0294*(x+405)-.0585*(z+170);
+export const alumnaeTerraceTop=38.22;
 const shaderLevel={
+  alumnae:'37.018+.0294*(p.x+405.)-.0585*(p.y+170.)',
   davis:'41.595+.0214*(p.x+120.)+.0155*(p.y+75.)',
   shafer:'45.019-.0267*(p.x+125.)+.0041*(p.y+225.)+.095*max(0.,-231.-p.y)'
 };
@@ -69,6 +81,28 @@ const upperStepTop=v=>{const {south,run,rise,risers}=jewettUpperStair;
 // Each wall is a polyline along its yard face; the yard lies to the left of travel
 // as plan x runs east and z south (normal -dz, dx). Runs share the line and set
 // the height above the yard plane at each of their vertices.
+const alumnaeGable={north:[-400.8,-180.0],south:[-406.4,-158.1]};
+const alumnaeAt=(s,o)=>{const [ax,az]=alumnaeGable.north,[bx,bz]=alumnaeGable.south,l=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/l,dz=(bz-az)/l;
+  return [ax+dx*s-dz*o,az+dz*s+dx*o];};
+const alumnaeWallLine=[alumnaeAt(0,3.3),alumnaeAt(18.5,3.3)];
+const alumnaeLocal=(x,z)=>{const [ax,az]=alumnaeGable.north,[bx,bz]=alumnaeGable.south,l=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/l,dz=(bz-az)/l;
+  return [(x-ax)*dx+(z-az)*dz,-(x-ax)*dz+(z-az)*dx];};
+// The terrace runs level from the gable to the back of the wall: a pale stone strip about a
+// metre wide along the doors, then grass. The grid ramps down across the wall's line, so
+// the terrace is drawn over it (dist/terrain.js lays the grass with the lawn's own shading).
+export const alumnaeTerrace={from:0,to:18.5,out:3.3-.35,stone:1.0};
+const onAlumnaeTerrace=(x,z)=>{
+  if(x< -411||x> -399||z< -182||z> -156)return false;
+  const [s,o]=alumnaeLocal(x,z);
+  return s>=alumnaeTerrace.from&&s<=alumnaeTerrace.to&&o>0&&o<=alumnaeTerrace.out;
+};
+export function alumnaeTerraceGrass(batch,color='#7d8a55'){
+  const {from,to,out,stone}=alumnaeTerrace,y=alumnaeTerraceTop+.012,v=([x,z])=>[x,y,z];
+  for(let s0=from;s0<to-1e-6;s0+=1){
+    const s1=Math.min(to,s0+1);
+    batch.quad(v(alumnaeAt(s0,stone)),v(alumnaeAt(s0,out)),v(alumnaeAt(s1,out)),v(alumnaeAt(s1,stone)),color);
+  }
+}
 const sites=[
   {name:'davis',level:davisLevel,shader:shaderLevel.davis,yard:davisNorthYard,
     line:[[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],[-114.6,-83.0],jewett(-3.8,-80.9),jewett(-1.9,-80.9)],
@@ -82,7 +116,12 @@ const sites=[
     line:[[-136.1,-230.9],[-127.0,-230.7],[-121.0,-230.5],[-118.6,-230.75],[-116.7,-231.45],
       [-115.5,-232.75],[-114.95,-234.55],[-114.75,-237.0]],
     runs:[{from:0,rise:Array(8).fill(.8)}],
-    kind:'stone',thick:.45,rail:0,extra:[]}
+    kind:'stone',thick:.45,rail:0,extra:[]},
+  // 3.3 m out from the gable (footprint 44, edge 9), from its north end 18.5 m south to the
+  // brick planter at the south-west wing; the bed lies west, to the left of travel.
+  {name:'alumnae',level:alumnaeBedLevel,shader:shaderLevel.alumnae,yard:null,
+    line:alumnaeWallLine,runs:[{from:0,rise:alumnaeWallLine.map(q=>alumnaeTerraceTop-alumnaeBedLevel(...q))}],
+    kind:'brick',thick:.35,rail:0,extra:[],bed:'#5f4b3b'}
 ];
 // How far in front of a wall the survey's ramp can reach: a grid triangle with a
 // corner behind the wall spans at most 2.83 m.
@@ -153,6 +192,13 @@ export function gradeYardWalls(grid){
   // metre and a half. The panorama shows the asphalt running flat to the wall on both
   // sides of the loading platform; that row takes the court's level too.
   forEachNode(grid,[-136.6,-230.9,-135.5,-212.7],(x,z,i)=>{heights[i]=Math.min(heights[i],shaferLevel(x,z));});
+  // The bed in front of Alumnae's terrace wall, from the wall's line out to the drive, and
+  // the terrace behind it held to the terrace's top so no survey point stands through it.
+  forEachNode(grid,[-414,-184,-399,-156],(x,z,i)=>{
+    const [s,o]=alumnaeLocal(x,z);
+    if(s>=-.5&&s<=19&&o>=3.3&&o<=9)heights[i]=Math.min(heights[i],alumnaeBedLevel(x,z));
+    if(s>=-.5&&s<=19&&o>0&&o<3.3)heights[i]=Math.min(heights[i],alumnaeTerraceTop);
+  });
   forEachNode(grid,[-137,-238,-129,-231.5],(x,z,i)=>{
     heights[i]=Math.min(heights[i],shaferBedTop+.25*Math.max(0,x+134)+.2*Math.max(0,-237.5-z));
   });
@@ -169,6 +215,7 @@ export function yardWallHeight(x,z){
     if(v>=north&&v<jewettDock.south-e&&u>jewettDock.west+e&&u<=jewettDock.east)return jewettDockTop;
     if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
   }
+  if(onAlumnaeTerrace(x,z))return alumnaeTerraceTop;
   // Strictly inside, so the court's paving along the platform stays on the court.
   if(onShaferDock(x,z,.02))return z<shaferDock.south?shaferDock.top:shaferStepTop(z);
   for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)))return site.level(x,z);
@@ -177,6 +224,11 @@ export function yardWallHeight(x,z){
 // Trees, grass and props keep off the flight and the dock.
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
+  // Alumnae's terrace and the bed under its wall, where the drawn ground is not the grid's.
+  if(x> -414&&x< -399&&z> -184&&z< -156){
+    const [s,o]=alumnaeLocal(x,z);
+    if(s>=alumnaeTerrace.from-.1&&s<=alumnaeTerrace.to+.1&&o>0&&o<3.3+3)return true;
+  }
   if(!(x> -117&&x< -108&&z> -84&&z< -64))return false;
   const [u,v]=jewettLocal(x,z);
   return v>=jewettUpperStair.north&&v<=jewettDock.south&&u>=(v<jewettDock.north?jewettUpperStair.cheek:jewettDockStair.west)&&u<=jewettDock.east;
@@ -223,6 +275,7 @@ function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2
 
 export function addYardWalls(batch,ground){
   const concrete={face:'#a8a59b',stain:'#918e85',back:'#9b988e',cap:'#b9b6ab'};
+  const brick={face:'#8b4c3c',back:'#7f493b',cap:'#7d6250',base:'#a59d8c'};
   const stone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};
   const pipe='#8c928d';
   const v3=([x,z],y)=>[x,y,z];
@@ -239,7 +292,7 @@ export function addYardWalls(batch,ground){
     upright([p[0],p[1]-.024],[p[0],p[1]+.024],lo,hi,pipe);
   };
   for(const site of sites){
-    const {line,miters,normals,thick}=site,tone=site.kind==='stone'?stone:concrete;
+    const {line,miters,normals,thick}=site,tone=site.kind==='stone'?stone:site.kind==='brick'?brick:concrete;
     const backAt=i=>[line[i][0]-miters[i][0]*thick,line[i][1]-miters[i][1]*thick];
     for(const run of site.runs){
       const top=i=>site.level(...line[i])+run.rise[i-run.from];
@@ -252,7 +305,11 @@ export function addYardWalls(batch,ground){
         const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normals[i];
         const along=(t,d=0)=>[a[0]+(b[0]-a[0])*t/length+n[0]*d,a[1]+(b[1]-a[1])*t/length+n[1]*d];
         const height=t=>lerp(ta,tb,t/length),foot=t=>lerp(la,lb,t/length)+.25;
-        if(site.kind==='concrete'){
+        if(site.kind==='brick'){
+          // A pale stone base course at the foot, and the brownstone cap's lip over the face.
+          upright(along(0,.012),along(length,.012),foot(0)-.1,foot(0)+.22,tone.base,foot(length)-.1,foot(length)+.22);
+          upright(along(0,.03),along(length,.03),ta-.09,ta,tone.cap,tb-.09,tb);
+        }else if(site.kind==='concrete'){
           // Weathering runs a darker band up from the yard.
           upright(along(0,.008),along(length,.008),foot(0)-.1,foot(0)+.32,tone.stain,foot(length)-.1,foot(length)+.32);
         }else{
@@ -275,6 +332,24 @@ export function addYardWalls(batch,ground){
             if(k<posts||i===run.to-1)post(along(t,-.12),height(t),height(t)+site.rail);
           }
           for(const h of [site.rail-.024,site.rail/2])bar(along(0,-.12),ta+h,along(length,-.12),tb+h);
+        }
+      }
+      // Where no yard is paved in front of the wall, the bed is drawn over the cut band.
+      if(site.bed)for(let i=run.from;i<run.to;i++){
+        const band=site.bands[i].map(([x,z])=>v3([x,z],site.level(x,z)+.035));
+        batch.quad(band[0],band[1],band[2],band[3],site.bed);
+      }
+      if(site.name==='alumnae'){
+        const {from,to,stone}=alumnaeTerrace,y=alumnaeTerraceTop+.016;
+        batch.quad(v3(alumnaeAt(from,.02),y),v3(alumnaeAt(from,stone),y),v3(alumnaeAt(to,stone),y),v3(alumnaeAt(to,.02),y),'#b3ab99');
+      }
+      // And the band's two ends are closed with soil up to the drawn ground beside them.
+      if(site.bed)for(const [i,k] of [[run.from,[0,3]],[run.to-1,[1,2]]]){
+        const [A,B]=k.map(j=>site.bands[i][j]),steps=8;
+        for(let m=0;m<steps;m++){
+          const p0=[lerp(A[0],B[0],m/steps),lerp(A[1],B[1],m/steps)],p1=[lerp(A[0],B[0],(m+1)/steps),lerp(A[1],B[1],(m+1)/steps)];
+          const l0=site.level(...p0),l1=site.level(...p1),g0=Math.max(l0,ground(...p0)),g1=Math.max(l1,ground(...p1));
+          if(g0>l0+.02||g1>l1+.02){upright(p0,p1,l0,g0+.02,site.bed,l1,g1+.02);upright(p1,p0,l1,g1+.02,site.bed,l0,g0+.02);}
         }
       }
       // The run's ends.

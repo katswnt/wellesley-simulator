@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop} from '../dist/yard-walls.js';
+import {jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -130,4 +130,21 @@ test('the bed under Shafer’s two wide basement lights lies below their sills',
   for(const z of [-232.8,-235.9])for(const jamb of [z-.7,z+.7])
     assert.ok(ground(-135.7,jamb)+sillClearance<=sill,`ground ${ground(-135.7,jamb).toFixed(2)} at the jamb z ${jamb}`);
   assert.ok(shaferBedTop<sill-sillClearance);
+});
+
+test("Alumnae's west terrace is held by its brick wall over the bed, as photographed",()=>{
+  // Stations along the stage-house gable (footprint 44, edge 9): s south from its north end, o out.
+  const [ax,az]=[-400.8,-180.0],[bx,bz]=[-406.4,-158.1],l=Math.hypot(bx-ax,bz-az),dx=(bx-ax)/l,dz=(bz-az)/l;
+  const P=(s,o)=>[ax+dx*s-dz*o,az+dz*s+dx*o];
+  for(const s of [2,8,14,17]){
+    const terrace=hAt(...P(s,1.5)),bed=hAt(...P(s,3.9)),below=hAt(...P(s,6));
+    assert.ok(Math.abs(terrace-alumnaeTerraceTop)<.1,`terrace ${terrace.toFixed(2)} at s ${s}`);
+    // Right at the wall's foot the bed is already down at its level, not on a slope off the terrace.
+    assert.ok(alumnaeTerraceTop-bed>.5,`bed ${bed.toFixed(2)} at the wall's foot, s ${s}`);
+    assert.ok(Math.abs(bed-below)<.15,`bed level from the foot outward at s ${s}`);
+    assert.ok(yardWallGroundCut(...P(s,3.9)),`ramp not drawn at s ${s}`);
+    // The wall stops a walker in the bed, and one on the terrace from stepping off its edge.
+    assert.ok(walk(...P(s,4.2)),`bed open at s ${s}`);
+    assert.equal(walk(...P(s,3.2),bed),false,`wall from the bed at s ${s}`);
+  }
 });
