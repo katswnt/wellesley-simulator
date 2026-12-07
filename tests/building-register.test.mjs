@@ -21,7 +21,7 @@ const pinned={
     eave:'the walls follow the 12.8 m surveyed rim; the 6 m LiDAR eave is one percentile over a footprint holding three halls',
     storeys:'the six rows are the stair lights between floors on Bates’s east stair block (College photograph, 2017); the halls show four storeys over a ground storey'},
   'science-center':{eave:'walls 0.7 m under the surveyed rim, which itself lies 3.8 m under the LiDAR eave'},
-  'fiske-house':{eave:'walls 2 m over the LiDAR eave and 0.7 m over the surveyed rim',
+  'fiske-house':{eave:'walls follow the surveyed rim, 2.2 m over the LiDAR eave, which the one-storey north and south additions pull down',
     year:'the 1977 form says built 1870 as the Hunnewell School and moved here in 1893; MassGIS gives 1880'},
   'cheever-house':{eave:'walls 0.8 m over the surveyed rim; the north wing’s 50.9 m eave now runs round its north and east ends, and the 9.4 m LiDAR eave is the taller main block',
     year:'the 1978 form says built 1891, burned 1893 and rebuilt by 1894; MassGIS gives 1871, perhaps the estate'},

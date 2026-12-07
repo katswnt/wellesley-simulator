@@ -34,7 +34,7 @@ const ceilings={
   'clapp-library'                           :[0, 15.2,   0, 39,  0,  0,     0],
   'billings-hall+schneider-center'          :[0, 35.6,   0, 14,  3,  0,     0],
   'stone-davis-hall'                        :[0,  0.1,   0,  0,  0,  0,     0],
-  'fiske-house'                             :[0, 50.4,   0,  0,  0,  0,     0],
+  'fiske-house'                             :[0, 50.8,   0,  0,  0,  0,     0],
   'jewett-arts-center'                      :[0, 21.3,   7,  6,  0,  0,     0],
   'stone-center+health-services'            :[0, 29.2,   2,  4,  3,  0,     0],
   'alumnae-hall'                            :[0, 29.6,   0,  0,  0,  0,     0],

@@ -4885,7 +4885,7 @@
      "estimated":false,
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
-    "roof":{"highest":62.1,"rimMedian":56.3},
+    "roof":{"highest":62.1,"rimMedian":56.7},
     "ground":{"lowest":46.32,"highest":47.02,"meanAtCorners":46.65},
     "walls":[
      {
@@ -4895,8 +4895,8 @@
       "groundMin":46.32,
       "groundMax":46.74,
       "rise":0.43,
-      "wallTop":57.01,
-      "panes":18,
+      "wallTop":57.2,
+      "panes":20,
       "windowRows":3,
       "rowSills":[47.39,50.87,54.01],
       "buriedSills":0
@@ -5037,12 +5037,12 @@
    "modelled":{
     "drawnBy":["campus-public-facades","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":57.04,"aboveGround":10.39,"low":50.7,"high":59.5,"coverage":1},
-    "eave":{"from":"surveyed roof rim","level":56.3},
+    "wallTop":{"median":57.2,"aboveGround":10.55,"low":50.7,"high":59.5,"coverage":1},
+    "eave":{"from":"surveyed roof rim","level":56.7},
     "windowRows":3,
     "lowestSill":47.22,
     "sillNearestGround":{"level":47.3,"aboveGround":0.59},
-    "panes":56,
+    "panes":58,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -5127,7 +5127,7 @@
    "disagreements":[
     {
      "kind":"eave",
-     "note":"walls top out 2.0 m over the LiDAR eave (10.39 m against 8.4 m over the ground; the surveyed roof rim is at 9.65 m)"
+     "note":"walls top out 2.2 m over the LiDAR eave (10.55 m against 8.4 m over the ground; they follow the surveyed roof rim)"
     },
     {
      "kind":"year",

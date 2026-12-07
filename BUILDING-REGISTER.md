@@ -12,7 +12,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 6 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders, 1 Street View link | eave, storeys |
 | [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 6.79 | 0 | 0.33 | 0 | no | eave, year |
-| [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
+| [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.55 | 0 | 0.43 | 2 | no | eave, year |
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
@@ -356,14 +356,14 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 <a id="fiske-house"></a>Footprint 78 (“Fiske” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
-- **Measured.** Eave 8.4 m. Surveyed roof up to 15.45 m, its rim at 9.65 m. Ground 46.32 to 47.02 m under the outline; the steepest wall (23.38 m) climbs 0.43 m.
-- **Modelled.** Walls top out at 10.39 m (4.05 to 12.85 m), over 100% of the outline. Eave: surveyed roof rim. 56 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.59 m over it; 0 buried, 0 heads over the wall.
+- **Measured.** Eave 8.4 m. Surveyed roof up to 15.45 m, its rim at 10.05 m. Ground 46.32 to 47.02 m under the outline; the steepest wall (23.38 m) climbs 0.43 m.
+- **Modelled.** Walls top out at 10.55 m (4.05 to 12.85 m), over 100% of the outline. Eave: surveyed roof rim. 58 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.59 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1880, makers Hurd, Frank; Shepley, Rutan and Coolidge, style Second Empire (MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 13, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)). built 1870 by the inventory form (MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.97)).
 - **Assumed.**
   - Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure. Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph. Source: Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR. Code: `dist/campus-public-facades.js`, `dist/lakeside-wing.js`. [Stated](DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35).
   - Height of the exposed grey foundation on the campus side; basement openings left out. Foliage and perspective do not fix them. Source: Street View (July 2017). Code: `dist/campus-public-facades.js (fiskeWing)`.
 - **References.** Nothing in the local collection.
-- **Disagreements.** walls top out 2.0 m over the LiDAR eave (10.39 m against 8.4 m over the ground; the surveyed roof rim is at 9.65 m); MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 gives 1870; MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it gives 1880.
+- **Disagreements.** walls top out 2.2 m over the LiDAR eave (10.55 m against 8.4 m over the ground; they follow the surveyed roof rim); MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 gives 1870; MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it gives 1880.
 
 ## Founders Hall, Green Hall
 
