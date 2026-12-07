@@ -211,7 +211,9 @@ export function yardWallHeight(x,z){
     // Strictly inside: the yard's paving runs along the dock face and the flight's foot, and
     // a point on that edge belongs to the yard.
     const [u,v]=jewettLocal(x,z),{west,east,north,south}=jewettDockStair,e=.02,up=jewettUpperStair;
-    if(v>=up.north&&v<up.south&&u>up.cheek&&u<=up.east)return u>up.west?upperStepTop(v):jewettUpperLanding;
+    // The landing's north line belongs to the landing: the bank beyond it stands at the
+    // landing's height, and the cut quad under the flight would otherwise claim the line.
+    if(v>=up.north-e&&v<up.south&&u>up.cheek&&u<=up.east)return u>up.west?upperStepTop(Math.max(v,up.north)):jewettUpperLanding;
     if(v>=north&&v<jewettDock.south-e&&u>jewettDock.west+e&&u<=jewettDock.east)return jewettDockTop;
     if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
   }
