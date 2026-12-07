@@ -11,7 +11,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | Building | Storeys recorded / window rows | Eave measured / walls | Buried sills | Ground rise | Assumptions | References | Disagreements |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Bates Hall, Freeman Hall, McAfee Hall](#bates-hall--freeman-hall--mcafee-hall) | 4, 4, 4 / 6 | 6 / 12.77 | 0 | 3 | 2 | yes: 3 folders, 1 Street View link | eave, storeys |
-| [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 6.79 | 0 | 0.33 | 0 | no | eave, year |
+| [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 6.87 | 0 | 0.33 | 0 | no | eave, year |
 | [Fiske House](#fiske-house) | 3 / 3 | 8.4 / 10.39 | 0 | 0.43 | 2 | no | eave, year |
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
@@ -45,7 +45,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Child Study Center](#child-study-center) | 1½ / 2 | 6.4 / 5.58 | 0 | 3 | 1 | yes: 2 Street View links | — |
 | [Weston Terrace · west row](#structure-238) | — / 2 | 4.2 / 5.01 | 0 | 1.4 | 1 | yes: 1 Street View link | — |
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
-| [Shepard House](#shepard-house) | — / 2 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
+| [Shepard House](#shepard-house) | — / 3 | 8.8 / 8.02 | 0 | 1.04 | 0 | no | — |
 | [Cazenove Hall](#cazenove-hall) | 3 / 5 | 11 / 10.27 | 0 | 0.36 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 6.63 | 0 | 1.24 | 2 | yes: 2 folders, 3 Street View links | — |
@@ -222,11 +222,11 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="cheever-house"></a>Footprint 16. Drawn by `campus-house-exteriors`, `faculty-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 9.4 m. Surveyed roof up to 14.09 m, its rim at 5.99 m. Ground 45.02 to 45.43 m under the outline; the steepest wall (17.65 m) climbs 0.33 m.
-- **Modelled.** Walls top out at 6.79 m (5.79 to 11.19 m), over 91% of the outline. Eave: surveyed roof rim. 82 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.87 m (5.79 to 11.19 m), over 91% of the outline. Eave: surveyed roof rim. 84 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1871, makers Shaw and Hunnewell, style Colonial Revival (MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.135)). storeys 3½ (MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10) [record](https://mhc-macris.net/#!/details?mhcid=WEL.135)). built 1894 by the inventory form (MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 [record](https://mhc-macris.net/#!/details?mhcid=WEL.135)).
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
-- **Disagreements.** walls top out 2.6 m under the LiDAR eave (6.79 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m); MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 gives 1894; MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it gives 1871.
+- **Disagreements.** walls top out 2.5 m under the LiDAR eave (6.87 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m); MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 gives 1894; MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it gives 1871.
 
 ## Child Study Center
 
@@ -450,7 +450,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="horton-house"></a>Footprint 218. Drawn by `campus-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.9 m. Surveyed roof up to 12.07 m, its rim at 7.57 m. Ground 43.02 to 44.85 m under the outline; the steepest wall (13.33 m) climbs 1.38 m.
-- **Modelled.** Walls top out at 7.58 m (5.17 to 9.67 m), over 100% of the outline. Eave: surveyed roof rim. 85 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.55 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.58 m (5.17 to 9.67 m), over 100% of the outline. Eave: surveyed roof rim. 93 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.57 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection. Street View: [Washington Street Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45) · [Washington Street, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=128&pitch=10&fov=35).
@@ -658,7 +658,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="shepard-house"></a>Footprint 206. Drawn by `faculty-east-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.8 m. Surveyed roof up to 12.52 m, its rim at 8.02 m. Ground 43.56 to 44.69 m under the outline; the steepest wall (9.65 m) climbs 1.04 m.
-- **Modelled.** Walls top out at 8.02 m (6.11 to 8.71 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.91 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.02 m (6.11 to 8.99 m), over 100% of the outline. Eave: surveyed roof rim. 45 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.75 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.

@@ -54,6 +54,56 @@ export function shepardSurvey(survey){
   return {...survey,v};
 }
 
+// Edge 11, the 32 m south-west side, has no ground photograph. Google Earth's
+// 3D mesh (looking north-east, heading 50) shows it as a second gabled front:
+// four steep gables, the outer two white with a paired attic window, two
+// first-floor windows and a wide ground window, the middle two hung dark
+// with a wide attic window, two small dormers between the outer and middle
+// gables, and the wall rising two storeys to the eave. The laser survey's
+// points along that wall peak at the same four places, 53.9, 55.3, 54.6 and
+// 52.9 m high; the survey cleaner levels the rim there, so those raw peaks
+// are kept here as each gable's crest. Trees hide the ground under the
+// middle gables; the old single row of windows is kept there.
+// [centre along the edge from its south-east end, half width, dark, crest]
+export const shepardGardenGables=[[2.7,2.6,false,53.9],[10.2,2.3,true,55.3],[17.4,2.3,true,54.6],[25.8,2.6,false,52.9]];
+function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
+  const l=f.len,eave=50.0,light='#d6dad2';
+  f.rect(0,l,base,eave,pale);
+  for(let y=sill+.12;y<eave-.12;y+=.22)f.rect(0,l,y,y+.014,'#d3d6cc',.10);
+  f.rect(-.08,l+.08,eave-.08,eave+.05,fascia,.14);
+  const white=shepardGardenGables.filter(g=>!g[2]);
+  for(const [x,half,dark,crest] of shepardGardenGables){
+    trim.tri(f.p(x-half,eave-.06,.12),f.p(x+half,eave-.06,.12),f.p(x,crest,.12),dark?'#4d4b45':pale);
+    for(const sign of [-1,1]){
+      const end=x+sign*half;
+      trim.quad(f.p(end,eave,.16),f.p(x,crest+.05,.16),f.p(x,crest+.18,.18),f.p(end,eave+.13,.18),fascia);
+      trim.quad(f.p(end,eave+.13,.18),f.p(x,crest+.18,.18),f.p(x,crest+.18,-.95),f.p(end,eave+.13,-.95),slate);
+    }
+    if(dark){
+      window(f,x,eave+.45,1.95,.92,light,.17);
+      for(const k of [-.33,.33])f.rect(x+k*1.95-.03,x+k*1.95+.03,eave+.45,eave+1.37,light,.21);
+    }else{
+      window(f,x,eave+.55,1.2,.9,fascia,.17,true);
+      for(const k of [-.95,.95])window(f,x+k,47.75,.84,1.3,light,.15);
+      window(f,x,45.35,2.0,1.3,light,.15,true);
+    }
+  }
+  // Where trees hide the wall, keep the single ground row the model had.
+  for(let k=0;k<10;k++){
+    const s=l*(k+.5)/10;
+    if(white.some(([x,half])=>Math.abs(s-x)<half+.5))continue;
+    window(f,s,sill+1.11,.84,1.54,'#d7dbd1');
+  }
+  for(const x of [6.6,21.0]){
+    const lo=eave-.10,hi=eave+1.15,face=.22,back=-1.10,w=.62,peak=hi+.62;
+    f.rect(x-w,x+w,lo,hi,pale,face);
+    for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);
+    window(f,x,lo+.28,.78,.72,light,face+.03,true);
+    trim.tri(f.p(x-w-.06,hi,face+.02),f.p(x+w+.06,hi,face+.02),f.p(x,peak,face+.02),pale);
+    for(const sign of [-1,1])trim.quad(f.p(x+sign*(w+.14),hi-.04,face+.12),f.p(x,peak+.04,face+.12),f.p(x,peak+.04,back),f.p(x+sign*(w+.14),hi-.04,back),'#626c72');
+  }
+}
+
 function shepard(building,ground,trim,roofs) {
   const roof=shepardSurvey(building.roofSurvey),r=building.poly,eaves=surveyEaves(roof);
   const pale='#f2f2e7',fascia='#323a3d',slate='#485461',wood='#544e42';
@@ -65,6 +115,7 @@ function shepard(building,ground,trim,roofs) {
   const fronts=new Set([1,3,5,7,15,17,19,21]);
   for(let i=0;i<r.length;i++) {
     const f=face(r[i],r[(i+1)%r.length],trim,ground,eaves),l=f.len;
+    if(i===11){shepardGardenSide(f,trim,base,44.50,{pale,fascia,slate});continue;}
     const publicSide=fronts.has(i),gable=[1,5,15,19].includes(i),bay=shepardBay.edges.includes(i);
     const sill=44.50,shoulder=publicSide?48.72:Math.min(49.65,f.top(l/2)-.16);
     f.rect(0,l,base,shoulder,pale);
@@ -93,6 +144,13 @@ function shepard(building,ground,trim,roofs) {
         f.board(l-.14,r+.14,-.04,depth+.14,hi+.11,'#77766c');
         f.rect(l-.14,r+.14,hi-.03,hi+.11,'#696459',depth+.14);
       } else for(const s of [l*.26,l*.74])window(f,s,sill+1.05,1.04,1.48,'#d6dad2',.15);
+    }else if(i===9||i===13){
+      // Earth's 3D mesh shows each recessed end bay of the south-west side
+      // with a wide first-floor window; the south-east one has a wide ground
+      // window under it, the north-west one's ground floor is behind a bush.
+      window(f,l/2,Math.min(47.75,shoulder-1.5),2.2,1.3,'#d6dad2',.15,true);
+      if(i===9)window(f,l/2,45.35,2.2,1.3,'#d6dad2',.15,true);
+      else window(f,l/2,sill+1.11,1.17,1.54,'#d7dbd1');
     }else if(l>2.4){
       const n=Math.max(1,Math.floor(l/3.0));
       for(let k=0;k<n;k++)window(f,l*(k+.5)/n,sill+1.11,l/n>4?1.17:.84,1.54,'#d7dbd1');

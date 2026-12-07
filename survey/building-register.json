@@ -200,9 +200,9 @@
       "groundMax":44.64,
       "rise":0.08,
       "wallTop":50.15,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[45.61],
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[45.35,47.75],
       "buriedSills":0
      },
      {"ring":0,"edge":10,"length":1.35,"groundMin":44.54,"groundMax":44.56,"rise":0.02,"wallTop":53.16},
@@ -214,9 +214,9 @@
       "groundMax":44.55,
       "rise":0.09,
       "wallTop":52.2,
-      "panes":10,
-      "windowRows":1,
-      "rowSills":[45.61],
+      "panes":18,
+      "windowRows":3,
+      "rowSills":[45.55,47.75,50.39],
       "buriedSills":0
      },
      {"ring":0,"edge":12,"length":1,"groundMin":44.52,"groundMax":44.55,"rise":0.02,"wallTop":50.42},
@@ -228,9 +228,9 @@
       "groundMax":44.59,
       "rise":0.05,
       "wallTop":48.8,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[45.61],
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[45.61,47.14],
       "buriedSills":0
      },
      {
@@ -306,12 +306,12 @@
    "modelled":{
     "drawnBy":["faculty-east-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":52.2,"aboveGround":8.02,"low":50.29,"high":52.89,"coverage":1},
+    "wallTop":{"median":52.2,"aboveGround":8.02,"low":50.29,"high":53.17,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.2},
-    "windowRows":2,
-    "lowestSill":45.55,
-    "sillNearestGround":{"level":45.61,"aboveGround":0.91},
-    "panes":35,
+    "windowRows":3,
+    "lowestSill":45.35,
+    "sillNearestGround":{"level":45.35,"aboveGround":0.75},
+    "panes":45,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -3350,8 +3350,8 @@
       "rise":0.06,
       "wallTop":56.3,
       "panes":18,
-      "windowRows":3,
-      "rowSills":[45.87,48.97,52.07],
+      "windowRows":4,
+      "rowSills":[45.96,48.97,52.07,56.55],
       "buriedSills":0
      },
      {
@@ -3468,9 +3468,9 @@
       "groundMax":45.26,
       "rise":0.19,
       "wallTop":50.9,
-      "panes":8,
-      "windowRows":2,
-      "rowSills":[45.88,48.98],
+      "panes":10,
+      "windowRows":3,
+      "rowSills":[45.88,48.98,51.02],
       "buriedSills":0
      },
      {
@@ -3506,12 +3506,12 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","faculty-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":51.9,"aboveGround":6.79,"low":50.9,"high":56.3,"coverage":0.91},
+    "wallTop":{"median":51.98,"aboveGround":6.87,"low":50.9,"high":56.3,"coverage":0.91},
     "eave":{"from":"surveyed roof rim","level":51.1},
     "windowRows":4,
     "lowestSill":45.77,
     "sillNearestGround":{"level":45.87,"aboveGround":0.44},
-    "panes":82,
+    "panes":84,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -3562,7 +3562,7 @@
    "disagreements":[
     {
      "kind":"eave",
-     "note":"walls top out 2.6 m under the LiDAR eave (6.79 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m)"
+     "note":"walls top out 2.5 m under the LiDAR eave (6.87 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m)"
     },
     {
      "kind":"year",
@@ -8700,7 +8700,7 @@
       "groundMax":44.74,
       "rise":0.11,
       "wallTop":54.1,
-      "panes":12,
+      "panes":16,
       "windowRows":3,
       "rowSills":[45.45,48.36,51.27],
       "buriedSills":0
@@ -8714,7 +8714,7 @@
       "groundMax":44.74,
       "rise":0.1,
       "wallTop":52.95,
-      "panes":5,
+      "panes":7,
       "windowRows":3,
       "rowSills":[45.42,48.33,51.24],
       "buriedSills":0
@@ -8886,7 +8886,7 @@
       "groundMax":44.68,
       "rise":1.28,
       "wallTop":53.47,
-      "panes":13,
+      "panes":15,
       "windowRows":3,
       "rowSills":[45.19,48.1,51.01],
       "buriedSills":0
@@ -8901,8 +8901,8 @@
     "eave":{"from":"surveyed roof rim","level":52},
     "windowRows":3,
     "lowestSill":43.96,
-    "sillNearestGround":{"level":45.19,"aboveGround":0.55},
-    "panes":85,
+    "sillNearestGround":{"level":45.19,"aboveGround":0.57},
+    "panes":93,
     "buriedSills":0,
     "headsAboveWall":0
    },
