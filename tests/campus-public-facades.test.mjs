@@ -384,3 +384,11 @@ test('Acorns has gables at the photographed pitch, apexes on its two gable ends,
   const ring=r.edges[0].map(P);let plan=0;ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];plan+=p[0]*q[2]-q[0]*p[2];});
   assert.ok(Math.abs(area-Math.abs(plan/2))<1e-6);
 });
+
+test('the Children’s Center east deck is a floor a walker stands on, just over the highest ground along the wall',async()=>{
+  const {childrensEastDeckHeight}=await import('../dist/childrens-center-porch.js');
+  const on=childrensEastDeckHeight(560.6,-185,ground),off=childrensEastDeckHeight(563,-185,ground);
+  assert.ok(on!==undefined&&off===undefined);
+  for(const z of [-180.6,-185,-189.6])assert.ok(on>=ground(559.4,z)+.1&&on-ground(561.8,z)<1,'deck at '+z);
+  assert.equal(childrensEastDeckHeight(560.6,-170,ground),undefined);
+});

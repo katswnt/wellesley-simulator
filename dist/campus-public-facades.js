@@ -1,4 +1,4 @@
-import {addChildrensCenterPorch,childrensCenterRoof} from './childrens-center-porch.js';
+import {addChildrensCenterPorch,childrensCenterRoof,addChildrensEastDeck,childrensEastDeck} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
 import {addStudyEntry,addStudySouthPorch} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
@@ -983,7 +983,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       // 2022 Google Earth 3D, Distribution Center from the south and west: the main south wall (edge 6) has a row of six
       // tall windows and the short south wall east of building 106 (edge 2) three; the south half of the west wall (edge 7)
       // is blank brick beside a door and a loading dock, its north half hidden by a tree.
-      const sides=kind==='distribution'?distributionSides[i]:undefined;
+      const sides=kind==='distribution'?distributionSides[i]:kind==='children'&&i===childrensEastDeck.face?{count:childrensEastDeck.openings}:undefined;
       const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=sides?.count??Math.floor(len/spacing);
       // Alumnae Hall's wings stand three storeys of about 4 m; the College photograph of the east
       // front puts their sills near 1.0, 5.0 and 8.6 m over the lawn.
@@ -1008,6 +1008,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
     }
     if(kind==='children'){
       addChildrensCenterPorch(trim,ground);
+      addChildrensEastDeck(trim,ground);
     }
     if(kind==='plant')addPlantYard(bricks,trim,ground);
     if(kind==='garage')garagePocket(trim,ground);
