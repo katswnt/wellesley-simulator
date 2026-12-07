@@ -207,7 +207,7 @@ function westDoor(batch,f,{base,sill,apronHeight}){
     }
   }
   const apron=whitinWestApron.map(([x,z],i)=>[x,i<2?base:apronHeight((i===2?1:-1)*half),z]);
-  batch.quad(...apron,'#aba999');
+  batch.quad(...apron,'#868b98');
   for(const side of [-1,1]){
     const x=side*rail,edge=side*half;
     batch.quad(point(edge,sill,0),point(edge,sill,back),point(edge,top,back),point(edge,top,0),'#abb0ab');

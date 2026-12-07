@@ -5,7 +5,7 @@ import {parkingSites} from './parking-sites.js';
 
 // The lot lies just under a service road's ribbon and shares its tone, so an
 // aisle crossing it reads as one sheet of asphalt. Walks cross on top.
-export const parkingLift=.1,parkingColor='#aba999',parkingEdge='#b4afa0';
+export const parkingLift=.1,parkingColor='#868b98',parkingEdge='#959aa3';
 const longest=7,shortest=1.4,stub=.2,sag=.03,proud=.04,deepest=12,verge=.26;
 
 const lots=[...parkingSites,...serviceCourts].map(site=>({...site,box:extent(site.poly)}));

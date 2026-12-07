@@ -69,7 +69,7 @@ test('a measured width replaces the class default on a walk and never on a road'
   assert.equal(pathLook(plainWalk).mapped,2.2);
   for(const kind of roadKinds){
     const look=pathLook({...plainWalk,kind,width:4.5},{width:2,surface:'concrete'});
-    assert.equal(look.width,4.5);assert.equal(look.color,'#aba999');
+    assert.equal(look.width,4.5);assert.equal(look.color,'#868b98');
   }
   let drawn=0;
   for(const [path,fact] of facts)if(fact.width&&pathLook(path,fact).width===fact.width)drawn++;
