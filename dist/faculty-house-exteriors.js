@@ -209,18 +209,21 @@ function cheeverNorthEnd(f,y,top,whitewash){
   for(const k of [-.45,.45])sash(f,c+k,base+.22,.7,.95,.09,white,2,2);
   cheeverPorchBox(f,y,cheeverNorthPorch,null,whitewash);
 }
-// Wing's east side (edge 26, t from its north corner), from the same Earth
-// view as the garden side: four windows on the upper floor, three on the
-// ground floor south of a small one-storey entry in the corner by the north
-// block (not drawn: it needs its own collision), and two small gabled dormers
-// of one window each on the roof above.
+// Wing's east side (edge 26, t from its north corner). A closer Google Earth
+// view (heading 275), pinned by probing the mesh, shows four windows on the
+// upper floor in two pairs, each pair shuttered on its outer sides; three on
+// the ground floor south of a small one-storey entry in the corner by the
+// north block (not drawn: it needs its own collision); and two hipped dormers
+// on the roof above, each about 1.5 m wide with a window about 1 m wide.
+export const cheeverWingEastPlan={upper:[1.55,3.0,6.8,7.85],ground:[3.4,6.1,8.6],dormers:[2.3,7.35]};
 function cheeverWingEast(f,y,top,whitewash){
-  for(const t of [1.8,3.7,6.8,8.5])sash(f,t,y+3.82,1.0,1.43,.105,white,2,3);
-  for(const t of [4.2,6.5,8.8])sash(f,t,y+.72,1.0,1.43,.105,white,2,3);
-  for(const t of [2.7,7.4]){
-    const lo=top(t)+.15,hi=lo+1.1,face=-.6,back=-2.55,w=.55,peak=[t,hi+.62,-1.4];
+  const {upper,ground,dormers}=cheeverWingEastPlan;
+  for(const t of upper)sash(f,t,y+3.82,1.0,1.43,.105,white,2,3);
+  for(const t of ground)sash(f,t,y+.72,1.0,1.43,.105,white,2,3);
+  for(const t of dormers){
+    const lo=top(t)+.15,hi=lo+1.2,face=-.6,back=-2.55,w=.74,peak=[t,hi+.66,-1.4];
     f.box(t-w,t+w,lo,hi,back,face,whitewash);
-    sash(f,t,lo+.22,.62,.72,face+.02,white,2,2);
+    sash(f,t,lo+.22,.95,.8,face+.02,white,2,2);
     const e=[[t-w-.1,hi,face+.1],[t+w+.1,hi,face+.1],[t+w+.1,hi,back],[t-w-.1,hi,back]];
     f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
   }
