@@ -22,10 +22,17 @@ function addBeebeRoadStair(trim,ground,{base,deck,rise,topAt}){
   const wood='#98724d',treadWood='#a68a63',darkWood='#74583d',point=beebeRoadPoint;
   const at=(s,d,y)=>{const [x,z]=point(s,d);return [x,y,z];};
   const l=shift-half,r=shift+half,frontRail=landing-.05,eastRail=east-.05;
-  // The deck before the door stands open on two posts; its edge is a fascia board.
+  // The deck before the door stands on two posts. Its open sides are closed down to the bank with
+  // dark boards set back behind the posts, so no walker looks under it into open air.
   box(trim,point,west,east,.004,landing,deck-.19,deck,treadWood);
-  const fascia=(s0,d0,s1,d1)=>trim.quad(at(s0,d0,deck-.34),at(s1,d1,deck-.34),at(s1,d1,deck-.19),at(s0,d0,deck-.19),darkWood);
-  fascia(west,landing,east,landing);fascia(east,landing,east,.004);fascia(west,.004,west,landing);
+  const skirtUnder=(s0,d0,s1,d1)=>{
+    const n=Math.max(1,Math.ceil(Math.hypot(s1-s0,d1-d0)/.5));
+    for(let i=0;i<n;i++){
+      const a=[s0+(s1-s0)*i/n,d0+(d1-d0)*i/n],b=[s0+(s1-s0)*(i+1)/n,d0+(d1-d0)*(i+1)/n];
+      trim.quad(at(...a,ground(...point(...a))-.1),at(...b,ground(...point(...b))-.1),at(...b,deck-.19),at(...a,deck-.19),darkWood);
+    }
+  };
+  skirtUnder(r,landing-.12,east-.12,landing-.12);skirtUnder(east-.12,landing-.12,east-.12,.004);skirtUnder(west,.004,west,landing);
   for(const [s,d] of beebeRoadDeckPosts)box(trim,point,s-.06,s+.06,d-.06,d+.06,ground(...point(s,d))-.05,deck-.19,wood);
   // The flight's boarded sides run from each tread down to the ground.
   const skirt=(d,e,y)=>{
