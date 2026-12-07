@@ -832,6 +832,26 @@ function distributionRoadWall(f,trim,ground,base){
     f.rect(l-.75,r+.75,mid-.06,mid+.1,'#9a9e95',1.3);
   }
 }
+// 2022 Google Earth 3D from the west (42.2947387,-71.3144592, heading 76, tilt 45): the south half of the west wall
+// (edge 7, measured north from its south corner) is blank brick but for a door under a small hood about 14.5 m up,
+// and a loading dock at the south corner under a sloping canopy, about 6 m wide. Stations are scaled off the mesh, ±1.5 m.
+export const distributionWest={door:{x:14.5,w:1.0,h:2.15},dock:{from:.4,to:6.4,door:[3.4,3.0,3.0],reach:2.2}};
+function distributionWestWall(f,trim,ground,base,top){
+  const {door,dock}=distributionWest,at=x=>{const q=f.p(x,0);return ground(q[0],q[2]);};
+  {const {x,w,h}=door,l=x-w/2,r=x+w/2,floor=Math.min(base,at(x))+.02;
+    f.rect(l-.08,r+.08,floor-.04,floor+h+.08,'#5f5a52',.09);f.rect(l,r,floor,floor+h,'#6e7573',.1);
+    f.rect(r-.16,r-.1,floor+.95,floor+1.05,'#c9c7bd',.12);
+    const y=Math.min(floor+h+.45,top-.25);
+    trim.quad(f.p(l-.35,y,0),f.p(r+.35,y,0),f.p(r+.35,y-.12,.85),f.p(l-.35,y-.12,.85),'#7f8683');
+    f.rect(l-.35,r+.35,y-.2,y-.12,'#6d7471',.85);}
+  {const [x,w,h]=dock.door,l=x-w/2,r=x+w/2,floor=at(x)+.02;
+    f.rect(l-.1,r+.1,floor-.05,floor+h+.1,'#5f5a52',.09);f.rect(l,r,floor,floor+h,'#a3a59c',.1);
+    for(let y=floor+.25;y<floor+h-.05;y+=.25)f.rect(l,r,y-.012,y+.012,'#8b8d85',.11);
+    const y=Math.min(floor+h+.75,top-.25);
+    trim.quad(f.p(dock.from,y,0),f.p(dock.to,y,0),f.p(dock.to,y-.35,dock.reach),f.p(dock.from,y-.35,dock.reach),'#8c938f');
+    f.rect(dock.from,dock.to,y-.5,y-.35,'#737a77',dock.reach);
+    for(const x2 of [dock.from,dock.to])trim.quad(f.p(x2,y,0),f.p(x2,y-.35,dock.reach),f.p(x2,y-.5,dock.reach),f.p(x2,y-.15,0),'#737a77');}
+}
 export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene){
   const keyed=new Map([...studies].filter(([i])=>geo.buildings[i]).map(([i,v])=>[geo.buildings[i],v]));
   return building=>{
@@ -971,6 +991,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       const levels=kind==='alumnae'?3:Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
       const road=kind==='distribution'&&i===0;
       if(road)distributionRoadWall(f,trim,ground,base);
+      if(kind==='distribution'&&i===7)distributionWestWall(f,trim,ground,base,top);
       const slots=kind==='music'&&i===0?billingsFront.map(([u,j])=>[u*len,j]):
         Array.from({length:count*levels},(_,k)=>[(Math.floor(k/levels)+.5)*len/count,k%levels]);
       for(const [x,j] of slots){
