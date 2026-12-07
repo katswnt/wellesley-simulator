@@ -16,7 +16,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Science Center](#science-center) | — / 4 | 16.9 / 12.46 | 0 | 6.53 | 1 | yes: 4 folders | eave |
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
-| [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 3 Street View links | eave |
 | [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 2 Street View links | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | yes: 1 Street View link | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | yes: 1 Street View link | eave |
@@ -56,6 +55,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
+| [Wellesley College Club](#college-club) | — / 3 | 6.5 / 7.09 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
@@ -279,13 +279,12 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 <a id="college-club"></a>Footprint 67 (“Wellesley College Club” on the map). Drawn by `campus-public-facades`, `college-club-exterior`, `survey-roof`; bespoke.
 
-- **Measured.** Eave 6.5 m. Surveyed roof up to 10.46 m, its rim at 7.81 m. Ground 36.3 to 36.68 m under the outline; the steepest wall (18.46 m) climbs 0.22 m.
-- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 59 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.03 m over it; 0 buried, 0 heads over the wall.
+- **Measured.** Eave 6.5 m. Surveyed roof up to 10.46 m, its rim at 7.81 m. Ground 36.3 to 36.68 m under the outline; the steepest wall (21.44 m) climbs 0.22 m.
+- **Modelled.** Walls top out at 7.09 m (4.99 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 61 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1963, makers Cutting, H.; Geometrics, Inc. (MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.476)). No storey count recorded yet.
 - **Assumed.**
   - Terrace spacing and the masonry courses of the parapets. Approximations of the visible construction. Source: Ground photographs. Code: `dist/club-terrace-site.js`, `dist/college-club-site.js`.
 - **References.** Nothing in the local collection. Street View: [Street View, August 2020](https://www.google.com/maps/@42.2896914,-71.3018051,3a,35y,80h,96t) · [Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=0&fov=90) · [Street View, July 2022](https://www.google.com/maps/@?api=1&map_action=pano&pano=7ECSpopIcidpA4KnEhNbTA&heading=235&pitch=6&fov=90).
-- **Disagreements.** walls top out 2.2 m over the LiDAR eave (8.66 m against 6.5 m over the ground; the surveyed roof rim is at 7.81 m).
 
 ## Collins Cinema, Davis Museum
 

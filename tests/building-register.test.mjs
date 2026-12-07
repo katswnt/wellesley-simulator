@@ -26,7 +26,6 @@ const pinned={
   'cheever-house':{eave:'walls 0.8 m over the surveyed rim; the north wing’s 50.9 m eave now runs round its north and east ends, and the 9.4 m LiDAR eave is the taller main block',
     year:'the 1978 form says built 1891, burned 1893 and rebuilt by 1894; MassGIS gives 1871, perhaps the estate'},
   'clapp-library':{eave:'walls 2.4 m over the LiDAR eave and 0.9 m over the surveyed rim'},
-  'college-club':{eave:'walls 2.2 m over the LiDAR eave and 0.85 m over the surveyed rim'},
   'davis-garage':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'campus-police':{eave:'walls follow the surveyed rim, 1.6 m over the LiDAR eave'},
   'physical-plant':{storeys:'three rows remain only on the 10.7 m east end, which no photograph shows (foliage in the July 2017 views); Sanborn 1912 and 1919 mark two storeys at most'},

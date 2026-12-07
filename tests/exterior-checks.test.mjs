@@ -56,7 +56,7 @@ const ceilings={
   'nehoiden-golf-house'                     :[0,    0,  18,  0,  0,  0,     0],
   'structure-35'                            :[1, 16.7,   0,  0,  0,  0,  0.07],
   'childrens-center'                        :[0,  6.8,   4,  3,  0,  0,     0],
-  'college-club'                            :[0, 14.8,   0,  0,  0,  0,     0],
+  'college-club'                            :[0, 14.4,   0,  0,  0,  0,     0],
   'tau-zeta-epsilon'                        :[0, 11.3,   1,  2,  0,  0,     0],
   'homestead-instead'                       :[0, 13.3,   0,  0,  0,  0,     0],
   'whitin-observatory'                      :[0, 12.1,   0,  1,  0,  0,     0],
@@ -96,6 +96,7 @@ const sinceSurvey={
   'ridgeway-apartments':[[3,25,walked]],
   'casa-cervantes':[[3,5,walked]],
   'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']],
+  'college-club':[[3,1,'one ray from the inside corner where the lengthened wing meets the 4 m return runs along that return and meets the main block']],
   // The College photograph puts the south block's entrance deck four risers over the path; its ramp and stair rails now stand
   // at waist height 1.5 to 1.9 m out from the east wall. They are drawn but not solid: dist/world.js has no deck for them yet.
   'science-modulars':[[3,5,'the photographed entrance deck, ramp and stair rails are drawn but not yet solid']]

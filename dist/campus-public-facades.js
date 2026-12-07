@@ -931,8 +931,10 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       if(kind==='club'&&(i===1||i===11)){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
         // of separately framed white sash, low ground-floor sills, rather than a ribbon. The August 2020
-        // lake-lawn panorama shows its west wall the same way.
-        const n=Math.floor(len/3.2),w=1.25;
+        // lake-lawn panorama shows its west wall the same way. The wing runs 3 m further north than first
+        // mapped (2022 Google Earth top view); the east wall keeps its five photographed sashes per tier
+        // spread along it, and the west wall gains a sixth on the added length.
+        const n=i===1?5:Math.floor(len/3.2),w=1.25;
         for(let k=0;k<n;k++)for(const [lo,h] of [[.45,1.5],[3.2,1.8]]){
           const x=(k+.5)*len/n,y=base+lo;
           if(y+h>top-.17)continue;
