@@ -606,7 +606,10 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   for(const [u,v,e] of [[-48.53,44.05,57.5],[-35.22,44.06,57.5],[58.23,52.2,53.8]]){
     const f=face(u,v,0,1,u===-48.53?-1:1,0);
     // On Claflin's west range the small dormers sit between the wall dormers.
-    for(const t of u===-48.53?[8.44,17.74,27.04]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
+    // On Severance's east block Google Earth's 3D mesh shows the middle one as a larger gabled wall
+    // dormer with paired lights, coming down through the eave.
+    for(const t of u===-48.53?[8.44,17.74,27.04]:u===58.23?[4.5,23]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
+    if(u===58.23)roofDormer(f,13.5,e,3.3,0,e-.5,1.75,'pair');
   }
   for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
   // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;

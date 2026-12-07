@@ -764,10 +764,10 @@
       "groundMin":47.89,
       "groundMax":47.98,
       "rise":0.09,
-      "wallTop":56.56,
+      "wallTop":56.67,
       "panes":10,
       "windowRows":3,
-      "rowSills":[48.09,51.23,53.92],
+      "rowSills":[48.09,51.23,53.61],
       "buriedSills":0
      },
      {
