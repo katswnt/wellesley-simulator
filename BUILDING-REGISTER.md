@@ -54,8 +54,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | yes: 1 Street View link | — |
 | [French House Carriage House](#french-carriage-house) | — / 1 | 6.1 / 5.49 | 0 | 0.22 | 1 | yes: 3 Street View links | — |
-| [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
+| [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 5.85 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
 | [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 3 Street View links | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
@@ -73,7 +73,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 2 Street View links | — |
 | [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
 | [Cedar Lodge](#cedar-lodge) | 2½ / 2 | 5.9 / 5.73 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
-| [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
+| [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.62 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder, 1 Street View link | — |
 | [Founders Hall, Green Hall](#founders-hall--green-hall) | 4 / 4 | 12.6 / 12.67 | 0 | 5.36 | 6 | yes: 12 folders, 3 Street View links | — |
 | [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | yes: 1 Street View link | — |
@@ -397,7 +397,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="french-house"></a>Footprint 215. Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.1 m. Surveyed roof up to 10.29 m, its rim at 7.39 m. Ground 44.7 to 45.36 m under the outline; the steepest wall (24.77 m) climbs 0.53 m.
-- **Modelled.** Walls top out at 7.39 m (1.93 to 8.21 m), over 100% of the outline. Eave: surveyed roof rim. 27 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.39 m (1.93 to 8.39 m), over 100% of the outline. Eave: surveyed roof rim. 28 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.44 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/french-house` (notes only); no comparison sheet; 1 source link in the register. Street View: [Dover Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=0&fov=90) · [Street View, March 2025](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2883029,-71.2968667&heading=244&pitch=6&fov=70).
@@ -439,7 +439,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="homestead-instead"></a>Footprint 68 (“Homestead/Instead” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.4 m. Surveyed roof up to 9.85 m, its rim at 6.35 m. Ground 36.72 to 37.74 m under the outline; the steepest wall (19.78 m) climbs 0.75 m.
-- **Modelled.** Walls top out at 7.01 m (4.45 to 8.35 m), over 100% of the outline. Eave: surveyed roof rim. 69 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.85 m (4.57 to 8.07 m), over 100% of the outline. Eave: surveyed roof rim. 76 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1850, makers Newkirk, Eliza J., style Greek Revival (MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). storeys 2½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). built 1850 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)).
 - **Assumed.**
   - Porch dimensions. Modelled estimates. Source: Photographs. Code: `dist/instead-porch-site.js`.
@@ -504,7 +504,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="munger-hall"></a>Footprint 52 (“Munger Hall” on the map). Drawn by `munger-court`, `munger-north-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 16.73 m, its rim at 11.43 m. Ground 41.89 to 46.05 m under the outline; the steepest wall (26.71 m) climbs 3.46 m.
-- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 209 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.08 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.62 m (9.33 to 13.94 m), over 100% of the outline. Eave: surveyed roof rim. 209 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.08 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1933, makers Aldrich, William Truman; Cram, Ralph Adams, style Colonial Revival; Gothic Revival (MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 51, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). built 1933 by the inventory form (MHC Form B (area G, form 51, G. Schuler) (1989-03), p.3 [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)).
 - **Assumed.**
   - Centre gable profile on the north facade and hedge heights. Estimated from photographs. Source: Street View from Central Street. Code: `dist/munger-north-entry.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).
