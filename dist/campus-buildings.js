@@ -1,4 +1,4 @@
-import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable} from './pendleton-quad-front.js';
+import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable,addPendletonWestEnd,clearPendletonWestEnd} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -212,7 +212,7 @@ export function buildCampus(scene,geo,hAt) {
     if(chapel)addHoughtonSteeple(trim,roofs);
     const wall=gray?stone:modern?modernWall:bricks;
     const lakeside=index===lakesideStructureIndex;
-    const survey=lakeside&&b.roofSurvey?lakesideRoofSurvey(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
+    const survey=lakeside&&b.roofSurvey?lakesideRoofSurvey(b.roofSurvey):index===48&&b.roofSurvey?clearPendletonWestEnd(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
     const roofColor=modern?'#727a79':['#575e63','#63666e','#66685f','#555f65'][Math.floor(random()*4)];
     if(b===geo.buildings[15]){addWabanHouse(b,hAt,{trim,roofs,plainWindows});continue;}
     if(index===71&&addEastLodge(b,hAt,{stone,trim,roofs,plainWindows,doors}))continue;
@@ -228,7 +228,7 @@ export function buildCampus(scene,geo,hAt) {
     if(addOutbuilding(index,b,hAt,{modernWall,trim,roofs,plainWindows,doors}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     // Pendleton West is drawn with its footprint so the register owns its curtain wall.
-    if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWestGable({bricks,trim,roofs,plainWindows,wallColor,roofColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
+    if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWestGable({bricks,trim,roofs,plainWindows,wallColor,roofColor},hAt);addPendletonWestEnd(scene,{bricks,trim,roofs,wallColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
     const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors,bricks,roofs});
     const peaceFloor=chapel?peacePlazaThreshold(hAt):null;
     if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f',
