@@ -1,5 +1,5 @@
 import {
-  beebeRoadFoot, beebeRoadLights, beebeRoadPathRail, beebeRoadPoint, beebeRoadStair, createBeebeRoadSite,
+  beebeRoadDeckPosts, beebeRoadFoot, beebeRoadLights, beebeRoadPathRail, beebeRoadPoint, beebeRoadStair, createBeebeRoadSite,
 } from './beebe-road-site.js';
 
 function box(batch,point,left,right,back,front,y0,y1,tint){
@@ -18,44 +18,48 @@ function uprightTube(batch,[x,z],bottom,top,radius,tint){
 }
 
 function addBeebeRoadStair(trim,ground,{base,deck,rise,topAt}){
-  const {half,landing,tread,count,rail}=beebeRoadStair;
+  const {shift,half,deck:[west,east],landing,tread,count,rail}=beebeRoadStair;
   const wood='#98724d',treadWood='#a68a63',darkWood='#74583d',point=beebeRoadPoint;
   const at=(s,d,y)=>{const [x,z]=point(s,d);return [x,y,z];};
-  box(trim,point,-half,half,.004,landing,deck-.19,deck,treadWood);
-  // Boarded sides from the landing and each tread down to the ground: the landing stands up to
-  // 1.5 m over the bank, and without them the walker sees under the whole flight.
+  const l=shift-half,r=shift+half,frontRail=landing-.05,eastRail=east-.05;
+  // The deck before the door stands open on two posts; its edge is a fascia board.
+  box(trim,point,west,east,.004,landing,deck-.19,deck,treadWood);
+  const fascia=(s0,d0,s1,d1)=>trim.quad(at(s0,d0,deck-.34),at(s1,d1,deck-.34),at(s1,d1,deck-.19),at(s0,d0,deck-.19),darkWood);
+  fascia(west,landing,east,landing);fascia(east,landing,east,.004);fascia(west,.004,west,landing);
+  for(const [s,d] of beebeRoadDeckPosts)box(trim,point,s-.06,s+.06,d-.06,d+.06,ground(...point(s,d))-.05,deck-.19,wood);
+  // The flight's boarded sides run from each tread down to the ground.
   const skirt=(d,e,y)=>{
-    const low=f=>Math.min(y,ground(...point(-half,f))-.1),high=f=>Math.min(y,ground(...point(half,f))-.1);
-    trim.quad(at(-half,d,low(d)),at(-half,e,low(e)),at(-half,e,y),at(-half,d,y),darkWood);
-    trim.quad(at(half,e,high(e)),at(half,d,high(d)),at(half,d,y),at(half,e,y),darkWood);
+    const low=f=>Math.min(y,ground(...point(l,f))-.1),high=f=>Math.min(y,ground(...point(r,f))-.1);
+    trim.quad(at(l,d,low(d)),at(l,e,low(e)),at(l,e,y),at(l,d,y),darkWood);
+    trim.quad(at(r,e,high(e)),at(r,d,high(d)),at(r,d,y),at(r,e,y),darkWood);
   };
-  skirt(.004,landing,deck-.19);
   for(let i=1;i<count;i++){
     const d=landing+(i-1)*tread,y=deck-i*rise;
-    box(trim,point,-half,half,d-.021,d+tread,y-.063,y,i%2?treadWood:'#9e805a');
+    box(trim,point,l,r,d-.021,d+tread,y-.063,y,i%2?treadWood:'#9e805a');
     skirt(d-.021,d+tread,y-.063);
   }
-  for(const side of [-1,1]){
-    const center=rail*side;
-    for(const d of [.12,landing,beebeRoadFoot-.045]){
-      const end=d>=landing+.01;
-      const y=end?base:ground(...point(center,d))-.025;
-      box(trim,point,center-.055,center+.055,d-.055,d+.055,y,topAt(d),wood);
+  const post=(s,d,y)=>box(trim,point,s-.055,s+.055,d-.055,d+.055,y,topAt(d),wood);
+  // One run of handrail with balusters: from (s0,d0) to (s1,d1), its top following topAt along d.
+  function run(s0,d0,s1,d1){
+    const a=topAt(d0),b=topAt(d1),w=.067,len=Math.hypot(s1-s0,d1-d0),ns=-(d1-d0)/len*w,nd=(s1-s0)/len*w;
+    trim.quad(at(s0-ns,d0-nd,a),at(s0+ns,d0+nd,a),at(s1+ns,d1+nd,b),at(s1-ns,d1-nd,b),wood);
+    for(const k of [-1,1])trim.quad(at(s0+k*ns,d0+k*nd,a),at(s1+k*ns,d1+k*nd,b),at(s1+k*ns,d1+k*nd,b-.075),at(s0+k*ns,d0+k*nd,a-.075),darkWood);
+    const steps=Math.ceil(len/.145);
+    for(let i=1;i<steps;i++){
+      const s=s0+(s1-s0)*i/steps,d=d0+(d1-d0)*i/steps,top=topAt(d),es=(s1-s0)/len*.018,ed=(d1-d0)/len*.018;
+      trim.quad(at(s-es,d-ed,top-.84),at(s+es,d+ed,top-.84),at(s+es,d+ed,top-.055),at(s-es,d-ed,top-.055),treadWood);
     }
-    for(const [d,e] of [[.12,landing],[landing,beebeRoadFoot-.045]]){
-      const a=topAt(d),b=topAt(e),w=.067;
-      trim.quad(at(center-w,d,a),at(center+w,d,a),at(center+w,e,b),at(center-w,e,b),wood);
-      for(const s of [center-w,center+w])trim.quad(at(s,d,a),at(s,e,b),at(s,e,b-.075),at(s,d,a-.075),darkWood);
-      const steps=Math.ceil((e-d)/.145);
-      for(let i=1;i<steps;i++){
-        const u=d+(e-d)*i/steps,top=topAt(u);
-        trim.quad(at(center,u-.018,top-.84),at(center,u+.018,top-.84),
-          at(center,u+.018,top-.055),at(center,u-.018,top-.055),treadWood);
-      }
-    }
+  }
+  for(const [s,d,y] of [[shift-rail,.12,deck],[shift-rail,landing,ground(...point(shift-rail,landing))-.025],
+    [shift-rail,beebeRoadFoot-.045,base],[shift+rail,landing,ground(...point(shift+rail,landing))-.025],[shift+rail,beebeRoadFoot-.045,base],
+    [eastRail,frontRail,deck],[eastRail,.12,deck]])post(s,d,y);
+  run(shift-rail,.12,shift-rail,landing);run(shift-rail,landing,shift-rail,beebeRoadFoot-.045);
+  run(shift+rail,landing,shift+rail,beebeRoadFoot-.045);
+  run(shift+rail,frontRail,eastRail,frontRail);run(eastRail,frontRail,eastRail,.12);
+  // The stringers: a dark board under each side of the flight.
+  for(const s of [l,r]){
     const h=deck-.15;
-    trim.quad(at(center,landing,h),at(center,beebeRoadFoot,base+.063),
-      at(center,beebeRoadFoot,base-.095),at(center,landing,h-.23),darkWood);
+    trim.quad(at(s,landing,h),at(s,beebeRoadFoot,base+.063),at(s,beebeRoadFoot,base-.095),at(s,landing,h-.23),darkWood);
   }
 }
 export function addBeebeRoadDoor(trim,glass,ground){
