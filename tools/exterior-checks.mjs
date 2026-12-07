@@ -154,7 +154,12 @@ function collisionRays(i,rules,tris){
       // than the clearance on a wall behind is then never mistaken for a wall
       // in front of the outline.
       if(reach<limits.standoff)reach-=walkingClearance;
-      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,wall=tris.cast(x+nx*reach,y,z+nz*reach,-nx,-nz,reach+2);
+      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,cast=side=>tris.cast(x+nx*reach+nz*side*walkingClearance,y,z+nz*reach-nx*side*walkingClearance,-nx,-nz,reach+2);
+      let wall=cast(0);
+      // The walker is as wide as its clearance. When nothing stands on the centre
+      // line where the walk stops, a post or rail thinner than the walker, drawn
+      // within the gap at either side of its body, is what stopped it.
+      if(!wall||reach-wall.distance<-limits.gap)wall=[-1,1].map(cast).find(w=>w&&Math.abs(reach-w.distance)<=limits.gap)||wall;
       const lead=wall?reach-wall.distance:-2;
       out.rays++;
       if(lead<-limits.gap){out.invisible++;out.worstInvisible=Math.max(out.worstInvisible,-lead);}

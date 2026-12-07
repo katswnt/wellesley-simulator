@@ -300,7 +300,7 @@ The January 2013 street photograph of Fiske House shows a shallow hipped cap abo
 
 ## Sixth-fairway Golf House
 
-The club’s November 2017 course photograph identifies the timber porch and its orientation toward the sixth fairway. A four-plane fit to the 2021 USGS survey gives a 13.98 by 11.28 metre hipped roof with a 2.65 metre ridge. On 634 withheld roof returns the median vertical residual was 2.7 cm and the 90th percentile was 7.7 cm. Those residuals describe the roof. Porch depth, timber dimensions and interior finishes are approximate. [Sixth-hole photograph](https://nehoidengolf.com/sites/default/files/nehoiden_web_tour6th_1300px.jpg) · [USGS laser survey](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json)
+The club’s November 2017 course photograph identifies the timber porch and its orientation toward the sixth fairway. A four-plane fit to the 2021 USGS survey gives a 13.98 by 11.28 metre hipped roof with a 2.65 metre ridge. On 634 withheld roof returns the median vertical residual was 2.7 cm and the 90th percentile was 7.7 cm. Those residuals describe the roof. Porch depth, timber dimensions and interior finishes are approximate. [Sixth-hole photograph](https://www.nehoidengolf.com/golf#coursetour) · [USGS laser survey](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json)
 
 ## Nehoiden House and the east boundary
 

@@ -439,7 +439,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="homestead-instead"></a>Footprint 68 (“Homestead/Instead” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.4 m. Surveyed roof up to 9.85 m, its rim at 6.35 m. Ground 36.72 to 37.74 m under the outline; the steepest wall (19.78 m) climbs 0.75 m.
-- **Modelled.** Walls top out at 7.01 m (4.45 to 8.35 m), over 100% of the outline. Eave: surveyed roof rim. 67 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.01 m (4.45 to 8.35 m), over 100% of the outline. Eave: surveyed roof rim. 69 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.51 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1850, makers Newkirk, Eliza J., style Greek Revival (MHC inventory WEL.447 (“Durant Cottage Homestead”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). storeys 2½ (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)). built 1850 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.447)).
 - **Assumed.**
   - Porch dimensions. Modelled estimates. Source: Photographs. Code: `dist/instead-porch-site.js`.

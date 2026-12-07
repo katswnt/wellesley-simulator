@@ -20,12 +20,12 @@ export const golfRoof={
 // door, not a porch bay, so the porch starts there.
 // The 2017 photograph, enlarged, puts the third post near u 9, just past the
 // second dark opening, with shade and trees seen through beyond it. It also
-// shows a post near u 11 splitting the open corner; that one is not drawn yet,
-// because the porch visit's walk-out line crosses the front there. Google
+// shows a post near u 11 splitting the open corner; the porch visit's walk-out
+// line passes east of it, between that post and the corner post. Google
 // Earth's 3D view of the north-east end shows three more posts with curved
 // shoulders between its corner posts.
 export const golfPorchDepth=2.0,golfCornerStart=9.15,golfWallFront=.38;
-export const golfPosts=[4.94,7.20,9.05,13.46],golfPostDepth=.37;
+export const golfPosts=[4.94,7.20,9.05,11.0,13.46],golfPostDepth=.37;
 export const golfEndPosts=[3.0,5.64,8.27,golfDepth-.37];
 export const golfWestDoor=[1.9,2.9];
 export const golfEntrance={door:golfPoint(11.75,0),arrival:golfPoint(11.75,-3.2)};
