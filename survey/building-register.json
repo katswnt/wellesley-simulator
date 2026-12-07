@@ -2624,6 +2624,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=1zY_5RKcraA2oywFnGIU2Q&heading=163.5&pitch=12&fov=45",
       "label":"Street View",
       "at":"EXTERIOR-NOTES.md:754"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2924284,-71.3055077,3a,90y,30h,95t",
+      "label":"Head of the south stair, Street View",
+      "at":"EXTERIOR-NOTES.md:840"
      }
     ]
    },
