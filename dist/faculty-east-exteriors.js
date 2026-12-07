@@ -62,10 +62,15 @@ export function shepardSurvey(survey){
 // gables, and the wall rising two storeys to the eave. The laser survey's
 // points along that wall peak at the same four places, 53.9, 55.3, 54.6 and
 // 52.9 m high; the survey cleaner levels the rim there, so those raw peaks
-// are kept here as each gable's crest. Trees hide the ground under the
-// middle gables; the old single row of windows is kept there.
+// are kept here as each gable's crest. Probing the mesh puts the gables
+// 8.5, 7.9 and 8.5 m apart, symmetric about the central chimney, and with
+// the survey's peaks places them at 2.7, 10.4, 18.0 and 27.0 m. Trees hide
+// the ground under the middle gables; the old single row of windows is kept.
 // [centre along the edge from its south-east end, half width, dark, crest]
-export const shepardGardenGables=[[2.7,2.6,false,53.9],[10.2,2.3,true,55.3],[17.4,2.3,true,54.6],[25.8,2.6,false,52.9]];
+export const shepardGardenGables=[[2.7,2.6,false,53.9],[10.4,2.3,true,55.3],[18.0,2.3,true,54.6],[27.0,2.6,false,52.9]];
+// A small flat-topped dormer clings to the outer foot of each white gable,
+// just above the eave and tight against the rake.
+export const shepardGardenEar={lo:.25,hi:1.10,w:.40};
 function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
   const l=f.len,eave=50.0,light='#d6dad2';
   f.rect(0,l,base,eave,pale);
@@ -94,7 +99,16 @@ function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
     if(white.some(([x,half])=>Math.abs(s-x)<half+.5))continue;
     window(f,s,sill+1.11,.84,1.54,'#d7dbd1');
   }
-  for(const x of [6.6,21.0]){
+  for(const [g,half,,crest] of white){
+    const {w}=shepardGardenEar,lo=eave+shepardGardenEar.lo,hi=eave+shepardGardenEar.hi,face=.2,back=-.9;
+    const out=g<l/2?-1:1,x=g+out*(half*(1-(hi-eave)/(crest-eave))+w+.05);
+    f.rect(x-w,x+w,lo,hi,pale,face);
+    for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);
+    window(f,x,lo+.3,.5,.42,light,face+.03);
+    f.board(x-w-.06,x+w+.06,back,face+.08,hi,slate);
+  }
+  // The small dormers sit midway between the outer and middle gables.
+  for(const x of [6.7,22.35]){
     const lo=eave-.10,hi=eave+1.15,face=.22,back=-1.10,w=.62,peak=hi+.62;
     f.rect(x-w,x+w,lo,hi,pale,face);
     for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);
@@ -303,6 +317,11 @@ function hippedDormer(f,trim,s,half,near,far,lo,hi,lights,wall,frame){
   trim.tri(f.p(s+e,hi,front),f.p(s+e,hi,back),f.p(s+t,hi+.46,back),tone);
 }
 
+// Google Earth's 3D mesh, pinned by probing its points, puts a three-sided,
+// three-storey bay on the north-east side near the north-west corner: its
+// front about 2.8 to 4.6 m along edge 5, a metre proud of the wall.
+export const ridgewayNorthBay={at:3.7,half:1.3,front:.8,out:.75};
+
 function ridgeway(building,ground,trim,roofs) {
   const roof=building.roofSurvey,r=building.poly,eaves=surveyEaves(roof);
   const bark='#775845',cream='#f0e6cd',roofEdge='#474e50',foundation='#807968';
@@ -365,24 +384,36 @@ function ridgeway(building,ground,trim,roofs) {
     const n=Math.max(1,Math.round(l/3.20));
     for(let k=0;k<n;k++){
       const x=l*(k+.5)/n,top=f.top(x);
+      // Earth shows bare wall between the bay and the north-west corner.
+      if(i===5&&x<ridgewayNorthBay.at+ridgewayNorthBay.half+.6)continue;
       for(const y of levels)if(y+1.56<top)window(f,x,y,1.02,1.62,cream,.13);
     }
+  }
+  // A three-sided bay of three storeys, its front a pair of sashes a
+  // storey. One drawing serves the two street bays and the north-west one.
+  function bay(host,edges,cap,pair){
+    for(let i=0;i<3;i++){
+      const a=edges[i],b=edges[i+1],f=face(host.location(...a),host.location(...b),trim,ground,eaves);
+      f.rect(0,f.len,floor,cap-.08,bark);
+      shake(f,0,f.len,floor,cap-.19,.10);
+      belt(f,0,f.len,.09);
+      f.rect(-.05,f.len+.05,cap-.27,cap+.01,cream,.15);
+      for(const y of levels){
+        if(pair&&i===1)for(const s of [f.len/2-.41,f.len/2+.41])window(f,s,y,.64,1.62,cream,.15);
+        else window(f,f.len/2,y,Math.min(1.02,f.len-.26),1.67,cream,.15);
+      }
+    }
+    const rim=edges.map(([s,n])=>host.p(s,cap,n));trim.quad(...rim,'#756f65');
+  }
+  {
+    const f=face(r[5],r[6],trim,ground,eaves),{at,half,front,out}=ridgewayNorthBay;
+    const cap=Math.min(57.10,f.top(at-half),f.top(at+half))-.05;
+    bay(f,[[at-half,.05],[at-front,out],[at+front,out],[at+half,.05]],cap,true);
   }
   // Both three-sided, three-storey bays and the narrow first-storey skirt
   // are visible in the College's winter view. The surveyed wall underneath
   // keeps the main footprint and the sampled eave profile intact.
-  for(const x of [front.len*.19,front.len*.81]){
-    const edges=[[x-2.04,.05],[x-.80,.94],[x+.80,.94],[x+2.04,.05]];
-    for(let i=0;i<3;i++){
-      const a=edges[i],b=edges[i+1],f=face(front.location(...a),front.location(...b),trim,ground,eaves);
-      f.rect(0,f.len,floor,57.02,bark);
-      shake(f,0,f.len,floor,56.91,.10);
-      belt(f,0,f.len,.09);
-      f.rect(-.05,f.len+.05,56.83,57.11,cream,.15);
-      for(const y of levels)window(f,f.len/2,y,Math.min(1.02,f.len-.26),1.67,cream,.15);
-    }
-    const rim=edges.map(([s,n])=>front.p(s,57.10,n));trim.quad(...rim,'#756f65');
-  }
+  for(const x of [front.len*.19,front.len*.81])bay(front,[[x-2.04,.05],[x-.80,.94],[x+.80,.94],[x+2.04,.05]],57.10,false);
   for(const x of [front.len*.40,front.len*.60])for(const y of levels)window(front,x,y,1.03,1.68,cream,.15);
   const mx=front.len*.50,lo=57.27,hi=58.36,near=-.78,far=-2.68;
   front.rect(mx-1.54,mx+1.54,lo,hi,bark,near);

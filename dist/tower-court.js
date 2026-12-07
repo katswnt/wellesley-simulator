@@ -606,7 +606,15 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   for(const [u,v,e] of [[-48.53,44.05,57.5],[-35.22,44.06,57.5],[58.23,52.2,53.8]]){
     const f=face(u,v,0,1,u===-48.53?-1:1,0);
     // On Claflin's west range the small dormers sit between the wall dormers.
-    for(const t of u===-48.53?[8.44,17.74,27.04]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
+    // Severance's east block (z 93–110): the 2021 class-6 returns put its eave lip at 53.8 m, as fitted,
+    // and show two gabled wall dormers through the eave, ridges about 58.2 m, centred near z 97.5 and
+    // 107.7, with a shed dormer set about 1.8 m up the slope between them near z 102.5, which Google
+    // Earth's 3D mesh also shows. The model had small dormers at z 99.3 and 108.3.
+    for(const t of u===-48.53?[8.44,17.74,27.04]:u===58.23?[23]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
+    if(u===58.23){
+      for(const t of [2.69,12.89])roofDormer(f,t,e,3.3,0,e-.5,1.75,'pair');
+      roofDormer(face(u-1.8,v,0,1,1,0),7.69,e+1.77,2.8,0,e+1.89,1.0,'four');
+    }
   }
   for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
   // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;

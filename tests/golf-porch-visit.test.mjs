@@ -11,7 +11,7 @@ test('the fairway entrance opens the documented outdoor Golf House porch',()=>{
   assert.equal(portal.building.id,'nehoiden-golf-house');
   assert.deepEqual(portal.arrival,golfEntrance.arrival);
   assert.match(room.basis,/enclosed interior layout and finishes remain unverified/);
-  assert.match(room.photoPage,/tour6th/);assert.match(room.source,/docs.google.com/);
+  assert.match(room.photoPage,/nehoidengolf\.com\/golf#coursetour/);assert.match(room.source,/docs.google.com/);
   assert.equal(walkInRoom('nehoiden-house'),'nehoiden-house-model-room');
 });
 

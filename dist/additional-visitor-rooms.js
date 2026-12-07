@@ -1,13 +1,13 @@
 export const visitorRooms=[{
   id:'nehoiden-golf-house-porch',buildingId:'nehoiden-golf-house',name:'Golf House porch',kind:'visitor-interior',setting:'covered outdoor porch',
-  evidence:'published-space',accuracy:'illustrative',preferredEntry:true,entryPose:{x:-5.10,z:3.55,yaw:-.31,pitch:.065},
+  evidence:'published-space',accuracy:'illustrative',preferredEntry:true,entryPose:{x:-5.10,z:3.55,yaw:-.05,pitch:.065},
   geometryBasis:'Outdoor porch · 2017 club photograph and 2021 roof survey',
   features:['covered outdoor porch','dark timber posts','curved knee braces','open corner','sixth fairway'],
   description:'The Golf House stands beside the sixth green. From the covered porch, dark timber posts and curved braces frame the fairway. Walk between the posts to return to the course.',
   basis:'The 2026 club handbook identifies this outdoor porch for holes six and seven. The club’s November 2017 photograph and the surveyed roof guide its open corner and timberwork. Deck depth, floor finish and mowing stripes are illustrative. The enclosed interior layout and finishes remain unverified.',
   source:'https://docs.google.com/document/d/1QZTUNoAn3whdbtjsvgHxdncWK07uSJN733ZCBW0HwCA/edit?usp=sharing',
-  photoPage:'https://nehoidengolf.com/sites/default/files/nehoiden_web_tour6th_1300px.jpg',
-  sources:['https://nehoidengolf.com/nehoidengolf?qt-course_tour=5','https://nehoidengolf.com/membership']
+  photoPage:'https://www.nehoidengolf.com/golf#coursetour',
+  sources:['https://www.nehoidengolf.com/membership']
 },{
   id:'health-services-kao-upper-seating',buildingId:'health-services',name:'Second-floor seating · Dahod Family Health and Counseling Common',kind:'visitor-interior',
   evidence:'published-room',accuracy:'illustrative',dimensions:{width:7.15,depth:10.10,height:2.84},

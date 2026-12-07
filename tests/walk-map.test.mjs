@@ -91,7 +91,7 @@ test('the drawn Beebe road path reaches the quad and the wood landing without cr
   const {game,world,fills,render}=mapBrowser(t);
   const [x,z]=[-219.62,-180.24];
   for(const p of [[x,z],[-213.0,-176.98],[-199.6,-192.9],[-193.28,-211.05],beebeRoadPoint(0,.56)])assert.ok(world.canWalk(...p));
-  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(.80,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(-.2,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
   game.start({x,z,yaw:0});render();
   for(const ring of beebeRoadPathPlans)assert.ok(fills.some(f=>f.start?.every((value,i)=>value===ring[0][i])));
 });

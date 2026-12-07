@@ -82,7 +82,7 @@ export const campusExteriorReviewA=[
     'The main entrance has red brick and green-framed glazing. Historic exterior views show enclosed links bridging each end of the public entry court.',
     'Leafy trees soften the brick entrance. The photographed bridge court has steps and handrails.',
     'Both covered links and the stepped open court are modeled. The larger athletics complex has simplified cladding.'),
-  {...entry('nehoiden-golf-house','https://nehoidengolf.com/sites/default/files/nehoiden_web_tour6th_1300px.jpg',
+  {...entry('nehoiden-golf-house','https://www.nehoidengolf.com/golf#coursetour',
     'In the club’s November 2017 photograph, a broad hipped roof shelters a porch beside the sixth fairway. Timber posts with curved braces frame its open corner. The club handbook identifies the Golf House porch between holes six and seven.',
     'Short fairway turf runs to the covered opening. Evergreen and deciduous trees form the backdrop.',
     'Approach from the fairway to see through the open bay and walk onto the covered porch. The four roof slopes and short ridge follow the 2021 laser survey. Post spacing, porch depth and finishes are approximate. The enclosed rooms have no verified walk-through.'),

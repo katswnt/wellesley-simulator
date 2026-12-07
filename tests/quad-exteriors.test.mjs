@@ -6,7 +6,7 @@ import {addHazardQuad} from '../dist/quad-exteriors.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
 import {addBeebeFoundationPlanting} from '../dist/beebe-pavilion.js';
-import {beebeRoadFoot,beebeRoadPathRail,beebeRoadPoint,createBeebeRoadSite} from '../dist/beebe-road-site.js';
+import {beebeRoadFoot,beebeRoadPathRail,beebeRoadPoint,beebeRoadStair,createBeebeRoadSite} from '../dist/beebe-road-site.js';
 import {addBeebeRoadGround} from '../dist/beebe-road-exterior.js';
 import {createPavementSurface} from '../dist/path-surface.js';
 import {campusCollision} from '../dist/world.js';
@@ -88,7 +88,7 @@ test('the Beebe road stairs and continuous asphalt branch share their drawn foot
   }
   for(const px of [
     [-219.62,-180.24],[-212.0,-177.19],[-202.72,-188.05],[-195.72,-203.2],
-    ...[.56,1.41,1.72,2.20,2.52,3.42,beebeRoadFoot+.06].map(d=>beebeRoadPoint(0,d))
+    beebeRoadPoint(0,.56),...[.56,1.41,1.72,2.20,2.52,3.42,beebeRoadFoot+.06].map(d=>beebeRoadPoint(beebeRoadStair.shift,d))
   ]){
     const feet=world.hAt(...px);
     assert.ok(site.paving(...px)&&world.canTraverse(...px,feet),String(px));
@@ -98,15 +98,18 @@ test('the Beebe road stairs and continuous asphalt branch share their drawn foot
   for(const direction of [-1,1]){
     let previous;
     for(let i=0;i<94;i++){
-      const d=2.9+direction*(i-46)*.049,x=beebeRoadPoint(0,d),y=world.hAt(...x);
+      const d=2.9+direction*(i-46)*.049,x=beebeRoadPoint(beebeRoadStair.shift,d),y=world.hAt(...x);
       assert.ok(world.canTraverse(...x,y));
       if(previous!==undefined)assert.ok(Math.abs(y-previous)<.18);
       previous=y;
     }
   }
-  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(.80,2),beebeRoadPoint(0,.13)]){
+  const {shift,rail,landing}=beebeRoadStair;
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(shift-rail,2),beebeRoadPoint(shift+rail,2),beebeRoadPoint(0,landing),beebeRoadPoint(0,.13)]){
     assert.equal(world.canTraverse(...p,world.hAt(...p)),false,'rail or exterior wall stays solid');
   }
+  // From the door the deck runs west to the head of the flight.
+  for(let s=0;s>=shift;s-=.1){const p=beebeRoadPoint(s,.65);assert.ok(world.canTraverse(...p,world.hAt(...p)),'deck open at '+s.toFixed(1));}
   assert.equal(site.height(-208.5,-211.7),null,'front threshold stays independent');
 });
 
