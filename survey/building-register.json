@@ -621,9 +621,9 @@
       "groundMax":41.43,
       "rise":0.22,
       "wallTop":52.77,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[44.18,47.43],
+      "panes":6,
+      "windowRows":4,
+      "rowSills":[44.18,47.43,50,52.6],
       "buriedSills":0
      },
      {
@@ -646,10 +646,10 @@
       "groundMin":42.16,
       "groundMax":42.26,
       "rise":0.1,
-      "wallTop":50.18,
-      "panes":6,
-      "windowRows":2,
-      "rowSills":[44.18,47.43],
+      "wallTop":52.29,
+      "panes":10,
+      "windowRows":3,
+      "rowSills":[44.18,47.43,49.81],
       "buriedSills":0
      },
      {
@@ -765,9 +765,9 @@
       "groundMax":47.98,
       "rise":0.09,
       "wallTop":56.56,
-      "panes":6,
-      "windowRows":2,
-      "rowSills":[51.23,53.92],
+      "panes":10,
+      "windowRows":3,
+      "rowSills":[48.09,51.23,53.92],
       "buriedSills":0
      },
      {
@@ -1251,12 +1251,12 @@
    "modelled":{
     "drawnBy":["green-drive-arches","tower-court","tower-court-drive","tower-court-figure"],
     "path":"bespoke",
-    "wallTop":{"median":57.47,"aboveGround":11.11,"low":51.84,"high":63.24,"coverage":1},
+    "wallTop":{"median":57.47,"aboveGround":11.11,"low":51.96,"high":63.24,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":6,
     "lowestSill":42.18,
     "sillNearestGround":{"level":48.17,"aboveGround":0.04},
-    "panes":498,
+    "panes":508,
     "buriedSills":0,
     "headsAboveWall":0
    },
