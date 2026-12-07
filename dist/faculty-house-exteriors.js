@@ -209,6 +209,22 @@ function cheeverNorthEnd(f,y,top,whitewash){
   for(const k of [-.45,.45])sash(f,c+k,base+.22,.7,.95,.09,white,2,2);
   cheeverPorchBox(f,y,cheeverNorthPorch,null,whitewash);
 }
+// Wing's east side (edge 26, t from its north corner), from the same Earth
+// view as the garden side: four windows on the upper floor, three on the
+// ground floor south of a small one-storey entry in the corner by the north
+// block (not drawn: it needs its own collision), and two small gabled dormers
+// of one window each on the roof above.
+function cheeverWingEast(f,y,top,whitewash){
+  for(const t of [1.8,3.7,6.8,8.5])sash(f,t,y+3.82,1.0,1.43,.105,white,2,3);
+  for(const t of [4.2,6.5,8.8])sash(f,t,y+.72,1.0,1.43,.105,white,2,3);
+  for(const t of [2.7,7.4]){
+    const lo=top(t)+.15,hi=lo+1.1,face=-.6,back=-2.55,w=.55,peak=[t,hi+.62,-1.4];
+    f.box(t-w,t+w,lo,hi,back,face,whitewash);
+    sash(f,t,lo+.22,.62,.72,face+.02,white,2,2);
+    const e=[[t-w-.1,hi,face+.1],[t+w+.1,hi,face+.1],[t+w+.1,hi,back],[t-w-.1,hi,back]];
+    f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
+  }
+}
 // A one-storey porch against the wall: deck, low wall, dark openings between
 // square posts, an optional glazed door in the front, and a shed roof.
 function cheeverPorchBox(f,y,{from,to,depth,posts},door,whitewash){
@@ -240,6 +256,7 @@ function cheever(f,i,y,top){
   if(head>y+2.9)f.box(0,f.len,head-.21,head+.055,-.08,.16,whitewash);
   if(i===0){cheeverGarden(f,y,top,whitewash);return;}
   if(i===23){cheeverNorthEnd(f,y,top,whitewash);return;}
+  if(i===26){cheeverWingEast(f,y,top,whitewash);return;}
   if(!broad){houseWindows(f,y,top,3.10,white,1.17);return;}
   const t=cheeverPorch.center,w=cheeverPorch.width,floor=y+.18,headPorch=floor+3.13;
   f.quad([[-.16,y+9.70,.19],[f.len+.16,y+9.70,.19],[f.len-2.0,y+11.67,-3.84],[2.0,y+11.67,-3.84]],'#8c8073');
