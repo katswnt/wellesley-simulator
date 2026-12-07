@@ -3070,9 +3070,9 @@
       "groundMax":45.18,
       "rise":0.03,
       "wallTop":51.9,
-      "panes":6,
-      "windowRows":2,
-      "rowSills":[45.88,48.98],
+      "panes":9,
+      "windowRows":3,
+      "rowSills":[45.88,48.98,52.27],
       "buriedSills":0
      },
      {"ring":0,"edge":27,"length":1.99,"groundMin":45.16,"groundMax":45.18,"rise":0.02,"wallTop":54.11}
@@ -3081,12 +3081,12 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","faculty-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":51.98,"aboveGround":6.87,"low":50.9,"high":56.3,"coverage":0.91},
+    "wallTop":{"median":53,"aboveGround":7.89,"low":50.9,"high":56.3,"coverage":0.91},
     "eave":{"from":"surveyed roof rim","level":51.1},
     "windowRows":4,
     "lowestSill":45.77,
     "sillNearestGround":{"level":45.87,"aboveGround":0.44},
-    "panes":84,
+    "panes":87,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -3135,10 +3135,6 @@
    "assumptions":[],
    "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
    "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.5 m under the LiDAR eave (6.87 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m)"
-    },
     {
      "kind":"year",
      "note":"MHC Form B (area AK, form 135, M. Bartholemy / J. Berry, Wellesley Historical Commission) (1978-11-10), p.2-3 gives 1894; MHC inventory WEL.135 (“Pines, The - Hunnewell Estate”), as MassGIS publishes it gives 1871"

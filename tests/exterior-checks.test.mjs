@@ -24,7 +24,7 @@ const ceilings={
   'pomeroy-hall'                            :[0,   45,   0,  1,  0,  0,  0.05],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 19,  0,  0,     0],
   'shakespeare-house'                       :[0, 11.7,  71,  0,  0,  0,     0],
-  'cheever-house'                           :[0, 34.4,  27,  1,  0,  0,     0],
+  'cheever-house'                           :[0, 34.4,  27,  0,  0,  0,     0],
   'cazenove-hall'                           :[0, 46.2,   0,  2,  0,  0,  0.05],
   'shepard-house'                           :[0, 14.9,   0, 57,  0,  0,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2,  0,  0, 15.84],
