@@ -2,6 +2,7 @@ import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
 import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
+import {jewettDockTop} from './yard-walls.js';
 import {Batch,seatedSill,triangles} from './landscape-kit.js';
 import {jewettPoint as point,passageTop,passageLeft,passageRight,jewettRecess} from './campus-passages.js';
 export {jewettPassage,jewettPaving} from './campus-passages.js';
@@ -249,8 +250,9 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     block(stairTower.u,stairTower.v,stairTower.depth,stairTower.width,slab+.26,56.3,red,bricks);
     block(stairTower.u,stairTower.v,stairTower.depth+.12,stairTower.width+.12,56.3,56.45,precast);
     // Under the stair tower, white double doors open at grade onto the yard
-    // by the Davis link (north-west drive view, July 2017).
-    const [dx,,dz]=point(-.86,0,-73.8),foot=raw(dx,dz)-.03;
+    // by the Davis link (north-west drive view, July 2017). They stand on the
+    // loading dock the ground pass draws in yard-walls.js.
+    const foot=jewettDockTop-.03;
     facade(trim,-.84,-75.06,-.84,-72.54,foot,foot+2.58,'#b9b6a9');
     facade(trim,-.88,-75.0,-.88,-72.6,foot,foot+2.52,'#e6e5dd');
     facade(trim,-.9,-73.83,-.9,-73.77,foot,foot+2.52,'#a9a79c');
