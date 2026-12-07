@@ -380,7 +380,14 @@ function weaverGable(trim,roof,hAt){
     const lo=roofAt(roof,cx,dormerFace+.1)-.1,hi=lo+1.15,back=-2.9;
     face.box(0,1.7,lo,hi,back,0,weaverWall);
     sash(face,.85,lo+.3,.8,.7,.03,cream,2,2);
-    face.quad([[-.1,hi+.08,.12],[1.8,hi+.08,.12],[1.8,hi+.45,back],[-.1,hi+.45,back]],'#727370');
+    // The shed roof is drawn with the trim so the roof batch stays the survey's
+    // mesh; courses of slate and a shadow line under each give it the roof's look.
+    const at=u=>[hi+.08+.37*u,.12+(back-.12)*u],courses=7;
+    for(let k=0;k<courses;k++){
+      const [y0,d0]=at(k/courses),[y1,d1]=at((k+1)/courses),[ys,ds]=at((k+.18)/courses);
+      face.quad([[-.1,y0,d0],[1.8,y0,d0],[1.8,ys,ds],[-.1,ys,ds]],'#5e605c');
+      face.quad([[-.1,ys,ds],[1.8,ys,ds],[1.8,y1,d1],[-.1,y1,d1]],k%2?'#6f716d':'#777975');
+    }
   }
   const [cx,cz]=chimney,c=makeFace([cx-.35,cz],[cx+.35,cz],1,trim,hAt),stack=roofAt(roof,cx,cz)-.4;
   c.box(0,.7,stack,56.3,-.7,0,'#8e6651');c.box(-.06,.76,56.3,56.42,-.76,.06,'#7a5a49');
