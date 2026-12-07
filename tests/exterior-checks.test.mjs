@@ -72,7 +72,7 @@ const ceilings={
   'structure-288'                           :[0,  3.1,   0,  0,  0,  0,  0.08],
   'butler-boathouse'                        :[0,  0.4,   0,  0,  0,  0,     0],
   'campus-police'                           :[0,  1.7,   0,  0,  0,  0,     0],
-  'acorns-house'                            :[0,    0,   0,  1,  0,  0,     0],
+  'acorns-house'                            :[0,  2.6,   0,  1,  0,  0,     0],
   'continuing-education'                    :[0,    0,   0,  1,  0,  0,     0],
   'nehoiden-house'                          :[0,    0,   0,  0,  0,  0,  0.07],
   'structure-284'                           :[0,    0,   0,  0,  0,  0,  0.08],

@@ -11,7 +11,7 @@ import {cleanSurvey} from '../dist/survey-clean.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
 import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
-import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
+import {acornsRoof,acornsRoofSurvey,fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {childrensCenterRoof} from '../dist/childrens-center-porch.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
@@ -361,4 +361,25 @@ test('the lakeside Schneider walks lead to the rendered glass door through clear
       assert.ok(Math.hypot(x-u,z-v)>width/2+Math.min(rx,rz)*.7,[x,z].join(','));
     }
   }
+});
+
+test('Acorns has gables at the photographed pitch, apexes on its two gable ends, and ridges at the 2021 survey heights',()=>{
+  const b=geo.buildings[58],r=acornsRoofSurvey({v:[],t:[],edges:[]},b.poly),P=i=>r.v.slice(3*i,3*i+3).map(x=>x/10);
+  assert.ok(acornsRoof.pitch>=23&&acornsRoof.pitch<=26&&r.t.length/3<260);
+  // The highest eave point on each gable end is its apex, set back from both corners toward the middle.
+  for(const [edge,ridge] of [[8,acornsRoof.main.east],[3,acornsRoof.cross.ridge]]){
+    const p=b.poly[edge],q=b.poly[(edge+1)%14],dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz;
+    const on=r.edges[0].map(P).map(([x,y,z])=>[((x-p[0])*dx+(z-p[1])*dz)/l2,y,Math.abs((x-p[0])*dz-(z-p[1])*dx)/Math.sqrt(l2)]).filter(([s,,d])=>s>=0&&s<=1&&d<.12);
+    const apex=on.reduce((m,n)=>n[1]>m[1]?n:m);
+    assert.ok(apex[0]>.3&&apex[0]<.7&&Math.abs(apex[1]-ridge)<.11,'edge '+edge+' apex');
+    // Both rakes fall at the pitch from the apex to the corners.
+    for(const end of on.filter(n=>n[0]<.01||n[0]>.99)){
+      const run=Math.abs(end[0]-apex[0])*Math.sqrt(l2),deg=Math.atan2(apex[1]-end[1],run)*180/Math.PI;
+      assert.ok(Math.abs(deg-acornsRoof.pitch)<1.2,'edge '+edge+' rake '+deg.toFixed(1));
+    }
+  }
+  // Every triangle faces up and the eave ring closes the plan.
+  let area=0;for(let k=0;k<r.t.length;k+=3){const [a,c,d]=r.t.slice(k,k+3).map(P);const s=(c[0]-a[0])*(d[2]-a[2])-(c[2]-a[2])*(d[0]-a[0]);assert.ok(s<0);area-=s/2;}
+  const ring=r.edges[0].map(P);let plan=0;ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];plan+=p[0]*q[2]-q[0]*p[2];});
+  assert.ok(Math.abs(area-Math.abs(plan/2))<1e-6);
 });

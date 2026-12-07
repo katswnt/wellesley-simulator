@@ -104,3 +104,53 @@ export function stoneDavisRoofSurvey(survey,poly){
     }));
   });
 }
+
+// Acorns: gables at the photographed pitch over the 14-edge plan. The July 2017 panoramas show both
+// gable ends steeper than the old fitted roof; the 2021 survey's own slopes read 21 degrees, and its
+// ridges fix the heights. Plan frame: a runs south-east along the long walls from corner 0, c north-east.
+// The main range's ridge runs from the north-west end (edge 0) to its apex on the south-east gable
+// end (edge 8); the cross range's ridge runs from the main roof to its apex on the north-east gable
+// end (edge 3); the lakeside block between them stands taller and wider; a flat porch roof fills the
+// corner south-east of it. The survey puts the lakeside ridge at 41.7 m; it is held at the fitted
+// roof's 41.5 m top, since a revision never raises a roof over its measured top. No photograph sees
+// that block's pitch; 18.5 degrees from that ridge meets the survey's eaves on both of its walls.
+export const acornsRoof={pitch:23,main:{c:4.5,west:40.97,east:40.77},cross:{a:10.25,ridge:40.80,from:6.4,to:14.5},
+  middle:{c:2.4,ridge:41.5,pitch:18.5,from:10.45,to:21.7},porch:{height:39.7,from:21.7,to:25.1,below:1.0}};
+export function acornsRoofSurvey(survey,poly){
+  const o=poly[0],e=[poly[6][0]-poly[5][0],poly[6][1]-poly[5][1]],len=Math.hypot(...e),A=[e[0]/len,e[1]/len],C=[A[1],-A[0]];
+  const toPlan=([x,z])=>[(x-o[0])*A[0]+(z-o[1])*A[1],(x-o[0])*C[0]+(z-o[1])*C[1]];
+  const toMap=(a,c)=>[o[0]+a*A[0]+c*C[0],o[1]+a*A[1]+c*C[1]];
+  const {pitch,main,cross,middle,porch}=acornsRoof,t=Math.tan(pitch*Math.PI/180);
+  const height=(a,c)=>{
+    const ridge=main.west+(main.east-main.west)*Math.max(0,Math.min(1,(a-5.6)/23.4));
+    let h=ridge-t*Math.abs(c-main.c);
+    if(a>=cross.from-.01&&a<=cross.to+.01)h=Math.max(h,cross.ridge-t*Math.abs(a-cross.a));
+    if(a>=middle.from+.16&&a<=middle.to-.16)h=Math.max(h,middle.ridge-Math.tan(middle.pitch*Math.PI/180)*Math.abs(c-middle.c));
+    if(a>=porch.from-.01&&a<=porch.to+.01&&c<porch.below)h=Math.max(h,porch.height);
+    return h;
+  };
+  // Grid lines: the plan's own lines (corners within 0.15 m merged), the ridges, the steps, and fill.
+  const cluster=values=>{const s=[...values].sort((p,q)=>p-q),out=[];for(const v of s){const last=out.at(-1);if(last&&v-last.at(-1)<.15)last.push(v);else out.push([v]);}return out.map(g=>g.reduce((p,q)=>p+q,0)/g.length);};
+  const plan=poly.map(toPlan);
+  const fill=(lines,step)=>{lines=cluster(lines);const out=[];lines.forEach((v,i)=>{out.push(v);const next=lines[i+1];if(next!==undefined){const k=Math.ceil((next-v)/step);for(let j=1;j<k;j++)out.push(v+(next-v)*j/k);}});return out;};
+  const as=fill([...plan.map(p=>p[0]),cross.a,middle.from,middle.from+.2,middle.to-.2,middle.to,porch.to],4);
+  const cs=fill([...plan.map(p=>p[1]),main.c,middle.c,porch.below],3);
+  const inside=(x,z)=>{let r=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)r=!r;}return r;};
+  const v=[],t3=[],ids=new Map();
+  const node=(i,j)=>{const key=i+','+j;if(!ids.has(key)){let [x,z]=toMap(as[i],cs[j]);
+    for(const p of poly)if(Math.hypot(p[0]-x,p[1]-z)<.15){x=p[0];z=p[1];}
+    ids.set(key,v.length/3);v.push(Math.round(x*10),Math.round(height(as[i],cs[j])*10),Math.round(z*10));}return ids.get(key);};
+  for(let i=0;i+1<as.length;i++)for(let j=0;j+1<cs.length;j++){
+    if(!inside(...toMap((as[i]+as[i+1])/2,(cs[j]+cs[j+1])/2)))continue;
+    const a=node(i,j),b=node(i+1,j),c=node(i+1,j+1),d=node(i,j+1),H=id=>v[id*3+1];
+    if(Math.abs(H(a)-H(c))<=Math.abs(H(b)-H(d)))t3.push(a,b,c,a,c,d);else t3.push(a,b,d,b,c,d);
+  }
+  for(let k=0;k<t3.length;k+=3){const [a,b,c]=t3.slice(k,k+3);if((v[b*3]-v[a*3])*(v[c*3+2]-v[a*3+2])-(v[b*3+2]-v[a*3+2])*(v[c*3]-v[a*3])>0){t3[k+1]=c;t3[k+2]=b;}}
+  // The eave ring: every used node on each plan edge, in order from corner 0.
+  const used=[...new Set(t3)],ring=[];
+  poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz;
+    const on=used.map(id=>{const x=v[id*3]/10,z=v[id*3+2]/10,s=((x-p[0])*dx+(z-p[1])*dz)/l2;return [id,s,Math.hypot(x-p[0]-s*dx,z-p[1]-s*dz)];})
+      .filter(([,s,d])=>s>-.01&&s<.999&&d<.12).sort((m,n)=>m[1]-n[1]);
+    for(const [id] of on)if(!ring.includes(id))ring.push(id);});
+  return {...survey,v,t:t3,edges:[ring]};
+}
