@@ -319,6 +319,51 @@ function weaver(f,i,y,eTop){
   for(const t of [.075,f.len-.075])f.rect(t-.06,t+.06,y-.25,top-.08,.077,'#dddbcf');
 }
 
+// Height of a survey roof at a plan point: the highest triangle over it.
+function roofAt(survey,x,z){
+  const v=survey.v,t=survey.t;let best=-Infinity;
+  for(let i=0;i<t.length;i+=3){
+    const [a,b,c]=[t[i],t[i+1],t[i+2]].map(k=>[v[3*k]/10,v[3*k+1]/10,v[3*k+2]/10]);
+    const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(!d)continue;
+    const l1=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,l2=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,l3=1-l1-l2;
+    if(l1>=-1e-6&&l2>=-1e-6&&l3>=-1e-6)best=Math.max(best,l1*a[1]+l2*b[1]+l3*c[1]);
+  }
+  return best;
+}
+// Weaver's main block ends to the west in a gable standing over the lower
+// west ell's roof; the survey steps from about 50.7 m to 54.8 m there, and
+// the roof drew it as one slope. No street photograph reaches it. Google
+// Earth's 2022 3D mesh, looking east and pinned by reading the status bar's
+// position for points hovered on it, puts the gable wall at x ≈ 256.7 from
+// z ≈ 285 to 295, with a pair of attic windows near 53 m under the peak,
+// two small shed dormers on the north slope at x ≈ 259.2 and 262.5, faces
+// at z ≈ 287.3, and a chimney on the south slope at (261.9, 293.3) rising
+// to about 56 m.
+export const weaverWestGable={x:256.5,from:285.5,to:296.0,dormers:[259.2,262.5],dormerFace:287.3,chimney:[261.9,293.3]};
+function weaverGable(trim,roof,hAt){
+  const {x,from,to,dormers,dormerFace,chimney}=weaverWestGable;
+  // One clean gable: its two eaves and its peak are the survey's roof just
+  // east of the wall; its foot is tucked under the ell's roof.
+  const wall=makeFace([x,to],[x,from],1,trim,hAt),len=to-from,ridge=[];
+  for(let t=0;t<=len+1e-6;t+=.25)ridge.push([t,roofAt(roof,x+1.1,to-t)]);
+  const [peakT,peak]=ridge.reduce((m,r)=>r[1]>m[1]?r:m);
+  const eaveS=ridge[0][1],eaveN=ridge.at(-1)[1];
+  const foot=Math.min(...ridge.map(([t])=>roofAt(roof,x-.7,to-t)))-.3;
+  wall.quad([[0,foot,0],[len,foot,0],[len,eaveN,0],[0,eaveS,0]],weaverWall);
+  wall.tri([0,eaveS,0],[len,eaveN,0],[peakT,peak,0],weaverWall);
+  for(const [t,y] of [[0,eaveS],[len,eaveN]])wall.bar([t,y],[peakT,peak],.16,.06,warmWhite);
+  for(const k of [-.42,.42])sash(wall,peakT+k,52.55,.62,.9,.04,cream,1,2);
+  for(const cx of dormers){
+    const face=makeFace([cx+.85,dormerFace],[cx-.85,dormerFace],-1,trim,hAt);
+    const lo=roofAt(roof,cx,dormerFace+.1)-.1,hi=lo+1.15,back=-2.9;
+    face.box(0,1.7,lo,hi,back,0,weaverWall);
+    sash(face,.85,lo+.3,.8,.7,.03,cream,2,2);
+    face.quad([[-.1,hi+.08,.12],[1.8,hi+.08,.12],[1.8,hi+.45,back],[-.1,hi+.45,back]],'#727370');
+  }
+  const [cx,cz]=chimney,c=makeFace([cx-.35,cz],[cx+.35,cz],1,trim,hAt),stack=roofAt(roof,cx,cz)-.4;
+  c.box(0,.7,stack,56.3,-.7,0,'#8e6651');c.box(-.06,.76,56.3,56.42,-.76,.06,'#7a5a49');
+}
+
 function simpsonSteps(f,entry,{base,rise,rows,railTop}){
   const {half,rail,landing,walkHalf}=simpsonPorch;
   const l=entry-half,r=entry+half;
@@ -467,6 +512,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
       const eTop=[f.top(.01),f.top(f.len-.01)];
       if(style==='slater')slater(f,i,y,eTop,slaterFront);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop,simpsonEntry);
     });
+    if(style==='weaver')weaverGable(trim,roof,hAt);
     return true;
   };
 }
