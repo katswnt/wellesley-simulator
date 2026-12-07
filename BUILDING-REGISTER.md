@@ -197,7 +197,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="cazenove-hall"></a>Footprint 39 (“Cazenove Hall” on the map). Drawn by `quad-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11 m. Surveyed roof up to 20.6 m, its rim at 10.2 m. Ground 48.72 to 49.1 m under the outline; the steepest wall (35.61 m) climbs 0.36 m.
-- **Modelled.** Walls top out at 10.27 m (4.58 to 13.9 m), over 77% of the outline. Eave: surveyed roof rim. 268 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.81 m over it; 0 buried, 8 heads over the wall.
+- **Modelled.** Walls top out at 10.27 m (4.58 to 13.9 m), over 77% of the outline. Eave: surveyed roof rim. 268 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.81 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1905, makers Schweinfurth, Julius Adolphe, style English Revival (MHC inventory WEL.434 (“Cazenove Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.434)). storeys 3 over a basement; 3 more stated readings in the register (MHC Form B (Hazard Quad area D/E, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.434)). built 1905 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Gate-leaf proportions and individual window positions on the Central Street link. Read from one road panorama and one 1922 photograph. Source: Street View (March 2022); 1922 architectural photograph. Code: `dist/quad-exteriors.js`. [Stated](DATA-SOURCES.md#hazard-quadrangle).

@@ -866,8 +866,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
     dome(x,z,1.42,[[66.52,1],[67.05,1.12],[67.18,1.02],[69.99,.95],[70.18,1.09],[70.41,1.08],[71.36,.85],[72.08,.43],[72.58,.10],[73.03,0]],
       [copper,sand,['#597c70','#718e7e'],copper,'#9bb5a3',copper,'#92b1a2',copper,shadow],8);
+    // One louvre on each face of the drum: the dome's corners stand at odd
+    // eighths, so the faces are centred on whole ones, 1.25–1.33 m out.
     for(let i=0;i<8;i++){
-      const theta=(i+.5)*Math.PI/4,nx=Math.cos(theta),nz=Math.sin(theta),g=face(x+nx*1.34,z+nz*1.34,-nz,nx,nx,nz);
+      const theta=i*Math.PI/4,nx=Math.cos(theta),nz=Math.sin(theta),g=face(x+nx*1.345,z+nz*1.345,-nz,nx,nx,nz);
       g.rect(trim,-.38,.38,67.36,69.8,'#405348',.015);
       for(let h=67.55;h<69.85;h+=.37)g.rect(trim,-.39,.39,h,h+.075,copper,.04);
     }
