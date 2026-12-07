@@ -47,7 +47,7 @@ const ceilings={
   'keohane-sports-center'                   :[0, 16.3,   4,  5,  0,  0,  0.08],
   'presidents-house'                        :[0, 22.9,   0,  2,  0,  0,     0],
   'hallowell-house'                         :[0, 20.9,   0,  2,  0,  0,     0],
-  'casa-cervantes'                          :[0, 10.6,   0,  3,  0,  0,     0],
+  'casa-cervantes'                          :[0,  4.8,   0,  3,  0,  0,     0],
   'child-study-center'                      :[0,  3.7,  15,  0,  0,  0,     0],
   'horton-house'                            :[0,   20,   0,  0,  0,  0,     0],
   'ridgeway-apartments'                     :[0,  0.6,   0, 19,  0,  0,     0],

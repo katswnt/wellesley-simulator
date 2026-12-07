@@ -34,6 +34,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 4 Street View links | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 2 Street View links | — |
+| [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 6.2 | 0 | 1.11 | 0 | yes: 1 folder | — |
 | [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.7 | 0 | 4 | 6 | yes: 3 folders, 2 Street View links | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
@@ -69,7 +70,6 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [West campus · mapped structure 307](#structure-307) | — / 1 | 3.6 / 3.85 | 0 | 0.13 | 1 | no | — |
 | [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | yes: 1 Street View link | — |
 | [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 2 Street View links | — |
-| [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
 | [Cedar Lodge](#cedar-lodge) | 2½ / 2 | 5.9 / 5.73 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.33 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 4.34 | 0 | 2.26 | 2 | no | — |
@@ -186,8 +186,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 <a id="casa-cervantes"></a>Footprint 81 (“Casa Cervantes” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
-- **Measured.** Eave 7.5 m. Surveyed roof up to 9.26 m, its rim at 6.46 m. Ground 47.26 to 48.47 m under the outline; the steepest wall (12.15 m) climbs 0.95 m.
-- **Modelled.** Walls top out at 7.3 m (3.66 to 8.16 m), over 100% of the outline. Eave: surveyed roof rim. 29 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.14 m over it; 0 buried, 0 heads over the wall.
+- **Measured.** Eave 7.5 m. Surveyed roof up to 9.92 m, its rim at 6.12 m. Ground 47.08 to 48.47 m under the outline; the steepest wall (14.31 m) climbs 1.11 m.
+- **Modelled.** Walls top out at 6.2 m (4.42 to 8.12 m), over 100% of the outline. Eave: surveyed roof rim. 31 panes in 2 rows on the fullest wall; the sill nearest the ground stands 1.19 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/casa-cervantes` (notes only); no comparison sheet; 1 source link in the register.
