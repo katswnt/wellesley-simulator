@@ -311,7 +311,7 @@ export function buildCampus(scene,geo,hAt) {
         if(index===53&&ring===facadePoly)addKeohaneFront(i,{vert,len,groundAt},{trim,bricks,roofs,doors});
         // Pendleton's photographed east gable takes its own column of windows.
         const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<.2;
-        if(index===48&&ring===facadePoly&&near(a,pendletonEastGable.a)&&near(b,pendletonEastGable.b)){addPendletonEastGable({trim,plainWindows},vert,hAt);continue;}
+        if(index===48&&ring===facadePoly&&near(a,pendletonEastGable.a)&&near(b,pendletonEastGable.b)){addPendletonEastGable({trim,plainWindows,bricks:wall,wallColor},vert,hAt);continue;}
         if(!blind)for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
           if(quadFront&&i===10&&t<7.6)continue;
           if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;

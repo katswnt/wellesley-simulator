@@ -3511,7 +3511,7 @@
    "modelled":{
     "drawnBy":["collins-terrace","davis-museum"],
     "path":"bespoke",
-    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
+    "wallTop":{"median":53.03,"aboveGround":11.77,"low":47.3,"high":65.67,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":5,
     "lowestSill":43.75,
@@ -6993,7 +6993,7 @@
      "survey-roof"
     ],
     "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":55.63,"aboveGround":11.47,"low":53.6,"high":58.7,"coverage":1},
+    "wallTop":{"median":55.66,"aboveGround":11.49,"low":53.6,"high":58.7,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.5},
     "windowRows":5,
     "lowestSill":43.38,
@@ -7410,9 +7410,9 @@
       "groundMax":43.57,
       "rise":1.82,
       "wallTop":53.42,
-      "panes":36,
+      "panes":33,
       "windowRows":3,
-      "rowSills":[47.77,50.88,53.59],
+      "rowSills":[47.42,50.88,53.59],
       "buriedSills":0
      },
      {
@@ -7555,9 +7555,9 @@
       "groundMax":45.49,
       "rise":1.77,
       "wallTop":53.42,
-      "panes":8,
-      "windowRows":1,
-      "rowSills":[53.59],
+      "panes":9,
+      "windowRows":2,
+      "rowSills":[48.46,53.59],
       "buriedSills":0
      }
     ]
@@ -7570,7 +7570,7 @@
     "windowRows":3,
     "lowestSill":46.3,
     "sillNearestGround":{"level":46.44,"aboveGround":0.15},
-    "panes":148,
+    "panes":146,
     "buriedSills":0,
     "headsAboveWall":0
    },
