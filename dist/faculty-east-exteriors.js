@@ -62,10 +62,15 @@ export function shepardSurvey(survey){
 // gables, and the wall rising two storeys to the eave. The laser survey's
 // points along that wall peak at the same four places, 53.9, 55.3, 54.6 and
 // 52.9 m high; the survey cleaner levels the rim there, so those raw peaks
-// are kept here as each gable's crest. Trees hide the ground under the
-// middle gables; the old single row of windows is kept there.
+// are kept here as each gable's crest. Probing the mesh puts the gables
+// 8.5, 7.9 and 8.5 m apart, symmetric about the central chimney, and with
+// the survey's peaks places them at 2.7, 10.4, 18.0 and 27.0 m. Trees hide
+// the ground under the middle gables; the old single row of windows is kept.
 // [centre along the edge from its south-east end, half width, dark, crest]
-export const shepardGardenGables=[[2.7,2.6,false,53.9],[10.2,2.3,true,55.3],[17.4,2.3,true,54.6],[25.8,2.6,false,52.9]];
+export const shepardGardenGables=[[2.7,2.6,false,53.9],[10.4,2.3,true,55.3],[18.0,2.3,true,54.6],[27.0,2.6,false,52.9]];
+// A small flat-topped dormer clings to the outer foot of each white gable,
+// just above the eave and tight against the rake.
+export const shepardGardenEar={lo:.25,hi:1.10,w:.40};
 function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
   const l=f.len,eave=50.0,light='#d6dad2';
   f.rect(0,l,base,eave,pale);
@@ -94,7 +99,16 @@ function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
     if(white.some(([x,half])=>Math.abs(s-x)<half+.5))continue;
     window(f,s,sill+1.11,.84,1.54,'#d7dbd1');
   }
-  for(const x of [6.6,21.0]){
+  for(const [g,half,,crest] of white){
+    const {w}=shepardGardenEar,lo=eave+shepardGardenEar.lo,hi=eave+shepardGardenEar.hi,face=.2,back=-.9;
+    const out=g<l/2?-1:1,x=g+out*(half*(1-(hi-eave)/(crest-eave))+w+.05);
+    f.rect(x-w,x+w,lo,hi,pale,face);
+    for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);
+    window(f,x,lo+.3,.5,.42,light,face+.03);
+    f.board(x-w-.06,x+w+.06,back,face+.08,hi,slate);
+  }
+  // The small dormers sit midway between the outer and middle gables.
+  for(const x of [6.7,22.35]){
     const lo=eave-.10,hi=eave+1.15,face=.22,back=-1.10,w=.62,peak=hi+.62;
     f.rect(x-w,x+w,lo,hi,pale,face);
     for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);

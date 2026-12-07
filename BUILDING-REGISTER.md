@@ -658,7 +658,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="shepard-house"></a>Footprint 206. Drawn by `faculty-east-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.8 m. Surveyed roof up to 12.52 m, its rim at 8.02 m. Ground 43.56 to 44.69 m under the outline; the steepest wall (9.65 m) climbs 1.04 m.
-- **Modelled.** Walls top out at 8.02 m (6.11 to 8.99 m), over 100% of the outline. Eave: surveyed roof rim. 45 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.75 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.02 m (6.11 to 9.03 m), over 100% of the outline. Eave: surveyed roof rim. 47 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.75 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection.
