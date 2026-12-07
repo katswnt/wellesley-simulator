@@ -70,5 +70,13 @@
   "z": 226.2,
   "within": 8,
   "reason": "A retained terrace, 0.37 to 0.75 m over the 15 m grid before and 0.29 to 1.02 m over the surveyed lawn now. Not walked in this pass: its steps are narrower than the audit's 1 m lattice."
+ },
+ {
+  "source": "set",
+  "building": "Green Hall and Founders Hall",
+  "x": 9.4,
+  "z": 77.6,
+  "within": 1,
+  "reason": "Over the survey on purpose: the survey's eight nodes at the foot of Founders' south face east of the green-door flight (39.1-39.2 m) are void fill from the lower lawn, where the lidar has no returns against the wall. The July 2017 panorama from the head of the south stair shows grass to the oriel bays' stone base, just under their lowest sills (42.1 m); dist/graded-banks.js raises the foot to 41.85 m."
  }
 ]
