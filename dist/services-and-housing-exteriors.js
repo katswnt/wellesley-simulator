@@ -265,7 +265,9 @@ function modulars(building,ground,{trim,roofs}) {
       w.slab(left,right,0,n,floor-.01,'#9a7f66');
       w.rect(left,right,Math.min(w.sill(left,n),w.sill(right,n))-.05,floor-.01,'#6e6a63',n);
       // The ramp runs north along the wall, past the block's corner.
-      const rampStart=left-9.6,rampBase=w.sill(rampStart,.9)+.035,rw=1.5;
+      const rampStart=left-9.6,rw=1.5,rampBase=Math.min(w.sill(rampStart,.1),w.sill(rampStart,rw))+.035;
+      // The gravel bed runs on under the ramp, as in the photograph.
+      trim.quad(...[[rampStart,.1],[left,.1],[left,rw],[rampStart,rw]].map(([s,n])=>w.point(s,w.sill(s,n)+.03,n)),'#b9b6a8');
       trim.quad(w.point(rampStart,rampBase,.1),w.point(left,floor,.1),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#9a7f66');
       trim.quad(w.point(rampStart,rampBase-.05,rw),w.point(left,Math.min(floor,w.sill(left,rw))-.05,rw),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#6e6a63');
       for(const offset of [.12,rw]) {
