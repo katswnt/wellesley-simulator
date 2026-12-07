@@ -514,8 +514,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       // College Road panorama: a two-storey battlemented oriel west of the entrance (station estimated from the view),
       // about 1.2 m deep; its collision block shares the stations in stone-davis-oriel-site.js.
       stoneDavisOriel=kind==='stoneDavis'&&i===orielSite.wall?orielSite:null,tDoor=f.len*(5.13/11.2);
-    // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
-    const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
+    // Google Earth's 3D view (June 2022) of the whole Central Street front: three bays under
+    // the centre gable, then four a side about 4.7 m apart, the first 7.6 m from the door.
+    const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(7.6+m*4.7)))
       .filter(t=>t>1&&t<f.len-1)
       // Lake House's north end (Commons, 2006): two windows a row, the east third blank brick.
       :lake&&i===0?[2.05,8.5]:Array.from({length:n},(_,j)=>(j+.5)*f.len/n);
