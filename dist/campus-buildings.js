@@ -24,7 +24,7 @@ import {addSocietyExterior} from './society-exteriors.js';
 import {addPeacePlazaDoor,cutPeacePlazaWall,peacePlazaThreshold} from './houghton-peace-plaza.js';
 import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
-import {addHoughtonPeaceFlank,addHoughtonNaveSide,addHoughtonTransept} from './houghton-flank.js';
+import {addHoughtonPeaceFlank,addHoughtonNaveSide,addHoughtonTransept,splitHoughtonSlate} from './houghton-flank.js';
 import {addHazardQuad} from './quad-exteriors.js';
 import {addPendletonWest} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
@@ -327,7 +327,12 @@ export function buildCampus(scene,geo,hAt) {
       }
     }
     if(lakeside)addLakesideWing(poly,hAt,{wall,trim,roofs},wallColor,roofColor);
-    if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor,greenhouse||lakeside?null:{wall,color:chapel?'#e7e2cd':index===53?keohaneCladdingColor:wallColor});
+    // Houghton's side chambers are slate; the rest of the chapel roof is red.
+    if(survey&&chapel){
+      const {chapel:red,slate}=splitHoughtonSlate(survey);
+      addSurveyRoof(roofs,red,'#a46961',{wall,color:'#e7e2cd'});
+      addSurveyRoof(roofs,slate,'#5f6670',{wall,color:'#e7e2cd'});
+    }else if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':roofColor,greenhouse||lakeside?null:{wall,color:index===53?keohaneCladdingColor:wallColor});
     else if(greenhouse) roofMesh(poly,b.holes||[],eaves+.06,.7,glassRoof,'#adc5bd');
     else roofMesh(poly,b.holes||[],eaves+.06,modern?0:1,roofs,roofColor);
     // Measured upper roof footprints capture raised gallery volumes.
