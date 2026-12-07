@@ -3488,8 +3488,8 @@
       "buriedSills":0
      },
      {"ring":0,"edge":8,"length":6.51,"groundMin":39.95,"groundMax":40.06,"rise":0.1,"wallTop":65.67},
-     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":53.03},
-     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":53.03},
+     {"ring":0,"edge":9,"length":2.82,"groundMin":39.87,"groundMax":39.96,"rise":0.08,"wallTop":65.67},
+     {"ring":0,"edge":10,"length":24.23,"groundMin":39.85,"groundMax":39.99,"rise":0.15,"wallTop":65.67},
      {"ring":0,"edge":11,"length":4.93,"groundMin":40,"groundMax":40.11,"rise":0.11,"wallTop":53.03},
      {
       "ring":0,
