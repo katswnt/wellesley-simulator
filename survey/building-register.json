@@ -7471,9 +7471,9 @@
       "groundMax":45.41,
       "rise":0.38,
       "wallTop":56.9,
-      "panes":21,
-      "windowRows":3,
-      "rowSills":[48.1,51.3,54.53],
+      "panes":22,
+      "windowRows":4,
+      "rowSills":[48.1,51.3,54.53,57.37],
       "buriedSills":0
      },
      {
@@ -7512,7 +7512,7 @@
     "windowRows":5,
     "lowestSill":46.44,
     "sillNearestGround":{"level":46.47,"aboveGround":0.16},
-    "panes":131,
+    "panes":132,
     "buriedSills":0,
     "headsAboveWall":0
    },

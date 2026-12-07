@@ -320,7 +320,7 @@ function hippedDormer(f,trim,s,half,near,far,lo,hi,lights,wall,frame){
 // Google Earth's 3D mesh, pinned by probing its points, puts a three-sided,
 // three-storey bay on the north-east side near the north-west corner: its
 // front about 2.8 to 4.6 m along edge 5, a metre proud of the wall.
-export const ridgewayNorthBay={at:3.7,half:1.3,front:.8,out:.75};
+export const ridgewayNorthBay={at:3.7,half:1.3,front:.8,out:.75,dormer:{at:2.5,lo:57.2}};
 
 function ridgeway(building,ground,trim,roofs) {
   const roof=building.roofSurvey,r=building.poly,eaves=surveyEaves(roof);
@@ -406,9 +406,19 @@ function ridgeway(building,ground,trim,roofs) {
     const rim=edges.map(([s,n])=>host.p(s,cap,n));trim.quad(...rim,'#756f65');
   }
   {
-    const f=face(r[5],r[6],trim,ground,eaves),{at,half,front,out}=ridgewayNorthBay;
-    const cap=Math.min(57.10,f.top(at-half),f.top(at+half))-.05;
-    bay(f,[[at-half,.05],[at-front,out],[at+front,out],[at+half,.05]],cap,true);
+    // The mesh shows the bay stopping under the main eave with a small hipped
+    // roof of its own, and one small hipped dormer on the roof above, just
+    // north-west of the bay, its face about 2.2 m behind the wall.
+    const f=face(r[5],r[6],trim,ground,eaves),{at,half,front,out,dormer}=ridgewayNorthBay;
+    const eave=Math.min(f.top(at-half),f.top(at),f.top(at+half)),cap=Math.min(57.10,eave)-.45;
+    const edges=[[at-half,.05],[at-front,out],[at+front,out],[at+half,.05]];
+    bay(f,edges,cap,true);
+    const lip=([s,n],k)=>f.p(s+k*.10,cap+.02,n+(n>.1?.12:0)),tone='#77746a';
+    const ridge=k=>f.p(at+k*front,eave-.02,0);
+    trim.quad(lip(edges[1],-1),lip(edges[2],1),ridge(1),ridge(-1),tone);
+    trim.tri(lip(edges[0],-1),lip(edges[1],-1),ridge(-1),tone);
+    trim.tri(lip(edges[2],1),lip(edges[3],1),ridge(1),tone);
+    hippedDormer(f,trim,dormer.at,.55,-2.2,-3.9,dormer.lo,dormer.lo+1.0,[[0,.6]],bark,cream);
   }
   // Both three-sided, three-storey bays and the narrow first-storey skirt
   // are visible in the College's winter view. The surveyed wall underneath
