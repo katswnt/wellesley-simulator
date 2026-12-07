@@ -6767,7 +6767,7 @@
       "groundMax":43.23,
       "rise":2.33,
       "wallTop":55.5,
-      "panes":12,
+      "panes":18,
       "windowRows":3,
       "rowSills":[44.1,47.57,51.03],
       "buriedSills":0
@@ -6806,9 +6806,9 @@
       "groundMax":48.4,
       "rise":0.63,
       "wallTop":53.76,
-      "panes":6,
-      "windowRows":1,
-      "rowSills":[49.27],
+      "panes":12,
+      "windowRows":2,
+      "rowSills":[49.27,54.05],
       "buriedSills":0
      },
      {
@@ -6984,21 +6984,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":[
-     "campus-buildings",
-     "pendleton-middle-door",
-     "pendleton-quad-entries",
-     "pendleton-quad-front",
-     "pendleton-west",
-     "survey-roof"
-    ],
-    "path":"generic walls in dist/campus-buildings.js",
+    "drawnBy":["pendleton-middle-door","pendleton-quad-entries","pendleton-quad-front","pendleton-west","survey-roof"],
+    "path":"bespoke",
     "wallTop":{"median":55.66,"aboveGround":11.49,"low":53.6,"high":58.7,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.5},
     "windowRows":5,
     "lowestSill":43.38,
     "sillNearestGround":{"level":44.53,"aboveGround":0.04},
-    "panes":351,
+    "panes":363,
     "buriedSills":0,
     "headsAboveWall":0
    },

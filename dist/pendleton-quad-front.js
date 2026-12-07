@@ -245,3 +245,44 @@ function addPendletonChimneyBreast(parts,v,ground){
   box(l,stack,shoulder,top,-1.1,out,brick);
   box(l-.06,stack+.06,top,top+.2,-1.16,out+.06,stone,parts.trim);
 }
+
+// The west end, seen only in Google Earth's 3D mesh (imagery 14 June 2022) from
+// headings 90 and 45. Two faces carry windows. Both readings are coarse: places
+// are good to about half a metre and fine trim is not read.
+// The north wing's west face (footprint edge from -52.3,-104.1 to -52.2,-93.1),
+// over the terrace: a column of pairs near its north end and a column of
+// four-light groups further south, three rows each. The rows are the generic
+// rows; the columns replace the generic two pairs.
+export const pendletonWestWing={a:[-52.3,-104.1],b:[-52.2,-93.1],columns:[{t:2.2,w:1.54,lights:2},{t:7.6,w:3.0,lights:4}]};
+export function addPendletonWestWing(parts,v,ground,sills,glazing){
+  for(const y of sills)for(const {t,w,lights} of pendletonWestWing.columns){
+    const sill=seatedSill(ground,y,y+glazing,v(t-w/2,y),v(t+w/2,y));
+    if(sill!==null)addPendletonCasement(parts,v,t,w,sill,y+glazing,lights);
+  }
+}
+// The main block's west gable stands on the survey's step at x = -57.4, over
+// the low planted roof (53.5 m) that fills the west end of the outline; it is
+// not on a footprint edge. The survey puts a stack at 64.4 m on its apex, and
+// the mesh shows it there with a pale cap. Above the planted roof the gable
+// has a pair of lights north of the stack and a four-light group under and
+// south of it. t runs south from z = -85.3.
+export const pendletonWestGable={x:-57.6,z0:-85.3,len:9.0,base:53.45,eaves:58.0,apex:62.2,peak:4.5,
+  stack:{l:3.4,r:5.7,lo:59.6,top:64.4,back:1.3},sill:54.05,head:56.0,windows:[{t:1.4,w:1.54,lights:2},{t:6.0,w:3.0,lights:4}]};
+export function addPendletonWestGable(parts,ground){
+  const g=pendletonWestGable,v=(t,y,d=0)=>[g.x-d,y,g.z0+t];
+  brickPanel(parts,v,0,g.len,g.base,g.eaves,0);
+  gable(parts,v,g.peak,g.len/2,g.eaves,g.apex,0);
+  for(const {t,w,lights} of g.windows){
+    const sill=seatedSill(ground,g.sill,g.head,v(t-w/2,g.sill),v(t+w/2,g.sill));
+    if(sill!==null)addPendletonCasement(parts,v,t,w,sill,g.head,lights);
+  }
+  const {l,r,lo,top,back}=g.stack,uv=(a,b,y0,y1)=>[[a/3.5,y0/3.5],[b/3.5,y0/3.5],[b/3.5,y1/3.5],[a/3.5,y1/3.5]];
+  const both=(batch,q,color,tex)=>{batch.quad(...q,color,tex);batch.quad(q[1],q[0],q[3],q[2],color,tex);};
+  function box(a,b,y0,y1,d0,d1,color,batch,tex=true){
+    for(const d of [d0,d1])both(batch,[v(a,y0,d),v(b,y0,d),v(b,y1,d),v(a,y1,d)],color,tex?uv(a,b,y0,y1):undefined);
+    for(const t of [a,b])both(batch,[v(t,y0,d0),v(t,y0,d1),v(t,y1,d1),v(t,y1,d0)],color,tex?uv(d0,d1,y0,y1):undefined);
+    both(batch,[v(a,y1,d0),v(b,y1,d0),v(b,y1,d1),v(a,y1,d1)],color);
+  }
+  box(l,r,lo,top,-back,.25,parts.wallColor,parts.bricks);
+  box(l-.06,r+.06,top,top+.2,-back-.06,.31,stone,parts.trim,false);
+}
