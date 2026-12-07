@@ -17,7 +17,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Clapp Library](#clapp-library) | 2 / 4 | 12.1 / 14.54 | 0 | 2.48 | 1 | yes: 4 folders, 3 Street View links | eave |
 | [Zeta Alpha House](#zeta-alpha) | 1 / 4 | 6.4 / 4.18 | 0 | 1.14 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Wellesley College Club](#college-club) | — / 3 | 6.5 / 8.66 | 0 | 0.22 | 1 | yes: 3 Street View links | eave |
-| [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 2 Street View links | storeys |
+| [Diana Chapman Walsh Alumnae Hall](#alumnae-hall) | 3 / 4 | 13 / 11.27 | 0 | 3.96 | 2 | yes: 3 folders, 3 Street View links | storeys |
 | [Davis Parking Facility](#davis-garage) | — / — | 7.9 / 9.52 | 0 | 6.06 | 1 | yes: 1 Street View link | eave |
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | yes: 1 Street View link | eave |
 | [Weaver House](#weaver-house) | 3 / 4 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | storeys |
@@ -33,9 +33,9 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 4 Street View links | — |
 | [Lake House](#lake-house) | 3½ / 4 | 10.5 / 8.96 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
-| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 4 Street View links | — |
+| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 5 Street View links | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 2 Street View links | — |
-| [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.7 | 0 | 4 | 6 | yes: 3 folders, 2 Street View links | — |
+| [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.7 | 0 | 4 | 6 | yes: 3 folders, 3 Street View links | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
@@ -57,7 +57,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
-| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
+| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 3 Street View links | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
@@ -104,7 +104,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Window recesses, pediment depth, carving and overall dimensions of the north portico. Read from photographs. Source: Commons photograph (2014); College photograph. Code: `dist/alumnae-north-portico.js`. [Stated](EXTERIOR-NOTES.md#diana-chapman-walsh-alumnae-hall).
   - Stone dimensions of the north drive wings. Photo estimates. Source: Photographs. Code: `dist/alumnae-north-site.js`.
-- **References.** Local: `_floorplans/alumnae-hall`, `_public-domain/alumnae-hall`, `alumnae-hall` (1 College, 1 Internet Archive, 9 Street View, 2 Wikimedia Commons); comparison sheet `sheets/alumnae-hall.jpg`; 15 source links in the register. Street View: [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90) · [Street View, July 2017](https://www.google.com/maps/@42.2949902,-71.3101852,3a,40y,190h,100t).
+- **References.** Local: `_floorplans/alumnae-hall`, `_public-domain/alumnae-hall`, `alumnae-hall` (1 College, 1 Internet Archive, 9 Street View, 2 Wikimedia Commons); comparison sheet `sheets/alumnae-hall.jpg`; 15 source links in the register. Street View: [Street View, September 2012](https://www.google.com/maps/@?api=1&map_action=pano&pano=-IV3SdTECzKKTu-k1Aq_ww&heading=92&pitch=12&fov=90) · [Street View, July 2017](https://www.google.com/maps/@42.2949902,-71.3101852,3a,40y,190h,100t) · [Street View, July 2017](https://www.google.com/maps/@42.2949902,-71.3101852,3a,90y,190h,90t).
 - **Disagreements.** 4 window rows on the fullest wall; the records allow 3.
 
 ## Bates Hall, Freeman Hall, McAfee Hall
@@ -261,7 +261,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Tower Court: Widths and vertical clearances of the passages through the range. The mapped ways fix only the passage axes. Source: OpenStreetMap ways (axes only). Code: `dist/tower-court-passages.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
   - Tower Court: Individual recess depths and repeated window spacing. Photographs show the pattern but do not measure it. Source: 2023 restoration photographs. Code: `dist/tower-court.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
   - Tower Court: Details and dimensions of the courtyard crown screen. Read from the owner’s photograph and restoration views. Source: Owner’s photograph; restoration contractor’s views. Code: `dist/tower-court.js`. [Stated](EXTERIOR-NOTES.md#walking-patrol-findings-december-2).
-- **References.** Local: `_floorplans/claflin-hall`, `_floorplans/severance-hall`, `_floorplans/tower-court`, `_public-domain/tower-court`, `tower-court` (1 College, 1 Internet Archive, 6 Street View, 8 Wikimedia Commons, 3 html, 4 other image); comparison sheet `sheets/tower-court.jpg`; 35 source links in the register. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60) · [Claflin west, Street View](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t).
+- **References.** Local: `_floorplans/claflin-hall`, `_floorplans/severance-hall`, `_floorplans/tower-court`, `_public-domain/tower-court`, `tower-court` (1 College, 1 Internet Archive, 6 Street View, 8 Wikimedia Commons, 3 html, 4 other image); comparison sheet `sheets/tower-court.jpg`; 35 source links in the register. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60) · [Claflin west, Street View](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t) · [Street View, July 2017](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,90t).
 
 ## Clapp Library
 
@@ -477,7 +477,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Riser counts and material colours of the covered stair flights. The gallery canopy hides the stair from the survey. Source: 2021 LiDAR landings; Rudolph’s drawings; College photographs. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Span and soffit of the bridge between the two wings. Fitted to the two modelled facing walls. Source: Rudolph’s drawings; photographs. Code: `dist/jewett-arts.js`.
-- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t) · [Davis court panorama](https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t) · [north-west drive panorama](https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t) · [drive under the link](https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t).
+- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [Drive panorama, July 2017](https://www.google.com/maps/@42.293899,-71.307037,3a,80y,60h,85t) · [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t) · [Davis court panorama](https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t) · [north-west drive panorama](https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t) · [drive under the link](https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t).
 
 ## Keohane Sports Center
 
@@ -641,7 +641,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Roof depth of the canted bay between the turrets and the end of the low brick edge. Read from ground photographs and the College plan. Source: College photographs; 2018 College plan, p. 162. Code: `dist/quad-court-bays.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
   - Placement of the carved name cartouche over the recessed leaf. Approximate in the supplied photographs. Source: Owner’s confirmation; photographs. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/shafer-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 23 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t).
+- **References.** Local: `_floorplans/shafer-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 23 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t) · [Service-court panorama, September 2012, heading 0](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,0h,90t).
 
 ## Shakespeare Society House
 

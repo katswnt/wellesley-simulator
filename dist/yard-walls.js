@@ -1,0 +1,273 @@
+// Retaining walls at the edges of two paved yards. The 2 m survey grid cannot hold
+// a vertical step: it ramps from the yard up the bank across the wall's line, so the
+// yard tilts up into a lawn in front of the wall and the windows over it are buried.
+// Each yard is graded to a plane fitted to the survey's own points inside it, the
+// wall stands on its photographed line, the ramp left above the yard in front of the
+// wall is not drawn, and the walker is stopped by the wall.
+//
+// Davis Museum / Jewett yard: the drive panorama 42.293899,-71.307037 (July 2017),
+// headings 20, 60 and 115. A board-formed concrete wall with a pipe rail runs along
+// the yard's north edge, about 0.45 m high at its west end, stepping up to 1.25 m and
+// then to a 2 m block beside Jewett. A loading dock with black bumpers runs along
+// Jewett's lower west wall, reached by six risers at its north end beside that block.
+// Shafer Hall's east court: the service-court panorama 42.2952217,-71.3069794
+// (September 2012), headings 270 and 0. A dry fieldstone wall about 0.8 m high
+// runs along the court's north side from the east wing and curves north round a
+// planted bed to the drive. The two wide basement lights north of the wall stand
+// over that bed, so the bed is held below their sills.
+import {contains,jewettPoint} from './campus-passages.js';
+import {davisNorthYard,shaferEastCourt} from './service-courts.js';
+
+// Planes fitted by least squares to the survey's 2 m points inside each yard:
+// 91 Davis points (all within 0.21 m) and 73 Shafer court points (within 0.13 m).
+// North of z -231 the Shafer level climbs with the drive, 0.095 m a metre, as the
+// survey does along x -114 to -112.
+const davisLevel=(x,z)=>41.595+.0214*(x+120)+.0155*(z+75);
+const shaferLevel=(x,z)=>45.019-.0267*(x+125)+.0041*(z+225)+.095*Math.max(0,-231-z);
+const shaderLevel={
+  davis:'41.595+.0214*(p.x+120.)+.0155*(p.y+75.)',
+  shafer:'45.019-.0267*(p.x+125.)+.0041*(p.y+225.)+.095*max(0.,-231.-p.y)'
+};
+
+// Jewett's axes (dist/campus-passages.js): u east, out of the west wall at u -0.7; v south along it.
+const jewett=(u,v)=>{const [x,,z]=jewettPoint(u,0,v);return [x,z];};
+const jewettLocal=(x,z)=>[(x+134.5)*.94886+(z+2.9)*.3157,-(x+134.5)*.3157+(z+2.9)*.94886];
+// The flight rises east from the yard to the dock; its north side is the tall block.
+export const jewettDockStair={west:-3.3,east:-1.9,north:-80.9,south:-79.3,risers:6,rise:.175,run:.28};
+export const jewettDock={west:-1.9,east:-.45,north:-80.9,south:-67.0};
+const stairBase=davisLevel(...jewett(-3.3,-80.1));
+export const jewettDockTop=stairBase+jewettDockStair.risers*jewettDockStair.rise;
+const stepTop=u=>stairBase+jewettDockStair.rise*Math.min(jewettDockStair.risers-1,
+  Math.max(1,Math.floor((u-jewettDockStair.west)/jewettDockStair.run)+1));
+
+// Each wall is a polyline along its yard face; the yard lies to the left of travel
+// as plan x runs east and z south (normal -dz, dx). Runs share the line and set
+// the height above the yard plane at each of their vertices.
+const sites=[
+  {name:'davis',level:davisLevel,shader:shaderLevel.davis,yard:davisNorthYard,
+    line:[[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],[-114.6,-83.0],jewett(-3.8,-80.9),jewett(-.45,-80.9)],
+    runs:[{from:0,rise:[.45,.7]},{from:1,rise:[1.25,1.25,1.25]},{from:3,rise:[2.0,2.0,2.0]}],
+    kind:'concrete',thick:.3,rail:1.0,
+    // The dock and its flight, and the yard in front of them, in Jewett's axes.
+    extra:[[jewett(-4.9,-80.95),jewett(-.45,-80.95),jewett(-.45,-67.0),jewett(-4.9,-67.0)]]},
+  {name:'shafer',level:shaferLevel,shader:shaderLevel.shafer,yard:shaferEastCourt,
+    line:[[-136.1,-230.9],[-127.0,-230.7],[-121.0,-230.5],[-118.6,-230.75],[-116.7,-231.45],
+      [-115.5,-232.75],[-114.95,-234.55],[-114.75,-237.0]],
+    runs:[{from:0,rise:Array(8).fill(.8)}],
+    kind:'stone',thick:.45,rail:0,extra:[]}
+];
+// How far in front of a wall the survey's ramp can reach: a grid triangle with a
+// corner behind the wall spans at most 2.83 m.
+const reach=3,behind=.12;
+const unit=(x,z)=>{const l=Math.hypot(x,z);return [x/l,z/l];};
+for(const site of sites){
+  const p=site.line,n=p.length;
+  site.normals=p.slice(1).map((q,i)=>unit(-(q[1]-p[i][1]),q[0]-p[i][0]));
+  // Mitred normals at the vertices, so neighbouring faces and bands meet without a gap.
+  site.miters=p.map((_,i)=>{
+    const a=site.normals[Math.max(0,i-1)],b=site.normals[Math.min(n-2,i)];
+    const [mx,mz]=unit(a[0]+b[0],a[1]+b[1]),k=mx*b[0]+mz*b[1];
+    return [mx/k,mz/k];
+  });
+  site.bands=site.normals.map((_,i)=>{
+    const at=(j,d)=>[p[j][0]+site.miters[j][0]*d,p[j][1]+site.miters[j][1]*d];
+    return [at(i,-behind),at(i+1,-behind),at(i+1,reach),at(i,reach)];
+  }).concat(site.extra);
+  const xs=site.bands.flat().map(q=>q[0]),zs=site.bands.flat().map(q=>q[1]);
+  site.box=[Math.min(...xs)-.5,Math.min(...zs)-.5,Math.max(...xs)+.5,Math.max(...zs)+.5];
+  for(const run of site.runs)run.to=run.from+run.rise.length-1;
+}
+const inBox=([w,n,e,s],x,z)=>x>=w&&x<=e&&z>=n&&z<=s;
+
+// A convex quad as four half-planes, the same in JavaScript and in the terrain shader.
+function halfPlanes(quad){
+  let area=0;
+  for(let i=0;i<4;i++){const a=quad[i],b=quad[(i+1)%4];area+=a[0]*b[1]-b[0]*a[1];}
+  const sign=Math.sign(area);
+  return quad.map((a,i)=>{
+    const b=quad[(i+1)%4],dx=b[0]-a[0],dz=b[1]-a[1];
+    return [-dz*sign,dx*sign,(dx*a[1]-dz*a[0])*sign];
+  });
+}
+for(const site of sites)site.cuts=site.bands.map(halfPlanes);
+const inQuad=(planes,x,z)=>planes.every(([a,b,c])=>a*x+b*z>=c-1e-9);
+
+// The ground in front of the walls, where the drawn terrain is removed above the yard.
+export function yardWallGroundCut(x,z){
+  return sites.some(site=>inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)));
+}
+export const yardWallBounds=sites.map(site=>site.box);
+const shaderValue=v=>v.toFixed(5);
+export const yardWallTerrainCut=sites.map(({box:[w,n,e,s],shader,cuts})=>
+  `if(p.x>${w.toFixed(2)}&&p.x<${e.toFixed(2)}&&p.y>${n.toFixed(2)}&&p.y<${s.toFixed(2)}&&vCampusPosition.y>${shader}+.03&&(${
+    cuts.map(planes=>'('+planes.map(([a,b,c])=>`dot(vec2(${shaderValue(a)},${shaderValue(b)}),p)>=${shaderValue(c)}`).join('&&')+')').join('||')}))discard;`
+).join('\n');
+
+function forEachNode(grid,[w,n,e,s],visit){
+  const {x,z,step,cols,rows}=grid;
+  for(let r=Math.max(0,Math.ceil((n-z)/step));r<rows&&z+r*step<=s;r++)
+    for(let c=Math.max(0,Math.ceil((w-x)/step));c<cols&&x+c*step<=e;c++)visit(x+c*step,z+r*step,r*cols+c);
+}
+// The yards are cut down to their planes where the survey stands above them (by 0.21 m at
+// most); the few points under a plane are kept.
+// West of x -131 the Davis polygon is the lot along the drive, left on the survey.
+// Shafer's bed under the two wide basement lights (z -232.8 and -235.9) is held just
+// under the wall's top beside the wing and rises 0.25 m a metre away from it: the
+// panorama shows both lights whole over the bed, which the 2 m grid blurs up to the
+// lawn behind. North of the second light it climbs toward that lawn.
+export const shaferBedTop=shaferLevel(-135.7,-231)+.8-.05;
+export function gradeYardWalls(grid){
+  const {heights}=grid;
+  forEachNode(grid,[-131,-90,-108,-60],(x,z,i)=>{if(contains(davisNorthYard,x,z))heights[i]=Math.min(heights[i],davisLevel(x,z));});
+  forEachNode(grid,[-136,-238,-109,-212],(x,z,i)=>{if(contains(shaferEastCourt,x,z))heights[i]=Math.min(heights[i],shaferLevel(x,z));});
+  forEachNode(grid,[-137,-238,-129,-231.5],(x,z,i)=>{
+    heights[i]=Math.min(heights[i],shaferBedTop+.25*Math.max(0,x+134)+.2*Math.max(0,-237.5-z));
+  });
+}
+
+// The walker stands on the flight's treads, the dock and, in front of the walls where
+// the ground is not drawn, the yard plane. Elsewhere in the yards the graded ground is that plane.
+export function yardWallHeight(x,z){
+  if(x> -117&&x< -108&&z> -82&&z< -64){
+    // Strictly inside: the yard's paving runs along the dock face and the flight's foot, and
+    // a point on that edge belongs to the yard.
+    const [u,v]=jewettLocal(x,z),{west,east,north,south}=jewettDockStair,e=.02;
+    if(v>=north&&v<jewettDock.south-e&&u>jewettDock.west+e&&u<=jewettDock.east)return jewettDockTop;
+    if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
+  }
+  for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)))return site.level(x,z);
+  return null;
+}
+// Trees, grass and props keep off the flight and the dock.
+export function yardWallPaving(x,z){
+  if(!(x> -117&&x< -108&&z> -82&&z< -64))return false;
+  const [u,v]=jewettLocal(x,z);
+  return v>=jewettDockStair.north&&v<=jewettDock.south&&u>=jewettDockStair.west&&u<=jewettDock.east;
+}
+
+const lerp=(a,b,t)=>a+(b-a)*t;
+function wallTop(site,run,i,t){
+  const [a,b]=[site.line[i],site.line[i+1]];
+  return lerp(site.level(...a)+run.rise[i-run.from],site.level(...b)+run.rise[i+1-run.from],t);
+}
+// The walls stop a walker from either side below their top (and rail); the dock's
+// face stops one in the yard, and the flight's open side carries a rail.
+export function yardWallBarrier(x,z,feet=-Infinity){
+  for(const site of sites){
+    if(!inBox(site.box,x,z))continue;
+    for(const run of site.runs)for(let i=run.from;i<run.to;i++){
+      const a=site.line[i],b=site.line[i+1],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+      const t=((x-a[0])*dx+(z-a[1])*dz)/length,s=(-(x-a[0])*dz+(z-a[1])*dx)/length;
+      if(t< -.21||t>length+.21||s>.21||s< -site.thick-.21)continue;
+      if(feet<wallTop(site,run,i,Math.min(1,Math.max(0,t/length)))+site.rail)return true;
+    }
+  }
+  if(x> -117&&x< -108&&z> -82&&z< -64){
+    const [u,v]=jewettLocal(x,z),{west,east,south}=jewettDockStair,dock=jewettDock;
+    if(Math.abs(v-south)<.21&&u>west-.21&&u<east)return feet<stepTop(Math.max(u,west))+.9;
+    if(Math.abs(u-dock.west)<.21&&v>south&&v<dock.south+.21)return feet<jewettDockTop-.3;
+    if(Math.abs(v-dock.south)<.21&&u>dock.west-.21&&u<dock.east)return feet<jewettDockTop-.3;
+  }
+  return false;
+}
+
+// A small fixed sequence, so the stones fall the same way on every load.
+function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+
+export function addYardWalls(batch,ground){
+  const concrete={face:'#a8a59b',stain:'#918e85',back:'#9b988e',cap:'#b9b6ab'};
+  const stone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};
+  const pipe='#8c928d';
+  const v3=([x,z],y)=>[x,y,z];
+  const upright=(a,b,lo,hi,color,lo2=lo,hi2=hi)=>batch.quad(v3(a,lo),v3(b,lo2),v3(b,hi2),v3(a,hi),color);
+  const random=seeded(4519);
+  // A pipe between two points: a thin vertical strip and a thin flat one, seen from any side.
+  const bar=(a,ya,b,yb,color=pipe)=>{
+    batch.quad(v3(a,ya-.024),v3(b,yb-.024),v3(b,yb+.024),v3(a,ya+.024),color);
+    const [dx,dz]=unit(b[0]-a[0],b[1]-a[1]),o=[-dz*.024,dx*.024];
+    batch.quad([a[0]-o[0],ya+.024,a[1]-o[1]],[b[0]-o[0],yb+.024,b[1]-o[1]],[b[0]+o[0],yb+.024,b[1]+o[1]],[a[0]+o[0],ya+.024,a[1]+o[1]],color);
+  };
+  const post=(p,lo,hi)=>{
+    upright([p[0]-.024,p[1]],[p[0]+.024,p[1]],lo,hi,pipe);
+    upright([p[0],p[1]-.024],[p[0],p[1]+.024],lo,hi,pipe);
+  };
+  for(const site of sites){
+    const {line,miters,normals,thick}=site,tone=site.kind==='stone'?stone:concrete;
+    const backAt=i=>[line[i][0]-miters[i][0]*thick,line[i][1]-miters[i][1]*thick];
+    for(const run of site.runs){
+      const top=i=>site.level(...line[i])+run.rise[i-run.from];
+      for(let i=run.from;i<run.to;i++){
+        const a=line[i],b=line[i+1],A=backAt(i),B=backAt(i+1),ta=top(i),tb=top(i+1);
+        const la=site.level(...a)-.25,lb=site.level(...b)-.25;
+        upright(a,b,la,ta,tone.face,lb,tb);
+        upright(A,B,Math.min(ground(...A),ta)-.4,ta,tone.back,Math.min(ground(...B),tb)-.4,tb);
+        batch.quad(v3(a,ta),v3(b,tb),v3(B,tb),v3(A,ta),tone.cap);
+        const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normals[i];
+        const along=(t,d=0)=>[a[0]+(b[0]-a[0])*t/length+n[0]*d,a[1]+(b[1]-a[1])*t/length+n[1]*d];
+        const height=t=>lerp(ta,tb,t/length),foot=t=>lerp(la,lb,t/length)+.25;
+        if(site.kind==='concrete'){
+          // Weathering runs a darker band up from the yard.
+          upright(along(0,.008),along(length,.008),foot(0)-.1,foot(0)+.32,tone.stain,foot(length)-.1,foot(length)+.32);
+        }else{
+          // Laid fieldstone: rough courses of rounded stones in grey and brown.
+          for(let y0=0;;){
+            const h=.2+random()*.1;
+            for(let t=random()*.3;t<length-.08;){
+              const w=Math.min(length-t,.3+random()*.32),lo=foot(t)+y0+.02,hi=Math.min(height(t+w/2)-.05,foot(t)+y0+h-.02);
+              if(hi-lo>.06)upright(along(t+.025,.015),along(t+w-.025,.015),lo,hi,tone.stones[Math.floor(random()*tone.stones.length)],lo+(random()-.5)*.04,hi+(random()-.5)*.04);
+              t+=w;
+            }
+            y0+=h;if(foot(0)+y0>Math.max(ta,tb)-.08)break;
+          }
+        }
+        // The pipe rail stands on the cap: posts about every 1.9 m, a top rail and a middle one.
+        if(site.rail){
+          const posts=Math.max(1,Math.ceil(length/1.9));
+          for(let k=0;k<=posts;k++){
+            const t=length*k/posts;
+            if(k<posts||i===run.to-1)post(along(t,-.12),height(t),height(t)+site.rail);
+          }
+          for(const h of [site.rail-.024,site.rail/2])bar(along(0,-.12),ta+h,along(length,-.12),tb+h);
+        }
+      }
+      // The run's ends.
+      for(const [i,j] of [[run.from,run.from],[run.to,run.to]]){
+        const P=line[i],Q=backAt(j),y=top(i);
+        upright(P,Q,site.level(...P)-.25,y,tone.face,Math.min(ground(...Q),y)-.4,y);
+      }
+    }
+  }
+  // Jewett's loading dock and the flight up to it at its north end.
+  const {west,east,north,south,risers,rise,run}=jewettDockStair,dock=jewettDock;
+  const j=(u,v)=>jewett(u,v),yard=(u,v)=>davisLevel(...jewett(u,v))-.25;
+  const deck='#b3b0a5',side='#a19e94',tread='#b8b5aa',nosing='#c9c6bb';
+  // The deck and treads stand a centimetre proud of the walked height, over the yard's paving verge.
+  const proud=.012;
+  batch.quad(v3(j(dock.west,dock.north),jewettDockTop+proud),v3(j(dock.east,dock.north),jewettDockTop+proud),
+    v3(j(dock.east,dock.south),jewettDockTop+proud),v3(j(dock.west,dock.south),jewettDockTop+proud),deck);
+  upright(j(dock.west,south),j(dock.west,dock.south),yard(dock.west,south),jewettDockTop+proud,side,yard(dock.west,dock.south),jewettDockTop+proud);
+  upright(j(dock.west,dock.south),j(dock.east,dock.south),yard(dock.west,dock.south),jewettDockTop+proud,side);
+  // A steel angle on the edge, and the black rubber bumpers below it.
+  upright(j(dock.west-.006,south),j(dock.west-.006,dock.south),jewettDockTop-.08,jewettDockTop,'#6f716d');
+  for(let k=0;k<7;k++){
+    const v=-78.2+k*1.6,f=dock.west-.11,lo=jewettDockTop-.36,hi=jewettDockTop-.1;
+    upright(j(f,v-.22),j(f,v+.22),lo,hi,'#2c2d2b');
+    for(const s of [-.22,.22])upright(j(f,v+s),j(dock.west,v+s),lo,hi,'#252624');
+    batch.quad(v3(j(f,v-.22),hi),v3(j(f,v+.22),hi),v3(j(dock.west,v+.22),hi),v3(j(dock.west,v-.22),hi),'#333431');
+  }
+  for(let k=1;k<=risers;k++){
+    const u0=west+(k-1)*run,u1=Math.min(east,u0+run),y0=stairBase+(k-1)*rise+(k>1?proud:0),y1=stairBase+k*rise+proud;
+    upright(j(u0,north),j(u0,south),k===1?yard(u0,north):y0,y1,side,k===1?yard(u0,south):y0,y1);
+    if(k===risers)break;
+    batch.quad(v3(j(u0,north),y1),v3(j(u0,south),y1),v3(j(u1,south),y1),v3(j(u1,north),y1),tread);
+    batch.quad(v3(j(u0,north),y1+.004),v3(j(u0,south),y1+.004),v3(j(u0+.05,south),y1+.004),v3(j(u0+.05,north),y1+.004),nosing);
+    // The open south side: a concrete cheek stepping with the treads.
+    upright(j(u0,south),j(u1,south),yard(u0,south),y1,side,yard(u1,south),y1);
+  }
+  // Handrails on both sides, from the bottom nosing to the dock's edge.
+  for(const v of [north+.07,south-.07]){
+    const a=j(west+.12,v),b=j(east-.05,v),ya=stairBase+rise+.9,yb=jewettDockTop+.9;
+    post(a,stairBase+rise,ya);post(b,jewettDockTop,yb);
+    bar(a,ya,b,yb);bar(a,ya-.45,b,yb-.45);
+  }
+}

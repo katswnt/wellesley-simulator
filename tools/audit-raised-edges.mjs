@@ -32,7 +32,11 @@ export function raisedEdges(){
   const scene=new T.Scene();
   let land,rules;
   try{
-    land=buildTerrain(new T.Scene(),geo);
+    // The terrain's own scene holds the ground tiles; only the yard retaining walls drawn with it
+    // are solid sides, so they join the rest of the campus.
+    const landScene=new T.Scene();
+    land=buildTerrain(landScene,geo);
+    for(const walls of landScene.children.filter(o=>o.name==='Yard retaining walls'))scene.add(walls);
     cleanSurveys(geo.buildings,land.groundHeight);
     rules=campusCollision(land.groundHeight);
     buildCampus(scene,geo,land.groundHeight);

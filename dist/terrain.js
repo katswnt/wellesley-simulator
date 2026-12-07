@@ -8,7 +8,9 @@ import {gradeTowerBankTrails} from './tower-court-bank.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
-import { triangles } from './landscape-kit.js';
+import { Batch,triangles } from './landscape-kit.js';
+import {gradeBanks} from './graded-banks.js';
+import {gradeYardWalls,yardWallBounds,yardWallTerrainCut,addYardWalls} from './yard-walls.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
 import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
 import {foundersWestBounds,foundersWestTerrainCut} from './founders-west-stair.js';
@@ -397,6 +399,8 @@ export function buildTerrain(scene,geo) {
   gradeClappApproach(grid,groundHeight);
   gradeCheeverApproach(grid);
   gradeQuadForecourts(grid);
+  gradeYardWalls(grid);
+  gradeBanks(grid);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
@@ -439,7 +443,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut+yardWallTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -448,7 +452,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||yardWallBounds.some(box=>touches(b,box))||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
@@ -459,6 +463,12 @@ export function buildTerrain(scene,geo) {
   hayLawn.side=T.DoubleSide;
   hayLawn.onBeforeCompile=shader=>shadeLawn(shader,'');
   addHayAmphitheater(scene,groundHeight,hayLawn);
+  // The retaining walls at the Davis/Jewett yard and Shafer's east court, in one mesh: split,
+  // both halves stay in the frustum from the bench views and cost a draw call each.
+  const yardWalls=new Batch();
+  addYardWalls(yardWalls,groundHeight);
+  const yardWallMesh=yardWalls.mesh(scene);
+  if(yardWallMesh)yardWallMesh.name='Yard retaining walls';
   const seen=new T.Vector3(Infinity,Infinity,Infinity);
   function refine(eye) {
     // Tiles are 128 m across: a few metres of travel cannot change which level one needs.
