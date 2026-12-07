@@ -6,6 +6,7 @@ import {sampleGrid} from '../dist/swimming.js';
 import {cleanSurveys} from '../dist/survey-clean.js';
 import {createResidenceExteriors,frenchShed} from '../dist/residence-exteriors.js';
 import {mungerNorthPoint} from '../dist/munger-north-entry.js';
+import {homesteadFrame,homesteadRoof} from '../dist/homestead-roof.js';
 
 // The game cleans the surveyed roofs before any exterior stands features on them; so does this.
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -41,5 +42,18 @@ test('the French House’s north-west roof carries the wide shed dormer Earth sh
   for(const t of [frenchShed.t-frenchShed.w/2,frenchShed.t+frenchShed.w/2]){
     const [x,z]=at(t,frenchShed.d);
     assert.ok(near(trim,[x,frenchShed.hi,z],.05),`the front's head corner at ${t.toFixed(2)} m`);
+  }
+});
+
+test('Homestead’s dormers stand on its own roof: two on the south slope, one on the courtyard slope, two north and the box dormer',()=>{
+  const {trim}=draw(68),{world}=homesteadFrame(geo.buildings[68].poly);
+  // Plan points (u west along the north wall, v south of it) just inside each dormer's front,
+  // and the eave under it: each dormer stands at least 1.5 m over its eave.
+  const fronts={north:[[9.3,.3],[15.5,.3]],south:[[16.7,24.75],[10.4,24.75]],courtyard:[[6.8,9.8]],box:[[10.5,16.9]]};
+  for(const [slope,points] of Object.entries(fronts))for(const [u,v] of points){
+    const eave=slope==='north'?homesteadRoof.northEave:homesteadRoof.eave;
+    const [x,z]=world(u,v);let high=-Infinity;
+    for(let i=0;i<trim.pos.length;i+=3)if(Math.hypot(trim.pos[i]-x,trim.pos[i+2]-z)<.4)high=Math.max(high,trim.pos[i+1]);
+    assert.ok(high>eave+1.5,`the ${slope} dormer at u ${u} reaches ${high.toFixed(2)} m`);
   }
 });
