@@ -96,11 +96,12 @@ test('the ground is whole before the first frame and refines around the camera',
   const near=triangles();
   assert.ok(near>coarse&&near<260000,near+' ground triangles around the Academic Quad');
 
-  // The finest level is the walking grid: every vertex above its skirt is a survey node at the walked height.
+  // The finest level is the walking grid: every vertex above its skirt is a survey node at the walked
+  // height, which is the survey after grading (the Davis yard in this tile is cut down to its plane).
   const position=under.mesh.geometry.attributes.position;
   let nodes=0;
   for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i),h=sampleGrid(geo.dem,x,z);
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i),h=terrain.groundHeight(x,z);
     if(Math.abs(y-h)<.006){nodes++;assert.ok(Number.isInteger((x-geo.dem.x)/step)&&Number.isInteger((z-geo.dem.z)/step));}
     else assert.ok(y<h,'only a skirt vertex leaves the surface, and it hangs below');
   }

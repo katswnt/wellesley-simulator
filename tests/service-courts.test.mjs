@@ -49,7 +49,8 @@ test('yards the photographs show paved are asphalt, not lawn',()=>{
     'Davis Museum north yard, at the loading dock':[-130,-71],
     'Davis Museum north yard, along the west of the north wall':[-150,-77],
     'Davis Museum north yard, the small lot north of the drive':[-122,-82],
-    'Davis Museum north yard, beside Jewett':[-114,-70],
+    'Davis Museum north yard, before Jewett’s loading dock':[-115,-70.5],
+    'Shafer east court, where the wall curves north to the drive':[-113.5,-235],
     'Services Building south apron, between the west-block bed and the drive':[-722,-201.5],
     'Keohane west car park, the marked bays':[-592,-255],
     'Campus Police forecourt, at the entrance':[-310,-251],
@@ -58,8 +59,9 @@ test('yards the photographs show paved are asphalt, not lawn',()=>{
   for(const [name,[x,z]] of Object.entries(paved))assert.ok(parkingAt(x,z),name);
   // Left as ground: the planted bed east of the Services Building walk, the
   // shaded corner beside Shafer's east block, the bank north-east of the Davis lot,
-  // the bed along the Services Building's west block and the strip at Keohane's west wall.
-  for(const [x,z] of [[-693,-215],[-120,-216],[-118,-88],[-720,-206],[-587,-255]])assert.ok(!parkingAt(x,z),`${x},${z}`);
+  // the bed along the Services Building's west block, the strip at Keohane's west wall,
+  // Jewett's loading dock and the foot of its steps, and the bed behind Shafer's court wall.
+  for(const [x,z] of [[-693,-215],[-120,-216],[-118,-88],[-720,-206],[-587,-255],[-114,-70],[-112,-80],[-117,-234]])assert.ok(!parkingAt(x,z),`${x},${z}`);
 });
 
 test('the Davis service landing keeps its own paving',()=>{

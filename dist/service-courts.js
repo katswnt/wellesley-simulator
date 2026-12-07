@@ -27,19 +27,24 @@ export const servicesSouthApron=[[-716.6,-208.4],[-717.5,-213.7],[-696.4,-218.0]
 // (42.2952217,-71.3069794, heading 270) shows asphalt from the loading platform
 // to the camera, a stone wall on its north side and the green door at the
 // east block. The court stops at the foot of that wall; the shaded corner
-// beside the east block is left as ground.
-export const shaferEastCourt=[[-135.2,-230.9],[-127.0,-230.7],[-120.5,-230.4],[-116.0,-231.6],
-  [-112.5,-229.5],[-114.0,-224.0],[-115.5,-220.6],[-124.5,-220.3],[-124.6,-212.7],[-135.2,-212.7]];
+// beside the east block is left as ground. The same panorama at heading 0
+// shows the wall curving north round a planted bed, with the asphalt running
+// on to the drive; the court follows the wall's foot (dist/yard-walls.js).
+export const shaferEastCourt=[[-135.6,-230.9],[-127.0,-230.7],[-121.0,-230.5],[-118.6,-230.75],
+  [-116.7,-231.45],[-115.5,-232.75],[-114.95,-234.55],[-114.75,-237.0],[-110.0,-237.8],[-112.0,-232.0],
+  [-112.5,-229.5],[-114.0,-224.0],[-115.5,-220.6],[-124.5,-220.3],[-124.6,-212.7],[-135.55,-212.7]];
 // The yard north of the Davis Museum and west of Jewett: the July 2017 drive
 // panorama (42.293899,-71.307037, headings 115 and 245) shows asphalt from the
 // loading dock along the whole north wall, the small lot north of the drive
 // with its curbed planted edge, and the strip beside Jewett's west wall. The lot
 // stops at the foot of the bank to its north-east, which the photograph shows
 // behind a retaining wall. The notch at the wall is the museum's raised service
-// landing (davis-service-landing-site.js), which keeps its own paving.
+// landing (davis-service-landing-site.js), which keeps its own paving. On the
+// east the lot stops at the face of Jewett's loading dock and goes round the
+// foot of its steps (dist/yard-walls.js).
 export const davisNorthYard=[[-155.9,-76.3],[-157.6,-81.0],[-160.8,-85.8],[-135.0,-77.9],[-133.0,-81.2],
   [-130.6,-83.0],[-129.4,-85.5],[-128.8,-88.8],[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],
-  [-114.6,-83.0],[-112.5,-81.0],[-111.2,-79.0],[-116.4,-61.5],[-121.5,-61.5],[-120.6,-65.3],
+  [-114.6,-83.0],[-112.57,-80.86],[-112.09,-80.71],[-112.60,-79.19],[-111.27,-78.74],[-115.15,-67.07],[-116.4,-61.5],[-121.5,-61.5],[-120.6,-65.3],
   [-124.78,-66.61],[-124.63,-67.60],[-128.57,-68.84],[-128.85,-67.87]];
 // The car park along the Keohane Sports Center's west gable: the July 2017
 // panorama (42.295482,-71.3128076, heading 82) shows asphalt with marked bays
