@@ -117,6 +117,17 @@ export const foundersTerraceWalks=terraceStations.slice(1).map(([x,z,y],i)=>{
     {cut:true,surface:'#a5a6a3',sides:'#858780'});
 });
 campusStairs.push(...foundersTerraceWalks);
+// The 2017 south-stair panorama shows a stone wall with a level top running west from the stair
+// head along the terrace edge, about 1.3 m over the bank by the stair; its top is level with the
+// stair rails' upper ends, about 1 m over the stair head. It stands just outside the second
+// bluestone walk, from the stair's west cheek to where the bank in front rises to its top; beyond,
+// the walk's own retained edge carries the terrace on.
+export const foundersTerraceWall={line:[[-2.95,88.59],[-9.54,85.0]],top:43.3,half:.23};
+export function onFoundersTerraceWall(x,z,margin=0){
+  const {line:[[ax,az],[bx,bz]],half}=foundersTerraceWall,dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz);
+  const s=((x-ax)*dx+(z-az)*dz)/length,d=Math.abs((x-ax)*dz-(z-az)*dx)/length;
+  return s>=-margin&&s<=length+margin&&d<=half+margin;
+}
 // The owner's paired winter photographs look from Tower Court toward Lake
 // Waban and back from the lower turn. The 2025 MassGIS aerial places the
 // straight flight between the mapped paths at x≈-264, z≈127–138. USGS 2021
@@ -259,6 +270,7 @@ export function stairGuardTop(ground,x,z){
   if(x>528&&x<537&&z>-205&&z<-201)return childrensCenterGuardTop(x,z);
   if(x>-6&&x<1&&z>19&&z<27)return greenQuadGuardTop(x,z);
   if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
+  if(x>-16.4&&x<-2.4&&z>81&&z<89.2&&onFoundersTerraceWall(x,z,.2))return foundersTerraceWall.top+.05;
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
   if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
   return jewettStairGuardTop(x,z);
@@ -504,6 +516,21 @@ export function addCampusStairs(batch,ground) {
     box(x,z,.46,.46,43.28,43.39,'#343a39');
     box(x,z,.29,.29,43.39,44.66,'#3e4544');
     box(x,z,.40,.40,44.66,44.76,'#555a58');
+  }
+  {
+    // Founders terrace wall: both faces follow the ground down in four lengths under one level cap.
+    const {line:[[ax,az],[bx,bz]],top,half}=foundersTerraceWall,length=Math.hypot(bx-ax,bz-az);
+    const ux=(bx-ax)/length,uz=(bz-az)/length,n=4,cap=top-.1;
+    const at=(s,v)=>[ax+ux*s-uz*v,az+uz*s+ux*v],foot=(s,v)=>{const [x,z]=at(s,v);return [x,ground(x,z)-.12,z];};
+    const high=(s,v,y=top)=>{const [x,z]=at(s,v);return [x,y,z];};
+    const courses=['#8a8378','#9a9387','#857e73','#948d81'];
+    for(let i=0;i<n;i++){
+      const s=length*i/n,e=length*(i+1)/n;
+      for(const v of [-half,half])batch.quad(foot(s,v),foot(e,v),high(e,v,cap),high(s,v,cap),courses[i]);
+    }
+    for(const v of [-half-.04,half+.04])batch.quad(high(0,v,cap),high(length,v,cap),high(length,v),high(0,v),'#a29c90');
+    batch.quad(high(0,-half-.04),high(length,-half-.04),high(length,half+.04),high(0,half+.04),'#b1ab9f');
+    for(const s of [0,length])batch.quad(foot(s,-half),foot(s,half),high(s,half+.04),high(s,-half-.04),'#8a8378');
   }
   const lawn=foundersTerraceLawn;
   // Two strips leave a clear panel of turf rather than paving the whole

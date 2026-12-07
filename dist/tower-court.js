@@ -275,9 +275,12 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
         // into it. A pane is drawn only where its sill clears the ground at both jambs and the bay's middle.
         // No photograph found shows these outer walls at the ground (Severance's east and lake sides,
         // Claflin's south side, the east light court), so a low pane is left out here, not raised.
+        // Google Earth's 3D mesh shows the east block south of the light court (z 93–110) with its
+        // lowest row at the grass under the upper row and the wall dormers, so there it is raised.
+        const meshLow=!interior&&u>57.6&&u<58.6&&v>50&&v<68;
         for(let y=groundFloor+.68;y+1.55<e-.22;y+=main?3.32:3.25){
           if(!interior&&claflinArches.windowOverlap(i,t,y,w))continue;
-          f.seated(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair',.09,[t-w/2,t,t+w/2],false);
+          f.seated(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair',.09,[t-w/2,t,t+w/2],meshLow);
         }
       }
     }
@@ -606,6 +609,18 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     for(const t of u===-48.53?[8.44,17.74,27.04]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
   }
   for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
+  // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;
+  // counted, not measured): two narrow gabled wall dormers with paired lights over the middle block,
+  // a small dormer beside each, and on the end block's gable a four-light window at the eave and a
+  // slit under the apex.
+  {
+    const f=face(58.23,-12,0,1,1,0);
+    for(const t of [5.47,13.17])roofDormer(f,t,50,2.4,0,49.5,1.45,'pair');
+    for(const t of [2.37,8.87])roofDormer(f,t,50,2.5,0,50.12,1.2,'triple');
+    const end=face(60.9,-15.6,0,1,1,0);
+    end.seated(0,50.0,2.6,1.5,'four',.09);
+    end.seated(0,52.6,.36,.9,'single',.09);
+  }
   // Claflin's garden fronts show grouped chimney flues, banded brick gables
   // and a pale pointed arch at the end of the lawn.
   function chimneyStack(u,v,top,w=1.55){
