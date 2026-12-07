@@ -1,4 +1,4 @@
-import {contains} from './landscape-kit.js';
+import {contains} from './campus-passages.js';
 
 // Exterior paving traced approximately from the 2025 orthophoto and ground views.
 // Keep the shared French House drive and the two separate plant approaches local.

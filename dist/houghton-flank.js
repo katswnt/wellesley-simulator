@@ -134,3 +134,30 @@ export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},gr
   for(const s of [11.6,12.2,12.8])light(gothicWindows,s,.28,1.0,3.6);
   light(null,12.0,.5,5.0,5.6);
 }
+
+// The two low side chambers either side of the apse are roofed in grey slate:
+// Google Earth's 3D mesh (June 2022) shows both half-octagonal roofs grey from
+// overhead and the west one grey from the west, against the red of the rest.
+// The survey roof is one mesh, so its faces are split by place along the
+// mapped south wall, which runs 26.2 m from the west chamber's south-west
+// corner (60.2, 201.8) to the east chamber's south-east corner (85.0, 210.4).
+// Measured against the 3D mesh, the west chamber takes the first 7.9 m of that
+// wall and the east chamber the last 8.6 m, with the apse between; each runs
+// back about 9 m to the transept eaves. A face there whose centre falls in a
+// chamber's stretch and that stays below 51.2 m (under the transept and apse
+// roofs) is a chamber's.
+export const houghtonSouthWall={from:[60.2,201.8],to:[85.0,210.4]};
+export const houghtonChambers=[[-.5,7.9],[17.6,26.3]];
+export function splitHoughtonSlate(survey){
+  const point=k=>[survey.v[3*k]/10,survey.v[3*k+1]/10,survey.v[3*k+2]/10];
+  const [ax,az]=houghtonSouthWall.from,dx=houghtonSouthWall.to[0]-ax,dz=houghtonSouthWall.to[1]-az,len=Math.hypot(dx,dz);
+  const chapel=[],slate=[];
+  for(let i=0;i<survey.t.length;i+=3){
+    const ids=survey.t.slice(i,i+3),pts=ids.map(point);
+    const x=(pts[0][0]+pts[1][0]+pts[2][0])/3-ax,z=(pts[0][2]+pts[1][2]+pts[2][2])/3-az;
+    const along=(x*dx+z*dz)/len,back=(x*dz-z*dx)/len;
+    const low=Math.max(...pts.map(p=>p[1]))<=51.2;
+    (low&&back>-1&&back<9&&houghtonChambers.some(([a,b])=>along>=a&&along<=b)?slate:chapel).push(...ids);
+  }
+  return {chapel:{...survey,t:chapel},slate:{...survey,t:slate,edges:[]}};
+}

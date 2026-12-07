@@ -30,3 +30,30 @@ test('each round column under the Jewett slab stops the walker',()=>{
     assert.ok(free(jewettRecess.columnU,v+1.2),`clear of column at v ${v}`);
   }
 });
+
+// North of the recess the lower west wall is drawn at u -0.78 + (v + 41.42) * 0.05 / -39.78
+// (about u -0.74 along the dock, dist/jewett-arts.js), with the outline 4 cm behind it.
+// The ground pass's loading dock (dist/yard-walls.js) runs on under that wall to u -0.45,
+// so the walkable deck is the strip from the dock's edge to the wall face: the walker's
+// centre reaches to within its 0.35 m clearance of the brick, the whole dock's length.
+test('a walker walks Jewett’s whole loading dock up to the wall and climbs both of its flights',()=>{
+  const wall=v=>-.78+(v+41.42)*(.05/-39.78);
+  for(let v=-80.6;v<=-67.3;v+=.5){
+    for(let u=-1.85;u<=wall(v)-.4;u+=.05)assert.ok(free(u,v),`dock open at u ${u.toFixed(2)}, v ${v.toFixed(1)}`);
+    assert.equal(free(wall(v)-.2,v),false,`the wall holds at v ${v.toFixed(1)}`);
+  }
+  // One continuous walk: up the six risers from the yard, the length of the dock beside the
+  // wall and back, then up the five risers to the bank, with no step taller than a riser.
+  // (The yard's level answers on the landing's exact north line, v -83.2, so no sample is put there.)
+  const legs=[[-5,-80.1],[-1.6,-80.1],[-1.6,-67.4],[-1.15,-67.4],[-1.15,-80.5],[-1.2,-81.0],[-1.2,-81.5],[-.9,-82.5],[-.9,-83.15],[-.9,-83.27],[-.9,-85]];
+  let prev=null;
+  for(let i=0;i+1<legs.length;i++){
+    const [a,b]=[legs[i],legs[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.05);
+    for(let k=0;k<=n;k++){
+      const u=a[0]+(b[0]-a[0])*k/n,v=a[1]+(b[1]-a[1])*k/n,[x,,z]=jewettPoint(u,0,v),h=hAt(x,z);
+      assert.ok(canTraverse(x,z,h),`walk blocked at u ${u.toFixed(2)}, v ${v.toFixed(2)}`);
+      if(prev!==null)assert.ok(Math.abs(h-prev)<.3,`step of ${(h-prev).toFixed(2)} m at u ${u.toFixed(2)}, v ${v.toFixed(2)}`);
+      prev=h;
+    }
+  }
+});
