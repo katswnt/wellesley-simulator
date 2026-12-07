@@ -26,6 +26,10 @@ const homesteadGable=3.3,homesteadBox=3.6,homesteadOriel=2.5;
 const cottage=new Set(['homestead','dower','casa','french','cedar']);
 // The French House front door faces Dover Road: on the long north-east wall, this far from the corner where the wing projects.
 export const frenchDoor=2.3;
+// The north-west shed dormer (Google Earth 3D, points pinned by hovering): station on the
+// north-west end, width, depth in from it, head, and the pitch that puts its roof at the 54 m
+// Earth reads 1.5 m further back.
+export const frenchShed={t:4.9,w:3.5,d:5.0,hi:53.6,pitch:.25};
 
 function face(poly,i,sign){
   const a=poly[i],b=poly[(i+1)%poly.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
@@ -95,6 +99,53 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     }
     const face2={pt:(u,y,d=0)=>f.pt(u,y,d-.3),rect:(batch,l,r,a,b,d,c)=>f.rect(batch,l,r,a,b,d-.3,c)};
     glass(face2,t,lo+.18,w-.5,h-.42,lights,{frame,pane});
+  }
+  // A shed dormer standing d metres in on the roof: its front rises to hi and its roof climbs
+  // back at pitch until it meets the slope behind. Its cheeks and back follow the roof under
+  // them, so a side that runs out over a lower roof is closed down to it.
+  function shedDormer(f,t,w,d,hi,{pitch=.25,front='#e4dac1',roof='#6b6054',frame='#595448',pane='#5f6d6c',lights=3}={}){
+    const at=(u,e)=>{const p=f.pt(u,0,-e);return f.roofAt(p[0],p[2]);},ends=[t-w/2,t+w/2],top=e=>hi+pitch*(e-d);
+    const foot=[...ends,t].map(u=>at(u,d));if(foot.includes(null))return;
+    const lo=Math.min(...foot)-.1;if(lo>hi-1)return;
+    const meet=u=>{for(let e=d;e<d+4.5;e+=.1){const r=at(u,e);if(r===null)return null;if(r>=top(e))return e;}return null;};
+    const backs=[...ends,t].map(meet);if(backs[2]===null)return;
+    const back=Math.max(...backs.filter(e=>e!==null)),under=(u,e)=>Math.min(at(u,e)??lo,top(e))-.05;
+    const P=(u,y,e)=>f.pt(u,y,-e),both=(a,b,c,q,col)=>{trim.quad(a,b,c,q,col);trim.quad(q,c,b,a,col);};
+    both(P(ends[0],lo,d),P(ends[1],lo,d),P(ends[1],hi,d),P(ends[0],hi,d),front);
+    const n=Math.max(1,Math.ceil((back-d)/.5)),depth=k=>d+(back-d)*k/n;
+    for(const u of ends)for(let k=0;k<n;k++){
+      const e0=depth(k),e1=depth(k+1),b0=under(u,e0),b1=under(u,e1);
+      if(b0<top(e0)-.06||b1<top(e1)-.06)both(P(u,b0,e0),P(u,b1,e1),P(u,top(e1),e1),P(u,top(e0),e0),front);
+    }
+    for(const [a,b] of [[ends[0],t],[t,ends[1]]]){
+      const ba=under(a,back),bb=under(b,back);
+      if(ba<top(back)-.06||bb<top(back)-.06)both(P(a,ba,back),P(b,bb,back),P(b,top(back),back),P(a,top(back),back),front);
+    }
+    both(P(ends[0]-.12,hi+.04,d-.15),P(ends[1]+.12,hi+.04,d-.15),P(ends[1]+.12,top(back+.3)+.04,back+.3),P(ends[0]-.12,top(back+.3)+.04,back+.3),roof);
+    const face={pt:(u,y,e=0)=>f.pt(u,y,e-d),rect:(batch,l,r,a,b,e,c)=>f.rect(batch,l,r,a,b,e-d,c)};
+    face.rect(trim,ends[0]-.12,ends[1]+.12,hi-.06,hi+.06,.14,frame);
+    const h=Math.min(1.2,hi-lo-.65);
+    if(h>.5)glass(face,t,hi-.3-h,w-.6,h,lights,{frame,pane});
+  }
+  // A brick wall gable rising off the eave, coped, with a short roof running back into the slope.
+  function wallGable(f,t,w,rise,wall,{coping='#bbb7a7',roof='#6d7373'}={}){
+    const at=(u,e)=>{const p=f.pt(u,0,-e);return f.roofAt(p[0],p[2]);};
+    const y0=f.wallTop(t,w)-.05,peak=y0+rise,face=.06,back=-.3,cap=.095;
+    let ridge=null;for(let e=.3;e<4.5;e+=.1){const r=at(t,e);if(r===null)break;if(r>=peak){ridge=e;break;}}
+    if(ridge===null)return;
+    const P=(u,y,e)=>f.pt(u,y,e),l=t-w/2,r=t+w/2;
+    bricks.tri(P(l,y0,face),P(r,y0,face),P(t,peak,face),wall);
+    bricks.tri(P(r,y0,back),P(l,y0,back),P(t,peak,back),wall);
+    for(const [a,b] of [[l,t],[t,r]]){
+      const ya=a===t?peak:y0,yb=b===t?peak:y0;
+      trim.quad(P(a,ya,face+.055),P(b,yb,face+.055),P(b,yb+cap,face+.055),P(a,ya+cap,face+.055),coping);
+      trim.quad(P(a,ya+cap,face+.055),P(b,yb+cap,face+.055),P(b,yb+cap,back-.035),P(a,ya+cap,back-.035),'#d0ccbb');
+    }
+    for(const side of [-1,1]){
+      const u=t+side*(w/2+.1);
+      trim.quad(P(u,y0-.02,back),P(t,peak+.02,back),P(t,peak+.02,-ridge),P(u,y0-.02,-.8),roof);
+      trim.quad(P(u,y0-.02,-.8),P(t,peak+.02,-ridge),P(t,peak+.02,back),P(u,y0-.02,back),roof);
+    }
   }
   function shrub(f,t,y,depth,w,h,random){
     const n=7,base=[],middle=[],top=f.pt(t,y+h,depth);
@@ -312,6 +363,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       front.rect(trim,t-w/2-.12,t+w/2+.12,hi-.06,hi+.06,.14,'#595448');
       glass(front,t,lo+.32,1.7,.98,4,{frame:'#595448',pane:'#5f6d6c'});
     }
+    // Google Earth's 3D view (June 2022): a wide shed dormer on the slope that climbs from the
+    // north-west end, facing the carriage house.
+    if(isFrench&&i===3)shedDormer(f,frenchShed.t,frenchShed.w,frenchShed.d,frenchShed.hi,{pitch:frenchShed.pitch});
     // Google Earth's 3D view (June 2022), its points pinned by hovering them and reading the
     // coordinates Earth gives: two small dormers on the north slope, one on the north block's
     // courtyard slope, two on the south block's south slope, and a wide box dormer of two
@@ -669,6 +723,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(mungerNorth){
       addMungerNorthDoor(trim,hAt);
       addMungerNorthGable(bricks,trim,plainWindows,color.munger);
+      // Google Earth's 3D view (June 2022): a small coped gable over each end bay of the front,
+      // about 5 m wide and rising some 2.8 m off the eave; the hipped roof runs on behind them.
+      for(const side of [-1,1])wallGable(f,mungerNorthStation+side*(7.6+3*4.7),5.2,2.8,color.munger);
     }
     if(munger&&(i===5||i===15)){
       const r=seeded(47+i);

@@ -9969,9 +9969,9 @@
       "groundMax":45.07,
       "rise":0.23,
       "wallTop":52.3,
-      "panes":8,
+      "panes":9,
       "windowRows":3,
-      "rowSills":[45.75,48.5,52.57],
+      "rowSills":[45.75,48.5,52.34],
       "buriedSills":0
      },
      {"ring":0,"edge":5,"length":2.69,"groundMin":44.85,"groundMax":44.91,"rise":0.06,"wallTop":49.98}
@@ -9980,12 +9980,12 @@
    "modelled":{
     "drawnBy":["residence-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":52.3,"aboveGround":7.39,"low":46.84,"high":53.12,"coverage":1},
+    "wallTop":{"median":52.3,"aboveGround":7.39,"low":46.84,"high":53.3,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":52.3},
     "windowRows":3,
     "lowestSill":45.65,
     "sillNearestGround":{"level":45.65,"aboveGround":0.44},
-    "panes":27,
+    "panes":28,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -11477,7 +11477,7 @@
    "modelled":{
     "drawnBy":["munger-court","munger-north-entry","residence-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":55.6,"aboveGround":11.33,"low":53.6,"high":58.17,"coverage":1},
+    "wallTop":{"median":55.88,"aboveGround":11.62,"low":53.6,"high":58.21,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.7},
     "windowRows":4,
     "lowestSill":43.52,
