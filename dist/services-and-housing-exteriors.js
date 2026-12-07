@@ -195,7 +195,12 @@ function modulars(building,ground,{trim,roofs}) {
   const ring=building.poly, a=ring[0],b=ring[1],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
   const coord=p=>(p[0]-a[0])*ux+(p[1]-a[1])*uz;
-  const bands=[[-1,23,46.2],[23,49,46.65],[49,72,47.15],[72,97,47.80]];
+  // Roof bands by distance north. The College photograph fixes the south block: its east door stands four
+  // risers (about 0.75 m) over the path and its wall about 3.2 m from floor to coping, so the coping lies near
+  // 47.2 m. No view separates the next two blocks from it, and the survey's level for the whole complex,
+  // 4.2 m over the ground at its 35th percentile, is met with them at the same height and the north block,
+  // on the highest ground, at 47.8 m.
+  const bands=[[-1,23,47.2],[23,49,47.2],[49,72,47.2],[72,97,47.80]];
   function clip(poly,limit,keepAbove) {
     const result=[];let previous=poly.at(-1);
     for(const p of poly) {

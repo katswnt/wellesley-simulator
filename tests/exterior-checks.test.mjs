@@ -95,7 +95,10 @@ const sinceSurvey={
   'keohane-sports-center':[[3,16,walked]],
   'ridgeway-apartments':[[3,25,walked]],
   'casa-cervantes':[[3,5,walked]],
-  'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']]
+  'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']],
+  // The College photograph puts the south block's entrance deck four risers over the path; its ramp and stair rails now stand
+  // at waist height 1.5 to 1.9 m out from the east wall. They are drawn but not solid: dist/world.js has no deck for them yet.
+  'science-modulars':[[3,5,'the photographed entrance deck, ramp and stair rails are drawn but not yet solid']]
 };
 const measures=[['spikes','wall-top spikes'],['steepRoof','% of roof steeper than 60 degrees'],['invisible','rays stopped short of any drawn wall'],
   ['through','rays reaching a drawn wall before the outline'],['headsAbove','window heads above their wall'],['sillsBelow','window sills in the ground'],['doorGap','m from a mapped entrance to a drawn door']];
