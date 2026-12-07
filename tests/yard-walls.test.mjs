@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {jewettDockStair,jewettDock,jewettDockTop,yardWallGroundCut,yardWallTerrainCut,shaferBedTop} from '../dist/yard-walls.js';
+import {jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,yardWallGroundCut,yardWallTerrainCut,shaferBedTop} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -64,6 +64,28 @@ test('six risers climb from the yard to Jewett’s loading dock, and the dock fa
   // The paving stops at the dock and the foot of its steps.
   assert.equal(parkingAt(...deck),false);
   assert.equal(parkingAt(...at(west+.5,v)),false);
+});
+
+test('a second flight climbs north from the dock to the bank, beside its concrete cheek',()=>{
+  // Heading 72 of the drive panorama: the block at the dock's north end carries a rail
+  // falling to the dock along Jewett's wall; the flight behind it reaches the bank.
+  const {south,north,run,rise,risers,cheek}=jewettUpperStair,u=-1.4;
+  let last=hAt(...at(u,south+.3));
+  assert.ok(Math.abs(last-jewettDockTop)<1e-9,'on the dock');
+  for(let k=1;k<=risers;k++){
+    const h=hAt(...at(u,south-(k-1)*run-run/2));
+    assert.ok(Math.abs(h-last-rise)<.03,`riser ${k}`);
+    assert.ok(walk(...at(u,south-(k-1)*run-run/2)),`tread ${k}`);
+    last=h;
+  }
+  assert.ok(Math.abs(jewettUpperLanding-last)<1e-9,'landing');
+  // The landing meets the surveyed bank, and the bank beyond it is walkable from it.
+  const bank=hAt(...at(u,north-.4));
+  assert.ok(Math.abs(bank-jewettUpperLanding)<.3,`bank ${bank.toFixed(2)} at the landing`);
+  assert.ok(canTraverse(...at(u,north-.4),jewettUpperLanding),'onto the bank');
+  // The cheek stops a walker from the bank beside the flight.
+  assert.equal(canTraverse(...at(cheek-.05,south-2*run),ground(...at(cheek-.5,south-2*run))),false,'cheek from the bank');
+  assert.equal(parkingAt(...at(u,south-run)),false);
 });
 
 test('Shafer’s east court is level to its fieldstone wall, which stops a walker',()=>{
