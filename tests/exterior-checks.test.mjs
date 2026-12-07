@@ -62,7 +62,7 @@ const ceilings={
   'childrens-center'                        :[0,  6.8,   4,  1,  1,  0,     0],
   'college-club'                            :[0, 14.8,   0,  0,  0,  0,     0],
   'tau-zeta-epsilon'                        :[0, 11.3,   1,  2,  0,  0,     0],
-  'homestead-instead'                       :[0, 13.3,   0,  0,  0,  0,     0],
+  'homestead-instead'                       :[0, 7.1,    0,  0,  0,  0,     0],
   'whitin-observatory'                      :[0, 12.1,   0,  0,  0,  0,     0],
   'distribution-center'                     :[0, 10.3,   0,  0,  0,  0,     0],
   'services-building'                       :[0,  8.7,   0,  0,  0,  0,     0],
