@@ -3506,7 +3506,7 @@
    "modelled":{
     "drawnBy":["collins-terrace","davis-museum"],
     "path":"bespoke",
-    "wallTop":{"median":53.03,"aboveGround":11.77,"low":53.03,"high":65.67,"coverage":1},
+    "wallTop":{"median":53.03,"aboveGround":11.77,"low":47.3,"high":65.67,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":5,
     "lowestSill":43.75,

@@ -219,6 +219,7 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     for(const lift of [rail,rail*.5])pipe([foot+.15,heightAt(foot+.15)+lift,d],[from,top+lift,d]);
     for(const lift of [rail,rail*.5]){pipe([from,top+lift,d],[to-.06,top+lift,d]);pipe([to-.06,top+lift,d],[to-.06,top+lift,.08]);}
   }
+  const lowTop=47.3,lowRun=5.0,lowBack=1.0;
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;
     // The survey locates the lower notch between the gallery and Collins.
@@ -238,8 +239,23 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }else if(i===4||i===5){
       f.rect(bricks,0,n,floor,45.26,brick,-.49);
       f.rect(bricks,0,n,45.26,top,brick);
+    }else if(i===13){
+      // The west drive view (July 2017) shows the low block's front running on
+      // south past this corner, about 5 m, in front of the cinema block. The
+      // walking outline stays on the footprint, so the low block's front is
+      // drawn on it and the cinema wall above the low block stands back.
+      f.rect(bricks,0,lowRun,floor,lowTop,brick);
+      f.rect(bricks,lowRun,n,floor,top,brick);
+      f.rect(bricks,0,lowRun,lowTop,top,brick,-lowBack);
+      bricks.quad(f.at(lowRun,lowTop,-lowBack),f.at(lowRun,lowTop,0),f.at(lowRun,top,0),f.at(lowRun,top,-lowBack),brick,
+        [[0,lowTop/2.8],[lowBack/2.8,lowTop/2.8],[lowBack/2.8,top/2.8],[0,top/2.8]]);
+      roofs.quad(f.at(0,lowTop,0),f.at(lowRun,lowTop,0),f.at(lowRun,lowTop,-lowBack),f.at(0,lowTop,-lowBack),'#aaa89f');
+      f.rect(trim,0,lowRun,lowTop-.16,lowTop+.025,'#ae8c7b',.05);
     }else f.rect(bricks,0,n,i===0?45.42:floor,top,brick);
-    f.rect(trim,0,n,top-.16,top+.025,'#ae8c7b',.05);
+    if(i===13){
+      f.rect(trim,0,lowRun,top-.16,top+.025,'#ae8c7b',.05-lowBack);
+      f.rect(trim,lowRun,n,top-.16,top+.025,'#ae8c7b',.05);
+    }else f.rect(trim,0,n,top-.16,top+.025,'#ae8c7b',.05);
     // Street View from the south-west corner (September 2012) shows the cinema
     // block blind but for one pale louvre on each face beside the corner, the
     // west one higher and narrower, and a wide white door at grade towards the
