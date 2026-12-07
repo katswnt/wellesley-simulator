@@ -970,7 +970,9 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:kind==='alumnae'?1.33:1.13;
-        const y=base+firstSill+j*storey,h=Math.min(kind==='club'?2.24:kind==='alumnae'?1.94:1.67,top-y-.17);
+        // A sloping wall top (a gable end, a hip's skirt) is lower at some windows than at mid-wall; each head stays under it.
+        const under=Math.min(top,...[x-w/2,x,x+w/2].map(t=>{const p=f.p(t,0);return eaves(p[0],p[2],top);}));
+        const y=base+firstSill+j*storey,h=Math.min(kind==='club'?2.24:kind==='alumnae'?1.94:1.67,under-y-.17);
         const sill=h>(kind==='alumnae'?1.2:.55)?seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y)):null;
         if(sill!==null)sash(f,x,sill,w,y+h-sill,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,kind==='alumnae'?3:2);
       }

@@ -244,7 +244,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="childrens-center"></a>Footprint 80 (“Wellesley Community Children's Center” on the map). Drawn by `campus-public-facades`, `childrens-center-porch`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 4.3 m. Surveyed roof up to 10.84 m, its rim at 3.14 m. Ground 51.04 to 51.74 m under the outline; the steepest wall (10 m) climbs 0.45 m.
-- **Modelled.** Walls top out at 3.04 m (2.64 to 5.34 m), over 100% of the outline. Eave: surveyed roof rim. 42 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 1 heads over the wall.
+- **Modelled.** Walls top out at 3.04 m (2.64 to 5.34 m), over 100% of the outline. Eave: surveyed roof rim. 42 panes in 2 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Porch supports, depth, floor datum, stair rails and walk width. Proportional estimates from operator photographs; the floor is fitted to local ground, not surveyed. Source: Operator photographs. Code: `dist/childrens-center-porch.js`, `dist/childrens-center-porch-site.js`, `dist/campus-stairs.js (childrensCenterStair)`.
@@ -280,7 +280,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="college-club"></a>Footprint 67 (“Wellesley College Club” on the map). Drawn by `campus-public-facades`, `college-club-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.5 m. Surveyed roof up to 10.46 m, its rim at 7.81 m. Ground 36.3 to 36.68 m under the outline; the steepest wall (18.46 m) climbs 0.22 m.
-- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 59 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.03 m over it; 0 buried, 1 heads over the wall.
+- **Modelled.** Walls top out at 8.66 m (4.97 to 9.25 m), over 100% of the outline. Eave: surveyed roof rim. 59 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1963, makers Cutting, H.; Geometrics, Inc. (MHC inventory WEL.476 (“Wellesley College Club”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.476)). No storey count recorded yet.
 - **Assumed.**
   - Terrace spacing and the masonry courses of the parapets. Approximations of the visible construction. Source: Ground photographs. Code: `dist/club-terrace-site.js`, `dist/college-club-site.js`.

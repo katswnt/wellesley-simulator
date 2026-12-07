@@ -55,7 +55,7 @@ const ceilings={
   'french-house'                            :[0, 18.2,   0,  0,  0,  0,     0],
   'nehoiden-golf-house'                     :[0,    0,  18,  0,  0,  0,     0],
   'structure-35'                            :[1, 16.7,   0,  0,  0,  0,  0.07],
-  'childrens-center'                        :[0,  6.8,   4,  3,  1,  0,     0],
+  'childrens-center'                        :[0,  6.8,   4,  3,  0,  0,     0],
   'college-club'                            :[0, 14.8,   0,  0,  0,  0,     0],
   'tau-zeta-epsilon'                        :[0, 11.3,   1,  2,  0,  0,     0],
   'homestead-instead'                       :[0, 13.3,   0,  0,  0,  0,     0],
@@ -88,7 +88,6 @@ const ceilings={
 // A listed measure may not grow, and its line must go once it is back under the ceiling above.
 // SURVEY-REBUILD.md says what each needs.
 const walked='the waist-height ray follows the ground and now meets trim drawn 1 to 6 m before the wall; not looked at one by one';
-const stack='a window row placed from the ground now reaches over its surveyed wall top';
 const sinceSurvey={
   'shepard-house':[[3,73,walked]],
   'founders-hall+green-hall':[[3,28,walked]],
@@ -96,7 +95,6 @@ const sinceSurvey={
   'keohane-sports-center':[[3,16,walked]],
   'ridgeway-apartments':[[3,25,walked]],
   'casa-cervantes':[[3,5,walked]],
-  'college-club':[[4,1,stack]],
   'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']]
 };
 const measures=[['spikes','wall-top spikes'],['steepRoof','% of roof steeper than 60 degrees'],['invisible','rays stopped short of any drawn wall'],
