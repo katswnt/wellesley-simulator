@@ -68,8 +68,9 @@ function hallowell(f,i,y,top){
 function horton(f,i,y,top){
   if(f.len<1.6)return;
   const main=i===14,surround='#ccbea6',head=Math.min(top(.12),top(f.len-.12));
-  if(!main&&i!==16)houseWindows(f,y,top,2.91,surround,1.00);
+  if(!main&&![0,2,16,18].includes(i))houseWindows(f,y,top,2.91,surround,1.00);
   if(head>y+3.50)f.rect(0,f.len,head-.13,head+.015,.065,'#746b5a');
+  if([0,2,18].includes(i))hortonGarden(f,i,y,top,surround);
   // August 2023 Street View from Washington Street. The tall pavilion gable
   // (edge 14) is plain brick: two windows a storey over a string course and
   // a triple window in the gable.
@@ -121,6 +122,50 @@ function horton(f,i,y,top){
     entranceDoor(f,t,y+.10,1.20,2.15,.14,surround,'#6e5845',true);
     f.box(t-.98,t+.98,y+2.21,y+2.41,.01,.27,surround);
     for(const k of [-1,1])shrub(f,t+k*3.24,1.07,y-.12,1.21,.86,9+k);
+  }
+}
+// The garden (south-east) side, counted in Google Earth's 2022 mesh from the
+// south-east: a front gable at each end of the main block, two two-storey
+// bays each under a small gable between them, a low flat-roofed projection
+// on the ground floor between the bays, and copper-capped dormers. The walls
+// keep the survey's heights; the attic row sits only where the mesh shows a
+// gable or dormer window. Bays stand no further out than the footprint allows
+// a walker to meet them.
+function hortonGarden(f,i,y,top,surround){
+  const r1=y+.72,r2=r1+2.91,r3=r2+2.91,out=.12;
+  // Projections are masonry, so the glazing in them is backed like the walls'.
+  const mass=(l,r,lo,hi)=>{f.box(l,r,lo,hi,0,out,brick);f.quad([[l,lo,out+.004],[r,lo,out+.004],[r,hi,out+.004],[l,hi,out+.004]],brick,f.bricks);};
+  const one=(t,lo,w=1.0,h=1.43,d=.105)=>sash(f,t,lo,w,h,d,surround,2,3);
+  const pair=(t,lo)=>{for(const k of [-.36,.36])sash(f,t+k,lo,.62,1.15,.105,surround,2,3);};
+  const dormer=t=>{one(t,r3,.9,1.15);f.box(t-.62,t+.62,r3+1.30,r3+1.46,-.25,.32,'#c4876a');f.box(t-.5,t+.5,r3+1.46,r3+1.58,-.25,.24,'#b97c60');};
+  const bay=t=>{
+    const half=1.3,hi=r2+1.43+.30;
+    mass(t-half,t+half,y-.25,hi);
+    for(const lo of [r1,r2])sash(f,t,lo,1.75,1.43,out+.03,surround,3,3);
+    f.box(t-half-.08,t+half+.08,hi,hi+.13,-.02,out+.08,'#5f6466');
+    pair(t,r3);
+    gable(f,t,3.0,top(t)-.10,1.90,.06,-2.3,brick,surround);
+  };
+  if(i===0){
+    // t runs from the north-east end of the recessed middle.
+    bay(4.7);bay(12.0);
+    mass(6.5,10.5,y-.25,y+3.25);
+    f.box(6.42,10.58,y+3.25,y+3.37,-.02,out+.08,'#5f6466');
+    for(const t of [7.5,9.5])one(t,r1,1.0,1.43,out+.03);
+    pair(8.5,r2);dormer(8.5);
+    one(1.6,r1);one(1.6,r2);dormer(1.6);
+  }else if(i===2){
+    // The south-west front gable: a band of three below, two above, a pair in the gable.
+    for(const t of [2.4,3.7,5.0])one(t,r1,.95);
+    for(const t of [2.0,5.9])one(t,r2);
+    pair(4.0,r3);
+  }else{
+    // The north-east front gable on the wing; the wing's far end is behind
+    // trees in every view, so its windows stay as they were.
+    for(const t of [1.73,5.19,8.65])for(const lo of [r1,r2,r3])if(lo+1.47<=top(t)-.21)one(t,lo);
+    for(const t of [13.2,14.2,15.2])one(t,r1,.9);
+    for(const t of [12.5,15.5])one(t,r2);
+    pair(13.9,r3);
   }
 }
 function cheever(f,i,y,top){
@@ -376,7 +421,7 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
     addSurveyRoof(roofs,roof,isCheever?'#8e8074':style==='horton'?'#757775':'#6f706b');
     const sign=Math.sign(p.reduce((s,a,i)=>{const q=p[(i+1)%p.length];return s+a[0]*q[1]-a[1]*q[0];},0));
     p.forEach((a,i)=>{
-      const f=makeFace(a,p[(i+1)%p.length],sign,trim,hAt),m=f.p(f.len/2,0),y=hAt(m[0],m[2]);
+      const f={...makeFace(a,p[(i+1)%p.length],sign,trim,hAt),bricks},m=f.p(f.len/2,0),y=hAt(m[0],m[2]);
       const top=t=>{const q=f.p(t,0);return eave(q[0],q[2],y+5);};
       if(isCheever)cheever(f,i,y,top);else if(style==='horton')horton(f,i,y,top);else hallowell(f,i,y,top);
     });

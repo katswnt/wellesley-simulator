@@ -450,7 +450,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="horton-house"></a>Footprint 218. Drawn by `campus-house-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 8.9 m. Surveyed roof up to 12.07 m, its rim at 7.57 m. Ground 43.02 to 44.85 m under the outline; the steepest wall (13.33 m) climbs 1.38 m.
-- **Modelled.** Walls top out at 7.58 m (5.17 to 9.67 m), over 100% of the outline. Eave: surveyed roof rim. 85 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.55 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.58 m (5.17 to 9.67 m), over 100% of the outline. Eave: surveyed roof rim. 93 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.57 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection. Street View: [Washington Street Street View](https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=162&pitch=0&fov=45) · [Washington Street, August 2023](https://www.google.com/maps/@?api=1&map_action=pano&pano=oCpj0aqJvfUsbjxNMjKBtg&heading=128&pitch=10&fov=35).

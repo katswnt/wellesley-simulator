@@ -9363,7 +9363,7 @@
       "groundMax":44.74,
       "rise":0.11,
       "wallTop":54.1,
-      "panes":12,
+      "panes":16,
       "windowRows":3,
       "rowSills":[45.45,48.36,51.27],
       "buriedSills":0
@@ -9377,7 +9377,7 @@
       "groundMax":44.74,
       "rise":0.1,
       "wallTop":52.95,
-      "panes":5,
+      "panes":7,
       "windowRows":3,
       "rowSills":[45.42,48.33,51.24],
       "buriedSills":0
@@ -9549,7 +9549,7 @@
       "groundMax":44.68,
       "rise":1.28,
       "wallTop":53.47,
-      "panes":13,
+      "panes":15,
       "windowRows":3,
       "rowSills":[45.19,48.1,51.01],
       "buriedSills":0
@@ -9564,8 +9564,8 @@
     "eave":{"from":"surveyed roof rim","level":52},
     "windowRows":3,
     "lowestSill":43.96,
-    "sillNearestGround":{"level":45.19,"aboveGround":0.55},
-    "panes":85,
+    "sillNearestGround":{"level":45.19,"aboveGround":0.57},
+    "panes":93,
     "buriedSills":0,
     "headsAboveWall":0
    },
