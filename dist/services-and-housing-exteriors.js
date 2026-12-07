@@ -2,6 +2,7 @@
 // building, modular classrooms and President's House. The rings stay in the
 // shared map coordinate system, including the narrow modular connections.
 import {sillClears,triangles} from './landscape-kit.js';
+import {modularBands} from './modulars-entry-site.js';
 import {presidentFloor,presidentPortico,presidentPorticoSteps} from './presidents-portico-site.js';
 
 function facade(a,b,ground,batch) {
@@ -200,7 +201,8 @@ function modulars(building,ground,{trim,roofs}) {
   // 47.2 m. No view separates the next two blocks from it, and the survey's level for the whole complex,
   // 4.2 m over the ground at its 35th percentile, is met with them at the same height and the north block,
   // on the highest ground, at 47.8 m.
-  const bands=[[-1,23,47.2],[23,49,47.2],[49,72,47.2],[72,97,47.80]];
+  // dist/modulars-entry-site.js holds the bands, so the walker stands on the same entrance floors.
+  const bands=modularBands;
   function clip(poly,limit,keepAbove) {
     const result=[];let previous=poly.at(-1);
     for(const p of poly) {
