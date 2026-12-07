@@ -57,9 +57,9 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 5.85 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
-| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 3 Street View links | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
+| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.05 | 0 | 3.98 | 3 | yes: 5 folders, 3 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
 | [West campus · mapped structure 288](#structure-288) | — / 2 | 4.8 / 4.42 | 0 | 3.85 | 0 | yes: 2 Street View links | — |
 | [West campus · mapped structure 309](#structure-309) | — / 1 | 3.6 / 3.22 | 0 | 1.45 | 1 | yes: 1 Street View link | — |
@@ -254,8 +254,8 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 <a id="claflin-hall--severance-hall--tower-court"></a>Footprint 51 (“Tower Court / Claflin Hall / Severance Hall” on the map). Drawn by `green-drive-arches`, `tower-court`, `tower-court-drive`, `tower-court-figure`; bespoke.
 
-- **Measured.** Eave 10.6 m. Surveyed roof up to 31.34 m, its rim at 10.04 m. Ground 41 to 49.3 m under the outline; the steepest wall (23.21 m) climbs 3.98 m.
-- **Modelled.** Walls top out at 11.11 m (5.6 to 16.88 m), over 100% of the outline. Eave: set inside the bespoke module. 509 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
+- **Measured.** Eave 10.6 m. Surveyed roof up to 31.34 m, its rim at 9.74 m. Ground 41 to 49.3 m under the outline; the steepest wall (23.21 m) climbs 3.98 m.
+- **Modelled.** Walls top out at 11.05 m (5.6 to 16.88 m), over 100% of the outline. Eave: set inside the bespoke module. 509 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Claflin Hall: year 1917, makers Coolidge and Carlson, style Neo Gothic Revival (MHC inventory WEL.436 (“Claflin Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.436)). Claflin Hall: storeys 3½ over a basement; 2 more stated readings in the register (MHC Form B (area C/D/G, form 35, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.436)). Claflin Hall: built 1917 by the inventory form (MHC Form B (area C/D/G, form 35, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.436)). Severance Hall: year 1927, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.459 (“Severance Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.459)). Severance Hall: storeys 2½ (MHC Form B (area C/D/G, form 37), photo (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.459)). Severance Hall: built 1927 by the inventory form (MHC Form B (area C/D/G, form 37, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.459)). Tower Court: year 1915, makers Bishop, J. W. Company; Coolidge and Carlson; Cram, Ralph Adams; Day, Frank Miles; Shurcliff, Arthur Asahel, style Neo Gothic Revival (MHC inventory WEL.465 (“Tower Court”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.465)). Tower Court: storeys 6; 2 more stated readings in the register (Wellesley College housing page (saved copy) (saved 2026-12-02) [record](https://www.wellesley.edu/life-at-wellesley/housing)). Tower Court: built 1915 by the inventory form (MHC Form B (area C/D/G, form 36, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.465)).
 - **Assumed.**
   - Tower Court: Widths and vertical clearances of the passages through the range. The mapped ways fix only the passage axes. Source: OpenStreetMap ways (axes only). Code: `dist/tower-court-passages.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
@@ -629,10 +629,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Shafer Hall
 
-<a id="shafer-hall"></a>Footprint 41 (“Shafer Hall” on the map). Drawn by `quad-exteriors`, `shafer-quad-door`, `survey-roof`; bespoke.
+<a id="shafer-hall"></a>Footprint 41 (“Shafer Hall” on the map). Drawn by `quad-court-bays`, `quad-exteriors`, `shafer-quad-door`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 13 m. Surveyed roof up to 22.89 m, its rim at 16.29 m. Ground 44.55 to 49.23 m under the outline; the steepest wall (47.5 m) climbs 4 m.
-- **Modelled.** Walls top out at 11.7 m (8.49 to 20.79 m), over 65% of the outline. Eave: surveyed roof rim. 225 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.21 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.7 m (8.49 to 20.79 m), over 65% of the outline. Eave: surveyed roof rim. 227 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.21 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1909, makers Olmsted, Frederick Law Jr.; Schweinfurth, Julius Adolphe, style English Revival; Gothic Revival (MHC inventory WEL.456 (“Shafer Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.456)). storeys 4 over a basement; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)). built 1909 by the inventory form (MHC Form A (area D/E "Hazard Quadrangle", forms #46-#50, G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.E)).
 - **Assumed.**
   - Route width and threshold coordinates of the main Quad door. Aligned with the photographed bay using the 2025 aerial. Source: College housing photograph; 2025 MassGIS aerial. Code: `dist/shafer-quad-door.js`. [Stated](EXTERIOR-NOTES.md#hazard-quadrangle).

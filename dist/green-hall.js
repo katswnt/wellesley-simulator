@@ -327,7 +327,11 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
   // The July 2017 south-path panorama shows glass just over the terrace wall on Founders' south range and
   // beside the green-door stair, so there the lowest row is left to window() and raised where the ground
   // is higher. Elsewhere a row whose sill is under the ground at the bay's middle stays out unphotographed.
-  const lowRowSeen=new Set([46,48]);
+  const lowRowSeen=new Set([46,48,50]);
+  // Founders' south face east of the green door (face 50), from the July 2017 panorama at the head of the
+  // south stair: the lowest lights stand just over the grass with their sills about 1.8 m under the door's
+  // (43.95 m); the next row's sill is about 1 m over it, and the rows above step about 3 m.
+  const foundersSouthRows=[[51.0,2.2],[48.0,2.32],[45.0,2.32],[42.1,2.0]];
   for(let i=0;i<faces.length;i++){
     const f=faces[i],parts=Math.max(1,Math.ceil(f.len/1.6));
     if(!Number.isFinite(f.eave))continue;
@@ -361,11 +365,11 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       const omitDoor=portalT!==null&&Math.abs(t-portalT)<3.75;
       const lights=quad?4:mainCourt||founders?3:f.len>7?3:2;
       for(let k=0;k<stories;k++){
-        const y=f.eave-.57-storey*k-(quad?2.16:2.32);
+        const [y,tall]=i===50&&stories===4?foundersSouthRows[k]:[f.eave-.57-storey*k-(quad?2.16:2.32),quad?2.16:2.32];
         if(y<f.floor(t)+.24&&!lowRowSeen.has(i)||omitDoor&&y<floor+(i===34?7.2:5.8)||
           i===50&&Math.abs(t-2.34)<2&&y<46.8)continue;
         if(quad&&k===0&&centers.some(c=>Math.abs(t-f.len*c)<2.34))continue;
-        window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,quad?2.16:2.32,lights);
+        window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,tall,lights);
       }
     }
     if(quad||mainCourt||founders){

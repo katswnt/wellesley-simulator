@@ -333,7 +333,7 @@
      "estimated":false,
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
-    "roof":{"highest":77.7,"rimMedian":56.4},
+    "roof":{"highest":77.7,"rimMedian":56.1},
     "ground":{"lowest":41,"highest":49.3,"meanAtCorners":46.36},
     "walls":[
      {
@@ -935,11 +935,11 @@
      {
       "ring":0,
       "edge":56,
-      "length":8,
+      "length":9.7,
       "groundMin":46.65,
-      "groundMax":47.73,
-      "rise":1.08,
-      "wallTop":57.25,
+      "groundMax":47.98,
+      "rise":1.32,
+      "wallTop":56.38,
       "panes":4,
       "windowRows":2,
       "rowSills":[50.38,53.63],
@@ -948,11 +948,11 @@
      {
       "ring":0,
       "edge":57,
-      "length":2.4,
-      "groundMin":47.64,
-      "groundMax":47.93,
-      "rise":0.29,
-      "wallTop":57.13,
+      "length":4.1,
+      "groundMin":47.85,
+      "groundMax":47.98,
+      "rise":0.13,
+      "wallTop":53.98,
       "panes":1,
       "windowRows":1,
       "rowSills":[51.23],
@@ -961,25 +961,25 @@
      {
       "ring":0,
       "edge":58,
-      "length":16.51,
-      "groundMin":47.89,
-      "groundMax":47.98,
-      "rise":0.09,
-      "wallTop":56.31,
-      "panes":11,
-      "windowRows":4,
-      "rowSills":[48.09,51.23,53.3,55.69],
+      "length":14.71,
+      "groundMin":47.83,
+      "groundMax":47.94,
+      "rise":0.1,
+      "wallTop":56.9,
+      "panes":9,
+      "windowRows":3,
+      "rowSills":[49,52.1,54.97],
       "buriedSills":0
      },
      {
       "ring":0,
       "edge":59,
-      "length":19.51,
+      "length":21.21,
       "groundMin":47.35,
-      "groundMax":47.91,
-      "rise":0.56,
+      "groundMax":47.92,
+      "rise":0.57,
       "wallTop":53.98,
-      "panes":7,
+      "panes":9,
       "windowRows":2,
       "rowSills":[47.98,51.23],
       "buriedSills":0
@@ -1452,7 +1452,7 @@
    "modelled":{
     "drawnBy":["green-drive-arches","tower-court","tower-court-drive","tower-court-figure"],
     "path":"bespoke",
-    "wallTop":{"median":57.47,"aboveGround":11.11,"low":51.96,"high":63.24,"coverage":1},
+    "wallTop":{"median":57.42,"aboveGround":11.05,"low":51.96,"high":63.24,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
     "windowRows":6,
     "lowestSill":42.18,
@@ -3028,7 +3028,7 @@
       "wallTop":54.64,
       "panes":10,
       "windowRows":4,
-      "rowSills":[40.24,43.79,47.35,50.91],
+      "rowSills":[42.1,45,48,51],
       "buriedSills":0
      },
      {
@@ -4650,9 +4650,9 @@
       "groundMax":48.41,
       "rise":3.15,
       "wallTop":57.92,
-      "panes":53,
-      "windowRows":6,
-      "rowSills":[46.3,49.37,52.63,55.88,59.05,63.05],
+      "panes":55,
+      "windowRows":5,
+      "rowSills":[48.59,52.63,55.88,59.05,63.05],
       "buriedSills":0
      },
      {
@@ -4684,14 +4684,14 @@
     ]
    },
    "modelled":{
-    "drawnBy":["quad-exteriors","shafer-quad-door","survey-roof"],
+    "drawnBy":["quad-court-bays","quad-exteriors","shafer-quad-door","survey-roof"],
     "path":"bespoke",
     "wallTop":{"median":57.81,"aboveGround":11.7,"low":54.6,"high":66.9,"coverage":0.65},
     "eave":{"from":"surveyed roof rim","level":62.4},
     "windowRows":6,
     "lowestSill":46.25,
     "sillNearestGround":{"level":48.78,"aboveGround":0.21},
-    "panes":225,
+    "panes":227,
     "buriedSills":0,
     "headsAboveWall":0
    },
