@@ -4,7 +4,7 @@ import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHe
 import {campusStairHeight} from './campus-stairs.js';
 import {jewettDockTop} from './yard-walls.js';
 import {Batch,seatedSill,triangles} from './landscape-kit.js';
-import {jewettPoint as point,passageTop,passageLeft,passageRight,jewettRecess} from './campus-passages.js';
+import {jewettPoint as point,passageTop,passageLeft,passageRight,jewettRecess,jewettDockDoors} from './campus-passages.js';
 export {jewettPassage,jewettPaving} from './campus-passages.js';
 
 // Paul Rudolph's ground and third-floor drawings, checked against the built
@@ -253,8 +253,9 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     // by the Davis link (north-west drive view, July 2017). They stand on the
     // loading dock the ground pass draws in yard-walls.js.
     const foot=jewettDockTop-.03;
-    facade(trim,-.84,-75.06,-.84,-72.54,foot,foot+2.58,'#b9b6a9');
-    facade(trim,-.88,-75.0,-.88,-72.6,foot,foot+2.52,'#e6e5dd');
+    // The walking outline follows the door leaves (jewettDockDoors).
+    facade(trim,-.84,jewettDockDoors.n,-.84,jewettDockDoors.s,foot,foot+2.58,'#b9b6a9');
+    facade(trim,jewettDockDoors.face,-75.0,jewettDockDoors.face,-72.6,foot,foot+2.52,'#e6e5dd');
     facade(trim,-.9,-73.83,-.9,-73.77,foot,foot+2.52,'#a9a79c');
     for(const v of [-74.0,-73.6])facade(trim,-.92,v-.03,-.92,v+.03,foot+1.0,foot+1.3,'#8f8d84');
   }
