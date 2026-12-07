@@ -435,11 +435,14 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       if(f.len<3.4)return;
       const lower=Math.max(floor+.24,top-3.20),n=Math.max(1,Math.ceil(f.len/2.96));
       if(top-.44<=lower+.45)return;
+      // Each light's head follows the measured wall top over its own width:
+      // on a sloping eave the middle of the wall stands higher than its ends.
       for(let j=0;j<n;j++){
-        const l=j*f.len/n,r=(j+1)*f.len/n;
-        glass(f,(l+r)/2,lower,r-l-.15,top-.44-lower,2,{frame:'#dbd7c9',pane:'#6d8583'});
+        const l=j*f.len/n,r=(j+1)*f.len/n,head=Math.min(top,f.wallTop((l+r)/2,r-l))-.44;
+        if(head>lower+.45)glass(f,(l+r)/2,lower,r-l-.15,head-lower,2,{frame:'#dbd7c9',pane:'#6d8583'});
       }
-      f.rect(trim,0,f.len,top-.46,top-.23,.12,'#b7afa0');return;
+      const fascia=Math.min(top,f.sidingTop);
+      f.rect(trim,0,f.len,fascia-.46,fascia-.23,.12,'#b7afa0');return;
     }
     if(f.evenEaves)f.rect(trim,0,f.len,top-.13,top+.015,.075,'#635e51');
     // College photographs of 20 October 2017: four brick storeys of about
