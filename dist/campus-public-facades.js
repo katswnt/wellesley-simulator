@@ -807,6 +807,7 @@ function alumnaeWestWall(f,trim,ground,eave){
 // Windows are [centre, width, lower lights, upper lights]; doors are [centre, width, mullions].
 // A September 2012 panorama from the road at the east end shows the same windows from 33.6 m
 // to the corner: six, the last two paired. Neither view sees 27 to 33.6 m, left plain.
+export const distributionSides={6:{count:6},2:{count:3},7:{blankTo:18.5}};
 export const distributionRoad={seen:48.2,sill:1.15,bar:2.5,head:4.1,
   windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1],
     [34.6,1.9,3,1],[36.6,1.9,3,1],[38.85,1.5,2,1],[41.65,1.7,3,1],[44,1.8,3,1],[46.55,1.9,3,1]],
@@ -959,7 +960,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         sash(f,len*(from+to)/2,y,len*(to-from),Math.min(height,top-y-.12),pale,.09,lights,1);
         continue;
       }
-      const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
+      // 2022 Google Earth 3D, Distribution Center from the south and west: the main south wall (edge 6) has a row of six
+      // tall windows and the short south wall east of building 106 (edge 2) three; the south half of the west wall (edge 7)
+      // is blank brick beside a door and a loading dock, its north half hidden by a tree.
+      const sides=kind==='distribution'?distributionSides[i]:undefined;
+      const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=sides?.count??Math.floor(len/spacing);
       // Alumnae Hall's wings stand three storeys of about 4 m; the College photograph of the east
       // front puts their sills near 1.0, 5.0 and 8.6 m over the lawn.
       const storey=kind==='alumnae'?4:3.1,firstSill=kind==='alumnae'?1:.67;
@@ -971,6 +976,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       for(const [x,j] of slots){
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
+        if(sides?.blankTo&&x<sides.blankTo)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:kind==='alumnae'?1.33:1.13;
         // A sloping wall top (a gable end, a hip's skirt) is lower at some windows than at mid-wall; each head stays under it.
         const under=Math.min(top,...[x-w/2,x,x+w/2].map(t=>{const p=f.p(t,0);return eaves(p[0],p[2],top);}));

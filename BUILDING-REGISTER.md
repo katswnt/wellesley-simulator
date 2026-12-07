@@ -323,7 +323,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="distribution-center"></a>Footprint 55 (“Distribution Center” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.2 m. Surveyed roof up to 8.31 m, its rim at 5.81 m. Ground 46.96 to 48.29 m under the outline; the steepest wall (36.99 m) climbs 1.07 m.
-- **Modelled.** Walls top out at 5.81 m (3.11 to 6.51 m), over 100% of the outline. Eave: surveyed roof rim. 38 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.02 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 5.81 m (3.11 to 6.51 m), over 100% of the outline. Eave: surveyed roof rim. 39 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.02 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1924 (MHC inventory WEL.480 (“Lake Waban Laundry”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.480)). No storey count recorded yet.
 - **Assumed.**
   - Front apron widths and curb height. Approximate; the mapped entrance is kept. Source: Photographs. Code: `dist/distribution-front-site.js`.
