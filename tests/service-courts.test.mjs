@@ -10,7 +10,7 @@ import {davisServicePaving} from '../dist/davis-service-landing-site.js';
 const {serviceCourts}=courts;
 // Yards traced from photographs in the paved-yards pass. Older courts were fitted
 // to the aerial against a building's own drawn yard and are checked only for overlap.
-const traced=['servicesSouthApron','shaferEastCourt','davisNorthYard','keohaneWestLot','policeForecourt','fiskeNorthLot'];
+const traced=['servicesSouthApron','shaferEastCourt','davisNorthYard','keohaneWestLot','policeForecourt','fiskeNorthLot','claflinWestCourt'];
 
 // Sample points of a court: its corners, and the middle and edge midpoints of every face.
 function samples(poly){
@@ -55,13 +55,16 @@ test('yards the photographs show paved are asphalt, not lawn',()=>{
     'Keohane west car park, the marked bays':[-592,-255],
     'Campus Police forecourt, at the entrance':[-310,-251],
     'Fiske House north car park':[484,-280],
+    'Claflin west court, where the truck stands at the range':[-324,96],
+    'Claflin west court, from the drive past the north pavilion':[-338,85],
   };
   for(const [name,[x,z]] of Object.entries(paved))assert.ok(parkingAt(x,z),name);
   // Left as ground: the planted bed east of the Services Building walk, the
   // shaded corner beside Shafer's east block, the bank north-east of the Davis lot,
   // the bed along the Services Building's west block, the strip at Keohane's west wall,
-  // Jewett's loading dock and the foot of its steps, and the bed behind Shafer's court wall.
-  for(const [x,z] of [[-693,-215],[-120,-216],[-118,-88],[-720,-206],[-587,-255],[-114,-70],[-112,-80],[-117,-234]])assert.ok(!parkingAt(x,z),`${x},${z}`);
+  // Jewett's loading dock and the foot of its steps, the bed behind Shafer's court wall,
+  // and the shrub bed before Claflin's north pavilion.
+  for(const [x,z] of [[-693,-215],[-120,-216],[-118,-88],[-720,-206],[-587,-255],[-114,-70],[-112,-80],[-117,-234],[-330,78]])assert.ok(!parkingAt(x,z),`${x},${z}`);
 });
 
 test('the Davis service landing keeps its own paving',()=>{

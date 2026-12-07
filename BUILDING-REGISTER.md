@@ -57,7 +57,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Homestead and Instead (historic)](#homestead-instead) | 2½ / 3 | 6.4 / 7.01 | 0 | 0.75 | 1 | yes: 1 folder | — |
 | [East Lodge](#east-lodge) | 1½ / 2 | 5.1 / 4.5 | 0 | 0.28 | 1 | yes: 2 Street View links | — |
 | [Dower Hall and Orchard Apartments (historic)](#dower-orchard) | 4 / 4 | 5.9 / 5.36 | 0 | 0.66 | 1 | yes: 1 folder | — |
-| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 2 Street View links | — |
+| [Claflin Hall, Severance Hall, Tower Court](#claflin-hall--severance-hall--tower-court) | 3½, 2½, 6 / 6 | 10.6 / 11.11 | 0 | 3.98 | 3 | yes: 5 folders, 3 Street View links | — |
 | [President’s House](#presidents-house) | 3 / 3 | 6.3 / 5.81 | 0 | 2.24 | 1 | no | — |
 | [Lulu Chow Wang Campus Center](#campus-center) | — / 4 | 15 / 15.48 | 0 | 6 | 4 | yes: 3 folders, 2 Street View links | — |
 | [Modular buildings](#science-modulars) | — / 1 | 4.2 / 3.79 | 0 | 2.26 | 2 | no | — |
@@ -261,7 +261,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Tower Court: Widths and vertical clearances of the passages through the range. The mapped ways fix only the passage axes. Source: OpenStreetMap ways (axes only). Code: `dist/tower-court-passages.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
   - Tower Court: Individual recess depths and repeated window spacing. Photographs show the pattern but do not measure it. Source: 2023 restoration photographs. Code: `dist/tower-court.js`. [Stated](DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall).
   - Tower Court: Details and dimensions of the courtyard crown screen. Read from the owner’s photograph and restoration views. Source: Owner’s photograph; restoration contractor’s views. Code: `dist/tower-court.js`. [Stated](EXTERIOR-NOTES.md#walking-patrol-findings-december-2).
-- **References.** Local: `_floorplans/claflin-hall`, `_floorplans/severance-hall`, `_floorplans/tower-court`, `_public-domain/tower-court`, `tower-court` (1 College, 1 Internet Archive, 6 Street View, 8 Wikimedia Commons, 3 html, 4 other image); comparison sheet `sheets/tower-court.jpg`; 35 source links in the register. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60) · [Claflin west, Street View](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t).
+- **References.** Local: `_floorplans/claflin-hall`, `_floorplans/severance-hall`, `_floorplans/tower-court`, `_public-domain/tower-court`, `tower-court` (1 College, 1 Internet Archive, 6 Street View, 8 Wikimedia Commons, 3 html, 4 other image); comparison sheet `sheets/tower-court.jpg`; 35 source links in the register. Street View: [North approach](https://www.google.com/maps/@?api=1&map_action=pano&pano=sAJqy2Asz7XWxpz7qniwxA&heading=162&pitch=12&fov=60) · [Claflin west, Street View](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,98t) · [Street View, July 2017](https://www.google.com/maps/@42.2924866,-71.3097493,3a,90y,90h,90t).
 
 ## Clapp Library
 

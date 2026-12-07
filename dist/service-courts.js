@@ -62,6 +62,15 @@ export const policeForecourt=[[-333.0,-248.3],[-314.5,-251.9],[-304.0,-253.8],[-
 // the September 2012 panorama (42.2957828,-71.2997855, heading 150) shows the
 // asphalt lot with parked cars to the right of the drive.
 export const fiskeNorthLot=[[471.5,-288.6],[493.6,-290.0],[496.2,-276.2],[470.0,-273.2]];
+// Claflin Hall's service court under the west range of Tower Court: the July 2017
+// panorama from the drive past Lake House (42.2924866,-71.3097493, heading 90)
+// shows asphalt from the drive to the range, a delivery truck and a compactor at
+// the foot of its first bays, and a curbed bed of shrubs in front of the north
+// pavilion's west face. The court runs along the range to the mapped service loop
+// and back along the loop's north side to the drive; the bed and the inside of the
+// loop, which no photograph shows, stay ground.
+export const claflinWestCourt=[[-345.6,76.5],[-328.5,80.5],[-327.6,81.7],[-325.1,81.7],[-325.1,83.2],[-320.1,83.2],
+  [-320.95,111.5],[-329.5,111.3],[-329.0,90.5],[-345.6,89.5]];
 export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron,
   servicesSouthApron,shaferEastCourt,
-  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot].map(poly=>({poly}));
+  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot,claflinWestCourt].map(poly=>({poly}));
