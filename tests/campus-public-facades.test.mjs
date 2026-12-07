@@ -7,6 +7,7 @@ import * as THREE from '../dist/vendor/three.module.min.js';
 import {schneiderDoor,schneiderArrival,schneiderEntryWalks,schneiderEntryPlanting} from '../dist/schneider-entry-site.js';
 import {nearestPortal} from '../dist/room-directory.js';
 import {sampleGrid} from '../dist/swimming.js';
+import {cleanSurvey} from '../dist/survey-clean.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
 import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
@@ -276,7 +277,9 @@ test('the Golf House enters from the sixth fairway and keeps the porch bay clear
 });
 
 test('the Distribution Center road wall keeps the photographed windows, blank brick and two canopied doors',()=>{
-  const b=geo.buildings[55],[a,c]=b.poly,len=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
+  // The game levels each wall run of the survey before any exterior reads it; read the same roof.
+  const b=geo.buildings[55];cleanSurvey(b,55,ground);
+  const [a,c]=b.poly,len=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
   const {seen,sill,head,windows,doors}=distributionRoad;
   assert.ok(a[0]<c[0]&&a[1]>c[1]&&Math.abs(len-48.12)<.01,'edge 0 runs east from the north-west corner beside the service road');
   // September 2024 photograph, west to east: window, door, three windows, blank brick, two windows either side of the main door.
@@ -300,8 +303,9 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   const low=drawn.filter(([s,y,d])=>s<seen&&d<.5&&y<sill-.08);
   assert.ok(low.length>0&&low.every(([s])=>inDoor(s)),'only the two doors reach below the photographed sill');
   assert.ok(drawn.filter(([s])=>s<seen).every(([,y])=>y<=head+.071));
-  // The survey's eave dips to about 4.1 m near the east corner, where the 2012 panorama shows a level parapet.
-  for(let s=0;s<Math.min(seen,len);s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+(s<27?.5:0),'brick above each head');
+  // The raw survey dips to about 4.1 m near the east corner; the levelled run keeps the parapet the 2012 panorama
+  // shows, at least half a metre of brick over every head.
+  for(let s=0;s<Math.min(seen,len);s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+.5,'brick above each head');
   // Each flat canopy is centred on its door and can be walked beneath.
   const canopy=drawn.filter(([,,d])=>d>1.2);
   assert.ok(canopy.length>0&&canopy.every(([s,y])=>y>2.4&&y<2.7&&doors.some(([x,w])=>Math.abs(s-x)<=w/2+.751)));
