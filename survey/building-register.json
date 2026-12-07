@@ -2920,8 +2920,8 @@
       "rise":0.06,
       "wallTop":56.3,
       "panes":18,
-      "windowRows":3,
-      "rowSills":[45.87,48.97,52.07],
+      "windowRows":4,
+      "rowSills":[45.96,48.97,52.07,56.55],
       "buriedSills":0
      },
      {
@@ -3038,9 +3038,9 @@
       "groundMax":45.26,
       "rise":0.19,
       "wallTop":50.9,
-      "panes":8,
-      "windowRows":2,
-      "rowSills":[45.88,48.98],
+      "panes":10,
+      "windowRows":3,
+      "rowSills":[45.88,48.98,51.02],
       "buriedSills":0
      },
      {
@@ -3076,12 +3076,12 @@
    "modelled":{
     "drawnBy":["campus-house-exteriors","faculty-house-exteriors","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":51.9,"aboveGround":6.79,"low":50.9,"high":56.3,"coverage":0.91},
+    "wallTop":{"median":51.98,"aboveGround":6.87,"low":50.9,"high":56.3,"coverage":0.91},
     "eave":{"from":"surveyed roof rim","level":51.1},
     "windowRows":4,
     "lowestSill":45.77,
     "sillNearestGround":{"level":45.87,"aboveGround":0.44},
-    "panes":82,
+    "panes":84,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -3132,7 +3132,7 @@
    "disagreements":[
     {
      "kind":"eave",
-     "note":"walls top out 2.6 m under the LiDAR eave (6.79 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m)"
+     "note":"walls top out 2.5 m under the LiDAR eave (6.87 m against 9.4 m over the ground; the surveyed roof rim is at 5.99 m)"
     },
     {
      "kind":"year",

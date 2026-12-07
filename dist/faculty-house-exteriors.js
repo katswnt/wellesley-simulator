@@ -2,6 +2,7 @@
 // state address points. Photographic attribution lives in the public checklist.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {cheeverPorch} from './cheever-porch-site.js';
+import {cheeverEastPorch,cheeverNorthPorch} from './cheever-rear-site.js';
 import {westLodgeBay} from './west-lodge-site.js';
 import {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding} from './campus-house-exteriors.js';
 import {sillClears} from './landscape-kit.js';
@@ -168,6 +169,62 @@ function hortonGarden(f,i,y,top,surround){
     pair(13.9,r3);
   }
 }
+// Cheever's garden side (edge 0, t from its north corner) and the wing's
+// north end (edge 23, t from its west corner) have no ground photograph.
+// Google Earth's 2022 3D mesh, from the east-south-east and the north-north-
+// east, shows their rows, openings and porches; fine trim is not read from it.
+// Garden side: three bays; one window, two, one under the cornice; two in
+// each bay on the floor below; on the ground a window with narrow side lights
+// in the north bay, an enclosed one-storey porch across the middle bay, and
+// the south bay behind a tree, where the two windows the model had are kept;
+// one small hipped dormer centred on the roof above.
+function cheeverGarden(f,y,top,whitewash){
+  const r1=y+.72,r2=y+3.82,r3=y+6.92;
+  const one=(t,lo,w=1.05)=>{if(lo+1.47<=top(t)-.21)sash(f,t,lo,w,1.43,.105,white,2,3);};
+  for(const t of [3.3,8.2,10.9,15.6])one(t,r3);
+  for(const t of [2.1,4.7,8.3,10.9,14.5,17.1])one(t,r2);
+  one(3.5,r1,1.15);
+  for(const k of [-1,1])sash(f,3.5+k*.92,r1,.42,1.43,.105,white,1,3);
+  for(const t of [14.25,17.42])one(t,r1);
+  cheeverPorchBox(f,y,cheeverEastPorch,cheeverEastPorch.door,whitewash);
+  // One small hipped dormer of two lights, centred on the slope above.
+  const t=cheeverEastPorch.door,lo=top(t)-.05,hi=lo+1.15,face=-.62,back=-2.55,peak=[t,hi+.6,-1.55];
+  f.box(t-.78,t+.78,lo,hi,back,face,whitewash);
+  for(const k of [-.3,.3])sash(f,t+k,lo+.3,.46,.72,face+.02,white,2,2);
+  const e=[[t-.88,hi,face+.10],[t+.88,hi,face+.10],[t+.88,hi,back],[t-.88,hi,back]];
+  f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
+}
+// Wing's north end: a small centred gable with a pair of windows in it; on
+// the floor below one window toward each corner and a pair in the middle; a
+// one-storey porch on four posts across the whole end, over the ground row,
+// its openings dark: screened, or in shadow.
+function cheeverNorthEnd(f,y,top,whitewash){
+  const r1=y+.72,r2=y+3.82,c=f.len/2;
+  const one=(t,lo,w=1.05)=>{if(lo+1.47<=top(t)-.21)sash(f,t,lo,w,1.43,.105,white,2,3);};
+  const count=Math.floor((f.len+.52)/3.20);
+  for(let j=0;j<count;j++)one(f.len*(j+.5)/count,r1);
+  for(const t of [1.7,c-.85,c+.85,f.len-1.7])one(t,r2,t===1.7||t===f.len-1.7?1.05:.9);
+  const base=top(c)-.10;
+  gable(f,c,4.2,base,2.0,.06,-2.3,'#bec0b2',white);
+  for(const k of [-.45,.45])sash(f,c+k,base+.22,.7,.95,.09,white,2,2);
+  cheeverPorchBox(f,y,cheeverNorthPorch,null,whitewash);
+}
+// A one-storey porch against the wall: deck, low wall, dark openings between
+// square posts, an optional glazed door in the front, and a shed roof.
+function cheeverPorchBox(f,y,{from,to,depth,posts},door,whitewash){
+  const floor=y+.30,low=y+2.95,high=y+3.55,knee=floor+.75;
+  const fronts=door===null?[[from,to]]:[[from,door-.55],[door+.55,to]];
+  f.box(from,to,y-.3,floor,0,depth,'#b3b1a1');
+  if(door!==null)f.box(door-.9,door+.9,y-.3,y+.15,depth,depth+.35,'#aaad9e');
+  for(const [l,r] of fronts)f.box(l,r,floor,knee,depth-.12,depth,whitewash);
+  for(const t of [from,to-.12])f.box(t,t+.12,floor,knee,0,depth,whitewash);
+  for(const [l,r] of fronts)f.rect(l,r,knee,low-.05,depth-.07,'#3f4645');
+  for(const t of [from+.06,to-.06])f.quad([[t,knee,0],[t,knee,depth-.07],[t,low-.05,depth-.07],[t,high-.05,0]],'#3f4645');
+  for(const t of posts)f.box(t-.09,t+.09,floor,low,depth-.18,depth,whitewash);
+  if(door!==null)entranceDoor(f,door,floor,.95,2.1,depth-.05,white,'#53574b',true);
+  f.quad([[from-.2,low,depth+.25],[to+.2,low,depth+.25],[to+.2,high,0],[from-.2,high,0]],'#7f8584');
+  f.box(from-.2,to+.2,low-.18,low,depth+.08,depth+.25,whitewash);
+}
 function cheever(f,i,y,top){
   const broad=i===20,whitewash='#e1dfcc';
   if(i>=3&&i<=17){
@@ -181,6 +238,8 @@ function cheever(f,i,y,top){
   const head=Math.min(top(.03),top(f.len-.03));
   if(head>y+.75)cladding(f,y-.36,head,'#bec0b2',.223);
   if(head>y+2.9)f.box(0,f.len,head-.21,head+.055,-.08,.16,whitewash);
+  if(i===0){cheeverGarden(f,y,top,whitewash);return;}
+  if(i===23){cheeverNorthEnd(f,y,top,whitewash);return;}
   if(!broad){houseWindows(f,y,top,3.10,white,1.17);return;}
   const t=cheeverPorch.center,w=cheeverPorch.width,floor=y+.18,headPorch=floor+3.13;
   f.quad([[-.16,y+9.70,.19],[f.len+.16,y+9.70,.19],[f.len-2.0,y+11.67,-3.84],[2.0,y+11.67,-3.84]],'#8c8073');
