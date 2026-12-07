@@ -1,3 +1,5 @@
+import {contains} from './landscape-kit.js';
+
 // Exterior paving traced approximately from the 2025 orthophoto and ground views.
 // Keep the shared French House drive and the two separate plant approaches local.
 export const carriageCourt=[[662.9,541.2],[669.3,537.6],[683.8,538.7],[687,538.4],
@@ -32,7 +34,9 @@ export const servicesSouthApron=[[-716.6,-208.4],[-717.5,-213.7],[-696.4,-218.0]
 // on to the drive; the court follows the wall's foot (dist/yard-walls.js).
 export const shaferEastCourt=[[-135.6,-230.9],[-127.0,-230.7],[-121.0,-230.5],[-118.6,-230.75],
   [-116.7,-231.45],[-115.5,-232.75],[-114.95,-234.55],[-114.75,-237.0],[-110.0,-237.8],[-112.0,-232.0],
-  [-112.5,-229.5],[-114.0,-224.0],[-115.5,-220.6],[-124.5,-220.3],[-124.6,-212.7],[-135.55,-212.7]];
+  [-112.5,-229.5],[-114.0,-224.0],[-115.5,-220.6],[-124.5,-220.3],[-124.6,-212.7],[-135.55,-212.7],
+  // Notched round Shafer's loading platform and its steps, which stand on the court (dist/yard-walls.js).
+  [-135.565,-218.04],[-133.2,-218.04],[-133.2,-227.45],[-135.59,-227.45]];
 // The yard north of the Davis Museum and west of Jewett: the July 2017 drive
 // panorama (42.293899,-71.307037, headings 115 and 245) shows asphalt from the
 // loading dock along the whole north wall, the small lot north of the drive
@@ -74,3 +78,37 @@ export const claflinWestCourt=[[-345.6,76.5],[-328.5,80.5],[-327.6,81.7],[-325.1
 export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron,
   servicesSouthApron,shaferEastCourt,
   davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot,claflinWestCourt].map(poly=>({poly}));
+
+// OpenStreetMap maps the Davis yard's drive as two service lines that meet at a
+// corner inside the yard: one up the passage between the museum and Jewett, one
+// west along the museum's north wall. The July 2017 panoramas from the yard
+// (42.293899,-71.307037, headings 60, 150 and 250) show one sheet of asphalt with
+// painted bays and no drive edges, and the west line's ribbon would lie half over
+// the kerbed bed north of the drive. The yard is drawn as a lot, so a service
+// line with one end inside it is drawn only up to the yard's edge: it stops half
+// a metre and a third of its half-width past where it first reaches the yard, so
+// a square end that meets the edge on the slant still lies over the lot. The map
+// data is unchanged.
+const yardsThatStopRibbons=[davisNorthYard];
+export function stopRibbonAtYard(p){
+  if(p.kind!=='service'||p.points.length<2)return p;
+  const yard=yardsThatStopRibbons.find(poly=>contains(poly,...p.points[0])!==contains(poly,...p.points.at(-1)));
+  if(!yard)return p;
+  const points=contains(yard,...p.points[0])?[...p.points].reverse():p.points,half=(p.width||2.3)/2;
+  // Walk in from the outside end until the ribbon's cross-section first reaches the yard.
+  const kept=[points[0]];
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<1e-6)continue;
+    const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len;
+    for(let s=0;s<=len;s+=.05){
+      const reaches=[-1,-.5,0,.5,1].some(k=>contains(yard,a[0]+ux*s-uz*k*half,a[1]+uz*s+ux*k*half));
+      if(reaches){
+        const stop=Math.min(len,s+.5+half/3);
+        kept.push([+(a[0]+ux*stop).toFixed(2),+(a[1]+uz*stop).toFixed(2)]);
+        return {...p,points:points===p.points?kept:kept.reverse()};
+      }
+    }
+    kept.push(b);
+  }
+  return p;
+}

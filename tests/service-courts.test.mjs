@@ -73,3 +73,30 @@ test('the Davis service landing keeps its own paving',()=>{
     assert.ok(!parkingAt(x,z));
   }
 });
+
+test('the OpenStreetMap service lines into the Davis yard stop at its edge, over the lot',()=>{
+  const {davisNorthYard,stopRibbonAtYard}=courts;
+  const changed=geo.paths.map(p=>[p,stopRibbonAtYard(p)]).filter(([p,q])=>p!==q);
+  // The line up the passage from Jewett's side and the line west along the museum.
+  assert.equal(changed.length,2);
+  for(const [p,q] of changed){
+    assert.equal(q.kind,'service');
+    const ends=[q.points[0],q.points.at(-1)];
+    // One end is still the mapped node outside the yard, where it joins the next way.
+    assert.equal(ends.filter(([x,z])=>p.points.some(([px,pz])=>px===x&&pz===z)).length,1);
+    const stop=ends.find(([x,z])=>!p.points.some(([px,pz])=>px===x&&pz===z));
+    const inner=q.points[0]===stop?q.points[1]:q.points.at(-2);
+    const len=Math.hypot(stop[0]-inner[0],stop[1]-inner[1]),ux=(stop[0]-inner[0])/len,uz=(stop[1]-inner[1])/len;
+    // The square end meets the lot with no lawn between: just past the end, each point
+    // across the ribbon is either on the lot or on ground beside it that the lot never reaches.
+    const half=q.width/2,across=[-1,-.5,0,.5,1].map(k=>[stop[0]-uz*k*half,stop[1]+ux*k*half]);
+    const ahead=([x,z],d)=>contains(davisNorthYard,x+ux*d,z+uz*d);
+    assert.ok(across.some(p=>ahead(p,.25)),'the stopped end touches the lot');
+    for(const p of across)assert.ok(ahead(p,.25)||!ahead(p,2.25),`lawn gap past ${p}`);
+    // And the ribbon is not drawn on across the yard: what is left is under 6 m.
+    assert.ok(len<6,`${len.toFixed(2)} m of ribbon left`);
+  }
+  // Ways that do not run into a drawn yard are untouched.
+  const other=geo.paths.find(p=>p.kind==='service'&&!changed.some(([q])=>q===p));
+  assert.equal(stopRibbonAtYard(other),other);
+});
