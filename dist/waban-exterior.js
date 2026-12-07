@@ -182,7 +182,7 @@ export function addWabanHouse(_building,hAt,{trim,roofs,plainWindows}){
   roofs.quad(p(x0-.18,canopy,z0-.2),p(x1+.12,canopy+.17,z0-.2),p(x1+.12,canopy+.17,z1+.2),p(x0-.18,canopy,z1+.2),slate);
   for(const [x,z] of wabanColumns)column(trim,x,z,porchY,canopy);
   trim.quad(p(x0-.18,canopy-.16,z0-.2),p(x0-.18,canopy-.16,z1+.2),p(x0-.18,canopy+.04,z1+.2),p(x0-.18,canopy+.04,z0-.2),white);
-  // The skirt, in world coordinates: the west front either side of the treads, and the north end.
+  // The skirt, in world coordinates: the west front either side of the treads, and both ends.
   const {x:front,tread,count,z0:s0,z1:s1}=wabanSteps,low=Math.min(base,hAt(x0,733.4),hAt(x1,733.4))-.08;
   const skirt=(a,c)=>{
     trim.quad([a[0],low,a[1]],[c[0],low,c[1]],[c[0],porchY,c[1]],[a[0],porchY,a[1]],white);
@@ -191,7 +191,7 @@ export function addWabanHouse(_building,hAt,{trim,roofs,plainWindows}){
     trim.quad([A[0],low+.1,A[1]],[C[0],low+.1,C[1]],[C[0],porchY-.12,C[1]],[A[0],porchY-.12,A[1]],'#6f6a61');
   };
   skirt([front,733.4],[front,s0]);skirt([front,s1],[front,738.35]);
-  skirt([x1,733.4],[front,733.4]);
+  skirt([x1,733.4],[front,733.4]);skirt([front,738.35],[x1,738.35]);
   // Two treads and their risers.
   for(let k=1;k<=count;k++){
     const y=base+(porchY-base)*(count+1-k)/(count+1),xa=front-tread*k,xb=front-tread*(k-1);
