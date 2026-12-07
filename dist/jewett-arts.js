@@ -167,24 +167,32 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   // slab, filling each bay between the cross columns over a plain brick panel:
   // the east face from the east lawn (September 2012 Street View), the west face
   // from the Davis court (July 2017).
+  // On the west face the stair tower stands over the second bay and the
+  // first bay's light stops at it and at the glazed corner bay.
+  const stairTower={v:-73.8,width:6.0,u:.75,depth:3.3};
+  const towerN=stairTower.v-stairTower.width/2,towerS=stairTower.v+stairTower.width/2;
   for(const u of [-.84,37.33])for(let k=0;k<8;k++){
-    const v=-78.37+k*bay;
-    const sill=u<0&&k===1?null:seatedSill(raw,51.0,52.85,point(u,51,v-1.88),point(u,51,v+1.88));
+    const v=-78.37+k*bay,west=u<0;
+    const a=west&&k===0?-80.3:v-1.88,c=west&&k===0?towerN-.05:v+1.88;
+    const sill=west&&k===1?null:seatedSill(raw,51.0,52.85,point(u,51,a),point(u,51,c));
     if(sill!==null){
-      facade(trim,u,v-1.88,u,v+1.88,sill,52.85,glass);
-      block(u,v,.13,.075,sill,52.9,precast);
-      block(u,v,.16,3.82,sill-.09,sill,precast);
+      facade(trim,u,a,u,c,sill,52.85,glass);
+      block(u,(a+c)/2,.13,.075,sill,52.9,precast);
+      block(u,(a+c)/2,.16,c-a+.06,sill-.09,sill,precast);
     }
     // On the west face the photographs show plain brick under the slab: the
-    // cross columns there start at the slab.
-    column(u,v+bay/2,u<0?48.2:bottom,53.35);
+    // cross columns there start at the slab. The stair tower covers two.
+    const cv=v+bay/2;
+    if(west&&cv>towerN&&cv<towerS)continue;
+    column(u,cv,west?48.2:bottom,53.35);
   }
   // From the Davis court and the north-west drive (July 2017) the west side also
   // has a pale floor slab under the upper storey, about 6 m over the court, with
   // a dark ribbon of lower-level lights tucked under it. At the north corner a
   // pale glazed bay runs from the slab to the roof slab, a little proud of the
-  // wall and wrapping the corner, and beside it a brick stair tower rises about
-  // 3 m over the roof in place of the second clerestory light. The ribbon stops
+  // wall and wrapping the corner, then one clerestory light, and beside it a brick
+  // stair tower about 6 m across rises about 3 m over the roof in place of the
+  // second clerestory light. The ribbon stops
   // at the Davis link, where the drive passes under.
   const slab=48.2,ribbon='#4d5556',paleGlass='#7f9599';
   block(-1.12,-61.3,.56,39.8,slab,slab+.26,precast);
@@ -217,18 +225,29 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     if(sill!==null)facade(trim,u,v-1.88,u,v+1.88,sill,slab-.04,ribbon);
   }
   {
-    const v=-78.37,front=-1.3,n=-80.62,s=v+1.86,lo=slab+.26,hi=52.85;
+    // The glazed bay is about 1.9 m across and stands at the corner itself,
+    // north of the first bay's light (July 2017 drive view and the Google
+    // Earth 3D mesh, both of which put it a little past the footprint corner).
+    const front=-1.3,n=-82.3,s=-80.4,lo=slab+.26,hi=52.85;
     const sill=seatedSill(raw,lo,hi,point(front,lo,n),point(front,lo,s));
     if(sill!==null){
       facade(trim,front,n,front,s,sill,hi,paleGlass);
-      facade(trim,-.84,n,front,n,sill,hi,paleGlass);facade(trim,front,s,-.84,s,sill,hi,paleGlass);
-      for(const m of [n,n+1.24,s-1.24,s])block(front-.02,m,.08,.08,sill,hi,offWhite);
+      // Past the brick corner the bay wraps round: glass on the north, closed
+      // behind, with a pale floor and cap.
+      const corner=-81.2,back=1.0;
+      facade(trim,back,n,front,n,sill,hi,paleGlass);facade(trim,front,s,-.84,s,sill,hi,paleGlass);
+      facade(bricks,back,corner,back,n,sill,hi,red,true);facade(bricks,-.73,corner,front,corner,sill,hi,red,true);
+      quad(trim,[[front,sill,n],[front,sill,corner],[back,sill,corner],[back,sill,n]],offWhite);
+      quad(trim,[[front,hi+.14,n],[back,hi+.14,n],[back,hi+.14,corner],[front,hi+.14,corner]],offWhite);
+      block(front-.02,n,.08,.08,sill,hi,offWhite);block(back,n,.08,.08,sill,hi,offWhite);
+      for(const m of [n,(n+s)/2,s])block(front-.02,m,.08,.08,sill,hi,offWhite);
       block(front-.02,(n+s)/2,.08,s-n,50.62,50.7,offWhite);
-      block((front-.84)/2-.02,-80.93,.54,.52,lo,hi,offWhite); // the pale pier at the north corner
       block((front-.84)/2,(n+s)/2,.5,s-n+.08,hi,hi+.14,offWhite);
     }
-    block(.75,-73.8,3.3,3.0,slab+.26,56.3,red,bricks);
-    block(.75,-73.8,3.42,3.12,56.3,56.45,precast);
+    // The stair tower is about 6 m across, measured against the 4.57 m bays
+    // in the July 2017 drive view and in the Google Earth 3D mesh.
+    block(stairTower.u,stairTower.v,stairTower.depth,stairTower.width,slab+.26,56.3,red,bricks);
+    block(stairTower.u,stairTower.v,stairTower.depth+.12,stairTower.width+.12,56.3,56.45,precast);
     // Under the stair tower, white double doors open at grade onto the yard
     // by the Davis link (north-west drive view, July 2017).
     const [dx,,dz]=point(-.86,0,-73.8),foot=raw(dx,dz)-.03;

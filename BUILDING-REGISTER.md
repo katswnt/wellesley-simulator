@@ -472,7 +472,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="jewett-arts-center"></a>Footprint 47 (“Jewett Arts Center” on the map). Drawn by `jewett-arts`; bespoke.
 
 - **Measured.** Eave 9.5 m. Surveyed roof up to 15.64 m, its rim at 8.04 m. Ground 41.75 to 47.97 m under the outline; the steepest wall (57.96 m) climbs 5.45 m.
-- **Modelled.** Walls top out at 8.06 m (7.96 to 14.99 m), over 100% of the outline. Eave: set inside the bespoke module. 148 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.06 m (7.96 to 14.99 m), over 100% of the outline. Eave: set inside the bespoke module. 146 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.15 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1958, makers Anderson, Beckwith and Haible; Bolt, Beranek and Newman; Goldberg, LeMessurier and Associates; Rudolph, Paul Marvin, style Moderne (MHC inventory WEL.474 (“Jewett Arts Center”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.474)). built 1958 by the inventory form (MHC Form A (area A/C "Academic Quadrangle", G. Schuler) (1989-03), p.3-7 [record](https://mhc-macris.net/#!/details?mhcid=WEL.C)). No storey count recorded yet.
 - **Assumed.**
   - Riser counts and material colours of the covered stair flights. The gallery canopy hides the stair from the survey. Source: 2021 LiDAR landings; Rudolph’s drawings; College photographs. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
