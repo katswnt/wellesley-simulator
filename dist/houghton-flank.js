@@ -97,7 +97,34 @@ export function addHoughtonTransept({vert,rect,len},{trim,gothicWindows},ground)
   rect(trim,.5,4.4,floor+2.28,floor+2.4,stone,.09);
   for(const s of [1.1,2.45,3.8])light(gothicWindows,s,.42,2.4,6.0);
 }
+// The west side (edge 0) is not in any panorama. Google Earth's 3D mesh (imagery
+// 14 June 2022), seen from the west at headings 90 and 110, shows three tall
+// lancets right under the eaves next to the transept, with pale buttresses
+// between and either side of them, and blank wall under the eaves to the north;
+// trees hide the lower wall there. The mesh is coarse: the stations below are
+// read against the 15.2 m wall, good to about half a metre. Stations run from
+// the transept corner.
+export const houghtonWestLancets=[2.6,4.35,6.1];
+function addWestNaveSide({vert,rect,len},{trim,gothicWindows},ground){
+  const along=s=>len-s;
+  const {floor,light}=lights({vert,rect,len},trim,ground,along);
+  const [l,r]=[along(1.2),along(7.5)].sort((a,b)=>a-b);
+  rect(trim,l,r,floor+2.18,floor+2.3,stone,.09);
+  for(const s of houghtonWestLancets)light(gothicWindows,s,.5,2.3,5.9);
+  // Buttresses: 0.55 m wide, 0.3 m out (the collision outline allows no more), a sloped stone cap under the eaves.
+  const out=.2,top=floor+5.6,cap=floor+5.8;
+  for(const s of [1.7,3.475,5.225,7.0]){
+    const [a,b]=[along(s-.275),along(s+.275)].sort((m,n)=>m-n);
+    rect(trim,a,b,floor-.3,top,stone,out);
+    for(const t of [a,b])trim.quad(vert(t,floor-.3,0),vert(t,floor-.3,out),vert(t,top,out),vert(t,top,0),shade);
+    trim.quad(vert(a,top,out),vert(b,top,out),vert(b,cap,.02),vert(a,cap,.02),stone);
+  }
+  // The low three-light window near the north gable is hidden by trees in the
+  // mesh and stays as mirrored from the east side.
+  for(const s of [11.6,12.2,12.8])light(gothicWindows,s,.28,1.0,3.6);
+}
 export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},ground){
+  if(edge===0)return addWestNaveSide({vert,rect,len},{trim,gothicWindows},ground);
   const along=s=>edge===10?s:len-s;
   const {floor,light}=lights({vert,rect,len},trim,ground,along);
   // String course under the lancets.
