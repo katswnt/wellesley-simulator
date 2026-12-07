@@ -217,4 +217,31 @@ export function addPendletonEastGable(parts,v,ground){
   }
   const top=seat(t0,3.2,52.8,54.2);
   if(top!==null)addPendletonCasement(parts,v,t0,3.2,top,54.2,4);
+  if(parts.bricks)addPendletonChimneyBreast(parts,v,ground);
+}
+// North of the window column the September 2012 view (bearing-fitted) shows a
+// brick chimney breast about 1.5 m wide rising from the ground; at about 53.2 m
+// its north side steps in under a sloped stone weathering and the stack goes on
+// up past the gable. Google Earth's 3D mesh shows the stack standing at the
+// gable end with pale caps. Its projection and the stack's height are estimates.
+export const pendletonChimneyBreast={l:5.45,r:6.95,stack:6.4,out:.45,shoulder:53.2,top:57.6};
+function addPendletonChimneyBreast(parts,v,ground){
+  const {l,r,stack,out,shoulder,top}=pendletonChimneyBreast,brick=parts.wallColor;
+  const foot=Math.min(...[l,r].map(t=>{const [x,,z]=v(t,0,out);return ground(x,z);}))-.12;
+  const uv=(a,b,lo,hi)=>[[a/3.5,lo/3.5],[b/3.5,lo/3.5],[b/3.5,hi/3.5],[a/3.5,hi/3.5]];
+  const both=(batch,q,color,tex)=>{batch.quad(...q,color,tex);batch.quad(q[1],q[0],q[3],q[2],color,tex);};
+  function box(a,b,lo,hi,back,front,color,batch=parts.bricks){
+    both(batch,[v(a,lo,front),v(b,lo,front),v(b,hi,front),v(a,hi,front)],color,uv(a,b,lo,hi));
+    both(batch,[v(a,lo,back),v(b,lo,back),v(b,hi,back),v(a,hi,back)],color,uv(a,b,lo,hi));
+    for(const t of [a,b])both(batch,[v(t,lo,back),v(t,lo,front),v(t,hi,front),v(t,hi,back)],color,uv(back,front,lo,hi));
+    both(batch,[v(a,hi,back),v(b,hi,back),v(b,hi,front),v(a,hi,front)],color);
+  }
+  box(l,r,foot,shoulder,0,out,brick);
+  // The weathering slopes up from the breast's north edge to the stack.
+  const rise=.55;
+  both(parts.trim,[v(stack,shoulder+rise,0),v(r+.04,shoulder,0),v(r+.04,shoulder,out+.04),v(stack,shoulder+rise,out+.04)],stone);
+  both(parts.trim,[v(stack,shoulder,out+.04),v(r+.04,shoulder,out+.04),v(stack,shoulder+rise,out+.04),v(stack,shoulder+rise,out+.04)],stone);
+  // The stack runs back into the roof so it stands clear of the gable.
+  box(l,stack,shoulder,top,-1.1,out,brick);
+  box(l-.06,stack+.06,top,top+.2,-1.16,out+.06,stone,parts.trim);
 }

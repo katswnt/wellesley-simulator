@@ -6983,7 +6983,7 @@
      "survey-roof"
     ],
     "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":55.63,"aboveGround":11.47,"low":53.6,"high":58.7,"coverage":1},
+    "wallTop":{"median":55.66,"aboveGround":11.49,"low":53.6,"high":58.7,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.5},
     "windowRows":5,
     "lowestSill":43.38,
