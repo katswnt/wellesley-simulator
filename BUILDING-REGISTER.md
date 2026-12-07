@@ -112,7 +112,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="bates-hall--freeman-hall--mcafee-hall"></a>Footprint 72 (“Bates/Freeman/McAfee (New Dorms)” on the map). Drawn by `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6 m. Surveyed roof up to 19.47 m, its rim at 12.77 m. Ground 41.4 to 52.46 m under the outline; the steepest wall (7.57 m) climbs 3 m.
-- **Modelled.** Walls top out at 12.77 m (3.29 to 16.27 m), over 97% of the outline. Eave: surveyed roof rim. 441 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 2 heads over the wall.
+- **Modelled.** Walls top out at 12.77 m (3.17 to 16.27 m), over 97% of the outline. Eave: surveyed roof rim. 441 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Bates Hall: year 1953, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.484 (“Bates Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Bates Hall: storeys 4; 1 more stated reading in the register (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Bates Hall: built 1953 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.484)). Freeman Hall: year 1953, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.483 (“Freeman Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). Freeman Hall: storeys 4 (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). Freeman Hall: built 1953 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.483)). McAfee Hall: year 1961, makers Coolidge, Shepley, Bulfinch and Abbott; Olmsted, Frederick Law; Shurcliff, Arthur Asahel, style International Style (MHC inventory WEL.482 (“McAfee Dormitory”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)). McAfee Hall: storeys 4 (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)). McAfee Hall: built 1961 by the inventory form (MHC Form A (area B/F, "#17 for three dorms", "New Dorms", G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.482)).
 - **Assumed.**
   - Bates Hall: Parapet, pavement joints and fixture sizes of the roof courtyard. Read from the 2025 aerial; slab level is surveyed. Source: 2025 MassGIS aerial; 2021 LiDAR. Code: `dist/bates-courtyard.js`. [Stated](DATA-SOURCES.md#bates-roof-courtyard).
@@ -504,7 +504,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="munger-hall"></a>Footprint 52 (“Munger Hall” on the map). Drawn by `munger-court`, `munger-north-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 16.73 m, its rim at 11.43 m. Ground 41.89 to 46.05 m under the outline; the steepest wall (26.71 m) climbs 3.46 m.
-- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 218 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.08 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.33 m (9.33 to 13.9 m), over 100% of the outline. Eave: surveyed roof rim. 209 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.08 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1933, makers Aldrich, William Truman; Cram, Ralph Adams, style Colonial Revival; Gothic Revival (MHC inventory WEL.451 (“Munger Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). storeys 3; 1 more stated reading in the register (MHC Form B (area G, form 51, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)). built 1933 by the inventory form (MHC Form B (area G, form 51, G. Schuler) (1989-03), p.3 [record](https://mhc-macris.net/#!/details?mhcid=WEL.451)).
 - **Assumed.**
   - Centre gable profile on the north facade and hedge heights. Estimated from photographs. Source: Street View from Central Street. Code: `dist/munger-north-entry.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).
@@ -516,7 +516,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="nehoiden-golf-house"></a>Footprint 263. Drawn by `golf-porch`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.1 m. Surveyed roof up to 8.15 m, its rim at 2.95 m. Ground 44.16 to 44.57 m under the outline; the steepest wall (10.8 m) climbs 0.23 m.
-- **Modelled.** Walls top out at 3.44 m (3.44 to 3.44 m), over 14% of the outline. Eave: surveyed roof rim. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 3.44 m (3.44 to 3.44 m), over 12% of the outline. Eave: surveyed roof rim. No window panes can be told from the geometry.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Porch depth and timber dimensions. Read from photographs. Source: Photographs. Code: `dist/golf-porch.js`. [Stated](DATA-SOURCES.md#sixth-fairway-golf-house).
@@ -693,7 +693,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="stone-davis-hall"></a>Footprint 66 (“Stone-Davis Hall” on the map). Drawn by `residence-exteriors`, `stone-davis-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 10.5 m. Surveyed roof up to 16.8 m, its rim at 9.1 m. Ground 43.06 to 46.07 m under the outline; the steepest wall (19.94 m) climbs 2.24 m.
-- **Modelled.** Walls top out at 8.88 m (5.8 to 9.6 m), over 100% of the outline. Eave: surveyed roof rim. 476 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.88 m (5.8 to 10.06 m), over 100% of the outline. Eave: surveyed roof rim. 486 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1928, makers Klauder, Charles Zeller; Shepley, Bulfinch, Richardson and Abbott, style Neo Gothic Revival (MHC inventory WEL.463 (“Stone - Davis Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.463)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/stone-davis` (notes only); no comparison sheet; 13 source links in the register. Street View: [College Road panorama](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=42.2914762,-71.3030235&heading=180&pitch=8).
@@ -843,7 +843,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="waban-house"></a>Footprint 15. Drawn by `waban-exterior`; bespoke.
 
 - **Measured.** Eave 7.3 m. No surveyed roof. Ground 36.18 to 36.89 m under the outline; the steepest wall (14 m) climbs 0.62 m.
-- **Modelled.** Walls top out at 7.05 m (5.27 to 8.69 m), over 100% of the outline. Eave: set inside the bespoke module. 24 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.68 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.05 m (5.27 to 8.69 m), over 100% of the outline. Eave: set inside the bespoke module. 26 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.65 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2862614,-71.3029452,3a,90y,60h,95t).

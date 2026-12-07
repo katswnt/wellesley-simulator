@@ -2,7 +2,7 @@
 // the west gable, north-set porch and south bay. 2025 aerial and 2021 3DEP
 // returns fix the four roof ranges; heights are in the campus datum.
 import {seatedSill} from './landscape-kit.js';
-import {wabanColumnRadius,wabanColumns} from './waban-site.js';
+import {wabanColumnRadius,wabanColumns,wabanDeckHeight,wabanStepBase,wabanSteps,wabanRails} from './waban-site.js';
 const siding='#b7b9b5',line='#9fa39e',white='#f5f1e7',slate='#5e6463',shutter='#34483d';
 // The ground-wall calibration is about 1.2 m north of the EPT sample grid.
 const p=(x,y,z)=>[x,y,z-1.2];
@@ -128,11 +128,24 @@ export function addWabanHouse(_building,hAt,{trim,roofs,plainWindows}){
     for(let i=0;i<4;i++)wall(trim,cap[i],cap[(i+1)%4],top-.14,top,'#7a4a3d');
   }
   for(const z of [735.4,738.15])windowX(trim,plainWindows,235.1,z,ground+5.15,.84,1.28);
-  for(const [x,z] of [[238.9,747.4],[242,747.4],[246.6,747.4],[238.3,732.6],[243.8,732.6]]){
+  // Google Earth's 3D view puts the two south windows east of the bay well
+  // clear of it, two to a storey.
+  for(const [x,z] of [[241.2,747.4],[243.2,747.4],[246.6,747.4],[238.3,732.6],[243.8,732.6]]){
     windowZ(trim,plainWindows,x,z,ground+1.05,x>244.4?.81:1.02,1.38);
     if(x<244.4)windowZ(trim,plainWindows,x,z,ground+4.04,1,1.38);
   }
-  for(const z of [735.1,738.2])for(const y of [ground+1.03,ground+4.03])windowX(trim,plainWindows,249.1,z,y);
+  // Earth 3D: the tall east gable has one central column of three windows;
+  // the lower south-east wing's gable has two windows above, a window and a
+  // door below.
+  for(const y of [ground+1.03,ground+4.03])windowX(trim,plainWindows,249.1,736,y);
+  windowX(trim,plainWindows,249.1,736,44.13,.72,.93);
+  windowX(trim,plainWindows,249.1,741.7,ground+1.03);
+  for(const z of [741.9,745])windowX(trim,plainWindows,249.1,z,ground+3.55,.9,1.3);
+  {
+    const z=746.05,foot=hAt(249.3,z-1.2)+.04;
+    trim.quad(p(249.16,foot,z-.62),p(249.16,foot,z+.62),p(249.16,foot+2.3,z+.62),p(249.16,foot+2.3,z-.62),white);
+    trim.quad(p(249.18,foot+.02,z-.48),p(249.18,foot+.02,z+.48),p(249.18,foot+2.16,z+.48),p(249.18,foot+2.16,z-.48),'#443d34');
+  }
   // Two-story canted bay faces south near the west front.
   const bay=[[235.1,747.4],[235.72,748.48],[238.32,748.48],[238.94,747.4]],cap=43.57;
   for(let i=1;i<bay.length;i++){
@@ -141,15 +154,66 @@ export function addWabanHouse(_building,hAt,{trim,roofs,plainWindows}){
   }
   roofs.quad(p(234.9,cap+.11,747.25),p(239.15,cap+.11,747.25),p(238.45,cap+.11,748.65),p(235.6,cap+.11,748.65),slate);
   trim.quad(p(235.55,cap+.05,748.58),p(238.5,cap+.05,748.58),p(238.5,cap+.24,748.58),p(235.55,cap+.24,748.58),white);
-  // An open, walkable porch sits behind the front gable.
-  const porchY=Math.max(ground+.24,hAt(233.5,736)+.11),canopy=40.45;
+  for(const [a,c] of [[[234.97,747.33],[235.62,748.58]],[[238.43,748.58],[239.08,747.33]]])
+    trim.quad(p(a[0],cap+.05,a[1]),p(c[0],cap+.05,c[1]),p(c[0],cap+.24,c[1]),p(a[0],cap+.24,a[1]),white);
+  // The photograph shows white panels between the bay's storeys and a white
+  // frieze with brackets under its flat cap.
+  for(let i=1;i<bay.length;i++){
+    const a=bay[i-1],c=bay[i],l=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=-(c[1]-a[1])/l,nz=(c[0]-a[0])/l;
+    const at=(t,y,o)=>p(a[0]+(c[0]-a[0])*t+nx*o,y,a[1]+(c[1]-a[1])*t+nz*o);
+    const face=(t0,t1,y0,y1,o,color)=>trim.quad(at(t0,y0,o),at(t1,y0,o),at(t1,y1,o),at(t0,y1,o),color);
+    face(0,1,ground+2.49,ground+3.82,.05,white);
+    const m=.14/l;
+    face(m,1-m,ground+2.66,ground+3.65,.065,'#e2ddd1');
+    face(m+.03/l,1-m-.03/l,ground+2.69,ground+3.62,.075,white);
+    face(0,1,cap-.48,cap,.05,white);
+    // Brackets at both ends of each face, and one more between on the front.
+    for(const t of l>2?[.03,.5,.97]:[.12,.88]){
+      const w=.05/l;
+      face(t-w,t+w,cap-.44,cap,.21,white);
+      for(const s of [t-w,t+w])trim.quad(at(s,cap-.44,.05),at(s,cap-.44,.21),at(s,cap,.21),at(s,cap-.12,.05),white);
+    }
+  }
+  // An open porch sits behind the front gable, its deck raised on a white
+  // skirt with a railing between the column pairs and treads down the middle.
+  const porchY=wabanDeckHeight(hAt),canopy=40.45,base=wabanStepBase(hAt);
   const [x0,z0,x1,z1]=[232.1,734.6,235.1,739.55];
   trim.quad(p(x0,porchY,z0),p(x1,porchY,z0),p(x1,porchY,z1),p(x0,porchY,z1),'#b6aa95');
   roofs.quad(p(x0-.18,canopy,z0-.2),p(x1+.12,canopy+.17,z0-.2),p(x1+.12,canopy+.17,z1+.2),p(x0-.18,canopy,z1+.2),slate);
   for(const [x,z] of wabanColumns)column(trim,x,z,porchY,canopy);
   trim.quad(p(x0-.18,canopy-.16,z0-.2),p(x0-.18,canopy-.16,z1+.2),p(x0-.18,canopy+.04,z1+.2),p(x0-.18,canopy+.04,z0-.2),white);
-  // The door is inside the porch, with a short west approach.
+  // The skirt, in world coordinates: the west front either side of the treads, and both ends.
+  const {x:front,tread,count,z0:s0,z1:s1}=wabanSteps,low=Math.min(base,hAt(x0,733.4),hAt(x1,733.4))-.08;
+  const skirt=(a,c)=>{
+    trim.quad([a[0],low,a[1]],[c[0],low,c[1]],[c[0],porchY,c[1]],[a[0],porchY,a[1]],white);
+    const l=Math.hypot(c[0]-a[0],c[1]-a[1]),nx=-(c[1]-a[1])/l*.012,nz=(c[0]-a[0])/l*.012,i=.1/l;
+    const A=[a[0]+(c[0]-a[0])*i+nx,a[1]+(c[1]-a[1])*i+nz],C=[c[0]-(c[0]-a[0])*i+nx,c[1]-(c[1]-a[1])*i+nz];
+    trim.quad([A[0],low+.1,A[1]],[C[0],low+.1,C[1]],[C[0],porchY-.12,C[1]],[A[0],porchY-.12,A[1]],'#6f6a61');
+  };
+  skirt([front,733.4],[front,s0]);skirt([front,s1],[front,738.35]);
+  skirt([x1,733.4],[front,733.4]);skirt([front,738.35],[x1,738.35]);
+  // Two treads and their risers.
+  for(let k=1;k<=count;k++){
+    const y=base+(porchY-base)*(count+1-k)/(count+1),xa=front-tread*k,xb=front-tread*(k-1);
+    trim.quad([xa,y,s1],[xb,y,s1],[xb,y,s0],[xa,y,s0],'#c9c1b2');
+    trim.quad([xa,low,s1],[xa,low,s0],[xa,y,s0],[xa,y,s1],white);
+    for(const z of [s0,s1])trim.quad([xa,low,z],[xb,low,z],[xb,y,z],[xa,y,z],white);
+  }
+  trim.quad([front,low,s1],[front,low,s0],[front,porchY,s0],[front,porchY,s1],white);
+  // The railing: a top and bottom rail with square balusters.
+  for(const [rx0,rz0,rx1,rz1] of wabanRails){
+    const along=rx1-rx0>rz1-rz0,len=along?rx1-rx0:rz1-rz0,cx=(rx0+rx1)/2,cz=(rz0+rz1)/2;
+    const at=(t,y,o)=>along?[rx0+t,y,cz+o]:[cx+o,y,rz0+t];
+    for(const o of [-.03,.03])for(const [lo,hi] of [[porchY+.08,porchY+.14],[porchY+.8,porchY+.88]])
+      trim.quad(at(0,lo,o),at(len,lo,o),at(len,hi,o),at(0,hi,o),white);
+    trim.quad(at(0,porchY+.88,-.04),at(len,porchY+.88,-.04),at(len,porchY+.88,.04),at(0,porchY+.88,.04),white);
+    const n=Math.max(1,Math.round(len/.14));
+    for(let i=1;i<n;i++){
+      const t=i*len/n;
+      for(const o of [-.022,.022])trim.quad(at(t-.022,porchY+.14,o),at(t+.022,porchY+.14,o),at(t+.022,porchY+.8,o),at(t-.022,porchY+.8,o),white);
+    }
+  }
+  // The door is inside the porch.
   trim.quad(p(235.02,porchY,736.28),p(235.02,porchY,737.95),p(235.02,porchY+2.35,737.95),p(235.02,porchY+2.35,736.28),white);
   trim.quad(p(234.985,porchY+.03,736.43),p(234.985,porchY+.03,737.8),p(234.985,porchY+2.2,737.8),p(234.985,porchY+2.2,736.43),'#443d34');
-  trim.quad(p(x0-.9,porchY-.16,736.45),p(x0,porchY-.16,736.45),p(x0,porchY,737.8),p(x0-.9,porchY-.16,737.8),'#aaa08f');
 }

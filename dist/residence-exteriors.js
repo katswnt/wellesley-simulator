@@ -435,11 +435,14 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       if(f.len<3.4)return;
       const lower=Math.max(floor+.24,top-3.20),n=Math.max(1,Math.ceil(f.len/2.96));
       if(top-.44<=lower+.45)return;
+      // Each light's head follows the measured wall top over its own width:
+      // on a sloping eave the middle of the wall stands higher than its ends.
       for(let j=0;j<n;j++){
-        const l=j*f.len/n,r=(j+1)*f.len/n;
-        glass(f,(l+r)/2,lower,r-l-.15,top-.44-lower,2,{frame:'#dbd7c9',pane:'#6d8583'});
+        const l=j*f.len/n,r=(j+1)*f.len/n,head=Math.min(top,f.wallTop((l+r)/2,r-l))-.44;
+        if(head>lower+.45)glass(f,(l+r)/2,lower,r-l-.15,head-lower,2,{frame:'#dbd7c9',pane:'#6d8583'});
       }
-      f.rect(trim,0,f.len,top-.46,top-.23,.12,'#b7afa0');return;
+      const fascia=Math.min(top,f.sidingTop);
+      f.rect(trim,0,f.len,fascia-.46,fascia-.23,.12,'#b7afa0');return;
     }
     if(f.evenEaves)f.rect(trim,0,f.len,top-.13,top+.015,.075,'#635e51');
     // College photographs of 20 October 2017: four brick storeys of about
@@ -511,8 +514,9 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       // College Road panorama: a two-storey battlemented oriel west of the entrance (station estimated from the view),
       // about 1.2 m deep; its collision block shares the stations in stone-davis-oriel-site.js.
       stoneDavisOriel=kind==='stoneDavis'&&i===orielSite.wall?orielSite:null,tDoor=f.len*(5.13/11.2);
-    // The north pavilion's outer bays stand 6.6 m either side of the door, then the bays repeat.
-    const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(6.6+m*3.65)))
+    // Google Earth's 3D view (June 2022) of the whole Central Street front: three bays under
+    // the centre gable, then four a side about 4.7 m apart, the first 7.6 m from the door.
+    const stations=mungerNorth?[-1,1].flatMap(side=>Array.from({length:8},(_,m)=>mungerNorthStation+side*(7.6+m*4.7)))
       .filter(t=>t>1&&t<f.len-1)
       // Lake House's north end (Commons, 2006): two windows a row, the east third blank brick.
       :lake&&i===0?[2.05,8.5]:Array.from({length:n},(_,j)=>(j+.5)*f.len/n);
@@ -581,6 +585,16 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(kind==='stoneDavis'&&i===3){
       const look={front:color.stoneDavis,roof:'#5b5650',frame:'#bfb5a1',pane:'#677975'};
       dormer(f,6.0,1.5,1.4,look);dormer(f,9.6,2.2,2.3,{...look,lights:3,ridge:1.1});dormer(f,11.2,1.4,1.4,look);
+    }
+    // Google Earth's 3D view (June 2022) of the lake side, the one face no photograph reaches:
+    // along the curved south front, gabled wall dormers over the stacked bays, small dormers
+    // between them and one broader gable. Stations are read off the coarse mesh, about 1 m.
+    if(kind==='stoneDavis'&&i>=12&&i<=15){
+      const look={front:color.stoneDavis,roof:'#5b5650',frame:'#bfb5a1',pane:'#677975'};
+      const small=t=>dormer(f,t,1.4,1.4,look),tall=t=>dormer(f,t,2.2,2.3,{...look,lights:3,ridge:1.1});
+      ({12:()=>small(6.9),13:()=>{tall(.9);small(3.6);tall(6.5);small(9.6);},
+        14:()=>{dormer(f,2.4,3.0,2.5,{...look,lights:3,ridge:1.5});small(9.4);},
+        15:()=>{small(1.7);tall(4.1);small(7.9);}})[i]();
     }
     const frieze=lake?'#615c50':munger?'#dad3bf':'#b5a18d';
     if(f.evenEaves)f.rect(trim,0,f.len,top-.23,top-.06,.072,frieze);

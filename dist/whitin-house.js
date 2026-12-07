@@ -95,9 +95,26 @@ function addHouse(group,footprint){
   for(const y of [base+.59,base+3.76]){
     for(const c of [2.05,3.25,10.94,12.14])sash(front,c,y);
     for(const c of [2.45,5.88,7.11])sash(south,c,y);
-    for(const c of [2.8,6.65])sash(north,c,y);
+    // Google Earth's 3D view (June 2022) shows the north face in pairs like the
+    // front, with three lights together at the east pair's place below.
+    for(const c of y===base+.59?[1.7,2.9,4.1,6.75,7.95]:[2.3,3.5,6.7,7.9])sash(north,c,y);
     for(const c of [1.73,4.38])sash(faces[4],c,y,.89,1.64);
     for(const f of [faces[2],faces[6]])if(f.len>2.5)sash(f,f.len/2,y,.94,1.64);
+  }
+  // Earth 3D, the rear wing: on its south face two windows above, a door under a
+  // hood and one window below; on its north face two above and one below.
+  for(const c of [1.5,3.2])sash(faces[3],c,base+3.76,.94,1.64);
+  sash(faces[3],4.2,base+.59,.94,1.64);
+  for(const c of [2.9,5.3])sash(faces[5],c,base+3.76,.94,1.64);
+  sash(faces[5],5.3,base+.59,.94,1.64);
+  {
+    const f=faces[3],l=.85,r=1.75,y=base+.1;
+    f.rect(l-.09,r+.09,y,y+2.22,trim,.075);
+    f.rect(l,r,y+.03,y+2.12,'#5d635c',.085);
+    box(batch,3.75,4.45,y+2.3,y+2.42,10.1+l-.25,10.1+r+.25,white);
+    // A landing and three steps down to the yard.
+    box(batch,3.75,4.75,45.9,y-.02,10.1+l-.25,10.1+r+.25,'#a4a596');
+    for(let n=1;n<=3;n++)box(batch,4.75,4.75+.28*n,45.9,y-.02-n*.27,10.1+l-.1,10.1+r+.1,'#a4a596');
   }
   // The two decks shade the clapboards behind the white, sunlit paired columns.
   // Keep the siding visible in the recessed bay on renderers without shadows.
@@ -137,6 +154,19 @@ function addHouse(group,footprint){
   for(let d=2.13;d<8.47;d+=.24)box(batch,10.01,10.04,deck-.73,deck-.17,d,d+.06,'#7e8375');
   for(let y=deck-.68;y<deck-.16;y+=.19)box(batch,10.01,10.045,y,y+.05,2.04,8.5,'#7e8375');
   chimney(batch,-3.83);chimney(batch,3.47);
+  // Earth 3D also shows a stack at the rear wing's east end, on its north half.
+  {
+    const u=-2.4,d=15.75,top=55.75;
+    box(batch,u-.3,u+.3,53.4,top,d-.36,d+.36,'#9b8b71');
+    box(batch,u-.35,u+.35,top,top+.08,d-.41,d+.41,'#817b68');
+  }
+  // The south veranda's roof is a low hip, dark like the house roof, lifting to the wall.
+  {
+    const y0=upper-.13,y1=y0+.6,c='#4f5450';
+    batch.quad(point(10.23,y0,1.92),point(10.23,y0,8.68),point(7.45,y1,7.3),point(7.45,y1,3.3),c);
+    batch.tri(point(7.39,y0,1.92),point(10.23,y0,1.92),point(7.45,y1,3.3),c);
+    batch.tri(point(10.23,y0,8.68),point(7.39,y0,8.68),point(7.45,y1,7.3),c);
+  }
   addSurveyRoof(roof,footprint.roofSurvey,'#5a605a');
   const roofMesh=roof.mesh(group);roofMesh.name='Whitin House · surveyed 2021 hipped roofs';roofMesh.userData.walkableRoof=true;
   batch.mesh(group).name='Whitin House · clapboard, sash and porticos';

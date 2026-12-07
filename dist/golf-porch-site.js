@@ -18,8 +18,15 @@ export const golfRoof={
 // corner stays open to the turf through both faces. Recesses are approximate.
 // West of the first post the photograph shows a flush stone wall with one
 // door, not a porch bay, so the porch starts there.
-export const golfPorchDepth=2.0,golfCornerStart=10.12,golfWallFront=.38;
-export const golfPosts=[4.94,7.20,10.02,13.46],golfPostDepth=.37;
+// The 2017 photograph, enlarged, puts the third post near u 9, just past the
+// second dark opening, with shade and trees seen through beyond it. It also
+// shows a post near u 11 splitting the open corner; that one is not drawn yet,
+// because the porch visit's walk-out line crosses the front there. Google
+// Earth's 3D view of the north-east end shows three more posts with curved
+// shoulders between its corner posts.
+export const golfPorchDepth=2.0,golfCornerStart=9.15,golfWallFront=.38;
+export const golfPosts=[4.94,7.20,9.05,13.46],golfPostDepth=.37;
+export const golfEndPosts=[3.0,5.64,8.27,golfDepth-.37];
 export const golfWestDoor=[1.9,2.9];
 export const golfEntrance={door:golfPoint(11.75,0),arrival:golfPoint(11.75,-3.2)};
 
@@ -29,7 +36,7 @@ export function golfPorchPassage(x,z,feet=0){
   if(u<-.46||u>golfWidth+.46||d<-.46)return false;
   if(u>golfCornerStart+.33){
     if(d>golfDepth+.46)return false;
-    if(Math.abs(u-golfPosts.at(-1))<.43&&Math.abs(d-golfDepth+.37)<.43)return false;
+    if(Math.abs(u-golfPosts.at(-1))<.43&&golfEndPosts.some(e=>Math.abs(d-e)<.43))return false;
   }else if(d>(u<golfPosts[0]?golfWallFront:golfPorchDepth)-.33)return false;
   return !golfPosts.some(post=>Math.abs(u-post)<.43&&Math.abs(d-golfPostDepth)<.43);
 }
