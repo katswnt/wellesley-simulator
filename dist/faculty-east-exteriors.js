@@ -59,23 +59,29 @@ export function shepardSurvey(survey){
 // four steep gables, the outer two white with a paired attic window, two
 // first-floor windows and a wide ground window, the middle two hung dark
 // with a wide attic window, two small dormers between the outer and middle
-// gables, and the wall rising two storeys to the eave. The laser survey's
-// points along that wall peak at the same four places, 53.9, 55.3, 54.6 and
-// 52.9 m high; the survey cleaner levels the rim there, so those raw peaks
-// are kept here as each gable's crest. Probing the mesh puts the gables
-// 8.5, 7.9 and 8.5 m apart, symmetric about the central chimney, and with
-// the survey's peaks places them at 2.7, 10.4, 18.0 and 27.0 m. Trees hide
-// the ground under the middle gables; the old single row of windows is kept.
+// gables, and three rows of windows under the eave. The College's class-6
+// (building) laser returns put all four gable crests at 55.3 to 55.5 m, the
+// gutter between them at about 51.2 m, and the crests 2.0, 10.6, 18.1 and
+// 27.0 m from the south-east end. The mesh, pinned by probing, spaces them
+// the same way, symmetric about the central chimney. The south-east gable is
+// kept clear of the corner, its peak 0.4 m north-west of the laser's. The
+// returns stop about 1.6 m short of the outline's north-west end, where only
+// the end bay's lower roof (50.4 m) stands, set back; there the wall drops to
+// that eave. Trees hide the ground under the middle gables; the old single
+// row of windows is kept there.
 // [centre along the edge from its south-east end, half width, dark, crest]
-export const shepardGardenGables=[[2.7,2.6,false,53.9],[10.4,2.3,true,55.3],[18.0,2.3,true,54.6],[27.0,2.6,false,52.9]];
+export const shepardGardenGables=[[2.4,2.4,false,55.4],[10.4,2.3,true,55.3],[18.0,2.3,true,55.5],[27.0,2.6,false,55.4]];
+export const shepardGardenEave={main:51.2,end:50.4,endFrom:30.6};
 // A small flat-topped dormer clings to the outer foot of each white gable,
 // just above the eave and tight against the rake.
 export const shepardGardenEar={lo:.25,hi:1.10,w:.40};
 function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
-  const l=f.len,eave=50.0,light='#d6dad2';
-  f.rect(0,l,base,eave,pale);
-  for(let y=sill+.12;y<eave-.12;y+=.22)f.rect(0,l,y,y+.014,'#d3d6cc',.10);
-  f.rect(-.08,l+.08,eave-.08,eave+.05,fascia,.14);
+  const l=f.len,{main:eave,end,endFrom}=shepardGardenEave,light='#d6dad2';
+  for(const [a,b,top] of [[0,endFrom,eave],[endFrom,l,end]]){
+    f.rect(a,b,base,top,pale);
+    for(let y=sill+.12;y<top-.12;y+=.22)f.rect(a,b,y,y+.014,'#d3d6cc',.10);
+    f.rect(a-.08,b+.08,top-.08,top+.05,fascia,.14);
+  }
   const white=shepardGardenGables.filter(g=>!g[2]);
   for(const [x,half,dark,crest] of shepardGardenGables){
     trim.tri(f.p(x-half,eave-.06,.12),f.p(x+half,eave-.06,.12),f.p(x,crest,.12),dark?'#4d4b45':pale);
@@ -88,7 +94,7 @@ function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
       window(f,x,eave+.45,1.95,.92,light,.17);
       for(const k of [-.33,.33])f.rect(x+k*1.95-.03,x+k*1.95+.03,eave+.45,eave+1.37,light,.21);
     }else{
-      window(f,x,eave+.55,1.2,.9,fascia,.17,true);
+      window(f,x,eave-1.15,1.2,.9,fascia,.17,true);
       for(const k of [-.95,.95])window(f,x+k,47.75,.84,1.3,light,.15);
       window(f,x,45.35,2.0,1.3,light,.15,true);
     }
