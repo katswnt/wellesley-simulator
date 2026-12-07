@@ -2,6 +2,7 @@
 // state address points. Photographic attribution lives in the public checklist.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {cheeverPorch} from './cheever-porch-site.js';
+import {cheeverEastPorch,cheeverNorthPorch} from './cheever-rear-site.js';
 import {westLodgeBay} from './west-lodge-site.js';
 import {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding} from './campus-house-exteriors.js';
 import {sillClears} from './landscape-kit.js';
@@ -68,8 +69,9 @@ function hallowell(f,i,y,top){
 function horton(f,i,y,top){
   if(f.len<1.6)return;
   const main=i===14,surround='#ccbea6',head=Math.min(top(.12),top(f.len-.12));
-  if(!main&&i!==16)houseWindows(f,y,top,2.91,surround,1.00);
+  if(!main&&![0,2,16,18].includes(i))houseWindows(f,y,top,2.91,surround,1.00);
   if(head>y+3.50)f.rect(0,f.len,head-.13,head+.015,.065,'#746b5a');
+  if([0,2,18].includes(i))hortonGarden(f,i,y,top,surround);
   // August 2023 Street View from Washington Street. The tall pavilion gable
   // (edge 14) is plain brick: two windows a storey over a string course and
   // a triple window in the gable.
@@ -123,6 +125,106 @@ function horton(f,i,y,top){
     for(const k of [-1,1])shrub(f,t+k*3.24,1.07,y-.12,1.21,.86,9+k);
   }
 }
+// The garden (south-east) side, counted in Google Earth's 2022 mesh from the
+// south-east: a front gable at each end of the main block, two two-storey
+// bays each under a small gable between them, a low flat-roofed projection
+// on the ground floor between the bays, and copper-capped dormers. The walls
+// keep the survey's heights; the attic row sits only where the mesh shows a
+// gable or dormer window. Bays stand no further out than the footprint allows
+// a walker to meet them.
+function hortonGarden(f,i,y,top,surround){
+  const r1=y+.72,r2=r1+2.91,r3=r2+2.91,out=.12;
+  // Projections are masonry, so the glazing in them is backed like the walls'.
+  const mass=(l,r,lo,hi)=>{f.box(l,r,lo,hi,0,out,brick);f.quad([[l,lo,out+.004],[r,lo,out+.004],[r,hi,out+.004],[l,hi,out+.004]],brick,f.bricks);};
+  const one=(t,lo,w=1.0,h=1.43,d=.105)=>sash(f,t,lo,w,h,d,surround,2,3);
+  const pair=(t,lo)=>{for(const k of [-.36,.36])sash(f,t+k,lo,.62,1.15,.105,surround,2,3);};
+  const dormer=t=>{one(t,r3,.9,1.15);f.box(t-.62,t+.62,r3+1.30,r3+1.46,-.25,.32,'#c4876a');f.box(t-.5,t+.5,r3+1.46,r3+1.58,-.25,.24,'#b97c60');};
+  const bay=t=>{
+    const half=1.3,hi=r2+1.43+.30;
+    mass(t-half,t+half,y-.25,hi);
+    for(const lo of [r1,r2])sash(f,t,lo,1.75,1.43,out+.03,surround,3,3);
+    f.box(t-half-.08,t+half+.08,hi,hi+.13,-.02,out+.08,'#5f6466');
+    pair(t,r3);
+    gable(f,t,3.0,top(t)-.10,1.90,.06,-2.3,brick,surround);
+  };
+  if(i===0){
+    // t runs from the north-east end of the recessed middle.
+    bay(4.7);bay(12.0);
+    mass(6.5,10.5,y-.25,y+3.25);
+    f.box(6.42,10.58,y+3.25,y+3.37,-.02,out+.08,'#5f6466');
+    for(const t of [7.5,9.5])one(t,r1,1.0,1.43,out+.03);
+    pair(8.5,r2);dormer(8.5);
+    one(1.6,r1);one(1.6,r2);dormer(1.6);
+  }else if(i===2){
+    // The south-west front gable: a band of three below, two above, a pair in the gable.
+    for(const t of [2.4,3.7,5.0])one(t,r1,.95);
+    for(const t of [2.0,5.9])one(t,r2);
+    pair(4.0,r3);
+  }else{
+    // The north-east front gable on the wing; the wing's far end is behind
+    // trees in every view, so its windows stay as they were.
+    for(const t of [1.73,5.19,8.65])for(const lo of [r1,r2,r3])if(lo+1.47<=top(t)-.21)one(t,lo);
+    for(const t of [13.2,14.2,15.2])one(t,r1,.9);
+    for(const t of [12.5,15.5])one(t,r2);
+    pair(13.9,r3);
+  }
+}
+// Cheever's garden side (edge 0, t from its north corner) and the wing's
+// north end (edge 23, t from its west corner) have no ground photograph.
+// Google Earth's 2022 3D mesh, from the east-south-east and the north-north-
+// east, shows their rows, openings and porches; fine trim is not read from it.
+// Garden side: three bays; one window, two, one under the cornice; two in
+// each bay on the floor below; on the ground a window with narrow side lights
+// in the north bay, an enclosed one-storey porch across the middle bay, and
+// the south bay behind a tree, where the two windows the model had are kept;
+// one small hipped dormer centred on the roof above.
+function cheeverGarden(f,y,top,whitewash){
+  const r1=y+.72,r2=y+3.82,r3=y+6.92;
+  const one=(t,lo,w=1.05)=>{if(lo+1.47<=top(t)-.21)sash(f,t,lo,w,1.43,.105,white,2,3);};
+  for(const t of [3.3,8.2,10.9,15.6])one(t,r3);
+  for(const t of [2.1,4.7,8.3,10.9,14.5,17.1])one(t,r2);
+  one(3.5,r1,1.15);
+  for(const k of [-1,1])sash(f,3.5+k*.92,r1,.42,1.43,.105,white,1,3);
+  for(const t of [14.25,17.42])one(t,r1);
+  cheeverPorchBox(f,y,cheeverEastPorch,cheeverEastPorch.door,whitewash);
+  // One small hipped dormer of two lights, centred on the slope above.
+  const t=cheeverEastPorch.door,lo=top(t)-.05,hi=lo+1.15,face=-.62,back=-2.55,peak=[t,hi+.6,-1.55];
+  f.box(t-.78,t+.78,lo,hi,back,face,whitewash);
+  for(const k of [-.3,.3])sash(f,t+k,lo+.3,.46,.72,face+.02,white,2,2);
+  const e=[[t-.88,hi,face+.10],[t+.88,hi,face+.10],[t+.88,hi,back],[t-.88,hi,back]];
+  f.tri(e[0],e[1],peak,'#8c8073');f.tri(e[1],e[2],peak,'#8c8073');f.tri(e[3],e[0],peak,'#8c8073');
+}
+// Wing's north end: a small centred gable with a pair of windows in it; on
+// the floor below one window toward each corner and a pair in the middle; a
+// one-storey porch on four posts across the whole end, over the ground row,
+// its openings dark: screened, or in shadow.
+function cheeverNorthEnd(f,y,top,whitewash){
+  const r1=y+.72,r2=y+3.82,c=f.len/2;
+  const one=(t,lo,w=1.05)=>{if(lo+1.47<=top(t)-.21)sash(f,t,lo,w,1.43,.105,white,2,3);};
+  const count=Math.floor((f.len+.52)/3.20);
+  for(let j=0;j<count;j++)one(f.len*(j+.5)/count,r1);
+  for(const t of [1.7,c-.85,c+.85,f.len-1.7])one(t,r2,t===1.7||t===f.len-1.7?1.05:.9);
+  const base=top(c)-.10;
+  gable(f,c,4.2,base,2.0,.06,-2.3,'#bec0b2',white);
+  for(const k of [-.45,.45])sash(f,c+k,base+.22,.7,.95,.09,white,2,2);
+  cheeverPorchBox(f,y,cheeverNorthPorch,null,whitewash);
+}
+// A one-storey porch against the wall: deck, low wall, dark openings between
+// square posts, an optional glazed door in the front, and a shed roof.
+function cheeverPorchBox(f,y,{from,to,depth,posts},door,whitewash){
+  const floor=y+.30,low=y+2.95,high=y+3.55,knee=floor+.75;
+  const fronts=door===null?[[from,to]]:[[from,door-.55],[door+.55,to]];
+  f.box(from,to,y-.3,floor,0,depth,'#b3b1a1');
+  if(door!==null)f.box(door-.9,door+.9,y-.3,y+.15,depth,depth+.35,'#aaad9e');
+  for(const [l,r] of fronts)f.box(l,r,floor,knee,depth-.12,depth,whitewash);
+  for(const t of [from,to-.12])f.box(t,t+.12,floor,knee,0,depth,whitewash);
+  for(const [l,r] of fronts)f.rect(l,r,knee,low-.05,depth-.07,'#3f4645');
+  for(const t of [from+.06,to-.06])f.quad([[t,knee,0],[t,knee,depth-.07],[t,low-.05,depth-.07],[t,high-.05,0]],'#3f4645');
+  for(const t of posts)f.box(t-.09,t+.09,floor,low,depth-.18,depth,whitewash);
+  if(door!==null)entranceDoor(f,door,floor,.95,2.1,depth-.05,white,'#53574b',true);
+  f.quad([[from-.2,low,depth+.25],[to+.2,low,depth+.25],[to+.2,high,0],[from-.2,high,0]],'#7f8584');
+  f.box(from-.2,to+.2,low-.18,low,depth+.08,depth+.25,whitewash);
+}
 function cheever(f,i,y,top){
   const broad=i===20,whitewash='#e1dfcc';
   if(i>=3&&i<=17){
@@ -136,6 +238,8 @@ function cheever(f,i,y,top){
   const head=Math.min(top(.03),top(f.len-.03));
   if(head>y+.75)cladding(f,y-.36,head,'#bec0b2',.223);
   if(head>y+2.9)f.box(0,f.len,head-.21,head+.055,-.08,.16,whitewash);
+  if(i===0){cheeverGarden(f,y,top,whitewash);return;}
+  if(i===23){cheeverNorthEnd(f,y,top,whitewash);return;}
   if(!broad){houseWindows(f,y,top,3.10,white,1.17);return;}
   const t=cheeverPorch.center,w=cheeverPorch.width,floor=y+.18,headPorch=floor+3.13;
   f.quad([[-.16,y+9.70,.19],[f.len+.16,y+9.70,.19],[f.len-2.0,y+11.67,-3.84],[2.0,y+11.67,-3.84]],'#8c8073');
@@ -376,7 +480,7 @@ export function createFacultyHouseExteriors(geo,hAt,{trim,roofs,bricks,stone=tri
     addSurveyRoof(roofs,roof,isCheever?'#8e8074':style==='horton'?'#757775':'#6f706b');
     const sign=Math.sign(p.reduce((s,a,i)=>{const q=p[(i+1)%p.length];return s+a[0]*q[1]-a[1]*q[0];},0));
     p.forEach((a,i)=>{
-      const f=makeFace(a,p[(i+1)%p.length],sign,trim,hAt),m=f.p(f.len/2,0),y=hAt(m[0],m[2]);
+      const f={...makeFace(a,p[(i+1)%p.length],sign,trim,hAt),bricks},m=f.p(f.len/2,0),y=hAt(m[0],m[2]);
       const top=t=>{const q=f.p(t,0);return eave(q[0],q[2],y+5);};
       if(isCheever)cheever(f,i,y,top);else if(style==='horton')horton(f,i,y,top);else hallowell(f,i,y,top);
     });
