@@ -19,6 +19,9 @@ const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'
 const color={lake:'#b28572',munger:'#ac6d54',stoneDavis:'#a26e5b',east:'#b87e60',
   homestead:'#c3bdb0',dower:'#d9d9cf',casa:'#d6ddc9',french:'#e4dac1',cedar:'#946e53'};
 const freemanEast={from:137.6,to:154.0};
+// Homestead stations along its north side (edge 0) and courtyard side (edge 10), Google Earth 3D:
+// the window column under the north cross gable (the gable itself is roof work), and the box dormer.
+const homesteadGable=3.3,homesteadBox=3.6;
 const cottage=new Set(['homestead','dower','casa','french','cedar']);
 // The French House front door faces Dover Road: on the long north-east wall, this far from the corner where the wing projects.
 export const frenchDoor=2.3;
@@ -241,9 +244,13 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       }
     }
     for(let j=0;j<n;j++){
+      // Homestead from Google Earth's 3D view: one window column under the north
+      // cross gable, and the courtyard window centred under the box dormer.
+      const moved=kind==='homestead'?{0:[homesteadGable,false],10:[homesteadBox]}[i]?.[j]:undefined;
+      if(moved===false)continue;
       for(let k=0;k<levels;k++){
         if(kind==='dower'&&i===7)break;
-        const gable=kind==='casa'&&i===7&&k===1,t=gable?f.len/2:(j+.5)*f.len/n;
+        const gable=kind==='casa'&&i===7&&k===1,t=gable?f.len/2:moved??(j+.5)*f.len/n;
         if(gable&&j)continue;
         // The Dower photo shows two rows below the side eaves. Its upper
         // floor sill sits lower than the former uniform 2.54 m spacing.
@@ -303,6 +310,16 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       const front={pt:(x,y,d=0)=>f.pt(x,y,d-.3),rect:(batch,l,r,a,b,d,c)=>f.rect(batch,l,r,a,b,d-.3,c)};
       front.rect(trim,t-w/2-.12,t+w/2+.12,hi-.06,hi+.06,.14,'#595448');
       glass(front,t,lo+.32,1.7,.98,4,{frame:'#595448',pane:'#5f6d6c'});
+    }
+    // Google Earth's 3D view (June 2022), its points pinned by hovering them and reading the
+    // coordinates Earth gives: two small dormers on the north slope and a wide box dormer of
+    // two windows looking north over the courtyard. Stations are read off the coarse mesh, to
+    // about a metre. Earth also shows dormers on the south block's slopes and the wing's west
+    // slope, but the surveyed roof there is too flat to stand them on; they wait on roof work.
+    if(kind==='homestead'){
+      const look={front:color.homestead,roof:'#5f625c',frame:'#e3e2d4',pane:'#5f6d6c'};
+      if(i===0)for(const t of [9.3,15.5])dormer(f,t,1.4,1.4,look);
+      if(i===10)dormer(f,homesteadBox,2.4,1.3,{...look,lights:4,ridge:.2});
     }
     if(kind==='homestead'&&i===insteadWall)insteadEntry(f);
     if(kind==='homestead'&&i===7)insteadSunroom(f,floor);
