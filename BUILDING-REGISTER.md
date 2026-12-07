@@ -516,7 +516,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="nehoiden-golf-house"></a>Footprint 263. Drawn by `golf-porch`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 5.1 m. Surveyed roof up to 8.15 m, its rim at 2.95 m. Ground 44.16 to 44.57 m under the outline; the steepest wall (10.8 m) climbs 0.23 m.
-- **Modelled.** Walls top out at 3.44 m (3.44 to 3.44 m), over 14% of the outline. Eave: surveyed roof rim. No window panes can be told from the geometry.
+- **Modelled.** Walls top out at 3.44 m (3.44 to 3.44 m), over 12% of the outline. Eave: surveyed roof rim. No window panes can be told from the geometry.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
   - Porch depth and timber dimensions. Read from photographs. Source: Photographs. Code: `dist/golf-porch.js`. [Stated](DATA-SOURCES.md#sixth-fairway-golf-house).
