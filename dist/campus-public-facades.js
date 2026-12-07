@@ -1,6 +1,6 @@
 import {addChildrensCenterPorch,childrensCenterRoof} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
-import {addStudyEntry} from './child-study-entry-exterior.js';
+import {addStudyEntry,addStudySouthPorch} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
 import {addHarambeeEntry} from './harambee-entry-exterior.js';
 import {harambeeDeckBase,harambeeDeckRise} from './harambee-entry-site.js';
@@ -144,7 +144,7 @@ function classical(f,batch,ground,top,kind){
   f.beam(-.27,spring+.22,f.len/2,peak+.25,.16,limestone,.24);
   f.beam(f.len/2,peak+.25,f.len+.27,spring+.22,.16,limestone,.24);
   if(harambee)addHarambeeEntry(batch,ground);
-  else { addStudyEntry(batch,ground); plants(f,batch,ground,[[-.85,1.5,.8,.8],[f.len+.8,1.5,.85,.8]]); }
+  else { addStudyEntry(batch,ground); addStudySouthPorch(batch,ground); plants(f,batch,ground,[[-.85,1.5,.8,.8],[f.len+.8,1.5,.85,.8]]); }
 }
 function musicHall(f,bricks,trim,roofs,ground){
   const mid=f.len/2,q=f.p(mid,0),floor=ground(q[0],q[2]);
@@ -846,7 +846,7 @@ function distributionWestWall(f,trim,ground,base,top){
     f.rect(l-.35,r+.35,y-.2,y-.12,'#6d7471',.85);}
   {const [x,w,h]=dock.door,l=x-w/2,r=x+w/2,floor=at(x)+.02;
     f.rect(l-.1,r+.1,floor-.05,floor+h+.1,'#5f5a52',.09);f.rect(l,r,floor,floor+h,'#a3a59c',.1);
-    for(let y=floor+.25;y<floor+h-.05;y+=.25)f.rect(l,r,y-.012,y+.012,'#8b8d85',.11);
+    for(let y=floor+.6;y<floor+h-.05;y+=.6)f.rect(l,r,y-.012,y+.012,'#8b8d85',.11);
     const y=Math.min(floor+h+.75,top-.25);
     trim.quad(f.p(dock.from,y,0),f.p(dock.to,y,0),f.p(dock.to,y-.35,dock.reach),f.p(dock.from,y-.35,dock.reach),'#8c938f');
     f.rect(dock.from,dock.to,y-.5,y-.35,'#737a77',dock.reach);
