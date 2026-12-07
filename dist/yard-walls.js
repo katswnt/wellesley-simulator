@@ -18,7 +18,11 @@
 // (September 2012), headings 270 and 0. A dry fieldstone wall about 0.8 m high
 // runs along the court's north side from the east wing and curves north round a
 // planted bed to the drive. The two wide basement lights north of the wall stand
-// over that bed, so the bed is held below their sills.
+// over that bed, so the bed is held below their sills. At heading 268 the panorama
+// shows the concrete loading platform at the wing's green double door: about 8.3 m
+// along the wall, nine black bumpers on its face, a concrete step up to the door and
+// four risers down to the court at its south end, with a pipe rail; a dumpster
+// stands at its north end.
 import {contains,jewettPoint} from './campus-passages.js';
 import {davisNorthYard,shaferEastCourt} from './service-courts.js';
 
@@ -47,6 +51,17 @@ export const jewettDockTop=stairBase+jewettDockStair.risers*jewettDockStair.rise
 const stepTop=u=>stairBase+jewettDockStair.rise*Math.min(jewettDockStair.risers-1,
   Math.max(1,Math.floor((u-jewettDockStair.west)/jewettDockStair.run)+1));
 export const jewettUpperLanding=jewettDockTop+jewettUpperStair.risers*jewettUpperStair.rise;
+// Shafer's loading platform (campus x/z): the wing's east wall is at x -135.6. Scaled from
+// the door (1.5 m wide in quad-exteriors.js, at z -221.1): 1.95 m south of it to 6.35 m
+// north, steps 1.1 m long south of that. Its top is held one door step (0.2 m) under the
+// modelled door sill, 46.10 m; the photograph has the door higher over the court (see
+// EXTERIOR-NOTES), which is the facade's to settle.
+export const shaferDock={west:-135.6,east:-133.2,north:-227.45,south:-219.15,top:45.9};
+export const shaferDockStair={north:-219.15,south:-218.04,risers:4,run:.37};
+const shaferDockFoot=shaferLevel(-134.4,-218.6);
+const shaferStepTop=z=>{const {north,run,risers}=shaferDockStair,rise=(shaferDock.top-shaferDockFoot)/risers;
+  return shaferDock.top-rise*Math.min(risers,Math.floor((z-north)/run)+1);};
+const onShaferDock=(x,z,e=0)=>x>shaferDock.west-.2&&x<shaferDock.east-e&&z>shaferDock.north+e&&z<shaferDockStair.south-e;
 // Riser k of the upper flight stands (k-1) runs north of the dock's edge.
 const upperStepTop=v=>{const {south,run,rise,risers}=jewettUpperStair;
   return jewettDockTop+rise*Math.min(risers,Math.max(1,Math.floor((south-v)/run)+1));};
@@ -133,6 +148,11 @@ export function gradeYardWalls(grid){
   const {heights}=grid;
   forEachNode(grid,[-131,-90,-108,-60],(x,z,i)=>{if(contains(davisNorthYard,x,z))heights[i]=Math.min(heights[i],davisLevel(x,z));});
   forEachNode(grid,[-136,-238,-109,-212],(x,z,i)=>{if(contains(shaferEastCourt,x,z))heights[i]=Math.min(heights[i],shaferLevel(x,z));});
+  // The court's west edge stands 0.4 m short of the wing's east wall, so the row of nodes
+  // under the wall kept the survey's 45.8 m and the court ramped up 0.27 m over its last
+  // metre and a half. The panorama shows the asphalt running flat to the wall on both
+  // sides of the loading platform; that row takes the court's level too.
+  forEachNode(grid,[-136.6,-230.9,-135.5,-212.7],(x,z,i)=>{heights[i]=Math.min(heights[i],shaferLevel(x,z));});
   forEachNode(grid,[-137,-238,-129,-231.5],(x,z,i)=>{
     heights[i]=Math.min(heights[i],shaferBedTop+.25*Math.max(0,x+134)+.2*Math.max(0,-237.5-z));
   });
@@ -149,11 +169,14 @@ export function yardWallHeight(x,z){
     if(v>=north&&v<jewettDock.south-e&&u>jewettDock.west+e&&u<=jewettDock.east)return jewettDockTop;
     if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
   }
+  // Strictly inside, so the court's paving along the platform stays on the court.
+  if(onShaferDock(x,z,.02))return z<shaferDock.south?shaferDock.top:shaferStepTop(z);
   for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)))return site.level(x,z);
   return null;
 }
 // Trees, grass and props keep off the flight and the dock.
 export function yardWallPaving(x,z){
+  if(onShaferDock(x,z,-.05))return true;
   if(!(x> -117&&x< -108&&z> -84&&z< -64))return false;
   const [u,v]=jewettLocal(x,z);
   return v>=jewettUpperStair.north&&v<=jewettDock.south&&u>=(v<jewettDock.north?jewettUpperStair.cheek:jewettDockStair.west)&&u<=jewettDock.east;
@@ -183,6 +206,14 @@ export function yardWallBarrier(x,z,feet=-Infinity){
     if(Math.abs(v-south)<.21&&u>west-.21&&u<east)return feet<stepTop(Math.max(u,west))+.9;
     if(Math.abs(u-dock.west)<.21&&v>south&&v<dock.south+.21)return feet<jewettDockTop-.3;
     if(Math.abs(v-dock.south)<.21&&u>dock.west-.21&&u<dock.east)return feet<jewettDockTop-.3;
+  }
+  // Shafer's platform: its face and north end stop a walker in the court; its steps
+  // carry a rail on their open east side.
+  const sd=shaferDock,ss=shaferDockStair;
+  if(x>sd.west-.3&&x<sd.east+.3&&z>sd.north-.3&&z<ss.south+.3){
+    if(Math.abs(x-sd.east)<.21&&z>sd.north-.21&&z<sd.south)return feet<sd.top-.3;
+    if(Math.abs(z-sd.north)<.21&&x<sd.east+.21)return feet<sd.top-.3;
+    if(Math.abs(x-sd.east)<.21&&z>=sd.south&&z<ss.south)return feet<shaferStepTop(z)+.9;
   }
   return false;
 }
@@ -285,6 +316,42 @@ export function addYardWalls(batch,ground){
     const a=j(west+.12,v),b=j(east-.05,v),ya=stairBase+rise+.9,yb=jewettDockTop+.9;
     post(a,stairBase+rise,ya);post(b,jewettDockTop,yb);
     bar(a,ya,b,yb);bar(a,ya-.45,b,yb-.45);
+  }
+  // Shafer's loading platform: deck, face, nine bumpers, the step to the door and the
+  // four risers down to the court at its south end, with a pipe rail beside them.
+  {
+    const sd=shaferDock,ss=shaferDockStair,p=(x,z)=>[x,z],court=(x,z)=>shaferLevel(x,z)-.25,top=sd.top+proud;
+    batch.quad(v3(p(sd.west,sd.north),top),v3(p(sd.east,sd.north),top),v3(p(sd.east,sd.south),top),v3(p(sd.west,sd.south),top),deck);
+    upright(p(sd.east,sd.north),p(sd.east,sd.south),court(sd.east,sd.north),top,side,court(sd.east,sd.south),top);
+    upright(p(sd.west,sd.north),p(sd.east,sd.north),court(sd.west,sd.north),top,side,court(sd.east,sd.north),top);
+    upright(p(sd.east+.006,sd.north),p(sd.east+.006,sd.south),sd.top-.08,sd.top,'#6f716d');
+    for(let k=0;k<9;k++){
+      const z=sd.north+.45+k*(sd.south-sd.north-.9)/8,f=sd.east+.11,lo=sd.top-.36,hi=sd.top-.1;
+      upright(p(f,z-.3),p(f,z+.3),lo,hi,'#2c2d2b');
+      for(const s of [-.3,.3])upright(p(f,z+s),p(sd.east,z+s),lo,hi,'#252624');
+      batch.quad(v3(p(f,z-.3),hi),v3(p(f,z+.3),hi),v3(p(sd.east,z+.3),hi),v3(p(sd.east,z-.3),hi),'#333431');
+    }
+    // The step at the door, at z -221.1.
+    const sx=sd.west+.45,y=sd.top+.2;
+    batch.quad(v3(p(sd.west,-221.95),y),v3(p(sx,-221.95),y),v3(p(sx,-220.25),y),v3(p(sd.west,-220.25),y),nosing);
+    upright(p(sx,-221.95),p(sx,-220.25),top,y,side);
+    for(const z of [-221.95,-220.25])upright(p(sd.west,z),p(sx,z),top,y,side);
+    const rise=(sd.top-shaferDockFoot)/ss.risers;
+    for(let k=1;k<=ss.risers;k++){
+      const z0=ss.north+(k-1)*ss.run,z1=k<ss.risers?z0+ss.run:ss.south,y0=sd.top-(k-1)*rise+proud,y1=sd.top-k*rise+proud;
+      upright(p(sd.west,z0),p(sd.east,z0),y1,y0,side);
+      if(k<ss.risers){
+        batch.quad(v3(p(sd.west,z0),y1),v3(p(sd.east,z0),y1),v3(p(sd.east,z1),y1),v3(p(sd.west,z1),y1),tread);
+        batch.quad(v3(p(sd.west,z1-.05),y1+.004),v3(p(sd.east,z1-.05),y1+.004),v3(p(sd.east,z1),y1+.004),v3(p(sd.west,z1),y1+.004),nosing);
+        upright(p(sd.east,z0),p(sd.east,z1),court(sd.east,z0),y1,side,court(sd.east,z1),y1);
+      }
+    }
+    // The rail: down the steps' open side from the platform's edge to a post in the court.
+    const a=p(sd.east-.08,ss.north-.1),b=p(sd.east-.08,ss.south+.25),ya=sd.top+.9,yb=shaferDockFoot+.9;
+    post(a,sd.top,ya);post(b,shaferDockFoot,yb);bar(a,ya,b,yb);bar(a,ya-.45,b,yb-.45);
+    // A short rail across the platform's north end, by the dumpster.
+    const c=p(sd.west+.3,sd.north+.08),d=p(sd.east-.08,sd.north+.08);
+    post(c,sd.top,sd.top+.9);post(d,sd.top,sd.top+.9);bar(c,sd.top+.9,d,sd.top+.9);
   }
   // The upper flight north from the dock to the bank, and its concrete cheek: the block.
   const up=jewettUpperStair,top=jewettUpperLanding,face='#a8a59b';

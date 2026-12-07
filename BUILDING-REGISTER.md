@@ -35,7 +35,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
 | [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 6 Street View links | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 2 Street View links | — |
-| [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.7 | 0 | 4 | 6 | yes: 3 folders, 3 Street View links | — |
+| [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.7 | 0 | 4 | 6 | yes: 3 folders, 4 Street View links | — |
 | [Wellesley Community Children’s Center](#childrens-center) | — / 2 | 4.3 / 3.04 | 0 | 0.45 | 1 | yes: 2 Street View links | — |
 | [Keohane Sports Center](#keohane-sports-center) | — / 2 | 11.2 / 10.22 | 0 | 2.8 | 0 | yes: 1 folder, 2 Street View links | — |
 | [Ridgeway Apartments](#ridgeway-apartments) | — / 5 | 11.6 / 10.68 | 0 | 1.86 | 0 | yes: 2 Street View links | — |
@@ -641,7 +641,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
   - Roof depth of the canted bay between the turrets and the end of the low brick edge. Read from ground photographs and the College plan. Source: College photographs; 2018 College plan, p. 162. Code: `dist/quad-court-bays.js`. [Stated](EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks).
   - Rear windows nobody photographed. They repeat the observed sash family, with an approximate horizontal rhythm below the eave. Source: none. Code: `dist/quad-exteriors.js`.
   - Placement of the carved name cartouche over the recessed leaf. Approximate in the supplied photographs. Source: Owner’s confirmation; photographs. Code: `dist/quad-exteriors.js`.
-- **References.** Local: `_floorplans/shafer-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 23 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t) · [Service-court panorama, September 2012, heading 0](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,0h,90t).
+- **References.** Local: `_floorplans/shafer-hall`, `_public-domain/hazard-quadrangle`, `hazard-quadrangle` (4 College, 1 Internet Archive, 2 Library of Congress, 8 Street View); comparison sheet `sheets/hazard-quadrangle.jpg`; 23 source links in the register. Street View: [March 2022 road panorama](https://www.google.com/maps/@?api=1&map_action=pano&pano=eb3Wx5Ncs6kSkH3MwxDTrg&heading=185&pitch=0&fov=38) · [Service-court panorama, September 2012](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,270h,105t) · [Service-court panorama, September 2012, heading 0](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,0h,90t) · [Service-court panorama, September 2012, heading 268](https://www.google.com/maps/@42.2952217,-71.3069794,3a,90y,268h,90t).
 
 ## Shakespeare Society House
 

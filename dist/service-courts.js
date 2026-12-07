@@ -73,4 +73,6 @@ export const claflinWestCourt=[[-345.6,76.5],[-328.5,80.5],[-327.6,81.7],[-325.1
   [-320.95,111.5],[-329.5,111.3],[-329.0,90.5],[-345.6,89.5]];
 export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron,
   servicesSouthApron,shaferEastCourt,
-  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot,claflinWestCourt].map(poly=>({poly}));
+  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot,claflinWestCourt].map(poly=>({poly,
+    // Shafer's loading platform and its steps stand on the court (dist/yard-walls.js).
+    ...(poly===shaferEastCourt?{holes:[[[-135.7,-227.45],[-133.2,-227.45],[-133.2,-218.04],[-135.7,-218.04]]]}:{})}));

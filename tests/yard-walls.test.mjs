@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,yardWallGroundCut,yardWallTerrainCut,shaferBedTop} from '../dist/yard-walls.js';
+import {jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -98,6 +98,30 @@ test('Shafer’s east court is level to its fieldstone wall, which stops a walke
   // Round the curve to the drive.
   assert.ok(parkingAt(-113.8,-235.5));
   assert.equal(walk(-115.1,-235.5,hAt(-113.8,-235.5)),false,'curved wall');
+});
+
+test('Shafer’s court runs flat to the wing’s east wall, and its loading platform is reached by four steps',()=>{
+  // Heading 268 of the service-court panorama: asphalt to the wall on both sides of the platform.
+  // The court's own plane falls 0.027 m a metre east; at the wall it carries straight on.
+  for(const z of [-229.5,-217.6,-216.5,-214]){
+    const on=2*hAt(-133.2,z)-hAt(-130.95,z);
+    assert.ok(Math.abs(hAt(-135.45,z)-on)<.04,`flat to the wall at z ${z}: ${hAt(-135.45,z).toFixed(2)} against ${on.toFixed(2)}`);
+  }
+  const {top,east,north,south}=shaferDock,x=-134.4;
+  assert.ok(Math.abs(hAt(x,-223)-top)<1e-9,'platform top');
+  let last=top;
+  for(let k=1;k<=shaferDockStair.risers;k++){
+    const z=shaferDockStair.north+(k-.5)*shaferDockStair.run,h=k<shaferDockStair.risers?hAt(x,z):hAt(x,shaferDockStair.south+.3);
+    assert.ok(last-h>.12&&last-h<.2,`riser ${k}: ${(last-h).toFixed(3)}`);
+    assert.ok(walk(x,z<shaferDockStair.south?z:shaferDockStair.south+.3),`tread ${k}`);
+    last=h;
+  }
+  // From the court the platform's face and north end are walls; on it the deck is open.
+  assert.equal(canTraverse(east+.1,-223,hAt(east+.6,-223)),false,'face from the court');
+  assert.equal(canTraverse(-134,north-.1,hAt(-134,north-.6)),false,'north end from the court');
+  assert.ok(walk(-134.4,-223),'on the platform');
+  assert.equal(parkingAt(-134.4,-223),false);
+  assert.ok(parkingAt(east+.5,-223)&&parkingAt(-134.4,south+1.5),'paved to the platform');
 });
 
 test('the bed under Shafer’s two wide basement lights lies below their sills',()=>{
