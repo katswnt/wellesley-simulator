@@ -843,7 +843,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="waban-house"></a>Footprint 15. Drawn by `waban-exterior`; bespoke.
 
 - **Measured.** Eave 7.3 m. No surveyed roof. Ground 36.18 to 36.89 m under the outline; the steepest wall (14 m) climbs 0.62 m.
-- **Modelled.** Walls top out at 7.05 m (5.27 to 8.69 m), over 100% of the outline. Eave: set inside the bespoke module. 24 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.68 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 7.05 m (5.27 to 8.69 m), over 100% of the outline. Eave: set inside the bespoke module. 26 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.65 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Nothing in the local collection. Street View: [Washington Street, August 2023](https://www.google.com/maps/@42.2862614,-71.3029452,3a,90y,60h,95t).

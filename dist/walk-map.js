@@ -10,7 +10,7 @@ import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
 import {cheeverPorchColumns,cheeverPorchHeight} from './cheever-porch-site.js';
 import {presidentPorticoColumns,presidentPorticoHeight} from './presidents-portico-site.js';
 import {tzeShedBlock} from './tze-shed-site.js';
-import {wabanColumnBlocks} from './waban-site.js';
+import {wabanPorchBlocks} from './waban-site.js';
 import {westLodgeBayBlock} from './west-lodge-site.js';
 import {davisServiceHeight,davisServiceBarrier,davisServiceMap,davisServiceTreads,davisServiceRails} from './davis-service-landing-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
@@ -146,7 +146,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanColumnBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
