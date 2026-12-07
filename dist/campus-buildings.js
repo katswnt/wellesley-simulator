@@ -1,4 +1,4 @@
-import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable} from './pendleton-quad-front.js';
+import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -228,7 +228,7 @@ export function buildCampus(scene,geo,hAt) {
     if(addOutbuilding(index,b,hAt,{modernWall,trim,roofs,plainWindows,doors}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
     // Pendleton West is drawn with its footprint so the register owns its curtain wall.
-    if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
+    if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWestGable({bricks,trim,roofs,plainWindows,wallColor,roofColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
     const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors,bricks,roofs});
     const peaceFloor=chapel?peacePlazaThreshold(hAt):null;
     if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f',
@@ -312,6 +312,9 @@ export function buildCampus(scene,geo,hAt) {
         // Pendleton's photographed east gable takes its own column of windows.
         const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<.2;
         if(index===48&&ring===facadePoly&&near(a,pendletonEastGable.a)&&near(b,pendletonEastGable.b)){addPendletonEastGable({trim,plainWindows,bricks:wall,wallColor},vert,hAt);continue;}
+        // Its north wing's west face takes the two columns the 3D mesh shows, on the generic rows.
+        if(index===48&&ring===facadePoly&&near(a,pendletonWestWing.a)&&near(b,pendletonWestWing.b)){
+          addPendletonWestWing({trim,plainWindows},vert,hAt,Array.from({length:face.storeys},(_,f)=>face.datum+rise*f+sillHeight),glazing);continue;}
         if(!blind)for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
           if(quadFront&&i===10&&t<7.6)continue;
           if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;

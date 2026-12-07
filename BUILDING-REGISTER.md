@@ -460,7 +460,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="houghton-chapel"></a>Footprint 65 (“Houghton Chapel” on the map). Drawn by `campus-buildings`, `houghton-flank`, `houghton-peace-plaza`, `houghton-steeple`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 9.6 m. Surveyed roof up to 16.06 m, its rim at 8.06 m. Ground 37.17 to 39.82 m under the outline; the steepest wall (15.53 m) climbs 2.08 m.
-- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 36 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.06 m (7.56 to 12.97 m), over 100% of the outline. Eave: surveyed roof rim. 35 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.11 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1898, makers Heins and LaFarge; LaFarge, John; Tiffany; Weston, Walter S., style Neo Gothic Revival (MHC inventory WEL.450 (“Houghton, William S. Memorial Chapel”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). storeys 1; 3 more stated readings in the register (MHC Form B (area G, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)). built 1897 by the inventory form (MHC Form B (area G, G. Schuler) (1989-03), p.3-6 [record](https://mhc-macris.net/#!/details?mhcid=WEL.450)).
 - **Assumed.**
   - Step heights, carving, glass and moulding depths. Not measured; read from photographs. Source: Photographs. Code: `dist/houghton-flank.js`. [Stated](DATA-SOURCES.md#houghton-chapel).
@@ -535,10 +535,10 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Pendleton East, Pendleton West
 
-<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `campus-buildings`, `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `pendleton-west`, `survey-roof`; generic walls in dist/campus-buildings.js.
+<a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `pendleton-west`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 20.54 m, its rim at 11.34 m. Ground 40.9 to 48.4 m under the outline; the steepest wall (16.8 m) climbs 3.35 m.
-- **Modelled.** Walls top out at 11.49 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 351 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.49 m (9.44 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 363 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Pendleton East: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)).
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.

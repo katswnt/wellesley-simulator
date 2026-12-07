@@ -219,7 +219,7 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     for(const lift of [rail,rail*.5])pipe([foot+.15,heightAt(foot+.15)+lift,d],[from,top+lift,d]);
     for(const lift of [rail,rail*.5]){pipe([from,top+lift,d],[to-.06,top+lift,d]);pipe([to-.06,top+lift,d],[to-.06,top+lift,.08]);}
   }
-  const lowTop=47.3,lowRun=5.0,lowBack=1.0;
+  const lowTop=47.3,lowRun=5.0,lowBack=1.0,davisWestStrips=[4.9,9.1,13.3,17.5];
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;
     // The survey locates the lower notch between the gallery and Collins.
@@ -282,18 +282,13 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }
     if(i===10){
       // The gallery block's west wall from the west drive (July 2017): a pale
-      // concrete base about three metres high, a white stone band where the
-      // lower wall meets the upper block, four pale strips rising from the
-      // base to the band about four metres apart, and a framed louvre box
-      // standing on the band. Stations are read off the view by bearing.
+      // concrete base about three metres high and four pale strips rising
+      // from the base about four metres apart. The strips run on up the
+      // gallery block to its white band (drawn with the upper walls below).
       const pale='#d6d2c6';
       f.rect(trim,0,n,floor,43.0,'#bdb9ae',.04);
       f.rect(trim,0,n,43.0,43.08,'#cfcabe',.06);
-      f.rect(trim,0,n,top-.3,top,pale,.07);
-      for(const t of [4.9,9.1,13.3,17.5])f.rect(trim,t-.15,t+.15,43.0,top-.3,pale,.05);
-      f.rect(trim,14.3,16.3,top+.03,top+2.4,'#e4e1d8',.12);
-      f.rect(trim,14.45,16.15,top+.18,top+2.25,'#4a4744',.14);
-      for(let y=top+.3;y<top+2.2;y+=.18)f.rect(trim,14.45,16.15,y,y+.06,'#8f8b84',.16);
+      for(const t of davisWestStrips)f.rect(trim,t-.15,t+.15,43.0,top,pale,.05);
     }
     if(i===4||i===5){
       panels(f,45.26,i===4?52.05:49.78);
@@ -382,6 +377,23 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }else if(i===2){
       f.rect(glass,n*.44,n*.44+.91,53.98,56.10,'#b3bcb5',.035,paneUV);
       f.rect(trim,0,n,57.18,57.30,'#d0c1ad',.047);
+    }else if(i===3){
+      // The west drive (July 2017) and south-west corner (September 2012)
+      // views and the Google Earth 3D mesh carry the south face's white band
+      // round the corner at the same height. Below it the west strips rise
+      // from the base, and the framed louvre box stands on the band. The
+      // strips' and louvre's stations are carried across from the footprint
+      // wall in front (edge 10) by projection.
+      const lower=face(p[10],p[11],-1),onGallery=t=>{
+        const q=lower.at(t,0),dx=g.poly[0][0]-g.poly[3][0],dz=g.poly[0][1]-g.poly[3][1];
+        return ((q[0]-g.poly[3][0])*dx+(q[2]-g.poly[3][1])*dz)/n;
+      };
+      f.rect(trim,0,n,57.18,57.30,'#d0c1ad',.047);
+      for(const t of davisWestStrips){const c=onGallery(t);f.rect(trim,c-.15,c+.15,upperBase,57.18,'#d6d2c6',.05);}
+      const c=onGallery(15.3);
+      f.rect(trim,c-1,c+1,57.33,59.7,'#e4e1d8',.12);
+      f.rect(trim,c-.85,c+.85,57.48,59.55,'#4a4744',.14);
+      for(let y=57.6;y<59.5;y+=.18)f.rect(trim,c-.85,c+.85,y,y+.06,'#8f8b84',.16);
     }
   }
   // The measured gallery extends beyond the lower entrance facade. Model its
