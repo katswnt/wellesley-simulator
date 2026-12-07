@@ -38,10 +38,14 @@ export function modularEntryPlan(ground){
   const floor=modularFaceFloor(modularEntryFace,ground).floor,door=e.length*.62,left=door-halfDeck,right=door+halfDeck;
   const rampStart=left-rampLength,rampBase=Math.min(e.sill(rampStart,.1),e.sill(rampStart,rw))+.035;
   const steps=Math.max(1,Math.min(4,Math.round((floor-e.sill(door,n+.6))/riser)));
+  // Each flight shares its fall evenly between its risers, so the last tread steps down onto the path.
+  const share=(f,s,from,top,count)=>Math.max(.12,(top-f.sill(s,from+(count-1)*tread+.14))/count);
+  const rise=share(e,door,n,floor,steps);
   const d=frame(ring[modularDoorFace],ring[(modularDoorFace+1)%ring.length],ground);
   const landing={door:4.6,floor:modularFaceFloor(modularDoorFace,ground).floor,depth:1.3,half:1.1,stairHalf:.8};
   landing.steps=Math.max(1,Math.min(4,Math.round((landing.floor-d.sill(landing.door,1.8))/riser)));
-  const plan={entry:e,landingFace:d,floor,door,left,right,rampStart,rampBase,rw,n,steps,stairHalf,tread,riser,landing};
+  landing.riser=share(d,landing.door,landing.depth,landing.floor,landing.steps);
+  const plan={entry:e,landingFace:d,floor,door,left,right,rampStart,rampBase,rw,n,steps,stairHalf,tread,riser:rise,landing};
   plans.set(ground,plan);
   return plan;
 }
@@ -61,7 +65,7 @@ export function modularEntryHeight(x,z,ground){
   if(Math.abs(ls-L.door)<=L.half&&ln>=0&&ln<=L.depth)return L.floor;
   if(Math.abs(ls-L.door)<=L.stairHalf&&ln>L.depth&&ln<=L.depth+(L.steps-1)*P.tread){
     const j=Math.min(L.steps-2,Math.floor((ln-L.depth)/P.tread));
-    return L.floor-(j+1)*P.riser;
+    return L.floor-(j+1)*L.riser;
   }
   return undefined;
 }

@@ -2,7 +2,7 @@
 // building, modular classrooms and President's House. The rings stay in the
 // shared map coordinate system, including the narrow modular connections.
 import {sillClears,triangles} from './landscape-kit.js';
-import {modularBands} from './modulars-entry-site.js';
+import {modularBands,modularEntryPlan} from './modulars-entry-site.js';
 import {presidentFloor,presidentPortico,presidentPorticoSteps} from './presidents-portico-site.js';
 
 function facade(a,b,ground,batch) {
@@ -251,11 +251,18 @@ function modulars(building,ground,{trim,roofs}) {
       const door=4.6,d=floor+.02;
       w.rect(door-.55,door+.55,d,d+2.15,'#58626b',.04);w.rect(door-.36,door+.36,d+1.05,d+1.95,'#76868a',.06);
       w.slab(door-1.1,door+1.1,0,1.3,floor-.01,'#9a7f66');
-      const steps=Math.max(1,Math.min(4,Math.round((floor-w.sill(door,1.8))/.18)));
+      // The walker's plan sets the steps and their rise, so the drawn treads are the ones stood on.
+      const {steps,riser}=modularEntryPlan(ground).landing;
       for(let j=0;j<steps-1;j++){
-        w.slab(door-.8,door+.8,1.3+j*.28,1.3+(j+1)*.28,floor-(j+1)*.18,'#8e8a82');
-        w.rect(door-.8,door+.8,floor-(j+2)*.18,floor-(j+1)*.18,'#77736c',1.3+(j+1)*.28);
+        w.slab(door-.8,door+.8,1.3+j*.28,1.3+(j+1)*.28,floor-(j+1)*riser,'#8e8a82');
+        w.rect(door-.8,door+.8,floor-(j+2)*riser,floor-(j+1)*riser,'#77736c',1.3+(j+1)*.28);
       }
+      // Skirts close the landing and the stair's sides down to the path, now that a walker stands on them.
+      const skirt=(s0,n0,y0,s1,n1,y1)=>trim.quad(w.point(s0,Math.min(y0,w.sill(s0,n0))-.05,n0),w.point(s1,Math.min(y1,w.sill(s1,n1))-.05,n1),w.point(s1,y1,n1),w.point(s0,y0,n0),'#6e6a63');
+      const run=1.3+(steps-1)*.28,foot=floor-(steps-1)*riser;
+      skirt(door-1.1,.04,floor,door-1.1,1.3,floor);skirt(door+1.1,1.3,floor,door+1.1,.04,floor);
+      skirt(door-1.1,1.3,floor,door-.8,1.3,floor);skirt(door+.8,1.3,floor,door+1.1,1.3,floor);
+      if(steps>1){skirt(door-.8,1.3,floor,door-.8,run,foot);skirt(door+.8,run,foot,door+.8,1.3,floor);}
     }
     if(east==='entry') {
       const door=l*.62;
@@ -286,12 +293,18 @@ function modulars(building,ground,{trim,roofs}) {
         for(let x=from;x<=to+.01;x+=.24)w.rect(x-.027,x+.027,floor+.14,floor+.89,'#806954',n);
       }
       // The risers (four in the photograph) run straight out toward the path.
-      const steps=Math.max(1,Math.min(4,Math.round((floor-w.sill(door,n+.6))/.18)));
+      const {steps,riser}=modularEntryPlan(ground);
       for(let j=0;j<steps-1;j++) {
-        w.slab(door-.95,door+.95,n+j*.28,n+(j+1)*.28,floor-(j+1)*.18,'#8e8a82');
-        w.rect(door-.95,door+.95,floor-(j+2)*.18,floor-(j+1)*.18,'#77736c',n+(j+1)*.28);
+        w.slab(door-.95,door+.95,n+j*.28,n+(j+1)*.28,floor-(j+1)*riser,'#8e8a82');
+        w.rect(door-.95,door+.95,floor-(j+2)*riser,floor-(j+1)*riser,'#77736c',n+(j+1)*.28);
       }
-      if(steps>1)for(const x of [door-1.0,door+1.0])trim.quad(w.point(x,floor+.9,n),w.point(x,floor+.9-(steps-1)*.18,n+(steps-1)*.28),w.point(x,floor+.96-(steps-1)*.18,n+(steps-1)*.28),w.point(x,floor+.96,n),'#e8e8e2');
+      // Stringers close the stair's sides down to the path, and skirts the deck's south end and the strip of
+      // its north end beyond the ramp.
+      {const run=n+(steps-1)*.28,foot=floor-(steps-1)*riser;
+        const skirt=(s0,n0,y0,s1,n1,y1)=>trim.quad(w.point(s0,Math.min(y0,w.sill(s0,n0))-.05,n0),w.point(s1,Math.min(y1,w.sill(s1,n1))-.05,n1),w.point(s1,y1,n1),w.point(s0,y0,n0),'#6e6a63');
+        if(steps>1){skirt(door-.95,n,floor,door-.95,run,foot);skirt(door+.95,run,foot,door+.95,n,floor);}
+        skirt(right,n,floor,right,.04,floor);skirt(left,rw,floor,left,n,floor);}
+      if(steps>1)for(const x of [door-1.0,door+1.0])trim.quad(w.point(x,floor+.9,n),w.point(x,floor+.9-(steps-1)*riser,n+(steps-1)*.28),w.point(x,floor+.96-(steps-1)*riser,n+(steps-1)*.28),w.point(x,floor+.96,n),'#e8e8e2');
     }
   }
   // A rooftop unit on the second block, over its south face near the east end.
