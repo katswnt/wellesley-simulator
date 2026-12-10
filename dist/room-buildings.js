@@ -57,7 +57,7 @@ const societyHouses = [
 ];
 
 const additionalSources = {
-  'nehoiden-golf-house': 'https://nehoidengolf.com/nehoidengolf?qt-course_tour=5',
+  'nehoiden-golf-house': 'https://www.nehoidengolf.com/golf#coursetour',
   'tower-court': 'https://theswellesleyreport.com/artsentertainment/wellesley-outdoor-art-gallery/',
   'nehoiden-house': 'https://www.wellesley.edu/about-us/offices-departments/investment-office',
   'tau-zeta-epsilon': 'https://www.historicnewengland.org/explore/collections-access/gusn/303318',

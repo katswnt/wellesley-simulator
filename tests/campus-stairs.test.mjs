@@ -56,8 +56,8 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,ground);
-  // The Children’s Center adds an estimated six-step porch flight.
-  assert.ok(batch.pos.length/9<4350 && batch.pos.every(Number.isFinite));
+  // The Children’s Center adds an estimated six-step porch flight; the Founders terrace wall 26 triangles.
+  assert.ok(batch.pos.length/9<4375 && batch.pos.every(Number.isFinite));
 });
 
 test('Founders Terrace main flight follows the 2021 ground profile and reaches the second-floor approach',()=>{
@@ -234,4 +234,34 @@ test('Children’s Center pavement reaches the full stair width and the player c
       assert.equal(stairBarrier(ground,x,z,top+.01),false);
     }
   }
+});
+
+test('the Founders terrace wall stands about 1.3 m over the bank by the stair head and stops a walker',async()=>{
+  const {foundersTerraceWall,onFoundersTerraceWall}=await import('../dist/campus-stairs.js');
+  const {buildTerrain}=await import('../dist/terrain.js');
+  const {campusCollision}=await import('../dist/world.js');
+  const scene=new T.Scene(),land=buildTerrain(scene,geo).groundHeight,{hAt,canTraverse}=campusCollision(land);
+  const [[ax,az],[bx,bz]]=foundersTerraceWall.line,length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
+  const beside=(s,v)=>[ax+ux*s-uz*v,az+uz*s+ux*v];
+  // By the stair the bank meets the wall about 1.3 m under its top; the top is about 1 m over the stair head.
+  for(const s of [.3,1.2]){
+    const rise=foundersTerraceWall.top-land(...beside(s,.6));
+    assert.ok(rise>.95&&rise<1.6,`wall stands ${rise.toFixed(2)} m over the bank at ${s} m`);
+  }
+  assert.ok(Math.abs(foundersTerraceWall.top-1-surface(...at(foundersTerraceStair,14)))<.15);
+  // Westward the bank and the walk behind rise toward the top; the wall never sinks under either.
+  for(let s=0;s<=length;s+=.5){
+    assert.ok(foundersTerraceWall.top>land(...beside(s,.6))+.1,`bank under the top at ${s} m`);
+    assert.ok(foundersTerraceWall.top>surface(...beside(s,-.6))-.05,`walk side under the top at ${s} m`);
+  }
+  for(const s of [1,3.5,6]){
+    const [x,z]=beside(s,0),front=beside(s,.8),back=beside(s,-.8);
+    assert.ok(onFoundersTerraceWall(x,z));
+    assert.equal(canTraverse(x,z,hAt(...front)),false,`wall stops a walker from the bank at ${s} m`);
+    assert.equal(canTraverse(x,z,hAt(...back)),false,`wall stops a walker from the terrace at ${s} m`);
+    assert.ok(canTraverse(...front,hAt(...front)),`bank open in front of the wall at ${s} m`);
+  }
+  // The second bluestone walk beside it stays open.
+  const walk=foundersTerraceWalks[1];
+  for(const s of [1,6,11])assert.ok(canTraverse(...at(walk,s,-1.1),surface(...at(walk,s,-1.1))),`walk open at ${s} m`);
 });

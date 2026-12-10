@@ -1,6 +1,7 @@
 // Find a public path viewpoint for each directory destination. These are
 // simulator camera positions; the guide records the evidence for each facade.
 import {writeFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {buildings} from '../dist/room-directory.js';
 import {geo} from '../dist/map-data.js';
 import {exteriorViews} from '../dist/exterior-views.js';
@@ -93,16 +94,24 @@ const stations={
   'munger-hall':[-39.5,-250.2,-46.7,-273.5,-.12],
   'dower-orchard':[328,246,372,224,-.07], 'homestead-instead':[418,346,440,340,-.13],
   'zeta-alpha':[-54,292,-59.865,279.71,-.14], 'presidents-house':[191.6,532,222.5,528,-.14],
-  'services-building':[-667,-211,-696,-232,-.05], 'science-modulars':[427,-31,412,-29,-.03]
+  'services-building':[-667,-211,-696,-232,-.05], 'science-modulars':[427,-31,412,-29,-.03],
+  // From the Quad lawn by Shafer, facing Pomeroy's south front. The path search
+  // picks a station against Cazenove's wall that looks along the front instead.
+  'pomeroy-hall':[-163.7,-219.8,-146.82,-267.05,-.05]
 };
 function streetView(b){
   const v=exteriorViews[featured[b.id]];
   return v?[...v.arrival,...v.target,v.pitch]:stations[b.id]??getView(b);
 }
-const entries=buildings.map(b=>[b.id,streetView(b)]).sort(([a],[b])=>a.localeCompare(b));
-const output='// Generated from the mapped paths by tools/build-exterior-lookouts.mjs.\nexport const exteriorLookouts={\n'+entries.map(([id,row])=>'  '+JSON.stringify(id)+':'+JSON.stringify(row)).join(',\n')+'\n};\n';
 // Stepping back on the same south approach keeps all three domes on a
 // portrait screen. The reference photo station above suits a wider viewport.
 const portrait={'whitin-observatory':[235.8,-154.6,239,-193,-.12]};
-writeFileSync(new URL('../dist/exterior-lookouts.js',import.meta.url),output+
-  'export const portraitLookouts='+JSON.stringify(portrait)+';\n');
+// The text of dist/exterior-lookouts.js; tests/exterior-lookouts.test.mjs
+// checks the file still matches it.
+export function lookoutsSource(){
+  const entries=buildings.map(b=>[b.id,streetView(b)]).sort(([a],[b])=>a.localeCompare(b));
+  return '// Generated from the mapped paths by tools/build-exterior-lookouts.mjs.\nexport const exteriorLookouts={\n'+entries.map(([id,row])=>'  '+JSON.stringify(id)+':'+JSON.stringify(row)).join(',\n')+'\n};\n'+
+    'export const portraitLookouts='+JSON.stringify(portrait)+';\n';
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)
+  writeFileSync(new URL('../dist/exterior-lookouts.js',import.meta.url),lookoutsSource());

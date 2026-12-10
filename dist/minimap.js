@@ -9,7 +9,7 @@ import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
 import {cheeverPorchColumns} from './cheever-porch-site.js';
 import {presidentPorticoColumns} from './presidents-portico-site.js';
 import {tzeShedBlock} from './tze-shed-site.js';
-import {wabanColumnBlocks} from './waban-site.js';
+import {wabanPorchBlocks} from './waban-site.js';
 import {westLodgeBayBlock} from './west-lodge-site.js';
 import {davisServiceMap} from './davis-service-landing-site.js';
 import {harambeePavingPlan} from './harambee-entry-site.js';
@@ -55,7 +55,7 @@ function drawCampus(geo) {
   if(geo.paths.length)createBotanicMap(geo).draw(g);
   area([...butlerDocks,...butlerApproaches],'#c1b69b','#837b67');
   area([pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving,...stoneDavisEntryPavingPolys].map(poly=>({poly})),'#d4d1be');
-  area(geo.buildings.map(currentBuildingFootprint).concat(plantYardParts,pendletonBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanColumnBlocks),'#a09178','#7c786a');
+  area(geo.buildings.map(currentBuildingFootprint).concat(plantYardParts,pendletonBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks),'#a09178','#7c786a');
   area(harambeePavingPlan.map(poly=>({poly})),'#d4d1be');
   area(davisServiceMap.map(poly=>({poly})),'#d4d1be');
   area([{poly:longfellowBasinOutline}],'#81a9ad','#686c62');

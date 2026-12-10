@@ -7,7 +7,7 @@ import {lowestGround,seatedSill} from './landscape-kit.js';
 import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {addCottageRoof,addKaoExterior,cottageWall} from './kao-center-exterior.js';
 import {weaverEntry} from './weaver-entry-site.js';
-import {createSlaterEntry,slaterEntry,slaterColumns} from './slater-entry-site.js';
+import {createSlaterEntry,slaterEntry,slaterColumns,slaterRails} from './slater-entry-site.js';
 import {createSimpsonPorch,simpsonPorch,simpsonStairBands,simpsonStairFoot,simpsonWalkRows} from './simpson-porch-site.js';
 
 const weaverWall='#b4c1b1';
@@ -102,7 +102,7 @@ function slater(f,i,y,top,entry){
   if(!front){
     const n=Math.floor(f.len/3.9);for(let j=0;j<n;j++)sash(f,(j+.5)*f.len/n,y+1.03,1.12,2.57,.08,cream,3,5);return;
   }
-  const {center:x,porchHalfWidth,pathHalfWidth,landingBack,landingFront,railBack,railFront,railOffset,doorDepth}=slaterEntry;
+  const {center:x,deckNorth,stairSouth,deckSouth,deckFront,walkFront,foot,pathHalfWidth,landingBack,board,doorDepth}=slaterEntry;
   const {floor,treads,approach:walk,railTop}=entry,w=5.75,header=floor+5.25;
   const porchWhite='#e9e7de',moulding='#d8d6cc';
   // Two Palladian windows: a tall round-headed light whose arch reaches
@@ -153,34 +153,56 @@ function slater(f,i,y,top,entry){
     f.box(a[0]-.014,a[0]+.014,lampBottom,lampTop,a[2]-.014,a[2]+.014,metal);
   }
   f.box(x-.133,x+.133,lampBottom-.03,lampBottom+.018,lampDepth-.133,lampDepth+.133,metal);
-  const left=x-porchHalfWidth,right=x+porchHalfWidth;
-  const footing=Math.min(f.ground(left,slaterEntry.foot),f.ground(right,slaterEntry.foot))-.12;
-  f.box(left,right,footing,floor,landingBack,landingFront,'#dbd9ca');
-  for(const {back,front,top} of treads)f.box(left,right,footing,top,back,front,'#dbd9ca');
+  // The timber deck: white skirting boards down to the lawn under grey
+  // decking laid along the front, one board to each 0.14 m.
+  const skirt='#e2e2dc',decking=['#9c9d99','#a6a7a3'],riser='#e8e8e2';
+  const footing=(l,r,n,m)=>Math.min(...[l,r].flatMap(s=>[n,m].map(d=>f.ground(s,d))))-.12;
+  function deck(l,r,n,m){
+    f.box(l,r,footing(l,r,n,m),floor-.03,n,m,skirt);
+    for(let d=n,k=0;d<m-.001;d+=board,k++){
+      const e=Math.min(m,d+board);
+      f.box(l,r,floor-.03,floor,d,e,decking[k%2]);
+    }
+  }
+  deck(deckNorth,stairSouth,landingBack,deckFront);
+  deck(stairSouth,deckSouth,landingBack,walkFront);
+  // Four white risers with grey treads, each tread two boards.
+  for(const {back,front,top} of treads){
+    f.box(deckNorth,stairSouth,footing(deckNorth,stairSouth,back,foot),top-.03,back,front,riser);
+    f.box(deckNorth,stairSouth,top-.03,top,back,(back+front)/2,decking[0]);
+    f.box(deckNorth,stairSouth,top-.03,top,(back+front)/2,front,decking[1]);
+  }
 
-  // The pavement flattens at the bottom riser and resumes its existing incline.
+  // The brick patio flattens at the bottom riser and resumes the lawn's incline.
   const pathLeft=x-pathHalfWidth,pathRight=x+pathHalfWidth;
   for(let j=1;j<walk.length;j++){
     const a=walk[j-1],b=walk[j];
     const nearLeft=[pathLeft,a.left,a.d],farLeft=[pathLeft,b.left,b.d];
     const farRight=[pathRight,b.right,b.d],nearRight=[pathRight,a.right,a.d];
-    f.quad([nearLeft,farLeft,farRight,nearRight],'#b7b5a8');
+    f.quad([nearLeft,farLeft,farRight,nearRight],'#9b6253');
     for(const [p,q] of [[nearLeft,farLeft],[farRight,nearRight]]){
       const bottom=([s,,d])=>[s,f.ground(s,d)-.015,d];
-      f.quad([p,bottom(p),bottom(q),q],'#9f9b89');
+      f.quad([p,bottom(p),bottom(q),q],'#7f5046');
     }
   }
-  for(const k of [-1,1]){
-    const s=x+k*railOffset,rail='#505b54';
-    const stations=[railBack,1.30,landingFront,2.68,railFront];
-    for(const d of stations){
-      const base=d<landingFront?floor:treads.find(step=>d<step.front).top;
-      f.box(s-.024,s+.024,base,railTop(d),d-.024,d+.024,rail);
-    }
-    for(const [a,b] of [[railBack,landingFront],[landingFront,railFront]]){
+  // The patio's near edge where no riser stands over it.
+  for(const [l,r] of [[pathLeft,deckNorth],[stairSouth,pathRight]]){
+    const near=walk[0];
+    const at=s=>near.left+(near.right-near.left)*(s-pathLeft)/(pathRight-pathLeft);
+    f.quad([[l,f.ground(l,foot)-.015,foot],[r,f.ground(r,foot)-.015,foot],[r,at(r),foot],[l,at(l),foot]],'#7f5046');
+  }
+  // Black rails: square posts and a round-topped rail, level along the deck
+  // and sloping with the steps.
+  const black='#2a2c2b';
+  for(const {s,from,to,posts} of slaterRails){
+    const base=d=>d<deckFront?floor:treads.find(step=>d<step.front)?.top??entry.toe;
+    for(const d of posts)f.box(s-.024,s+.024,base(d),railTop(d),d-.024,d+.024,black);
+    for(const [a,b] of [[from,deckFront],[deckFront,to]]){
+      if(b<=a)continue;
       const lo=railTop(a),hi=railTop(b);
-      f.quad([[s-.026,lo,a],[s-.026,hi,b],[s+.026,hi,b],[s+.026,lo,a]],rail);
-      f.quad([[s+.026,lo-.045,a],[s+.026,hi-.045,b],[s+.026,hi,b],[s+.026,lo,a]],rail);
+      f.quad([[s-.026,lo,a],[s-.026,hi,b],[s+.026,hi,b],[s+.026,lo,a]],black);
+      f.quad([[s+.026,lo-.045,a],[s+.026,hi-.045,b],[s+.026,hi,b],[s+.026,lo,a]],black);
+      f.quad([[s-.026,lo,a],[s-.026,hi,b],[s-.026,hi-.045,b],[s-.026,lo-.045,a]],black);
     }
   }
   for(const t of [1.0,11.9])shrub(f,t,.79,y-.06,.76,.56,Math.round(t*18));
@@ -317,6 +339,58 @@ function weaver(f,i,y,eTop){
     }
   }
   for(const t of [.075,f.len-.075])f.rect(t-.06,t+.06,y-.25,top-.08,.077,'#dddbcf');
+}
+
+// Height of a survey roof at a plan point: the highest triangle over it.
+function roofAt(survey,x,z){
+  const v=survey.v,t=survey.t;let best=-Infinity;
+  for(let i=0;i<t.length;i+=3){
+    const [a,b,c]=[t[i],t[i+1],t[i+2]].map(k=>[v[3*k]/10,v[3*k+1]/10,v[3*k+2]/10]);
+    const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(!d)continue;
+    const l1=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,l2=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,l3=1-l1-l2;
+    if(l1>=-1e-6&&l2>=-1e-6&&l3>=-1e-6)best=Math.max(best,l1*a[1]+l2*b[1]+l3*c[1]);
+  }
+  return best;
+}
+// Weaver's main block ends to the west in a gable standing over the lower
+// west ell's roof; the survey steps from about 50.7 m to 54.8 m there, and
+// the roof drew it as one slope. No street photograph reaches it. Google
+// Earth's 2022 3D mesh, looking east and pinned by reading the status bar's
+// position for points hovered on it, puts the gable wall at x ≈ 256.7 from
+// z ≈ 285 to 295, with a pair of attic windows near 53 m under the peak,
+// two small shed dormers on the north slope at x ≈ 259.2 and 262.5, faces
+// at z ≈ 287.3, and a chimney on the south slope at (261.9, 293.3) rising
+// to about 56 m.
+export const weaverWestGable={x:256.5,from:285.5,to:296.0,dormers:[259.2,262.5],dormerFace:287.3,chimney:[261.9,293.3]};
+function weaverGable(trim,roof,hAt){
+  const {x,from,to,dormers,dormerFace,chimney}=weaverWestGable;
+  // One clean gable: its two eaves and its peak are the survey's roof just
+  // east of the wall; its foot is tucked under the ell's roof.
+  const wall=makeFace([x,to],[x,from],1,trim,hAt),len=to-from,ridge=[];
+  for(let t=0;t<=len+1e-6;t+=.25)ridge.push([t,roofAt(roof,x+1.1,to-t)]);
+  const [peakT,peak]=ridge.reduce((m,r)=>r[1]>m[1]?r:m);
+  const eaveS=ridge[0][1],eaveN=ridge.at(-1)[1];
+  const foot=Math.min(...ridge.map(([t])=>roofAt(roof,x-.7,to-t)))-.3;
+  wall.quad([[0,foot,0],[len,foot,0],[len,eaveN,0],[0,eaveS,0]],weaverWall);
+  wall.tri([0,eaveS,0],[len,eaveN,0],[peakT,peak,0],weaverWall);
+  for(const [t,y] of [[0,eaveS],[len,eaveN]])wall.bar([t,y],[peakT,peak],.16,.06,warmWhite);
+  for(const k of [-.42,.42])sash(wall,peakT+k,52.55,.62,.9,.04,cream,1,2);
+  for(const cx of dormers){
+    const face=makeFace([cx+.85,dormerFace],[cx-.85,dormerFace],-1,trim,hAt);
+    const lo=roofAt(roof,cx,dormerFace+.1)-.1,hi=lo+1.15,back=-2.9;
+    face.box(0,1.7,lo,hi,back,0,weaverWall);
+    sash(face,.85,lo+.3,.8,.7,.03,cream,2,2);
+    // The shed roof is drawn with the trim so the roof batch stays the survey's
+    // mesh; courses of slate and a shadow line under each give it the roof's look.
+    const at=u=>[hi+.08+.37*u,.12+(back-.12)*u],courses=7;
+    for(let k=0;k<courses;k++){
+      const [y0,d0]=at(k/courses),[y1,d1]=at((k+1)/courses),[ys,ds]=at((k+.18)/courses);
+      face.quad([[-.1,y0,d0],[1.8,y0,d0],[1.8,ys,ds],[-.1,ys,ds]],'#5e605c');
+      face.quad([[-.1,ys,ds],[1.8,ys,ds],[1.8,y1,d1],[-.1,y1,d1]],k%2?'#6f716d':'#777975');
+    }
+  }
+  const [cx,cz]=chimney,c=makeFace([cx-.35,cz],[cx+.35,cz],1,trim,hAt),stack=roofAt(roof,cx,cz)-.4;
+  c.box(0,.7,stack,56.3,-.7,0,'#8e6651');c.box(-.06,.76,56.3,56.42,-.76,.06,'#7a5a49');
 }
 
 function simpsonSteps(f,entry,{base,rise,rows,railTop}){
@@ -467,6 +541,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
       const eTop=[f.top(.01),f.top(f.len-.01)];
       if(style==='slater')slater(f,i,y,eTop,slaterFront);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop,simpsonEntry);
     });
+    if(style==='weaver')weaverGable(trim,roof,hAt);
     return true;
   };
 }

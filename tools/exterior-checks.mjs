@@ -11,6 +11,7 @@ import {cleanSurveys} from '../dist/survey-clean.js';
 import {campusCollision} from '../dist/world.js';
 import {buildCampus} from '../dist/campus-buildings.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {walkingClearance} from '../dist/walk-geometry.js';
 import {buildings,entrancePortals} from '../dist/room-directory.js';
 import {academicExteriorReview} from './academic-exterior-review.mjs';
 import {residenceExteriorReview} from './residence-exterior-review.mjs';
@@ -148,7 +149,17 @@ function collisionRays(i,rules,tris){
       let reach=0;
       while(reach<limits.standoff&&!blocked(x+nx*(reach+.25),z+nz*(reach+.25)))reach+=.25;
       if(reach<1){out.enclosed++;continue;}
-      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,wall=tris.cast(x+nx*reach,y,z+nz*reach,-nx,-nz,reach+2);
+      // A walk cut short by something solid ends where the walker's body can
+      // stand, its clearance short of that thing, not against it: trim thinner
+      // than the clearance on a wall behind is then never mistaken for a wall
+      // in front of the outline.
+      if(reach<limits.standoff)reach-=walkingClearance;
+      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,cast=side=>tris.cast(x+nx*reach+nz*side*walkingClearance,y,z+nz*reach-nx*side*walkingClearance,-nx,-nz,reach+2);
+      let wall=cast(0);
+      // The walker is as wide as its clearance. When nothing stands on the centre
+      // line where the walk stops, a post or rail thinner than the walker, drawn
+      // within the gap at either side of its body, is what stopped it.
+      if(!wall||reach-wall.distance<-limits.gap)wall=[-1,1].map(cast).find(w=>w&&Math.abs(reach-w.distance)<=limits.gap)||wall;
       const lead=wall?reach-wall.distance:-2;
       out.rays++;
       if(lead<-limits.gap){out.invisible++;out.worstInvisible=Math.max(out.worstInvisible,-lead);}

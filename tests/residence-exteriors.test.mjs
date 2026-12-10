@@ -5,6 +5,7 @@ import {Batch} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {createCampusHouseExteriors} from '../dist/campus-house-exteriors.js';
 import {createResidenceExteriors} from '../dist/residence-exteriors.js';
+import {homesteadRoofSurvey} from '../dist/homestead-roof.js';
 import {mungerCourtHeight,mungerCourtBarrier} from '../dist/munger-court.js';
 import {dowerPorch,dowerPorchPoint,dowerPorchHeight,dowerPorchBarrier,dowerPorchBase} from '../dist/dower-porch-site.js';
 import {campusCollision} from '../dist/world.js';
@@ -26,7 +27,8 @@ test('the residential refinements preserve the survey roofs and finite original 
   let roofs=0;
   for(const i of [50,52,66,68,70,72,81,215,229]){
     const b=geo.buildings[i];assert.equal(build(b),true);
-    roofs+=b.roofSurvey.t.length/3;
+    // Homestead draws its own roof (homestead-roof.js); every other house draws its survey.
+    roofs+=(i===68?homesteadRoofSurvey(b.roofSurvey,b.poly):b.roofSurvey).t.length/3;
   }
   assert.equal(build(geo.buildings[51]),false);
   assert.equal(parts.roofs.pos.length/9,roofs);

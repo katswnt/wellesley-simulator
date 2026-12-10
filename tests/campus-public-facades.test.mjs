@@ -114,12 +114,13 @@ test('public architectural studies render each roof’s measured or photograph-g
   // The photo-backed Child Study stair and door add geometry to the prior
   // 18,795-triangle 2 m baseline for these merged studies, as do Schneider's
   // two-storey south block, its chimney gable and the extra gable on its west wall, and Fiske's
-  // mansard face over its north projection, and from the 2022 Earth mesh the Distribution Center's west door
-  // and dock and Child Study's south porch, and from the 2014 mesh and the 2021 survey the Davis garage's glazed stair
-  // tower and the College Club annex's skylights, and from the 2022 mesh Fiske's middle-range mansard and dormers
-  // behind its entry projection, and Schneider's three east cross-gables with their arched windows, its broad south gable
-  // and white porch.
-  assert.ok(totalTriangles<20000,'all 16 studies fit within the merged scenery batches');
+  // mansard face over its north projection. The Golf House's fieldstone (one quad a
+  // stone, about 880 triangles) and the posts on its north-east end add about 1,100. From the 2022 Earth mesh come the
+  // Distribution Center's west door and dock and Child Study's south porch; from the 2014 mesh and the 2021 survey the
+  // Davis garage's glazed stair tower and the College Club annex's skylights; from the 2022 mesh Fiske's middle-range
+  // mansard and dormers behind its entry projection, and Schneider's three east cross-gables with their arched windows,
+  // its broad south gable and white porch.
+  assert.ok(totalTriangles<21200,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{

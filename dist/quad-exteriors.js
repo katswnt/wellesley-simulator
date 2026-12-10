@@ -12,6 +12,9 @@ import {beebeRoadRoof,beebeSash,beebeTurret,beebeWing} from './beebe-pavilion.js
 import {arcade,arcadeBackingDepth,arcadeCeiling,arcadeColumnRadius,arcadeSupports,arcadeGate,arcadeLevel,arcadePierDepth,arcadePoint,arcadeRear,arcadeWallSpans,cant,flat,outer,pavilions,plan,pomeroyWingEntrance,quadOutline} from './quad-plan.js';
 
 const sand='#d3c4a6',sill='#e0d4b9',slate='#818a8b',copper='#85a79b',shadow='#686b5d';
+// Shafer's east wing face over the service court: the green door's sill and the basement lights' sills.
+// yard-walls.js holds the loading platform's deck (shaferDock.top) one door step under the door sill.
+export const shaferDoorSill=46.6,shaferBasementSill=47.6;
 export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors},scene=null){
   const model=pavilions[building.name],survey=building.roofSurvey;
   if(!model||!survey)return false;
@@ -306,6 +309,20 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       f.rect(trim,-.04,l+.04,stackTop-.22,stackTop-.06,'#9a8170',.05);
     }
   }
+  if(shafer){
+    // Google Earth's 3D mesh (June 2022) shows two more stacks on Shafer's
+    // pavilion: one at the middle of the east wall and a taller one on the
+    // north wall about 2.6 m west of the north-east turret.
+    for(const [cx,cz,hx,hz,top] of [[-133.93,-205.4,.42,.55,68.9],[-136.5,-210.35,.55,.42,69.4]]){
+      const corners=[[cx-hx,cz-hz],[cx+hx,cz-hz],[cx+hx,cz+hz],[cx-hx,cz+hz]];
+      for(let i=0;i<4;i++){
+        const [f,l]=along(corners[i],corners[(i+1)%4]);
+        f.rect(bricks,0,l,deck-.5,top,brick);
+        f.rect(trim,-.04,l+.04,top-.22,top-.06,'#9a8170',.05);
+      }
+      trim.quad([cx-hx,top,cz-hz],[cx-hx,top,cz+hz],[cx+hx,top,cz+hz],[cx+hx,top,cz-hz],'#3b3230');
+    }
+  }
 
   const main=face(facadeX,0,0,1,front,0),gEnd=Math.max(...model.gables)+3.55,gStart=Math.min(...model.gables)-3.55;
   const first=Math.min(z0,north?gStart:Math.min(gStart,model.door-2)),last=north?Math.max(z1,gEnd):end;
@@ -428,8 +445,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
   // with pairs on every storey; arched basement lights, a narrow light, a
   // double door at the loading dock and wide two-light windows below them.
   // Stations are the campus z of each opening; the outline runs north to south.
+  // The same panorama, turned to the loading platform, puts the basement lights' sills about 2.3 m over
+  // the court (45.3 m at the door, yard-walls.js shaferLevel) and the green door's sill about 1.0 m under
+  // them, level with the bollard's top plus the door step: about 1.3 m over the court.
   function shaferEast(f,l){
-    const level=k=>grade+.65+k*floorStep,at=z=>z+247.6,low=level(-1)+.1;
+    const level=k=>grade+.65+k*floorStep,at=z=>z+247.6,low=shaferBasementSill;
     f.rect(trim,0,l,grade+3.11,grade+3.23,sand,.10);
     const bay=at(-214.1);
     for(const k of [1,2])f.sash(bay,level(k),.95,1.65,.09);
@@ -446,12 +466,13 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     for(const [z,w] of [[-213.4,.8],[-215.0,.8],[-217.6,.85],[-223.7,1.4],[-227.2,.85],[-229.1,.8],[-232.8,1.4],[-235.9,1.4]]){
       const t=at(z),[u,,v]=f.at(t,0);
       if(!sillClears(hAt,f.at(t-w/2,low),f.at(t+w/2,low)))continue;
-      f.sash(t,low,w,1.35,.09);
-      if(w>1)f.rect(trim,t-.04,t+.04,low,low+1.35,sill,.13);
-      f.rect(bricks,t-w/2-.12,t+w/2+.12,low+1.43,low+1.68,'#7f4f43',.05);
+      // Under the ground-floor sills (level 0), so the lights are a little shorter than before.
+      f.sash(t,low,w,1.3,.09);
+      if(w>1)f.rect(trim,t-.04,t+.04,low,low+1.3,sill,.13);
+      f.rect(bricks,t-w/2-.12,t+w/2+.12,low+1.38,low+1.63,'#7f4f43',.05);
     }
     f.sash(at(-219.2),low+.35,.42,.95,.09);
-    const door=at(-221.1),sillY=Math.max(low-.15,hAt(...f.at(door,0,1.2).filter((_,i)=>i!==1))+.05);
+    const door=at(-221.1),sillY=shaferDoorSill;
     f.rect(trim,door-.86,door+.86,sillY,sillY+2.5,sand,.07);
     f.rect(trim,door-.75,door+.75,sillY,sillY+2.3,'#2e6a47',.11);
     f.rect(trim,door-.02,door+.02,sillY,sillY+2.3,'#24563a',.12);
@@ -473,6 +494,28 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     const ground=hAt(...f.at(13.6,0,1.2).filter((_,i)=>i!==1));
     f.rect(trim,13.6-.8,13.6+.8,ground+.05,ground+2.45,sand,.07);
     f.rect(trim,13.6-.68,13.6+.68,ground+.05,ground+2.3,'#2e6a47',.11);
+    // The black steel fire escape (service-court panorama, September 2012):
+    // a balcony along the middle storey, one flight down toward the east end,
+    // and two flights rising west past the top storey to a landing against
+    // the turret just above the flat roof.
+    const iron='#1f2221',P=(t,y,d)=>f.at(t,y,d);
+    const slab=(t0,y0,t1,y1,d0,d1)=>{
+      trim.quad(P(t0,y0,d0),P(t1,y1,d0),P(t1,y1,d1),P(t0,y0,d1),iron);
+      trim.quad(P(t0,y0,d1),P(t1,y1,d1),P(t1,y1,d0),P(t0,y0,d0),iron);
+    };
+    const rail=(t0,y0,t1,y1,lo,hi,d)=>trim.quad(P(t0,y0+lo,d),P(t1,y1+lo,d),P(t1,y1+hi,d),P(t0,y0+hi,d),iron);
+    const deckAt=(t0,t1,y)=>{
+      slab(t0,y,t1,y,.12,1.0);
+      for(const [lo,hi] of [[-.12,0],[.45,.5],[.93,1.0]])rail(t0,y,t1,y,lo,hi,1.0);
+      for(let t=t0;t<=t1+.01;t+=Math.max(.5,(t1-t0)/Math.ceil((t1-t0)/1.1)))f.rect(trim,t-.025,t+.025,y,y+1.0,iron,1.0);
+      for(const t of [t0,t1])for(const [lo,hi] of [[.45,.5],[.93,1.0]])trim.quad(P(t,y+lo,.12),P(t,y+lo,1.0),P(t,y+hi,1.0),P(t,y+hi,.12),iron);
+    };
+    const flight=(t0,y0,t1,y1)=>{slab(t0,y0,t1,y1,.2,.92);rail(t0,y0,t1,y1,-.2,0,.95);rail(t0,y0,t1,y1,.86,.92,.95);};
+    const mid=level(0)-.45,top=level(1)-.5,roof=55.1;
+    deckAt(9.6,14.6,mid);
+    flight(14.6,mid,16.3,47.7);deckAt(16.3,17.3,47.7);
+    flight(9.6,mid,7.2,top);deckAt(6.4,7.2,top);
+    flight(6.4,top,4.4,roof);deckAt(3.9,4.4,roof);
   }
   if(!north){
     // The College's 2017 Quad photographs of Beebe and Shafer: a third-storey
@@ -866,8 +909,10 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
     }
     dome(x,z,1.42,[[66.52,1],[67.05,1.12],[67.18,1.02],[69.99,.95],[70.18,1.09],[70.41,1.08],[71.36,.85],[72.08,.43],[72.58,.10],[73.03,0]],
       [copper,sand,['#597c70','#718e7e'],copper,'#9bb5a3',copper,'#92b1a2',copper,shadow],8);
+    // One louvre on each face of the drum: the dome's corners stand at odd
+    // eighths, so the faces are centred on whole ones, 1.25–1.33 m out.
     for(let i=0;i<8;i++){
-      const theta=(i+.5)*Math.PI/4,nx=Math.cos(theta),nz=Math.sin(theta),g=face(x+nx*1.34,z+nz*1.34,-nz,nx,nx,nz);
+      const theta=i*Math.PI/4,nx=Math.cos(theta),nz=Math.sin(theta),g=face(x+nx*1.345,z+nz*1.345,-nz,nx,nx,nz);
       g.rect(trim,-.38,.38,67.36,69.8,'#405348',.015);
       for(let h=67.55;h<69.85;h+=.37)g.rect(trim,-.39,.39,h,h+.075,copper,.04);
     }

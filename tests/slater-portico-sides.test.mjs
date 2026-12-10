@@ -8,14 +8,14 @@ import {campusCollision} from '../dist/world.js';
 import {createCampusHouseExteriors} from '../dist/campus-house-exteriors.js';
 import {createGame} from '../dist/game.js';
 import {createMapGame} from '../dist/walk-map.js';
-import {createSlaterEntry,slaterEntry,slaterPoint,slaterPaving,slaterColumns} from '../dist/slater-entry-site.js';
+import {createSlaterEntry,slaterEntry,slaterPoint,slaterPaving,slaterColumns,slaterRails} from '../dist/slater-entry-site.js';
 
 // The owner rode a bicycle through the edge of Slater's platform, saw the slab hang over the
 // lawn and the walk run under it. tests/slater-entry.test.mjs walks the middle of the rebuilt
-// stair. This comes at the portico from every side, on foot and on the bicycle, and looks at
+// stair. This comes at the timber deck from every side, on foot and on the bicycle, and looks at
 // every edge: the walker is on top of what is drawn or stopped by it, and no edge is open.
 const scene=new T.Scene(),ground=buildTerrain(scene,geo).groundHeight,walk=campusCollision(ground),porch=createSlaterEntry(ground);
-const {center,porchHalfWidth,pathHalfWidth,landingBack,landingFront,foot,approachEnd,railOffset}=slaterEntry;
+const {center,deckNorth,stairSouth,deckSouth,deckFront,walkFront,pathHalfWidth,landingBack,foot,approachEnd}=slaterEntry;
 const parts=Object.fromEntries(['bricks','trim','roofs'].map(key=>[key,new Batch()]));
 createCampusHouseExteriors(geo,ground,parts)(geo.buildings[63]);
 const drawn=new T.Scene();
@@ -43,8 +43,8 @@ test('nothing level is drawn over a spot a walker can stand on, and the walker s
   assert.ok(stood>1000,stood+' paved samples');
 });
 
-test('every edge of the landing, the steps and the walk is closed down to the lawn',()=>{
-  const left=center-porchHalfWidth,right=center+porchHalfWidth,walkLeft=center-pathHalfWidth,walkRight=center+pathHalfWidth;
+test('every edge of the deck, the steps and the patio is closed down to the lawn',()=>{
+  const walkLeft=center-pathHalfWidth,walkRight=center+pathHalfWidth;
   let raised=0;
   // Look level at each edge from 0.6 m outside, at the lawn, halfway up and just under the top.
   function edge(s0,d0,s1,d1,ns,nd,name){
@@ -59,13 +59,14 @@ test('every edge of the landing, the steps and the walk is closed down to the la
       }
     }
   }
-  edge(left,landingBack,left,foot,-1,0,'the north side of the landing');edge(right,landingBack,right,foot,1,0,'the south side of the landing');
-  edge(left,foot,walkLeft,foot,0,1,'the north end of the lowest riser');edge(walkRight,foot,right,foot,0,1,'the south end of the lowest riser');
-  edge(walkLeft,foot,walkLeft,approachEnd,-1,0,'the north edge of the walk');edge(walkRight,foot,walkRight,approachEnd,1,0,'the south edge of the walk');
+  edge(deckNorth,landingBack,deckNorth,foot,-1,0,'the north end of the deck and the steps');
+  edge(stairSouth,walkFront,stairSouth,foot,1,0,'the south end of the steps');
+  edge(stairSouth,walkFront,deckSouth,walkFront,0,1,'the front of the south walk');
+  edge(deckSouth,landingBack,deckSouth,walkFront,1,0,'the south end of the walk');
+  edge(walkLeft,foot,deckNorth,foot,0,-1,'the patio north of the lowest riser');edge(stairSouth,foot,walkRight,foot,0,-1,'the patio south of the lowest riser');
+  edge(walkLeft,foot,walkLeft,approachEnd,-1,0,'the north edge of the patio');edge(walkRight,foot,walkRight,approachEnd,1,0,'the south edge of the patio');
   assert.ok(raised>250,raised+' raised edge samples');
-  // The landing is a block on a footing under the lawn, and the walk meets the lowest riser at its toe.
-  const lowest=Math.min(...[left,right].flatMap(s=>[landingBack,landingFront,foot].map(d=>ground(...slaterPoint(s,d)))));
-  assert.ok(Math.min(ground(...slaterPoint(left,foot)),ground(...slaterPoint(right,foot)))-.12<lowest);
+  // The patio meets the lowest riser at its toe, and every riser is a step.
   assert.ok(Math.abs(walk.hAt(...slaterPoint(center,foot+.01))-porch.toe)<.01);
   assert.ok(porch.treads.at(-1).top-porch.toe>.15&&porch.treads.at(-1).top-porch.toe<.19);
 });
@@ -100,19 +101,19 @@ function browser(t){
   return new Element();
 }
 
-// Routes across the portico: [name, from, toward, what must happen].
-const north=center-porchHalfWidth-4,south=center+porchHalfWidth+4;
+// Routes across the deck: [name, from, toward, what must happen].
+const north=deckNorth-3,south=deckSouth+2;
 const routes=[
-  ['up the walk and the steps to the door',[center+.6,11.5],[center+.6,.5],'arrives'],
-  ['down from the door to the lawn',[center-.6,.6],[center-.6,11.5],'arrives'],
-  ['across the walk from the north lawn',[north,6.2],[south,6.2],'arrives'],
-  ['across the walk from the south lawn',[south,4.4],[north,4.4],'arrives'],
-  ['at the landing from the north lawn',[north,1.2],[south,1.2],'stopped'],
-  ['at the landing from the south lawn',[south,1.2],[north,1.2],'stopped'],
-  ['at the steps from the north lawn',[north,2.7],[south,2.7],'stopped'],
-  ['off the landing to the north',[center,1.1],[north,1.1],'stopped'],
-  ['off the landing to the south',[center,1.1],[south,1.1],'stopped'],
-  ['at the outer north column from the walk',[slaterColumns[2].s,6],[slaterColumns[2].s,.4],'stopped']
+  ['up the patio and the steps to the door',[center-1,9.3],[center-1,.5],'arrives'],
+  ['down from the door to the patio',[center-.6,.6],[center-.6,9.3],'arrives'],
+  ['along the south walk from the lawn to the door',[south,1.0],[center+.5,1.0],'arrives'],
+  ['across the patio from the north lawn',[center-pathHalfWidth-3,7.6],[center+pathHalfWidth+3,7.6],'arrives'],
+  ['across the patio from the south lawn',[center+pathHalfWidth+3,7.6],[center-pathHalfWidth-3,7.6],'arrives'],
+  ['at the deck from the north lawn',[north,1.2],[center,1.2],'stopped'],
+  ['at the steps from the north lawn',[north,4.0],[center,4.0],'stopped'],
+  ['off the deck to the north',[center,1.1],[north,1.1],'stopped'],
+  ['off the deck past the steps to the south',[center-.5,3.0],[stairSouth+3,3.0],'stopped'],
+  ['at the outer north column from the patio',[slaterColumns[2].s,6],[slaterColumns[2].s,.4],'stopped']
 ];
 for(const riding of [false,true])test(`${riding?'a bicycle':'a walker'} is on top of the portico or stopped by it from every side`,t=>{
   const game=createGame({scene,camera:new T.PerspectiveCamera(),renderer:{domElement:browser(t)},
@@ -139,8 +140,8 @@ for(const riding of [false,true])test(`${riding?'a bicycle':'a walker'} is on to
     assert.equal(arrived,outcome==='arrives',`${name}: ${arrived?'passed through':'did not arrive'}`);
     if(outcome==='arrives')assert.ok(onPaving>20,name+' crosses the paving');
   }
-  // Each rail is 2.99 m from the middle: a stopped walker is held outside it, never between the rails.
-  assert.ok(railOffset>2.9);
+  // The north rail closes the deck's end and the south handrail the steps' south end.
+  assert.deepEqual(slaterRails.map(r=>r.s),[deckNorth+.05,stairSouth-.05]);
 });
 
 test('the 2D map holds the same rails and columns',t=>{

@@ -24,7 +24,7 @@ import {openings} from './support/campus-openings.mjs';
 import {stoneDavisOriel,stoneDavisOrielPoint,stoneDavisOrielBlock} from '../dist/stone-davis-oriel-site.js';
 import {cheeverPorch,cheeverPorchPoint,cheeverPorchColumns} from '../dist/cheever-porch-site.js';
 import {presidentPortico,presidentPorticoPoint,presidentPorticoColumns} from '../dist/presidents-portico-site.js';
-import {wabanColumnBlocks,wabanColumns} from '../dist/waban-site.js';
+import {wabanPorchBlocks,wabanColumns} from '../dist/waban-site.js';
 import {tzePoint,tzeShed,tzeShedBlock} from '../dist/tze-shed-site.js';
 import {westLodgeBay,westLodgePoint,westLodgeBayBlock} from '../dist/west-lodge-site.js';
 import {davisServiceLanding,davisServicePoint,davisServiceMap} from '../dist/davis-service-landing-site.js';
@@ -91,7 +91,7 @@ test('the drawn Beebe road path reaches the quad and the wood landing without cr
   const {game,world,fills,render}=mapBrowser(t);
   const [x,z]=[-219.62,-180.24];
   for(const p of [[x,z],[-213.0,-176.98],[-199.6,-192.9],[-193.28,-211.05],beebeRoadPoint(0,.56)])assert.ok(world.canWalk(...p));
-  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(.80,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(-.2,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
   game.start({x,z,yaw:0});render();
   for(const ring of beebeRoadPathPlans)assert.ok(fills.some(f=>f.start?.every((value,i)=>value===ring[0][i])));
 });
@@ -394,7 +394,7 @@ test('the walking map separates seasonal ice, winter canopy and the current grou
 
 // The 2D map walker and the 3D walker read the same site modules for the Stone–Davis
 // oriel, the Cheever porch columns, the West Lodge bay, the Davis service landing,
-// the Waban porch columns, the President's House drive portico and the TZE shed.
+// the Waban porch columns and railing, the President's House drive portico and the TZE shed.
 // Around each, every point clear of an outline's edge must be open or shut in both.
 test('the map walker and the 3D walker agree around the oriel, porch columns, bay and service landing',t=>{
   const {world,game,fills,render}=mapBrowser(t);
@@ -406,7 +406,7 @@ test('the map walker and the 3D walker agree around the oriel, porch columns, ba
     [cheeverPorchPoint(cheeverPorch.center,cheeverPorch.front),cheeverPorchColumns.map(c=>c.poly)],
     [westLodgePoint(westLodgeBay.at,westLodgeBay.depth/2),[westLodgeBayBlock.poly]],
     [davisServicePoint(L.from,L.depth/2),[...davisServiceMap,...rails]],
-    [[(wabanColumns[0][0]+wabanColumns[3][0])/2,(wabanColumns[0][1]+wabanColumns[3][1])/2],wabanColumnBlocks.map(c=>c.poly)],
+    [[(wabanColumns[0][0]+wabanColumns[3][0])/2,(wabanColumns[0][1]+wabanColumns[3][1])/2],wabanPorchBlocks.map(c=>c.poly)],
     [presidentPorticoPoint(presidentPortico.center,presidentPortico.depth),presidentPorticoColumns.map(c=>c.poly)],
     [tzePoint(tzeShed.x1,tzeShed.z0),[tzeShedBlock.poly]]
   ];
