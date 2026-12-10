@@ -6,6 +6,7 @@ import {sampleGrid} from '../dist/swimming.js';
 import {campusCollision} from '../dist/world.js';
 import {createFacultyHouseExteriors} from '../dist/faculty-house-exteriors.js';
 import {cheeverPorch,cheeverPorchPoint,cheeverPorchBase} from '../dist/cheever-porch-site.js';
+import {cheeverWingEntry,cheeverWingPoint} from '../dist/cheever-rear-site.js';
 import {westLodgeBay,westLodgePoint} from '../dist/west-lodge-site.js';
 import {presidentFloor,presidentPortico,presidentPorticoPoint,presidentPorticoSteps} from '../dist/presidents-portico-site.js';
 import {addServicesAndHousing} from '../dist/services-and-housing-exteriors.js';
@@ -48,6 +49,22 @@ test('West Lodge north bay window projects 0.7 m and the walker keeps outside it
     if(Math.abs(t-at)<half+.01&&Math.abs(d-depth)<.01)front++;
   }
   assert.ok(front>=4,'the bay front is drawn at its full depth');
+});
+
+test('Cheever House wing entry stands 0.7 m proud in its corner, drawn and solid, with the lawn open before it',()=>{
+  const walk=campusCollision(ground),{from,to,depth}=cheeverWingEntry;
+  for(const t of [from+.2,(from+to)/2,to-.2])for(const d of [.15,depth-.1]){
+    const [x,z]=cheeverWingPoint(t,d);assert.equal(walk.solid(x,z,0,walk.hAt(x,z)),true,`open inside the entry at ${t}, ${d}`);
+  }
+  for(const t of [(from+to)/2,to+.9]){const [x,z]=cheeverWingPoint(t,depth+.9);assert.equal(walk.canTraverse(x,z,walk.hAt(x,z)),true);}
+  const trim=new Batch();
+  createFacultyHouseExteriors(geo,ground,{trim,stone:new Batch(),roofs:new Batch(),bricks:new Batch()})(geo.buildings[16]);
+  const [ax,az]=cheeverWingPoint(0,0),[bx,bz]=cheeverWingPoint(1,0),ux=bx-ax,uz=bz-az;let front=0;
+  for(let i=0;i<trim.pos.length;i+=3){
+    const dx=trim.pos[i]-ax,dz=trim.pos[i+2]-az,t=dx*ux+dz*uz,d=dx*uz-dz*ux;
+    if(t>from-.01&&t<to+.01&&Math.abs(d-depth)<.01)front++;
+  }
+  assert.ok(front>=4,'the entry front is drawn at its full depth');
 });
 
 // The deck and its steps were drawn on the lawn with no footing: the walker's

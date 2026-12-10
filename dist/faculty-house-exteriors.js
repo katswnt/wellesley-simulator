@@ -2,7 +2,7 @@
 // state address points. Photographic attribution lives in the public checklist.
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {cheeverPorch} from './cheever-porch-site.js';
-import {cheeverEastPorch,cheeverNorthPorch} from './cheever-rear-site.js';
+import {cheeverEastPorch,cheeverNorthPorch,cheeverWingEntry} from './cheever-rear-site.js';
 import {westLodgeBay} from './west-lodge-site.js';
 import {makeFace,sash,fanlight,column,gable,entranceDoor,shrub,cladding} from './campus-house-exteriors.js';
 import {sillClears} from './landscape-kit.js';
@@ -220,6 +220,11 @@ function cheeverWingEast(f,y,top,whitewash){
   const {upper,ground,dormers}=cheeverWingEastPlan;
   for(const t of upper)sash(f,t,y+3.82,1.0,1.43,.105,white,2,3);
   for(const t of ground)sash(f,t,y+.72,1.0,1.43,.105,white,2,3);
+  // The corner entry: a whitewashed box with one window and a flat roof.
+  const {from,to,depth,window:at,roof}=cheeverWingEntry;
+  f.box(from,to,y-.3,y+roof,0,depth,whitewash);
+  sash(f,at,y+.72,1.0,1.43,depth+.02,white,2,3);
+  f.box(from,to+.12,y+roof,y+roof+.16,0,depth+.12,'#5d6261');
   for(const t of dormers){
     const lo=top(t)+.15,hi=lo+1.2,face=-.6,back=-2.55,w=.74,peak=[t,hi+.66,-1.4];
     f.box(t-w,t+w,lo,hi,back,face,whitewash);
