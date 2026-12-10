@@ -494,7 +494,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="lake-house"></a>Footprint 50 (“Lake House” on the map). Drawn by `lake-house-entry`, `residence-exteriors`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 10.5 m. Surveyed roof up to 13.56 m, its rim at 8.86 m. Ground 38.55 to 44.43 m under the outline; the steepest wall (14.73 m) climbs 4.08 m.
-- **Modelled.** Walls top out at 8.96 m (8.76 to 10.5 m), over 100% of the outline. Eave: surveyed roof rim. 95 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 8.96 m (8.76 to 10.5 m), over 100% of the outline. Eave: surveyed roof rim. 93 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.13 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1913, makers Shepley, Rutan and Coolidge, style Colonial Revival (MHC inventory WEL.478 (“Lake House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.478)). storeys 3½ over a basement (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/lake-house` (notes only); no comparison sheet; 5 source links in the register.
