@@ -32,7 +32,9 @@ const alumnaeNorthwest={
 const foundersSouthEast={
   from:[17.5,80.1],to:[1.3,74.2],
   along:[-1,15.2],out:[-2.5,4.5],raise:true,
-  level:(s,o)=>Math.min(41.85+.14*Math.max(0,s-11.5),42.3)-1.2*Math.max(0,1.6-s)-.6*Math.max(0,o-.8)
+  // Held at 41.0 m for now: the quad pass reads the lowest oriel sills as possibly 41.1-41.4 m
+  // and the face line as possibly 2 m further north; the photographed grass waits on both.
+  level:(s,o)=>Math.min(41.0,Math.min(41.85+.14*Math.max(0,s-11.5),42.3)-1.2*Math.max(0,1.6-s))-.6*Math.max(0,o-.8)
 };
 
 export const gradedBanks=[alumnaeNorthwest,foundersSouthEast].map(bank=>{

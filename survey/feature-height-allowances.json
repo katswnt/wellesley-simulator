@@ -77,6 +77,6 @@
   "x": 9.4,
   "z": 77.6,
   "within": 1,
-  "reason": "Over the survey on purpose: the survey's eight nodes at the foot of Founders' south face east of the green-door flight (39.1-39.2 m) are void fill from the lower lawn, where the lidar has no returns against the wall. The July 2017 panorama from the head of the south stair shows grass to the oriel bays' stone base, just under their lowest sills (42.1 m); dist/graded-banks.js raises the foot to 41.85 m."
+  "reason": "Over the survey on purpose: the survey's eight nodes at the foot of Founders' south face east of the green-door flight (39.1-39.2 m) are void fill from the lower lawn, where the lidar has no returns against the wall. The July 2017 panorama from the head of the south stair shows grass to the oriel bays' stone base, just under their lowest sills (42.1 m); dist/graded-banks.js raises the foot, held at 41.0 m until the lowest sills and the face line are settled."
  }
 ]
