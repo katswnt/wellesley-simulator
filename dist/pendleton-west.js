@@ -23,6 +23,11 @@ function castConcrete(){
   return tex;
 }
 
+// The terrace face of Pendleton Hall's low west block (footprint edge from
+// -52.2,-93.1 to -68.9,-93.0) is drawn here, not by the generic window rows.
+export const pendletonTerraceWall={a:[-52.2,-93.1],b:[-68.9,-93.0],bays:[-59.7,-63.4,-67.0],
+  column:{x:-53.3,windows:[47.4,50.9]}};
+
 export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   const glass=new Batch(),cast=new Batch();
   const horizontal=(batch,x0,z0,x1,z1,y,c)=>batch.quad([x0,y,z0],[x0,y,z1],[x1,y,z1],[x1,y,z0],c);
@@ -151,13 +156,25 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   faceZ(facadeZ-.018,-72.97,-69.02,deck+.24,52.46,'#536567');
   for(const x of [-72.94,-71.63,-70.33,-69.05])faceZ(facadeZ-.065,x-.036,x+.036,deck+.24,52.52,metal);
   faceZ(facadeZ-.071,-72.97,-69.01,48.35,48.52,'#9b9c8e');
-  for(let x=-67.4;x< -52.6;x+=3.22)for(const y of [deck+.58,deck+4.54]){
-    const w=2.02;
-    faceZ(facadeZ-.022,x-w/2-.11,x+w/2+.11,y-.1,y+2.38,'#c0b7a2');
-    faceZ(facadeZ-.043,x-w/2,x+w/2,y,y+2.29,'#627477');
-    faceZ(facadeZ-.055,x-.032,x+.032,y,y+2.29,'#c3bba4');
-    faceZ(facadeZ-.055,x-w/2,x+w/2,y+1.72,y+1.765,'#a99f8c');
-  }
+  // Google Earth's 3D mesh from the north (heading 180, tilt 78, imagery June
+  // 2022), pinned with the status-bar probe, shows this face in two parts: under
+  // the planted roof's coping, three window groups in two rows (centres at
+  // x -59.7, -63.4 and -67.0); east of x -57.6, under the gable block, one column
+  // 1.1 m from the corner with a glazed door at the terrace and two windows above
+  // it, on its own levels. The places are good to about half a metre.
+  const studio=(x,w,y,h)=>{
+    if(!sillClears(ground,[x-w/2,y,facadeZ],[x+w/2,y,facadeZ]))return;
+    faceZ(facadeZ-.022,x-w/2-.11,x+w/2+.11,y-.1,y+h+.09,'#c0b7a2');
+    faceZ(facadeZ-.043,x-w/2,x+w/2,y,y+h,'#627477');
+    faceZ(facadeZ-.055,x-.032,x+.032,y,y+h,'#c3bba4');
+    faceZ(facadeZ-.055,x-w/2,x+w/2,y+h*.75,y+h*.75+.045,'#a99f8c');
+  };
+  for(const x of pendletonTerraceWall.bays)for(const y of [deck+.58,deck+4.54])studio(x,2.02,y,2.29);
+  const {column}=pendletonTerraceWall;
+  for(const y of column.windows)studio(column.x,1.3,y,1.75);
+  faceZ(facadeZ-.022,column.x-.6,column.x+.6,deck,deck+2.4,'#c0b7a2');
+  faceZ(facadeZ-.043,column.x-.5,column.x+.5,deck,deck+2.3,'#53666c');
+  faceZ(facadeZ-.055,column.x-.5,column.x+.5,deck+.95,deck+1.0,'#c3bba4');
 
   const height=(x,z)=>pendletonHeight(x,z,ground)??deck;
   const paving=['#c3c0b3','#c6c3b7','#c0bdb0','#c7c4b9'];

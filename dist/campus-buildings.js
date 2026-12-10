@@ -26,7 +26,7 @@ import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
 import {addHoughtonPeaceFlank,addHoughtonNaveSide,addHoughtonTransept,splitHoughtonSlate} from './houghton-flank.js';
 import {addHazardQuad} from './quad-exteriors.js';
-import {addPendletonWest} from './pendleton-west.js';
+import {addPendletonWest,pendletonTerraceWall} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
 import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
@@ -313,6 +313,8 @@ export function buildCampus(scene,geo,hAt) {
         const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<.2;
         if(index===48&&ring===facadePoly&&near(a,pendletonEastGable.a)&&near(b,pendletonEastGable.b)){addPendletonEastGable({trim,plainWindows,bricks:wall,wallColor},vert,hAt);continue;}
         // Its north wing's west face takes the two columns the 3D mesh shows, on the generic rows.
+        // The terrace face of its low west block is drawn in pendleton-west.js.
+        if(index===48&&ring===facadePoly&&near(a,pendletonTerraceWall.a)&&near(b,pendletonTerraceWall.b))continue;
         if(index===48&&ring===facadePoly&&near(a,pendletonWestWing.a)&&near(b,pendletonWestWing.b)){
           addPendletonWestWing({trim,plainWindows},vert,hAt,Array.from({length:face.storeys},(_,f)=>face.datum+rise*f+sillHeight),glazing);continue;}
         if(!blind)for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
