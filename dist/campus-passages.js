@@ -2,6 +2,7 @@
 // and walking queries use the same measured building coordinates in metres.
 import {geo} from './map-data.js';
 import {weaverEntryHeight} from './weaver-entry-site.js';
+import {sampleGrid} from './swimming.js';
 // Kept local: the 2D walking map loads this module and must not pull in the 3D engine.
 export const contains=(poly,x,z)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;};
 
@@ -152,9 +153,28 @@ export const jewettColumns=[-.53,.53-artDepth].flatMap(v=>Array.from({length:13}
 // wall stands 1.8 m back under the upper storey (September 2012 Street View),
 // and the upper storey rests on two thin round columns (jewett-arts.js).
 export const jewettRecess={n:-66.94,s:-53.22,front:-.78,back:1.02,soffit:48.2,columnU:.1,columns:[-62.37,-57.80],radius:.15};
+// The passage planter's mulched bed (the ground pass's kerb in yard-walls.js, along
+// the wall from v -61.18 to -43.47 with its face at u -1.74 to -1.80) runs on back
+// under the slab to the set-back wall, round the columns (July 2017 view from the
+// Davis plaza). A kerb returns along the planter's north end to the back wall. The
+// bed's level is the planter's: the ground at the kerb face, plus the mulch.
+export const jewettRecessBed={n:-61.18,from:-.74,height:.45,mulch:.39,thick:.15};
+export const jewettRecessBedGround=v=>{
+  const [x,,z]=jewettPoint(-1.74+(v+61.18)*(-.06/17.71),0,v);
+  return sampleGrid(geo.dem,x,z);
+};
+const inRecessBed=(u,v,grow=0)=>u>jewettRecessBed.from-.05-grow&&u<jewettRecess.back+grow&&v>jewettRecessBed.n-grow&&v<jewettRecess.s+grow;
+export function jewettRecessBedHeight(x,z){
+  if(x< -126||x> -104||z< -76||z> -48)return null;
+  const [u,v]=station(x,z);
+  return inRecessBed(u,v)?jewettRecessBedGround(v)+jewettRecessBed.mulch:null;
+}
 export function jewettRecessPassage(x,z,feet=-Infinity){
   if(x< -126||x> -104||z< -76||z> -48||feet+1.45>jewettRecess.soffit)return false;
   const [u,v]=station(x,z),{n,s,front,back,columnU,columns,radius}=jewettRecess;
+  // The bed's north kerb stops a walker below its top; one who climbs it stands on the mulch.
+  const bed=jewettRecessBed;
+  if(Math.abs(v-bed.n)<.21&&u>bed.from-.21&&u<back&&feet<jewettRecessBedGround(bed.n)+bed.height-.05)return false;
   // Open from just outside the outline to the walker's radius off the back
   // wall; the two short returns are let a little closer, so the walk meets
   // the drawn brick at the recess ends rather than an unseen line.
@@ -205,6 +225,9 @@ export function porchPassage(x,z,feet=-Infinity){
   return false;
 }
 export function porchHeight(x,z,ground){
+  // Jewett's planted bed under the slab is reached through this hook of the walk's heights.
+  const bed=jewettRecessBedHeight(x,z);
+  if(bed!==null)return bed;
   for(const p of porches){
     if(!p.deck||!nearPorch(p,x,z))continue;
     const [t,d]=porchStation(p,x,z),[l,r,front,back,rise]=p.deck;
