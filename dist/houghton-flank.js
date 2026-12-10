@@ -1,4 +1,5 @@
 import {seatedSill} from './landscape-kit.js';
+import {isWallFace} from './survey-roof.js';
 // The short returns immediately south of the western sanctuary gable, shown
 // in Daderot's 2011 DSC09615. Widths and elevations are estimated from the
 // photograph. These raised openings have no registered player route.
@@ -136,28 +137,58 @@ export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},gr
 }
 
 // The two low side chambers either side of the apse are roofed in grey slate:
-// Google Earth's 3D mesh (June 2022) shows both half-octagonal roofs grey from
-// overhead and the west one grey from the west, against the red of the rest.
-// The survey roof is one mesh, so its faces are split by place along the
-// mapped south wall, which runs 26.2 m from the west chamber's south-west
-// corner (60.2, 201.8) to the east chamber's south-east corner (85.0, 210.4).
-// Measured against the 3D mesh, the west chamber takes the first 7.9 m of that
-// wall and the east chamber the last 8.6 m, with the apse between; each runs
-// back about 9 m to the transept eaves. A face there whose centre falls in a
-// chamber's stretch and that stays below 51.2 m (under the transept and apse
-// roofs) is a chamber's.
-export const houghtonSouthWall={from:[60.2,201.8],to:[85.0,210.4]};
-export const houghtonChambers=[[-.5,7.9],[17.6,26.3]];
+// Google Earth's 3D mesh (June 2022) shows both roofs grey from overhead and the
+// west one grey from the west, against the red of the rest. Their outlines are
+// read from the mesh straight down (heading 0, range 55, 42.291373,-71.304626),
+// each pinned at its outer corner to the footprint's (the west chamber's
+// south-west corner, the east chamber's south-east corner) at 17.4 px a metre,
+// the scale the two corners give. Each is a cut-cornered octagon: square at the
+// outer corner, two short facets turning in towards the apse, its back meeting
+// the transept roof in a valley.
+export const houghtonChambers=[
+  [[61.75,195.59],[67.61,194.39],[69.68,196.51],[69.57,198.47],[67.38,202.37],[65.09,203.41],[60.2,201.8]],
+  [[80.75,199.83],[83.51,199.77],[86.84,204.83],[85.0,210.4],[80.06,209.54],[78.45,207.24],[78.91,202.93],[79.48,201.38]]];
+// The survey roof is one mesh, so its faces are cut along those outlines in
+// plan: the part of a face inside an outline is slate, the rest stays red, and
+// both keep the face's own plane, so the roof keeps its surveyed heights with a
+// straight edge between the colours. Upright faces stay with the walls.
 export function splitHoughtonSlate(survey){
-  const point=k=>[survey.v[3*k]/10,survey.v[3*k+1]/10,survey.v[3*k+2]/10];
-  const [ax,az]=houghtonSouthWall.from,dx=houghtonSouthWall.to[0]-ax,dz=houghtonSouthWall.to[1]-az,len=Math.hypot(dx,dz);
+  const v=[...survey.v],point=k=>[v[3*k]/10,v[3*k+1]/10,v[3*k+2]/10];
+  const add=p=>(v.push(p[0]*10,p[1]*10,p[2]*10),v.length/3-1);
   const chapel=[],slate=[];
-  for(let i=0;i<survey.t.length;i+=3){
-    const ids=survey.t.slice(i,i+3),pts=ids.map(point);
-    const x=(pts[0][0]+pts[1][0]+pts[2][0])/3-ax,z=(pts[0][2]+pts[1][2]+pts[2][2])/3-az;
-    const along=(x*dx+z*dz)/len,back=(x*dz-z*dx)/len;
-    const low=Math.max(...pts.map(p=>p[1]))<=51.2;
-    (low&&back>-1&&back<9&&houghtonChambers.some(([a,b])=>along>=a&&along<=b)?slate:chapel).push(...ids);
+  // Half-planes of a convex outline, inside on the left of each edge (outlines run clockwise in x east, z south).
+  const sides=houghtonChambers.map(ring=>ring.map((a,i)=>{const b=ring[(i+1)%ring.length];return {a,dx:b[0]-a[0],dz:b[1]-a[1]};}));
+  const side=(h,p)=>h.dx*(p[2]-h.a[1])-h.dz*(p[0]-h.a[0]);
+  function clip(poly,h,keep){
+    const out=[];
+    for(let i=0;i<poly.length;i++){
+      const p=poly[i],q=poly[(i+1)%poly.length],sp=keep*side(h,p),sq=keep*side(h,q);
+      if(sp>=0)out.push(p);
+      if(sp*sq<0){const t=sp/(sp-sq);out.push(p.map((c,k)=>c+(q[k]-c)*t));}
+    }
+    return out;
   }
-  return {chapel:{...survey,t:chapel},slate:{...survey,t:slate,edges:[]}};
+  const fan=(poly,into)=>{if(poly.length<3)return;const ids=poly.map(add);for(let i=1;i+1<ids.length;i++)into.push(ids[0],ids[i],ids[i+1]);};
+  const area=poly=>Math.abs(poly.reduce((s,p,i)=>{const q=poly[(i+1)%poly.length];return s+p[0]*q[2]-q[0]*p[2];},0))/2;
+  for(let i=0;i<survey.t.length;i+=3){
+    const ids=survey.t.slice(i,i+3),tri=ids.map(point);
+    if(isWallFace(...tri)){chapel.push(...ids);continue;}
+    let rest=[tri],cut=false;
+    for(const halves of sides){
+      const next=[];
+      for(const piece of rest){
+        let inside=piece,outside=[];
+        for(const h of halves){
+          if(inside.length<3)break;
+          outside.push(clip(inside,h,-1));inside=clip(inside,h,1);
+        }
+        if(inside.length>=3&&area(inside)>1e-6){cut=true;fan(inside,slate);next.push(...outside.filter(o=>o.length>=3&&area(o)>1e-6));}
+        else next.push(piece);
+      }
+      rest=next;
+    }
+    if(!cut){chapel.push(...ids);continue;}
+    for(const piece of rest)fan(piece,chapel);
+  }
+  return {chapel:{...survey,v,t:chapel},slate:{...survey,v,t:slate,edges:[]}};
 }

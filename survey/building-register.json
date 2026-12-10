@@ -6115,10 +6115,10 @@
       "groundMin":44.43,
       "groundMax":47.77,
       "rise":3.35,
-      "wallTop":53.93,
-      "panes":24,
+      "wallTop":53.8,
+      "panes":30,
       "windowRows":4,
-      "rowSills":[44.53,48.72,53.18,56.15],
+      "rowSills":[44.53,48.72,53.23,56.15],
       "buriedSills":0
      },
      {
@@ -6316,12 +6316,12 @@
      "survey-roof"
     ],
     "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":56,"aboveGround":11.84,"low":53.7,"high":58.7,"coverage":1},
+    "wallTop":{"median":55.9,"aboveGround":11.74,"low":53.7,"high":58.7,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.5},
     "windowRows":5,
     "lowestSill":43.38,
     "sillNearestGround":{"level":44.53,"aboveGround":0.04},
-    "panes":373,
+    "panes":379,
     "buriedSills":0,
     "headsAboveWall":0
    },
