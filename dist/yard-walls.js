@@ -39,6 +39,8 @@
 // 0.8-1.3 m at x 195 and at x 216-219, smoothed into ramps. Their low side is the
 // forecourt's plane, and the beds' slope where they run along the beds.
 import {contains,jewettPoint} from './campus-passages.js';
+import {geo} from './map-data.js';
+import {sampleGrid} from './swimming.js';
 import {davisNorthYard,shaferEastCourt,stoneDavisForecourtLot} from './service-courts.js';
 import {stoneDavisBedLevel,stoneDavisBedShader,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtPart} from './stone-davis-site.js';
 
@@ -243,6 +245,7 @@ export function yardWallHeight(x,z){
     if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
   }
   if(onAlumnaeTerrace(x,z))return alumnaeTerraceTop;
+  if(inPlanter(x,z))return planterGround(x,z)+jewettPassagePlanter.mulch;
   // Strictly inside, so the court's paving along the platform stays on the court.
   if(onShaferDock(x,z,.02))return z<shaferDock.south?shaferDock.top:shaferStepTop(z);
   for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)))return site.level(x,z);
@@ -253,12 +256,28 @@ export function yardWallHeight(x,z){
 // July 2017 panorama from the Davis plaza (42.2936017,-71.3070099, heading 15) shows a
 // plain concrete kerb wall about 0.45 m high, a metre out from the brick, holding a mulched
 // bed from the gallery link to the plaza. Wall corner, face corner, face corner, wall corner.
-export const jewettPassagePlanter={poly:[[-115.89,-61.18],[-116.84,-61.5],[-122.48,-44.72],[-121.53,-44.4]],height:.45,thick:.15};
+// Its kerb stops a walker below its top; one who climbs it stands on the mulch.
+export const jewettPassagePlanter={poly:[[-115.89,-61.18],[-116.84,-61.5],[-122.48,-44.72],[-121.53,-44.4]],height:.45,thick:.15,mulch:.39};
+const planterFrame=(x,z)=>{
+  const [w0,f0,f1]=jewettPassagePlanter.poly,ax=f1[0]-f0[0],az=f1[1]-f0[1],len=Math.hypot(ax,az);
+  return [((x-f0[0])*ax+(z-f0[1])*az)/len,((x-f0[0])*(w0[0]-f0[0])+(z-f0[1])*(w0[1]-f0[1]))/Math.hypot(w0[0]-f0[0],w0[1]-f0[1]),len];
+};
 const inPlanter=(x,z,grow=0)=>{
   if(x< -123.2||x> -115||z< -62.2||z> -43.7)return false;
-  const [w0,f0,f1]=jewettPassagePlanter.poly,ax=f1[0]-f0[0],az=f1[1]-f0[1],len=Math.hypot(ax,az);
-  const t=((x-f0[0])*ax+(z-f0[1])*az)/len,o=((x-f0[0])*(w0[0]-f0[0])+(z-f0[1])*(w0[1]-f0[1]))/Math.hypot(w0[0]-f0[0],w0[1]-f0[1]);
-  return t>-grow&&t<len+grow&&o>-grow&&o<1+grow;
+  const [t,o,len]=planterFrame(x,z);
+  // A few centimetres past the back line, so no sliver of open ground is left against the brick.
+  return t>-grow&&t<len+grow&&o>-grow&&o<1.05+grow;
+};
+// One level along the planter, the survey's at the kerb's face (the passage is not graded).
+const planterGround=(x,z)=>{
+  const [t,,len]=planterFrame(x,z),[,f0,f1]=jewettPassagePlanter.poly,k=Math.min(1,Math.max(0,t/len));
+  return sampleGrid(geo.dem,f0[0]+(f1[0]-f0[0])*k,f0[1]+(f1[1]-f0[1])*k);
+};
+// On the kerb or the open ends: within reach of the planter's outline but not well inside it.
+const onPlanterKerb=(x,z)=>{
+  if(!inPlanter(x,z,.21))return false;
+  const [t,o,len]=planterFrame(x,z);
+  return o<.21||t<.21||t>len-.21;
 };
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
@@ -274,8 +293,6 @@ export function yardWallPaving(x,z){
 }
 
 const lerp=(a,b,t)=>a+(b-a)*t;
-// The planter's kerb stands on the passage's ground; its height is set when it is drawn.
-let planterGround=()=>Infinity;
 function wallTop(site,run,i,t){
   const [a,b]=[site.line[i],site.line[i+1]];
   return lerp(site.level(...a)+run.rise[i-run.from],site.level(...b)+run.rise[i+1-run.from],t);
@@ -283,7 +300,7 @@ function wallTop(site,run,i,t){
 // The walls stop a walker from either side below their top (and rail); the dock's
 // face stops one in the yard, and the flight's open side carries a rail.
 export function yardWallBarrier(x,z,feet=-Infinity){
-  if(inPlanter(x,z,.21)&&feet<planterGround(x,z)+jewettPassagePlanter.height)return true;
+  if(onPlanterKerb(x,z)&&feet<planterGround(x,z)+jewettPassagePlanter.height-.05)return true;
   for(const site of sites){
     if(!inBox(site.box,x,z))continue;
     for(const run of site.runs)for(let i=run.from;i<run.to;i++){
@@ -316,15 +333,9 @@ export function yardWallBarrier(x,z,feet=-Infinity){
 function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
 
 function addJewettPassagePlanter(batch,ground){
-  const {poly:[w0,f0,f1,w1],height,thick}=jewettPassagePlanter,face='#aba79c',cap='#bcb8ad',mulch='#4f3b2c';
+  const {poly:[w0,f0,f1,w1],height,thick,mulch:bed}=jewettPassagePlanter,face='#aba79c',cap='#bcb8ad',mulch='#4f3b2c';
   const steps=12,at=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-  const base=(x,z)=>ground(x,z);
-  // One level along the planter from the yard to the plaza, read at the kerb's face.
-  const level=t=>{const [x,z]=at(f0,f1,t);return base(x,z);};
-  planterGround=(x,z)=>{
-    const ax=f1[0]-f0[0],az=f1[1]-f0[1];
-    return level(Math.min(1,Math.max(0,((x-f0[0])*ax+(z-f0[1])*az)/(ax*ax+az*az))));
-  };
+  const level=t=>planterGround(...at(f0,f1,t));
   const v=([x,z],y)=>[x,y,z];
   const inset=t=>{const p=at(f0,f1,t),q=at(w0,w1,t);return at(p,q,thick/Math.hypot(q[0]-p[0],q[1]-p[1]));};
   for(let i=0;i<steps;i++){
@@ -332,7 +343,12 @@ function addJewettPassagePlanter(batch,ground){
     batch.quad(v(a,ya-.2),v(b,yb-.2),v(b,yb+height),v(a,ya+height),face);
     const A=inset(t0),B=inset(t1);
     batch.quad(v(a,ya+height),v(b,yb+height),v(B,yb+height),v(A,ya+height),cap);
-    batch.quad(v(A,ya+height-.06),v(B,yb+height-.06),v(at(w0,w1,t1),yb+height-.06),v(at(w0,w1,t0),ya+height-.06),mulch);
+    batch.quad(v(A,ya+bed),v(B,yb+bed),v(at(w0,w1,t1),yb+bed),v(at(w0,w1,t0),ya+bed),mulch);
+    // The back, against the brick: where the music wing stands back under the slab the bed's
+    // edge would otherwise show open air.
+    const P=at(w0,w1,t0),Q=at(w0,w1,t1);
+    batch.quad(v(P,ya-.2),v(Q,yb-.2),v(Q,yb+bed),v(P,ya+bed),face);
+    batch.quad(v(Q,yb-.2),v(P,ya-.2),v(P,ya+bed),v(Q,yb+bed),face);
   }
   // The two ends, from the face back to the brick.
   for(const [t,p,q] of [[0,f0,w0],[1,f1,w1]]){
