@@ -220,13 +220,21 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     for(const lift of [rail,rail*.5]){pipe([from,top+lift,d],[to-.06,top+lift,d]);pipe([to-.06,top+lift,d],[to-.06,top+lift,.08]);}
   }
   const lowTop=47.3,lowRun=5.0,lowBack=1.0,davisWestStrips=[4.9,9.1,13.3,17.5];
+  const upperTop=65.67,upperBase=51.32,band=[57.18,57.30];
+  // The gallery's west wall stands on the mapped west wall (edges 9 and 10),
+  // not 3 m behind it: the west drive view (July 2017) shows one plane from the
+  // pale base to the coping, the strips unbroken from the base to the band, and
+  // no ledge; from the south-west corner (September 2012) the gallery's west
+  // face lines up with the cinema block's west wall; the Earth 3D mesh shows it
+  // straight down to the ground. Those two edges rise to the gallery's top.
+  const galleryFront=new Set([9,10]);
   for(let i=0;i<p.length;i++){
     const f=face(p[i],p[(i+1)%p.length],-1),n=f.len;
     // The survey locates the lower notch between the gallery and Collins.
     // Edge 12, south of the stair passage, is the front of the low block the
     // survey roof puts at 47.3 m; the west drive view shows it about two
     // storeys high in front of the taller cinema block.
-    const top=i===2||i===3?46.6:i===12?47.3:53.03;
+    const top=i===2||i===3?46.6:i===12?47.3:galleryFront.has(i)?upperTop:53.03;
     if(i===2||i===12){
       // Both surveyed bounding faces cross the Davis–Collins outdoor stair.
       // Keep the masonry beside and above each opening solid.
@@ -282,14 +290,19 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }
     if(i===10){
       // The gallery block's west wall from the west drive (July 2017): a pale
-      // concrete base about three metres high and four pale strips rising
-      // from the base about four metres apart. The strips run on up the
-      // gallery block to its white band (drawn with the upper walls below).
+      // concrete base about three metres high, four pale strips rising from
+      // the base to the white band about four metres apart, and a framed
+      // louvre box standing on the band.
       const pale='#d6d2c6';
       f.rect(trim,0,n,floor,43.0,'#bdb9ae',.04);
       f.rect(trim,0,n,43.0,43.08,'#cfcabe',.06);
-      for(const t of davisWestStrips)f.rect(trim,t-.15,t+.15,43.0,top,pale,.05);
+      for(const t of davisWestStrips)f.rect(trim,t-.15,t+.15,43.0,band[0],pale,.05);
+      const c=15.3;
+      f.rect(trim,c-1,c+1,57.33,59.7,'#e4e1d8',.12);
+      f.rect(trim,c-.85,c+.85,57.48,59.55,'#4a4744',.14);
+      for(let y=57.6;y<59.5;y+=.18)f.rect(trim,c-.85,c+.85,y,y+.06,'#8f8b84',.16);
     }
+    if(galleryFront.has(i))f.rect(trim,0,n,...band,'#d0c1ad',.047);
     if(i===4||i===5){
       panels(f,45.26,i===4?52.05:49.78);
       if(i===4)vestibule(f);
@@ -356,7 +369,6 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
   }
   trim.quad(passageVertex(1.6,-half,davisSoffit),passageVertex(1.6,half,davisSoffit),
     passageVertex(stationOnFace(12,half),half,davisSoffit),passageVertex(stationOnFace(12,-half),-half,davisSoffit),'#b7b4a7');
-  const upperTop=65.67,upperBase=51.32;
   for(let i=0;i<4;i++){
     const f=face(g.poly[i],g.poly[(i+1)%4]),n=f.len;
     f.rect(bricks,0,n,upperBase,upperTop,brick);
@@ -378,23 +390,22 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
       f.rect(glass,n*.44,n*.44+.91,53.98,56.10,'#b3bcb5',.035,paneUV);
       f.rect(trim,0,n,57.18,57.30,'#d0c1ad',.047);
     }else if(i===3){
-      // The west drive (July 2017) and south-west corner (September 2012)
-      // views and the Google Earth 3D mesh carry the south face's white band
-      // round the corner at the same height. Below it the west strips rise
-      // from the base, and the framed louvre box stands on the band. The
-      // strips' and louvre's stations are carried across from the footprint
-      // wall in front (edge 10) by projection.
-      const lower=face(p[10],p[11],-1),onGallery=t=>{
-        const q=lower.at(t,0),dx=g.poly[0][0]-g.poly[3][0],dz=g.poly[0][1]-g.poly[3][1];
-        return ((q[0]-g.poly[3][0])*dx+(q[2]-g.poly[3][1])*dz)/n;
-      };
-      f.rect(trim,0,n,57.18,57.30,'#d0c1ad',.047);
-      for(const t of davisWestStrips){const c=onGallery(t);f.rect(trim,c-.15,c+.15,upperBase,57.18,'#d6d2c6',.05);}
-      const c=onGallery(15.3);
-      f.rect(trim,c-1,c+1,57.33,59.7,'#e4e1d8',.12);
-      f.rect(trim,c-.85,c+.85,57.48,59.55,'#4a4744',.14);
-      for(let y=57.6;y<59.5;y+=.18)f.rect(trim,c-.85,c+.85,y,y+.06,'#8f8b84',.16);
+      // Only the north end of this face shows, behind edge 8, where the west
+      // wall steps back at edge 9; the band runs on along it.
+      const q=f.at(0,0),r=p[9];
+      const from=Math.hypot(r[0]-q[0],r[1]-q[2]);
+      f.rect(trim,from,n,...band,'#d0c1ad',.047);
     }
+  }
+  // Where the west wall stands forward of the gallery outline, the gallery's
+  // south face runs on to it and a flat lid closes the top at the coping.
+  {
+    const sw=p[11],corner=g.poly[3],end=face([corner[0],corner[1]],[sw[0],sw[1]]);
+    end.rect(bricks,0,end.len,53.03,upperTop,brick);
+    end.rect(trim,0,end.len,...band,'#d0c1ad',.047);
+    end.rect(trim,0,end.len,upperTop-.1,upperTop+.025,'#966e5e',.025);
+    const lid=[p[9],p[10],p[11],corner].map(q=>[q[0],upperTop,q[1]]);
+    roofs.quad(...lid,'#afa99e');roofs.quad(lid[3],lid[2],lid[1],lid[0],'#afa99e');
   }
   // The measured gallery extends beyond the lower entrance facade. Model its
   // limestone plinth, soffit and piers so the glass remains recessed behind it.

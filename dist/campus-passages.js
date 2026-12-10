@@ -123,7 +123,18 @@ export const wangGroundStorey=wangRing.flatMap((_,i)=>{
   if(i===0)return [e.at(e.l,d),e.b];
   return [e.at(0,d),e.at(e.l,d),e.b];
 });
-export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b;
+// Jewett's white dock doors (jewett-arts.js) stand out from the surveyed west
+// face. The walking outline steps out to the door leaves there, so a walker on
+// the dock stops at the doors rather than reaching through them to the wall.
+export const jewettDockDoors={face:-.88,n:-75.06,s:-72.54};
+const jewettOutline=geo.buildings.find(b=>b.name==='Jewett Arts Center')?.poly;
+const jewettDoorOutline=jewettOutline&&(()=>{
+  const [a,b]=jewettOutline.map(([x,z])=>station(x,z)),{face,n,s}=jewettDockDoors;
+  const wallAt=v=>a[0]+(b[0]-a[0])*(v-a[1])/(b[1]-a[1]);
+  const plan=([u,v])=>{const [x,,z]=jewettPoint(u,0,v);return [x,z];};
+  return [jewettOutline[0],...[[wallAt(n),n],[face,n],[face,s],[wallAt(s),s]].map(plan),...jewettOutline.slice(1)];
+})();
+export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b.poly===jewettOutline?{...b,poly:jewettDoorOutline}:b;
 export const wangBlocks=wangPiers.map(([x,z,radius])=>({hall:'Lulu Chow Wang Campus Center',poly:Array.from({length:8},(_,k)=>[x+Math.cos(k*Math.PI/4)*radius,z+Math.sin(k*Math.PI/4)*radius])}));
 export const wangPierAt=(x,z)=>x> -316&&x< -244&&z> -179&&z< -119&&wangPiers.some(([px,pz,radius])=>Math.hypot(x-px,z-pz)<radius+.35);
 // The covered strip under the upper floors, where nothing is planted.

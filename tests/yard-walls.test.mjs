@@ -125,7 +125,7 @@ test('Shafer’s court runs flat to the wing’s east wall, and its loading plat
 });
 
 test('the bed under Shafer’s two wide basement lights lies below their sills',()=>{
-  // quad-exteriors.js shaferEast: lights 1.4 m wide at z -232.8 and -235.9, sill 46.25 m on the wing's east face.
+  // quad-exteriors.js shaferEast: lights 1.4 m wide at z -232.8 and -235.9 on the wing's east face; their sill is now 47.6 m (shaferBasementSill), so 46.25 m is the old, stricter bound.
   const sill=46.25;
   for(const z of [-232.8,-235.9])for(const jamb of [z-.7,z+.7])
     assert.ok(ground(-135.7,jamb)+sillClearance<=sill,`ground ${ground(-135.7,jamb).toFixed(2)} at the jamb z ${jamb}`);
