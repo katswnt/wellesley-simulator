@@ -3,8 +3,8 @@ import {Batch,triangles,lowestGround} from './landscape-kit.js';
 import {diningLink,diningRotundas,stoneDavisBedLevel,stoneDavisEntryFrame,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtParts,stoneDavisSteps,stoneDavisThreshold} from './stone-davis-site.js';
 
 // The concrete apron runs from the lowest tread to the forecourt's kerb between the setts.
-// From the tread it falls evenly to the forecourt's level at the setts' back and runs on
-// level to the kerb; where the tread already stands at that level it is level throughout.
+// From the tread it runs evenly to the forecourt's level at the setts' back and on with the
+// forecourt to the kerb; the College Road panorama shows it all but level.
 // Both render and walking use these quads.
 const aprons=new WeakMap();
 export function createStoneDavisApron(ground){
@@ -16,7 +16,7 @@ export function createStoneDavisApron(ground){
   const rows=ds.map(d=>Array.from({length:across+1},(_,j)=>{
     const [x,z]=stoneDavisEntryPoint(apronHalf*(2*j/across-1),d);
     const [sx,sz]=stoneDavisEntryPoint(apronHalf*(2*j/across-1),setts),t=Math.min(1,(d-front)/(setts-front));
-    return [x,d<setts?Math.max(level(x,z),foot+(level(sx,sz)-foot)*t):level(x,z),z];
+    return [x,d<setts?foot+(level(sx,sz)-foot)*t:level(x,z),z];
   }));
   const faces=[];
   for(let i=0;i<rows.length-1;i++)for(let j=0;j<across;j++){
@@ -143,9 +143,12 @@ export function addStoneDavisSteps(trim,ground){
   const point=(u,d,y)=>{const [x,z]=stoneDavisEntryPoint(u,d);return [x,y,z];};
   const slab=(a,b,y,color='#b3afa1')=>trim.quad(point(-w,a,y),point(w,a,y),point(w,b,y),point(-w,b,y),color);
   const face=(l,r,d,lo,hi,color)=>trim.quad(point(l,d,lo),point(r,d,lo),point(r,d,hi),point(l,d,hi),color);
+  // Each side stands to the higher of the tread and the lawn or bed beside the flight, which
+  // the panorama shows held level with the landing by stone cheeks.
   const cheek=(u,a,b,y)=>{
     const bottom=d=>Math.min(y,ground(...stoneDavisEntryPoint(u,d))-.12);
-    trim.quad(point(u,a,bottom(a)),point(u,b,bottom(b)),point(u,b,y),point(u,a,y),'#a3a094');
+    const top=d=>Math.max(y,ground(...stoneDavisEntryPoint(u+Math.sign(u)*.3,d))+.1);
+    trim.quad(point(u,a,bottom(a)),point(u,b,bottom(b)),point(u,b,top(b)),point(u,a,top(a)),'#a3a094');
   };
   slab(-.02,landing,stoneDavisThreshold);
   for(const u of [-w,w])cheek(u,-.02,landing,stoneDavisThreshold);

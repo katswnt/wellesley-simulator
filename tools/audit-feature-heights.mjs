@@ -20,7 +20,8 @@
 // way up is walked finely: from each plain ground cell beside a piece to the piece cell next to it,
 // every limits.rim metres, taking the largest rise met on the way and stopping at a rail or wall.
 // A flight marked cut lies in a trench where the ground is not drawn, so it is not held to the
-// ground above it: Jewett's, Founders Terrace's and Tower Court's flights run through banks.
+// ground above it: Jewett's, Founders Terrace's and Tower Court's flights run through banks, and
+// Stone-Davis's north flight falls between beds held at its landing (stoneDavisTerrainCut).
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {geo} from '../dist/map-data.js';
@@ -36,6 +37,7 @@ import {lakeHousePaving} from '../dist/lake-house-entry-site.js';
 import {harrisStairPaving} from '../dist/harris-stair.js';
 import {hayGroundCutContains} from '../dist/hay-amphitheater-site.js';
 import {yardWallGroundCut} from '../dist/yard-walls.js';
+import {stoneDavisEntryPaving} from '../dist/stone-davis-site.js';
 
 export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6,rim:.05};
 const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -65,7 +67,7 @@ const groundKind=/foot|lower landing|bottom landing|lowest|walk$|^walk|plaza|pat
 // A flight marked cut is laid in a trench: the drawn ground is removed over it, as it is in
 // front of the yard walls (dist/yard-walls.js), where the survey's ramp stands above the yard.
 const cuts=campusStairs.filter(p=>p.cut);
-const inCut=(x,z)=>hayGroundCutContains(x,z)||yardWallGroundCut(x,z)||harrisStairPaving(x,z)||lakeHousePaving(x,z)||cuts.some(p=>{
+const inCut=(x,z)=>hayGroundCutContains(x,z)||yardWallGroundCut(x,z)||harrisStairPaving(x,z)||lakeHousePaving(x,z)||stoneDavisEntryPaving(x,z)||cuts.some(p=>{
   const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
   return s>=p.rows[0][0]-.5&&s<=p.rows.at(-1)[0]+.5&&Math.abs(v)<=p.width/2+.5;
 });
