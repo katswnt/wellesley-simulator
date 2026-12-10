@@ -23,7 +23,7 @@ test('the walls are drawn with the terrain, in one mesh',()=>{
   const walls=scene.children.filter(o=>o.name==='Yard retaining walls');
   assert.equal(walls.length,1);
   const triangles=walls.reduce((n,o)=>n+o.geometry.attributes.position.count/3,0);
-  assert.ok(triangles>300&&triangles<2000,triangles+' wall triangles');
+  assert.ok(triangles>300&&triangles<5000,triangles+' wall triangles');
   assert.match(yardWallTerrainCut,/discard/);
 });
 

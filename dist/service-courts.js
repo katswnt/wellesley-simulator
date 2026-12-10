@@ -1,4 +1,5 @@
 import {contains} from './campus-passages.js';
+import {stoneDavisEntryPoint} from './stone-davis-site.js';
 
 // Exterior paving traced approximately from the 2025 orthophoto and ground views.
 // Keep the shared French House drive and the two separate plant approaches local.
@@ -75,9 +76,21 @@ export const fiskeNorthLot=[[471.5,-288.6],[493.6,-290.0],[496.2,-276.2],[470.0,
 // loop, which no photograph shows, stay ground.
 export const claflinWestCourt=[[-345.6,76.5],[-328.5,80.5],[-327.6,81.7],[-325.1,81.7],[-325.1,83.2],[-320.1,83.2],
   [-320.95,111.5],[-329.5,111.3],[-329.0,90.5],[-345.6,89.5]];
+// Stone-Davis's north forecourt: the July 2017 panorama from College Road
+// (42.2914762,-71.3030235, heading 180) shows the drive's asphalt running on into the
+// pocket between the two fieldstone walls to the kerb of the setts and the concrete apron
+// at the foot of the flight (dist/stone-davis-site.js). It starts at College Road's line and
+// runs along the walls' faces (dist/yard-walls.js); east of the setts it reaches the bed.
+export const stoneDavisForecourtLot=[[195.4,192.0],[195.2,200.6],[195.0,203.0],[195.03,204.59],
+  stoneDavisEntryPoint(9.5,11),stoneDavisEntryPoint(9.5,8),stoneDavisEntryPoint(11.46,8),[217.0,204.6],[219.0,202.0],
+  [218.3,198.0],[214.7,198.0],[208.0,196.8],[201.3,194.1]].map(([x,z])=>[+x.toFixed(2),+z.toFixed(2)]);
+// The forecourt, its beds and its walls together: the footway OpenStreetMap draws across
+// them to the flight stops at their edge, as the drive's service lines do at the Davis yard.
+export const stoneDavisForecourtArea=[...stoneDavisForecourtLot.slice(0,4),stoneDavisEntryPoint(-9.8,8),stoneDavisEntryPoint(-9.8,3),
+  stoneDavisEntryPoint(10.5,3),...stoneDavisForecourtLot.slice(6)].map(([x,z])=>[+x.toFixed(2),+z.toFixed(2)]);
 export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarForecourt,cedarGabledApron,
   servicesSouthApron,shaferEastCourt,
-  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot,claflinWestCourt].map(poly=>({poly}));
+  davisNorthYard,keohaneWestLot,policeForecourt,fiskeNorthLot,claflinWestCourt,stoneDavisForecourtLot].map(poly=>({poly}));
 
 // OpenStreetMap maps the Davis yard's drive as two service lines that meet at a
 // corner inside the yard: one up the passage between the museum and Jewett, one
@@ -89,10 +102,10 @@ export const serviceCourts=[carriageCourt,plantNorthApron,plantWestApron,cedarFo
 // a metre and a third of its half-width past where it first reaches the yard, so
 // a square end that meets the edge on the slant still lies over the lot. The map
 // data is unchanged.
-const yardsThatStopRibbons=[davisNorthYard];
+const yardsThatStopRibbons=[{poly:davisNorthYard,kinds:['service']},{poly:stoneDavisForecourtArea,kinds:['footway']}];
 export function stopRibbonAtYard(p){
-  if(p.kind!=='service'||p.points.length<2)return p;
-  const yard=yardsThatStopRibbons.find(poly=>contains(poly,...p.points[0])!==contains(poly,...p.points.at(-1)));
+  if(p.points.length<2)return p;
+  const yard=yardsThatStopRibbons.find(({poly,kinds})=>kinds.includes(p.kind)&&contains(poly,...p.points[0])!==contains(poly,...p.points.at(-1)))?.poly;
   if(!yard)return p;
   const points=contains(yard,...p.points[0])?[...p.points].reverse():p.points,half=(p.width||2.3)/2;
   // Walk in from the outside end until the ribbon's cross-section first reaches the yard.

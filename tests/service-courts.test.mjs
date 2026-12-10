@@ -76,7 +76,7 @@ test('the Davis service landing keeps its own paving',()=>{
 
 test('the OpenStreetMap service lines into the Davis yard stop at its edge, over the lot',()=>{
   const {davisNorthYard,stopRibbonAtYard}=courts;
-  const changed=geo.paths.map(p=>[p,stopRibbonAtYard(p)]).filter(([p,q])=>p!==q);
+  const changed=geo.paths.map(p=>[p,stopRibbonAtYard(p)]).filter(([p,q])=>p!==q&&p.kind==='service');
   // The line up the passage from Jewett's side and the line west along the museum.
   assert.equal(changed.length,2);
   for(const [p,q] of changed){

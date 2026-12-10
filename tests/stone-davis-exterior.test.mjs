@@ -24,7 +24,8 @@ test('each dining pavilion has a solid glazed wall and the adjoining path stays 
     assert.ok(parkour.canOccupy(x,z,roofY));
     assert.equal(parkour.support(x,z,roofY),roofY);
   }
-  assert.ok(walk([[216,205],[219,214]]).open);
+  // The lawn east of the forecourt's fieldstone wall runs on to the dining pavilions.
+  assert.ok(walk([[220.5,203.5],[219,214]]).open);
 });
 
 test('the visible concrete fills the Stone-Davis approach and joins the lowest tread',()=>{
@@ -33,7 +34,7 @@ test('the visible concrete fills the Stone-Davis approach and joins the lowest t
   const batch=new Batch(),scene=new THREE.Scene();
   addStoneDavisSteps(batch,ground);
   const mesh=batch.mesh(scene);
-  for(const d of [front+.05,front+.8,front+2.0,front+5.5,front+9.9])for(const u of [-3,-2,0,2,3]){
+  for(const d of [front+.05,front+.8,front+2.0,front+5.5,front+6.9])for(const u of [-3,-2,0,2,3]){
     const [x,z]=entryPoint(u,d),y=height(x,z);
     assert.ok(Number.isFinite(y));
     assert.ok(Math.abs(rules.hAt(x,z)-y)<.001);

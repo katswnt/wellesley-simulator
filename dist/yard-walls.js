@@ -31,8 +31,16 @@
 // the wall into a slope. Here the bed is the low side: it is graded to a plane fitted to
 // the survey's points 2 to 5 m in front of the wall, and the wall stands on the line where
 // the survey's terrace ends.
+// Stone-Davis's north forecourt (dist/stone-davis-site.js): the July 2017 panorama from
+// College Road (42.2914762,-71.3030235, headings 135, 180 and 225) shows the drive's asphalt
+// running into a pocket between two dry fieldstone walls that hold the lawns up, the west
+// one falling with the lawn from the beds' back corner to the asphalt, and low stone walls
+// along the backs of the planted beds either side of the flight. The survey has the steps:
+// 0.8-1.3 m at x 195 and at x 216-219, smoothed into ramps. Their low side is the
+// forecourt's plane, and the beds' slope where they run along the beds.
 import {contains,jewettPoint} from './campus-passages.js';
-import {davisNorthYard,shaferEastCourt} from './service-courts.js';
+import {davisNorthYard,shaferEastCourt,stoneDavisForecourtLot} from './service-courts.js';
+import {stoneDavisBedLevel,stoneDavisBedShader,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtPart} from './stone-davis-site.js';
 
 // Planes fitted by least squares to the survey's 2 m points inside each yard:
 // 91 Davis points (all within 0.21 m) and 73 Shafer court points (within 0.13 m).
@@ -121,8 +129,18 @@ const sites=[
   // brick planter at the south-west wing; the bed lies west, to the left of travel.
   {name:'alumnae',level:alumnaeBedLevel,shader:shaderLevel.alumnae,yard:null,
     line:alumnaeWallLine,runs:[{from:0,rise:alumnaeWallLine.map(q=>alumnaeTerraceTop-alumnaeBedLevel(...q))}],
-    kind:'brick',thick:.35,rail:0,extra:[],bed:'#5f4b3b'}
-];
+    kind:'brick',thick:.35,rail:0,extra:[],bed:'#5f4b3b'},
+  // West: the low wall from the flight's west side along the beds' back (d 3), then the
+  // fieldstone wall north along the beds and the pocket to where the lawn meets the asphalt.
+  {name:'stoneDavisWest',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
+    line:[stoneDavisEntryPoint(-3.62,3),stoneDavisEntryPoint(-9.8,3),stoneDavisEntryPoint(-9.8,8),[195.0,203.0],[195.2,200.6]],
+    tops:[43.55,43.9,43.1,42.42,41.8],kind:'stone',thick:.45,rail:0,extra:[]},
+  // East: the fieldstone wall from the pocket's north-east corner south along the pocket and
+  // the east bed, then the low wall west along the bed's back to the flight's east side.
+  {name:'stoneDavisEast',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
+    line:[[219.0,202.0],[217.0,204.6],stoneDavisEntryPoint(11.46,8),stoneDavisEntryPoint(10.5,3),stoneDavisEntryPoint(3.62,3)],
+    tops:[42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[]}
+].map(site=>site.tops?{...site,runs:[{from:0,rise:site.line.map((q,i)=>site.tops[i]-site.level(...q))}]}:site);
 // How far in front of a wall the survey's ramp can reach: a grid triangle with a
 // corner behind the wall spans at most 2.83 m.
 const reach=3,behind=.12;
@@ -198,6 +216,13 @@ export function gradeYardWalls(grid){
     const [s,o]=alumnaeLocal(x,z);
     if(s>=-.5&&s<=19&&o>=3.3&&o<=9)heights[i]=Math.min(heights[i],alumnaeBedLevel(x,z));
     if(s>=-.5&&s<=19&&o>0&&o<3.3)heights[i]=Math.min(heights[i],alumnaeTerraceTop);
+  });
+  // Stone-Davis's forecourt: the pocket's asphalt, the apron and the setts are cut down to
+  // the plane; the beds, which are drawn, take their slope.
+  forEachNode(grid,[190,186,224,216],(x,z,i)=>{
+    const part=stoneDavisForecourtPart(x,z);
+    if(part==='bed')heights[i]=stoneDavisBedLevel(x,z);
+    else if(part||contains(stoneDavisForecourtLot,x,z))heights[i]=Math.min(heights[i],stoneDavisForecourtLevel(x,z));
   });
   forEachNode(grid,[-137,-238,-129,-231.5],(x,z,i)=>{
     heights[i]=Math.min(heights[i],shaferBedTop+.25*Math.max(0,x+134)+.2*Math.max(0,-237.5-z));
