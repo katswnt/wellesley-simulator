@@ -294,16 +294,23 @@ export function addPendletonWestGable(parts,ground){
 // faces, which runs east into a white flat roof between the gable and the north
 // wing. The surveyed roof gives the heights: 53.5 m for the planted roof, 56.85 m
 // for the link between z -89.45 and -86.15, and 57.0 m for the white roof.
+// The class-6 LiDAR points (0.5 m bins) carry the link's 56.6 to 56.9 m roof on
+// west past the outline, over Pendleton West's 53.4 m south link and the
+// Arts Passage bridge, to the 56.65 m glazed circulation block at x -73.1;
+// the mesh's white strip runs on there too. The link is drawn that far.
 export const pendletonWestEnd={x0:-68.9,x1:-57.6,z0:-93.0,z1:-76.2,roof:53.5,
-  link:{z0:-89.45,z1:-86.15,top:56.85,bays:7},flat:{x0:-57.6,x1:-52.25,z0:-93.05,z1:-85.3,top:57.0}};
+  link:{west:-73.1,z0:-89.45,z1:-86.15,top:56.85,bays:7,westBays:3,over:{north:53.42,south:52.92}},
+  flat:{x0:-57.6,x1:-52.25,z0:-93.05,z1:-85.3,top:57.0}};
 // The survey's faces over that ground (the low block and the white roof) are
-// replaced by the drawing below; the rest of the surveyed roof stays. Its
-// outline ring is kept, but where the laser ring ramps between the 53.5 m
-// block and a taller neighbour it is given the step the mesh shows: up at the
-// gable's face (x -57.6) on the north and south sides, and a square-ended
-// rise for the link at the west end, in place of one sloped point.
+// replaced by the drawing below; the rest of the surveyed roof stays. The
+// cleaned laser ring ramps across the west end between the 53.5 m block and
+// its taller neighbours, so that stretch of the ring is replaced too, from the
+// north wing's corner round to the gable's south foot: flat at 53.5 m, with
+// square steps up to the white roof at the gable's face line on the north and
+// to the gable block's eave on the south.
+const nearPoint=(p,x,z)=>Math.hypot(p[0]-x,p[2]-z)<.6;
 export function clearPendletonWestEnd(survey){
-  const {flat,link,roof,x0,x1}=pendletonWestEnd,t=[],v=[...survey.v];
+  const {flat,roof,x0,x1,z0,z1}=pendletonWestEnd,t=[],v=[...survey.v];
   for(let i=0;i<survey.t.length;i+=3){
     const ids=survey.t.slice(i,i+3);
     const x=ids.reduce((s,k)=>s+survey.v[3*k],0)/30,z=ids.reduce((s,k)=>s+survey.v[3*k+2],0)/30;
@@ -312,21 +319,23 @@ export function clearPendletonWestEnd(survey){
   }
   const at=k=>[v[3*k]/10,v[3*k+1]/10,v[3*k+2]/10],add=(x,y,z)=>(v.push(Math.round(10*x),Math.round(10*y),Math.round(10*z)),v.length/3-1);
   const edges=survey.edges.map(ring=>{
+    // The north wing's south-west corner, and the ring's first point east of the gable on the south side.
+    const start=ring.findIndex(k=>nearPoint(at(k),flat.x1,flat.z0));
+    if(start<0)return ring;
+    const n=ring.length,step=at(ring[(start+1)%n])[0]<at(ring[start])[0]-1?1:-1;
+    let end=start;
+    for(let i=1;i<n;i++){const k=ring[(start+step*i+n*2)%n],p=at(k);if(p[2]>z1-1.2&&p[0]>x1+.2){end=(start+step*i+n*2)%n;break;}}
+    if(end===start)return ring;
+    const eave=at(ring[end])[1];
+    const north=at(ring[start])[2];
+    const run=[[flat.x1,flat.top,north],[x1,flat.top,north],[x1,roof,north],[x0,roof,z0],[x0+.1,roof,z1],[x1,roof,z1-.05],[x1,eave,z1-.05]].map(p=>add(...p));
+    if(step<0)run.reverse();
     const out=[];
-    for(let i=0;i<ring.length;i++){
-      const p=at(ring[i]),q=at(ring[(i+1)%ring.length]);
-      if(Math.abs(p[0]-x0)<.3&&p[1]>roof+1){
-        out.push(add(p[0],roof,link.z0),add(p[0],link.top,link.z0),add(p[0],link.top,link.z1),add(p[0],roof,link.z1));continue;
-      }
+    for(let i=0;i<n;i++){
+      const between=step>0?(start<end?i>start&&i<end:i>start||i<end):(end<start?i>end&&i<start:i>end||i<start);
+      if(between)continue;
       out.push(ring[i]);
-      // A side that climbs across the gable's face line steps there instead.
-      const low=Math.min(p[1],q[1]),high=Math.max(p[1],q[1]);
-      if((p[0]-x1)*(q[0]-x1)<0&&Math.abs(low-roof)<.3&&high>roof+1){
-        const f=(x1-p[0])/(q[0]-p[0]),z=p[2]+f*(q[2]-p[2]);
-        const top=Math.abs(z-flat.z0)<.3?flat.top:p[1]+f*(q[1]-p[1]);
-        const pair=[add(x1,roof,z),add(x1,top,z)];
-        out.push(...(p[1]<q[1]?pair:pair.reverse()));
-      }
+      if(i===(step>0?start:end))out.push(...run);
     }
     return out;
   });
@@ -352,33 +361,40 @@ export function addPendletonWestEnd(scene,parts,ground){
       flatQuad(parts.trim,a,c,b,d,e.roof,greens[(i*7+j*3+(i*j)%3)%4]);
     }
   }
+  // The coping runs to the gable's face, where it stops against the brick.
   const cope=e.roof+.3;
-  box(parts.trim,e.x0-.02,e.z0,e.x1,e.z0+.3,e.roof-.05,cope,white);
-  box(parts.trim,e.x0+.08,e.z1-.3,e.x1,e.z1+.02,e.roof-.05,cope,white);
+  box(parts.trim,e.x0-.02,e.z0,e.x1+.02,e.z0+.3,e.roof-.05,cope,white);
+  box(parts.trim,e.x0+.08,e.z1-.3,e.x1+.02,e.z1+.02,e.roof-.05,cope,white);
   box(parts.trim,e.x0-.02,e.z0,e.x0+.3,link.z0,e.roof-.05,cope,white);
   box(parts.trim,e.x0+.03,link.z1,e.x0+.35,e.z1,e.roof-.05,cope,white);
   // The link: a white curb, mullioned glass on both long faces, a white fascia and roof.
-  const glass=new Batch(),sill=e.roof+.15,head=link.top-.35,span=(e.x1-e.x0)/link.bays;
-  box(parts.trim,e.x0,link.z0,e.x1,link.z1,e.roof-.05,sill,white);
-  for(const z of [link.z0,link.z1]){
-    for(let i=0;i<link.bays;i++){
-      const a=e.x0+i*span+.06,b=a+span-.12;
-      if(sillClears(ground,[a,sill,z],[b,sill,z]))faceZ(glass,z,a,b,sill,head,glassTone);
-    }
-    for(let i=0;i<=link.bays;i++){
-      const x=e.x0+i*span,out=z===link.z0?-1:1;
-      box(parts.trim,x-.06,Math.min(z,z+.07*out),x+.06,Math.max(z,z+.07*out),sill,head,white);
+  // West of the outline it stands on Pendleton West's south link (north face) and the
+  // Arts Passage bridge (south face), so its curb starts at their roofs there.
+  const glass=new Batch(),head=link.top-.35;
+  const stretches=[{a:link.west,b:e.x0,bays:link.westBays,base:link.over},{a:e.x0,b:e.x1,bays:link.bays,base:{north:e.roof,south:e.roof}}];
+  for(const {a:xa,b:xb,bays,base} of stretches){
+    const span=(xb-xa)/bays;
+    for(const [z,side,out] of [[link.z0,'north',-1],[link.z1,'south',1]]){
+      const sill=base[side]+.15;
+      box(parts.trim,xa,Math.min(z,z-.12*out),xb,Math.max(z,z-.12*out),base[side]-.05,sill,white);
+      for(let i=0;i<bays;i++){
+        const a=xa+i*span+.06,b=a+span-.12;
+        if(sillClears(ground,[a,sill,z],[b,sill,z]))faceZ(glass,z,a,b,sill,head,glassTone);
+      }
+      for(let i=0;i<=bays;i++){
+        const x=xa+i*span;
+        box(parts.trim,x-.06,Math.min(z,z+.07*out),x+.06,Math.max(z,z+.07*out),sill,head,white);
+      }
     }
   }
-  box(parts.trim,e.x0-.05,link.z0-.08,e.x1,link.z1+.08,head,link.top,white);
-  faceX(parts.trim,e.x0-.06,link.z0,link.z1,sill,head,white);
+  box(parts.trim,link.west,link.z0-.08,e.x1,link.z1+.08,head,link.top,white);
   const panes=glass.mesh(scene);
   if(panes)panes.name='Pendleton west end link curtain wall';
   // The white flat roof the link runs into, over brick, between the gable and the north wing.
   flatQuad(parts.trim,flat.x0,flat.z0,flat.x1,flat.z1,flat.top,white);
-  box(parts.trim,flat.x0-.06,flat.z0-.06,flat.x1,flat.z0+.25,flat.top-.3,flat.top+.12,white);
+  // The fascia stands proud of the ring's brick and its drip edge on the north.
+  box(parts.trim,flat.x0-.06,flat.z0-.15,flat.x1,flat.z0+.25,flat.top-.3,flat.top+.12,white);
   box(parts.trim,flat.x0-.06,flat.z0,flat.x0+.25,flat.z1,flat.top-.3,flat.top+.12,white);
-  faceZ(parts.bricks,flat.z0-.03,flat.x0,flat.x1,e.roof,flat.top-.3,parts.wallColor,brickUV(flat.x0,flat.x1,e.roof,flat.top-.3));
   for(const [z0,z1] of [[flat.z0,link.z0],[link.z1,flat.z1]])
     faceX(parts.bricks,flat.x0,z0,z1,e.roof,flat.top-.3,parts.wallColor,brickUV(z0,z1,e.roof,flat.top-.3));
 }
