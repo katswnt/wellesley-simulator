@@ -283,6 +283,47 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     f.rect(trim,t+.48,t+.54,y+1.13,y+1.25,.271,'#b5a77a');
     block(f,t,y-.11,w+.52,.11,.55,'#bcb3a2',.5);
   }
+  // Founders' south face east of the green door (face 50, t 7.8 to its east corner), from the July 2017
+  // panorama at the head of the south stair and Google Earth's 3D mesh (June 2022): a lower gabled block
+  // whose slate roof comes down to an eave about 47.3 m, level with the head of the green door's arch,
+  // while the door's own gable rises well above it. Two stone oriel bays, each of two lights in two rows
+  // (sills 42.1 and 45.0 m, a traceried stone panel between), stand under the eave at t 9.4 and 13.2, and
+  // between them a brick wall gable breaks the eave with a three-light window at 48.0 m under its apex
+  // (about 52.3 m). The survey roof's edge along this face wanders from 46.6 to 55.9 m, so the slate is laid
+  // from the eave up to it in front of the wall. Earth's eave and the survey's returns both stand about 2 m
+  // inside the mapped face here, so the oriels' fronts are kept within 0.5 m of it, where the walker stops.
+  function foundersOrielBlock(f){
+    const from=7.8,eaves=47.3,out=.75,gableT=11.3,gableW=2.6,gableEaves=50.3,apex=52.3;
+    const top=t=>{const [x,,z]=f.pt(t,0);return Math.max(eaves+.05,level(x,z,f.eave)-.03);};
+    const stations=[];
+    for(let t=from;t<f.len;t+=.5)stations.push(t);
+    stations.push(f.len);
+    for(let k=1;k<stations.length;k++){
+      const a=stations[k-1],b=stations[k];
+      roofs.quad(f.pt(a,eaves,out),f.pt(b,eaves,out),f.pt(b,top(b),.02),f.pt(a,top(a),.02),slate);
+      trim.quad(f.pt(a,eaves,0),f.pt(b,eaves,0),f.pt(b,eaves,out),f.pt(a,eaves,out),shade);
+      f.rect(trim,a,b,eaves-.12,eaves,out+.02,limestone);
+    }
+    for(const t of [from,f.len])bricks.tri(f.pt(t,eaves,out),f.pt(t,eaves,0),f.pt(t,top(t),0),brick);
+    for(const t of [9.4,13.2]){
+      const w=1.7,d=.3,ground=Math.min(f.floor(t-w/2),f.floor(t+w/2))-.3;
+      block(f,t,ground,w,eaves-.15-ground,d,ashlar,d);
+      block(f,t,eaves-.17,w+.14,.14,d+.07,limestone,d+.07);
+      window(f,t,42.1,1.25,2.0,2,d+.03);
+      f.rect(trim,t-.66,t+.66,44.17,44.93,d+.03,limestone);
+      for(const side of [-1,1])f.rect(trim,t+side*.31-.22,t+side*.31+.22,44.3,44.8,d+.045,shade);
+      window(f,t,45.0,1.25,1.9,2,d+.03);
+    }
+    const l=gableT-gableW/2,r=gableT+gableW/2,back=-1.6;
+    f.rect(bricks,l,r,eaves-.12,gableEaves,out+.03,brick);
+    for(const e of [l,r])bricks.quad(f.pt(e,eaves-.12,0),f.pt(e,eaves-.12,out+.03),f.pt(e,gableEaves,out+.03),f.pt(e,gableEaves,0),brick);
+    bricks.tri(f.pt(l,gableEaves,out+.03),f.pt(r,gableEaves,out+.03),f.pt(gableT,apex,out+.03),brick);
+    for(const [e,sg] of [[l,-1],[r,1]]){
+      roofs.quad(f.pt(e,gableEaves,back),f.pt(e,gableEaves,out+.02),f.pt(gableT,apex,out+.02),f.pt(gableT,apex,back),slate);
+      trim.quad(f.pt(e,gableEaves+.03,out+.08),f.pt(gableT,apex+.05,out+.08),f.pt(gableT,apex-.09,out+.08),f.pt(e+sg*.02,gableEaves-.09,out+.08),limestone);
+    }
+    window(f,gableT,48.0,1.5,2.0,3,out+.095);
+  }
   function gable(f,t,width,eaves,rise){
     const l=t-width/2,r=t+width/2,tip=eaves+rise,back=width*.77;
     const front=[f.pt(l,eaves,.075),f.pt(r,eaves,.075),f.pt(t,tip,.075)];
@@ -367,7 +408,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       for(let k=0;k<stories;k++){
         const [y,tall]=i===50&&stories===4?foundersSouthRows[k]:[f.eave-.57-storey*k-(quad?2.16:2.32),quad?2.16:2.32];
         if(y<f.floor(t)+.24&&!lowRowSeen.has(i)||omitDoor&&y<floor+(i===34?7.2:5.8)||
-          i===50&&Math.abs(t-2.34)<2&&y<46.8)continue;
+          i===50&&(Math.abs(t-2.34)<2&&y<46.8||t>7.8))continue;
         if(quad&&k===0&&centers.some(c=>Math.abs(t-f.len*c)<2.34))continue;
         window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,tall,lights);
       }
@@ -388,7 +429,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       }
     }
     if(portalT!==null)portal(f,portalT,f.floor(portalT),i===34);
-    if(i===50)foundersSouthDoor(f);
+    if(i===50){foundersSouthDoor(f);foundersOrielBlock(f);}
   }
   if(survey)addSurveyRoof(roofs,survey,slate);
   else roofMesh(poly,b.holes??[],Math.max(...eave)-3.6,1,roofs,slate);
