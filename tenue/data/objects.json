@@ -1,0 +1,777 @@
+[
+ {
+  "id": "coatrack",
+  "label": "Coat rack, Studio 54 coat-check tag in a pocket",
+  "room": "ante",
+  "stop": "Front door",
+  "hero": false,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "studio-54"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "aeron",
+  "label": "Aeron chair (1994 original)",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "buy",
+  "candidate": "https://www.cgtrader.com/3d-models/furniture/chair/herman-miller-aeron-chair",
+  "license": "check: Royalty Free unverified; trade dress",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "adesk",
+  "label": "Assistant's desk",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": false,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "msgpad",
+  "label": "'While you were out' pad",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "bob-packwood",
+   "gennifer-flowers",
+   "jack-kevorkian",
+   "squeaky-fromme",
+   "jessica-hahn",
+   "jean-harris",
+   "jerry-falwell",
+   "anna-nicole-smith"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "newspaper",
+  "label": "Morning papers (fictional mastheads)",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "george-wallace",
+   "eldridge-cleaver",
+   "angela-davis",
+   "ruth-ginsburg",
+   "donna-shalala",
+   "marian-wright-edelman",
+   "peta",
+   "special-k"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "fax",
+  "label": "Fax machine",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "cc",
+  "candidate": "https://sketchfab.com/3d-models/semi-vintage-fax-machine-3d-model-c0e57e9137504e81a81131f727c45ec9",
+  "license": "CC BY (credit)",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "ansmach",
+  "label": "Answering machine",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "cc",
+  "candidate": "https://sketchfab.com/3d-models/answering-machine-de06095a3b4d46f09b218cdb51b51a0f",
+  "license": "check",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "envelope",
+  "label": "Interoffice envelope",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "pages",
+  "label": "Wall of pages (next issue's layouts)",
+  "room": "ante",
+  "stop": "Assistant's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "tina-brown",
+   "james-truman",
+   "holly-brubach",
+   "s-i-newhouse"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "flyers",
+  "label": "Flyers pinned by the door",
+  "room": "ante",
+  "stop": "Front door",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "wigstock",
+   "stonewall",
+   "bam",
+   "moca-moma-la-mama"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "edesk",
+  "label": "Editor's desk, parchment top",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": false,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "jean-michel-frank"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "rolodex",
+  "label": "Rolodex",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "cc",
+  "candidate": "https://opengameart.org/content/rolodex",
+  "license": "CC0",
+  "entries": [
+   "barry-diller",
+   "david-geffen",
+   "michael-ovitz",
+   "michael-eisner",
+   "caa",
+   "ed-schlossberg",
+   "eileen-ford"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "calendar",
+  "label": "Desk calendar with reservations",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "spago",
+   "wolfgang-puck",
+   "claridge-s",
+   "the-connaught",
+   "chateau-marmont",
+   "44",
+   "the-raleigh",
+   "esalen",
+   "st-barts",
+   "south-beach"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "seating",
+  "label": "Dinner seating chart and place cards",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "anne-bass",
+   "c-z-guest",
+   "gayfryd-steinberg",
+   "tina-chow"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "phone",
+  "label": "Phone",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "cc",
+  "candidate": "https://sketchfab.com/3d-models/1990s-office-phone-dd8c0d799c614231b95a30ee0aa63c10",
+  "license": "CC BY (credit)",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "hermes",
+  "label": "Hermès desk set (no logo)",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours; trade dress caution",
+  "entries": [
+   "hermes"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "ashtray",
+  "label": "Ashtray of matchbooks",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours; matchbooks from templates",
+  "entries": [
+   "siegfried-roy"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "galleys",
+  "label": "Bound galleys",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "jay-mcinerney",
+   "susan-minot",
+   "mona-simpson",
+   "jamaica-kincaid"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "programs",
+  "label": "Theater programs and ticket stubs",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "wendy-wasserstein",
+   "anna-deavere-smith",
+   "karen-finley",
+   "peter-martins"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "postcards",
+  "label": "Postcards tucked in the blotter",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "palais-royal",
+   "place-des-vosges",
+   "pere-lachaise"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "tizio",
+  "label": "Tizio lamp",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": false,
+  "route": "cc",
+  "candidate": "https://flyingarchitecture.com/3d-models/light-06",
+  "license": "check",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "echair",
+  "label": "Editor's chair",
+  "room": "office",
+  "stop": "Editor's desk",
+  "hero": false,
+  "route": "buy",
+  "candidate": "",
+  "license": "check",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "sofa",
+  "label": "LC2 sofa",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours (no free sofa found); trade dress caution",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "lc2a",
+  "label": "LC2 armchairs (2)",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": true,
+  "route": "cc",
+  "candidate": "https://cgtrader.com/free-3d-models/furniture/chair/lc2-poltrona-armchair",
+  "license": "Royalty Free No AI; extraction clause",
+  "entries": [
+   "le-corbusier"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "ctable",
+  "label": "Parchment coffee table",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "mags",
+  "label": "Magazines on the coffee table",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours + public-domain 1920s Vogue scans",
+  "entries": [
+   "the-face",
+   "out"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "wiggle",
+  "label": "Wiggle Side Chair",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": true,
+  "route": "build",
+  "candidate": "https://www.cgtrader.com/3d-models/furniture/chair/easy-edge-wiggle-side-chair-by-vitra",
+  "license": "check, or build",
+  "entries": [
+   "frank-gehry"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "redwall",
+  "label": "The red wall",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": false,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "diana-vreeland"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "genthe",
+  "label": "Framed Genthe photograph of Isadora Duncan",
+  "room": "office",
+  "stop": "Seating area",
+  "hero": true,
+  "route": "pd",
+  "candidate": "https://www.loc.gov/pictures/collection/agc/scope.html",
+  "license": "LoC: no known restrictions (check item)",
+  "entries": [
+   "isadora-duncan-how-did-she-die"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "crates",
+  "label": "Art crates (Gagosian, Mary Boone)",
+  "room": "office",
+  "stop": "Art crates",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours; small credited images on cards",
+  "entries": [
+   "larry-gagosian",
+   "mary-boone",
+   "francesco-clemente",
+   "eric-fischl",
+   "cy-twombly",
+   "anselm-kiefer",
+   "jenny-holzer",
+   "freud-bella-lucian-sigmund"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "wegman",
+  "label": "Wegman print, back to the room",
+  "room": "office",
+  "stop": "Art crates",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "william-wegman"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "lighttable",
+  "label": "Light table, contact sheets, slides",
+  "room": "office",
+  "stop": "Art crates",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours; small credited images on cards",
+  "entries": [
+   "richard-avedon",
+   "irving-penn",
+   "cecil-beaton",
+   "annie-leibovitz",
+   "herb-ritts",
+   "steven-meisel",
+   "robert-mapplethorpe",
+   "cindy-sherman"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "shelf",
+  "label": "Bookshelf (door to the screening room)",
+  "room": "office",
+  "stop": "Bookshelf",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "spines ours; PD texts from Gutenberg",
+  "entries": [
+   "april-is-the-cruellest-month",
+   "for-a-long-time-i-used-to-go-to-bed-early",
+   "mrs-dalloway",
+   "the-magic-mountain",
+   "the-good-soldier",
+   "tom-jones",
+   "henry-fielding",
+   "molly-bloom",
+   "ezra-pound",
+   "andre-gide",
+   "our-lady-of-the-flowers",
+   "marguerite-duras",
+   "vladimir-nabokov",
+   "humbert-humbert",
+   "sylvia-plath",
+   "frank-o-hara",
+   "american-psycho",
+   "bret-easton-ellis",
+   "fear-of-flying",
+   "day-of-the-locust",
+   "even-cowgirls-get-the-blues",
+   "ken-kesey",
+   "barbarians-at-the-gate",
+   "fran-lebowitz",
+   "janet-malcolm",
+   "quentin-crisp",
+   "randy-shilts",
+   "larry-kramer",
+   "louis-kahn"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "radio",
+  "label": "Radio and CD tower",
+  "room": "office",
+  "stop": "Window",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "fictional station; PD 1920s records",
+  "entries": [
+   "marian-anderson",
+   "the-white-album",
+   "courtney-love",
+   "eddie-vedder",
+   "evan-dando",
+   "juliana-hatfield",
+   "anthony-kiedis"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "window",
+  "label": "Window on Madison Avenue",
+  "room": "office",
+  "stop": "Window",
+  "hero": false,
+  "route": "cc",
+  "candidate": "",
+  "license": "Poly Haven HDRI (CC0) + Freesound CC0",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "hero",
+  "label": "Rack of hero looks",
+  "room": "closet",
+  "stop": "Closet",
+  "hero": true,
+  "route": "sew",
+  "candidate": "",
+  "license": "ours (Marvelous Designer/CLO); no copied prints or logos",
+  "entries": [
+   "azzedine-alaia",
+   "christian-lacroix",
+   "jean-paul-gaultier",
+   "rei-kawakubo",
+   "romeo-gigli",
+   "karl-lagerfeld",
+   "dkny",
+   "dolce-gabbana",
+   "paul-smith"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "bags",
+  "label": "Garment bags on a rolling rack",
+  "room": "closet",
+  "stop": "Closet",
+  "hero": false,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "haute-couture"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "shoes",
+  "label": "Shoe shelf and bags",
+  "room": "closet",
+  "stop": "Closet",
+  "hero": true,
+  "route": "buy",
+  "candidate": "",
+  "license": "check; no logos",
+  "entries": [
+   "manolo-blahnik",
+   "prada"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "pinboard",
+  "label": "Pinboard: Polaroids (faces cropped), seating chart",
+  "room": "closet",
+  "stop": "Closet",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours; names only",
+  "entries": [
+   "kate-moss",
+   "iman",
+   "christy-turlington",
+   "veronica-webb",
+   "niki-taylor",
+   "veruschka"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "vanity",
+  "label": "Vanity",
+  "room": "closet",
+  "stop": "Closet",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "oribe",
+   "prescriptives"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "screen",
+  "label": "Screen",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "small stills; official trailers embedded",
+  "entries": [
+   "8-1-2",
+   "la-dolce-vita",
+   "breathless",
+   "the-seventh-seal",
+   "jules-and-jim",
+   "norma-desmond",
+   "eve-harrington"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "cans",
+  "label": "Film cans",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "labels ours",
+  "entries": [
+   "jean-luc-godard",
+   "bernardo-bertolucci",
+   "fassbinder",
+   "wim-wenders",
+   "jim-jarmusch",
+   "john-cassavetes",
+   "billy-wilder",
+   "pedro-almodovar",
+   "robert-altman",
+   "derek-jarman",
+   "neil-jordan",
+   "stephen-frears",
+   "jane-campion",
+   "david-lynch",
+   "gus-van-sant",
+   "john-waters"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "vhs",
+  "label": "VHS and laserdisc shelf",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": true,
+  "route": "build",
+  "candidate": "",
+  "license": "labels ours",
+  "entries": [
+   "pink-flamingos",
+   "paris-texas",
+   "trash-heat-flesh",
+   "the-conformist"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "schedule",
+  "label": "Typed screening schedule with cast notes",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [
+   "leonardo-dicaprio",
+   "liam-neeson",
+   "ben-stiller",
+   "charlotte-rampling",
+   "gena-rowlands",
+   "dominique-sanda",
+   "jean-seberg",
+   "andrew-shue",
+   "ashley-hamilton",
+   "sandra-bernhard",
+   "jon-stewart",
+   "hattie-mcdaniel"
+  ],
+  "status": "planned"
+ },
+ {
+  "id": "marquee",
+  "label": "Letter-board marquee",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": true,
+  "route": "data",
+  "candidate": "",
+  "license": "ours",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "seats",
+  "label": "Screening seats",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": false,
+  "route": "build",
+  "candidate": "",
+  "license": "ours",
+  "entries": [],
+  "status": "planned"
+ },
+ {
+  "id": "projector",
+  "label": "Projector",
+  "room": "cinema",
+  "stop": "Screening room",
+  "hero": false,
+  "route": "cc",
+  "candidate": "",
+  "license": "check",
+  "entries": [],
+  "status": "planned"
+ }
+]

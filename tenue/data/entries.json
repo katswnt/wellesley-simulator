@@ -13,8 +13,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -31,8 +31,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -49,8 +49,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -67,8 +67,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -85,8 +85,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -103,8 +103,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -121,8 +121,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -139,8 +139,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "flyers",
+  "room": "ante",
   "why": null
  },
  {
@@ -157,8 +157,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -175,8 +175,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -193,8 +193,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "seating",
+  "room": "office",
   "why": null
  },
  {
@@ -211,8 +211,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -229,8 +229,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -247,8 +247,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -265,8 +265,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shoes",
+  "room": "closet",
   "why": null
  },
  {
@@ -283,8 +283,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -301,8 +301,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -319,8 +319,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -337,8 +337,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pages",
+  "room": "ante",
   "why": null
  },
  {
@@ -355,8 +355,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pages",
+  "room": "ante",
   "why": null
  },
  {
@@ -373,8 +373,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -391,8 +391,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -409,8 +409,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -427,8 +427,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -445,8 +445,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "seating",
+  "room": "office",
   "why": null
  },
  {
@@ -463,8 +463,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -481,8 +481,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -499,8 +499,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -517,8 +517,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "vhs",
+  "room": "cinema",
   "why": null
  },
  {
@@ -535,8 +535,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -553,8 +553,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -571,8 +571,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -589,8 +589,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -607,8 +607,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -625,8 +625,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -643,8 +643,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -661,8 +661,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -679,8 +679,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -697,8 +697,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -715,8 +715,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -733,8 +733,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "genthe",
+  "room": "office",
   "why": null
  },
  {
@@ -751,8 +751,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -769,8 +769,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -787,8 +787,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -805,8 +805,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -823,8 +823,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -841,8 +841,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -859,8 +859,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -877,8 +877,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "mags",
+  "room": "office",
   "why": null
  },
  {
@@ -895,8 +895,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -913,8 +913,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -931,8 +931,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -949,8 +949,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -967,8 +967,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "programs",
+  "room": "office",
   "why": null
  },
  {
@@ -985,8 +985,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -1003,8 +1003,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -1021,8 +1021,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1039,8 +1039,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -1057,8 +1057,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -1075,8 +1075,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "edesk",
+  "room": "office",
   "why": null
  },
  {
@@ -1093,8 +1093,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1123,8 +1123,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -1141,8 +1141,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -1159,8 +1159,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -1177,8 +1177,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -1195,8 +1195,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -1213,8 +1213,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "wiggle",
+  "room": "office",
   "why": null
  },
  {
@@ -1231,8 +1231,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1249,8 +1249,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -1267,8 +1267,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -1285,8 +1285,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1303,8 +1303,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1321,8 +1321,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "seating",
+  "room": "office",
   "why": null
  },
  {
@@ -1339,8 +1339,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -1357,8 +1357,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1375,8 +1375,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1393,8 +1393,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -1411,8 +1411,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -1429,8 +1429,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "bags",
+  "room": "closet",
   "why": null
  },
  {
@@ -1447,8 +1447,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hermes",
+  "room": "office",
   "why": null
  },
  {
@@ -1465,8 +1465,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -1483,8 +1483,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1501,8 +1501,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pinboard",
+  "room": "closet",
   "why": null
  },
  {
@@ -1519,8 +1519,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1537,8 +1537,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1555,8 +1555,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1573,8 +1573,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1591,8 +1591,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1609,8 +1609,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1627,8 +1627,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -1645,8 +1645,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1663,8 +1663,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -1681,8 +1681,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -1699,8 +1699,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -1717,8 +1717,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "galleys",
+  "room": "office",
   "why": null
  },
  {
@@ -1735,8 +1735,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1753,8 +1753,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1771,8 +1771,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -1789,8 +1789,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -1807,8 +1807,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lc2a",
+  "room": "office",
   "why": null
  },
  {
@@ -1825,8 +1825,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -1843,8 +1843,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1861,8 +1861,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -1879,8 +1879,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1897,8 +1897,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1915,8 +1915,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -1933,8 +1933,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -1951,8 +1951,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "programs",
+  "room": "office",
   "why": null
  },
  {
@@ -1969,8 +1969,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -1987,8 +1987,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "galleys",
+  "room": "office",
   "why": null
  },
  {
@@ -2005,8 +2005,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -2023,8 +2023,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "galleys",
+  "room": "office",
   "why": null
  },
  {
@@ -2053,8 +2053,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "flyers",
+  "room": "ante",
   "why": null
  },
  {
@@ -2071,8 +2071,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pinboard",
+  "room": "closet",
   "why": null
  },
  {
@@ -2089,8 +2089,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -2107,8 +2107,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2125,8 +2125,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pages",
+  "room": "ante",
   "why": null
  },
  {
@@ -2143,8 +2143,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -2161,8 +2161,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "vanity",
+  "room": "closet",
   "why": null
  },
  {
@@ -2179,8 +2179,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -2197,8 +2197,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "mags",
+  "room": "office",
   "why": null
  },
  {
@@ -2215,8 +2215,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -2233,8 +2233,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "postcards",
+  "room": "office",
   "why": null
  },
  {
@@ -2251,8 +2251,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -2269,8 +2269,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "vhs",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2287,8 +2287,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -2305,8 +2305,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "postcards",
+  "room": "office",
   "why": null
  },
  {
@@ -2323,8 +2323,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -2341,8 +2341,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "vhs",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2359,8 +2359,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "postcards",
+  "room": "office",
   "why": null
  },
  {
@@ -2377,8 +2377,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -2395,8 +2395,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -2413,8 +2413,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shoes",
+  "room": "closet",
   "why": null
  },
  {
@@ -2431,8 +2431,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "vanity",
+  "room": "closet",
   "why": null
  },
  {
@@ -2449,8 +2449,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -2467,8 +2467,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -2485,8 +2485,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2503,8 +2503,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -2521,8 +2521,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2539,8 +2539,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2557,8 +2557,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "rolodex",
+  "room": "office",
   "why": null
  },
  {
@@ -2575,8 +2575,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2593,8 +2593,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "screen",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2611,8 +2611,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -2629,8 +2629,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "lighttable",
+  "room": "office",
   "why": null
  },
  {
@@ -2647,8 +2647,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "shelf",
+  "room": "office",
   "why": null
  },
  {
@@ -2665,8 +2665,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2683,8 +2683,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "ashtray",
+  "room": "office",
   "why": null
  },
  {
@@ -2701,8 +2701,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "galleys",
+  "room": "office",
   "why": null
  },
  {
@@ -2719,8 +2719,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "programs",
+  "room": "office",
   "why": null
  },
  {
@@ -2737,8 +2737,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "msgpad",
+  "room": "ante",
   "why": null
  },
  {
@@ -2755,8 +2755,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "hero",
+  "room": "closet",
   "why": null
  },
  {
@@ -2773,8 +2773,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -2791,8 +2791,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "calendar",
+  "room": "office",
   "why": null
  },
  {
@@ -2809,8 +2809,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -2827,8 +2827,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "seating",
+  "room": "office",
   "why": null
  },
  {
@@ -2845,8 +2845,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2863,8 +2863,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "schedule",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2881,8 +2881,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "flyers",
+  "room": "ante",
   "why": null
  },
  {
@@ -2899,8 +2899,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "coatrack",
+  "room": "ante",
   "why": null
  },
  {
@@ -2917,8 +2917,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pinboard",
+  "room": "closet",
   "why": null
  },
  {
@@ -2947,8 +2947,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "vhs",
+  "room": "cinema",
   "why": null
  },
  {
@@ -2965,8 +2965,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pages",
+  "room": "ante",
   "why": null
  },
  {
@@ -2983,8 +2983,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pinboard",
+  "room": "closet",
   "why": null
  },
  {
@@ -3001,8 +3001,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "crates",
+  "room": "office",
   "why": null
  },
  {
@@ -3019,8 +3019,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -3037,8 +3037,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -3055,8 +3055,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pinboard",
+  "room": "closet",
   "why": null
  },
  {
@@ -3073,8 +3073,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "redwall",
+  "room": "office",
   "why": null
  },
  {
@@ -3091,8 +3091,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "newspaper",
+  "room": "ante",
   "why": null
  },
  {
@@ -3109,8 +3109,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "programs",
+  "room": "office",
   "why": null
  },
  {
@@ -3127,8 +3127,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -3145,8 +3145,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "pinboard",
+  "room": "closet",
   "why": null
  },
  {
@@ -3163,8 +3163,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "wegman",
+  "room": "office",
   "why": null
  },
  {
@@ -3181,8 +3181,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  },
  {
@@ -3199,8 +3199,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "radio",
+  "room": "office",
   "why": null
  },
  {
@@ -3217,8 +3217,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "flyers",
+  "room": "ante",
   "why": null
  },
  {
@@ -3235,8 +3235,8 @@
    }
   ],
   "fields": [],
-  "object": null,
-  "room": null,
+  "object": "cans",
+  "room": "cinema",
   "why": null
  }
 ]

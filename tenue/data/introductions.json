@@ -1,0 +1,750 @@
+[
+ {
+  "a": "the-white-album",
+  "b": "squeaky-fromme",
+  "why": "Charles Manson took \"Helter Skelter\" from the White Album as a prophecy; Fromme was a Manson follower.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "ante"
+  ]
+ },
+ {
+  "a": "studio-54",
+  "b": "44",
+  "why": "Same owners: Ian Schrager and Steve Rubell opened the Royalton, home of 44, after Studio 54.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "office"
+  ]
+ },
+ {
+  "a": "ezra-pound",
+  "b": "april-is-the-cruellest-month",
+  "why": "Pound edited The Waste Land down to its final shape; Eliot dedicated it to him.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "ezra-pound",
+  "b": "molly-bloom",
+  "why": "Pound championed Joyce and got Ulysses serialized in The Little Review.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "ezra-pound",
+  "b": "the-good-soldier",
+  "why": "Pound and Ford Madox Ford were close literary allies in London.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "for-a-long-time-i-used-to-go-to-bed-early",
+  "b": "pere-lachaise",
+  "why": "Proust is buried at Père Lachaise.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "isadora-duncan-how-did-she-die",
+  "b": "pere-lachaise",
+  "why": "Duncan's ashes are at Père Lachaise.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "janet-malcolm",
+  "b": "sylvia-plath",
+  "why": "Malcolm's The Silent Woman, about the battle over Plath's legacy, came out in 1994.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "sylvia-plath",
+  "b": "jean-harris",
+  "why": "Both went to Smith College.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "ante"
+  ]
+ },
+ {
+  "a": "even-cowgirls-get-the-blues",
+  "b": "gus-van-sant",
+  "why": "Van Sant directed the 1993 film of Tom Robbins's novel.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "our-lady-of-the-flowers",
+  "b": "fassbinder",
+  "why": "Fassbinder's last film, Querelle (1982), adapted Jean Genet, who wrote Our Lady of the Flowers.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "jean-paul-gaultier",
+  "why": "Gaultier designed the costumes for Almodóvar's Kika (1993).",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "closet"
+  ]
+ },
+ {
+  "a": "breathless",
+  "b": "jean-seberg",
+  "why": "Seberg starred in Breathless.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "breathless",
+  "why": "Godard directed Breathless.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "jean-seberg",
+  "why": "Both are buried at Montparnasse Cemetery.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "jean-luc-godard",
+  "why": "Both studied at the University of Paris.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "john-cassavetes",
+  "b": "gena-rowlands",
+  "why": "Married; she starred in his films.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "billy-wilder",
+  "b": "norma-desmond",
+  "why": "Wilder made Sunset Boulevard; Norma Desmond is its star.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "billy-wilder",
+  "b": "freud-bella-lucian-sigmund",
+  "why": "Both studied at the University of Vienna; as a young reporter Wilder tried to interview Sigmund Freud.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "office"
+  ]
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "dominique-sanda",
+  "why": "Sanda starred in Bertolucci's The Conformist.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "the-conformist",
+  "b": "bernardo-bertolucci",
+  "why": "Bertolucci directed it (1970).",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "francesco-clemente",
+  "why": "Both studied at Sapienza University of Rome.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "office"
+  ]
+ },
+ {
+  "a": "cy-twombly",
+  "b": "bernardo-bertolucci",
+  "why": "Both died in Rome; Twombly lived there for decades.",
+  "src": "wikidata",
+  "after1994": true,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "robert-altman",
+  "b": "karl-lagerfeld",
+  "why": "Altman's 1994 fashion satire Prêt-à-Porter was shot at the Paris collections.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "closet"
+  ]
+ },
+ {
+  "a": "frank-o-hara",
+  "b": "moca-moma-la-mama",
+  "why": "O'Hara worked as a curator at MoMA.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "ante"
+  ]
+ },
+ {
+  "a": "david-geffen",
+  "b": "courtney-love",
+  "why": "Hole's Live Through This (1994) came out on DGC, Geffen's label.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "david-geffen",
+  "b": "moca-moma-la-mama",
+  "why": "MOCA's Geffen Contemporary is named for him (renamed 1996).",
+  "src": "known",
+  "after1994": true,
+  "rooms": [
+   "office",
+   "ante"
+  ]
+ },
+ {
+  "a": "michael-ovitz",
+  "b": "caa",
+  "why": "Ovitz co-founded CAA and ran it in 1994.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "michael-ovitz",
+  "b": "michael-eisner",
+  "why": "Eisner hired Ovitz as Disney president in 1995.",
+  "src": "known",
+  "after1994": true,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "barry-diller",
+  "b": "david-geffen",
+  "why": "Close friends and fellow Hollywood moguls; both on the Rolodex.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "tina-brown",
+  "b": "s-i-newhouse",
+  "why": "Newhouse moved Brown from Vanity Fair to The New Yorker in 1992.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "ante"
+  ]
+ },
+ {
+  "a": "james-truman",
+  "b": "s-i-newhouse",
+  "why": "Truman became Condé Nast's editorial director in 1994.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "ante"
+  ]
+ },
+ {
+  "a": "tina-brown",
+  "b": "annie-leibovitz",
+  "why": "Leibovitz shot Brown's most famous Vanity Fair covers, including pregnant Demi Moore (1991).",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "office"
+  ]
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "tina-brown",
+  "why": "Kincaid was a New Yorker writer when Brown took over; she quit over Brown in 1996.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "ante"
+  ]
+ },
+ {
+  "a": "diana-vreeland",
+  "b": "veruschka",
+  "why": "Vreeland made Veruschka a star at Vogue in the 1960s.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "closet"
+  ]
+ },
+ {
+  "a": "diana-vreeland",
+  "b": "richard-avedon",
+  "why": "Avedon worked with Vreeland for decades; Funny Face is loosely about them.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "richard-avedon",
+  "b": "karl-lagerfeld",
+  "why": "Both received the CFDA Lifetime Achievement Award.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "closet"
+  ]
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "karen-finley",
+  "why": "Both were at the center of the 1989–90 NEA culture-war fights.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "steven-meisel",
+  "b": "oribe",
+  "why": "Oribe did the hair on many of Meisel's shoots.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "closet"
+  ]
+ },
+ {
+  "a": "christy-turlington",
+  "b": "peta",
+  "why": "Turlington posed for PETA's 1994 \"rather go naked than wear fur\" campaign.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "closet",
+   "ante"
+  ]
+ },
+ {
+  "a": "christy-turlington",
+  "b": "john-waters",
+  "why": "Both studied at New York University.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "closet",
+   "cinema"
+  ]
+ },
+ {
+  "a": "christy-turlington",
+  "b": "eileen-ford",
+  "why": "Turlington was a Ford model.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "closet",
+   "office"
+  ]
+ },
+ {
+  "a": "iman",
+  "b": "tina-brown",
+  "why": "Both received the Great Immigrants Award.",
+  "src": "wikidata",
+  "after1994": true,
+  "rooms": [
+   "closet",
+   "ante"
+  ]
+ },
+ {
+  "a": "jessica-hahn",
+  "b": "jerry-falwell",
+  "why": "After the Jim Bakker scandal over Hahn, Falwell took over PTL in 1987.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "ante"
+  ]
+ },
+ {
+  "a": "eldridge-cleaver",
+  "b": "angela-davis",
+  "why": "Both were leading figures of Black radical politics; Cleaver was the Black Panthers' minister of information.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "ante"
+  ]
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "marian-anderson",
+  "why": "Both made history in 1939: Anderson's Lincoln Memorial concert, McDaniel's Gone with the Wind.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "office"
+  ]
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "donna-shalala",
+  "why": "Both joined the Clinton administration in 1993, Ginsburg on the Court and Shalala at HHS.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "ante"
+  ]
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "frank-gehry",
+  "why": "Both worked for Columbia University.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "ante",
+   "office"
+  ]
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "ben-stiller",
+  "why": "Both went to the Calhoun School.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "derek-jarman",
+  "b": "quentin-crisp",
+  "why": "Both studied at King's College London.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "office"
+  ]
+ },
+ {
+  "a": "randy-shilts",
+  "b": "larry-kramer",
+  "why": "Both chronicled the AIDS crisis: And the Band Played On; The Normal Heart and ACT UP.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "bret-easton-ellis",
+  "b": "jay-mcinerney",
+  "why": "The two literary brat-pack novelists of the 1980s.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "humbert-humbert",
+  "why": "Nabokov created him in Lolita.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "veruschka",
+  "why": "Both lived in Berlin.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "closet"
+  ]
+ },
+ {
+  "a": "john-waters",
+  "b": "pink-flamingos",
+  "why": "Waters made Pink Flamingos (1972).",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "john-waters",
+  "b": "anna-deavere-smith",
+  "why": "Both were born in Baltimore.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "office"
+  ]
+ },
+ {
+  "a": "wim-wenders",
+  "b": "paris-texas",
+  "why": "Wenders directed it (1984).",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "cinema",
+   "cinema"
+  ]
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "hermes",
+  "why": "Gaultier designed Hermès womenswear from 2003 to 2010.",
+  "src": "wikidata",
+  "after1994": true,
+  "rooms": [
+   "closet",
+   "office"
+  ]
+ },
+ {
+  "a": "jean-michel-frank",
+  "b": "hermes",
+  "why": "Frank designed pieces covered in Hermès leather.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "spago",
+  "b": "wolfgang-puck",
+  "why": "Puck's restaurant.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "the-raleigh",
+  "b": "south-beach",
+  "why": "The Raleigh is an Art Deco hotel on South Beach.",
+  "src": "known",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "eric-fischl",
+  "b": "mary-boone",
+  "why": "Fischl showed with Mary Boone in the 1980s.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "cy-twombly",
+  "b": "larry-gagosian",
+  "why": "Gagosian represented Twombly.",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "wim-wenders",
+  "why": "Both received the Knight Commander's Cross of Germany's Order of Merit.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "cinema"
+  ]
+ },
+ {
+  "a": "manolo-blahnik",
+  "b": "bernardo-bertolucci",
+  "why": "Both received Spain's Gold Medal of Merit in the Fine Arts.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "closet",
+   "cinema"
+  ]
+ },
+ {
+  "a": "paul-smith",
+  "b": "cecil-beaton",
+  "why": "Both were knighted.",
+  "src": "wikidata",
+  "after1994": true,
+  "rooms": [
+   "closet",
+   "office"
+  ]
+ },
+ {
+  "a": "evan-dando",
+  "b": "juliana-hatfield",
+  "why": "Hatfield played bass on the Lemonheads' It's a Shame About Ray (1992).",
+  "src": "check",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ },
+ {
+  "a": "mona-simpson",
+  "b": "barry-diller",
+  "why": "Both went to Beverly Hills High School.",
+  "src": "wikidata",
+  "after1994": false,
+  "rooms": [
+   "office",
+   "office"
+  ]
+ }
+]
