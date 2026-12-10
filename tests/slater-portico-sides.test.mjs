@@ -30,7 +30,7 @@ function floorOver(x,z,feet){
 
 test('nothing level is drawn over a spot a walker can stand on, and the walker stands on the paving',()=>{
   let stood=0;
-  for(let s=-2;s<=15.4;s+=.2)for(let d=.1;d<=12;d+=.2){
+  for(let s=-2;s<=18.4;s+=.2)for(let d=.1;d<=12;d+=.2){
     const [x,z]=slaterPoint(s,d),feet=walk.hAt(x,z);
     if(!walk.canTraverse(x,z,feet))continue;
     assert.equal(floorOver(x,z,feet),null,`a floor is drawn over the walker at ${s.toFixed(1)}, ${d.toFixed(1)}`);
@@ -63,12 +63,27 @@ test('every edge of the deck, the steps and the patio is closed down to the lawn
   edge(stairSouth,walkFront,stairSouth,foot,1,0,'the south end of the steps');
   edge(stairSouth,walkFront,deckSouth,walkFront,0,1,'the front of the south walk');
   edge(deckSouth,landingBack,deckSouth,walkFront,1,0,'the south end of the walk');
+  edge(slaterCorner,landingBack,deckSouth,landingBack,0,-1,'the inner side of the walk past the corner');
   edge(walkLeft,foot,deckNorth,foot,0,-1,'the patio north of the lowest riser');edge(stairSouth,foot,walkRight,foot,0,-1,'the patio south of the lowest riser');
   edge(walkLeft,foot,walkLeft,approachEnd,-1,0,'the north edge of the patio');edge(walkRight,foot,walkRight,approachEnd,1,0,'the south edge of the patio');
   assert.ok(raised>250,raised+' raised edge samples');
   // The patio meets the lowest riser at its toe, and every riser is a step.
   assert.ok(Math.abs(walk.hAt(...slaterPoint(center,foot+.01))-porch.toe)<.01);
   assert.ok(porch.treads.at(-1).top-porch.toe>.15&&porch.treads.at(-1).top-porch.toe<.19);
+});
+
+test('the south walk climbs with the lawn past the corner, never under it and never steeper than a ramp',()=>{
+  const {ramp}=porch;
+  assert.equal(ramp[0].s,stairSouth);assert.equal(ramp[0].top,porch.floor);assert.ok(Math.abs(ramp.at(-1).s-deckSouth)<1e-9);
+  assert.ok(deckSouth>slaterCorner+2,'the walk runs on past the south corner');
+  for(let j=1;j<ramp.length;j++){
+    const slope=(ramp[j].top-ramp[j-1].top)/(ramp[j].s-ramp[j-1].s);
+    assert.ok(slope>=0&&slope<.19,`slope ${slope.toFixed(3)} at ${ramp[j].s.toFixed(2)}`);
+  }
+  for(let s=stairSouth+.05;s<deckSouth;s+=.1)for(let d=landingBack+.01;d<walkFront;d+=.1){
+    const [x,z]=slaterPoint(s,d);
+    assert.ok(walk.hAt(x,z)-ground(x,z)>.02,`the walk is under the lawn at ${s.toFixed(2)}, ${d.toFixed(2)}`);
+  }
 });
 
 test('the four columns are solid',()=>{
@@ -102,11 +117,12 @@ function browser(t){
 }
 
 // Routes across the deck: [name, from, toward, what must happen].
-const north=deckNorth-3,south=deckSouth+2;
+const north=deckNorth-3,south=deckSouth+2,slaterCorner=Math.hypot(...[0,1].map(k=>geo.buildings[63].poly[1][k]-geo.buildings[63].poly[0][k]));
 const routes=[
   ['up the patio and the steps to the door',[center-1,9.3],[center-1,.5],'arrives'],
   ['down from the door to the patio',[center-.6,.6],[center-.6,9.3],'arrives'],
-  ['along the south walk from the lawn to the door',[south,1.0],[center+.5,1.0],'arrives'],
+  ['along the south walk from the lawn to the door',[south,.3],[center+.5,.7],'arrives'],
+  ['down the south walk from the door to its end',[center+.8,1.2],[deckSouth-.3,1.2],'arrives'],
   ['across the patio from the north lawn',[center-pathHalfWidth-3,7.6],[center+pathHalfWidth+3,7.6],'arrives'],
   ['across the patio from the south lawn',[center+pathHalfWidth+3,7.6],[center-pathHalfWidth-3,7.6],'arrives'],
   ['at the deck from the north lawn',[north,1.2],[center,1.2],'stopped'],

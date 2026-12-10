@@ -165,7 +165,25 @@ function slater(f,i,y,top,entry){
     }
   }
   deck(deckNorth,stairSouth,landingBack,deckFront);
-  deck(stairSouth,deckSouth,landingBack,walkFront);
+  // The walk south of the steps, level and then climbing with the lawn past the
+  // south corner: the same boards on each run between its stations, and the
+  // fascia closing its front, its end and, past the corner, its inner side.
+  const down=([s,top,d])=>[s,f.ground(s,d)-.12,d];
+  for(let j=1;j<entry.ramp.length;j++){
+    const a=entry.ramp[j-1],b=entry.ramp[j];
+    for(let d=landingBack,k=0;d<walkFront-.001;d+=board,k++){
+      const e=Math.min(walkFront,d+board);
+      f.quad([[a.s,a.top,d],[a.s,a.top,e],[b.s,b.top,e],[b.s,b.top,d]],decking[k%2]);
+    }
+    const front=[[a.s,a.top,walkFront],[b.s,b.top,walkFront]];
+    f.quad([front[0],down(front[0]),down(front[1]),front[1]],skirt);
+    if(b.s>f.len){
+      const l=Math.max(a.s,f.len),inner=[[l,entry.walkTop(l),landingBack],[b.s,b.top,landingBack]];
+      f.quad([inner[1],down(inner[1]),down(inner[0]),inner[0]],skirt);
+    }
+  }
+  const end=entry.ramp.at(-1),ends=[[end.s,end.top,landingBack],[end.s,end.top,walkFront]];
+  f.quad([ends[1],down(ends[1]),down(ends[0]),ends[0]],skirt);
   // Four white risers with grey treads, each tread two boards.
   for(const {back,front,top} of treads){
     f.box(deckNorth,stairSouth,footing(deckNorth,stairSouth,back,foot),top-.03,back,front,riser);
@@ -205,7 +223,8 @@ function slater(f,i,y,top,entry){
       f.quad([[s-.026,lo,a],[s-.026,hi,b],[s-.026,hi-.045,b],[s-.026,lo-.045,a]],black);
     }
   }
-  for(const t of [1.0,11.9])shrub(f,t,.79,y-.06,.76,.56,Math.round(t*18));
+  shrub(f,1.0,.79,y-.06,.76,.56,18);
+  shrub(f,11.9,3.3,f.ground(11.9,3.3)+.06,.76,.56,214);
 }
 
 // A face along one facet of a bay, its +d pointing away from the wall at d=back.
