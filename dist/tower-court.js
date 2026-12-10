@@ -650,6 +650,15 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     }
   }
   for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
+  {
+    // In front of Severance's north block, on its east wall (x −211.9), ten level returns at 49.1 m run from
+    // z 88.7 to 92.3, over ground that dips to 46.4 m: the same stone slab as under the east block's wall
+    // dormers, here 3.6 m long. It is drawn the same way, 0.15 m thick, its end supports kept to 0.15 m against
+    // the wall so they stay out of the walk along it.
+    const toLocal=(x,z)=>[(x+270)*cs+(z-41)*sn,-(x+270)*sn+(z-41)*cs],[u,v]=toLocal(-211.74,90.5);
+    box(u,v,.32,3.6,48.95,49.1,stone);
+    for(const end of [-1,1])box(u-.085,v+end*1.65,.15,.3,ground(u-.085,v+end*1.65)-.3,48.95,stone);
+  }
   // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;
   // counted, not measured): two narrow gabled wall dormers with paired lights over the middle block,
   // a small dormer beside each, and on the end block's gable a four-light window at the eave and a

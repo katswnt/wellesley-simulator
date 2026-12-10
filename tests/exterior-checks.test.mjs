@@ -36,7 +36,7 @@ const ceilings={
   'shafer-hall'                             :[0, 47.1,   0,  2,  0,  0,  0.02],
   'beebe-hall'                              :[0, 44.7,   0,  0,  0,  0, 17.87],
   'weaver-house'                            :[0,   26,   8, 16,  0,  0,     0],
-  'founders-hall+green-hall'                :[2, 25.4,   2, 21,  0,  0,     0],
+  'founders-hall+green-hall'                :[2, 24.8,   2, 21,  0,  0,     0],
   'collins-cinema+davis-museum'             :[0, 55.4,   1,  0,  0,  0,     0],
   'science-center'                          :[0, 30.3,   4, 26,  0,  0,     0],
   'zeta-alpha'                              :[0, 39.8,   5,  2,  0,  0,     0],

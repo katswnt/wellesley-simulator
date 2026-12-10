@@ -2606,7 +2606,7 @@
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
     "roof":{"highest":66.3,"rimMedian":55.7},
-    "ground":{"lowest":38.13,"highest":48.18,"meanAtCorners":43.06},
+    "ground":{"lowest":38.14,"highest":48.18,"meanAtCorners":43.06},
     "walls":[
      {
       "ring":0,
@@ -3033,27 +3033,27 @@
      {
       "ring":0,
       "edge":50,
-      "length":17.24,
-      "groundMin":38.19,
+      "length":17.37,
+      "groundMin":38.22,
       "groundMax":40.87,
-      "rise":2.68,
-      "wallTop":54.64,
-      "panes":7,
+      "rise":2.65,
+      "wallTop":55.1,
+      "panes":10,
       "windowRows":4,
-      "rowSills":[42.1,45,48,51],
+      "rowSills":[40.8,44.9,48.95,53.2],
       "buriedSills":0
      },
      {
       "ring":0,
       "edge":51,
-      "length":11.32,
-      "groundMin":38.13,
+      "length":9.7,
+      "groundMin":38.14,
       "groundMax":38.34,
       "rise":0.21,
-      "wallTop":53.34,
-      "panes":8,
+      "wallTop":52.84,
+      "panes":4,
       "windowRows":4,
-      "rowSills":[39.01,42.31,45.61,48.91],
+      "rowSills":[39.03,42.33,45.62,48.91],
       "buriedSills":0
      },
      {
@@ -3116,9 +3116,9 @@
     "wallTop":{"median":55.72,"aboveGround":12.67,"low":51.83,"high":60.21,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.7},
     "windowRows":4,
-    "lowestSill":39.01,
+    "lowestSill":39.03,
     "sillNearestGround":{"level":43.6,"aboveGround":0.09},
-    "panes":278,
+    "panes":277,
     "buriedSills":0,
     "headsAboveWall":0
    },
