@@ -31,8 +31,18 @@
 // the wall into a slope. Here the bed is the low side: it is graded to a plane fitted to
 // the survey's points 2 to 5 m in front of the wall, and the wall stands on the line where
 // the survey's terrace ends.
+// Stone-Davis's north forecourt (dist/stone-davis-site.js): the July 2017 panorama from
+// College Road (42.2914762,-71.3030235, headings 135, 180 and 225) shows the drive's asphalt
+// running into a pocket between two dry fieldstone walls that hold the lawns up, the west
+// one falling with the lawn from the beds' back corner to the asphalt, and low stone walls
+// along the backs of the planted beds either side of the flight. The survey has the steps:
+// 0.8-1.3 m at x 195 and at x 216-219, smoothed into ramps. Their low side is the
+// forecourt's plane, and the beds' slope where they run along the beds.
 import {contains,jewettPoint} from './campus-passages.js';
-import {davisNorthYard,shaferEastCourt} from './service-courts.js';
+import {geo} from './map-data.js';
+import {sampleGrid} from './swimming.js';
+import {davisNorthYard,shaferEastCourt,stoneDavisForecourtLot} from './service-courts.js';
+import {stoneDavisBedLevel,stoneDavisBedShader,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtPart} from './stone-davis-site.js';
 
 // Planes fitted by least squares to the survey's 2 m points inside each yard:
 // 91 Davis points (all within 0.21 m) and 73 Shafer court points (within 0.13 m).
@@ -121,8 +131,18 @@ const sites=[
   // brick planter at the south-west wing; the bed lies west, to the left of travel.
   {name:'alumnae',level:alumnaeBedLevel,shader:shaderLevel.alumnae,yard:null,
     line:alumnaeWallLine,runs:[{from:0,rise:alumnaeWallLine.map(q=>alumnaeTerraceTop-alumnaeBedLevel(...q))}],
-    kind:'brick',thick:.35,rail:0,extra:[],bed:'#5f4b3b'}
-];
+    kind:'brick',thick:.35,rail:0,extra:[],bed:'#5f4b3b'},
+  // West: the low wall from the flight's west side along the beds' back (d 3), then the
+  // fieldstone wall north along the beds and the pocket to where the lawn meets the asphalt.
+  {name:'stoneDavisWest',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
+    line:[stoneDavisEntryPoint(-3.62,3),stoneDavisEntryPoint(-9.8,3),stoneDavisEntryPoint(-9.8,8),[195.0,203.0],[195.2,200.6]],
+    tops:[43.55,43.9,43.1,42.42,41.8],kind:'stone',thick:.45,rail:0,extra:[]},
+  // East: the fieldstone wall from the pocket's north-east corner south along the pocket and
+  // the east bed, then the low wall west along the bed's back to the flight's east side.
+  {name:'stoneDavisEast',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
+    line:[[219.0,202.0],[217.0,204.6],stoneDavisEntryPoint(11.46,8),stoneDavisEntryPoint(10.5,3),stoneDavisEntryPoint(3.62,3)],
+    tops:[42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[]}
+].map(site=>site.tops?{...site,runs:[{from:0,rise:site.line.map((q,i)=>site.tops[i]-site.level(...q))}]}:site);
 // How far in front of a wall the survey's ramp can reach: a grid triangle with a
 // corner behind the wall spans at most 2.83 m.
 const reach=3,behind=.12;
@@ -199,6 +219,13 @@ export function gradeYardWalls(grid){
     if(s>=-.5&&s<=19&&o>=3.3&&o<=9)heights[i]=Math.min(heights[i],alumnaeBedLevel(x,z));
     if(s>=-.5&&s<=19&&o>0&&o<3.3)heights[i]=Math.min(heights[i],alumnaeTerraceTop);
   });
+  // Stone-Davis's forecourt: the pocket's asphalt, the apron and the setts are cut down to
+  // the plane; the beds, which are drawn, take their slope.
+  forEachNode(grid,[190,186,224,216],(x,z,i)=>{
+    const part=stoneDavisForecourtPart(x,z);
+    if(part==='bed')heights[i]=stoneDavisBedLevel(x,z);
+    else if(part||contains(stoneDavisForecourtLot,x,z))heights[i]=Math.min(heights[i],stoneDavisForecourtLevel(x,z));
+  });
   forEachNode(grid,[-137,-238,-129,-231.5],(x,z,i)=>{
     heights[i]=Math.min(heights[i],shaferBedTop+.25*Math.max(0,x+134)+.2*Math.max(0,-237.5-z));
   });
@@ -211,19 +238,50 @@ export function yardWallHeight(x,z){
     // Strictly inside: the yard's paving runs along the dock face and the flight's foot, and
     // a point on that edge belongs to the yard.
     const [u,v]=jewettLocal(x,z),{west,east,north,south}=jewettDockStair,e=.02,up=jewettUpperStair;
-    if(v>=up.north&&v<up.south&&u>up.cheek&&u<=up.east)return u>up.west?upperStepTop(v):jewettUpperLanding;
+    // The landing's north line belongs to the landing: the bank beyond it stands at the
+    // landing's height, and the cut quad under the flight would otherwise claim the line.
+    if(v>=up.north-e&&v<up.south&&u>up.cheek&&u<=up.east)return u>up.west?upperStepTop(Math.max(v,up.north)):jewettUpperLanding;
     if(v>=north&&v<jewettDock.south-e&&u>jewettDock.west+e&&u<=jewettDock.east)return jewettDockTop;
     if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
   }
   if(onAlumnaeTerrace(x,z))return alumnaeTerraceTop;
+  if(inPlanter(x,z))return planterGround(x,z)+jewettPassagePlanter.mulch;
   // Strictly inside, so the court's paving along the platform stays on the court.
   if(onShaferDock(x,z,.02))return z<shaferDock.south?shaferDock.top:shaferStepTop(z);
   for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)))return site.level(x,z);
   return null;
 }
 // Trees, grass and props keep off the flight and the dock.
+// The raised planter along Jewett's west wall in the passage south of the Davis yard: the
+// July 2017 panorama from the Davis plaza (42.2936017,-71.3070099, heading 15) shows a
+// plain concrete kerb wall about 0.45 m high, a metre out from the brick, holding a mulched
+// bed from the gallery link to the plaza. Wall corner, face corner, face corner, wall corner.
+// Its kerb stops a walker below its top; one who climbs it stands on the mulch.
+export const jewettPassagePlanter={poly:[[-115.89,-61.18],[-116.84,-61.5],[-122.48,-44.72],[-121.53,-44.4]],height:.45,thick:.15,mulch:.39};
+const planterFrame=(x,z)=>{
+  const [w0,f0,f1]=jewettPassagePlanter.poly,ax=f1[0]-f0[0],az=f1[1]-f0[1],len=Math.hypot(ax,az);
+  return [((x-f0[0])*ax+(z-f0[1])*az)/len,((x-f0[0])*(w0[0]-f0[0])+(z-f0[1])*(w0[1]-f0[1]))/Math.hypot(w0[0]-f0[0],w0[1]-f0[1]),len];
+};
+const inPlanter=(x,z,grow=0)=>{
+  if(x< -123.2||x> -115||z< -62.2||z> -43.7)return false;
+  const [t,o,len]=planterFrame(x,z);
+  // A few centimetres past the back line, so no sliver of open ground is left against the brick.
+  return t>-grow&&t<len+grow&&o>-grow&&o<1.05+grow;
+};
+// One level along the planter, the survey's at the kerb's face (the passage is not graded).
+const planterGround=(x,z)=>{
+  const [t,,len]=planterFrame(x,z),[,f0,f1]=jewettPassagePlanter.poly,k=Math.min(1,Math.max(0,t/len));
+  return sampleGrid(geo.dem,f0[0]+(f1[0]-f0[0])*k,f0[1]+(f1[1]-f0[1])*k);
+};
+// On the kerb or the open ends: within reach of the planter's outline but not well inside it.
+const onPlanterKerb=(x,z)=>{
+  if(!inPlanter(x,z,.21))return false;
+  const [t,o,len]=planterFrame(x,z);
+  return o<.21||t<.21||t>len-.21;
+};
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
+  if(inPlanter(x,z,.05))return true;
   // Alumnae's terrace and the bed under its wall, where the drawn ground is not the grid's.
   if(x> -414&&x< -399&&z> -184&&z< -156){
     const [s,o]=alumnaeLocal(x,z);
@@ -242,6 +300,7 @@ function wallTop(site,run,i,t){
 // The walls stop a walker from either side below their top (and rail); the dock's
 // face stops one in the yard, and the flight's open side carries a rail.
 export function yardWallBarrier(x,z,feet=-Infinity){
+  if(onPlanterKerb(x,z)&&feet<planterGround(x,z)+jewettPassagePlanter.height-.05)return true;
   for(const site of sites){
     if(!inBox(site.box,x,z))continue;
     for(const run of site.runs)for(let i=run.from;i<run.to;i++){
@@ -273,7 +332,32 @@ export function yardWallBarrier(x,z,feet=-Infinity){
 // A small fixed sequence, so the stones fall the same way on every load.
 function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
 
+function addJewettPassagePlanter(batch,ground){
+  const {poly:[w0,f0,f1,w1],height,thick,mulch:bed}=jewettPassagePlanter,face='#aba79c',cap='#bcb8ad',mulch='#4f3b2c';
+  const steps=12,at=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const level=t=>planterGround(...at(f0,f1,t));
+  const v=([x,z],y)=>[x,y,z];
+  const inset=t=>{const p=at(f0,f1,t),q=at(w0,w1,t);return at(p,q,thick/Math.hypot(q[0]-p[0],q[1]-p[1]));};
+  for(let i=0;i<steps;i++){
+    const t0=i/steps,t1=(i+1)/steps,a=at(f0,f1,t0),b=at(f0,f1,t1),ya=level(t0),yb=level(t1);
+    batch.quad(v(a,ya-.2),v(b,yb-.2),v(b,yb+height),v(a,ya+height),face);
+    const A=inset(t0),B=inset(t1);
+    batch.quad(v(a,ya+height),v(b,yb+height),v(B,yb+height),v(A,ya+height),cap);
+    batch.quad(v(A,ya+bed),v(B,yb+bed),v(at(w0,w1,t1),yb+bed),v(at(w0,w1,t0),ya+bed),mulch);
+    // The back, against the brick: where the music wing stands back under the slab the bed's
+    // edge would otherwise show open air.
+    const P=at(w0,w1,t0),Q=at(w0,w1,t1);
+    batch.quad(v(P,ya-.2),v(Q,yb-.2),v(Q,yb+bed),v(P,ya+bed),face);
+    batch.quad(v(Q,yb-.2),v(P,ya-.2),v(P,ya+bed),v(Q,yb+bed),face);
+  }
+  // The two ends, from the face back to the brick.
+  for(const [t,p,q] of [[0,f0,w0],[1,f1,w1]]){
+    const y=level(t);
+    batch.quad(v(p,y-.2),v(q,y-.2),v(q,y+height),v(p,y+height),face);
+  }
+}
 export function addYardWalls(batch,ground){
+  addJewettPassagePlanter(batch,ground);
   const concrete={face:'#a8a59b',stain:'#918e85',back:'#9b988e',cap:'#b9b6ab'};
   const brick={face:'#8b4c3c',back:'#7f493b',cap:'#7d6250',base:'#a59d8c'};
   const stone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};

@@ -56,8 +56,9 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,ground);
-  // The Children’s Center adds an estimated six-step porch flight; the Founders terrace wall 26 triangles.
-  assert.ok(batch.pos.length/9<4375 && batch.pos.every(Number.isFinite));
+  // The Children’s Center adds an estimated six-step porch flight; the Founders terrace wall 26 triangles;
+  // Houghton's north terrace and its eight-riser flight to Tupelo Lane about 90.
+  assert.ok(batch.pos.length/9<4475 && batch.pos.every(Number.isFinite));
 });
 
 test('Founders Terrace main flight follows the 2021 ground profile and reaches the second-floor approach',()=>{
