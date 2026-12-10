@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenue greybox</title>
+<meta name="claude:search" content="A clickable 3D blockout of a fictional 1994 magazine editor's office, built from plain grey boxes at real dimensions. Step between fixed camera stops, from the assistant's desk to the closet and a hidden screening room, and tap objects to see which list entries each one carries. A greybox or level blockout for a game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working blockout, calm and exact; the room is the subject.
+   IDEA: an architect's study model: matte clay boxes, one red wall, labels on a tag.
+   PICTURE: the 3D room fills the screen; a tag-like panel names what you're looking at.
+   COLOUR and TYPE: clay greys, Vreeland red #b3122e as the single accent; Bodoni Moda for Tenue, Libre Franklin for the rest.
+   LAYOUT: canvas full-bleed; panel bottom-left on wide screens, bottom sheet on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#d9d6d0,#1b1a19);--ink:light-dark(#1d1b19,#efebe6);--card:light-dark(#fbfaf7,#262422);--line:light-dark(#d4cfc7,#3a3734);--mut:light-dark(#6c665e,#a59e94);--red:#b3122e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Libre Franklin",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c.drag{cursor:grabbing}
+.top{position:fixed;left:16px;top:12px;display:flex;align-items:baseline;gap:12px;pointer-events:none}
+.mast{font:700 30px/1 "Bodoni Moda",serif;letter-spacing:.02em}
+.sub{color:var(--mut);font-size:13px}
+.panel{position:fixed;left:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.ph{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;border-bottom:1px solid var(--line)}
+.ph h2{flex:1;margin:0;font:700 22px/1.1 "Bodoni Moda",serif}
+.ph small{display:block;color:var(--mut);font:12px "Libre Franklin",sans-serif;margin-top:3px}
+button{font:inherit;color:inherit}
+.nav{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:20px;cursor:pointer}
+.nav:focus-visible,.hs:focus-visible,.stops button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.stops{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scroll-snap-type:x mandatory}
+.stops button{flex:none;scroll-snap-align:start;min-height:36px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;cursor:pointer;white-space:nowrap}
+.stops button[aria-current=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.list{padding:4px 12px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.hs{min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;text-align:left}
+.det{margin:0 12px 12px;padding:10px 12px;border-radius:8px;background:light-dark(#f3efe8,#2e2b28)}.det b{font:700 18px/1.2 "Bodoni Moda",serif}.det p{margin:4px 0 0;font-size:14px}.det:empty{display:none}
+.hs[aria-pressed=true]{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);margin:4px 4px 0 0;color:var(--mut)}
+.tag.hero{border-color:var(--red);color:var(--red)}
+.note{padding:0 12px 12px;color:var(--mut);font-size:12px}
+.pins{position:fixed;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font:600 12px/26px "Libre Franklin",sans-serif;text-align:center;box-shadow:0 0 0 3px rgb(255 255 255/.75);pointer-events:auto;cursor:pointer;border:0;padding:0}
+.pin[aria-pressed=true]{background:#1d1b19;box-shadow:0 0 0 3px var(--red)}
+.load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
+@media(max-width:600px){.mast{font-size:24px}.sub{display:none}.panel{left:8px;right:8px;bottom:8px;width:auto}.note{display:none}.ph{padding:8px 8px 6px}.ph h2{font-size:19px}.stops{padding:6px 8px}.list{flex-wrap:nowrap;overflow-x:auto;padding:2px 8px 8px}.hs{flex:none;white-space:nowrap}.det{margin:0 8px 8px;padding:8px 10px}.det p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="load" id="load">Building the office…</div>
+<canvas id="c" aria-label="3D blockout of the Tenue office"></canvas>
+<div class="pins" id="pins"></div>
+<div class="top"><span class="mast">Tenue</span><span class="sub">Greybox v0 · boxes at real size · nothing modeled yet</span></div>
+<section class="panel" aria-live="polite">
+  <div class="ph">
+    <button class="nav" id="prev" aria-label="Previous stop">‹</button>
+    <h2 id="stopName">Plan<small id="stopNote"></small></h2>
+    <button class="nav" id="next" aria-label="Next stop">›</button>
+  </div>
+  <div class="stops" id="stops"></div>
+  <div class="list" id="list"></div>
+  <div class="det" id="det"></div>
+  <p class="note">Drag to look around a stop. Dimensions are assumed (about 7 × 8 m office, 2.9 m ceiling) until we find period floor plans. Red pins and ● mark close-up (hero) objects; tap one to see which entries it carries.</p>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const H=2.9; // ceiling height, m
+// ---------- objects: [id, label, room, [x,y,z], [w,h,d], colour, hero, carries, source]
+const C={clay:0xd8d4cc,dark:0x8e877d,wood:0xb9a58c,leather:0x6b4a35,red:0xb3122e,paper:0xf2efe8,glass:0xbfd3d9,black:0x2a2725,steel:0xa9adb0,orange:0xe07a2e};
+const O=[
+ ['aeron','Aeron chair','ante',[2,0.5,2.75],[0.65,1,0.65],C.black,true,'(design detail: new in Oct 1994, the assistant got one first)','Buy or check CGTrader; skip Remastered'],
+ ['adesk','Assistant’s desk','ante',[2,0.37,2.1],[1.6,0.74,0.75],C.wood,false,'','Build'],
+ ['msgpad','“While you were out” pad','ante',[1.55,0.76,2.0],[0.15,0.02,0.1],C.paper,true,'Bob Packwood, Gennifer Flowers, Jack Kevorkian, Squeaky Fromme, Jessica Hahn','Generated from data'],
+ ['fax','Fax machine','ante',[2.55,0.82,1.95],[0.35,0.16,0.3],C.dark,true,'Errands arrive here','Sketchfab, CC BY'],
+ ['ansmach','Answering machine','ante',[2.1,0.79,1.85],[0.2,0.06,0.15],C.black,true,'Messages pile up all week','Sketchfab scan (license to check)'],
+ ['envelope','Interoffice envelope','ante',[1.85,0.75,2.2],[0.25,0.01,0.33],C.orange,true,'A chain of crossed-out names, each one an entry','Generated from data'],
+ ['pages','Wall of pages','ante',[0.08,1.6,2.5],[0.04,1.0,3.0],C.paper,true,'The Face, Out, Tina Brown, James Truman, Holly Brubach, S. I. Newhouse','Generated from data'],
+ ['coatrack','Coat rack, Studio 54 tag in a pocket','ante',[3.5,0.9,0.6],[0.5,1.8,0.5],C.dark,false,'Studio 54','Build'],
+ ['edesk','Editor’s desk','office',[9,0.37,4.5],[1.9,0.74,0.95],C.wood,false,'Jean-Michel Frank style parchment top','Build'],
+ ['rolodex','Rolodex','office',[8.45,0.82,4.1],[0.22,0.16,0.2],C.dark,true,'Barry Diller, David Geffen, Michael Ovitz, Michael Eisner, CAA, S. I. Newhouse, Ed Schlossberg','OpenGameArt, CC0'],
+ ['calendar','Desk calendar and reservations','office',[8.7,0.75,4.85],[0.45,0.02,0.3],C.paper,true,'Spago, Claridge’s, the Connaught, Chateau Marmont, “44”, the Raleigh, Esalen, St. Barts','Generated from data'],
+ ['phone','Phone','office',[9.55,0.8,4.0],[0.22,0.1,0.22],C.black,true,'Calls from the editor','Sketchfab, CC BY'],
+ ['hermes','Hermès desk set','office',[9.3,0.78,4.95],[0.4,0.06,0.16],C.leather,true,'Hermès','Build: leather boxes'],
+ ['ashtray','Ashtray of matchbooks','office',[9.7,0.76,4.85],[0.16,0.04,0.16],C.glass,true,'“44”, Spago, Studio 54, the Raleigh','Build; matchbooks from templates'],
+ ['galleys','Bound galleys','office',[8.35,0.8,4.85],[0.2,0.1,0.28],C.paper,true,'Jay McInerney, Susan Minot, Mona Simpson, Jamaica Kincaid','Generated from data'],
+ ['tizio','Tizio lamp','office',[9.75,1.05,4.2],[0.12,0.6,0.5],C.black,false,'Period lamp (not on the list)','Flying Architecture (license to check)'],
+ ['echair','Editor’s chair','office',[9.95,0.5,4.5],[0.7,1,0.7],C.leather,false,'','Buy'],
+ ['sofa','LC2 sofa','office',[6.4,0.33,0.55],[1.9,0.66,0.75],C.leather,true,'Le Corbusier','CGTrader free LC2 (no free sofa yet)'],
+ ['lc2a','LC2 armchair','office',[5.1,0.33,1.9],[0.76,0.66,0.7],C.leather,true,'Le Corbusier','CGTrader, Royalty Free'],
+ ['lc2b','LC2 armchair','office',[7.7,0.33,1.9],[0.76,0.66,0.7],C.leather,false,'Le Corbusier','CGTrader, Royalty Free'],
+ ['ctable','Parchment coffee table','office',[6.4,0.2,1.7],[1.1,0.4,0.6],C.paper,true,'Jean-Michel Frank','Build'],
+ ['mags','Magazines on the table','office',[6.2,0.42,1.7],[0.3,0.05,0.22],C.paper,true,'The Face, Out, 1920s back issues','Generated; real 1920s scans'],
+ ['wiggle','Wiggle Side Chair','office',[10.4,0.42,0.8],[0.45,0.84,0.55],C.wood,true,'Frank Gehry','Check CGTrader license, or build'],
+ ['redwall','The red wall','office',[7.5,1.45,0.08],[7,2.9,0.03],C.red,false,'Diana Vreeland (her “Garden in Hell”)','Paint'],
+ ['genthe','Framed Genthe photograph','office',[6.4,1.75,0.12],[0.6,0.8,0.04],C.paper,true,'Isadora Duncan (How did she die?)','Library of Congress, no known restrictions'],
+ ['crates','Art crates against the wall','office',[4.25,0.75,1.6],[0.25,1.5,2.2],C.wood,true,'Larry Gagosian, Mary Boone, Francesco Clemente, Eric Fischl, Cy Twombly, Anselm Kiefer, Cindy Sherman','Build; small images on cards'],
+ ['wegman','Wegman print, back to the room','office',[4.2,0.55,5.6],[0.05,1.0,0.8],C.wood,true,'William Wegman','Build (framer’s label)'],
+ ['shelf','Bookshelf (a door to the screening room)','office',[6.5,1.2,7.8],[4,2.4,0.35],C.wood,true,'Proust, The Waste Land, Ulysses, Mrs Dalloway, The Magic Mountain, Plath, Nabokov, Duras, Gide, Genet, Fielding, Ellis, Kesey…','Spines generated; public-domain books open for real'],
+ ['radio','Radio and CD tower','office',[10.55,0.6,7.3],[0.4,1.2,0.4],C.black,true,'Marian Anderson, The White Album, Courtney Love, Eddie Vedder, Evan Dando, Juliana Hatfield, Anthony Kiedis','Fictional station + public-domain records'],
+ ['window','Window on Madison Avenue','office',[10.95,1.75,4],[0.02,1.7,6],C.glass,false,'350 Madison, 1994','HDRI + city sound (CC0)'],
+ ['hero','Rack of hero looks','closet',[9.3,1.0,10],[0.5,1.8,3.2],C.clay,true,'Azzedine Alaïa, Christian Lacroix, Jean Paul Gaultier, Rei Kawakubo, Romeo Gigli, Karl Lagerfeld, DKNY, Dolce & Gabbana, Paul Smith','Sewn digitally (Marvelous Designer / CLO)'],
+ ['bags','Garment bags on a rolling rack','closet',[10.6,1.0,10.4],[0.5,1.8,2.4],C.paper,false,'Haute Couture','Build'],
+ ['shoes','Shoe shelf and bags','closet',[10,0.3,11.75],[1.6,0.6,0.35],C.dark,true,'Manolo Blahnik, Prada, a Birkin-style bag','Buy or build; no logos'],
+ ['pinboard','Pinboard: Polaroids, seating chart','closet',[10.9,1.5,9],[0.04,0.9,1.2],C.wood,true,'Kate Moss, Iman, Christy Turlington, Veronica Webb, Niki Taylor, Veruschka, Eileen Ford','Generated from data; names only'],
+ ['vanity','Vanity','closet',[9.5,0.45,8.5],[0.8,0.9,0.45],C.clay,true,'Oribe, Prescriptives','Build'],
+ ['screen','Screen','cinema',[6.5,1.6,12.9],[3.2,1.8,0.04],C.paper,true,'8½, La Dolce Vita, Breathless, The Seventh Seal, Jules and Jim','Small stills + official trailers'],
+ ['seats','Screening seats','cinema',[6.5,0.45,10.8],[3.2,0.9,0.7],C.dark,false,'','Build'],
+ ['cans','Film cans','cinema',[4.3,1.0,11.5],[0.4,2.0,2.4],C.steel,true,'Godard, Bertolucci, Fassbinder, Wenders, Jarmusch, Cassavetes, Wilder, Almodóvar','Build; labels generated'],
+ ['vhs','VHS and laserdisc shelf','cinema',[8.7,0.9,11.5],[0.35,1.8,2.0],C.black,true,'Pink Flamingos, Paris, Texas, Trash/Heat/Flesh, The Conformist','Build; labels generated'],
+ ['marquee','Letter-board marquee','cinema',[5.0,1.7,8.2],[0.9,0.5,0.05],C.black,true,'“TONIGHT: BREATHLESS”','Generated'],
+ ['projector','Projector','cinema',[6.5,1.2,8.9],[0.5,0.4,0.6],C.dark,false,'','Sketchfab or build'],
+];
+// ---------- stops: name, note, camera, target, room
+const S=[
+ ['Plan','Overhead, all rooms',[7.5,17,4.5],[7.5,0,6.2],[]],
+ ['Front door','From the hall',[2,1.6,-1.6],[2,1.2,3],['coatrack']],
+ ['Assistant\u2019s desk','Your desk',[2,1.45,3.6],[2,0.6,1.6],['aeron','adesk','msgpad','fax','ansmach','envelope','pages']],
+ ['Into the office','The doorway',[3.4,1.6,4],[9,1,3.2],['edesk','sofa','shelf','redwall']],
+ ['Editor\u2019s desk','Rolodex, calendar, phone',[7.3,1.5,4.5],[9.2,0.6,4.5],['rolodex','calendar','phone','hermes','ashtray','galleys','tizio','echair']],
+ ['Seating area','The red wall',[6.4,1.5,4.6],[6.4,0.9,0.4],['sofa','lc2a','lc2b','ctable','mags','wiggle','genthe']],
+ ['Bookshelf','Pull a book',[6.5,1.55,5.4],[6.5,1.2,7.9],['shelf']],
+ ['Art crates','Gagosian and Mary Boone',[6.6,1.5,3.6],[4.2,1,2.6],['crates','wegman']],
+ ['Window','Madison Avenue, the radio',[8.2,1.6,5.2],[11,1.5,5.4],['window','radio']],
+ ['Closet','Racks, shoes, pinboard',[10,1.6,8.3],[10,0.9,11.8],['hero','bags','shoes','pinboard','vanity']],
+ ['Screening room','Behind the bookshelf',[6.5,1.5,9.3],[6.5,1.4,12.9],['screen','seats','cans','vhs','marquee','projector']],
+];
+// ---------- scene
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xcfcac2);
+const cam=new THREE.PerspectiveCamera(60,1,0.05,200);
+sc.add(new THREE.HemisphereLight(0xfffaf0,0x8a8276,1.6));
+const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.position.set(22,14,3);sun.target.position.set(7,0,5);
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:50});
+sc.add(sun,sun.target);
+const mats={};const M=c=>mats[c]||(mats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.9}));
+function box(x,y,z,w,h,d,c,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;sc.add(m);return m}
+// floors
+box(5.5,-0.05,6.5,11.2,0.1,13.2,0xbdb6ab,false);
+box(7.5,-0.04,4,7,0.1,8,0x9c8a74,false); // office carpet
+// walls: wall(x1,z1,x2,z2,gaps[[from,to,bottom,top]])
+const T=0.12,roof=[];
+function wall(x1,z1,x2,z2,gaps=[],c=C.clay){
+  const L=Math.hypot(x2-x1,z2-z1),ux=(x2-x1)/L,uz=(z2-z1)/L,alongX=Math.abs(ux)>0.5;
+  const segs=[];let s=0;const g=[...gaps].sort((a,b)=>a[0]-b[0]);
+  for(const [a,b,lo,hi] of g){if(a>s)segs.push([s,a,0,H]);if(lo>0)segs.push([a,b,0,lo]);if(hi<H)segs.push([a,b,hi,H]);s=b}
+  if(s<L)segs.push([s,L,0,H]);
+  for(const [a,b,lo,hi] of segs){const m=(a+b)/2,len=b-a;box(x1+ux*m,(lo+hi)/2,z1+uz*m,alongX?len:T,hi-lo,alongX?T:len,c)}
+}
+// anteroom x0-4 z0-5; office x4-11 z0-8; closet x9-11 z8-12; cinema x4-9 z8-13
+wall(0,0,4,0,[[1.5,2.5,0,2.1]]);         // hall door
+wall(0,0,0,5);wall(0,5,4,5);
+wall(4,0,4,8,[[3.5,4.5,0,2.1]]);          // door ante->office
+wall(4,0,11,0,[],C.red);                  // the red wall
+wall(11,0,11,8,[[1,7,0.9,2.6]]);          // window wall
+wall(4,8,11,8,[[2.5,3.5,0,2.1],[5.5,6.5,0,2.1]]); // bookshelf door, closet door
+wall(11,8,11,12);wall(9,12,11,12);wall(9,8,9,13);
+wall(4,8,4,13);wall(4,13,9,13);
+// ceiling (hidden in plan view)
+const ceil=box(5.5,H+0.05,6.5,11.2,0.1,13.2,0xe9e6e0,false);
+// city across Madison
+for(let i=0;i<7;i++)box(24,9+((i*37)%9),-6+i*3.4,6,18+((i*37)%9)*2,3,0xb9b3aa,false);
+box(15,-0.06,4,8,0.1,40,0x77726b,false);
+// hotspots
+const hot=[];
+for(const o of O){const [id,,room,p,s,c,hero]=o;const m=box(p[0],p[1],p[2],s[0],s[1],s[2],c);m.userData={id,o};hot.push(m)}
+// ---------- UI
+const $=id=>document.getElementById(id);
+let stop=0,sel=null;
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+$('stops').innerHTML=S.map((s,i)=>`<button data-i="${i}">${esc(s[0])}</button>`).join('');
+function items(){return S[stop][4].map(id=>O.find(o=>o[0]===id))}
+function renderList(){
+  $('stopName').firstChild.nodeValue=S[stop][0];$('stopNote').textContent=S[stop][1];
+  for(const b of $('stops').children)b.setAttribute('aria-current',+b.dataset.i===stop);
+  {const st=$('stops'),cb=st.children[stop];st.scrollLeft=Math.max(0,cb.offsetLeft-st.clientWidth/2+cb.offsetWidth/2)}
+  $('list').innerHTML=stop===0?'<span class="sub" style="display:block">Pick a stop, or tap \u203a to walk through.</span>':items().map(o=>`<button class="hs" data-id="${o[0]}" aria-pressed="${sel===o[0]}">${o[6]?'● ':''}${esc(o[1])}</button>`).join('');
+  const o=O.find(o=>o[0]===sel);
+  $('det').innerHTML=o?`<b>${esc(o[1])}</b><p>${o[7]?'Carries: '+esc(o[7]):'No list entry: furniture for the room'}</p><span class="tag ${o[6]?'hero':''}">${o[6]?'Close-up':'Background'}</span><span class="tag">${esc(o[8])}</span>`:'';
+}
+function select(id){sel=sel===id?null:id;for(const m of hot)m.material=m.userData.id===sel?M(0xffd54a):M(m.userData.o[5]);renderList();
+  }
+$('stops').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.hs');if(b)select(b.dataset.id)});
+$('prev').onclick=()=>go((stop+S.length-1)%S.length);$('next').onclick=()=>go((stop+1)%S.length);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+// ---------- camera moves + drag to look
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let from=null,to=null,t=1,t0=0,yaw=0,pitch=0;const DUR=1100;
+const curP=new THREE.Vector3(),curT=new THREE.Vector3();
+function go(i){stop=i;sel=null;from={p:curP.clone(),t:curT.clone()};to={p:new THREE.Vector3(...S[i][2]),t:new THREE.Vector3(...S[i][3])};t=reduce?1:0;t0=performance.now();yaw=pitch=0;
+  ceil.visible=i!==0;for(const m of hot)m.material=M(m.userData.o[5]);renderList();if(reduce){curP.copy(to.p);curT.copy(to.t)}}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,y0:yaw,p0:pitch,moved:false};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){drag.moved=true;cv.classList.add('drag')}
+  if(stop===0)return;yaw=Math.max(-0.6,Math.min(0.6,drag.y0-dx*0.004));pitch=Math.max(-0.35,Math.min(0.35,drag.p0+dy*0.003))});
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+cv.addEventListener('pointerup',e=>{cv.classList.remove('drag');const d=drag;drag=null;if(!d||d.moved)return;
+  const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+  const hit=ray.intersectObjects(hot)[0];if(!hit)return;const o=hit.object.userData.o;
+  if(!S[stop][4].includes(o[0])){const j=S.findIndex(s=>s[4].includes(o[0]));if(j>0)go(j)}select(o[0])});
+// pins for close-up objects at this stop
+const pins=$('pins');
+pins.addEventListener('click',e=>{const b=e.target.closest('.pin');if(b)select(b.dataset.id)});
+function placePins(){
+  if(t<1||stop===0){pins.innerHTML='';return}
+  const v=new THREE.Vector3(),w=cv.clientWidth,h=cv.clientHeight;let html='',n=0;
+  for(const m of hot){const o=m.userData.o;if(!o[6]||!S[stop][4].includes(o[0]))continue;
+    v.copy(m.position);v.y+=m.geometry.parameters.height/2+0.05;v.project(cam);if(v.z>1||Math.abs(v.x)>0.95||Math.abs(v.y)>0.95)continue;
+    n++;html+=`<button class="pin" style="left:${(v.x+1)/2*w}px;top:${(1-v.y)/2*h}px" data-id="${o[0]}" aria-pressed="${sel===o[0]}" aria-label="${esc(o[1])}">${n}</button>`}
+  pins.innerHTML=html}
+let pinTick=0;
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;
+  const pn=document.querySelector('.panel'),ph=w<=600?Math.max(0,h-pn.getBoundingClientRect().top):0;
+  if(ph>0){const fh=h+ph;cam.aspect=w/fh;cam.fov=2*Math.atan(Math.tan(37.5*Math.PI/180)*fh/w)*180/Math.PI;cam.setViewOffset(w,fh,0,ph,w,h)}
+  else{cam.clearViewOffset();cam.fov=w<h?2*Math.atan(Math.tan(37.5*Math.PI/180)*h/w)*180/Math.PI:60}
+  cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(document.querySelector('.panel'));
+addEventListener('resize',size);size();
+curP.set(...S[0][2]);curT.set(...S[0][3]);go(0);
+const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
+const look=new THREE.Vector3(),dir=new THREE.Vector3();
+R.setAnimationLoop(()=>{
+  if(t<1){t=Math.min(1,(performance.now()-t0)/DUR);const k=ease(t);curP.lerpVectors(from.p,to.p,k);curT.lerpVectors(from.t,to.t,k)}
+  cam.position.copy(curP);dir.subVectors(curT,curP);
+  const len=dir.length(),az=Math.atan2(dir.x,dir.z)+yaw,el=Math.asin(dir.y/len)+pitch;
+  look.set(curP.x+Math.sin(az)*Math.cos(el)*len,curP.y+Math.sin(el)*len,curP.z+Math.cos(az)*Math.cos(el)*len);
+  cam.lookAt(look);
+  R.render(sc,cam);if(++pinTick%3===0)placePins();
+});
+$('load').remove();
+}
+</script>
+</body>
+</html>
