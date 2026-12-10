@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenue: style guide and ephemera templates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Libre+Caslon+Text:ital@0;1&family=Courier+Prime&family=Oswald:wght@500&family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b1a18;--paper:#f3ede1;--red:#a8232b;--manila:#d8bf8c;--card:#fbf8ef;--rule:#9fb7cf;--grey:#6d6a64;
+--display:'Bodoni Moda',Didot,serif;--text:'Libre Caslon Text',Georgia,serif;--type:'Courier Prime',monospace;--cond:'Oswald',sans-serif;--hand:'Nothing You Could Do',cursive}
+*{box-sizing:border-box}body{margin:0;background:#e7e2d8;color:var(--ink);font:16px/1.5 var(--text)}
+main{max-width:1100px;margin:auto;padding:40px 20px 80px}
+h1{font:400 clamp(56px,10vw,120px)/1 var(--display);letter-spacing:.06em;margin:0}
+h2{font:700 13px var(--cond);letter-spacing:.2em;text-transform:uppercase;border-top:1px solid var(--ink);padding-top:10px;margin:56px 0 18px}
+p.note{max-width:680px;color:#3b3a36}
+.grid{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.label{font:12px var(--cond);letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-top:8px}
+.sw{width:120px}.sw div{height:70px;border:1px solid #0002}.sw span{font:12px var(--type);display:block}
+.fontrow{display:grid;grid-template-columns:180px 1fr;gap:6px 20px;align-items:baseline}
+.fontrow b{font:12px var(--type)}
+/* wordmark */
+.mast{font-family:var(--display);font-weight:400;letter-spacing:.08em}
+/* matchbook */
+.match{width:180px;height:300px;background:var(--red);color:var(--paper);position:relative;border-radius:3px;box-shadow:0 6px 14px #0003;overflow:hidden}
+.match .flap{position:absolute;left:0;right:0;bottom:0;height:62px;background:#8f1d24;border-top:2px dashed #0003}
+.match .strike{position:absolute;left:14px;right:14px;bottom:18px;height:24px;background:repeating-linear-gradient(90deg,#3a2c25,#3a2c25 2px,#5a463b 2px,#5a463b 4px);border-radius:2px}
+.match .v{position:absolute;top:44px;width:100%;text-align:center}
+.match .v .n{font:400 38px/1 var(--display);font-style:italic}
+.match .v .a{font:11px var(--cond);letter-spacing:.25em;margin-top:14px;text-transform:uppercase}
+.match.blk{background:var(--ink)}.match.blk .flap{background:#000}
+/* napkin */
+.napkin{width:260px;height:260px;background:#fffdf8;box-shadow:0 4px 10px #0002;position:relative;
+ background-image:linear-gradient(45deg,transparent 49.6%,#0000000a 50%,transparent 50.4%),linear-gradient(-45deg,transparent 49.6%,#0000000a 50%,transparent 50.4%)}
+.napkin .logo{position:absolute;top:18px;width:100%;text-align:center;font:italic 18px var(--display);color:var(--red)}
+.napkin .w{position:absolute;left:30px;top:80px;font:22px/1.25 var(--hand);color:#1d3a7a;transform:rotate(-6deg)}
+/* menu */
+.menu{width:300px;background:var(--card);padding:28px 26px;box-shadow:0 4px 12px #0002;text-align:center}
+.menu .n{font:400 30px var(--display);letter-spacing:.1em}.menu .d{font:11px var(--cond);letter-spacing:.3em;text-transform:uppercase;margin:6px 0 18px}
+.menu .c{font:12px var(--cond);letter-spacing:.25em;text-transform:uppercase;margin:16px 0 6px;color:var(--red)}
+.menu .i{font:italic 15px/1.4 var(--text)}.menu .p{font:13px var(--text);color:var(--grey)}
+/* rolodex */
+.rolo{width:320px;height:180px;background:var(--card);border-radius:4px;position:relative;box-shadow:0 3px 8px #0002;padding:16px 18px;
+ background-image:repeating-linear-gradient(180deg,transparent 0 33px,var(--rule) 33px 34px);background-position:0 30px}
+.rolo:before,.rolo:after{content:"";position:absolute;bottom:-1px;width:26px;height:18px;background:#e7e2d8;border-radius:13px 13px 0 0}
+.rolo:before{left:110px}.rolo:after{right:110px}
+.rolo .t{font:13px var(--type);text-transform:uppercase;border-bottom:2px solid var(--red);display:inline-block;padding-bottom:2px}
+.rolo .l{font:15px/34px var(--type);margin-top:-1px}.rolo .h{font:19px var(--hand);color:#1d3a7a;position:absolute;right:20px;top:66px;transform:rotate(-4deg)}
+/* calendar */
+.cal{width:300px;background:#fff;box-shadow:0 3px 10px #0002;font-family:var(--type)}
+.cal .top{background:var(--ink);color:#fff;display:flex;justify-content:space-between;padding:8px 12px;font:13px var(--cond);letter-spacing:.2em}
+.cal .d{font:400 64px/1 var(--display);padding:10px 12px 4px}.cal .row{display:grid;grid-template-columns:48px 1fr;border-top:1px solid #ccd;min-height:30px;font-size:13px}
+.cal .row b{color:var(--grey);padding:6px 8px;font-weight:400}.cal .row span{font:18px var(--hand);color:#1d3a7a;padding-top:2px}
+/* interoffice */
+.env{width:300px;height:420px;background:var(--manila);padding:16px;position:relative;box-shadow:0 4px 10px #0002}
+.env:before{content:"";position:absolute;inset:8px;border:1px solid #0003}
+.env .h{font:13px var(--cond);letter-spacing:.2em;text-align:center;text-transform:uppercase;margin:6px 0 10px}
+.env table{width:100%;border-collapse:collapse;font:11px var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.env td,.env th{border:1px solid #0005;padding:4px;height:30px;text-align:left}.env td.w{font:17px var(--hand);text-transform:none;letter-spacing:0;color:#1d3a7a}
+.env .holes{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:space-evenly}.env .holes i{width:16px;height:16px;border-radius:50%;background:#e7e2d8}
+/* message pad */
+.msg{width:260px;background:#f7d3d8;padding:14px;box-shadow:0 3px 8px #0002;font:11px var(--cond);letter-spacing:.1em;text-transform:uppercase}
+.msg .h{font:700 18px var(--display);text-transform:none;letter-spacing:.02em;text-align:center;font-style:italic}
+.msg .f{border-bottom:1px solid #7a3b45;height:28px;display:flex;align-items:flex-end;gap:8px;margin-top:4px}.msg .f span{font:18px var(--hand);text-transform:none;letter-spacing:0;color:#1d3a7a}
+.msg .box{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0}.msg .box i{font-style:normal}.msg .box i:before{content:"☐ "}.msg .box i.x:before{content:"☒ ";color:#1d3a7a}
+/* info card */
+.info{width:340px;background:var(--paper);padding:22px;border:1px solid #0002;box-shadow:0 6px 16px #0002}
+.info .k{font:11px var(--cond);letter-spacing:.25em;text-transform:uppercase;color:var(--red)}
+.info .n{font:400 30px/1.1 var(--display);margin:6px 0}.info .hd{font:italic 15px var(--text);color:#3b3a36}
+.info p{font-size:15px}.info .q{border-top:1px solid #0003;padding-top:10px;font-size:14px}
+.info .q b{font:12px var(--cond);letter-spacing:.15em;text-transform:uppercase}
+.info .st{font:10px var(--type);color:var(--grey);margin-top:10px}
+</style></head><body><main>
+<h1 class="mast">TENUE</h1>
+<p class="note">Style guide and ephemera templates for the 1994 office. Everything here is drawn in CSS with free Google fonts, so it can be printed to texture or rendered straight into the game's cards. Tenue is fictional; real places on the exam appear only as handwritten notes (a lunch at Spago on the calendar), never as their own branded menus or matchbooks. Venues with their own branding below are invented.</p>
+
+<h2>Colour</h2>
+<div class="grid">
+<div class="sw"><div style="background:#a8232b"></div><span>Tenue red #a8232b</span></div>
+<div class="sw"><div style="background:#1b1a18"></div><span>Ink #1b1a18</span></div>
+<div class="sw"><div style="background:#f3ede1"></div><span>Paper #f3ede1</span></div>
+<div class="sw"><div style="background:#fbf8ef"></div><span>Card stock #fbf8ef</span></div>
+<div class="sw"><div style="background:#d8bf8c"></div><span>Manila #d8bf8c</span></div>
+<div class="sw"><div style="background:#1d3a7a"></div><span>Pen blue #1d3a7a</span></div>
+</div>
+
+<h2>Type</h2>
+<div class="fontrow">
+<b>Display · Bodoni Moda</b><span style="font:400 34px var(--display)">The September Issue</span>
+<b>Text · Libre Caslon</b><span style="font:17px var(--text)">She wore the Chanel to the Met, then changed for 44.</span>
+<b>Typewriter · Courier Prime</b><span style="font:16px var(--type)">MEMO TO: Fashion Dept. RE: Paris shows</span>
+<b>Labels · Oswald</b><span style="font:15px var(--cond);letter-spacing:.2em;text-transform:uppercase">Interoffice · Do not bend</span>
+<b>Hand · Nothing You Could Do</b><span style="font:22px var(--hand);color:#1d3a7a">call back re: the Avedon sitting</span>
+</div>
+<p class="note">Fonts stand in for 1994 originals (Didot, Caslon, IBM Courier, Franklin Gothic). All are Open Font License. A second hand font for the editor's own notes is still to pick.</p>
+
+<h2>Info card</h2>
+<div class="grid">
+<div class="info"><div class="k">Film &amp; theater · on the film cans</div><div class="n">Pedro Almodóvar</div><div class="hd">Spanish director of loud, funny, queer melodramas</div>
+<p>The face of Madrid's post-Franco Movida. Women on the Verge of a Nervous Breakdown (1988) made him an art-house hit in America.</p>
+<div class="q"><b>She might ask</b><br>Which film of his did Gaultier dress? <i>Kika (1993).</i></div><div class="st">Draft · unchecked</div></div>
+</div>
+
+<h2>Matchbooks</h2>
+<div class="grid">
+<div><div class="match"><div class="v"><div class="n">Tenue</div><div class="a">Since 1931<br>Madison Avenue</div></div><div class="flap"><div class="strike"></div></div></div><div class="label">House matchbook (fictional)</div></div>
+<div><div class="match blk"><div class="v"><div class="n">Le Vestiaire</div><div class="a">Supper club<br>East 50th St</div></div><div class="flap"><div class="strike"></div></div></div><div class="label">Invented venue</div></div>
+</div>
+
+<h2>Napkin</h2>
+<div class="grid"><div><div class="napkin"><div class="logo">Café Margaux</div><div class="w">"Ask her about<br>The Conformist —<br>the dance scene"</div></div><div class="label">Cocktail napkin, invented café</div></div></div>
+
+<h2>Menu</h2>
+<div class="grid"><div><div class="menu"><div class="n">ODILE</div><div class="d">Thursday · 10 March 1994</div>
+<div class="c">To begin</div><div class="i">Frisée, lardons, soft egg</div><div class="p">14</div>
+<div class="c">Main</div><div class="i">Dover sole, brown butter</div><div class="p">38</div><div class="i">Paillard of chicken, no sauce</div><div class="p">24</div>
+<div class="c">After</div><div class="i">Espresso, a single biscotto</div><div class="p">6</div></div><div class="label">Invented restaurant</div></div></div></div>
+
+<h2>Rolodex card</h2>
+<div class="grid"><div class="rolo"><div class="t">Ovitz, Michael</div><div class="l">CAA · Wilshire Blvd<br>Beverly Hills, Calif.<br>(310) ●●● ●●●●</div><div class="h">via assistant only</div></div></div>
+<p class="note">Real names, but numbers always masked. No real addresses beyond a street name a newspaper would print.</p>
+
+<h2>Desk calendar</h2>
+<div class="grid"><div class="cal"><div class="top"><span>MARCH</span><span>1994</span></div><div class="d">10</div>
+<div class="row"><b>9:00</b><span>run-through</span></div><div class="row"><b>12:30</b><span>lunch — 44</span></div><div class="row"><b>3:00</b><span>Meisel test, studio</span></div><div class="row"><b>8:00</b><span>Wigstock benefit?</span></div></div></div>
+
+<h2>Interoffice envelope</h2>
+<div class="grid"><div class="env"><div class="h">Interoffice · Tenue</div><table><tr><th>Name</th><th>Dept</th></tr>
+<tr><td class="w">Editor</td><td class="w">13</td></tr><tr><td class="w">Fashion closet</td><td class="w">12</td></tr><tr><td class="w">Features</td><td class="w">14</td></tr><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table><div class="holes"><i></i><i></i><i></i></div></div></div>
+
+<h2>While you were out</h2>
+<div class="grid"><div class="msg"><div class="h">While You Were Out</div><div class="f">For <span>Editor</span></div><div class="f">From <span>Mr. Packwood's office</span></div>
+<div class="box"><i class="x">Telephoned</i><i>Will call again</i><i class="x">Please call</i><i>Urgent</i></div><div class="f">Msg <span>re: the profile. No.</span></div></div></div>
+</main></body></html>
