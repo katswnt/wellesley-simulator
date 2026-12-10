@@ -52,7 +52,7 @@ function build(name) {
 }
 
 test('the service roof and the stepped modular roofs cover the mapped plans',()=>{
-  for(const [name,levels] of [['Services Building',[53.13]],['Modular buildings',[46.2,46.65,47.15,47.8]]]) {
+  for(const [name,levels] of [['Services Building',[53.13]],['Modular buildings',[47.2,47.8]]]) {
     const {building,roofs}=build(name),p=roofs.pos;
     const heights=new Set(p.filter((_,i)=>i%3===1));
     assert.deepEqual([...heights].sort((a,b)=>a-b),levels);

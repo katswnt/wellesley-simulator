@@ -2,6 +2,7 @@
 // building, modular classrooms and President's House. The rings stay in the
 // shared map coordinate system, including the narrow modular connections.
 import {sillClears,triangles} from './landscape-kit.js';
+import {modularBands,modularEntryPlan} from './modulars-entry-site.js';
 import {presidentFloor,presidentPortico,presidentPorticoSteps} from './presidents-portico-site.js';
 
 function facade(a,b,ground,batch) {
@@ -195,7 +196,13 @@ function modulars(building,ground,{trim,roofs}) {
   const ring=building.poly, a=ring[0],b=ring[1],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
   const coord=p=>(p[0]-a[0])*ux+(p[1]-a[1])*uz;
-  const bands=[[-1,23,46.2],[23,49,46.65],[49,72,47.15],[72,97,47.80]];
+  // Roof bands by distance north. The College photograph fixes the south block: its east door stands four
+  // risers (about 0.75 m) over the path and its wall about 3.2 m from floor to coping, so the coping lies near
+  // 47.2 m. No view separates the next two blocks from it, and the survey's level for the whole complex,
+  // 4.2 m over the ground at its 35th percentile, is met with them at the same height and the north block,
+  // on the highest ground, at 47.8 m.
+  // dist/modulars-entry-site.js holds the bands, so the walker stands on the same entrance floors.
+  const bands=modularBands;
   function clip(poly,limit,keepAbove) {
     const result=[];let previous=poly.at(-1);
     for(const p of poly) {
@@ -244,11 +251,18 @@ function modulars(building,ground,{trim,roofs}) {
       const door=4.6,d=floor+.02;
       w.rect(door-.55,door+.55,d,d+2.15,'#58626b',.04);w.rect(door-.36,door+.36,d+1.05,d+1.95,'#76868a',.06);
       w.slab(door-1.1,door+1.1,0,1.3,floor-.01,'#9a7f66');
-      const steps=Math.max(1,Math.min(4,Math.round((floor-w.sill(door,1.8))/.18)));
+      // The walker's plan sets the steps and their rise, so the drawn treads are the ones stood on.
+      const {steps,riser}=modularEntryPlan(ground).landing;
       for(let j=0;j<steps-1;j++){
-        w.slab(door-.8,door+.8,1.3+j*.28,1.3+(j+1)*.28,floor-(j+1)*.18,'#8e8a82');
-        w.rect(door-.8,door+.8,floor-(j+2)*.18,floor-(j+1)*.18,'#77736c',1.3+(j+1)*.28);
+        w.slab(door-.8,door+.8,1.3+j*.28,1.3+(j+1)*.28,floor-(j+1)*riser,'#8e8a82');
+        w.rect(door-.8,door+.8,floor-(j+2)*riser,floor-(j+1)*riser,'#77736c',1.3+(j+1)*.28);
       }
+      // Skirts close the landing and the stair's sides down to the path, now that a walker stands on them.
+      const skirt=(s0,n0,y0,s1,n1,y1)=>trim.quad(w.point(s0,Math.min(y0,w.sill(s0,n0))-.05,n0),w.point(s1,Math.min(y1,w.sill(s1,n1))-.05,n1),w.point(s1,y1,n1),w.point(s0,y0,n0),'#6e6a63');
+      const run=1.3+(steps-1)*.28,foot=floor-(steps-1)*riser;
+      skirt(door-1.1,.04,floor,door-1.1,1.3,floor);skirt(door+1.1,1.3,floor,door+1.1,.04,floor);
+      skirt(door-1.1,1.3,floor,door-.8,1.3,floor);skirt(door+.8,1.3,floor,door+1.1,1.3,floor);
+      if(steps>1){skirt(door-.8,1.3,floor,door-.8,run,foot);skirt(door+.8,run,foot,door+.8,1.3,floor);}
     }
     if(east==='entry') {
       const door=l*.62;
@@ -260,7 +274,9 @@ function modulars(building,ground,{trim,roofs}) {
       w.slab(left,right,0,n,floor-.01,'#9a7f66');
       w.rect(left,right,Math.min(w.sill(left,n),w.sill(right,n))-.05,floor-.01,'#6e6a63',n);
       // The ramp runs north along the wall, past the block's corner.
-      const rampStart=left-9.6,rampBase=w.sill(rampStart,.9)+.035,rw=1.5;
+      const rampStart=left-9.6,rw=1.5,rampBase=Math.min(w.sill(rampStart,.1),w.sill(rampStart,rw))+.035;
+      // The gravel bed runs on under the ramp, as in the photograph.
+      trim.quad(...[[rampStart,.1],[left,.1],[left,rw],[rampStart,rw]].map(([s,n])=>w.point(s,w.sill(s,n)+.03,n)),'#b9b6a8');
       trim.quad(w.point(rampStart,rampBase,.1),w.point(left,floor,.1),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#9a7f66');
       trim.quad(w.point(rampStart,rampBase-.05,rw),w.point(left,Math.min(floor,w.sill(left,rw))-.05,rw),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#6e6a63');
       for(const offset of [.12,rw]) {
@@ -277,12 +293,18 @@ function modulars(building,ground,{trim,roofs}) {
         for(let x=from;x<=to+.01;x+=.24)w.rect(x-.027,x+.027,floor+.14,floor+.89,'#806954',n);
       }
       // The risers (four in the photograph) run straight out toward the path.
-      const steps=Math.max(1,Math.min(4,Math.round((floor-w.sill(door,n+.6))/.18)));
+      const {steps,riser}=modularEntryPlan(ground);
       for(let j=0;j<steps-1;j++) {
-        w.slab(door-.95,door+.95,n+j*.28,n+(j+1)*.28,floor-(j+1)*.18,'#8e8a82');
-        w.rect(door-.95,door+.95,floor-(j+2)*.18,floor-(j+1)*.18,'#77736c',n+(j+1)*.28);
+        w.slab(door-.95,door+.95,n+j*.28,n+(j+1)*.28,floor-(j+1)*riser,'#8e8a82');
+        w.rect(door-.95,door+.95,floor-(j+2)*riser,floor-(j+1)*riser,'#77736c',n+(j+1)*.28);
       }
-      if(steps>1)for(const x of [door-1.0,door+1.0])trim.quad(w.point(x,floor+.9,n),w.point(x,floor+.9-(steps-1)*.18,n+(steps-1)*.28),w.point(x,floor+.96-(steps-1)*.18,n+(steps-1)*.28),w.point(x,floor+.96,n),'#e8e8e2');
+      // Stringers close the stair's sides down to the path, and skirts the deck's south end and the strip of
+      // its north end beyond the ramp.
+      {const run=n+(steps-1)*.28,foot=floor-(steps-1)*riser;
+        const skirt=(s0,n0,y0,s1,n1,y1)=>trim.quad(w.point(s0,Math.min(y0,w.sill(s0,n0))-.05,n0),w.point(s1,Math.min(y1,w.sill(s1,n1))-.05,n1),w.point(s1,y1,n1),w.point(s0,y0,n0),'#6e6a63');
+        if(steps>1){skirt(door-.95,n,floor,door-.95,run,foot);skirt(door+.95,run,foot,door+.95,n,floor);}
+        skirt(right,n,floor,right,.04,floor);skirt(left,rw,floor,left,n,floor);}
+      if(steps>1)for(const x of [door-1.0,door+1.0])trim.quad(w.point(x,floor+.9,n),w.point(x,floor+.9-(steps-1)*riser,n+(steps-1)*.28),w.point(x,floor+.96-(steps-1)*riser,n+(steps-1)*.28),w.point(x,floor+.96,n),'#e8e8e2');
     }
   }
   // A rooftop unit on the second block, over its south face near the east end.

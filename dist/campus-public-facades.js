@@ -1,6 +1,6 @@
-import {addChildrensCenterPorch,childrensCenterRoof} from './childrens-center-porch.js';
+import {addChildrensCenterPorch,childrensCenterRoof,addChildrensEastDeck,childrensEastDeck} from './childrens-center-porch.js';
 import {studyBase,studyRise} from './child-study-entry-site.js';
-import {addStudyEntry} from './child-study-entry-exterior.js';
+import {addStudyEntry,addStudySouthPorch} from './child-study-entry-exterior.js';
 import {addButlerExterior} from './butler-exterior.js';
 import {addHarambeeEntry} from './harambee-entry-exterior.js';
 import {harambeeDeckBase,harambeeDeckRise} from './harambee-entry-site.js';
@@ -17,6 +17,7 @@ import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {addSchneiderEntry} from './schneider-entry-exterior.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
+import {garageStair,garageStairPoint} from './davis-garage-stair.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
 import {hayFaceStations} from './hay-amphitheater-site.js';
@@ -144,7 +145,7 @@ function classical(f,batch,ground,top,kind){
   f.beam(-.27,spring+.22,f.len/2,peak+.25,.16,limestone,.24);
   f.beam(f.len/2,peak+.25,f.len+.27,spring+.22,.16,limestone,.24);
   if(harambee)addHarambeeEntry(batch,ground);
-  else { addStudyEntry(batch,ground); plants(f,batch,ground,[[-.85,1.5,.8,.8],[f.len+.8,1.5,.85,.8]]); }
+  else { addStudyEntry(batch,ground); addStudySouthPorch(batch,ground); plants(f,batch,ground,[[-.85,1.5,.8,.8],[f.len+.8,1.5,.85,.8]]); }
 }
 function musicHall(f,bricks,trim,roofs,ground){
   const mid=f.len/2,q=f.p(mid,0),floor=ground(q[0],q[2]);
@@ -299,6 +300,34 @@ function schneiderSouthBlock(f,bricks,trim,roofs,ground,slate){
     if(sill!==null)sash(f,x,sill,.55,y+h-sill,'#b28a74',.09,1,2);
   }
 }
+// Schneider's east wall (edge 5, measured from its north end). No street photograph reaches it; Google Earth 3D (2022)
+// from the east, (42.2909774, -71.3052936, heading 289, tilt 55), shows three small brick cross-gables about 6 m apart
+// on the low range, each over one tall arched window, a pair of windows and a single between them, and at the south
+// block a broad gable with four small upper lights over a white flat porch. The 2021 survey places the gables' crests
+// near 4.7, 11.3 and 18.0 m and the broad gable's at 28.5 m, about 49 m high, with the porch roof near 41 m.
+export const schneiderEast={gables:[4.7,11.3,18.0],half:1.8,rise:3.6,pair:14.65,single:8.0,kept:[2.07,22.7,26.9,31.0],
+  south:{center:28.5,half:3.5},porch:{from:21.0,to:32.0,depth:1.6,height:41.1}};
+function schneiderEastWall(f,bricks,trim,roofs,ground){
+  const {eave,ridge,halfWidth,block}=schneiderRoof,slate='#73777a',E=schneiderEast;
+  for(const c of E.gables){
+    shapedGable(f,bricks,roofs,c,E.half,eave,E.rise,(ridge-eave)/halfWidth,slate);
+    const q=f.p(c,0),base=ground(q[0],q[2])+1.11;
+    arch(f,trim,c,base,2.0,eave+E.rise*.5-base,'#aa7c68');
+  }
+  const {center,half}=E.south,rise=ridge-block.eave;
+  shapedGable(f,bricks,roofs,center,half,block.eave,rise,rise/halfWidth,slate);
+  for(const u of [-1.35,-.45,.45,1.35])sash(f,center+u,block.eave-1.25,.6,.95,'#b28a74',.09,1,2);
+  // The low windows: the photographed pair and single between the gables, and the old stations kept where the
+  // mesh shows nothing (the north end behind trees, the south block's ground floor under the porch).
+  for(const x of [E.pair-.62,E.pair+.62,E.single,...E.kept]){
+    const q=f.p(x,0),y=ground(q[0],q[2])+.75,h=1.67,sill=seatedSill(ground,y,y+h,f.p(x-.48,y),f.p(x+.48,y));
+    if(sill!==null)sash(f,x,sill,.95,y+h-sill,'#b28a74',.09,2,2);
+  }
+  const {from,to,depth,height}=E.porch;
+  trim.quad(f.p(from,height,0),f.p(to,height,0),f.p(to,height,depth),f.p(from,height,depth),'#eceae2');
+  f.rect(from,to,height-.32,height,'#f2f1ea',depth);
+  for(const u of [from,to])trim.quad(f.p(u,height-.32,0),f.p(u,height-.32,depth),f.p(u,height,depth),f.p(u,height,0),'#e4e2d9');
+}
 // A brick gable standing on the face at `top`, its roof returned into a slope of `pitch`.
 function shapedGable(f,bricks,roofs,c,half,top,rise,pitch,slate){
   const l=c-half,r=c+half,peak=top+rise,brick='#ad6f59';
@@ -339,6 +368,17 @@ function schneiderSouthFront(f,bricks,trim,roofs,ground,slate){
 export const clubFront={pier:.9,column:.6,slab:[.33,.39],rail:.5,fascia:.86,reach:.95,lights:4,tiers:3};
 // The August 2020 panorama from the lake lawn shows the west front built the same way, its ground
 // floor glazed doors in all three bays.
+// The College Club wing's lower north annex: the 2021 survey puts its flat roof at 42.8 m, 0.45 m under the
+// wing's, over the last 3 m of the wing; the 2022 Google Earth top view shows two skylights on it, a small one
+// and a larger one, toward its west end.
+const clubAnnexSkylights=[[3.3,.8],[8.0,1.4]];
+function clubAnnexRoof(f,trim){
+  for(const [t,w] of clubAnnexSkylights){
+    const d=-1.5,lo=42.8,hi=lo+.3,c=[[t-w/2,d-w/2],[t+w/2,d-w/2],[t+w/2,d+w/2],[t-w/2,d+w/2]];
+    for(let k=0;k<4;k++){const [a,b]=[c[k],c[(k+1)%4]];trim.quad(f.p(a[0],lo,a[1]),f.p(b[0],lo,b[1]),f.p(b[0],hi,b[1]),f.p(a[0],hi,a[1]),'#c9ccc8');}
+    trim.quad(...c.map(([x,y])=>f.p(x,hi,y)),'#9fb3b8');
+  }
+}
 function clubMainFront(f,trim,base,top,glazedMiddle=false){
   const {len}=f,{pier,column,slab,rail,fascia,reach,lights,tiers}=clubFront,h=top-base;
   const concrete='#cfcbc1',frame='#33383a',brick='#9a5f4e';
@@ -404,6 +444,27 @@ function fiskeEastBlockFace(f,trim){
     f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
   }
 }
+// The middle range's south wall, standing behind the one-storey entry projection on edge 8. Google Earth 3D (2022)
+// from the south shows it like the north side of the same range: a shingled mansard with five dormers over a row
+// of second-floor sash, here five. The survey puts that wall about 3 m behind the projection's front, the
+// projection's flat roof near 50.9 m and the range's eave at 57.2 m.
+export const fiskeMiddle={edge:8,inset:2.95,from:1.1,to:15.1,roof:50.9,eave:57.2,bays:5};
+function fiskeMiddleRange(face,sign,trim){
+  const {inset,from,to,roof,eave,bays}=fiskeMiddle,{cornice}=fiskeNorth;
+  const a=face.p(from,0,-inset),b=face.p(to,0,-inset),f=facade([a[0],a[2]],[b[0],b[2]],sign,trim),len=f.len;
+  for(let h=roof+.05;h<cornice-.03;h+=.23)f.rect(0,len,h,h+.023,'#bebfa9',.023);
+  f.rect(0,len,roof-.05,cornice,'#dddcc2',.01);
+  trim.quad(f.p(0,cornice,.34),f.p(len,cornice,.34),f.p(len,eave,.035),f.p(0,eave,.035),'#b5a596');
+  f.beam(0,eave,len,eave,.14,'#555a59',.082);
+  f.rect(0,len,cornice-.20,cornice+.035,'#d6d7c8',.38);f.rect(0,len,cornice-.055,cornice+.07,'#eff0df',.40);
+  for(let t=0;t<1;t+=.2){const h=cornice+(eave-cornice)*t,d=.348-.305*t;trim.quad(f.p(0,h,d),f.p(len,h,d),f.p(len,h+.031,d),f.p(0,h+.031,d),'#998d82');}
+  for(let k=0;k<bays;k++){
+    const x=(k+.5)*len/bays;
+    sash(f,x,roof+.4,1.03,Math.min(1.55,cornice-roof-.6),'#e7e7da',.07,2,2);
+    sash(f,x,cornice+.31,.84,Math.min(1.66,eave-cornice-.52),'#d4d5c8',.36,1,2);
+    f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
+  }
+}
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
   // July 2017 campus-side ground view shows an exposed gray foundation
@@ -459,9 +520,11 @@ function fiskeWing(f,edge,ground,topAt,trim){
   const columns=north?fiskeNorth.columns(len,n):Array.from({length:n},(_,i)=>(i+.5)*len/n);
   // The west end of the west ell shows one small sash at the stair landing and a blank upper storey.
   if(edge===11){sash(f,len/2,base+fiskeNorth.landing,1.03,1.2,'#e7e7da',.07,2,2);return;}
-  for(const x of columns){
+  for(const [k,x] of columns.entries()){
     const top=eave(x),limit=mansard&&top>=minTop?Math.min(cornice,top):top;
-    for(let y=base+.67;y+1.55<limit-.14;y+=3.48)sash(f,x,y,1.03,1.55,'#e7e7da',.07,2,2);
+    // Google Earth 3D (2022) from the south: the east block's south face has its centre bay paired.
+    const pair=edge===6&&k===1?[x-.66,x+.66]:[x];
+    for(let y=base+.67;y+1.55<limit-.14;y+=3.48)for(const u of pair)sash(f,u,y,1.03,1.55,'#e7e7da',.07,2,2);
     if(mansard&&top>cornice+2.05){
       sash(f,x,cornice+.31,.84,Math.min(1.66,top-cornice-.52),'#d4d5c8',.36,1,2);
       f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
@@ -522,6 +585,25 @@ function garage(f,trim,ground,top,entry=false,screen=null){
   const slats=Math.min(8,Math.floor((top-base)*.32/.36));
   for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
     entry?(j%2?'#63483f':'#705149'):screen?screen.slats[j%2]:(j%2?'#786a5c':'#706458'),.30);
+}
+// The glazed stair tower on the garage's west wall (davis-garage-stair.js): dark glass between slim
+// frames, a band at each deck, under a flat concrete roof. The mesh is too coarse to count its panes.
+function garageStairTower(trim,ground){
+  const {from,to,depth,roof}=garageStair;
+  const at=(t,d,y)=>{const [x,z]=garageStairPoint(t,d);return [x,y,z];},floor=(t,d)=>ground(...garageStairPoint(t,d))-.15;
+  const sides=[[from,0,from,depth],[from,depth,to,depth],[to,depth,to,0]];
+  const decks=Math.max(1,Math.round((roof-.5-floor((from+to)/2,depth))/3.05));
+  for(const [t0,d0,t1,d1] of sides){
+    const len=Math.hypot(t1-t0,d1-d0),pt=(u,y,o=0)=>at(t0+(t1-t0)*u/len-(d1-d0)*o/len,d0+(d1-d0)*u/len+(t1-t0)*o/len,y);
+    const lo0=floor(t0,d0),lo1=floor(t1,d1),top=roof-.45;
+    trim.quad(pt(0,lo0),pt(len,lo1),pt(len,top),pt(0,top),'#36403f');
+    // Mullions about every 1.3 m, and a frame band at each deck the stair serves.
+    const n=Math.max(1,Math.round(len/1.3));
+    for(let k=0;k<=n;k++){const u=Math.min(len-.04,Math.max(.04,k*len/n));trim.quad(pt(u-.04,Math.min(lo0,lo1),.03),pt(u+.04,Math.min(lo0,lo1),.03),pt(u+.04,top,.03),pt(u-.04,top,.03),'#8c8f8a');}
+    for(let j=1;j<=decks;j++){const y=top-(top-Math.max(lo0,lo1))*j/(decks+1);trim.quad(pt(0,y-.08,.03),pt(len,y-.08,.03),pt(len,y+.08,.03),pt(0,y+.08,.03),'#8c8f8a');}
+    trim.quad(pt(0,top,.12),pt(len,top,.12),pt(len,roof,.12),pt(0,roof,.12),'#a8a49a');
+  }
+  trim.quad(at(from-.12,-.05,roof),at(from-.12,depth+.12,roof),at(to+.12,depth+.12,roof),at(to+.12,-.05,roof),'#9c988e');
 }
 // July 2017 panorama from the south lot: the Campus Police front carries the same smoked reddish
 // glass bands as the garage entry beside it, with the sign over a dark door recess near its west
@@ -807,6 +889,7 @@ function alumnaeWestWall(f,trim,ground,eave){
 // Windows are [centre, width, lower lights, upper lights]; doors are [centre, width, mullions].
 // A September 2012 panorama from the road at the east end shows the same windows from 33.6 m
 // to the corner: six, the last two paired. Neither view sees 27 to 33.6 m, left plain.
+export const distributionSides={6:{count:6},2:{count:3},7:{blankTo:18.5}};
 export const distributionRoad={seen:48.2,sill:1.15,bar:2.5,head:4.1,
   windows:[[2,1.8,2,1],[7.2,1.8,2,1],[10.4,1.6,2,1],[13.4,2.75,3,2],[19,2.2,3,1],[25.5,2.2,3,1],
     [34.6,1.9,3,1],[36.6,1.9,3,1],[38.85,1.5,2,1],[41.65,1.7,3,1],[44,1.8,3,1],[46.55,1.9,3,1]],
@@ -830,6 +913,26 @@ function distributionRoadWall(f,trim,ground,base){
     trim.quad(f.p(l-.75,mid+.14,0),f.p(r+.75,mid+.14,0),f.p(r+.75,mid+.1,1.3),f.p(l-.75,mid+.1,1.3),'#828a87');
     f.rect(l-.75,r+.75,mid-.06,mid+.1,'#9a9e95',1.3);
   }
+}
+// 2022 Google Earth 3D from the west (42.2947387,-71.3144592, heading 76, tilt 45): the south half of the west wall
+// (edge 7, measured north from its south corner) is blank brick but for a door under a small hood about 14.5 m up,
+// and a loading dock at the south corner under a sloping canopy, about 6 m wide. Stations are scaled off the mesh, ±1.5 m.
+export const distributionWest={door:{x:14.5,w:1.0,h:2.15},dock:{from:.4,to:6.4,door:[3.4,3.0,3.0],reach:2.2}};
+function distributionWestWall(f,trim,ground,base,top){
+  const {door,dock}=distributionWest,at=x=>{const q=f.p(x,0);return ground(q[0],q[2]);};
+  {const {x,w,h}=door,l=x-w/2,r=x+w/2,floor=Math.min(base,at(x))+.02;
+    f.rect(l-.08,r+.08,floor-.04,floor+h+.08,'#5f5a52',.09);f.rect(l,r,floor,floor+h,'#6e7573',.1);
+    f.rect(r-.16,r-.1,floor+.95,floor+1.05,'#c9c7bd',.12);
+    const y=Math.min(floor+h+.45,top-.25);
+    trim.quad(f.p(l-.35,y,0),f.p(r+.35,y,0),f.p(r+.35,y-.12,.85),f.p(l-.35,y-.12,.85),'#7f8683');
+    f.rect(l-.35,r+.35,y-.2,y-.12,'#6d7471',.85);}
+  {const [x,w,h]=dock.door,l=x-w/2,r=x+w/2,floor=at(x)+.02;
+    f.rect(l-.1,r+.1,floor-.05,floor+h+.1,'#5f5a52',.09);f.rect(l,r,floor,floor+h,'#a3a59c',.1);
+    for(let y=floor+.6;y<floor+h-.05;y+=.6)f.rect(l,r,y-.012,y+.012,'#8b8d85',.11);
+    const y=Math.min(floor+h+.75,top-.25);
+    trim.quad(f.p(dock.from,y,0),f.p(dock.to,y,0),f.p(dock.to,y-.35,dock.reach),f.p(dock.from,y-.35,dock.reach),'#8c938f');
+    f.rect(dock.from,dock.to,y-.5,y-.35,'#737a77',dock.reach);
+    for(const x2 of [dock.from,dock.to])trim.quad(f.p(x2,y,0),f.p(x2,y-.35,dock.reach),f.p(x2,y-.5,dock.reach),f.p(x2,y-.15,0),'#737a77');}
 }
 export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene){
   const keyed=new Map([...studies].filter(([i])=>geo.buildings[i]).map(([i,v])=>[geo.buildings[i],v]));
@@ -892,6 +995,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       if(kind==='fiske'){
         if(i===0)fiskeEastBlockFace(facade(fiskeEastBlockNorth.from,fiskeEastBlockNorth.to,sign,trim),trim);
+        if(i===fiskeMiddle.edge)fiskeMiddleRange(f,sign,trim);
         fiskeWing(f,i,ground,eaves,trim);continue;
       }
       if(i===portico){classical(f,trim,ground,top,kind);continue;}
@@ -928,11 +1032,15 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         continue;
       }
       if(kind==='club'&&(i===3||i===9)){clubMainFront(f,trim,base,top,i===9);continue;}
-      if(kind==='club'&&(i===1||i===11)){
+      if(kind==='club'&&(i===0||i===1||i===11)){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
         // of separately framed white sash, low ground-floor sills, rather than a ribbon. The August 2020
-        // lake-lawn panorama shows its west wall the same way.
-        const n=Math.floor(len/3.2),w=1.25;
+        // lake-lawn panorama shows its west wall the same way. The wing runs 3 m further north than first
+        // mapped (2022 Google Earth top view); the east wall keeps its five photographed sashes per tier
+        // spread along it, and the west wall gains a sixth on the added length. The 2021 survey carries the
+        // wing's lower north annex 1.4 m further; that end of the west wall was not seen, so it stays at six.
+        // The annex's north wall was not seen either: it keeps the four bays it had, in the wing's two tiers.
+        const n=i===1?5:i===0?4:6,w=1.25;
         for(let k=0;k<n;k++)for(const [lo,h] of [[.45,1.5],[3.2,1.8]]){
           const x=(k+.5)*len/n,y=base+lo;
           if(y+h>top-.17)continue;
@@ -941,6 +1049,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         }
         continue;
       }
+      if(kind==='music'&&i===5){schneiderEastWall(f,bricks,trim,roofs,ground);continue;}
       if(kind==='music'&&(i===6||i===7)){
         for(const [x,w] of i===6?schneiderSash.south:schneiderSash.west){
           const y=base+(w<1?.75:.67),h=w<1?(i===6?1.9:1.7):1.67;
@@ -957,29 +1066,38 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         sash(f,len*(from+to)/2,y,len*(to-from),Math.min(height,top-y-.12),pale,.09,lights,1);
         continue;
       }
-      const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=Math.floor(len/spacing);
+      // 2022 Google Earth 3D, Distribution Center from the south and west: the main south wall (edge 6) has a row of six
+      // tall windows and the short south wall east of building 106 (edge 2) three; the south half of the west wall (edge 7)
+      // is blank brick beside a door and a loading dock, its north half hidden by a tree.
+      const sides=kind==='distribution'?distributionSides[i]:kind==='children'&&i===childrensEastDeck.face?{count:childrensEastDeck.openings}:undefined;
+      const spacing=kind==='club'?3.20:kind==='distribution'?5.5:4.01,count=sides?.count??Math.floor(len/spacing);
       // Alumnae Hall's wings stand three storeys of about 4 m; the College photograph of the east
       // front puts their sills near 1.0, 5.0 and 8.6 m over the lawn.
       const storey=kind==='alumnae'?4:3.1,firstSill=kind==='alumnae'?1:.67;
       const levels=kind==='alumnae'?3:Math.max(1,Math.floor((top-base-.05)/(kind==='music'?3.01:3.17)));
       const road=kind==='distribution'&&i===0;
       if(road)distributionRoadWall(f,trim,ground,base);
+      if(kind==='distribution'&&i===7)distributionWestWall(f,trim,ground,base,top);
       const slots=kind==='music'&&i===0?billingsFront.map(([u,j])=>[u*len,j]):
         Array.from({length:count*levels},(_,k)=>[(Math.floor(k/levels)+.5)*len/count,k%levels]);
       for(const [x,j] of slots){
         if(kind==='acorns'&&i===11&&x<4.5)continue;
         if(road&&x<distributionRoad.seen+1.4)continue;
+        if(sides?.blankTo&&x<sides.blankTo)continue;
         const w=kind==='club'?len/count-.21:kind==='distribution'?2.75:kind==='acorns'?2.28:kind==='alumnae'?1.33:1.13;
-        const y=base+firstSill+j*storey,h=Math.min(kind==='club'?2.24:kind==='alumnae'?1.94:1.67,top-y-.17);
+        // A sloping wall top (a gable end, a hip's skirt) is lower at some windows than at mid-wall; each head stays under it.
+        const under=Math.min(top,...[x-w/2,x,x+w/2].map(t=>{const p=f.p(t,0);return eaves(p[0],p[2],top);}));
+        const y=base+firstSill+j*storey,h=Math.min(kind==='club'?2.24:kind==='alumnae'?1.94:1.67,under-y-.17);
         const sill=h>(kind==='alumnae'?1.2:.55)?seatedSill(ground,y,y+h,f.p(x-w/2,y),f.p(x+w/2,y)):null;
         if(sill!==null)sash(f,x,sill,w,y+h-sill,kind==='music'?'#b28a74':kind==='plant'?'#766a5e':pale,.09,kind==='club'?3:2,kind==='alumnae'?3:2);
       }
     }
     if(kind==='children'){
       addChildrensCenterPorch(trim,ground);
+      addChildrensEastDeck(trim,ground);
     }
     if(kind==='plant')addPlantYard(bricks,trim,ground);
-    if(kind==='garage')garagePocket(trim,ground);
+    if(kind==='garage'){garagePocket(trim,ground);garageStairTower(trim,ground);}
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){
       for(const face of survey.gableFaces){
@@ -992,6 +1110,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       schneiderSouthFront(faces[6],bricks,trim,roofs,ground,'#73777a');
       addSchneiderEntry(faces[7],trim,ground);
     }
+    if(kind==='club')clubAnnexRoof(faces[0],trim);
     if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;
   };
