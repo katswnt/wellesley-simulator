@@ -416,6 +416,27 @@ function fiskeEastBlockFace(f,trim){
     f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
   }
 }
+// The middle range's south wall, standing behind the one-storey entry projection on edge 8. Google Earth 3D (2022)
+// from the south shows it like the north side of the same range: a shingled mansard with five dormers over a row
+// of second-floor sash, here five. The survey puts that wall about 3 m behind the projection's front, the
+// projection's flat roof near 50.9 m and the range's eave at 57.2 m.
+export const fiskeMiddle={edge:8,inset:2.95,from:1.1,to:15.1,roof:50.9,eave:57.2,bays:5};
+function fiskeMiddleRange(face,sign,trim){
+  const {inset,from,to,roof,eave,bays}=fiskeMiddle,{cornice}=fiskeNorth;
+  const a=face.p(from,0,-inset),b=face.p(to,0,-inset),f=facade([a[0],a[2]],[b[0],b[2]],sign,trim),len=f.len;
+  for(let h=roof+.05;h<cornice-.03;h+=.23)f.rect(0,len,h,h+.023,'#bebfa9',.023);
+  f.rect(0,len,roof-.05,cornice,'#dddcc2',.01);
+  trim.quad(f.p(0,cornice,.34),f.p(len,cornice,.34),f.p(len,eave,.035),f.p(0,eave,.035),'#b5a596');
+  f.beam(0,eave,len,eave,.14,'#555a59',.082);
+  f.rect(0,len,cornice-.20,cornice+.035,'#d6d7c8',.38);f.rect(0,len,cornice-.055,cornice+.07,'#eff0df',.40);
+  for(let t=0;t<1;t+=.2){const h=cornice+(eave-cornice)*t,d=.348-.305*t;trim.quad(f.p(0,h,d),f.p(len,h,d),f.p(len,h+.031,d),f.p(0,h+.031,d),'#998d82');}
+  for(let k=0;k<bays;k++){
+    const x=(k+.5)*len/bays;
+    sash(f,x,roof+.4,1.03,Math.min(1.55,cornice-roof-.6),'#e7e7da',.07,2,2);
+    sash(f,x,cornice+.31,.84,Math.min(1.66,eave-cornice-.52),'#d4d5c8',.36,1,2);
+    f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
+  }
+}
 function fiskeWing(f,edge,ground,topAt,trim){
   const {len}=f,q=f.p(len/2,0),base=ground(q[0],q[2]);
   // July 2017 campus-side ground view shows an exposed gray foundation
@@ -471,9 +492,11 @@ function fiskeWing(f,edge,ground,topAt,trim){
   const columns=north?fiskeNorth.columns(len,n):Array.from({length:n},(_,i)=>(i+.5)*len/n);
   // The west end of the west ell shows one small sash at the stair landing and a blank upper storey.
   if(edge===11){sash(f,len/2,base+fiskeNorth.landing,1.03,1.2,'#e7e7da',.07,2,2);return;}
-  for(const x of columns){
+  for(const [k,x] of columns.entries()){
     const top=eave(x),limit=mansard&&top>=minTop?Math.min(cornice,top):top;
-    for(let y=base+.67;y+1.55<limit-.14;y+=3.48)sash(f,x,y,1.03,1.55,'#e7e7da',.07,2,2);
+    // Google Earth 3D (2022) from the south: the east block's south face has its centre bay paired.
+    const pair=edge===6&&k===1?[x-.66,x+.66]:[x];
+    for(let y=base+.67;y+1.55<limit-.14;y+=3.48)for(const u of pair)sash(f,u,y,1.03,1.55,'#e7e7da',.07,2,2);
     if(mansard&&top>cornice+2.05){
       sash(f,x,cornice+.31,.84,Math.min(1.66,top-cornice-.52),'#d4d5c8',.36,1,2);
       f.rect(x-.54,x+.54,cornice+.24,cornice+.32,'#e7e7da',.38);
@@ -944,6 +967,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       }
       if(kind==='fiske'){
         if(i===0)fiskeEastBlockFace(facade(fiskeEastBlockNorth.from,fiskeEastBlockNorth.to,sign,trim),trim);
+        if(i===fiskeMiddle.edge)fiskeMiddleRange(f,sign,trim);
         fiskeWing(f,i,ground,eaves,trim);continue;
       }
       if(i===portico){classical(f,trim,ground,top,kind);continue;}

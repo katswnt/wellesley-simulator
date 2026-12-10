@@ -12,6 +12,10 @@ function revisedHeights(survey,heightAt){
 export function fiskeRoofSurvey(survey){
   const eastLength=Math.hypot(2.9,15.4),ux=2.9/eastLength,uz=15.4/eastLength;
   return revisedHeights(survey,(x,z,y)=>{
+    // In front of the middle range's south wall the survey reads the one-storey entry projection's flat roof;
+    // two stray high returns within 2.6 m of its front are that roof too (Google Earth 3D, 2022).
+    const t=(x-497.7)*-.983+(z+248.5)*.183,d=(x-497.7)*-.183+(z+248.5)*-.983;
+    if(t>1&&t<15.4&&d>-.5&&d<2.6&&y>52)return 50.9;
     const dx=x-509.2,dz=z+261.2;
     const along=dx*ux+dz*uz,inset=-dx*uz+dz*ux;
     const toEave=Math.min(along,eastLength-along,inset,13.6-inset);
