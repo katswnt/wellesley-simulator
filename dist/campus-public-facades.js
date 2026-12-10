@@ -17,6 +17,7 @@ import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {addSchneiderEntry} from './schneider-entry-exterior.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
+import {garageStair,garageStairPoint} from './davis-garage-stair.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
 import {hayFaceStations} from './hay-amphitheater-site.js';
@@ -339,6 +340,17 @@ function schneiderSouthFront(f,bricks,trim,roofs,ground,slate){
 export const clubFront={pier:.9,column:.6,slab:[.33,.39],rail:.5,fascia:.86,reach:.95,lights:4,tiers:3};
 // The August 2020 panorama from the lake lawn shows the west front built the same way, its ground
 // floor glazed doors in all three bays.
+// The College Club wing's lower north annex: the 2021 survey puts its flat roof at 42.8 m, 0.45 m under the
+// wing's, over the last 3 m of the wing; the 2022 Google Earth top view shows two skylights on it, a small one
+// and a larger one, toward its west end.
+const clubAnnexSkylights=[[3.3,.8],[8.0,1.4]];
+function clubAnnexRoof(f,trim){
+  for(const [t,w] of clubAnnexSkylights){
+    const d=-1.5,lo=42.8,hi=lo+.3,c=[[t-w/2,d-w/2],[t+w/2,d-w/2],[t+w/2,d+w/2],[t-w/2,d+w/2]];
+    for(let k=0;k<4;k++){const [a,b]=[c[k],c[(k+1)%4]];trim.quad(f.p(a[0],lo,a[1]),f.p(b[0],lo,b[1]),f.p(b[0],hi,b[1]),f.p(a[0],hi,a[1]),'#c9ccc8');}
+    trim.quad(...c.map(([x,y])=>f.p(x,hi,y)),'#9fb3b8');
+  }
+}
 function clubMainFront(f,trim,base,top,glazedMiddle=false){
   const {len}=f,{pier,column,slab,rail,fascia,reach,lights,tiers}=clubFront,h=top-base;
   const concrete='#cfcbc1',frame='#33383a',brick='#9a5f4e';
@@ -522,6 +534,25 @@ function garage(f,trim,ground,top,entry=false,screen=null){
   const slats=Math.min(8,Math.floor((top-base)*.32/.36));
   for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
     entry?(j%2?'#63483f':'#705149'):screen?screen.slats[j%2]:(j%2?'#786a5c':'#706458'),.30);
+}
+// The glazed stair tower on the garage's west wall (davis-garage-stair.js): dark glass between slim
+// frames, a band at each deck, under a flat concrete roof. The mesh is too coarse to count its panes.
+function garageStairTower(trim,ground){
+  const {from,to,depth,roof}=garageStair;
+  const at=(t,d,y)=>{const [x,z]=garageStairPoint(t,d);return [x,y,z];},floor=(t,d)=>ground(...garageStairPoint(t,d))-.15;
+  const sides=[[from,0,from,depth],[from,depth,to,depth],[to,depth,to,0]];
+  const decks=Math.max(1,Math.round((roof-.5-floor((from+to)/2,depth))/3.05));
+  for(const [t0,d0,t1,d1] of sides){
+    const len=Math.hypot(t1-t0,d1-d0),pt=(u,y,o=0)=>at(t0+(t1-t0)*u/len-(d1-d0)*o/len,d0+(d1-d0)*u/len+(t1-t0)*o/len,y);
+    const lo0=floor(t0,d0),lo1=floor(t1,d1),top=roof-.45;
+    trim.quad(pt(0,lo0),pt(len,lo1),pt(len,top),pt(0,top),'#36403f');
+    // Mullions about every 1.3 m, and a frame band at each deck the stair serves.
+    const n=Math.max(1,Math.round(len/1.3));
+    for(let k=0;k<=n;k++){const u=Math.min(len-.04,Math.max(.04,k*len/n));trim.quad(pt(u-.04,Math.min(lo0,lo1),.03),pt(u+.04,Math.min(lo0,lo1),.03),pt(u+.04,top,.03),pt(u-.04,top,.03),'#8c8f8a');}
+    for(let j=1;j<=decks;j++){const y=top-(top-Math.max(lo0,lo1))*j/(decks+1);trim.quad(pt(0,y-.08,.03),pt(len,y-.08,.03),pt(len,y+.08,.03),pt(0,y+.08,.03),'#8c8f8a');}
+    trim.quad(pt(0,top,.12),pt(len,top,.12),pt(len,roof,.12),pt(0,roof,.12),'#a8a49a');
+  }
+  trim.quad(at(from-.12,-.05,roof),at(from-.12,depth+.12,roof),at(to+.12,depth+.12,roof),at(to+.12,-.05,roof),'#9c988e');
 }
 // July 2017 panorama from the south lot: the Campus Police front carries the same smoked reddish
 // glass bands as the garage entry beside it, with the sign over a dark door recess near its west
@@ -949,13 +980,15 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         continue;
       }
       if(kind==='club'&&(i===3||i===9)){clubMainFront(f,trim,base,top,i===9);continue;}
-      if(kind==='club'&&(i===1||i===11)){
+      if(kind==='club'&&(i===0||i===1||i===11)){
         // The July 2022 Street View from the drive shows the north wing's east wall with two tiers
         // of separately framed white sash, low ground-floor sills, rather than a ribbon. The August 2020
         // lake-lawn panorama shows its west wall the same way. The wing runs 3 m further north than first
         // mapped (2022 Google Earth top view); the east wall keeps its five photographed sashes per tier
-        // spread along it, and the west wall gains a sixth on the added length.
-        const n=i===1?5:Math.floor(len/3.2),w=1.25;
+        // spread along it, and the west wall gains a sixth on the added length. The 2021 survey carries the
+        // wing's lower north annex 1.4 m further; that end of the west wall was not seen, so it stays at six.
+        // The annex's north wall was not seen either: it keeps the four bays it had, in the wing's two tiers.
+        const n=i===1?5:i===0?4:6,w=1.25;
         for(let k=0;k<n;k++)for(const [lo,h] of [[.45,1.5],[3.2,1.8]]){
           const x=(k+.5)*len/n,y=base+lo;
           if(y+h>top-.17)continue;
@@ -1011,7 +1044,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       addChildrensEastDeck(trim,ground);
     }
     if(kind==='plant')addPlantYard(bricks,trim,ground);
-    if(kind==='garage')garagePocket(trim,ground);
+    if(kind==='garage'){garagePocket(trim,ground);garageStairTower(trim,ground);}
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){
       for(const face of survey.gableFaces){
@@ -1024,6 +1057,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       schneiderSouthFront(faces[6],bricks,trim,roofs,ground,'#73777a');
       addSchneiderEntry(faces[7],trim,ground);
     }
+    if(kind==='club')clubAnnexRoof(faces[0],trim);
     if(kind==='acorns')addAcornsLakeside(faces[11],ground,trim,roofs);
     return true;
   };

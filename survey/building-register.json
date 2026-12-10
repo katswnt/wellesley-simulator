@@ -10706,33 +10706,33 @@
      "estimated":false,
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
-    "roof":{"highest":47,"rimMedian":44.35},
+    "roof":{"highest":47,"rimMedian":43.2},
     "ground":{"lowest":36.3,"highest":36.68,"meanAtCorners":36.54},
     "walls":[
      {
       "ring":0,
       "edge":0,
       "length":13.12,
-      "groundMin":36.52,
-      "groundMax":36.57,
-      "rise":0.05,
-      "wallTop":43.2,
+      "groundMin":36.49,
+      "groundMax":36.59,
+      "rise":0.1,
+      "wallTop":42.8,
       "panes":8,
       "windowRows":2,
-      "rowSills":[37.22,40.32],
+      "rowSills":[37.04,39.79],
       "buriedSills":0
      },
      {
       "ring":0,
       "edge":1,
-      "length":21.86,
+      "length":23.29,
       "groundMin":36.42,
       "groundMax":36.58,
       "rise":0.16,
       "wallTop":42.8,
       "panes":10,
       "windowRows":2,
-      "rowSills":[36.93,39.68],
+      "rowSills":[36.92,39.67],
       "buriedSills":0
      },
      {
@@ -10855,7 +10855,7 @@
      {
       "ring":0,
       "edge":11,
-      "length":21.44,
+      "length":22.88,
       "groundMin":36.34,
       "groundMax":36.56,
       "rise":0.22,
@@ -10870,8 +10870,8 @@
    "modelled":{
     "drawnBy":["campus-public-facades","college-club-exterior","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":43.63,"aboveGround":7.09,"low":41.53,"high":45.79,"coverage":1},
-    "eave":{"from":"surveyed roof rim","level":44.35},
+    "wallTop":{"median":43.2,"aboveGround":6.66,"low":41.53,"high":45.73,"coverage":1},
+    "eave":{"from":"surveyed roof rim","level":43.2},
     "windowRows":3,
     "lowestSill":36.68,
     "sillNearestGround":{"level":36.68,"aboveGround":0.03},
