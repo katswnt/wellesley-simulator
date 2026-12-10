@@ -47,9 +47,9 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Continuing Education](#continuing-education) | 1 / 1 | 4.4 / 3.6 | 0 | 0.86 | 0 | no | — |
 | [Cazenove Hall](#cazenove-hall) | 3 / 5 | 11 / 10.27 | 0 | 0.36 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Shakespeare Society House](#shakespeare-house) | 2 / 2 | 7 / 6.28 | 0 | 1.96 | 0 | no | — |
-| [Shepard House](#shepard-house) | — / 3 | 8.8 / 8.12 | 0 | 1.04 | 0 | no | — |
 | [Billings Hall, Schneider Center](#billings-hall--schneider-center) | 1½ / 4 | 7.3 / 6.63 | 0 | 1.24 | 2 | yes: 2 folders, 3 Street View links | — |
 | [Collins Cinema, Davis Museum](#collins-cinema--davis-museum) | — / 5 | 11.1 / 11.77 | 0 | 1.82 | 0 | yes: 3 folders, 4 Street View links | — |
+| [Shepard House](#shepard-house) | — / 3 | 8.8 / 8.12 | 0 | 1.04 | 0 | no | — |
 | [Pomeroy Hall](#pomeroy-hall) | 4 / 5 | 11.3 / 10.67 | 0 | 0.33 | 3 | yes: 3 folders, 3 Street View links | — |
 | [Weston Terrace · east row](#structure-292) | — / — | 4.8 / 5.43 | 0 | 1.75 | 1 | yes: 1 Street View link | — |
 | [Distribution Center](#distribution-center) | — / 1 | 5.2 / 5.81 | 0 | 1.07 | 1 | yes: 1 Street View link | — |
