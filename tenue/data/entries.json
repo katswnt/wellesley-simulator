@@ -1,0 +1,3242 @@
+[
+ {
+  "id": "pedro-almodovar",
+  "n": 1,
+  "name": "Pedro Almodóvar",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q55171",
+    "enwiki": "Pedro Almodóvar",
+    "wd_desc": "Spanish filmmaker (born 1949)",
+    "sitelinks": 96
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "american-psycho",
+  "n": 2,
+  "name": "American Psycho",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q466504",
+    "enwiki": "American Psycho",
+    "wd_desc": "1991 novel by Bret Easton Ellis",
+    "sitelinks": 35
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "marian-anderson",
+  "n": 3,
+  "name": "Marian Anderson",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q231923",
+    "enwiki": "Marian Anderson",
+    "wd_desc": "African-American contralto (1897–1993)",
+    "sitelinks": 60
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "april-is-the-cruellest-month",
+  "n": 4,
+  "name": "April is the cruellest month",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q581458",
+    "enwiki": "The Waste Land",
+    "wd_desc": "poem by T.S. Eliot",
+    "sitelinks": 37
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "richard-avedon",
+  "n": 5,
+  "name": "Richard Avedon",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q305497",
+    "enwiki": "Richard Avedon",
+    "wd_desc": "American photographer (1923–2004)",
+    "sitelinks": 38
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "azzedine-alaia",
+  "n": 6,
+  "name": "Azzedine Alaïa",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q2553832",
+    "enwiki": "Azzedine Alaïa",
+    "wd_desc": "French-Tunisian fashion designer (1935-2017)",
+    "sitelinks": 29
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "robert-altman",
+  "n": 7,
+  "name": "Robert Altman",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q55163",
+    "enwiki": "Robert Altman",
+    "wd_desc": "American filmmaker (1925–2006)",
+    "sitelinks": 71
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "bam",
+  "n": 8,
+  "name": "BAM",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q72912",
+    "enwiki": "Brooklyn Academy of Music",
+    "wd_desc": "theater and concert hall in Brooklyn, New York City, United States",
+    "sitelinks": 12
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "barbarians-at-the-gate",
+  "n": 9,
+  "name": "Barbarians at the Gate",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q4859461",
+    "enwiki": "Barbarians at the Gate",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "st-barts",
+  "n": 10,
+  "name": "St. Barts",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q25362",
+    "enwiki": "Saint Barthélemy",
+    "wd_desc": "overseas collectivity of France, island of the Little Antilles",
+    "sitelinks": 120
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "anne-bass",
+  "n": 11,
+  "name": "Anne Bass",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q21062622",
+    "enwiki": "Anne Hendricks Bass",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "cecil-beaton",
+  "n": 12,
+  "name": "Cecil Beaton",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q697096",
+    "enwiki": "Cecil Beaton",
+    "wd_desc": "British photographer, designer, socialite, writer (1904–1980)",
+    "sitelinks": 35
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "sandra-bernhard",
+  "n": 13,
+  "name": "Sandra Bernhard",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q236181",
+    "enwiki": "Sandra Bernhard",
+    "wd_desc": "American actress and comedian (born 1955)",
+    "sitelinks": 35
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "bernardo-bertolucci",
+  "n": 14,
+  "name": "Bernardo Bertolucci",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q53009",
+    "enwiki": "Bernardo Bertolucci",
+    "wd_desc": "Italian film director and screenwriter (1941–2018)",
+    "sitelinks": 88
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "manolo-blahnik",
+  "n": 15,
+  "name": "Manolo Blahnik",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q334412",
+    "enwiki": "Manolo Blahnik",
+    "wd_desc": "Czech-Spanish fashion designer (shoes)",
+    "sitelinks": 34
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "molly-bloom",
+  "n": 16,
+  "name": "Molly Bloom",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q2296791",
+    "enwiki": "Molly Bloom",
+    "wd_desc": "fictional character, wife of the main protagonist in Ulysses",
+    "sitelinks": 9
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "mary-boone",
+  "n": 17,
+  "name": "Mary Boone",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q1152754",
+    "enwiki": "Mary Boone",
+    "wd_desc": "American art professional",
+    "sitelinks": 2
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "breathless",
+  "n": 18,
+  "name": "Breathless",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q86427",
+    "enwiki": "Breathless (1960 film)",
+    "wd_desc": "1960 French film by Jean-Luc Godard",
+    "sitelinks": 54
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "tina-brown",
+  "n": 19,
+  "name": "Tina Brown",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q446708",
+    "enwiki": "Tina Brown",
+    "wd_desc": "British-American journalist, talk-show host, and author",
+    "sitelinks": 16
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "holly-brubach",
+  "n": 20,
+  "name": "Holly Brubach",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": null,
+    "enwiki": null,
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "caa",
+  "n": 21,
+  "name": "CAA",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q3002407",
+    "enwiki": "Creative Artists Agency",
+    "wd_desc": "American talent and sports agency",
+    "sitelinks": 13
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jane-campion",
+  "n": 22,
+  "name": "Jane Campion",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q230448",
+    "enwiki": "Jane Campion",
+    "wd_desc": "New Zealand film director, screenwriter and producer (born 1954)",
+    "sitelinks": 58
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "john-cassavetes",
+  "n": 23,
+  "name": "John Cassavetes",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q51488",
+    "enwiki": "John Cassavetes",
+    "wd_desc": "Greek-American actor, film director, and screenwriter (1929–1989)",
+    "sitelinks": 53
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "chateau-marmont",
+  "n": 24,
+  "name": "Chateau Marmont",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q741123",
+    "enwiki": "Chateau Marmont",
+    "wd_desc": "hotel in Los Angeles, California, U.S.",
+    "sitelinks": 12
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "tina-chow",
+  "n": 25,
+  "name": "Tina Chow",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q1090631",
+    "enwiki": "Tina Chow",
+    "wd_desc": "American model and fashion icon (1950-1992)",
+    "sitelinks": 8
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "claridge-s",
+  "n": 26,
+  "name": "Claridge's",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q2748565",
+    "enwiki": "Claridge's",
+    "wd_desc": "hotel in Mayfair, London, England, UK",
+    "sitelinks": 15
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "eldridge-cleaver",
+  "n": 27,
+  "name": "Eldridge Cleaver",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q1325716",
+    "enwiki": "Eldridge Cleaver",
+    "wd_desc": "American activist (1935–1998)",
+    "sitelinks": 23
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "francesco-clemente",
+  "n": 28,
+  "name": "Francesco Clemente",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q698667",
+    "enwiki": "Francesco Clemente",
+    "wd_desc": "Italian painter (1952-)",
+    "sitelinks": 25
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-conformist",
+  "n": 29,
+  "name": "The Conformist",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q1198812",
+    "enwiki": "The Conformist (1970 film)",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-connaught",
+  "n": 30,
+  "name": "The Connaught",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q1032325",
+    "enwiki": "The Connaught (hotel)",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "quentin-crisp",
+  "n": 31,
+  "name": "Quentin Crisp",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q920513",
+    "enwiki": "Quentin Crisp",
+    "wd_desc": "English writer, humorist and actor (1908-1999)",
+    "sitelinks": 36
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "mrs-dalloway",
+  "n": 32,
+  "name": "Mrs. Dalloway",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q752584",
+    "enwiki": "Mrs Dalloway",
+    "wd_desc": "1925 novel by Virginia Woolf",
+    "sitelinks": 42
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "evan-dando",
+  "n": 33,
+  "name": "Evan Dando",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q2704219",
+    "enwiki": "Evan Dando",
+    "wd_desc": "American rock musician",
+    "sitelinks": 11
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "angela-davis",
+  "n": 34,
+  "name": "Angela Davis",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q160456",
+    "enwiki": "Angela Davis",
+    "wd_desc": "American political activist, scholar, and author (born 1944)",
+    "sitelinks": 90
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "day-of-the-locust",
+  "n": 35,
+  "name": "Day of the Locust",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q1150908",
+    "enwiki": "The Day of the Locust",
+    "wd_desc": "1939 novel by Nathanael West",
+    "sitelinks": 10
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "norma-desmond",
+  "n": 36,
+  "name": "Norma Desmond",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q63882650",
+    "enwiki": null,
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "leonardo-dicaprio",
+  "n": 37,
+  "name": "Leonardo DiCaprio",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q38111",
+    "enwiki": "Leonardo DiCaprio",
+    "wd_desc": "American actor and producer (born 1974)",
+    "sitelinks": 150
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "barry-diller",
+  "n": 38,
+  "name": "Barry Diller",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q587455",
+    "enwiki": "Barry Diller",
+    "wd_desc": "American businessman (born 1942)",
+    "sitelinks": 20
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "dkny",
+  "n": 39,
+  "name": "DKNY",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q938773",
+    "enwiki": "DKNY",
+    "wd_desc": "New York-based fashion house",
+    "sitelinks": 27
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "dolce-gabbana",
+  "n": 40,
+  "name": "Dolce & Gabbana",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q214480",
+    "enwiki": "Dolce & Gabbana",
+    "wd_desc": "Italian fashion house",
+    "sitelinks": 53
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "isadora-duncan-how-did-she-die",
+  "n": 41,
+  "name": "Isadora Duncan (How did she die?)",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q483512",
+    "enwiki": "Isadora Duncan",
+    "wd_desc": "American dancer and choreographer (1877–1927)",
+    "sitelinks": 109
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "marguerite-duras",
+  "n": 42,
+  "name": "Marguerite Duras",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q153248",
+    "enwiki": "Marguerite Duras",
+    "wd_desc": "French writer and film director (1914-1996)",
+    "sitelinks": 81
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "marian-wright-edelman",
+  "n": 43,
+  "name": "Marian Wright Edelman",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q1896700",
+    "enwiki": "Marian Wright Edelman",
+    "wd_desc": "American activist for children's rights (born 1939)",
+    "sitelinks": 21
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "8-1-2",
+  "n": 44,
+  "name": "8 1/2",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q12018",
+    "enwiki": "8½",
+    "wd_desc": "1963 film directed by Federico Fellini",
+    "sitelinks": 62
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "michael-eisner",
+  "n": 45,
+  "name": "Michael Eisner",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q727953",
+    "enwiki": "Michael Eisner",
+    "wd_desc": "American business executive",
+    "sitelinks": 25
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "bret-easton-ellis",
+  "n": 46,
+  "name": "Bret Easton Ellis",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q241583",
+    "enwiki": "Bret Easton Ellis",
+    "wd_desc": "American novelist, screenwriter",
+    "sitelinks": 50
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "esalen",
+  "n": 47,
+  "name": "Esalen",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q1366707",
+    "enwiki": "Esalen Institute",
+    "wd_desc": "non-profit American retreat center in California",
+    "sitelinks": 15
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "even-cowgirls-get-the-blues",
+  "n": 48,
+  "name": "Even Cowgirls Get the Blues",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q3735338",
+    "enwiki": "Even Cowgirls Get the Blues",
+    "wd_desc": "Wikimedia disambiguation page",
+    "sitelinks": 3
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-face",
+  "n": 49,
+  "name": "The Face",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q1634273",
+    "enwiki": "The Face (magazine)",
+    "wd_desc": "British magazine",
+    "sitelinks": 11
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jerry-falwell",
+  "n": 50,
+  "name": "Jerry Falwell",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q313896",
+    "enwiki": "Jerry Falwell",
+    "wd_desc": "American evangelical pastor, televangelist, and conservative political commentator",
+    "sitelinks": 36
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "fassbinder",
+  "n": 51,
+  "name": "Fassbinder",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q44426",
+    "enwiki": "Rainer Werner Fassbinder",
+    "wd_desc": "German filmmaker, playwright and actor (1945–1982)",
+    "sitelinks": 63
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "fear-of-flying",
+  "n": 52,
+  "name": "Fear of Flying",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q1088550",
+    "enwiki": "Fear of Flying (novel)",
+    "wd_desc": "novel by Erica Jong",
+    "sitelinks": 7
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "henry-fielding",
+  "n": 53,
+  "name": "Henry Fielding",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q34190",
+    "enwiki": "Henry Fielding",
+    "wd_desc": "English novelist and dramatist (1707–1754)",
+    "sitelinks": 82
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "karen-finley",
+  "n": 54,
+  "name": "Karen Finley",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q6369637",
+    "enwiki": "Karen Finley",
+    "wd_desc": "American artist (born 1956)",
+    "sitelinks": 6
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "eric-fischl",
+  "n": 55,
+  "name": "Eric Fischl",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q936534",
+    "enwiki": "Eric Fischl",
+    "wd_desc": "American artist (born 1948)",
+    "sitelinks": 29
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "gennifer-flowers",
+  "n": 56,
+  "name": "Gennifer Flowers",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q3100788",
+    "enwiki": "Gennifer Flowers",
+    "wd_desc": "American actress and model",
+    "sitelinks": 7
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "for-a-long-time-i-used-to-go-to-bed-early",
+  "n": 57,
+  "name": "For a long time I used to go to bed early",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q464928",
+    "enwiki": "In Search of Lost Time",
+    "wd_desc": "novel sequence by Marcel Proust",
+    "sitelinks": 59
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "eileen-ford",
+  "n": 58,
+  "name": "Eileen Ford",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q2918841",
+    "enwiki": "Eileen Ford",
+    "wd_desc": "American model agency executive (1922-2014)",
+    "sitelinks": 10
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "44",
+  "n": 59,
+  "name": "\"44\"",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q3446105",
+    "enwiki": "Royalton Hotel",
+    "wd_desc": "hotel in New York City",
+    "sitelinks": 5
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jean-michel-frank",
+  "n": 60,
+  "name": "Jean Michel Frank",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q262273",
+    "enwiki": "Jean-Michel Frank",
+    "wd_desc": "French interior designer",
+    "sitelinks": 7
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "stephen-frears",
+  "n": 61,
+  "name": "Stephen Frears",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q55258",
+    "enwiki": "Stephen Frears",
+    "wd_desc": "British film director and producer (born 1941)",
+    "sitelinks": 46
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "freud-bella-lucian-sigmund",
+  "n": 62,
+  "name": "Freud: Bella, Lucian, Sigmund",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q2076643",
+    "enwiki": "Bella Freud",
+    "wd_desc": "British fashion designer",
+    "sitelinks": 6
+   },
+   {
+    "qid": "Q154594",
+    "enwiki": "Lucian Freud",
+    "wd_desc": "British painter and agravar (1922-2011)",
+    "sitelinks": 51
+   },
+   {
+    "qid": "Q9215",
+    "enwiki": "Sigmund Freud",
+    "wd_desc": "Austrian psychiatrist and founder of psychoanalysis (1856–1939)",
+    "sitelinks": 254
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "squeaky-fromme",
+  "n": 63,
+  "name": "Squeaky Fromme",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q508703",
+    "enwiki": "Squeaky Fromme",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "larry-gagosian",
+  "n": 64,
+  "name": "Larry Gagosian",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q929331",
+    "enwiki": "Larry Gagosian",
+    "wd_desc": "Armenian-American art dealer",
+    "sitelinks": 14
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jean-paul-gaultier",
+  "n": 65,
+  "name": "Jean Paul Gaultier",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q242868",
+    "enwiki": "Jean Paul Gaultier",
+    "wd_desc": "French fashion designer (born 1952)",
+    "sitelinks": 56
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "david-geffen",
+  "n": 66,
+  "name": "David Geffen",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q115055",
+    "enwiki": "David Geffen",
+    "wd_desc": "American businessman",
+    "sitelinks": 29
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "frank-gehry",
+  "n": 67,
+  "name": "Frank Gehry",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q180374",
+    "enwiki": "Frank Gehry",
+    "wd_desc": "Canadian and American architect (1929–2025)",
+    "sitelinks": 83
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "andre-gide",
+  "n": 68,
+  "name": "André Gide",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q47484",
+    "enwiki": "André Gide",
+    "wd_desc": "French author and Nobel laureate (1869–1951)",
+    "sitelinks": 145
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "romeo-gigli",
+  "n": 69,
+  "name": "Romeo Gigli",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q330009",
+    "enwiki": "Romeo Gigli",
+    "wd_desc": "Italian fashion designer (born 1949)",
+    "sitelinks": 6
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "ruth-ginsburg",
+  "n": 70,
+  "name": "Ruth Ginsburg",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q11116",
+    "enwiki": "Ruth Bader Ginsburg",
+    "wd_desc": "American lawyer and jurist (1933–2020)",
+    "sitelinks": 89
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jean-luc-godard",
+  "n": 71,
+  "name": "Jean-Luc Godard",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q53001",
+    "enwiki": "Jean-Luc Godard",
+    "wd_desc": "French and Swiss film director (1930–2022)",
+    "sitelinks": 99
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-good-soldier",
+  "n": 72,
+  "name": "The Good Soldier",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q767802",
+    "enwiki": "The Good Soldier",
+    "wd_desc": "1915 novel by Ford Madox Ford",
+    "sitelinks": 11
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "c-z-guest",
+  "n": 73,
+  "name": "C. Z. Guest",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q5006980",
+    "enwiki": "C. Z. Guest",
+    "wd_desc": "Socialite, author (1920-2003)",
+    "sitelinks": 4
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jessica-hahn",
+  "n": 74,
+  "name": "Jessica Hahn",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q4495352",
+    "enwiki": "Jessica Hahn",
+    "wd_desc": "American model and actor",
+    "sitelinks": 5
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "ashley-hamilton",
+  "n": 75,
+  "name": "Ashley Hamilton",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q1060635",
+    "enwiki": "Ashley Hamilton",
+    "wd_desc": "American actor",
+    "sitelinks": 18
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "eve-harrington",
+  "n": 76,
+  "name": "Eve Harrington",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q200299",
+    "enwiki": "All About Eve",
+    "wd_desc": "1950 film by Joseph L. Mankiewicz",
+    "sitelinks": 68
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jean-harris",
+  "n": 77,
+  "name": "Jean Harris",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q15492494",
+    "enwiki": "Jean Harris",
+    "wd_desc": "Headmistress; convicted murderer",
+    "sitelinks": 4
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "juliana-hatfield",
+  "n": 78,
+  "name": "Juliana Hatfield",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q25770",
+    "enwiki": "Juliana Hatfield",
+    "wd_desc": "American guitarist/singer-songwriter and author",
+    "sitelinks": 23
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "haute-couture",
+  "n": 79,
+  "name": "Haute Couture",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q216053",
+    "enwiki": "Haute couture",
+    "wd_desc": "term used to describe the creation of exclusive, custom-fitted clothing",
+    "sitelinks": 47
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "hermes",
+  "n": 80,
+  "name": "Hermès",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q843887",
+    "enwiki": "Hermès",
+    "wd_desc": "French luxury goods manufacturer",
+    "sitelinks": 59
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jenny-holzer",
+  "n": 81,
+  "name": "Jenny Holzer",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q270388",
+    "enwiki": "Jenny Holzer",
+    "wd_desc": "American conceptual artist (born 1950)",
+    "sitelinks": 27
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "humbert-humbert",
+  "n": 82,
+  "name": "Humbert Humbert",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q5904834",
+    "enwiki": null,
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "iman",
+  "n": 83,
+  "name": "Iman",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q256531",
+    "enwiki": "Iman (model)",
+    "wd_desc": "Somali model and actress",
+    "sitelinks": 55
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "derek-jarman",
+  "n": 84,
+  "name": "Derek Jarman",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q282787",
+    "enwiki": "Derek Jarman",
+    "wd_desc": "British film director and artist (1942-1994)",
+    "sitelinks": 30
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jim-jarmusch",
+  "n": 85,
+  "name": "Jim Jarmusch",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q191755",
+    "enwiki": "Jim Jarmusch",
+    "wd_desc": "American film director, screenwriter and actor",
+    "sitelinks": 65
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "tom-jones",
+  "n": 86,
+  "name": "Tom Jones",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q248096",
+    "enwiki": "The History of Tom Jones, a Foundling",
+    "wd_desc": "1749 novel by Henry Fielding",
+    "sitelinks": 35
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "neil-jordan",
+  "n": 87,
+  "name": "Neil Jordan",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q55428",
+    "enwiki": "Neil Jordan",
+    "wd_desc": "Irish filmmaker and fiction writer",
+    "sitelinks": 37
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jules-and-jim",
+  "n": 88,
+  "name": "Jules and Jim",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q512350",
+    "enwiki": "Jules and Jim",
+    "wd_desc": "1962 film by François Truffaut",
+    "sitelinks": 44
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "louis-kahn",
+  "n": 89,
+  "name": "Louis Kahn",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q210134",
+    "enwiki": "Louis Kahn",
+    "wd_desc": "Estonian-American architect (1901–1974)",
+    "sitelinks": 46
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "rei-kawakubo",
+  "n": 90,
+  "name": "Rei Kawakubo",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q268033",
+    "enwiki": "Rei Kawakubo",
+    "wd_desc": "Japanese fashion designer, business woman (1942-)",
+    "sitelinks": 23
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "ken-kesey",
+  "n": 91,
+  "name": "Ken Kesey",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q244390",
+    "enwiki": "Ken Kesey",
+    "wd_desc": "American novelist (1935–2001)",
+    "sitelinks": 70
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jack-kevorkian",
+  "n": 92,
+  "name": "Jack Kevorkian",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q46636",
+    "enwiki": "Jack Kevorkian",
+    "wd_desc": "American pathologist, euthanasia activist (1928-2011)",
+    "sitelinks": 45
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "anthony-kiedis",
+  "n": 93,
+  "name": "Anthony Kiedis",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q204751",
+    "enwiki": "Anthony Kiedis",
+    "wd_desc": "American musician",
+    "sitelinks": 61
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "anselm-kiefer",
+  "n": 94,
+  "name": "Anselm Kiefer",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q170344",
+    "enwiki": "Anselm Kiefer",
+    "wd_desc": "German painter and sculptor (born 1945)",
+    "sitelinks": 50
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jamaica-kincaid",
+  "n": 95,
+  "name": "Jamaica Kincaid",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q275601",
+    "enwiki": "Jamaica Kincaid",
+    "wd_desc": "Antiguan-American novelist, essayist, gardener, and gardening writer (born 1949)",
+    "sitelinks": 36
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "larry-kramer",
+  "n": 96,
+  "name": "Larry Kramer",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q653366",
+    "enwiki": "Larry Kramer",
+    "wd_desc": "American screenwriter, novelist, essayist, playwright, LGBT-rights and AIDS activist (1935–2020)",
+    "sitelinks": 27
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "la-dolce-vita",
+  "n": 97,
+  "name": "La Dolce Vita",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q18407",
+    "enwiki": "La Dolce Vita",
+    "wd_desc": "1960 film directed by Federico Fellini",
+    "sitelinks": 62
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "christian-lacroix",
+  "n": 98,
+  "name": "Christian Lacroix",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q350844",
+    "enwiki": "Christian Lacroix",
+    "wd_desc": "French fashion and theater designer (born 1951)",
+    "sitelinks": 31
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "karl-lagerfeld",
+  "n": 99,
+  "name": "Karl Lagerfeld",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q76716",
+    "enwiki": "Karl Lagerfeld",
+    "wd_desc": "German fashion designer (1933–2019)",
+    "sitelinks": 83
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "le-corbusier",
+  "n": 100,
+  "name": "Le Corbusier",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q4724",
+    "enwiki": "Le Corbusier",
+    "wd_desc": "Swiss-French architect, designer, urbanist, and writer (1886–1965)",
+    "sitelinks": 200
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "annie-leibovitz",
+  "n": 101,
+  "name": "Annie Leibovitz",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q225283",
+    "enwiki": "Annie Leibovitz",
+    "wd_desc": "American photographer (born 1949)",
+    "sitelinks": 52
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "fran-lebowitz",
+  "n": 102,
+  "name": "Fran Lebowitz",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q32709",
+    "enwiki": "Fran Lebowitz",
+    "wd_desc": "American author and public speaker (b. 1950)",
+    "sitelinks": 30
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "courtney-love",
+  "n": 103,
+  "name": "Courtney Love",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q222071",
+    "enwiki": "Courtney Love",
+    "wd_desc": "American rock musician (born 1964)",
+    "sitelinks": 86
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "david-lynch",
+  "n": 104,
+  "name": "David Lynch",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q2071",
+    "enwiki": "David Lynch",
+    "wd_desc": "American filmmaker (1946–2025)",
+    "sitelinks": 106
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-magic-mountain",
+  "n": 105,
+  "name": "The Magic Mountain",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q212898",
+    "enwiki": "The Magic Mountain",
+    "wd_desc": "1924 novel by Thomas Mann",
+    "sitelinks": 46
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "janet-malcolm",
+  "n": 106,
+  "name": "Janet Malcolm",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q6153486",
+    "enwiki": "Janet Malcolm",
+    "wd_desc": "American journalist (1934–2021)",
+    "sitelinks": 13
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "robert-mapplethorpe",
+  "n": 107,
+  "name": "Robert Mapplethorpe",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q312786",
+    "enwiki": "Robert Mapplethorpe",
+    "wd_desc": "American photographer (1946–1989)",
+    "sitelinks": 36
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "peter-martins",
+  "n": 108,
+  "name": "Peter Martins",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q3754134",
+    "enwiki": "Peter Martins",
+    "wd_desc": "Danish danseur and choreographer",
+    "sitelinks": 9
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "hattie-mcdaniel",
+  "n": 109,
+  "name": "Hattie McDaniel",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q228904",
+    "enwiki": "Hattie McDaniel",
+    "wd_desc": "American actress (1893-1952)",
+    "sitelinks": 63
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jay-mcinerney",
+  "n": 110,
+  "name": "Jay McInerney",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q721578",
+    "enwiki": "Jay McInerney",
+    "wd_desc": "American writer",
+    "sitelinks": 19
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "steven-meisel",
+  "n": 111,
+  "name": "Steven Meisel",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q1374796",
+    "enwiki": "Steven Meisel",
+    "wd_desc": "American photographer (born 1954)",
+    "sitelinks": 13
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "susan-minot",
+  "n": 112,
+  "name": "Susan Minot",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q3978228",
+    "enwiki": "Susan Minot",
+    "wd_desc": "American author and screenwriter",
+    "sitelinks": 6
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "moca-moma-la-mama",
+  "n": 113,
+  "name": "MOCA/MoMA/La Mama",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q1134646",
+    "enwiki": "Museum of Contemporary Art, Los Angeles",
+    "wd_desc": "art museum in Los Angeles, California",
+    "sitelinks": 21
+   },
+   {
+    "qid": "Q188740",
+    "enwiki": "Museum of Modern Art",
+    "wd_desc": "art museum in Manhattan in New York City, New York, United States",
+    "sitelinks": 67
+   },
+   {
+    "qid": "Q3119375",
+    "enwiki": "La MaMa Experimental Theatre Club",
+    "wd_desc": "off-off-Broadway theatre company based in New York City",
+    "sitelinks": 11
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "kate-moss",
+  "n": 114,
+  "name": "Kate Moss",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q212531",
+    "enwiki": "Kate Moss",
+    "wd_desc": "English model and businesswoman (born 1974)",
+    "sitelinks": 67
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "vladimir-nabokov",
+  "n": 115,
+  "name": "Vladimir Nabokov",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q36591",
+    "enwiki": "Vladimir Nabokov",
+    "wd_desc": "Russian-American novelist, lepidopterist, professor (1899–1977)",
+    "sitelinks": 154
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "liam-neeson",
+  "n": 116,
+  "name": "Liam Neeson",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q58444",
+    "enwiki": "Liam Neeson",
+    "wd_desc": "actor from Northern Ireland (born 1952)",
+    "sitelinks": 98
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "s-i-newhouse",
+  "n": 117,
+  "name": "S. I. Newhouse",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q2204566",
+    "enwiki": "Samuel Irving Newhouse Jr.",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "frank-o-hara",
+  "n": 118,
+  "name": "Frank O'Hara",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q951010",
+    "enwiki": "Frank O'Hara",
+    "wd_desc": "American poet, art critic and writer (1926-1966)",
+    "sitelinks": 29
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "oribe",
+  "n": 119,
+  "name": "Oribe",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q7102219",
+    "enwiki": "Oribe (hairdresser)",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "our-lady-of-the-flowers",
+  "n": 120,
+  "name": "Our Lady of the Flowers",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q2562794",
+    "enwiki": "Our Lady of the Flowers",
+    "wd_desc": "novel by Jean Genet",
+    "sitelinks": 14
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "out",
+  "n": 121,
+  "name": "Out",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q951591",
+    "enwiki": "Out (magazine)",
+    "wd_desc": "American LGBTQ magazine",
+    "sitelinks": 17
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "michael-ovitz",
+  "n": 122,
+  "name": "Michael Ovitz",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q653333",
+    "enwiki": "Michael Ovitz",
+    "wd_desc": "American talent agent",
+    "sitelinks": 8
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "palais-royal",
+  "n": 123,
+  "name": "Palais-Royal",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q329948",
+    "enwiki": "Palais-Royal",
+    "wd_desc": "palace and an associated garden located in the 1st arrondissement of Paris",
+    "sitelinks": 51
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "bob-packwood",
+  "n": 124,
+  "name": "Bob Packwood",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q888183",
+    "enwiki": "Bob Packwood",
+    "wd_desc": "American politician (1932–2026)",
+    "sitelinks": 15
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "paris-texas",
+  "n": 125,
+  "name": "Paris, Texas",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q160946",
+    "enwiki": "Paris, Texas (film)",
+    "wd_desc": "1984 film directed by Wim Wenders",
+    "sitelinks": 43
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "irving-penn",
+  "n": 126,
+  "name": "Irving Penn",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q318604",
+    "enwiki": "Irving Penn",
+    "wd_desc": "American photographer and photojournalist (1917–2009)",
+    "sitelinks": 33
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "pere-lachaise",
+  "n": 127,
+  "name": "Père Lachaise",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q311",
+    "enwiki": "Père Lachaise Cemetery",
+    "wd_desc": "cemetery in Paris, France",
+    "sitelinks": 71
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "peta",
+  "n": 128,
+  "name": "PETA",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q151888",
+    "enwiki": "People for the Ethical Treatment of Animals",
+    "wd_desc": "American animal rights organization",
+    "sitelinks": 54
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "pink-flamingos",
+  "n": 129,
+  "name": "Pink Flamingos",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q1140590",
+    "enwiki": "Pink Flamingos",
+    "wd_desc": "1972 film by John Waters",
+    "sitelinks": 31
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "place-des-vosges",
+  "n": 130,
+  "name": "Place des Vosges",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q898629",
+    "enwiki": "Place des Vosges",
+    "wd_desc": "square in Paris, France",
+    "sitelinks": 40
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "sylvia-plath",
+  "n": 131,
+  "name": "Sylvia Plath",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q133054",
+    "enwiki": "Sylvia Plath",
+    "wd_desc": "American poet and writer (1932–1963)",
+    "sitelinks": 112
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "ezra-pound",
+  "n": 132,
+  "name": "Ezra Pound",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q163366",
+    "enwiki": "Ezra Pound",
+    "wd_desc": "American poet and critic (1885–1972)",
+    "sitelinks": 110
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "prada",
+  "n": 133,
+  "name": "Prada",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q193136",
+    "enwiki": "Prada",
+    "wd_desc": "Italian luxury fashion house",
+    "sitelinks": 67
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "prescriptives",
+  "n": 134,
+  "name": "Prescriptives",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q139667832",
+    "enwiki": "Prescriptives",
+    "wd_desc": "American cosmetics company owned by Estée Lauder Companies",
+    "sitelinks": 1
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "wolfgang-puck",
+  "n": 135,
+  "name": "Wolfgang Puck",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q78893",
+    "enwiki": "Wolfgang Puck",
+    "wd_desc": "Austrian-American chef and restaurateur",
+    "sitelinks": 13
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-raleigh",
+  "n": 136,
+  "name": "The Raleigh",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q16900941",
+    "enwiki": "Raleigh Hotel (Miami Beach)",
+    "wd_desc": "former hotel in Miami Beach, Florida, U.S.A.",
+    "sitelinks": 2
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "charlotte-rampling",
+  "n": 137,
+  "name": "Charlotte Rampling",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q234679",
+    "enwiki": "Charlotte Rampling",
+    "wd_desc": "British actress (born 1946)",
+    "sitelinks": 131
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "herb-ritts",
+  "n": 138,
+  "name": "Herb Ritts",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q384866",
+    "enwiki": "Herb Ritts",
+    "wd_desc": "American photographer (1952–2002)",
+    "sitelinks": 18
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "gena-rowlands",
+  "n": 139,
+  "name": "Gena Rowlands",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q229258",
+    "enwiki": "Gena Rowlands",
+    "wd_desc": "American actress (1930–2024)",
+    "sitelinks": 65
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "dominique-sanda",
+  "n": 140,
+  "name": "Dominique Sanda",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q179152",
+    "enwiki": "Dominique Sanda",
+    "wd_desc": "French actress",
+    "sitelinks": 40
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "ed-schlossberg",
+  "n": 141,
+  "name": "Ed Schlossberg",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q3048809",
+    "enwiki": "Edwin Schlossberg",
+    "wd_desc": "American designer, artist, and author (born 1945)",
+    "sitelinks": 9
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jean-seberg",
+  "n": 142,
+  "name": "Jean Seberg",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q230681",
+    "enwiki": "Jean Seberg",
+    "wd_desc": "American actress (1938–1979)",
+    "sitelinks": 45
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-seventh-seal",
+  "n": 143,
+  "name": "The Seventh Seal",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q217189",
+    "enwiki": "The Seventh Seal",
+    "wd_desc": "1957 film by Ingmar Bergman",
+    "sitelinks": 66
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "donna-shalala",
+  "n": 144,
+  "name": "Donna Shalala",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q292569",
+    "enwiki": "Donna Shalala",
+    "wd_desc": "18th United States Secretary of Health and Human Services",
+    "sitelinks": 21
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "cindy-sherman",
+  "n": 145,
+  "name": "Cindy Sherman",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q229455",
+    "enwiki": "Cindy Sherman",
+    "wd_desc": "American photographer (born 1954)",
+    "sitelinks": 49
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "randy-shilts",
+  "n": 146,
+  "name": "Randy Shilts",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q1287494",
+    "enwiki": "Randy Shilts",
+    "wd_desc": "American journalist (1951–1994)",
+    "sitelinks": 11
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "andrew-shue",
+  "n": 147,
+  "name": "Andrew Shue",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q507495",
+    "enwiki": "Andrew Shue",
+    "wd_desc": "American actor, soccer player",
+    "sitelinks": 23
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "siegfried-roy",
+  "n": 148,
+  "name": "Siegfried & Roy",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q60806",
+    "enwiki": "Siegfried & Roy",
+    "wd_desc": "German-American entertainer duo",
+    "sitelinks": 88
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "mona-simpson",
+  "n": 149,
+  "name": "Mona Simpson",
+  "field_mock": "books",
+  "refs": [
+   {
+    "qid": "Q238331",
+    "enwiki": "Mona Simpson",
+    "wd_desc": "American novelist",
+    "sitelinks": 25
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "anna-deavere-smith",
+  "n": 150,
+  "name": "Anna Deavere Smith",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q286777",
+    "enwiki": "Anna Deavere Smith",
+    "wd_desc": "American actress, playwright and professor",
+    "sitelinks": 22
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "anna-nicole-smith",
+  "n": 151,
+  "name": "Anna Nicole Smith",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q180710",
+    "enwiki": "Anna Nicole Smith",
+    "wd_desc": "American actress and television personality (1967–2007)",
+    "sitelinks": 71
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "paul-smith",
+  "n": 152,
+  "name": "Paul Smith",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q1231482",
+    "enwiki": "Paul Smith (fashion designer)",
+    "wd_desc": "fashion designer from England (born 1946)",
+    "sitelinks": 19
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "south-beach",
+  "n": 153,
+  "name": "South Beach",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q186106",
+    "enwiki": "South Beach",
+    "wd_desc": "neighborhood in Miami Beach, Florida, United States",
+    "sitelinks": 15
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "spago",
+  "n": 154,
+  "name": "Spago",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q16050915",
+    "enwiki": "Spago",
+    "wd_desc": "restaurant",
+    "sitelinks": 2
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "special-k",
+  "n": 155,
+  "name": "Special K",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q243547",
+    "enwiki": "Ketamine",
+    "wd_desc": "group of stereoisomers",
+    "sitelinks": 78
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "gayfryd-steinberg",
+  "n": 156,
+  "name": "Gayfryd Steinberg",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q124414191",
+    "enwiki": null,
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "jon-stewart",
+  "n": 157,
+  "name": "Jon Stewart",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q211987",
+    "enwiki": "Jon Stewart",
+    "wd_desc": "American comedian, writer, producer, activist, and television host",
+    "sitelinks": 65
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "ben-stiller",
+  "n": 158,
+  "name": "Ben Stiller",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q47100",
+    "enwiki": "Ben Stiller",
+    "wd_desc": "American actor and comedian (born 1965)",
+    "sitelinks": 87
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "stonewall",
+  "n": 159,
+  "name": "Stonewall",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q51402",
+    "enwiki": "Stonewall riots",
+    "wd_desc": "1969 LGBT rights demonstrations in New York City, United States",
+    "sitelinks": 75
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "studio-54",
+  "n": 160,
+  "name": "Studio 54",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q607212",
+    "enwiki": "Studio 54",
+    "wd_desc": "Broadway theater and former nightclub",
+    "sitelinks": 30
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "niki-taylor",
+  "n": 161,
+  "name": "Niki Taylor",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q2413451",
+    "enwiki": "Niki Taylor",
+    "wd_desc": "American model",
+    "sitelinks": 11
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "trash-heat-flesh",
+  "n": 162,
+  "name": "Trash, Heat, Flesh",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q963014",
+    "enwiki": "Trash (1970 film)",
+    "wd_desc": "1970 film by Paul Morrissey",
+    "sitelinks": 10
+   },
+   {
+    "qid": "Q1149669",
+    "enwiki": "Heat (1972 film)",
+    "wd_desc": "1972 film by Paul Morrissey, produced by Andy Warhol",
+    "sitelinks": 11
+   },
+   {
+    "qid": "Q1428092",
+    "enwiki": "Flesh (1968 film)",
+    "wd_desc": "1968 film by Paul Morrissey",
+    "sitelinks": 14
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "james-truman",
+  "n": 163,
+  "name": "James Truman",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q92784830",
+    "enwiki": "James Truman",
+    "wd_desc": "Wikimedia disambiguation page",
+    "sitelinks": 1
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "christy-turlington",
+  "n": 164,
+  "name": "Christy Turlington",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q284047",
+    "enwiki": "Christy Turlington",
+    "wd_desc": "American model",
+    "sitelinks": 39
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "cy-twombly",
+  "n": 165,
+  "name": "Cy Twombly",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q159566",
+    "enwiki": "Cy Twombly",
+    "wd_desc": "American painter, sculptor and photographer (1928–2011)",
+    "sitelinks": 36
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "gus-van-sant",
+  "n": 166,
+  "name": "Gus Van Sant",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q25186",
+    "enwiki": "Gus Van Sant",
+    "wd_desc": "American film director, producer, photographer and musician (born 1952)",
+    "sitelinks": 59
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "eddie-vedder",
+  "n": 167,
+  "name": "Eddie Vedder",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q221535",
+    "enwiki": "Eddie Vedder",
+    "wd_desc": "American singer and guitarist",
+    "sitelinks": 57
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "veruschka",
+  "n": 168,
+  "name": "Veruschka",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q64610",
+    "enwiki": "Veruschka",
+    "wd_desc": null,
+    "sitelinks": null
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "diana-vreeland",
+  "n": 169,
+  "name": "Diana Vreeland",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q450619",
+    "enwiki": "Diana Vreeland",
+    "wd_desc": "American magazine editor (1903–1989)",
+    "sitelinks": 25
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "george-wallace",
+  "n": 170,
+  "name": "George Wallace",
+  "field_mock": "news & power",
+  "refs": [
+   {
+    "qid": "Q313776",
+    "enwiki": "George Wallace",
+    "wd_desc": "45th Governor of Alabama (1919–1998)",
+    "sitelinks": 45
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "wendy-wasserstein",
+  "n": 171,
+  "name": "Wendy Wasserstein",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q450050",
+    "enwiki": "Wendy Wasserstein",
+    "wd_desc": "American playwright (1950–2006)",
+    "sitelinks": 21
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "john-waters",
+  "n": 172,
+  "name": "John Waters",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q314926",
+    "enwiki": "John Waters",
+    "wd_desc": "American filmmaker, actor, comedian and writer (born 1946)",
+    "sitelinks": 44
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "veronica-webb",
+  "n": 173,
+  "name": "Veronica Webb",
+  "field_mock": "style & fashion",
+  "refs": [
+   {
+    "qid": "Q456712",
+    "enwiki": "Veronica Webb",
+    "wd_desc": "American model, actress, writer, and television personality",
+    "sitelinks": 15
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "william-wegman",
+  "n": 174,
+  "name": "William Wegman",
+  "field_mock": "art, design & photography",
+  "refs": [
+   {
+    "qid": "Q8020144",
+    "enwiki": "William Wegman",
+    "wd_desc": "Wikimedia disambiguation page",
+    "sitelinks": 1
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "wim-wenders",
+  "n": 175,
+  "name": "Wim Wenders",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q55411",
+    "enwiki": "Wim Wenders",
+    "wd_desc": "German filmmaker (born 1945)",
+    "sitelinks": 80
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "the-white-album",
+  "n": 176,
+  "name": "The White Album",
+  "field_mock": "music",
+  "refs": [
+   {
+    "qid": "Q3295515",
+    "enwiki": "The Beatles (album)",
+    "wd_desc": "1968 studio album by the Beatles",
+    "sitelinks": 60
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "wigstock",
+  "n": 177,
+  "name": "Wigstock",
+  "field_mock": "places",
+  "refs": [
+   {
+    "qid": "Q7999717",
+    "enwiki": "Wigstock",
+    "wd_desc": "annual outdoor drag festival in Manhattan's East Village",
+    "sitelinks": 4
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ },
+ {
+  "id": "billy-wilder",
+  "n": 178,
+  "name": "Billy Wilder",
+  "field_mock": "film & theater",
+  "refs": [
+   {
+    "qid": "Q51547",
+    "enwiki": "Billy Wilder",
+    "wd_desc": "Austrian and American filmmaker (1906–2002)",
+    "sitelinks": 82
+   }
+  ],
+  "fields": [],
+  "object": null,
+  "room": null,
+  "why": null
+ }
+]

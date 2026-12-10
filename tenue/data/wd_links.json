@@ -1,0 +1,356 @@
+[
+[
+"Q3002407",
+"P112",
+"founder",
+"Q653333"
+],
+[
+"Q53001",
+"P800",
+"notable work",
+"Q86427"
+],
+[
+"Q44426",
+"P737",
+"influenced by",
+"Q53001"
+],
+[
+"Q86427",
+"P57",
+"director",
+"Q53001"
+],
+[
+"Q86427",
+"P58",
+"screenwriter",
+"Q53001"
+],
+[
+"Q47484",
+"P737",
+"influenced by",
+"Q34190"
+],
+[
+"Q483512",
+"P119",
+"place of burial",
+"Q311"
+],
+[
+"Q466504",
+"P50",
+"author",
+"Q241583"
+],
+[
+"Q312786",
+"P737",
+"influenced by",
+"Q229455"
+],
+[
+"Q51488",
+"P26",
+"spouse",
+"Q229258"
+],
+[
+"Q86427",
+"P161",
+"cast member",
+"Q230681"
+],
+[
+"Q9215",
+"P1038",
+"relative",
+"Q154594"
+],
+[
+"Q4724",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q44426",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q53001",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q53009",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q55163",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q55258",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q270388",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q282787",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q305497",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q312786",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q314926",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q318604",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q697096",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q698667",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q936534",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q951010",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q3048809",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q6369637",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q581458",
+"P825",
+"dedicated to",
+"Q163366"
+],
+[
+"Q55411",
+"P800",
+"notable work",
+"Q160946"
+],
+[
+"Q242868",
+"P108",
+"employer",
+"Q843887"
+],
+[
+"Q154594",
+"P1038",
+"relative",
+"Q9215"
+],
+[
+"Q229258",
+"P26",
+"spouse",
+"Q51488"
+],
+[
+"Q160946",
+"P57",
+"director",
+"Q55411"
+],
+[
+"Q248096",
+"P50",
+"author",
+"Q34190"
+],
+[
+"Q1140590",
+"P57",
+"director",
+"Q314926"
+],
+[
+"Q1140590",
+"P58",
+"screenwriter",
+"Q314926"
+],
+[
+"Q1140590",
+"P86",
+"composer",
+"Q314926"
+],
+[
+"Q1140590",
+"P161",
+"cast member",
+"Q314926"
+],
+[
+"Q1140590",
+"P162",
+"producer",
+"Q314926"
+],
+[
+"Q1140590",
+"P175",
+"performer",
+"Q314926"
+],
+[
+"Q1140590",
+"P344",
+"director of photography",
+"Q314926"
+],
+[
+"Q241583",
+"P800",
+"notable work",
+"Q466504"
+],
+[
+"Q1140590",
+"P1040",
+"film editor",
+"Q314926"
+],
+[
+"Q1198812",
+"P57",
+"director",
+"Q53009"
+],
+[
+"Q1198812",
+"P58",
+"screenwriter",
+"Q53009"
+],
+[
+"Q200299",
+"P195",
+"collection",
+"Q188740"
+],
+[
+"Q25186",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q154594",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q159566",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q170344",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q180374",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q210134",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q229455",
+"P6379",
+"has works in the collection",
+"Q188740"
+],
+[
+"Q1198812",
+"P161",
+"cast member",
+"Q179152"
+],
+[
+"Q154594",
+"P40",
+"child",
+"Q2076643"
+],
+[
+"Q2076643",
+"P22",
+"father",
+"Q154594"
+]
+]

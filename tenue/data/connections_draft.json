@@ -1,0 +1,5321 @@
+[
+ {
+  "a": "caa",
+  "b": "michael-ovitz",
+  "kind": "direct",
+  "prop": "P112",
+  "text": "CAA → founder → Michael Ovitz",
+  "score": 1.0
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "breathless",
+  "kind": "direct",
+  "prop": "P800",
+  "text": "Jean-Luc Godard → notable work → Breathless",
+  "score": 1.0
+ },
+ {
+  "a": "fassbinder",
+  "b": "jean-luc-godard",
+  "kind": "direct",
+  "prop": "P737",
+  "text": "Fassbinder → influenced by → Jean-Luc Godard",
+  "score": 1.0
+ },
+ {
+  "a": "breathless",
+  "b": "jean-luc-godard",
+  "kind": "direct",
+  "prop": "P57",
+  "text": "Breathless → director → Jean-Luc Godard",
+  "score": 1.0
+ },
+ {
+  "a": "breathless",
+  "b": "jean-luc-godard",
+  "kind": "direct",
+  "prop": "P58",
+  "text": "Breathless → screenwriter → Jean-Luc Godard",
+  "score": 1.0
+ },
+ {
+  "a": "andre-gide",
+  "b": "henry-fielding",
+  "kind": "direct",
+  "prop": "P737",
+  "text": "André Gide → influenced by → Henry Fielding",
+  "score": 1.0
+ },
+ {
+  "a": "isadora-duncan-how-did-she-die",
+  "b": "pere-lachaise",
+  "kind": "direct",
+  "prop": "P119",
+  "text": "Isadora Duncan (How did she die?) → place of burial → Père Lachaise",
+  "score": 1.0
+ },
+ {
+  "a": "american-psycho",
+  "b": "bret-easton-ellis",
+  "kind": "direct",
+  "prop": "P50",
+  "text": "American Psycho → author → Bret Easton Ellis",
+  "score": 1.0
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "cindy-sherman",
+  "kind": "direct",
+  "prop": "P737",
+  "text": "Robert Mapplethorpe → influenced by → Cindy Sherman",
+  "score": 1.0
+ },
+ {
+  "a": "john-cassavetes",
+  "b": "gena-rowlands",
+  "kind": "direct",
+  "prop": "P26",
+  "text": "John Cassavetes → spouse → Gena Rowlands",
+  "score": 1.0
+ },
+ {
+  "a": "breathless",
+  "b": "jean-seberg",
+  "kind": "direct",
+  "prop": "P161",
+  "text": "Breathless → cast member → Jean Seberg",
+  "score": 1.0
+ },
+ {
+  "a": "april-is-the-cruellest-month",
+  "b": "ezra-pound",
+  "kind": "direct",
+  "prop": "P825",
+  "text": "April is the cruellest month → dedicated to → Ezra Pound",
+  "score": 1.0
+ },
+ {
+  "a": "wim-wenders",
+  "b": "paris-texas",
+  "kind": "direct",
+  "prop": "P800",
+  "text": "Wim Wenders → notable work → Paris, Texas",
+  "score": 1.0
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "hermes",
+  "kind": "direct",
+  "prop": "P108",
+  "text": "Jean Paul Gaultier → employer → Hermès",
+  "score": 1.0
+ },
+ {
+  "a": "paris-texas",
+  "b": "wim-wenders",
+  "kind": "direct",
+  "prop": "P57",
+  "text": "Paris, Texas → director → Wim Wenders",
+  "score": 1.0
+ },
+ {
+  "a": "tom-jones",
+  "b": "henry-fielding",
+  "kind": "direct",
+  "prop": "P50",
+  "text": "Tom Jones → author → Henry Fielding",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P57",
+  "text": "Pink Flamingos → director → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P58",
+  "text": "Pink Flamingos → screenwriter → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P86",
+  "text": "Pink Flamingos → composer → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P161",
+  "text": "Pink Flamingos → cast member → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P162",
+  "text": "Pink Flamingos → producer → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P175",
+  "text": "Pink Flamingos → performer → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P344",
+  "text": "Pink Flamingos → director of photography → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "bret-easton-ellis",
+  "b": "american-psycho",
+  "kind": "direct",
+  "prop": "P800",
+  "text": "Bret Easton Ellis → notable work → American Psycho",
+  "score": 1.0
+ },
+ {
+  "a": "pink-flamingos",
+  "b": "john-waters",
+  "kind": "direct",
+  "prop": "P1040",
+  "text": "Pink Flamingos → film editor → John Waters",
+  "score": 1.0
+ },
+ {
+  "a": "the-conformist",
+  "b": "bernardo-bertolucci",
+  "kind": "direct",
+  "prop": "P57",
+  "text": "The Conformist → director → Bernardo Bertolucci",
+  "score": 1.0
+ },
+ {
+  "a": "the-conformist",
+  "b": "bernardo-bertolucci",
+  "kind": "direct",
+  "prop": "P58",
+  "text": "The Conformist → screenwriter → Bernardo Bertolucci",
+  "score": 1.0
+ },
+ {
+  "a": "the-conformist",
+  "b": "dominique-sanda",
+  "kind": "direct",
+  "prop": "P161",
+  "text": "The Conformist → cast member → Dominique Sanda",
+  "score": 1.0
+ },
+ {
+  "a": "billy-wilder",
+  "b": "freud-bella-lucian-sigmund",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q165980",
+  "text": "Billy Wilder and Freud: Bella, Lucian, Sigmund: both studied at University of Vienna",
+  "score": 1.0
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q209344",
+  "text": "Bernardo Bertolucci and Francesco Clemente: both studied at Sapienza University of Rome",
+  "score": 1.0
+ },
+ {
+  "a": "billy-wilder",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789102",
+  "text": "Billy Wilder and Robert Altman: both received National Board of Review Award for Best Film",
+  "score": 1.0
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727282",
+  "text": "Jean-Luc Godard and Pedro Almodóvar: both received Honorary César",
+  "score": 1.0
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q849124",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received Golden Globe Award for Best Screenplay",
+  "score": 1.0
+ },
+ {
+  "a": "le-corbusier",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855212",
+  "text": "Le Corbusier and Karl Lagerfeld: both received Commander of the Legion of Honour",
+  "score": 1.0
+ },
+ {
+  "a": "andre-gide",
+  "b": "humbert-humbert",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q90",
+  "text": "André Gide and Humbert Humbert: both born in Paris",
+  "score": 1.0
+ },
+ {
+  "a": "le-corbusier",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q414110",
+  "text": "Le Corbusier and Wim Wenders: both members of Academy of Arts, Berlin",
+  "score": 1.0
+ },
+ {
+  "a": "jules-and-jim",
+  "b": "breathless",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q2729701",
+  "text": "Jules and Jim and Breathless: shared cast member Jean-Louis Richard",
+  "score": 1.0
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1377755",
+  "text": "Pedro Almodóvar and Wim Wenders: both received European Film Award for Best Director",
+  "score": 1.0
+ },
+ {
+  "a": "john-waters",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P135",
+  "value": "Q186030",
+  "text": "John Waters and Francesco Clemente: both part of contemporary art",
+  "score": 1.0
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q5935804",
+  "text": "Wendy Wasserstein and Larry Kramer: both received Hull-Warriner Award",
+  "score": 1.0
+ },
+ {
+  "a": "fassbinder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P135",
+  "value": "Q643782",
+  "text": "Fassbinder and Wim Wenders: both part of New German Cinema",
+  "score": 1.0
+ },
+ {
+  "a": "diana-vreeland",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q163700",
+  "text": "Diana Vreeland and Pedro Almodóvar: both received Legion of Honour",
+  "score": 1.0
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "ben-stiller",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q5019786",
+  "text": "Wendy Wasserstein and Ben Stiller: both studied at Calhoun School",
+  "score": 1.0
+ },
+ {
+  "a": "barry-diller",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q159846",
+  "text": "Barry Diller and Michael Eisner: both worked for Paramount Pictures",
+  "score": 1.0
+ },
+ {
+  "a": "barry-diller",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q169889",
+  "text": "Barry Diller and Michael Eisner: both worked for American Broadcasting Company",
+  "score": 1.0
+ },
+ {
+  "a": "siegfried-roy",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q5365910",
+  "text": "Siegfried & Roy and Michael Eisner: both received Ellis Island Medal of Honor",
+  "score": 1.0
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3404580",
+  "text": "Jamaica Kincaid and Susan Minot: both received Prix Femina étranger",
+  "score": 1.0
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q13371",
+  "text": "Jamaica Kincaid and Vladimir Nabokov: both worked for Harvard University",
+  "score": 1.0
+ },
+ {
+  "a": "rei-kawakubo",
+  "b": "manolo-blahnik",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q59783532",
+  "text": "Rei Kawakubo and Manolo Blahnik: both received Q59783532",
+  "score": 1.0
+ },
+ {
+  "a": "bret-easton-ellis",
+  "b": "ken-kesey",
+  "kind": "shared",
+  "prop": "P737",
+  "value": "Q38392",
+  "text": "Bret Easton Ellis and Ken Kesey: both influenced by William Faulkner",
+  "score": 1.0
+ },
+ {
+  "a": "derek-jarman",
+  "b": "quentin-crisp",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q245247",
+  "text": "Derek Jarman and Quentin Crisp: both studied at King's College London",
+  "score": 1.0
+ },
+ {
+  "a": "richard-avedon",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q67949672",
+  "text": "Richard Avedon and Karl Lagerfeld: both received CFDA Lifetime Achievement Award",
+  "score": 1.0
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "liam-neeson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1131356",
+  "text": "Anna Deavere Smith and Liam Neeson: both received Theatre World Award",
+  "score": 1.0
+ },
+ {
+  "a": "christy-turlington",
+  "b": "john-waters",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49210",
+  "text": "Christy Turlington and John Waters: both studied at New York University",
+  "score": 1.0
+ },
+ {
+  "a": "mona-simpson",
+  "b": "barry-diller",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q1185037",
+  "text": "Mona Simpson and Barry Diller: both studied at Beverly Hills High School",
+  "score": 1.0
+ },
+ {
+  "a": "marian-anderson",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1738793",
+  "text": "Marian Anderson and Billy Wilder: both received Kennedy Center Honors",
+  "score": 1.0
+ },
+ {
+  "a": "gena-rowlands",
+  "b": "john-cassavetes",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q389336",
+  "text": "Gena Rowlands and John Cassavetes: both studied at American Academy of Dramatic Arts",
+  "score": 1.0
+ },
+ {
+  "a": "mona-simpson",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q5149905",
+  "text": "Mona Simpson and Susan Minot: both studied at Columbia University School of the Arts",
+  "score": 1.0
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q350",
+  "text": "Vladimir Nabokov and Cecil Beaton: both worked in Cambridge",
+  "score": 1.0
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "veruschka",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q64",
+  "text": "Vladimir Nabokov and Veruschka: both lived in Berlin",
+  "score": 1.0
+ },
+ {
+  "a": "susan-minot",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q49210",
+  "text": "Susan Minot and Karen Finley: both worked for New York University",
+  "score": 1.0
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q332342",
+  "text": "Vladimir Nabokov and Stephen Frears: both studied at Trinity College",
+  "score": 1.0
+ },
+ {
+  "a": "manolo-blahnik",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3753203",
+  "text": "Manolo Blahnik and Bernardo Bertolucci: both received Gold Medal of Merit in the Fine Arts",
+  "score": 1.0
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q49115",
+  "text": "Vladimir Nabokov and Wendy Wasserstein: both worked for Cornell University",
+  "score": 1.0
+ },
+ {
+  "a": "manolo-blahnik",
+  "b": "christian-lacroix",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q273534",
+  "text": "Manolo Blahnik and Christian Lacroix: both studied at École du Louvre",
+  "score": 1.0
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q39384825",
+  "text": "Ruth Ginsburg and Pedro Almodóvar: both received honorary doctor of Harvard University",
+  "score": 1.0
+ },
+ {
+  "a": "day-of-the-locust",
+  "b": "american-psycho",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q4630676",
+  "text": "Day of the Locust and American Psycho: both received 20th Century's Greatest Hits: 100 English-Language Books of Fiction",
+  "score": 1.0
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q46944187",
+  "text": "Ruth Ginsburg and Marian Anderson: both received Elizabeth Blackwell Award",
+  "score": 1.0
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "louis-kahn",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q28663097",
+  "text": "Ruth Ginsburg and Louis Kahn: both received Golden Plate Award",
+  "score": 1.0
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q42307030",
+  "text": "Ruth Ginsburg and Marian Wright Edelman: both received honorary doctor of the Ohio State University",
+  "score": 1.0
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q112149650",
+  "text": "Ruth Ginsburg and Marian Wright Edelman: both received Radcliffe Medal",
+  "score": 1.0
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "frank-gehry",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q49088",
+  "text": "Ruth Ginsburg and Frank Gehry: both worked for Columbia University",
+  "score": 1.0
+ },
+ {
+  "a": "eddie-vedder",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q462799",
+  "text": "Eddie Vedder and Karen Finley: both born in Evanston",
+  "score": 1.0
+ },
+ {
+  "a": "annie-leibovitz",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q5161648",
+  "text": "Annie Leibovitz and Marian Anderson: both received Connecticut Women's Hall of Fame",
+  "score": 1.0
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "rei-kawakubo",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13422140",
+  "text": "Jean Paul Gaultier and Rei Kawakubo: both received Officer of the National Order of Merit",
+  "score": 1.0
+ },
+ {
+  "a": "s-i-newhouse",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P20",
+  "value": "Q60",
+  "text": "S. I. Newhouse and Larry Kramer: both died in New York City",
+  "score": 1.0
+ },
+ {
+  "a": "david-lynch",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q900414",
+  "text": "David Lynch and Bernardo Bertolucci: both received César Award for Best Foreign Film",
+  "score": 1.0
+ },
+ {
+  "a": "louis-kahn",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q19873358",
+  "text": "Louis Kahn and Le Corbusier: both received Frank P. Brown Medal",
+  "score": 1.0
+ },
+ {
+  "a": "jon-stewart",
+  "b": "ben-stiller",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1265782",
+  "text": "Jon Stewart and Ben Stiller: both received Primetime Emmy Award for Outstanding Writing for a Variety Series",
+  "score": 1.0
+ },
+ {
+  "a": "jon-stewart",
+  "b": "fran-lebowitz",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q14705795",
+  "text": "Jon Stewart and Fran Lebowitz: both received New Jersey Hall of Fame",
+  "score": 1.0
+ },
+ {
+  "a": "david-lynch",
+  "b": "neil-jordan",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q48781665",
+  "text": "David Lynch and Neil Jordan: both received Sitges Grand Honorary Award",
+  "score": 1.0
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q844804",
+  "text": "Jim Jarmusch and Wim Wenders: both received Cannes Film Festival Grand Prix",
+  "score": 1.0
+ },
+ {
+  "a": "eve-harrington",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q102427",
+  "text": "Eve Harrington and Billy Wilder: both received Academy Award for Best Picture",
+  "score": 1.0
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "john-waters",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452524",
+  "text": "Jim Jarmusch and John Waters: both received Officer of Arts and Letters",
+  "score": 1.0
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "derek-jarman",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q84",
+  "text": "Freud: Bella, Lucian, Sigmund and Derek Jarman: both born in London",
+  "score": 1.0
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "jane-campion",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q775028",
+  "text": "Jim Jarmusch and Jane Campion: both received Carrosse d'or",
+  "score": 1.0
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1377772",
+  "text": "Jim Jarmusch and David Lynch: both received European Film Award for Best Non-European Film",
+  "score": 1.0
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "bob-packwood",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q61",
+  "text": "Marian Wright Edelman and Bob Packwood: both worked in Washington, D.C.",
+  "score": 1.0
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10905334",
+  "text": "Anselm Kiefer and Karl Lagerfeld: both received Officer's Cross of the Order of Merit of the Federal Republic of Germany",
+  "score": 1.0
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q1760178",
+  "text": "Anselm Kiefer and Le Corbusier: both members of Accademia delle Arti del Disegno",
+  "score": 1.0
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "diana-vreeland",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13422138",
+  "text": "Dominique Sanda and Diana Vreeland: both received Knight of the National Order of Merit",
+  "score": 1.0
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q110471679",
+  "text": "Marian Wright Edelman and Donna Shalala: both received honorary doctor of the University of Miami",
+  "score": 1.0
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "annie-leibovitz",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q6542686",
+  "text": "Marian Wright Edelman and Annie Leibovitz: both received Library of Congress Living Legend",
+  "score": 1.0
+ },
+ {
+  "a": "frank-gehry",
+  "b": "frank-o-hara",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q13371",
+  "text": "Frank Gehry and Frank O'Hara: both studied at Harvard University",
+  "score": 1.0
+ },
+ {
+  "a": "frank-gehry",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3319305",
+  "text": "Frank Gehry and Pedro Almodóvar: both received Princess of Asturias Award for the Arts",
+  "score": 1.0
+ },
+ {
+  "a": "frank-gehry",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q65",
+  "text": "Frank Gehry and Wim Wenders: both worked in Los Angeles",
+  "score": 1.0
+ },
+ {
+  "a": "frank-gehry",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3317387",
+  "text": "Frank Gehry and Le Corbusier: both received AIA Gold Medal",
+  "score": 1.0
+ },
+ {
+  "a": "frank-gehry",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q46703",
+  "text": "Frank Gehry and Jenny Holzer: both members of European Academy of Sciences and Arts",
+  "score": 1.0
+ },
+ {
+  "a": "ezra-pound",
+  "b": "louis-kahn",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49117",
+  "text": "Ezra Pound and Louis Kahn: both studied at University of Pennsylvania",
+  "score": 1.0
+ },
+ {
+  "a": "paris-texas",
+  "b": "eve-harrington",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1966965",
+  "text": "Paris, Texas and Eve Harrington: both received National Board of Review: Top Ten Films",
+  "score": 1.0
+ },
+ {
+  "a": "cy-twombly",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q220",
+  "text": "Cy Twombly and Francesco Clemente: both worked in Rome",
+  "score": 1.0
+ },
+ {
+  "a": "angela-davis",
+  "b": "neil-jordan",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q11415564",
+  "text": "Angela Davis and Neil Jordan: both received honorary doctorate",
+  "score": 1.0
+ },
+ {
+  "a": "cy-twombly",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P20",
+  "value": "Q220",
+  "text": "Cy Twombly and Bernardo Bertolucci: both died in Rome",
+  "score": 1.0
+ },
+ {
+  "a": "angela-davis",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41795465",
+  "text": "Angela Davis and Le Corbusier: both received honorary doctorate from the University of Cambridge",
+  "score": 1.0
+ },
+ {
+  "a": "angela-davis",
+  "b": "jamaica-kincaid",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q463606",
+  "text": "Angela Davis and Jamaica Kincaid: both received American Book Awards",
+  "score": 1.0
+ },
+ {
+  "a": "cy-twombly",
+  "b": "ken-kesey",
+  "kind": "shared",
+  "prop": "P135",
+  "value": "Q47783",
+  "text": "Cy Twombly and Ken Kesey: both part of Postmodernism",
+  "score": 1.0
+ },
+ {
+  "a": "angela-davis",
+  "b": "mona-simpson",
+  "kind": "shared",
+  "prop": "P108",
+  "value": "Q174710",
+  "text": "Angela Davis and Mona Simpson: both worked for University of California, Los Angeles",
+  "score": 1.0
+ },
+ {
+  "a": "cy-twombly",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q1298529",
+  "text": "Cy Twombly and David Lynch: both studied at School of the Museum of Fine Arts",
+  "score": 1.0
+ },
+ {
+  "a": "angela-davis",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q337620",
+  "text": "Angela Davis and Marian Wright Edelman: both received Thomas Merton Award",
+  "score": 1.0
+ },
+ {
+  "a": "cy-twombly",
+  "b": "anselm-kiefer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q338523",
+  "text": "Cy Twombly and Anselm Kiefer: both members of Accademia di San Luca",
+  "score": 1.0
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "cy-twombly",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1313872",
+  "text": "Freud: Bella, Lucian, Sigmund and Cy Twombly: both received Rubenspreis",
+  "score": 1.0
+ },
+ {
+  "a": "jean-harris",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q37320",
+  "text": "Jean Harris and Donna Shalala: both born in Cleveland",
+  "score": 1.0
+ },
+ {
+  "a": "steven-meisel",
+  "b": "jean-michel-frank",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q1339626",
+  "text": "Steven Meisel and Jean Michel Frank: both studied at Parsons School of Design",
+  "score": 1.0
+ },
+ {
+  "a": "randy-shilts",
+  "b": "ken-kesey",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q766145",
+  "text": "Randy Shilts and Ken Kesey: both studied at University of Oregon",
+  "score": 1.0
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "jean-seberg",
+  "kind": "shared",
+  "prop": "P119",
+  "value": "Q272208",
+  "text": "Marguerite Duras and Jean Seberg: both buried at Montparnasse Cemetery",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P57",
+  "value": "Q7371",
+  "text": "8 1/2 and La Dolce Vita: same director Federico Fellini",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q55469",
+  "text": "8 1/2 and La Dolce Vita: shared cast member Marcello Mastroianni",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q228607",
+  "text": "8 1/2 and La Dolce Vita: shared cast member Anouk Aimée",
+  "score": 1.0
+ },
+ {
+  "a": "sylvia-plath",
+  "b": "jean-harris",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49204",
+  "text": "Sylvia Plath and Jean Harris: both studied at Smith College",
+  "score": 1.0
+ },
+ {
+  "a": "eldridge-cleaver",
+  "b": "angela-davis",
+  "kind": "shared",
+  "prop": "P135",
+  "value": "Q4920294",
+  "text": "Eldridge Cleaver and Angela Davis: both part of Black Arts Movement",
+  "score": 1.0
+ },
+ {
+  "a": "eldridge-cleaver",
+  "b": "angela-davis",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q30",
+  "text": "Eldridge Cleaver and Angela Davis: both lived in United States",
+  "score": 1.0
+ },
+ {
+  "a": "paul-smith",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q833163",
+  "text": "Paul Smith and Cecil Beaton: both received Knight Bachelor",
+  "score": 1.0
+ },
+ {
+  "a": "paul-smith",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855195",
+  "text": "Paul Smith and David Lynch: both received Officer of the Legion of Honour",
+  "score": 1.0
+ },
+ {
+  "a": "the-conformist",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q1528098",
+  "text": "The Conformist and La Dolce Vita: shared cast member Giuseppe Addobbati",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q2590462",
+  "text": "8 1/2 and La Dolce Vita: shared cast member Mino Doro",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q3107942",
+  "text": "8 1/2 and La Dolce Vita: shared cast member Giulio Paradisi",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q3394223",
+  "text": "8 1/2 and La Dolce Vita: shared cast member Polidor",
+  "score": 1.0
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P161",
+  "value": "Q3618066",
+  "text": "8 1/2 and La Dolce Vita: shared cast member Annibale Ninchi",
+  "score": 1.0
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "breathless",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q706031",
+  "text": "Jean-Luc Godard and Breathless: both received Silver Bear for Best Director",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P20",
+  "value": "Q90",
+  "text": "Jean-Luc Godard and Karl Lagerfeld: both died in Paris",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q154590",
+  "text": "Jean-Luc Godard and Wim Wenders: both received Golden Bear",
+  "score": 0.5
+ },
+ {
+  "a": "billy-wilder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10905235",
+  "text": "Billy Wilder and Wim Wenders: both received Knight Commander's Cross of the Order of Merit of the Federal Republic of Germany",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3241784",
+  "text": "Jean-Luc Godard and Pedro Almodóvar: both received Golden Lion for Lifetime Achievement",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q674146",
+  "text": "Jean-Luc Godard and Bernardo Bertolucci: both received Leopard of Honour",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q7650000",
+  "text": "Jean-Luc Godard and Bernardo Bertolucci: both received Sutherland Trophy",
+  "score": 0.5
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q107258",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received Academy Award for Best Writing, Adapted Screenplay",
+  "score": 0.5
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q139184",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received BAFTA Award for Best Film",
+  "score": 0.5
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q586356",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received Golden Globe Award for Best Director",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q674146",
+  "text": "Jean-Luc Godard and Wim Wenders: both received Leopard of Honour",
+  "score": 0.5
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q674146",
+  "text": "Bernardo Bertolucci and Wim Wenders: both received Leopard of Honour",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q708135",
+  "text": "Jean-Luc Godard and Wim Wenders: both received Silver Bear",
+  "score": 0.5
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q706031",
+  "text": "Jean-Luc Godard and Stephen Frears: both received Silver Bear for Best Director",
+  "score": 0.5
+ },
+ {
+  "a": "isadora-duncan-how-did-she-die",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q64",
+  "text": "Isadora Duncan (How did she die?) and Wim Wenders: both worked in Berlin",
+  "score": 0.5
+ },
+ {
+  "a": "isadora-duncan-how-did-she-die",
+  "b": "barry-diller",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q62",
+  "text": "Isadora Duncan (How did she die?) and Barry Diller: both born in San Francisco",
+  "score": 0.5
+ },
+ {
+  "a": "jack-kevorkian",
+  "b": "frank-o-hara",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q230492",
+  "text": "Jack Kevorkian and Frank O'Hara: both studied at University of Michigan",
+  "score": 0.5
+ },
+ {
+  "a": "andre-gide",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P20",
+  "value": "Q90",
+  "text": "André Gide and Karl Lagerfeld: both died in Paris",
+  "score": 0.5
+ },
+ {
+  "a": "jack-kevorkian",
+  "b": "janet-malcolm",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q230492",
+  "text": "Jack Kevorkian and Janet Malcolm: both studied at University of Michigan",
+  "score": 0.5
+ },
+ {
+  "a": "andre-gide",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P20",
+  "value": "Q90",
+  "text": "André Gide and Jean-Luc Godard: both died in Paris",
+  "score": 0.5
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q212828",
+  "text": "Pedro Almodóvar and Stephen Frears: both received Goya Awards",
+  "score": 0.5
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q174389",
+  "text": "Pedro Almodóvar and Wim Wenders: both received César Award",
+  "score": 0.5
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q212828",
+  "text": "Pedro Almodóvar and Wim Wenders: both received Goya Awards",
+  "score": 0.5
+ },
+ {
+  "a": "john-cassavetes",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P119",
+  "value": "Q1358639",
+  "text": "John Cassavetes and Billy Wilder: both buried at Westwood Village Memorial Park Cemetery",
+  "score": 0.5
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "eric-fischl",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3405483",
+  "text": "Wendy Wasserstein and Eric Fischl: both received Rome Prize",
+  "score": 0.5
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49112",
+  "text": "Wendy Wasserstein and Larry Kramer: both studied at Yale University",
+  "score": 0.5
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q126171642",
+  "text": "Wendy Wasserstein and Larry Kramer: both received star on Playwrights' Sidewalk",
+  "score": 0.5
+ },
+ {
+  "a": "leonardo-dicaprio",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q708135",
+  "text": "Leonardo DiCaprio and Wim Wenders: both received Silver Bear",
+  "score": 0.5
+ },
+ {
+  "a": "fassbinder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q154590",
+  "text": "Fassbinder and Wim Wenders: both received Golden Bear",
+  "score": 0.5
+ },
+ {
+  "a": "leonardo-dicaprio",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q708135",
+  "text": "Leonardo DiCaprio and Jean-Luc Godard: both received Silver Bear",
+  "score": 0.5
+ },
+ {
+  "a": "fassbinder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q7650000",
+  "text": "Fassbinder and Bernardo Bertolucci: both received Sutherland Trophy",
+  "score": 0.5
+ },
+ {
+  "a": "fassbinder",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q154590",
+  "text": "Fassbinder and Jean-Luc Godard: both received Golden Bear",
+  "score": 0.5
+ },
+ {
+  "a": "fassbinder",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q7650000",
+  "text": "Fassbinder and Jean-Luc Godard: both received Sutherland Trophy",
+  "score": 0.5
+ },
+ {
+  "a": "leonardo-dicaprio",
+  "b": "diana-vreeland",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452528",
+  "text": "Leonardo DiCaprio and Diana Vreeland: both received Chevalier des Arts et des Lettres",
+  "score": 0.5
+ },
+ {
+  "a": "janet-malcolm",
+  "b": "frank-o-hara",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q230492",
+  "text": "Janet Malcolm and Frank O'Hara: both studied at University of Michigan",
+  "score": 0.5
+ },
+ {
+  "a": "evan-dando",
+  "b": "c-z-guest",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q100",
+  "text": "Evan Dando and C. Z. Guest: both born in Boston",
+  "score": 0.5
+ },
+ {
+  "a": "our-lady-of-the-flowers",
+  "b": "for-a-long-time-i-used-to-go-to-bed-early",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q40734",
+  "text": "Our Lady of the Flowers and For a long time I used to go to bed early: both received Le Monde's 100 Books of the Century",
+  "score": 0.5
+ },
+ {
+  "a": "rei-kawakubo",
+  "b": "diana-vreeland",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452528",
+  "text": "Rei Kawakubo and Diana Vreeland: both received Chevalier des Arts et des Lettres",
+  "score": 0.5
+ },
+ {
+  "a": "iman",
+  "b": "tina-brown",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121359767",
+  "text": "Iman and Tina Brown: both received Great Immigrants Award",
+  "score": 0.5
+ },
+ {
+  "a": "evan-dando",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q100",
+  "text": "Evan Dando and Susan Minot: both born in Boston",
+  "score": 0.5
+ },
+ {
+  "a": "rei-kawakubo",
+  "b": "leonardo-dicaprio",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452528",
+  "text": "Rei Kawakubo and Leonardo DiCaprio: both received Chevalier des Arts et des Lettres",
+  "score": 0.5
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49208",
+  "text": "Gus Van Sant and Jenny Holzer: both studied at Rhode Island School of Design",
+  "score": 0.5
+ },
+ {
+  "a": "john-waters",
+  "b": "frank-o-hara",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q5092",
+  "text": "John Waters and Frank O'Hara: both born in Baltimore",
+  "score": 0.5
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "frank-o-hara",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q5092",
+  "text": "Anna Deavere Smith and Frank O'Hara: both born in Baltimore",
+  "score": 0.5
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q126171642",
+  "text": "Anna Deavere Smith and Larry Kramer: both received star on Playwrights' Sidewalk",
+  "score": 0.5
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q126171642",
+  "text": "Anna Deavere Smith and Wendy Wasserstein: both received star on Playwrights' Sidewalk",
+  "score": 0.5
+ },
+ {
+  "a": "richard-avedon",
+  "b": "irving-penn",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1324112",
+  "text": "Richard Avedon and Irving Penn: both received Hasselblad Award",
+  "score": 0.5
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "john-waters",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q5092",
+  "text": "Anna Deavere Smith and John Waters: both born in Baltimore",
+  "score": 0.5
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q30",
+  "text": "Cindy Sherman and Larry Kramer: both worked in United States",
+  "score": 0.5
+ },
+ {
+  "a": "gena-rowlands",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P119",
+  "value": "Q1358639",
+  "text": "Gena Rowlands and Billy Wilder: both buried at Westwood Village Memorial Park Cemetery",
+  "score": 0.5
+ },
+ {
+  "a": "gena-rowlands",
+  "b": "john-cassavetes",
+  "kind": "shared",
+  "prop": "P119",
+  "value": "Q1358639",
+  "text": "Gena Rowlands and John Cassavetes: both buried at Westwood Village Memorial Park Cemetery",
+  "score": 0.5
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "irving-penn",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1324112",
+  "text": "Cindy Sherman and Irving Penn: both received Hasselblad Award",
+  "score": 0.5
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1324112",
+  "text": "Cindy Sherman and Richard Avedon: both received Hasselblad Award",
+  "score": 0.5
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1543268",
+  "text": "Cindy Sherman and Anna Deavere Smith: both received MacArthur Fellows Program",
+  "score": 0.5
+ },
+ {
+  "a": "stephen-frears",
+  "b": "breathless",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q706031",
+  "text": "Stephen Frears and Breathless: both received Silver Bear for Best Director",
+  "score": 0.5
+ },
+ {
+  "a": "stephen-frears",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q212828",
+  "text": "Stephen Frears and Wim Wenders: both received Goya Awards",
+  "score": 0.5
+ },
+ {
+  "a": "manolo-blahnik",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q12201477",
+  "text": "Manolo Blahnik and Cecil Beaton: both received Commander of the Order of the British Empire",
+  "score": 0.5
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q64",
+  "text": "Vladimir Nabokov and Wim Wenders: both worked in Berlin",
+  "score": 0.5
+ },
+ {
+  "a": "susan-minot",
+  "b": "c-z-guest",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q100",
+  "text": "Susan Minot and C. Z. Guest: both born in Boston",
+  "score": 0.5
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "isadora-duncan-how-did-she-die",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q64",
+  "text": "Vladimir Nabokov and Isadora Duncan (How did she die?): both worked in Berlin",
+  "score": 0.5
+ },
+ {
+  "a": "david-geffen",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q18419",
+  "text": "David Geffen and Wendy Wasserstein: both born in Brooklyn",
+  "score": 0.5
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q18419",
+  "text": "Ruth Ginsburg and Wendy Wasserstein: both born in Brooklyn",
+  "score": 0.5
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q604370",
+  "text": "Ruth Ginsburg and Cindy Sherman: both received Time 100",
+  "score": 0.5
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "angela-davis",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q604370",
+  "text": "Ruth Ginsburg and Angela Davis: both received Time 100",
+  "score": 0.5
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "david-geffen",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q18419",
+  "text": "Ruth Ginsburg and David Geffen: both born in Brooklyn",
+  "score": 0.5
+ },
+ {
+  "a": "courtney-love",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q586735",
+  "text": "Courtney Love and Karen Finley: both studied at San Francisco Art Institute",
+  "score": 0.5
+ },
+ {
+  "a": "annie-leibovitz",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q586735",
+  "text": "Annie Leibovitz and Karen Finley: both studied at San Francisco Art Institute",
+  "score": 0.5
+ },
+ {
+  "a": "jane-campion",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q586356",
+  "text": "Jane Campion and Billy Wilder: both received Golden Globe Award for Best Director",
+  "score": 0.5
+ },
+ {
+  "a": "jane-campion",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q586356",
+  "text": "Jane Campion and Bernardo Bertolucci: both received Golden Globe Award for Best Director",
+  "score": 0.5
+ },
+ {
+  "a": "courtney-love",
+  "b": "barry-diller",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q62",
+  "text": "Courtney Love and Barry Diller: both born in San Francisco",
+  "score": 0.5
+ },
+ {
+  "a": "courtney-love",
+  "b": "isadora-duncan-how-did-she-die",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q62",
+  "text": "Courtney Love and Isadora Duncan (How did she die?): both born in San Francisco",
+  "score": 0.5
+ },
+ {
+  "a": "courtney-love",
+  "b": "annie-leibovitz",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q586735",
+  "text": "Courtney Love and Annie Leibovitz: both studied at San Francisco Art Institute",
+  "score": 0.5
+ },
+ {
+  "a": "louis-kahn",
+  "b": "eric-fischl",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3405483",
+  "text": "Louis Kahn and Eric Fischl: both received Rome Prize",
+  "score": 0.5
+ },
+ {
+  "a": "louis-kahn",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49112",
+  "text": "Louis Kahn and Larry Kramer: both studied at Yale University",
+  "score": 0.5
+ },
+ {
+  "a": "david-lynch",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q174389",
+  "text": "David Lynch and Pedro Almodóvar: both received César Award",
+  "score": 0.5
+ },
+ {
+  "a": "david-lynch",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3241784",
+  "text": "David Lynch and Pedro Almodóvar: both received Golden Lion for Lifetime Achievement",
+  "score": 0.5
+ },
+ {
+  "a": "david-lynch",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q174389",
+  "text": "David Lynch and Wim Wenders: both received César Award",
+  "score": 0.5
+ },
+ {
+  "a": "david-lynch",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3241784",
+  "text": "David Lynch and Jean-Luc Godard: both received Golden Lion for Lifetime Achievement",
+  "score": 0.5
+ },
+ {
+  "a": "louis-kahn",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q920783",
+  "text": "Louis Kahn and Le Corbusier: both received Royal Gold Medal",
+  "score": 0.5
+ },
+ {
+  "a": "louis-kahn",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49112",
+  "text": "Louis Kahn and Wendy Wasserstein: both studied at Yale University",
+  "score": 0.5
+ },
+ {
+  "a": "louis-kahn",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q3405483",
+  "text": "Louis Kahn and Wendy Wasserstein: both received Rome Prize",
+  "score": 0.5
+ },
+ {
+  "a": "the-magic-mountain",
+  "b": "for-a-long-time-i-used-to-go-to-bed-early",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q40734",
+  "text": "The Magic Mountain and For a long time I used to go to bed early: both received Le Monde's 100 Books of the Century",
+  "score": 0.5
+ },
+ {
+  "a": "the-magic-mountain",
+  "b": "our-lady-of-the-flowers",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q40734",
+  "text": "The Magic Mountain and Our Lady of the Flowers: both received Le Monde's 100 Books of the Century",
+  "score": 0.5
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "larry-kramer",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q30",
+  "text": "Jim Jarmusch and Larry Kramer: both worked in United States",
+  "score": 0.5
+ },
+ {
+  "a": "eve-harrington",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q107258",
+  "text": "Eve Harrington and Bernardo Bertolucci: both received Academy Award for Best Writing, Adapted Screenplay",
+  "score": 0.5
+ },
+ {
+  "a": "eve-harrington",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q139184",
+  "text": "Eve Harrington and Bernardo Bertolucci: both received BAFTA Award for Best Film",
+  "score": 0.5
+ },
+ {
+  "a": "eve-harrington",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q107258",
+  "text": "Eve Harrington and Billy Wilder: both received Academy Award for Best Writing, Adapted Screenplay",
+  "score": 0.5
+ },
+ {
+  "a": "eve-harrington",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q139184",
+  "text": "Eve Harrington and Billy Wilder: both received BAFTA Award for Best Film",
+  "score": 0.5
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1543268",
+  "text": "Marian Wright Edelman and Anna Deavere Smith: both received MacArthur Fellows Program",
+  "score": 0.5
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1543268",
+  "text": "Marian Wright Edelman and Cindy Sherman: both received MacArthur Fellows Program",
+  "score": 0.5
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P937",
+  "value": "Q30",
+  "text": "Jim Jarmusch and Cindy Sherman: both worked in United States",
+  "score": 0.5
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "eve-harrington",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q22120095",
+  "text": "La Dolce Vita and Eve Harrington: both received Academy Award for Best Costume Design, Black-and-White",
+  "score": 0.5
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10905235",
+  "text": "Anselm Kiefer and Wim Wenders: both received Knight Commander's Cross of the Order of Merit of the Federal Republic of Germany",
+  "score": 0.5
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10905235",
+  "text": "Anselm Kiefer and Billy Wilder: both received Knight Commander's Cross of the Order of Merit of the Federal Republic of Germany",
+  "score": 0.5
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q209842",
+  "text": "Marguerite Duras and Jean-Luc Godard: both studied at University of Paris",
+  "score": 0.5
+ },
+ {
+  "a": "frank-gehry",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q920783",
+  "text": "Frank Gehry and Le Corbusier: both received Royal Gold Medal",
+  "score": 0.5
+ },
+ {
+  "a": "frank-gehry",
+  "b": "tina-brown",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121359767",
+  "text": "Frank Gehry and Tina Brown: both received Great Immigrants Award",
+  "score": 0.5
+ },
+ {
+  "a": "frank-gehry",
+  "b": "iman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121359767",
+  "text": "Frank Gehry and Iman: both received Great Immigrants Award",
+  "score": 0.5
+ },
+ {
+  "a": "frank-gehry",
+  "b": "louis-kahn",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q920783",
+  "text": "Frank Gehry and Louis Kahn: both received Royal Gold Medal",
+  "score": 0.5
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "angela-davis",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q209842",
+  "text": "Marguerite Duras and Angela Davis: both studied at University of Paris",
+  "score": 0.5
+ },
+ {
+  "a": "angela-davis",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q209842",
+  "text": "Angela Davis and Jean-Luc Godard: both studied at University of Paris",
+  "score": 0.5
+ },
+ {
+  "a": "angela-davis",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q604370",
+  "text": "Angela Davis and Cindy Sherman: both received Time 100",
+  "score": 0.5
+ },
+ {
+  "a": "sylvia-plath",
+  "b": "freud-bella-lucian-sigmund",
+  "kind": "shared",
+  "prop": "P20",
+  "value": "Q84",
+  "text": "Sylvia Plath and Freud: Bella, Lucian, Sigmund: both died in London",
+  "score": 0.5
+ },
+ {
+  "a": "paul-smith",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q12201477",
+  "text": "Paul Smith and Cecil Beaton: both received Commander of the Order of the British Empire",
+  "score": 0.5
+ },
+ {
+  "a": "paul-smith",
+  "b": "manolo-blahnik",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q12201477",
+  "text": "Paul Smith and Manolo Blahnik: both received Commander of the Order of the British Empire",
+  "score": 0.5
+ },
+ {
+  "a": "mary-boone",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49208",
+  "text": "Mary Boone and Jenny Holzer: both studied at Rhode Island School of Design",
+  "score": 0.5
+ },
+ {
+  "a": "mary-boone",
+  "b": "gus-van-sant",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49208",
+  "text": "Mary Boone and Gus Van Sant: both studied at Rhode Island School of Design",
+  "score": 0.5
+ },
+ {
+  "a": "8-1-2",
+  "b": "eve-harrington",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q22120095",
+  "text": "8 1/2 and Eve Harrington: both received Academy Award for Best Costume Design, Black-and-White",
+  "score": 0.5
+ },
+ {
+  "a": "8-1-2",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q22120095",
+  "text": "8 1/2 and La Dolce Vita: both received Academy Award for Best Costume Design, Black-and-White",
+  "score": 0.5
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bam",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789030",
+  "text": "Billy Wilder and BAM: both received National Medal of Arts",
+  "score": 0.333
+ },
+ {
+  "a": "billy-wilder",
+  "b": "neil-jordan",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41417",
+  "text": "Billy Wilder and Neil Jordan: both received Academy Award for Best Writing, Original Screenplay",
+  "score": 0.333
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q209459",
+  "text": "Jean-Luc Godard and Wim Wenders: both received Golden Lion",
+  "score": 0.333
+ },
+ {
+  "a": "robert-altman",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q787131",
+  "text": "Robert Altman and Pedro Almodóvar: both received BAFTA Award for Best Direction",
+  "score": 0.333
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q103360",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received Academy Award for Best Director",
+  "score": 0.333
+ },
+ {
+  "a": "robert-altman",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q787131",
+  "text": "Robert Altman and Wim Wenders: both received BAFTA Award for Best Direction",
+  "score": 0.333
+ },
+ {
+  "a": "billy-wilder",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41417",
+  "text": "Billy Wilder and Pedro Almodóvar: both received Academy Award for Best Writing, Original Screenplay",
+  "score": 0.333
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q209459",
+  "text": "Jean-Luc Godard and Pedro Almodóvar: both received Golden Lion",
+  "score": 0.333
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "neil-jordan",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41417",
+  "text": "Pedro Almodóvar and Neil Jordan: both received Academy Award for Best Writing, Original Screenplay",
+  "score": 0.333
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q209459",
+  "text": "Pedro Almodóvar and Wim Wenders: both received Golden Lion",
+  "score": 0.333
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q510175",
+  "text": "Pedro Almodóvar and Wim Wenders: both received Cannes Best Director Award",
+  "score": 0.333
+ },
+ {
+  "a": "pedro-almodovar",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q787131",
+  "text": "Pedro Almodóvar and Wim Wenders: both received BAFTA Award for Best Direction",
+  "score": 0.333
+ },
+ {
+  "a": "herb-ritts",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q65",
+  "text": "Herb Ritts and Larry Gagosian: both born in Los Angeles",
+  "score": 0.333
+ },
+ {
+  "a": "liam-neeson",
+  "b": "freud-bella-lucian-sigmund",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q84",
+  "text": "Liam Neeson and Freud: Bella, Lucian, Sigmund: both lived in London",
+  "score": 0.333
+ },
+ {
+  "a": "liam-neeson",
+  "b": "humbert-humbert",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q84",
+  "text": "Liam Neeson and Humbert Humbert: both lived in London",
+  "score": 0.333
+ },
+ {
+  "a": "bret-easton-ellis",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q65",
+  "text": "Bret Easton Ellis and Larry Gagosian: both born in Los Angeles",
+  "score": 0.333
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q510175",
+  "text": "Gus Van Sant and Wim Wenders: both received Cannes Best Director Award",
+  "score": 0.333
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q510175",
+  "text": "Gus Van Sant and Pedro Almodóvar: both received Cannes Best Director Award",
+  "score": 0.333
+ },
+ {
+  "a": "iman",
+  "b": "peter-martins",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q11299",
+  "text": "Iman and Peter Martins: both lived in Manhattan",
+  "score": 0.333
+ },
+ {
+  "a": "bret-easton-ellis",
+  "b": "herb-ritts",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q65",
+  "text": "Bret Easton Ellis and Herb Ritts: both born in Los Angeles",
+  "score": 0.333
+ },
+ {
+  "a": "iman",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q11299",
+  "text": "Iman and Vladimir Nabokov: both lived in Manhattan",
+  "score": 0.333
+ },
+ {
+  "a": "marian-anderson",
+  "b": "bam",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789030",
+  "text": "Marian Anderson and BAM: both received National Medal of Arts",
+  "score": 0.333
+ },
+ {
+  "a": "charlotte-rampling",
+  "b": "humbert-humbert",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q90",
+  "text": "Charlotte Rampling and Humbert Humbert: both lived in Paris",
+  "score": 0.333
+ },
+ {
+  "a": "marian-anderson",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789030",
+  "text": "Marian Anderson and Billy Wilder: both received National Medal of Arts",
+  "score": 0.333
+ },
+ {
+  "a": "charlotte-rampling",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q90",
+  "text": "Charlotte Rampling and Vladimir Nabokov: both lived in Paris",
+  "score": 0.333
+ },
+ {
+  "a": "marian-anderson",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17144",
+  "text": "Marian Anderson and Donna Shalala: both received Presidential Medal of Freedom",
+  "score": 0.333
+ },
+ {
+  "a": "humbert-humbert",
+  "b": "freud-bella-lucian-sigmund",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q84",
+  "text": "Humbert Humbert and Freud: Bella, Lucian, Sigmund: both lived in London",
+  "score": 0.333
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "humbert-humbert",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q90",
+  "text": "Vladimir Nabokov and Humbert Humbert: both lived in Paris",
+  "score": 0.333
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "peter-martins",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q11299",
+  "text": "Vladimir Nabokov and Peter Martins: both lived in Manhattan",
+  "score": 0.333
+ },
+ {
+  "a": "ashley-hamilton",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q65",
+  "text": "Ashley Hamilton and Larry Gagosian: both born in Los Angeles",
+  "score": 0.333
+ },
+ {
+  "a": "ashley-hamilton",
+  "b": "herb-ritts",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q65",
+  "text": "Ashley Hamilton and Herb Ritts: both born in Los Angeles",
+  "score": 0.333
+ },
+ {
+  "a": "ashley-hamilton",
+  "b": "bret-easton-ellis",
+  "kind": "shared",
+  "prop": "P19",
+  "value": "Q65",
+  "text": "Ashley Hamilton and Bret Easton Ellis: both born in Los Angeles",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "neil-jordan",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41417",
+  "text": "Jane Campion and Neil Jordan: both received Academy Award for Best Writing, Original Screenplay",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q787131",
+  "text": "Jane Campion and Wim Wenders: both received BAFTA Award for Best Direction",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41417",
+  "text": "Jane Campion and Pedro Almodóvar: both received Academy Award for Best Writing, Original Screenplay",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q787131",
+  "text": "Jane Campion and Robert Altman: both received BAFTA Award for Best Direction",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q787131",
+  "text": "Jane Campion and Pedro Almodóvar: both received BAFTA Award for Best Direction",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q41417",
+  "text": "Jane Campion and Billy Wilder: both received Academy Award for Best Writing, Original Screenplay",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q103360",
+  "text": "Jane Campion and Billy Wilder: both received Academy Award for Best Director",
+  "score": 0.333
+ },
+ {
+  "a": "jane-campion",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q103360",
+  "text": "Jane Campion and Bernardo Bertolucci: both received Academy Award for Best Director",
+  "score": 0.333
+ },
+ {
+  "a": "david-lynch",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q209459",
+  "text": "David Lynch and Pedro Almodóvar: both received Golden Lion",
+  "score": 0.333
+ },
+ {
+  "a": "david-lynch",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q510175",
+  "text": "David Lynch and Pedro Almodóvar: both received Cannes Best Director Award",
+  "score": 0.333
+ },
+ {
+  "a": "david-lynch",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q209459",
+  "text": "David Lynch and Wim Wenders: both received Golden Lion",
+  "score": 0.333
+ },
+ {
+  "a": "david-lynch",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q510175",
+  "text": "David Lynch and Wim Wenders: both received Cannes Best Director Award",
+  "score": 0.333
+ },
+ {
+  "a": "david-lynch",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q209459",
+  "text": "David Lynch and Jean-Luc Godard: both received Golden Lion",
+  "score": 0.333
+ },
+ {
+  "a": "anne-bass",
+  "b": "peter-martins",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q11299",
+  "text": "Anne Bass and Peter Martins: both lived in Manhattan",
+  "score": 0.333
+ },
+ {
+  "a": "anne-bass",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q11299",
+  "text": "Anne Bass and Vladimir Nabokov: both lived in Manhattan",
+  "score": 0.333
+ },
+ {
+  "a": "anne-bass",
+  "b": "iman",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q11299",
+  "text": "Anne Bass and Iman: both lived in Manhattan",
+  "score": 0.333
+ },
+ {
+  "a": "david-lynch",
+  "b": "gus-van-sant",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q510175",
+  "text": "David Lynch and Gus Van Sant: both received Cannes Best Director Award",
+  "score": 0.333
+ },
+ {
+  "a": "eve-harrington",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q103360",
+  "text": "Eve Harrington and Bernardo Bertolucci: both received Academy Award for Best Director",
+  "score": 0.333
+ },
+ {
+  "a": "eve-harrington",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q103360",
+  "text": "Eve Harrington and Billy Wilder: both received Academy Award for Best Director",
+  "score": 0.333
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17144",
+  "text": "Marian Wright Edelman and Donna Shalala: both received Presidential Medal of Freedom",
+  "score": 0.333
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17144",
+  "text": "Marian Wright Edelman and Marian Anderson: both received Presidential Medal of Freedom",
+  "score": 0.333
+ },
+ {
+  "a": "eve-harrington",
+  "b": "jane-campion",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q103360",
+  "text": "Eve Harrington and Jane Campion: both received Academy Award for Best Director",
+  "score": 0.333
+ },
+ {
+  "a": "frank-gehry",
+  "b": "bam",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789030",
+  "text": "Frank Gehry and BAM: both received National Medal of Arts",
+  "score": 0.333
+ },
+ {
+  "a": "frank-gehry",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789030",
+  "text": "Frank Gehry and Billy Wilder: both received National Medal of Arts",
+  "score": 0.333
+ },
+ {
+  "a": "frank-gehry",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17144",
+  "text": "Frank Gehry and Donna Shalala: both received Presidential Medal of Freedom",
+  "score": 0.333
+ },
+ {
+  "a": "frank-gehry",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17144",
+  "text": "Frank Gehry and Marian Anderson: both received Presidential Medal of Freedom",
+  "score": 0.333
+ },
+ {
+  "a": "frank-gehry",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1789030",
+  "text": "Frank Gehry and Marian Anderson: both received National Medal of Arts",
+  "score": 0.333
+ },
+ {
+  "a": "frank-gehry",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17144",
+  "text": "Frank Gehry and Marian Wright Edelman: both received Presidential Medal of Freedom",
+  "score": 0.333
+ },
+ {
+  "a": "sylvia-plath",
+  "b": "freud-bella-lucian-sigmund",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q84",
+  "text": "Sylvia Plath and Freud: Bella, Lucian, Sigmund: both lived in London",
+  "score": 0.333
+ },
+ {
+  "a": "sylvia-plath",
+  "b": "humbert-humbert",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q84",
+  "text": "Sylvia Plath and Humbert Humbert: both lived in London",
+  "score": 0.333
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "humbert-humbert",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q90",
+  "text": "Marguerite Duras and Humbert Humbert: both lived in Paris",
+  "score": 0.333
+ },
+ {
+  "a": "sylvia-plath",
+  "b": "liam-neeson",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q84",
+  "text": "Sylvia Plath and Liam Neeson: both lived in London",
+  "score": 0.333
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q90",
+  "text": "Marguerite Duras and Vladimir Nabokov: both lived in Paris",
+  "score": 0.333
+ },
+ {
+  "a": "marguerite-duras",
+  "b": "charlotte-rampling",
+  "kind": "shared",
+  "prop": "P551",
+  "value": "Q90",
+  "text": "Marguerite Duras and Charlotte Rampling: both lived in Paris",
+  "score": 0.333
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "eric-fischl",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Jean-Luc Godard and Eric Fischl: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Billy Wilder and Karl Lagerfeld: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Jean-Luc Godard and Cecil Beaton: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Billy Wilder and Wim Wenders: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Billy Wilder and Wim Wenders: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "Billy Wilder and Wim Wenders: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "Billy Wilder and Robert Altman: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Billy Wilder and Jean-Luc Godard: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Jean-Luc Godard and Bernardo Bertolucci: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "Jean-Luc Godard and Robert Altman: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "billy-wilder",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Billy Wilder and Stephen Frears: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Jean-Luc Godard and Wim Wenders: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Bernardo Bertolucci and Wim Wenders: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Jean-Luc Godard and Stephen Frears: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Bernardo Bertolucci and Stephen Frears: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "ben-stiller",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Ben Stiller and Larry Gagosian: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "ben-stiller",
+  "b": "michael-ovitz",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Ben Stiller and Michael Ovitz: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "ben-stiller",
+  "b": "barry-diller",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Ben Stiller and Barry Diller: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "le-corbusier",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Le Corbusier and Wim Wenders: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "le-corbusier",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Le Corbusier and Stephen Frears: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "robert-altman",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "Robert Altman and Wim Wenders: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "john-cassavetes",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "John Cassavetes and Wim Wenders: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "john-cassavetes",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "John Cassavetes and Robert Altman: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "john-cassavetes",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "John Cassavetes and Billy Wilder: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "fassbinder",
+  "b": "eric-fischl",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Fassbinder and Eric Fischl: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "fassbinder",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Fassbinder and Cecil Beaton: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "fassbinder",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Fassbinder and Jean-Luc Godard: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "fassbinder",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Fassbinder and Jean-Luc Godard: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "michael-ovitz",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Michael Ovitz and Larry Gagosian: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "barry-diller",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Barry Diller and Larry Gagosian: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "barry-diller",
+  "b": "michael-ovitz",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Barry Diller and Michael Ovitz: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "eric-fischl",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Jenny Holzer and Eric Fischl: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Jenny Holzer and Karl Lagerfeld: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Jenny Holzer and Wim Wenders: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Jenny Holzer and Billy Wilder: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Jenny Holzer and Jean-Luc Godard: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "fassbinder",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Jenny Holzer and Fassbinder: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Robert Mapplethorpe and Cecil Beaton: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Robert Mapplethorpe and Jean-Luc Godard: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "fassbinder",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Robert Mapplethorpe and Fassbinder: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "richard-avedon",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Richard Avedon and Susan Minot: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "ed-schlossberg",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Ed Schlossberg and Susan Minot: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "ed-schlossberg",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Ed Schlossberg and Richard Avedon: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Anna Deavere Smith and Donna Shalala: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "gena-rowlands",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "Gena Rowlands and Robert Altman: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "gena-rowlands",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "Gena Rowlands and Jean-Luc Godard: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "mona-simpson",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Mona Simpson and Susan Minot: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "mona-simpson",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Mona Simpson and Richard Avedon: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "mona-simpson",
+  "b": "ed-schlossberg",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Mona Simpson and Ed Schlossberg: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "marian-anderson",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Marian Anderson and Donna Shalala: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "marian-anderson",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Marian Anderson and Donna Shalala: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "marian-anderson",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Marian Anderson and Anna Deavere Smith: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Cindy Sherman and Jenny Holzer: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Cindy Sherman and Jenny Holzer: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "wim-wenders",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Wim Wenders and Karl Lagerfeld: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "stephen-frears",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q514445",
+  "text": "Stephen Frears and Wim Wenders: both received European Film Academy Lifetime Achievement Award",
+  "score": 0.25
+ },
+ {
+  "a": "stephen-frears",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Stephen Frears and Wim Wenders: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Ruth Ginsburg and Donna Shalala: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Ruth Ginsburg and Marian Anderson: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Ruth Ginsburg and Marian Wright Edelman: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "angela-davis",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Ruth Ginsburg and Angela Davis: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Jean Paul Gaultier and Stephen Frears: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Jean Paul Gaultier and Wim Wenders: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Jean Paul Gaultier and Le Corbusier: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "jean-paul-gaultier",
+  "b": "azzedine-alaia",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Jean Paul Gaultier and Azzedine Alaïa: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "David Lynch and Jean-Luc Godard: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "David Lynch and Robert Altman: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "David Lynch and Jenny Holzer: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "gena-rowlands",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "David Lynch and Gena Rowlands: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "David Lynch and Cindy Sherman: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "anthony-kiedis",
+  "b": "larry-gagosian",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Anthony Kiedis and Larry Gagosian: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "anthony-kiedis",
+  "b": "michael-ovitz",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Anthony Kiedis and Michael Ovitz: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "anthony-kiedis",
+  "b": "barry-diller",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Anthony Kiedis and Barry Diller: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "David Lynch and Wim Wenders: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "moca-moma-la-mama",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "MOCA/MoMA/La Mama and Robert Altman: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "David Lynch and Robert Altman: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "moca-moma-la-mama",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "MOCA/MoMA/La Mama and Jean-Luc Godard: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "David Lynch and Billy Wilder: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "john-cassavetes",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q8038459",
+  "text": "David Lynch and John Cassavetes: both members of Writers Guild of America West",
+  "score": 0.25
+ },
+ {
+  "a": "anthony-kiedis",
+  "b": "ben-stiller",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q174710",
+  "text": "Anthony Kiedis and Ben Stiller: both studied at University of California, Los Angeles",
+  "score": 0.25
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "susan-minot",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Jim Jarmusch and Susan Minot: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Jim Jarmusch and Richard Avedon: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "ed-schlossberg",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Jim Jarmusch and Ed Schlossberg: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Marian Wright Edelman and Donna Shalala: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "azzedine-alaia",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "David Lynch and Azzedine Alaïa: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "david-lynch",
+  "b": "jean-paul-gaultier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "David Lynch and Jean Paul Gaultier: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "jim-jarmusch",
+  "b": "mona-simpson",
+  "kind": "shared",
+  "prop": "P69",
+  "value": "Q49088",
+  "text": "Jim Jarmusch and Mona Simpson: both studied at Columbia University",
+  "score": 0.25
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Marian Wright Edelman and Marian Anderson: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "moca-moma-la-mama",
+  "b": "gena-rowlands",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "MOCA/MoMA/La Mama and Gena Rowlands: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "moca-moma-la-mama",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q727328",
+  "text": "MOCA/MoMA/La Mama and David Lynch: both received Academy Honorary Award",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "eric-fischl",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Anselm Kiefer and Eric Fischl: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "karl-lagerfeld",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Anselm Kiefer and Karl Lagerfeld: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "cecil-beaton",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Anselm Kiefer and Cecil Beaton: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "stephen-frears",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Dominique Sanda and Stephen Frears: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Anselm Kiefer and Wim Wenders: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Dominique Sanda and Wim Wenders: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Anselm Kiefer and Jean-Luc Godard: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Anselm Kiefer and Jean-Luc Godard: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Anselm Kiefer and Billy Wilder: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "le-corbusier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Dominique Sanda and Le Corbusier: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "fassbinder",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Anselm Kiefer and Fassbinder: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "fassbinder",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Anselm Kiefer and Fassbinder: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "robert-mapplethorpe",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233993",
+  "text": "Anselm Kiefer and Robert Mapplethorpe: both took part in Documenta 6",
+  "score": 0.25
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Marian Wright Edelman and Donna Shalala: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Marian Wright Edelman and Anna Deavere Smith: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q821456",
+  "text": "Anselm Kiefer and Jenny Holzer: both received Berliner Bär",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Anselm Kiefer and Jenny Holzer: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Anselm Kiefer and Jenny Holzer: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q1233991",
+  "text": "Anselm Kiefer and Jenny Holzer: both took part in documenta 8",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "azzedine-alaia",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Dominique Sanda and Azzedine Alaïa: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "jean-paul-gaultier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Dominique Sanda and Jean Paul Gaultier: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "jean-paul-gaultier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q13452531",
+  "text": "Dominique Sanda and Jean Paul Gaultier: both received Commandeur des Arts et des Lettres",
+  "score": 0.25
+ },
+ {
+  "a": "marian-wright-edelman",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Marian Wright Edelman and Marian Anderson: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Anselm Kiefer and Cindy Sherman: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Anselm Kiefer and Cindy Sherman: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Anselm Kiefer and David Lynch: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "dominique-sanda",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Dominique Sanda and David Lynch: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "frank-gehry",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Anselm Kiefer and Frank Gehry: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "frank-gehry",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Frank Gehry and Jenny Holzer: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "frank-gehry",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Frank Gehry and Cindy Sherman: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Angela Davis and Donna Shalala: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Angela Davis and Donna Shalala: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Angela Davis and Anna Deavere Smith: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Cy Twombly and Jenny Holzer: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Cy Twombly and Jenny Holzer: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "azzedine-alaia",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Cy Twombly and Azzedine Alaïa: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "jean-paul-gaultier",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Cy Twombly and Jean Paul Gaultier: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Angela Davis and Marian Anderson: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Angela Davis and Marian Anderson: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Cy Twombly and Cindy Sherman: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Cy Twombly and Cindy Sherman: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Cy Twombly and David Lynch: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Cy Twombly and David Lynch: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1967852",
+  "text": "Angela Davis and Marian Wright Edelman: both received National Women's Hall of Fame",
+  "score": 0.25
+ },
+ {
+  "a": "angela-davis",
+  "b": "marian-wright-edelman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q121364143",
+  "text": "Angela Davis and Marian Wright Edelman: both received honorary degree from Spelman College",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "frank-gehry",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Cy Twombly and Frank Gehry: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "dominique-sanda",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q10855271",
+  "text": "Cy Twombly and Dominique Sanda: both received Knight of the Legion of Honour",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "anselm-kiefer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1538552",
+  "text": "Cy Twombly and Anselm Kiefer: both received Goslarer Kaiserring",
+  "score": 0.25
+ },
+ {
+  "a": "cy-twombly",
+  "b": "anselm-kiefer",
+  "kind": "shared",
+  "prop": "P463",
+  "value": "Q270920",
+  "text": "Cy Twombly and Anselm Kiefer: both members of Royal Academy of Arts",
+  "score": 0.25
+ },
+ {
+  "a": "le-corbusier",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Le Corbusier → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "fassbinder",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Fassbinder → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Jean-Luc Godard → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Bernardo Bertolucci → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "robert-altman",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Robert Altman → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "stephen-frears",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Stephen Frears → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Jenny Holzer → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "derek-jarman",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Derek Jarman → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "richard-avedon",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Richard Avedon → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Robert Mapplethorpe → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "john-waters",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "John Waters → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "irving-penn",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Irving Penn → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "cecil-beaton",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Cecil Beaton → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "francesco-clemente",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Francesco Clemente → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "eric-fischl",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Eric Fischl → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "frank-o-hara",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Frank O'Hara → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "ed-schlossberg",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Ed Schlossberg → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "karen-finley",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Karen Finley → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "eve-harrington",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P195",
+  "text": "Eve Harrington → collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Gus Van Sant → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Freud: Bella, Lucian, Sigmund → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Cy Twombly → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Anselm Kiefer → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "frank-gehry",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Frank Gehry → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "louis-kahn",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Louis Kahn → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "moca-moma-la-mama",
+  "kind": "direct",
+  "prop": "P6379",
+  "text": "Cindy Sherman → has works in the collection → MOCA/MoMA/La Mama",
+  "score": 0.2
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Jean-Luc Godard and Wim Wenders: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Jenny Holzer and Francesco Clemente: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "robert-mapplethorpe",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Jenny Holzer and Robert Mapplethorpe: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "robert-mapplethorpe",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Robert Mapplethorpe and Francesco Clemente: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cindy Sherman and Wim Wenders: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cindy Sherman and Jean-Luc Godard: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cindy Sherman and Francesco Clemente: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "robert-mapplethorpe",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cindy Sherman and Robert Mapplethorpe: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cindy Sherman and Jenny Holzer: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Anselm Kiefer and Francesco Clemente: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Anselm Kiefer and Wim Wenders: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Anselm Kiefer and Jean-Luc Godard: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "robert-mapplethorpe",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Anselm Kiefer and Robert Mapplethorpe: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Anselm Kiefer and Jenny Holzer: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Anselm Kiefer and Cindy Sherman: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Anselm Kiefer and Cindy Sherman: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "anselm-kiefer",
+  "b": "frank-gehry",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Anselm Kiefer and Frank Gehry: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "frank-gehry",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Frank Gehry and Wim Wenders: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "frank-gehry",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Frank Gehry and Jean-Luc Godard: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "frank-gehry",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Frank Gehry and Cindy Sherman: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "francesco-clemente",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cy Twombly and Francesco Clemente: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cy Twombly and Wim Wenders: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cy Twombly and Jean-Luc Godard: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "robert-mapplethorpe",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cy Twombly and Robert Mapplethorpe: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cy Twombly and Jenny Holzer: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cy Twombly and Cindy Sherman: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "cindy-sherman",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cy Twombly and Cindy Sherman: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "frank-gehry",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cy Twombly and Frank Gehry: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "anselm-kiefer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q268670",
+  "text": "Cy Twombly and Anselm Kiefer: both received Praemium Imperiale",
+  "score": 0.2
+ },
+ {
+  "a": "cy-twombly",
+  "b": "anselm-kiefer",
+  "kind": "shared",
+  "prop": "P1344",
+  "value": "Q769536",
+  "text": "Cy Twombly and Anselm Kiefer: both took part in documenta 7",
+  "score": 0.2
+ },
+ {
+  "a": "michael-eisner",
+  "b": "wolfgang-puck",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Michael Eisner and Wolfgang Puck: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "billy-wilder",
+  "b": "wolfgang-puck",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Billy Wilder and Wolfgang Puck: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "wolfgang-puck",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Bernardo Bertolucci and Wolfgang Puck: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "billy-wilder",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Billy Wilder and Michael Eisner: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Bernardo Bertolucci and Michael Eisner: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "billy-wilder",
+  "b": "siegfried-roy",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Billy Wilder and Siegfried & Roy: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "bernardo-bertolucci",
+  "b": "siegfried-roy",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Bernardo Bertolucci and Siegfried & Roy: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "billy-wilder",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Billy Wilder and Bernardo Bertolucci: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "robert-altman",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Robert Altman and Pedro Almodóvar: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "siegfried-roy",
+  "b": "wolfgang-puck",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Siegfried & Roy and Wolfgang Puck: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "siegfried-roy",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Siegfried & Roy and Michael Eisner: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Jenny Holzer and Pedro Almodóvar: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Jenny Holzer and Robert Altman: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "jenny-holzer",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Jenny Holzer and Richard Avedon: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "richard-avedon",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Richard Avedon and Pedro Almodóvar: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "richard-avedon",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Richard Avedon and Robert Altman: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "wolfgang-puck",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Marian Anderson and Wolfgang Puck: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Marian Anderson and Michael Eisner: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "siegfried-roy",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Marian Anderson and Siegfried & Roy: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Marian Anderson and Pedro Almodóvar: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Marian Anderson and Robert Altman: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Marian Anderson and Bernardo Bertolucci: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Marian Anderson and Billy Wilder: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Marian Anderson and Richard Avedon: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "marian-anderson",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Marian Anderson and Jenny Holzer: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Ruth Ginsburg and Pedro Almodóvar: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Ruth Ginsburg and Robert Altman: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Ruth Ginsburg and Richard Avedon: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Ruth Ginsburg and Jenny Holzer: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Ruth Ginsburg and Marian Anderson: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "ruth-ginsburg",
+  "b": "freud-bella-lucian-sigmund",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Ruth Ginsburg and Freud: Bella, Lucian, Sigmund: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "wolfgang-puck",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Hattie McDaniel and Wolfgang Puck: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "michael-eisner",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Hattie McDaniel and Michael Eisner: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Hattie McDaniel and Billy Wilder: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "bernardo-bertolucci",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Hattie McDaniel and Bernardo Bertolucci: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "siegfried-roy",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Hattie McDaniel and Siegfried & Roy: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "hattie-mcdaniel",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q17985761",
+  "text": "Hattie McDaniel and Marian Anderson: both received star on Hollywood Walk of Fame",
+  "score": 0.167
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "pedro-almodovar",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Freud: Bella, Lucian, Sigmund and Pedro Almodóvar: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "robert-altman",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Freud: Bella, Lucian, Sigmund and Robert Altman: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "richard-avedon",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Freud: Bella, Lucian, Sigmund and Richard Avedon: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "jenny-holzer",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Freud: Bella, Lucian, Sigmund and Jenny Holzer: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "freud-bella-lucian-sigmund",
+  "b": "marian-anderson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q52382875",
+  "text": "Freud: Bella, Lucian, Sigmund and Marian Anderson: both received Fellow of the American Academy of Arts and Sciences",
+  "score": 0.167
+ },
+ {
+  "a": "billy-wilder",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Billy Wilder and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "jean-luc-godard",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Jean-Luc Godard and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "billy-wilder",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Billy Wilder and Jean-Luc Godard: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "wendy-wasserstein",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Wendy Wasserstein and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Jamaica Kincaid and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Gus Van Sant and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Gus Van Sant and Billy Wilder: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "gus-van-sant",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Gus Van Sant and Jean-Luc Godard: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Jamaica Kincaid and Wendy Wasserstein: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Jamaica Kincaid and Vladimir Nabokov: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Jamaica Kincaid and Donna Shalala: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "jamaica-kincaid",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Jamaica Kincaid and Anna Deavere Smith: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Anna Deavere Smith and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Anna Deavere Smith and Wendy Wasserstein: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Anna Deavere Smith and Vladimir Nabokov: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "anna-deavere-smith",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Anna Deavere Smith and Donna Shalala: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "mona-simpson",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Mona Simpson and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "mona-simpson",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Mona Simpson and Wendy Wasserstein: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Wendy Wasserstein: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "mona-simpson",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Mona Simpson and Vladimir Nabokov: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Vladimir Nabokov: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "mona-simpson",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Mona Simpson and Donna Shalala: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "donna-shalala",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Donna Shalala: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "mona-simpson",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Mona Simpson and Anna Deavere Smith: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "anna-deavere-smith",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Anna Deavere Smith: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "mona-simpson",
+  "b": "jamaica-kincaid",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Mona Simpson and Jamaica Kincaid: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "jamaica-kincaid",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Jamaica Kincaid: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "cindy-sherman",
+  "b": "mona-simpson",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Cindy Sherman and Mona Simpson: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Vladimir Nabokov and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "vladimir-nabokov",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Vladimir Nabokov and Wendy Wasserstein: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "jane-campion",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Jane Campion and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "jane-campion",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Jane Campion and Billy Wilder: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "jane-campion",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Jane Campion and Jean-Luc Godard: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "jane-campion",
+  "b": "gus-van-sant",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Jane Campion and Gus Van Sant: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "donna-shalala",
+  "b": "karen-finley",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Donna Shalala and Karen Finley: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "donna-shalala",
+  "b": "wendy-wasserstein",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Donna Shalala and Wendy Wasserstein: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "donna-shalala",
+  "b": "vladimir-nabokov",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q1316544",
+  "text": "Donna Shalala and Vladimir Nabokov: both received Guggenheim Fellowship",
+  "score": 0.143
+ },
+ {
+  "a": "david-lynch",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "David Lynch and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "david-lynch",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "David Lynch and Billy Wilder: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "david-lynch",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "David Lynch and Jean-Luc Godard: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "david-lynch",
+  "b": "gus-van-sant",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "David Lynch and Gus Van Sant: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "david-lynch",
+  "b": "jane-campion",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "David Lynch and Jane Campion: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "La Dolce Vita and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "La Dolce Vita and Jean-Luc Godard: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "La Dolce Vita and Billy Wilder: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "gus-van-sant",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "La Dolce Vita and Gus Van Sant: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "jane-campion",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "La Dolce Vita and Jane Campion: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "la-dolce-vita",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "La Dolce Vita and David Lynch: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "wim-wenders",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and Wim Wenders: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "jean-luc-godard",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and Jean-Luc Godard: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "billy-wilder",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and Billy Wilder: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "gus-van-sant",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and Gus Van Sant: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "jane-campion",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and Jane Campion: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "david-lynch",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and David Lynch: both received Palme d'Or",
+  "score": 0.143
+ },
+ {
+  "a": "paris-texas",
+  "b": "la-dolce-vita",
+  "kind": "shared",
+  "prop": "P166",
+  "value": "Q179808",
+  "text": "Paris, Texas and La Dolce Vita: both received Palme d'Or",
+  "score": 0.143
+ }
+]
