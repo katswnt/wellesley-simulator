@@ -25,7 +25,7 @@ import {curtainWall,exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoo
 // sillClears in dist/landscape-kit.js finds its sill 0.15 m over the ground at both jambs.
 const ceilings={
   'campus-center'                           :[0,   36,   9,  6,  0,  0,     0],
-  'claflin-hall+severance-hall+tower-court' :[0, 25.5,   3, 54,  0,  0,     0],
+  'claflin-hall+severance-hall+tower-court' :[0, 25.6,   3, 54,  0,  0,     0],
   'global-flora'                            :[0,  6.6,  92, 10,  0,  0,     0],
   'pomeroy-hall'                            :[0,   45,   0,  1,  0,  0,  0.04],
   'bates-hall+freeman-hall+mcafee-hall'     :[0,  0.1,   0, 19,  0,  0,     0],

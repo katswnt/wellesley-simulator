@@ -621,21 +621,33 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     // wall about 0.4 m behind it (x −215.0 to −215.5), where Google Earth's 3D mesh also puts it. Two gabled
     // wall dormers break the eave, each about 3 m wide, centred near z 97.5 and 107.8: apex 58.2 m, coping
     // feet about 56.5, the cheeks running back into the 45° roof, and a flat sill return at 54.85 under the
-    // gable window (Earth: a pair of lights high in the gable). A small dormer sits between them near
-    // z 102.5, its front about 0.4 m up the slope. Under each wall dormer a flat return at 49.0 m, about
-    // 1 m over the grass, 2.2 m long and 0.4 m out from the wall, is drawn as a stone ledge carried down to
-    // the grass, the deep sill of the ground-floor window over it; whether it is open underneath is unknown.
+    // gable window (Earth: a pair of lights high in the gable). A shed dormer sits between them near
+    // z 102.5, its front about 0.4 m up the slope. Under each wall dormer a flat return at 49.0 m, 1.05 m
+    // over the grass (47.95), 2.2 m long and 0.4 m out from the wall, is a stone slab: too high for a seat,
+    // and open underneath, since under the south one the survey has ground returns 0.27 m in from the wall
+    // line (x −215.17, z 108.3–108.7) beside slab returns further out. It is drawn 0.15 m thick on a stone
+    // block at each end; Earth's mesh shows a pale mass at the wall foot there but cannot show its supports.
     const f=face(56.59,52.2,-.0061,1,1,.0061),e=53.8;
     roofDormer(f,23,e,2.75);
     for(const t of [2.69,13.0]){
       roofDormer(f,t,e,3.0,.98,54.85,1.4,'pair',58.2,56.5);
       f.panel(bricks,t-1.5,t+1.5,53.6,53.75,masonry,.09); // the gable's brick runs through the eave course
       const [u,,v]=f.at(t,0,.1);
-      box(u,v,.4,2.2,Math.min(ground(u,v-1.1),ground(u,v+1.1))-.3,49.0,stone);
+      box(u,v,.4,2.2,48.85,49.0,stone);
+      for(const end of [-1,1])box(u,v+end*.95,.4,.3,ground(u,v+end*.95)-.3,48.85,stone);
     }
-    // The small dormer's front stands about 2.8 m high over the roof at x −215.6 and its top runs back
-    // nearly level into the slope by x −217.5, so its gable is kept low.
-    roofDormer(face(56.14,52.2,0,1,1,0),7.69,54.75,2.8,0,55.2,1.0,'four',57.0,56.6);
+    // The small dormer is a shed dormer: across its 3 m width (z 101–104) the returns stand level, 1.2 to
+    // 1.5 m over the slope at its front (x −215.6) and falling to nothing by x −217.5, so its roof runs
+    // back nearly level from about 56.85 m into the slope at about 57.0 m, with no ridge. Google Earth's
+    // mesh shows the same flat-topped box with a band of lights.
+    {
+      const d=face(56.14,52.2,0,1,1,0),t=7.69,w=3.0,top=56.85,back=-1.9,foot=54.4;
+      d.panel(bricks,t-w/2,t+w/2,foot,top,masonry,.09);
+      d.window(t,55.2,w*.74,1.1,'four',.19);
+      d.panel(trim,t-w/2-.08,t+w/2+.08,top-.1,top+.08,stone,.16);
+      quad(roofs,[d.at(t-w/2-.08,top+.08,.25),d.at(t+w/2+.08,top+.08,.25),d.at(t+w/2+.08,57.05,back),d.at(t-w/2-.08,57.05,back)],slate);
+      for(const side of [-1,1])tri(bricks,[d.at(t+side*w/2,foot,.09),d.at(t+side*w/2,top,.09),d.at(t+side*w/2,57.0,back)],masonry);
+    }
   }
   for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
   // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;
