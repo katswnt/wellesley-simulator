@@ -249,8 +249,20 @@ export function yardWallHeight(x,z){
   return null;
 }
 // Trees, grass and props keep off the flight and the dock.
+// The raised planter along Jewett's west wall in the passage south of the Davis yard: the
+// July 2017 panorama from the Davis plaza (42.2936017,-71.3070099, heading 15) shows a
+// plain concrete kerb wall about 0.45 m high, a metre out from the brick, holding a mulched
+// bed from the gallery link to the plaza. Wall corner, face corner, face corner, wall corner.
+export const jewettPassagePlanter={poly:[[-115.89,-61.18],[-116.84,-61.5],[-122.48,-44.72],[-121.53,-44.4]],height:.45,thick:.15};
+const inPlanter=(x,z,grow=0)=>{
+  if(x< -123.2||x> -115||z< -62.2||z> -43.7)return false;
+  const [w0,f0,f1]=jewettPassagePlanter.poly,ax=f1[0]-f0[0],az=f1[1]-f0[1],len=Math.hypot(ax,az);
+  const t=((x-f0[0])*ax+(z-f0[1])*az)/len,o=((x-f0[0])*(w0[0]-f0[0])+(z-f0[1])*(w0[1]-f0[1]))/Math.hypot(w0[0]-f0[0],w0[1]-f0[1]);
+  return t>-grow&&t<len+grow&&o>-grow&&o<1+grow;
+};
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
+  if(inPlanter(x,z,.05))return true;
   // Alumnae's terrace and the bed under its wall, where the drawn ground is not the grid's.
   if(x> -414&&x< -399&&z> -184&&z< -156){
     const [s,o]=alumnaeLocal(x,z);
@@ -262,6 +274,8 @@ export function yardWallPaving(x,z){
 }
 
 const lerp=(a,b,t)=>a+(b-a)*t;
+// The planter's kerb stands on the passage's ground; its height is set when it is drawn.
+let planterGround=()=>Infinity;
 function wallTop(site,run,i,t){
   const [a,b]=[site.line[i],site.line[i+1]];
   return lerp(site.level(...a)+run.rise[i-run.from],site.level(...b)+run.rise[i+1-run.from],t);
@@ -269,6 +283,7 @@ function wallTop(site,run,i,t){
 // The walls stop a walker from either side below their top (and rail); the dock's
 // face stops one in the yard, and the flight's open side carries a rail.
 export function yardWallBarrier(x,z,feet=-Infinity){
+  if(inPlanter(x,z,.21)&&feet<planterGround(x,z)+jewettPassagePlanter.height)return true;
   for(const site of sites){
     if(!inBox(site.box,x,z))continue;
     for(const run of site.runs)for(let i=run.from;i<run.to;i++){
@@ -300,7 +315,33 @@ export function yardWallBarrier(x,z,feet=-Infinity){
 // A small fixed sequence, so the stones fall the same way on every load.
 function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
 
+function addJewettPassagePlanter(batch,ground){
+  const {poly:[w0,f0,f1,w1],height,thick}=jewettPassagePlanter,face='#aba79c',cap='#bcb8ad',mulch='#4f3b2c';
+  const steps=12,at=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const base=(x,z)=>ground(x,z);
+  // One level along the planter from the yard to the plaza, read at the kerb's face.
+  const level=t=>{const [x,z]=at(f0,f1,t);return base(x,z);};
+  planterGround=(x,z)=>{
+    const ax=f1[0]-f0[0],az=f1[1]-f0[1];
+    return level(Math.min(1,Math.max(0,((x-f0[0])*ax+(z-f0[1])*az)/(ax*ax+az*az))));
+  };
+  const v=([x,z],y)=>[x,y,z];
+  const inset=t=>{const p=at(f0,f1,t),q=at(w0,w1,t);return at(p,q,thick/Math.hypot(q[0]-p[0],q[1]-p[1]));};
+  for(let i=0;i<steps;i++){
+    const t0=i/steps,t1=(i+1)/steps,a=at(f0,f1,t0),b=at(f0,f1,t1),ya=level(t0),yb=level(t1);
+    batch.quad(v(a,ya-.2),v(b,yb-.2),v(b,yb+height),v(a,ya+height),face);
+    const A=inset(t0),B=inset(t1);
+    batch.quad(v(a,ya+height),v(b,yb+height),v(B,yb+height),v(A,ya+height),cap);
+    batch.quad(v(A,ya+height-.06),v(B,yb+height-.06),v(at(w0,w1,t1),yb+height-.06),v(at(w0,w1,t0),ya+height-.06),mulch);
+  }
+  // The two ends, from the face back to the brick.
+  for(const [t,p,q] of [[0,f0,w0],[1,f1,w1]]){
+    const y=level(t);
+    batch.quad(v(p,y-.2),v(q,y-.2),v(q,y+height),v(p,y+height),face);
+  }
+}
 export function addYardWalls(batch,ground){
+  addJewettPassagePlanter(batch,ground);
   const concrete={face:'#a8a59b',stain:'#918e85',back:'#9b988e',cap:'#b9b6ab'};
   const brick={face:'#8b4c3c',back:'#7f493b',cap:'#7d6250',base:'#a59d8c'};
   const stone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};
