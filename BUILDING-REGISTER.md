@@ -484,7 +484,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="keohane-sports-center"></a>Footprint 53 (“Keohane Sports Center” on the map). Drawn by `campus-buildings`, `keohane-court`, `keohane-door`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.2 m. Surveyed roof up to 19.52 m, its rim at 10.27 m. Ground 45.34 to 49.3 m under the outline; the steepest wall (33.85 m) climbs 2.8 m.
-- **Modelled.** Walls top out at 10.22 m (8.92 to 14.96 m), over 100% of the outline. Eave: surveyed roof rim. 164 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 10.22 m (8.92 to 15.18 m), over 100% of the outline. Eave: surveyed roof rim. 164 panes in 2 rows on the fullest wall; the sill nearest the ground stands -0.03 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1938, makers Aldrich, William Truman; Pfeiffer, Hardy Holzman; Schweinfurth, Julius Adolphe (MHC inventory WEL.481 (“Recreation Building”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.481)). No storey count recorded yet.
 - **Assumed.** Nothing listed.
 - **References.** Local: `_floorplans/keohane-sports-center` (notes only); no comparison sheet; 2 source links in the register. Street View: [South lawn panorama](https://www.google.com/maps/@42.2949726,-71.311968,3a,80y,352h,98t) · [west gable panorama](https://www.google.com/maps/@42.295482,-71.3128076,3a,80y,82h,98t).
