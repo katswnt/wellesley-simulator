@@ -12464,7 +12464,7 @@
      "estimated":false,
      "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
     },
-    "roof":{"highest":41.5,"rimMedian":39.45},
+    "roof":{"highest":41.7,"rimMedian":39.45},
     "ground":{"lowest":36.11,"highest":36.91,"meanAtCorners":36.62},
     "walls":[
      {
