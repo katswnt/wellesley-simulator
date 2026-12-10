@@ -69,13 +69,13 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Observatory Hill · mapped structure 305](#structure-305) | — / 1 | 3.6 / 3.85 | 0 | 0.7 | 1 | no | — |
 | [West campus · mapped structure 307](#structure-307) | — / 1 | 3.6 / 3.85 | 0 | 0.13 | 1 | no | — |
 | [Waban House](#waban-house) | — / 3 | 7.3 / 7.05 | 0 | 0.62 | 0 | yes: 1 Street View link | — |
-| [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.74 | 0 | 3.35 | 2 | yes: 2 folders, 3 Street View links | — |
 | [Whitin Observatory](#whitin-observatory) | — / — | 4.2 / 3.96 | 0 | 0.56 | 2 | yes: 3 folders, 2 Street View links | — |
 | [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 7.3 | 0 | 0.95 | 0 | yes: 1 folder | — |
 | [Cedar Lodge](#cedar-lodge) | 2½ / 2 | 5.9 / 5.73 | 0 | 0.31 | 2 | yes: 1 Street View link | — |
 | [Munger Hall](#munger-hall) | 3 / 4 | 11.5 / 11.62 | 0 | 3.46 | 2 | yes: 1 folder, 1 Street View link | — |
 | [Harambee House](#harambee-house) | 1 / 2 | 5.3 / 5.21 | 0 | 1.1 | 1 | yes: 1 folder, 1 Street View link | — |
 | [Founders Hall, Green Hall](#founders-hall--green-hall) | 4 / 4 | 12.6 / 12.67 | 0 | 5.36 | 6 | yes: 12 folders, 3 Street View links | — |
+| [Pendleton East, Pendleton West](#pendleton-east--pendleton-west) | 3, 3 / 5 | 11.5 / 11.56 | 0 | 3.35 | 2 | yes: 2 folders, 3 Street View links | — |
 | [Nehoiden House](#nehoiden-house) | — / 1 | 6.4 / 6.45 | 0 | 0.25 | 0 | yes: 1 Street View link | — |
 | [Lakeside · mapped structure 285](#structure-285) | — / 1 | 6.6 / 6.65 | 0 | 0.34 | 0 | no | — |
 | [Observatory Hill · mapped structure 284](#structure-284) | — / 1 | 6.8 (est.) / 6.85 | 0 | 2.57 | 1 | no | — |
@@ -538,7 +538,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="pendleton-east--pendleton-west"></a>Footprint 48 (“Pendleton Hall” on the map). Drawn by `campus-buildings`, `pendleton-middle-door`, `pendleton-quad-entries`, `pendleton-quad-front`, `pendleton-west`, `survey-roof`; generic walls in dist/campus-buildings.js.
 
 - **Measured.** Eave 11.5 m. Surveyed roof up to 20.54 m, its rim at 11.34 m. Ground 40.9 to 48.4 m under the outline; the steepest wall (16.8 m) climbs 3.35 m.
-- **Modelled.** Walls top out at 11.74 m (9.54 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 379 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 11.56 m (9.54 to 14.54 m), over 100% of the outline. Eave: surveyed roof rim. 379 panes in 5 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Pendleton East: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton East: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: year 1935, makers Klauder, Charles Zeller, style Neo Gothic Revival (MHC inventory WEL.454 (“Pendleton Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: storeys 3 over a basement (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)). Pendleton West: built 1935 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-4 [record](https://mhc-macris.net/#!/details?mhcid=WEL.454)).
 - **Assumed.**
   - Pendleton East: Dimensions, green paint and joinery of the Quad entries. Approximate. Source: Street View (July 2017). Code: `dist/pendleton-quad-entries.js`.
