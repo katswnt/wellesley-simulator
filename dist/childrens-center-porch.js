@@ -1,3 +1,4 @@
+import {geo} from './map-data.js';
 import {porchRailFootZ,porchRailHeadZ,porchRailTop,porchRailX} from './childrens-center-porch-site.js';
 
 // Operator's undated public approach photos show a gray gabled porch,
@@ -88,4 +89,34 @@ export function childrensCenterRoof(survey){
   const keptEdges=new Set();for(const tri of kept)for(let i=0;i<3;i++)keptEdges.add(key(tri[i],tri[(i+1)%3]));
   for(const tri of dropped)for(let i=0;i<3;i++){const a=tri[i],b=tri[(i+1)%3];if(keptEdges.has(key(a,b)))t.push(a,b,joint);}
   return {...survey,v,t};
+}
+
+// The 2022 Google Earth 3D view of the east end (42.2948917,-71.2987250, heading 271, tilt 40) shows a timber deck
+// across the whole east wall (edge 15), about 3 m deep, with a railing and a ramp off its south-east corner, and about
+// three openings in the wall behind it. The deck stands just over the highest ground along the wall; the ground falls
+// away east of it. Its railing and ramp are not resolved in the mesh and are not drawn.
+export const childrensEastDeck={face:15,from:.3,to:9.7,depth:2.8,openings:3};
+const eastWall=(()=>{const b=geo.buildings[80],a=b.poly[15],c=b.poly[16],len=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
+  // Outward is to the east, to the left of the wall's run south to north.
+  return {point:(t,d)=>[a[0]+ux*t-uz*d,a[1]+uz*t+ux*d],local:(x,z)=>[(x-a[0])*ux+(z-a[1])*uz,-(x-a[0])*uz+(z-a[1])*ux]};})();
+const deckLevels=new WeakMap();
+const deckLevel=ground=>{
+  if(!deckLevels.has(ground)){const {from,to}=childrensEastDeck;let top=-Infinity;
+    for(let t=from;t<=to+.01;t+=.5)top=Math.max(top,ground(...eastWall.point(t,.2)));deckLevels.set(ground,top+.12);}
+  return deckLevels.get(ground);
+};
+export function childrensEastDeckHeight(x,z,ground){
+  if(x<558.5||x>563||z< -191||z> -179)return undefined;
+  const [t,d]=eastWall.local(x,z),{from,to,depth}=childrensEastDeck;
+  return t>=from&&t<=to&&d>=0&&d<=depth?deckLevel(ground):undefined;
+}
+export function addChildrensEastDeck(batch,ground){
+  const {from,to,depth}=childrensEastDeck,y=deckLevel(ground);
+  const p=(t,d,h)=>{const [x,z]=eastWall.point(t,d);return [x,h,z];},land=(t,d)=>ground(...eastWall.point(t,d));
+  batch.quad(p(from,depth,y),p(to,depth,y),p(to,0,y),p(from,0,y),'#8a7a66');
+  for(let k=1;k<8;k++){const d=depth*k/8;batch.quad(p(from,d-.012,y+.004),p(to,d-.012,y+.004),p(to,d+.012,y+.004),p(from,d+.012,y+.004),'#76685a');}
+  // Skirt boards from the deck edge down to the falling ground, on its three open sides.
+  const skirt=(t0,d0,t1,d1)=>batch.quad(p(t0,d0,Math.min(y,land(t0,d0))-.05),p(t1,d1,Math.min(y,land(t1,d1))-.05),p(t1,d1,y),p(t0,d0,y),'#7b6c5c');
+  for(let k=0;k<4;k++)skirt(from+(to-from)*k/4,depth,from+(to-from)*(k+1)/4,depth);
+  skirt(from,0,from,depth);skirt(to,depth,to,0);
 }

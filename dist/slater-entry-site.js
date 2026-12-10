@@ -1,24 +1,42 @@
 import {geo} from './map-data.js';
 
-// Slater's west portico, shown in the Historical Commission's Agora House profile.
+// Slater's west front. The portico's columns and door are shown in the
+// Historical Commission's Agora House profile. The Street View frames from the
+// walk in front (July 2017) and a photosphere from the steps (August 2020) show
+// a grey timber deck across the front. It runs from in front of the north
+// window, under the portico, and on as a narrower walk past the south wing.
+// Four risers, white with grey treads, come down to a brick patio across the
+// north half. A black rail guards the deck's north end and follows the steps
+// down; a black handrail on three posts closes the steps' south end. The walk
+// runs south level with the deck until it meets the game's rising lawn.
 const [a,b]=geo.buildings[63].poly;
 const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
 const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
 export const slaterPoint=(s,d)=>[a[0]+s*ux-d*uz,a[1]+s*uz+d*ux];
 const local=(x,z)=>[(x-a[0])*ux+(z-a[1])*uz,-(x-a[0])*uz+(z-a[1])*ux];
-export const slaterEntry={center:5.72,porchHalfWidth:3.08,pathHalfWidth:2.60,
-  landingBack:-.025,landingFront:2.08,foot:3.18,approachEnd:9.55,
-  railBack:.48,railFront:3.13,railOffset:2.99,doorDepth:.132};
-const {center,porchHalfWidth,pathHalfWidth,landingBack,landingFront,foot,approachEnd,railBack,railFront,railOffset}=slaterEntry;
-const treadDepth=(foot-landingFront)/3;
-const nosings=[landingFront,landingFront+treadDepth,landingFront+2*treadDepth,foot];
+// Along the front from its north end (s) and out from the wall (d). The deck
+// spans deckNorth to stairSouth out to deckFront; the walk south of it runs
+// out to walkFront and ends at deckSouth, where the game's lawn reaches the
+// deck. The steps fill deckNorth to stairSouth from deckFront to foot; the
+// brick patio is pathHalfWidth either side of the door out to approachEnd.
+export const slaterEntry={center:5.72,deckNorth:1.9,stairSouth:6.55,deckSouth:9.95,
+  landingBack:-.025,deckFront:3.62,walkFront:2.4,foot:4.52,pathHalfWidth:4.4,approachEnd:9.55,
+  board:.14,doorDepth:.132};
+const {center,deckNorth,stairSouth,deckSouth,landingBack,deckFront,walkFront,foot,pathHalfWidth,approachEnd}=slaterEntry;
+const treadDepth=(foot-deckFront)/3;
+const nosings=[deckFront,deckFront+treadDepth,deckFront+2*treadDepth,foot];
+// The north rail runs from the wall out along the deck's end and down the
+// steps; the south handrail closes the steps from the walk's corner down.
+export const slaterRails=[
+  {s:deckNorth+.05,from:.25,to:foot-.05,posts:[.25,1.3,2.45,deckFront,deckFront+.45,foot-.05]},
+  {s:stairSouth-.05,from:walkFront+.05,to:foot-.05,posts:[walkFront+.05,deckFront,foot-.05]}];
 // Visiting uses the mapped wall plane. The rendered leaf projects forward as trim.
 export const slaterDoor=slaterPoint(center,0);
 export const slaterArrival=slaterPoint(center,3.2);
-const panel=(half,near,far)=>[slaterPoint(center-half,near),slaterPoint(center+half,near),
-  slaterPoint(center+half,far),slaterPoint(center-half,far)];
-export const slaterPavingPlan=[panel(porchHalfWidth,landingBack,foot),panel(pathHalfWidth,foot,approachEnd)];
-const railSides=[center-railOffset,center+railOffset];
+const panel=(left,right,near,far)=>[slaterPoint(left,near),slaterPoint(right,near),
+  slaterPoint(right,far),slaterPoint(left,far)];
+export const slaterPavingPlan=[panel(deckNorth,stairSouth,landingBack,foot),panel(stairSouth,deckSouth,landingBack,walkFront),
+  panel(center-pathHalfWidth,center+pathHalfWidth,foot,approachEnd)];
 // Four supports carry the pediment along the landing's front, as the College's
 // campus-map photograph shows them: a round Ionic column either side of the
 // door and a square anta at each outer corner. A square one is held as the
@@ -26,43 +44,43 @@ const railSides=[center-railOffset,center+railOffset];
 export const slaterColumns=[[1.63,.256,false],[2.50,.30,true]].flatMap(([offset,radius,square])=>
   [-1,1].map(side=>({s:center+side*offset,d:1.67,radius,square})));
 export const slaterColumnPlan=slaterColumns.map(c=>[...slaterPoint(c.s,c.d),c.radius]);
-export const slaterTreadLines=nosings.map(d=>[slaterPoint(center-porchHalfWidth,d),slaterPoint(center+porchHalfWidth,d)]);
-export const slaterRailLines=railSides.map(s=>[slaterPoint(s,railBack),slaterPoint(s,railFront)]);
-const nearby=(x,z)=>x>-137&&x<-122&&z>282&&z<293;
-const railAt=(s,d)=>d>=railBack-.10&&d<=railFront+.10&&railSides.some(side=>Math.abs(s-side)<.15);
+export const slaterTreadLines=nosings.map(d=>[slaterPoint(deckNorth,d),slaterPoint(stairSouth,d)]);
+export const slaterRailLines=slaterRails.map(r=>[slaterPoint(r.s,r.from),slaterPoint(r.s,r.to)]);
+const nearby=(x,z)=>x>-140&&x<-119&&z>279&&z<297;
+const railAt=(s,d)=>slaterRails.some(r=>d>=r.from-.10&&d<=r.to+.10&&Math.abs(s-r.s)<.15);
 // A walker's middle keeps a hand's width off the shaft, as it does off a rail.
 const columnAt=(s,d)=>slaterColumns.some(c=>Math.hypot(s-c.s,d-c.d)<c.radius+.10);
+const onDeck=(s,d)=>d>=landingBack&&(s>=deckNorth&&s<=stairSouth&&d<deckFront||s>stairSouth&&s<=deckSouth&&d<=walkFront);
+const onStairs=(s,d)=>s>=deckNorth&&s<=stairSouth&&d>=deckFront&&d<foot-1e-6;
+const onPatio=(s,d)=>d>=foot-1e-6&&d<=approachEnd&&Math.abs(s-center)<=pathHalfWidth;
 export function slaterPaving(x,z){
   if(!nearby(x,z))return false;
   const [s,d]=local(x,z);
-  return d>=landingBack&&d<=approachEnd&&Math.abs(s-center)<=(d<foot?porchHalfWidth:pathHalfWidth);
+  return onDeck(s,d)||onStairs(s,d)||onPatio(s,d);
 }
 
 export function createSlaterEntry(ground){
   const grade=(s,d)=>ground(...slaterPoint(s,d));
-  const across=d=>[-1,0,1].map(k=>grade(center+k*porchHalfWidth,d));
+  const across=d=>[deckNorth,center,stairSouth].map(s=>grade(s,d));
   const floor=Math.max(grade(length/2,0)+.24,Math.max(...across(landingBack))+.02);
-  const toe=Math.min(floor-.4,Math.max(...across(foot))+.08);
+  // Four risers of no more than 0.185 m; the patio is raised to meet the lowest.
+  const toe=Math.max(floor-.74,Math.min(floor-.4,Math.max(...across(foot))+.08));
   const rise=(floor-toe)/4;
   const treads=nosings.slice(1).map((front,i)=>({back:nosings[i],front,top:floor-(i+1)*rise}));
-  const depths=[foot,3.8,4.45,5.1,5.85,6.55,7.25,8,8.65,9.06,approachEnd];
+  const depths=[foot,5.12,5.85,6.55,7.25,8,8.65,9.06,approachEnd];
   const approach=depths.map(d=>{
     const blend=Math.min(1,(d-foot)/2.53),lift=d===approachEnd?.006:.105;
     const top=s=>toe+(grade(s,d)+lift-toe)*blend;
     return {d,left:top(center-pathHalfWidth),right:top(center+pathHalfWidth)};
   });
-  const railTop=d=>floor+.84-(floor-toe)*(Math.max(landingFront,d)-landingFront)/(foot-landingFront);
+  const railTop=d=>floor+.84-(floor-toe)*(Math.max(deckFront,d)-deckFront)/(foot-deckFront);
 
   function height(x,z){
     if(!nearby(x,z))return null;
     const [s,d]=local(x,z);
-    if(d<landingBack||d>approachEnd)return null;
-    if(d<foot){
-      if(Math.abs(s-center)>porchHalfWidth)return null;
-      if(d<landingFront)return floor;
-      return treads[Math.min(treads.length-1,Math.floor((d-landingFront)/treadDepth))].top;
-    }
-    if(Math.abs(s-center)>pathHalfWidth)return null;
+    if(onDeck(s,d))return floor;
+    if(onStairs(s,d))return treads[Math.min(treads.length-1,Math.floor((d-deckFront)/treadDepth))].top;
+    if(!onPatio(s,d))return null;
     const index=Math.max(1,approach.findIndex(row=>d<=row.d));
     const prev=approach[index-1],next=approach[index];
     const u=(s-center+pathHalfWidth)/(2*pathHalfWidth),v=(d-prev.d)/(next.d-prev.d);

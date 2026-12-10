@@ -1,4 +1,6 @@
 import {childrensCenterPierBarrier,childrensWalkPlan} from './childrens-center-porch-site.js';
+import {modularEntryHeight} from './modulars-entry-site.js';
+import {childrensEastDeckHeight} from './childrens-center-porch.js';
 import {seasonLook} from './season.js';
 import {iceMargin} from './lake-ice.js';
 import {mapCanopy,walkingSeason} from './walk-map-season.js';
@@ -7,6 +9,7 @@ import {createHayAmphitheater,hayEastWalk,haySeatTrace,hayStairTrace,hayTerraceT
 import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
 import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
+import {residenceProjectionBlocks} from './residence-projections-site.js';
 import {cheeverPorchColumns,cheeverPorchHeight} from './cheever-porch-site.js';
 import {presidentPorticoColumns,presidentPorticoHeight} from './presidents-portico-site.js';
 import {tzeShedBlock} from './tze-shed-site.js';
@@ -147,7 +150,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
@@ -278,7 +281,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const instead=createInsteadPorch(terrain),whitinWest=createWhitinWestEntry(terrain),simpson=createSimpsonPorch(terrain);
   const hay=createHayAmphitheater(terrain),harris=createHarrisStair(terrain),westStair=createFoundersWestStair(terrain);
   const beebeRoad=createBeebeRoadSite(terrain);
-  const stairFloor=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??davisServiceHeight(x,z,terrain)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,terrain)??presidentPorticoHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
+  const stairFloor=(x,z)=>modularEntryHeight(x,z,terrain)??childrensEastDeckHeight(x,z,terrain)??westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??davisServiceHeight(x,z,terrain)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,terrain)??presidentPorticoHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();

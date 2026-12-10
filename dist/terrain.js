@@ -1,4 +1,5 @@
 import {stoneDavisEntryBounds,stoneDavisTerrainCut} from './stone-davis-site.js';
+import {addStoneDavisForecourt} from './stone-davis-exterior.js';
 import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
 import {addHayAmphitheater} from './hay-amphitheater.js';
 import {iceMargin,iceCoverageShader} from './lake-ice.js';
@@ -473,6 +474,7 @@ export function buildTerrain(scene,geo) {
   // both halves stay in the frustum from the bench views and cost a draw call each.
   const yardWalls=new Batch();
   addYardWalls(yardWalls,groundHeight);
+  addStoneDavisForecourt(yardWalls,groundHeight);
   const yardWallMesh=yardWalls.mesh(scene);
   if(yardWallMesh)yardWallMesh.name='Yard retaining walls';
   const seen=new T.Vector3(Infinity,Infinity,Infinity);
