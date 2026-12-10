@@ -27,7 +27,7 @@ const ceilings={
   // Lowered to 31.1 by the merge of Codex's playtest repairs (to af69c5f).
   'Jewett Arts Center'                            :[8, 31.1, 0,    0],
   'Lulu Chow Wang Campus Center'                  :[1,  3.4, 0,    0],
-  'Modular buildings'                             :[3, 10.7, 0, 0],
+  'Modular buildings'                             :[1,  5.3, 0, 0],
   'Pendleton East / Pendleton West'               :[1,  1.7, 3, 30.8],
   'Physical Plant'                                :[1,  1.1, 0,    0],
   'President’s House'                             :[3,  3.7, 0,    0],

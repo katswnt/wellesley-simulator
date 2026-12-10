@@ -3,7 +3,7 @@ import test from 'node:test';
 import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {campusCollision} from '../dist/world.js';
-import {jewettPoint,jewettRecess} from '../dist/campus-passages.js';
+import {jewettPoint,jewettRecess,jewettDockDoors} from '../dist/campus-passages.js';
 
 // The music wing's lower west wall stands back under the slab beside the Davis
 // link (September 2012 Street View). A walker can step in under the slab and
@@ -36,16 +36,20 @@ test('each round column under the Jewett slab stops the walker',()=>{
 // The ground pass's loading dock (dist/yard-walls.js) runs on under that wall to u -0.45,
 // so the walkable deck is the strip from the dock's edge to the wall face: the walker's
 // centre reaches to within its 0.35 m clearance of the brick, the whole dock's length.
+// At the white double doors the walker stops 0.35 m off the door leaves instead.
 test('a walker walks Jewett’s whole loading dock up to the wall and climbs both of its flights',()=>{
-  const wall=v=>-.78+(v+41.42)*(.05/-39.78);
-  for(let v=-80.6;v<=-67.3;v+=.5){
-    for(let u=-1.85;u<=wall(v)-.4;u+=.05)assert.ok(free(u,v),`dock open at u ${u.toFixed(2)}, v ${v.toFixed(1)}`);
-    assert.equal(free(wall(v)-.2,v),false,`the wall holds at v ${v.toFixed(1)}`);
+  const wall=v=>-.78+(v+41.42)*(.05/-39.78),{face,n,s}=jewettDockDoors;
+  const atDoors=v=>v>n-.35&&v<s+.35;
+  for(let v=-80.6;v<=-67.3;v+=.25){
+    const reach=atDoors(v)?face-.4:wall(v)-.4;
+    for(let u=-1.85;u<=reach;u+=.05)assert.ok(free(u,v),`dock open at u ${u.toFixed(2)}, v ${v.toFixed(2)}`);
+    assert.equal(free(wall(v)-.2,v),false,`the wall holds at v ${v.toFixed(2)}`);
+    if(v>n&&v<s)assert.equal(free(face-.3,v),false,`the doors hold at v ${v.toFixed(2)}`);
   }
   // One continuous walk: up the six risers from the yard, the length of the dock beside the
-  // wall and back, then up the five risers to the bank, with no step taller than a riser.
+  // wall and the doors and back, then up the five risers to the bank, with no step taller than a riser.
   // (The yard's level answers on the landing's exact north line, v -83.2, so no sample is put there.)
-  const legs=[[-5,-80.1],[-1.6,-80.1],[-1.6,-67.4],[-1.15,-67.4],[-1.15,-80.5],[-1.2,-81.0],[-1.2,-81.5],[-.9,-82.5],[-.9,-83.15],[-.9,-83.27],[-.9,-85]];
+  const legs=[[-5,-80.1],[-1.6,-80.1],[-1.6,-67.4],[-1.15,-67.4],[-1.15,-71.9],[-1.3,-72.2],[-1.3,-75.4],[-1.15,-75.7],[-1.15,-80.5],[-1.2,-81.0],[-1.2,-81.5],[-.9,-82.5],[-.9,-83.15],[-.9,-83.27],[-.9,-85]];
   let prev=null;
   for(let i=0;i+1<legs.length;i++){
     const [a,b]=[legs[i],legs[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.05);

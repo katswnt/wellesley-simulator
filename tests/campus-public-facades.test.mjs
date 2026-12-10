@@ -7,10 +7,11 @@ import * as THREE from '../dist/vendor/three.module.min.js';
 import {schneiderDoor,schneiderArrival,schneiderEntryWalks,schneiderEntryPlanting} from '../dist/schneider-entry-site.js';
 import {nearestPortal} from '../dist/room-directory.js';
 import {sampleGrid} from '../dist/swimming.js';
+import {cleanSurvey} from '../dist/survey-clean.js';
 import {createCampusPublicExteriors,distributionRoad} from '../dist/campus-public-facades.js';
 import {alumnaeNorth,nearbyAlumnaeNorthDrive} from '../dist/alumnae-north-site.js';
 import {isWallFace,surveyEaves} from '../dist/survey-roof.js';
-import {fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
+import {acornsRoof,acornsRoofSurvey,fiskeRoofSurvey,lakesideRoofSurvey,schneiderRoofSurvey} from '../dist/reference-roofs.js';
 import {childrensCenterRoof} from '../dist/childrens-center-porch.js';
 import {golfHouseIndex,golfEntrance,golfPoint,golfPorchPassage,golfRoof,golfPosts,golfPostDepth} from '../dist/golf-porch-site.js';
 import {currentBuildingFootprint} from '../dist/kao-site.js';
@@ -114,8 +115,12 @@ test('public architectural studies render each roof’s measured or photograph-g
   // 18,795-triangle 2 m baseline for these merged studies, as do Schneider's
   // two-storey south block, its chimney gable and the extra gable on its west wall, and Fiske's
   // mansard face over its north projection. The Golf House's fieldstone (one quad a
-  // stone, about 880 triangles) and the posts on its north-east end add about 1,100.
-  assert.ok(totalTriangles<20600,'all 16 studies fit within the merged scenery batches');
+  // stone, about 880 triangles) and the posts on its north-east end add about 1,100. From the 2022 Earth mesh come the
+  // Distribution Center's west door and dock and Child Study's south porch; from the 2014 mesh and the 2021 survey the
+  // Davis garage's glazed stair tower and the College Club annex's skylights; from the 2022 mesh Fiske's middle-range
+  // mansard and dormers behind its entry projection, and Schneider's three east cross-gables with their arched windows,
+  // its broad south gable and white porch.
+  assert.ok(totalTriangles<21200,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{
@@ -277,7 +282,9 @@ test('the Golf House enters from the sixth fairway and keeps the porch bay clear
 });
 
 test('the Distribution Center road wall keeps the photographed windows, blank brick and two canopied doors',()=>{
-  const b=geo.buildings[55],[a,c]=b.poly,len=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
+  // The game levels each wall run of the survey before any exterior reads it; read the same roof.
+  const b=geo.buildings[55];cleanSurvey(b,55,ground);
+  const [a,c]=b.poly,len=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/len,uz=(c[1]-a[1])/len;
   const {seen,sill,head,windows,doors}=distributionRoad;
   assert.ok(a[0]<c[0]&&a[1]>c[1]&&Math.abs(len-48.12)<.01,'edge 0 runs east from the north-west corner beside the service road');
   // September 2024 photograph, west to east: window, door, three windows, blank brick, two windows either side of the main door.
@@ -301,8 +308,9 @@ test('the Distribution Center road wall keeps the photographed windows, blank br
   const low=drawn.filter(([s,y,d])=>s<seen&&d<.5&&y<sill-.08);
   assert.ok(low.length>0&&low.every(([s])=>inDoor(s)),'only the two doors reach below the photographed sill');
   assert.ok(drawn.filter(([s])=>s<seen).every(([,y])=>y<=head+.071));
-  // The survey's eave dips to about 4.1 m near the east corner, where the 2012 panorama shows a level parapet.
-  for(let s=0;s<Math.min(seen,len);s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+(s<27?.5:0),'brick above each head');
+  // The raw survey dips to about 4.1 m near the east corner; the levelled run keeps the parapet the 2012 panorama
+  // shows, at least half a metre of brick over every head.
+  for(let s=0;s<Math.min(seen,len);s+=.5)assert.ok(eaves(a[0]+ux*s,a[1]+uz*s,0)-base>head+.5,'brick above each head');
   // Each flat canopy is centred on its door and can be walked beneath.
   const canopy=drawn.filter(([,,d])=>d>1.2);
   assert.ok(canopy.length>0&&canopy.every(([s,y])=>y>2.4&&y<2.7&&doors.some(([x,w])=>Math.abs(s-x)<=w/2+.751)));
@@ -358,4 +366,33 @@ test('the lakeside Schneider walks lead to the rendered glass door through clear
       assert.ok(Math.hypot(x-u,z-v)>width/2+Math.min(rx,rz)*.7,[x,z].join(','));
     }
   }
+});
+
+test('Acorns has gables at the photographed pitch, apexes on its two gable ends, and ridges at the 2021 survey heights',()=>{
+  const b=geo.buildings[58],r=acornsRoofSurvey({v:[],t:[],edges:[]},b.poly),P=i=>r.v.slice(3*i,3*i+3).map(x=>x/10);
+  assert.ok(acornsRoof.pitch>=23&&acornsRoof.pitch<=26&&r.t.length/3<260);
+  // The highest eave point on each gable end is its apex, set back from both corners toward the middle.
+  for(const [edge,ridge] of [[8,acornsRoof.main.east],[3,acornsRoof.cross.ridge]]){
+    const p=b.poly[edge],q=b.poly[(edge+1)%14],dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz;
+    const on=r.edges[0].map(P).map(([x,y,z])=>[((x-p[0])*dx+(z-p[1])*dz)/l2,y,Math.abs((x-p[0])*dz-(z-p[1])*dx)/Math.sqrt(l2)]).filter(([s,,d])=>s>=0&&s<=1&&d<.12);
+    const apex=on.reduce((m,n)=>n[1]>m[1]?n:m);
+    assert.ok(apex[0]>.3&&apex[0]<.7&&Math.abs(apex[1]-ridge)<.11,'edge '+edge+' apex');
+    // Both rakes fall at the pitch from the apex to the corners.
+    for(const end of on.filter(n=>n[0]<.01||n[0]>.99)){
+      const run=Math.abs(end[0]-apex[0])*Math.sqrt(l2),deg=Math.atan2(apex[1]-end[1],run)*180/Math.PI;
+      assert.ok(Math.abs(deg-acornsRoof.pitch)<1.2,'edge '+edge+' rake '+deg.toFixed(1));
+    }
+  }
+  // Every triangle faces up and the eave ring closes the plan.
+  let area=0;for(let k=0;k<r.t.length;k+=3){const [a,c,d]=r.t.slice(k,k+3).map(P);const s=(c[0]-a[0])*(d[2]-a[2])-(c[2]-a[2])*(d[0]-a[0]);assert.ok(s<0);area-=s/2;}
+  const ring=r.edges[0].map(P);let plan=0;ring.forEach((p,i)=>{const q=ring[(i+1)%ring.length];plan+=p[0]*q[2]-q[0]*p[2];});
+  assert.ok(Math.abs(area-Math.abs(plan/2))<1e-6);
+});
+
+test('the Children’s Center east deck is a floor a walker stands on, just over the highest ground along the wall',async()=>{
+  const {childrensEastDeckHeight}=await import('../dist/childrens-center-porch.js');
+  const on=childrensEastDeckHeight(560.6,-185,ground),off=childrensEastDeckHeight(563,-185,ground);
+  assert.ok(on!==undefined&&off===undefined);
+  for(const z of [-180.6,-185,-189.6])assert.ok(on>=ground(559.4,z)+.1&&on-ground(561.8,z)<1,'deck at '+z);
+  assert.equal(childrensEastDeckHeight(560.6,-170,ground),undefined);
 });

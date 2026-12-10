@@ -1,9 +1,13 @@
 import {childrensCenterPorchPiers,childrensCenterTreeClearance} from './childrens-center-porch-site.js';
+import {modularEntryBlocks,modularEntryHeight} from './modulars-entry-site.js';
+import {studySouthPorchPosts} from './child-study-entry-exterior.js';
+import {childrensEastDeckHeight} from './childrens-center-porch.js';
 import {studyHeight,studyPaving} from './child-study-entry-site.js';
 import {createHayAmphitheater} from './hay-amphitheater-site.js';
 import {peacePlazaBarrier,peacePlazaHeight,peacePlazaPaving} from './houghton-peace-plaza.js';
 import {cedarGabledPiers} from './cedar-gabled-site.js';
 import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
+import {residenceProjectionBlocks} from './residence-projections-site.js';
 import {cheeverPorchColumns,cheeverPorchHeight,cheeverPorchPaving} from './cheever-porch-site.js';
 import {presidentPorticoColumns,presidentPorticoHeight,presidentPorticoPaving} from './presidents-portico-site.js';
 import {westLodgeBayBlock} from './west-lodge-site.js';
@@ -34,6 +38,7 @@ import {harambeeEntryHeight,harambeeEntryBarrier,harambeeEntryPaving,harambeeEnt
 import {dowerPorchHeight,dowerPorchBarrier,dowerPorchPaving} from './dower-porch-site.js';
 import {createInsteadPorch,insteadPaving} from './instead-porch-site.js';
 import {garageEntryHeight,garageEntryPocket,garageEntryBarrier,garageEntryPaving} from './davis-garage-entry.js';
+import {garageStairBlocks} from './davis-garage-stair.js';
 import {mungerCourtHeight,mungerCourtBarrier} from './munger-court.js';
 import {keohanePassage,keohaneCourtPaving} from './keohane-walk.js';
 import {createKeohaneFloor} from './keohane-court.js';
@@ -180,12 +185,13 @@ export function campusCollision(ground,houseStanding=()=>false) {
   const keohane=createKeohaneFloor(ground,geo.buildings.find(b=>b.name==='Keohane Sports Center')?.holes?.[0]);
   const hay=createHayAmphitheater(ground),harris=createHarrisStair(ground),westStair=createFoundersWestStair(ground);
   const beebeRoad=createBeebeRoadSite(ground);
-  const hAt=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??batesCourtyardHeight(x,z,ground)??acornsTerraceHeight(x,z,ground)??slater.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??continuingEducationHeight(ground,x,z)??zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??stoneApron.height(x,z)??mungerCourtHeight(x,z,ground)??keohane.height(x,z)??clappApproachHeight(ground,x,z)??wangNorthHeight(x,z)??wangNorthApronHeight(x,z,ground)??wangApproachHeight(x,z)??studyHeight(x,z,ground)??harambeeEntryHeight(x,z,ground)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??shakespeare.height(x,z)??whitinWest.height(x,z)??dowerPorchHeight(x,z,ground)??garageEntryHeight(x,z,ground)??davisServiceHeight(x,z,ground)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,ground)??presidentPorticoHeight(x,z,ground)??porchHeight(x,z,ground)??wabanPorchHeight(x,z,ground)??peacePlazaHeight(ground,x,z)??campusStairOrForecourtHeight(ground,x,z);
+  const publicFacadeHeight=(x,z)=>modularEntryHeight(x,z,ground)??childrensEastDeckHeight(x,z,ground);
+  const hAt=(x,z)=>westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??batesCourtyardHeight(x,z,ground)??acornsTerraceHeight(x,z,ground)??publicFacadeHeight(x,z)??slater.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??continuingEducationHeight(ground,x,z)??zetaStepHeight(x,z)??quadFloor(x,z,ground)??pendletonHeight(x,z,ground)??stoneDavisEntryHeight(x,z)??stoneApron.height(x,z)??mungerCourtHeight(x,z,ground)??keohane.height(x,z)??clappApproachHeight(ground,x,z)??wangNorthHeight(x,z)??wangNorthApronHeight(x,z,ground)??wangApproachHeight(x,z)??studyHeight(x,z,ground)??harambeeEntryHeight(x,z,ground)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??shakespeare.height(x,z)??whitinWest.height(x,z)??dowerPorchHeight(x,z,ground)??garageEntryHeight(x,z,ground)??davisServiceHeight(x,z,ground)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,ground)??presidentPorticoHeight(x,z,ground)??porchHeight(x,z,ground)??wabanPorchHeight(x,z,ground)??peacePlazaHeight(ground,x,z)??campusStairOrForecourtHeight(ground,x,z);
   const greenDrive=createGreenDrive(geo.paths,hAt,ground);
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>whitinWest.passage(x,z,feet)||zetaPorticoPassage(x,z)||(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||wabanPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangNorthPassage(x,z,feet)||wangApproachPassage(x,z,feet)||garageEntryPocket(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet)||mcafeeCourtPassage(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds,spoonholders=spoonholderLayouts(geo.paths);
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(childrensCenterPorchPiers,pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,cedarGabledPiers,wangBlocks,stoneDavisDiningBlocks,stoneDavisOrielBlock,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,cheeverRearBlocks,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,mcafeeCourtPiers,classroomObstacles(hAt),plantYardBlocks(hAt))};
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(childrensCenterPorchPiers,...modularEntryBlocks(ground),...studySouthPorchPosts,...garageStairBlocks,pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,cedarGabledPiers,wangBlocks,stoneDavisDiningBlocks,stoneDavisOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,cheeverRearBlocks,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,mcafeeCourtPiers,classroomObstacles(hAt),plantYardBlocks(hAt))};
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }
