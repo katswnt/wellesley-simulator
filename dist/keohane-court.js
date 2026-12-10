@@ -1,5 +1,5 @@
 import {addKeohaneDoor} from './keohane-door.js';
-import {triangles} from './landscape-kit.js';
+import {triangles,seatedSill} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {createPavementSurface} from './path-surface.js';
 import {keohaneBridges,keohaneHalfWidth,keohanePoint,keohaneStation,keohaneStair,keohaneStairSections,keohanePavingLift} from './keohane-walk.js';
@@ -105,13 +105,20 @@ const floors=new WeakMap();
 // draw no generic window grid. Faces inside the court and the other east
 // faces are hidden by trees or not covered, and keep theirs; one of them
 // (the west-facing court wall) has a large red-framed window in a 2012 view.
-export const keohaneBlindWalls=new Set([4,19,20,21,22]);
+// That wall, edge 14, is drawn from Google Earth's 3D mesh (imagery July 2014,
+// heading 77, tilt 80, from the west lawn): pale cladding over a brick base
+// about 3.4 m high, three wall gables, each with a small square light in its
+// apex over one big window, and four pairs of doors in the base. The survey's
+// laser points put the three gables' ridges at 62.8 m over a 58.6 m eave, at
+// the stations the mesh gives.
+export const keohaneBlindWalls=new Set([4,14,19,20,21,22]);
+export const keohaneCourtWall={edge:14,gables:[13.5,24.1,34.7],doors:[6.9,18.9,24.2,41.5],base:3.4};
 
 // The 1985 metal cladding is a pale warm grey over a low brick base on
 // every photographed wall. Survey wall segments along those four edges are
 // drawn here in the cladding colour; the rest keep the generic colour.
 export const keohaneCladdingColor='#c6c5bd';
-const cladding=keohaneCladdingColor,claddingCap='#a9a69d',cladEdges=[19,20,21,22];
+const cladding=keohaneCladdingColor,claddingCap='#a9a69d',cladEdges=[14,19,20,21,22];
 function nearestEdge(poly,x,z){
   let best=-1,dist=Infinity;
   for(let i=0;i<poly.length;i++){
@@ -137,17 +144,46 @@ export function keohaneCladding(p,q,{wall,trim},base,poly){
 // central entrance in a pale portal, a low standing-seam pent roof on each
 // side of it, and a square louvre in each of the two gables. The west gable
 // and the north side show the same brick base. Stations run from the east end.
-export function addKeohaneFront(i,{vert,len,groundAt},{trim,bricks,roofs,doors}){
+export function addKeohaneFront(i,{vert,len,groundAt,ground},{trim,bricks,roofs,doors,plainWindows}){
   if(!cladEdges.includes(i))return;
+  const rise=i===keohaneCourtWall.edge?keohaneCourtWall.base:.9;
   for(let t=0;t<len-.01;t+=4){
     const r=Math.min(len,t+4),a=groundAt(t),b=groundAt(r);
     // Proud of the outline by enough to clear the surveyed wall where it bows out.
-    bricks.quad(vert(t,a-.3,.3),vert(r,b-.3,.3),vert(r,b+.9,.3),vert(t,a+.9,.3),'#8f5a4a',
-      [[t/3.5,0],[r/3.5,0],[r/3.5,1.2/3.5],[t/3.5,1.2/3.5]]);
-    trim.quad(vert(t,a+.9,-.2),vert(r,b+.9,-.2),vert(r,b+.9,.32),vert(t,a+.9,.32),'#9e9a90');
+    bricks.quad(vert(t,a-.3,.3),vert(r,b-.3,.3),vert(r,b+rise,.3),vert(t,a+rise,.3),'#8f5a4a',
+      [[t/3.5,0],[r/3.5,0],[r/3.5,(rise+.3)/3.5],[t/3.5,(rise+.3)/3.5]]);
+    trim.quad(vert(t,a+rise,-.2),vert(r,b+rise,-.2),vert(r,b+rise,.32),vert(t,a+rise,.32),'#9e9a90');
+  }
+  const rect=(batch,l,r,y0,y1,color,d,uv)=>batch.quad(vert(l,y0,d),vert(r,y0,d),vert(r,y1,d),vert(l,y1,d),color,uv);
+  if(i===keohaneCourtWall.edge){
+    // Stations run from the south end. Each big window is three lights in a
+    // red frame from 3.3 to 7.5 m up; the apex light is 1.3 m square, just
+    // over the eave in a cladding gable that rises to the surveyed ridge.
+    const pane=(l,r,y0,y1,d)=>{
+      const sill=seatedSill(ground,y0,y1,vert(l,y0,d),vert(r,y0,d));
+      if(sill!==null)rect(plainWindows,l,r,sill,y1,0xffffff,d,[[0,0],[1,0],[1,1],[0,1]]);
+    };
+    const g=Math.min(...keohaneCourtWall.gables.map(groundAt));
+    for(const c of keohaneCourtWall.gables){
+      const lo=g+3.3,hi=g+7.5;
+      rect(trim,c-2.4,c+2.4,lo-.15,hi+.15,'#a5373a',.33);
+      for(let k=0;k<3;k++)pane(c-2.25+k*1.5+.04,c-2.25+(k+1)*1.5-.04,lo,hi,.36);
+      // The wall gable, in cladding, from the eave to the surveyed ridge.
+      trim.tri(vert(c-3.6,58.2,.3),vert(c+3.6,58.2,.3),vert(c,62.8,.3),cladding);
+      for(const side of [-1,1])trim.quad(vert(c+side*3.75,58.1,.3),vert(c,62.95,.3),vert(c,62.95,.36),vert(c+side*3.75,58.1,.36),claddingCap);
+      rect(trim,c-.75,c+.75,57.9,59.4,'#a5373a',.33);
+      pane(c-.65,c+.65,58.0,59.3,.36);
+    }
+    // Pairs of pale steel doors in the brick base.
+    for(const t of keohaneCourtWall.doors){
+      const y=groundAt(t);
+      rect(trim,t-1.1,t+1.1,y-.05,y+2.25,'#b9b5aa',.34);
+      for(const [l,r] of [[t-1.0,t-.03],[t+.03,t+1.0]])rect(trim,l,r,y,y+2.15,'#d4d2c9',.37);
+      rect(trim,t-.85,t-.55,y+1.0,y+1.06,'#8f8d86',.38);rect(trim,t+.55,t+.85,y+1.0,y+1.06,'#8f8d86',.38);
+    }
+    return;
   }
   if(i!==19)return;
-  const rect=(batch,l,r,y0,y1,color,d)=>batch.quad(vert(l,y0,d),vert(r,y0,d),vert(r,y1,d),vert(l,y1,d),color);
   // Central entrance: a pale portal 6.6 m wide and 5.4 m high round a
   // red-framed pair of glazed doors.
   const door=len/2,g=groundAt(door);

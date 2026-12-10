@@ -6115,9 +6115,9 @@
       "groundMax":44.5,
       "rise":1.27,
       "wallTop":53.8,
-      "panes":52,
-      "windowRows":4,
-      "rowSills":[44.95,48.78,53.17,56.1],
+      "panes":39,
+      "windowRows":5,
+      "rowSills":[44.66,48.59,50.9,53.17,56.1],
       "buriedSills":0
      },
      {
@@ -6328,12 +6328,12 @@
      "survey-roof"
     ],
     "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":55.9,"aboveGround":11.74,"low":53.7,"high":58.7,"coverage":1},
+    "wallTop":{"median":55.72,"aboveGround":11.56,"low":53.7,"high":58.7,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":55.5},
     "windowRows":5,
     "lowestSill":43.38,
     "sillNearestGround":{"level":44.53,"aboveGround":0.04},
-    "panes":379,
+    "panes":366,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -8524,10 +8524,10 @@
       "groundMin":48.6,
       "groundMax":49.14,
       "rise":0.55,
-      "wallTop":58.34,
+      "wallTop":60.24,
       "panes":12,
-      "windowRows":1,
-      "rowSills":[50.01],
+      "windowRows":2,
+      "rowSills":[52.31,58],
       "buriedSills":0
      },
      {"ring":0,"edge":15,"length":1.96,"groundMin":48.58,"groundMax":48.61,"rise":0.02,"wallTop":57.46},
@@ -8655,7 +8655,7 @@
    "modelled":{
     "drawnBy":["campus-buildings","keohane-court","keohane-door","survey-roof"],
     "path":"generic walls in dist/campus-buildings.js",
-    "wallTop":{"median":57.6,"aboveGround":10.22,"low":56.3,"high":62.34,"coverage":1},
+    "wallTop":{"median":57.6,"aboveGround":10.22,"low":56.3,"high":62.56,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":57.65},
     "windowRows":2,
     "lowestSill":46.76,
