@@ -117,8 +117,9 @@ test('public architectural studies render each roof’s measured or photograph-g
   // mansard face over its north projection, and from the 2022 Earth mesh the Distribution Center's west door
   // and dock and Child Study's south porch, and from the 2014 mesh and the 2021 survey the Davis garage's glazed stair
   // tower and the College Club annex's skylights, and from the 2022 mesh Fiske's middle-range mansard and dormers
-  // behind its entry projection.
-  assert.ok(totalTriangles<19800,'all 16 studies fit within the merged scenery batches');
+  // behind its entry projection, and Schneider's three east cross-gables with their arched windows, its broad south gable
+  // and white porch.
+  assert.ok(totalTriangles<20000,'all 16 studies fit within the merged scenery batches');
 });
 
 test('reference roof revisions retain plan coordinates and resolve the flagged returns',()=>{

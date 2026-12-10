@@ -300,6 +300,34 @@ function schneiderSouthBlock(f,bricks,trim,roofs,ground,slate){
     if(sill!==null)sash(f,x,sill,.55,y+h-sill,'#b28a74',.09,1,2);
   }
 }
+// Schneider's east wall (edge 5, measured from its north end). No street photograph reaches it; Google Earth 3D (2022)
+// from the east, (42.2909774, -71.3052936, heading 289, tilt 55), shows three small brick cross-gables about 6 m apart
+// on the low range, each over one tall arched window, a pair of windows and a single between them, and at the south
+// block a broad gable with four small upper lights over a white flat porch. The 2021 survey places the gables' crests
+// near 4.7, 11.3 and 18.0 m and the broad gable's at 28.5 m, about 49 m high, with the porch roof near 41 m.
+export const schneiderEast={gables:[4.7,11.3,18.0],half:1.8,rise:3.6,pair:14.65,single:8.0,kept:[2.07,22.7,26.9,31.0],
+  south:{center:28.5,half:3.5},porch:{from:21.0,to:32.0,depth:1.6,height:41.1}};
+function schneiderEastWall(f,bricks,trim,roofs,ground){
+  const {eave,ridge,halfWidth,block}=schneiderRoof,slate='#73777a',E=schneiderEast;
+  for(const c of E.gables){
+    shapedGable(f,bricks,roofs,c,E.half,eave,E.rise,(ridge-eave)/halfWidth,slate);
+    const q=f.p(c,0),base=ground(q[0],q[2])+1.11;
+    arch(f,trim,c,base,2.0,eave+E.rise*.5-base,'#aa7c68');
+  }
+  const {center,half}=E.south,rise=ridge-block.eave;
+  shapedGable(f,bricks,roofs,center,half,block.eave,rise,rise/halfWidth,slate);
+  for(const u of [-1.35,-.45,.45,1.35])sash(f,center+u,block.eave-1.25,.6,.95,'#b28a74',.09,1,2);
+  // The low windows: the photographed pair and single between the gables, and the old stations kept where the
+  // mesh shows nothing (the north end behind trees, the south block's ground floor under the porch).
+  for(const x of [E.pair-.62,E.pair+.62,E.single,...E.kept]){
+    const q=f.p(x,0),y=ground(q[0],q[2])+.75,h=1.67,sill=seatedSill(ground,y,y+h,f.p(x-.48,y),f.p(x+.48,y));
+    if(sill!==null)sash(f,x,sill,.95,y+h-sill,'#b28a74',.09,2,2);
+  }
+  const {from,to,depth,height}=E.porch;
+  trim.quad(f.p(from,height,0),f.p(to,height,0),f.p(to,height,depth),f.p(from,height,depth),'#eceae2');
+  f.rect(from,to,height-.32,height,'#f2f1ea',depth);
+  for(const u of [from,to])trim.quad(f.p(u,height-.32,0),f.p(u,height-.32,depth),f.p(u,height,depth),f.p(u,height,0),'#e4e2d9');
+}
 // A brick gable standing on the face at `top`, its roof returned into a slope of `pitch`.
 function shapedGable(f,bricks,roofs,c,half,top,rise,pitch,slate){
   const l=c-half,r=c+half,peak=top+rise,brick='#ad6f59';
@@ -1021,6 +1049,7 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
         }
         continue;
       }
+      if(kind==='music'&&i===5){schneiderEastWall(f,bricks,trim,roofs,ground);continue;}
       if(kind==='music'&&(i===6||i===7)){
         for(const [x,w] of i===6?schneiderSash.south:schneiderSash.west){
           const y=base+(w<1?.75:.67),h=w<1?(i===6?1.9:1.7):1.67;
