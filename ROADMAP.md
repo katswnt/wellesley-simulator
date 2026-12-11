@@ -151,7 +151,7 @@ In order:
 ### Grounds
 
 - [x] Finer terrain. The 2 m grid from the ground returns of the 2021 LiDAR survey replaced the 15 m grid (#81), drawn as level-of-detail tiles (`dist/terrain.js`). `tools/audit-feature-heights.mjs` checked every hand-set height against it: 42 flagged, 17 fixed, 25 left with reasons in `survey/feature-height-allowances.json`. The roofs were not refit; how to handle the 1 to 2 m outline offset is still open ([SURVEY-REBUILD.md](SURVEY-REBUILD.md)).
-- [ ] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
+- [x] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances. About 1,200 plants at 25 doors, the Academic Quad, the Tower Court courtyard and Harris Courtyard, with ivy on Founders Hall’s east end (`dist/campus-beds.js`, `dist/campus-planting.js`). Each place follows a dated photograph or the 1998 Landscape Master Plan; OpenStreetMap maps none. Bulbs, annuals, chrysanthemums, perennials and the ivy follow the season. A test keeps every plant on the ground and off walks, paving, steps and doorways.
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
 

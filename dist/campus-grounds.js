@@ -36,6 +36,7 @@ import {davisIslandTrees,davisPlazaPaving} from './davis-plaza-site.js';
 import {addDavisReturnClimber} from './davis-plaza-planting.js';
 import * as T from './vendor/three.module.min.js';
 import {addBotanicPlanting} from './botanic-planting.js';
+import {addCampusPlanting} from './campus-planting.js';
 import {addFoundersWestStair} from './founders-west-stair-mesh.js';
 import {foundersWestRibbon,foundersWestRibbonMask} from './founders-west-stair.js';
 import {greenDriveAprons} from './green-drive.js';
@@ -333,6 +334,15 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const matte=new T.MeshLambertMaterial({flatShading:true});
   const lampRows=clubBridge?[...lanternSites,clubApproachLamp]:lanternSites;
   const lampSites=lampRows.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
+  // Shrub groups placed by hand from photographs, and the doors whose approaches stay open.
+  const handShrubs=[...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover,...schneiderEntryPlanting,...kaoVergeShrubs,...alumnaeNorthPlanting,...beebeRoadPlanting];
+  const entries=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
+    ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
+  // Beds, borders, bulb drifts and wall ivy at doors and in courtyards (campus-beds.js). They
+  // keep clear of the planting placed by hand, the stone seat, the lamps and the benches.
+  const updateBeds=addCampusPlanting(scene,{buildings:roomBuildings,outlines:geo.buildings,ground:hAt,land:landHeight,isSolid,isWet,nearPath,pavedAt:hasPaving,surfaceAt:surface.groundAt,doors:entries,
+    obstacles:[...handShrubs.map(([x,z,rx,rz])=>[x,z,Math.max(rx,rz)]),[harrisStoneSeat.x,harrisStoneSeat.z,1.2],
+      ...lampSites.map(({x,z})=>[x,z,.45]),...props.filter(p=>p.bench).map(({x,z})=>[x,z,1.3])]});
   const foliage=createTreeFoliage();
   const clusters=new Instances(foliage.nearGeometry,foliage.nearMaterial);
   const stems=new Instances(new T.CylinderGeometry(.69,1,1,9,1,true),foliage.barkMaterial);
@@ -384,14 +394,12 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const ground=hAt(x,z),height=seatY+.362-ground;
     cube.add(x,ground+height/2,z,.27,height,.39,'#a59e8f',seatAngle);
   }
-  for(const [i,[x,z,rx,rz,height]] of [...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover,...schneiderEntryPlanting,...kaoVergeShrubs,...alumnaeNorthPlanting,...beebeRoadPlanting].entries()){
+  for(const [i,[x,z,rx,rz,height]] of handShrubs.entries()){
     const y=hAt(x,z)+height/2,tint=['#5a6e40','#66814c','#496b41'][i%3];
     clusters.add(x,y,z,rx,height/2,rz,tint,i*.58);
     distantCrowns.add(x,y,z,rx,height/2,rz,tint,i*.58);
     crownSites.push([x,z]);
   }
-  const entries=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
-    ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
   for(const p of props) {
     const {x,z,angle}=p; if(isWet(x,z)||isSolid(x,z,1)||x<-650||x>650||z>500)continue;
     const y=hAt(x,z);
@@ -514,6 +522,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     }
     updateGardens.setSeason?.(progress);
     lakeside.setSeason(progress);
+    updateBeds.setSeason(progress);
     dressDavisClimber(progress);
     // Bare crowns throw a thin shade, and the tufts follow the meadow.
     for(const {mesh} of shadeTiles)mesh.material.opacity=.4+.6*foliageAt(progress).leaf;
@@ -525,6 +534,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const plantingDistance=nearLeaves<160?94:130;
     updateValley(x,z,plantingDistance);
     updateGardens(x,z,plantingDistance);
+    updateBeds(x,z,plantingDistance);
     const goal=Math.min(115,nearLeaves*.49),now=performance.now();
     const elapsed=lastTreeUpdate===undefined?Infinity:(now-lastTreeUpdate)/1000;
     lastTreeUpdate=now;
@@ -550,5 +560,5 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     for(const b of shadeTiles)b.mesh.visible=(x-b.x)**2+(z-b.z)**2<410**2;
   }
   updateTrees(0,0);
-  return {surface,paths,pathGrid,pathEnds:ends,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,setLampTime:lamps.setTime,setSeason,setBankWeather:updateGardens.setBankWeather,wind:foliage.wind};
+  return {surface,paths,pathGrid,pathEnds:ends,narrowedPaths:narrowed,treeCount:treeTops.length,treeTops,updateTrees,campusBeds:updateBeds,setLampTime:lamps.setTime,setSeason,setBankWeather:updateGardens.setBankWeather,wind:foliage.wind};
 }
