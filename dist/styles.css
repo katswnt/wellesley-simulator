@@ -118,10 +118,11 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list{width:min(264px,calc(100vw - 28px));margin-top:6px;padding:5px 0}
 .hud-options-list>*{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:5px 14px;font:500 14px/1.25 var(--sans);text-align:left;letter-spacing:0;text-transform:none}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
-.hud-options-list :is(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu){min-height:44px}
+.hud-options-list :is(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu,#radioMenu){min-height:44px}
 /* The Menu scrolls inside itself when it is taller than the screen. */
 .hud-options-list{max-height:calc(100dvh - 76px - var(--pad-t) - var(--pad-b));overflow-y:auto;overscroll-behavior:contain}
-#visitorsStatus{margin-left:10px;text-align:right;font-size:13px;color:#4d5a4d}
+#visitorsStatus,#radioStatus{margin-left:10px;text-align:right;font-size:13px;color:#4d5a4d}
+.hud-options-list>.radio-note{display:block;min-height:0;padding-top:0;border-top:0}
 /* The name a visitor may show over their explorer. */
 .hud-options-list>.name-row[hidden]{display:none}
 .hud-options-list>.name-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:6px;padding:10px 14px}

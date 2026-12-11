@@ -409,6 +409,12 @@ The soundscape’s birds, frogs, insects, water, rain and distant traffic are sh
 
 If a recording cannot be fetched or decoded, that voice falls back to its synthesised version, so the campus is never silent.
 
+## WZLY radio
+
+WZLY is Wellesley College's student radio station. Its studio is in Billings Hall, as the station's [About](https://www.wzly.org/about) and [Contact](https://www.wzly.org/contact) pages say. The Menu's “WZLY radio” switch plays the station's own public live stream, the one its [Listen](https://www.wzly.org/listen) page plays: an MP3 stream at 128 kbit/s from the station's streaming service, Radiomast, which comes to about 60 MB an hour. Nothing is copied into the repository or stored. The switch is off at the start of every visit and is not remembered, so the game never starts streaming by itself, and it stops while the page is hidden. If the station is off the air or the stream cannot be reached within 15 seconds, the switch says “No signal” and stops trying.
+
+The station states no terms for playing its stream elsewhere. The site's security policy allows media from `*.radiomast.io` and nothing else beyond its own origin, because the stream is passed on to regional servers under that domain.
+
 ## Commuter rail timetable
 
 A distant train horn sounds when a Framingham/Worcester Line train is due at Wellesley Square, the station about 500 metres north-east of the map’s corner. The times come from the MBTA V3 API’s schedules for route `CR-Worcester` at stop `place-WML-0147`, read without an API key for one weekday (9 December 2026), one Saturday (5 December) and one Sunday (6 December). The shipped module holds only the minutes after midnight of each call, by direction: 43 trains on a weekday and 20 on each weekend day. Where the service listed one train twice under two trip records, it is kept once. A train after midnight belongs to the evening before.

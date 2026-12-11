@@ -13,6 +13,7 @@ import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
+import {createRadio} from './wzly-radio.js';
 import {visitorsAddress} from './visitors-config.js';
 import {clearSpot} from './visitors-spot.js';
 import {paces,paceIndex} from './pace.js';
@@ -610,7 +611,11 @@ function toggleSound(){
   showSound();
 }
 $('sound').onclick=$('soundMenu').onclick=toggleSound;
-$('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};
+$('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();radio.refresh();};
+// WZLY, the College's radio station: off until the visitor turns it on, every visit.
+const radioWords={off:'Off',tuning:'Tuning…',playing:'On',silent:'No signal'};
+const radio=createRadio({engine:sound,onChange:state=>{$('radioStatus').textContent=radioWords[state];}});
+$('radioMenu').onclick=()=>{radio.setOn(!radio.on);$('radioMenu').setAttribute('aria-pressed',String(radio.on));};
 function soundSlider(id,initial,set,describe){
   const input=$(id);
   input.value=String(Math.round(initial*100));
@@ -618,7 +623,7 @@ function soundSlider(id,initial,set,describe){
   input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
   describeValue();
 }
-soundSlider('volume',sound.volume,sound.setVolume,value=>value+'%');
+soundSlider('volume',sound.volume,value=>{sound.setVolume(value);radio.refresh();},value=>value+'%');
 soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
 showSound();
 sizeArt();

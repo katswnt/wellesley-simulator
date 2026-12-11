@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov wss://campus-visitors.katswint.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov wss://campus-visitors.katswint.workers.dev; media-src 'self' https://*.radiomast.io; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
 <meta name="description" content="Explore Wellesley College in 3D, on foot or by bicycle from Galen Stone Tower to Lake Waban. Building interiors are coming soon.">
 <link rel="canonical" href="https://wellesleysimulator.katswint.com/">
 <meta property="og:site_name" content="Wellesley Simulator">
@@ -63,6 +63,8 @@
         <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
         <label for="birdActivity">Bird activity<input id="birdActivity" type="range" min="0" max="100" step="5" value="30"></label>
         <a id="soundCredits" href="./field-guide/sounds/" target="_blank" rel="noopener">Sound credits<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <button id="radioMenu" type="button" aria-pressed="false" aria-describedby="radioNote">WZLY radio <span id="radioStatus" aria-live="polite">Off</span></button>
+        <span id="radioNote" class="name-note radio-note">Wellesley’s student station, live from Billings Hall. About 60&nbsp;MB an hour.</span>
         <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
         <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
         <span id="nameRow" class="name-row" hidden>
