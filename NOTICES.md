@@ -39,6 +39,7 @@ Six things are not ours to license, or are kept back:
 - The published depth map of Lake Waban is the College’s picture. It is not in this repository, and neither is any image made from it.
 - The path widths and surface classes in [path-facts.js](dist/path-facts.js) are facts measured against the Town of Wellesley’s path and sidewalk layers and the College’s garden trail map, which keep their own terms. No geometry from either is included. [Path widths and surfaces](DATA-SOURCES.md#path-widths-and-surfaces)
 - The carillon’s bells, the Guild’s playing customs and the credits of its tunes are facts from Tower Bells, the GCNA directory, the Guild of Carillonneurs, The Wellesley News, the Wellesley magazine and The Boston Globe, which keep their own terms. No text, image or recording from them is included, and every tune the bells play is in the public domain. [The carillon](DATA-SOURCES.md#the-carillon)
+- The planting places in [campus-beds.js](dist/campus-beds.js) are facts read from the College’s photographs, its 1998 Landscape Master Plan and its account of Harris Courtyard, which keep their own terms. No image or text from them is included. [Campus beds, borders and ivy](DATA-SOURCES.md#campus-beds-borders-and-ivy)
 - The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
 
 ## Recorded sounds

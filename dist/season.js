@@ -87,6 +87,41 @@ export function plantingSeason(progress){
   };
 }
 
+// The campus beds, door borders and walls through the year, for each kind of planting in
+// campus-planting.js. For every kind: grow is how far its stems stand up (0 is nothing above
+// the mulch), bloom how much of it is in flower, straw how far it has dried for the winter,
+// bare how many of its leaves have fallen and turn how far its autumn colour has come.
+// Bulbs come up in late March and flower from early April into May; summer annuals go in
+// after the last frost in late May and come out in late September to make room for the
+// chrysanthemums set out for September and October; the perennials and grasses are cut
+// back to stubs in early spring. Typical dates for eastern Massachusetts, chosen by hand.
+export const bedKinds=Object.freeze(['evergreen','bulbs','annuals','perennials','mums','azalea','hydrangea','ivy','stems','grasses']);
+export function bedSeason(progress){
+  const day=clamp(progress*DAYS,1,DAYS);
+  const span=(from,full,fading,gone)=>rise(from,full,day)*(1-rise(fading,gone,day));
+  const {leaf,turn}=foliageAt(progress),vine=foliageAt(progress,{spring:6,autumn:-5}),round=v=>+v.toFixed(4);
+  const look={
+    evergreen:{grow:1,bloom:1,straw:0,bare:0,turn:0},
+    bulbs:{grow:span(dayOf(3,18),dayOf(4,4),dayOf(5,30),dayOf(6,14)),bloom:span(dayOf(4,6),dayOf(4,15),dayOf(5,12),dayOf(5,22)),straw:rise(dayOf(5,20),dayOf(6,10),day),bare:0,turn:0},
+    annuals:{grow:span(dayOf(5,16),dayOf(6,12),dayOf(9,22),dayOf(10,4)),bloom:span(dayOf(5,24),dayOf(6,16),dayOf(9,18),dayOf(10,2)),straw:0,bare:0,turn:0},
+    perennials:{grow:.38+.62*span(dayOf(4,8),dayOf(5,28),dayOf(11,4),dayOf(11,28)),bloom:span(dayOf(6,10),dayOf(7,1),dayOf(9,20),dayOf(10,12)),
+      straw:1-span(dayOf(3,25),dayOf(5,10),dayOf(10,12),dayOf(11,10)),bare:0,turn:0},
+    mums:{grow:span(dayOf(8,28),dayOf(9,6),dayOf(11,8),dayOf(11,18)),bloom:span(dayOf(9,8),dayOf(9,24),dayOf(11,1),dayOf(11,14)),straw:rise(dayOf(10,30),dayOf(11,12),day),bare:0,turn:0},
+    // Rhododendron and evergreen azalea keep their leaves; they flower in late May.
+    azalea:{grow:1,bloom:span(dayOf(5,6),dayOf(5,14),dayOf(5,30),dayOf(6,8)),straw:0,bare:0,turn:0},
+    // Hydrangea drops most of its leaves but keeps its twigs and dried heads.
+    hydrangea:{grow:1,bloom:span(dayOf(6,26),dayOf(7,14),dayOf(9,20),dayOf(10,20)),straw:0,bare:.8*(1-leaf),turn:.6*turn},
+    // Boston ivy: the leaves open after the trees' and turn crimson a little before them.
+    ivy:{grow:1,bloom:1,straw:0,bare:1-vine.leaf,turn:vine.turn},
+    stems:{grow:1,bloom:1,straw:0,bare:0,turn:0},
+    // Ornamental grass stands tawny through the winter and is cut back in late March.
+    grasses:{grow:1-.78*span(dayOf(3,22),dayOf(3,28),dayOf(5,1),dayOf(6,10)),bloom:span(dayOf(8,1),dayOf(8,25),dayOf(11,1),dayOf(12,31)),
+      straw:1-span(dayOf(4,1),dayOf(5,15),dayOf(9,25),dayOf(10,30)),bare:0,turn:0}
+  };
+  for(const kind of bedKinds)for(const key in look[kind])look[kind][key]=round(look[kind][key]);
+  return look;
+}
+
 // The ground through the year, as multipliers on its summer colours, and the
 // lake. lawn is mown turf: it greens early and lies dormant and tawny from
 // late autumn, never grey. meadow is everything unmown, the wood floor
