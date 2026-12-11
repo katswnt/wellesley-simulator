@@ -9,7 +9,8 @@ import {walkLift} from './pavement-dimensions.js';
 // Four risers, white with grey treads, come down to a brick patio across the
 // north half. A black rail guards the deck's north end and follows the steps
 // down; a black handrail on three posts closes the steps' south end. The walk
-// runs south level with the deck until it meets the game's rising lawn.
+// runs south past the south wing and on past its corner to the side path, with a
+// white fascia over the planting where the ground falls away from it.
 const [a,b]=geo.buildings[63].poly;
 const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
 const ux=(b[0]-a[0])/length,uz=(b[1]-a[1])/length;
@@ -17,11 +18,11 @@ export const slaterPoint=(s,d)=>[a[0]+s*ux-d*uz,a[1]+s*uz+d*ux];
 const local=(x,z)=>[(x-a[0])*ux+(z-a[1])*uz,-(x-a[0])*uz+(z-a[1])*ux];
 // Along the front from its north end (s) and out from the wall (d). The deck
 // spans deckNorth to stairSouth out to deckFront; the walk south of it runs
-// out to walkFront and ends at deckSouth, where the game's lawn reaches the
-// deck. The steps fill deckNorth to stairSouth from deckFront to foot; the
+// out to walkFront and ends at deckSouth, 2.4 m past the south corner, where
+// the side path meets it. The steps fill deckNorth to stairSouth from deckFront to foot; the
 // brick patio is pathHalfWidth either side of the door, from the foot out to
 // the lakeside walk.
-export const slaterEntry={center:5.72,deckNorth:1.9,stairSouth:6.55,deckSouth:9.95,
+export const slaterEntry={center:5.72,deckNorth:1.9,stairSouth:6.55,deckSouth:15.85,
   landingBack:-.025,deckFront:3.62,walkFront:2.4,foot:4.52,pathHalfWidth:4.4,
   board:.14,doorDepth:.132};
 const {center,deckNorth,stairSouth,deckSouth,landingBack,deckFront,walkFront,foot,pathHalfWidth}=slaterEntry;
@@ -59,7 +60,7 @@ export const slaterColumns=[[1.63,.256,false],[2.50,.30,true]].flatMap(([offset,
 export const slaterColumnPlan=slaterColumns.map(c=>[...slaterPoint(c.s,c.d),c.radius]);
 export const slaterTreadLines=nosings.map(d=>[slaterPoint(deckNorth,d),slaterPoint(stairSouth,d)]);
 export const slaterRailLines=slaterRails.map(r=>[slaterPoint(r.s,r.from),slaterPoint(r.s,r.to)]);
-const nearby=(x,z)=>x>-140&&x<-119&&z>279&&z<297;
+const nearby=(x,z)=>x>-140&&x<-119&&z>279&&z<299;
 const railAt=(s,d)=>slaterRails.some(r=>d>=r.from-.10&&d<=r.to+.10&&Math.abs(s-r.s)<.15);
 // A walker's middle keeps a hand's width off the shaft, as it does off a rail.
 const columnAt=(s,d)=>slaterColumns.some(c=>Math.hypot(s-c.s,d-c.d)<c.radius+.10);
@@ -108,6 +109,32 @@ export function createSlaterEntry(ground){
       return [s,toe+(far(s)-toe)*j/patioRows,d];
     }));
   }
+  // The College's walk is level, but the game's lawn rises along the front past
+  // the south corner, where it comes out of the bank cut for the patio. The walk
+  // keeps the deck's level until that lawn reaches it, then climbs as a ramp just
+  // clear of the lawn at its highest across the walk, every station 0.75 m, to its
+  // end. Where the lawn rises faster than 1 in 6, the ramp starts sooner.
+  const lawnAcross=s=>{
+    let top=-Infinity;
+    for(let d=landingBack-.1;d<=walkFront+.1;d+=.1)top=Math.max(top,grade(s,d));
+    return top;
+  };
+  const count=Math.ceil((deckSouth-stairSouth)/.75),stations=[];
+  for(let k=0;k<=count;k++){
+    const s=stairSouth+(deckSouth-stairSouth)*k/count;
+    let lawn=-Infinity;
+    for(let o=-.4;o<=.4;o+=.1)lawn=Math.max(lawn,lawnAcross(s+o));
+    stations.push({s,top:Math.max(floor,lawn+.03,stations.at(-1)?.top??floor)});
+  }
+  for(let k=count-1;k>0;k--)stations[k].top=Math.max(stations[k].top,stations[k+1].top-(stations[k+1].s-stations[k].s)/6);
+  // One level run to the last station at the deck's level.
+  const level=stations.findLastIndex(row=>row.top===floor);
+  const ramp=[stations[0],...stations.slice(Math.max(1,level))];
+  const walkTop=s=>{
+    const j=Math.max(1,ramp.findIndex(row=>s<=row.s));
+    const a=ramp[j-1],b=ramp[j]??a,u=b.s>a.s?Math.min(1,Math.max(0,(s-a.s)/(b.s-a.s))):0;
+    return a.top+(b.top-a.top)*u;
+  };
   const railTop=d=>floor+.84-(floor-toe)*(Math.max(deckFront,d)-deckFront)/(foot-deckFront);
 
   // Lines of equal row run straight from column to column, so the cell is
@@ -125,7 +152,7 @@ export function createSlaterEntry(ground){
   function height(x,z){
     if(!nearby(x,z))return null;
     const [s,d]=local(x,z);
-    if(onDeck(s,d))return floor;
+    if(onDeck(s,d))return s>stairSouth?walkTop(s):floor;
     if(onStairs(s,d))return treads[Math.min(treads.length-1,Math.floor((d-deckFront)/treadDepth))].top;
     if(!onPatio(s,d))return null;
     return patioHeight(s,d);
@@ -136,7 +163,7 @@ export function createSlaterEntry(ground){
     // The columns stood in the walk with nothing to stop a walker or a bicycle passing through them.
     return railAt(s,d)&&feet<railTop(d)||columnAt(s,d)&&feet<floor+5;
   }
-  return {floor,toe,treads,patio,patioTop,patioPlane,railTop,height,barrier};
+  return {floor,toe,treads,patio,patioTop,patioPlane,ramp,walkTop,railTop,height,barrier};
 }
 
 // The lakeside walk runs along the bank below Slater's front, where the survey
