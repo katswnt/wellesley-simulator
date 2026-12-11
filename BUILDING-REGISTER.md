@@ -32,7 +32,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Houghton Memorial Chapel](#houghton-chapel) | 1 / 3 | 9.6 / 8.06 | 0 | 2.08 | 2 | yes: 3 folders, 5 Street View links | — |
 | [Lake House](#lake-house) | 3½ / 4 | 10.5 / 8.96 | 0 | 4.08 | 0 | yes: 1 folder | — |
 | [Lakeside · mapped structure 35](#structure-35) | — / 1 | 5.6 / 4.07 | 0 | 0.22 | 1 | no | — |
-| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 6 Street View links | — |
+| [Jewett Arts Center](#jewett-arts-center) | — / 3 | 9.5 / 8.06 | 0 | 5.45 | 2 | yes: 1 folder, 7 Street View links | — |
 | [Horton House](#horton-house) | — / 3 | 8.9 / 7.58 | 0 | 1.38 | 0 | yes: 2 Street View links | — |
 | [Casa Cervantes](#casa-cervantes) | — / 2 | 7.5 / 6.2 | 0 | 1.11 | 0 | yes: 1 folder | — |
 | [Shafer Hall](#shafer-hall) | 4 / 6 | 13 / 11.7 | 0 | 4 | 6 | yes: 3 folders, 4 Street View links | — |
@@ -476,7 +476,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 - **Assumed.**
   - Riser counts and material colours of the covered stair flights. The gallery canopy hides the stair from the survey. Source: 2021 LiDAR landings; Rudolph’s drawings; College photographs. Code: `dist/campus-stairs.js`. [Stated](DATA-SOURCES.md#outdoor-stairs-and-approaches).
   - Span and soffit of the bridge between the two wings. Fitted to the two modelled facing walls. Source: Rudolph’s drawings; photographs. Code: `dist/jewett-arts.js`.
-- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [Drive panorama, July 2017](https://www.google.com/maps/@42.293899,-71.307037,3a,80y,60h,85t) · [Drive panorama, heading 72](https://www.google.com/maps/@42.293899,-71.307037,3a,30y,72h,93t) · [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t) · [Davis court panorama](https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t) · [north-west drive panorama](https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t) · [drive under the link](https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t).
+- **References.** Local: `_floorplans/jewett-arts-center` (notes only); no comparison sheet; 5 source links in the register. Street View: [Drive panorama, July 2017](https://www.google.com/maps/@42.293899,-71.307037,3a,80y,60h,85t) · [Drive panorama, heading 72](https://www.google.com/maps/@42.293899,-71.307037,3a,30y,72h,93t) · [East lawn panorama](https://www.google.com/maps/@42.2935471,-71.3061622,3a,80y,289h,96t) · [Davis court panorama](https://www.google.com/maps/@42.2935415,-71.3072051,3a,90y,108h,98t) · [north-west drive panorama](https://www.google.com/maps/@42.293899,-71.307037,3a,100y,115h,98t) · [drive under the link](https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t) · [Davis plaza panorama](https://www.google.com/maps/@42.2936017,-71.3070099,3a,75y,15h,90t).
 
 ## Keohane Sports Center
 
