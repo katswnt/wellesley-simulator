@@ -113,18 +113,20 @@ function drawnWang(){
 
 test('a walker steps under the Wang overhang and stops at the drawn ground-storey wall',()=>{
   const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z)),cast=drawnWang();
-  // Square at the wall from 3 m outside the roof outline, in 5 cm steps.
-  const walk=(e,t)=>{
+  // Square at the wall from 3 m outside the roof outline (or from nearer, inside the south-east patio's
+  // cheek, dist/yard-walls.js), in 5 cm steps; stopped is measured from 3 m out either way.
+  const walk=(e,t,from=3)=>{
     let s=0;
-    for(;s<9;s+=.05){const [x,z]=e.at(t,3-s-.05);if(!rules.canTraverse(x,z,rules.hAt(x,z)))break;}
+    for(;s<9;s+=.05){const [x,z]=e.at(t,from-s-.05);if(!rules.canTraverse(x,z,rules.hAt(x,z)))break;}
     const [x,z]=e.at(t,3);
     // Waist height where the walker stops: the surveyed ground climbs under the overhang.
-    return {stopped:s,wall:cast(x,rules.hAt(...e.at(t,3-s))+1.2,z,-e.nx,-e.nz,12)};
+    return {stopped:3-from+s,wall:cast(x,rules.hAt(...e.at(t,from-s))+1.2,z,-e.nx,-e.nz,12)};
   };
   for(const [i,part] of [[0,.8],[1,.62],[2,.4],[3,.5],[4,.5],[5,.5],[6,.6],[8,.6],[9,.6],[10,.5],[11,.5],[12,.5],[13,.32],[14,.5],[17,.7],[18,.5],[19,.5],[20,.5],[21,.8],[22,.6],[23,.7],[24,.5]]){
     // Under the north-west box the walker goes on past the outline's setback to the inner wall.
     const inset=i===24?wangOpenDepth:wangSetback(i);
-    const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part);
+    // Edge 9's walk lies behind the patio's cheek: the walker starts on it, 0.1 m out from the outline.
+    const e=wangEdge(i),{stopped,wall}=walk(e,e.l*part,i===9?.1:3);
     assert.ok(Math.abs(wall-3-inset)<.03,`edge ${i} is drawn ${wall-3} m inside the outline`);
     assert.ok(wall-stopped>.25&&wall-stopped<.45,`edge ${i}: stopped ${wall-stopped} m short of the drawn wall`);
   }
