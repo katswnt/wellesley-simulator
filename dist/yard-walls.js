@@ -38,6 +38,13 @@
 // along the backs of the planted beds either side of the flight. The survey has the steps:
 // 0.8-1.3 m at x 195 and at x 216-219, smoothed into ramps. Their low side is the
 // forecourt's plane, and the beds' slope where they run along the beds.
+// Founders Hall's south face east of the green-door flight (Green Hall footprint 49, edge 50):
+// the 2021 class-2 returns hold a strip flat at 39.1 m from the wall out about 2 m, from the
+// flight's east side to the oriel bays' east end, and grass from 2.5 m out, falling east from
+// 42.0 m at the flight to the lower lawn; nothing returns between the two, so the strip's outer
+// edge is a wall. The July 2017 panorama from the lower lawn (42.2924474,-71.3052435, heading
+// 330) shows it: a stone retaining wall along the bank, its top falling with the grass, and steps
+// at the strip's east end down to the lawn's path. The strip's west end is the flight's cheek.
 import {contains,jewettPoint} from './campus-passages.js';
 import {geo} from './map-data.js';
 import {sampleGrid} from './swimming.js';
@@ -112,7 +119,32 @@ export function alumnaeTerraceGrass(batch,color='#7d8a55'){
     const s1=Math.min(to,s0+1);
     batch.quad(v(alumnaeAt(s0,stone)),v(alumnaeAt(s0,out)),v(alumnaeAt(s1,out)),v(alumnaeAt(s1,stone)),color);
   }
+  // Founders' bank, from the back of the strip's wall out to where the grid holds the grass.
+  const {wallOut,thick,east,bankWest,bankOut}=foundersStrip,back=wallOut+thick,f=(s,o)=>{const [x,z]=foundersSouthAt(s,o);return [x,foundersBankLevel(s)+.012,z];};
+  for(let s0=bankWest;s0<east-1e-6;s0+=1){
+    const s1=Math.min(east,s0+1);
+    batch.quad(f(s0,bankOut),f(s0,back),f(s1,back),f(s1,bankOut),color);
+  }
 }
+// Founders' strip, measured along the face from its west corner (s) and out from it (o).
+const foundersFace={from:[1.3,74.2],to:[18.1,78.6]};
+const [foundersUx,foundersUz]=(([[ax,az],[bx,bz]])=>{const l=Math.hypot(bx-ax,bz-az);return [(bx-ax)/l,(bz-az)/l];})([foundersFace.from,foundersFace.to]);
+export const foundersSouthAt=(s,o)=>[1.3+foundersUx*s-foundersUz*o,74.2+foundersUz*s+foundersUx*o];
+export const foundersSouthLocal=(x,z)=>[(x-1.3)*foundersUx+(z-74.2)*foundersUz,-(x-1.3)*foundersUz+(z-74.2)*foundersUx];
+// Level at 39.1 m to 12 m along, then down 0.33 m a metre to the lawn's 38.3 m by 14.4 m.
+export const foundersStripLevel=(x,z)=>39.1-.33*Math.min(2.4,Math.max(0,foundersSouthLocal(x,z)[0]-12));
+// The bank behind the wall, as the returns 2.5-7.5 m out read it in 2 m bins along the face: 42.0 m
+// at 5 m along, 41.4 at 7, 40.6 at 9, 39.7 at 11 and 38.9 at 13, a fall of 0.385 m a metre. It is
+// set 0.15 m over that fit, so the survey's own nodes behind the wall lie within 0.16 m of it.
+export const foundersBankLevel=s=>Math.min(42.15,42.15-.385*(s-5));
+// The bank reaches west to the flight's east side (bankWest), past the wall's west end.
+export const foundersStrip={wallOut:2.1,thick:.45,west:3.75,east:14.4,bankWest:3.4,bankOut:5,cheekTop:43.85};
+const foundersShader=`39.1-.33*min(2.4,max(0.,(p.x-1.3)*${foundersUx.toFixed(5)}+(p.y-74.2)*${foundersUz.toFixed(5)}-12.))`;
+const onFoundersBank=(x,z)=>{
+  if(x<2||x>20||z<74||z>86)return false;
+  const [s,o]=foundersSouthLocal(x,z),{wallOut,thick,east,bankWest,bankOut}=foundersStrip;
+  return s>=bankWest&&s<=east&&o>wallOut+thick&&o<=bankOut;
+};
 const sites=[
   {name:'davis',level:davisLevel,shader:shaderLevel.davis,yard:davisNorthYard,
     line:[[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],[-114.6,-83.0],jewett(-3.8,-80.9),jewett(-1.9,-80.9)],
@@ -141,7 +173,15 @@ const sites=[
   // the east bed, then the low wall west along the bed's back to the flight's east side.
   {name:'stoneDavisEast',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
     line:[[219.0,202.0],[217.0,204.6],stoneDavisEntryPoint(11.46,8),stoneDavisEntryPoint(10.5,3),stoneDavisEntryPoint(3.62,3)],
-    tops:[42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[]}
+    tops:[42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[]},
+  // Founders' strip: the bank's wall from the steps at the east end west to the flight, its top
+  // 0.15 m over the grass to 7 m along, then rising to the flight's cheek, which runs back into
+  // the face just under the landing. (A run shorter than the cut's 3 m reach would fold its band.)
+  {name:'foundersSouth',level:foundersStripLevel,shader:foundersShader,yard:null,
+    line:[foundersSouthAt(foundersStrip.east,foundersStrip.wallOut),foundersSouthAt(7,foundersStrip.wallOut),
+      foundersSouthAt(foundersStrip.west,foundersStrip.wallOut),foundersSouthAt(foundersStrip.west,-1.5)],
+    tops:[foundersBankLevel(foundersStrip.east)+.15,foundersBankLevel(7)+.15,foundersStrip.cheekTop,foundersStrip.cheekTop],
+    kind:'stone',thick:foundersStrip.thick,rail:0,extra:[],bed:'#9a958a'}
 ].map(site=>site.tops?{...site,runs:[{from:0,rise:site.line.map((q,i)=>site.tops[i]-site.level(...q))}]}:site);
 // How far in front of a wall the survey's ramp can reach: a grid triangle with a
 // corner behind the wall spans at most 2.83 m.
@@ -226,6 +266,16 @@ export function gradeYardWalls(grid){
     if(part==='bed')heights[i]=stoneDavisBedLevel(x,z);
     else if(part||contains(stoneDavisForecourtLot,x,z))heights[i]=Math.min(heights[i],stoneDavisForecourtLevel(x,z));
   });
+  // Founders' strip is cut down to its level. The bank behind its wall stands at the grass the
+  // returns read out to 5 m, and no higher out to 8 m, so that every grid triangle under the drawn
+  // bank lies under it: the ramp across the wall dips beneath it, and none stands through it.
+  forEachNode(grid,[1,72,24,90],(x,z,i)=>{
+    const [s,o]=foundersSouthLocal(x,z),{wallOut,west,east,bankWest,bankOut}=foundersStrip;
+    if(s<bankWest||s>east+2.2||o< -1.5||o>bankOut+3)return;
+    if(o<=wallOut){if(s>=west&&s<=east+.2)heights[i]=Math.min(heights[i],foundersStripLevel(x,z));}
+    else if(o<=bankOut&&s<=east+.2)heights[i]=foundersBankLevel(s);
+    else if(s>=2.2)heights[i]=Math.min(heights[i],foundersBankLevel(s));
+  });
   forEachNode(grid,[-137,-238,-129,-231.5],(x,z,i)=>{
     heights[i]=Math.min(heights[i],shaferBedTop+.25*Math.max(0,x+134)+.2*Math.max(0,-237.5-z));
   });
@@ -245,6 +295,7 @@ export function yardWallHeight(x,z){
     if(v>=north&&v<south-e&&u>west+e&&u<=jewettDock.west+e)return stepTop(u);
   }
   if(onAlumnaeTerrace(x,z))return alumnaeTerraceTop;
+  if(onFoundersBank(x,z))return foundersBankLevel(foundersSouthLocal(x,z)[0]);
   if(inPlanter(x,z))return planterGround(x,z)+jewettPassagePlanter.mulch;
   // Strictly inside, so the court's paving along the platform stays on the court.
   if(onShaferDock(x,z,.02))return z<shaferDock.south?shaferDock.top:shaferStepTop(z);

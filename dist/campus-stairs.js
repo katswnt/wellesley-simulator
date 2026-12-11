@@ -97,11 +97,13 @@ campusStairs.push(foundersTerraceStair);
 export const foundersTerraceTurn=flight('Founders Terrace upper turn',-1.55,84,1,0,2.35,[
   [-.25,42.29,0],[1.8,42.29,0]
 ],{cut:true,surface:'#aaa9a1'});
-const doorRun=Math.hypot(3.5,8.5);
+// The landing runs on 0.85 m past the flight's old end to Founders' south face, on the class-6
+// line (footprint 49, edge 50), so its eastern corner meets the wall and no gap opens under the door.
+const doorRun=Math.hypot(3.5,8.5),doorLanding=.85;
 export const foundersTerraceDoorStair=flight('Founders Terrace green door',0,84,3.5,-8.5,2.1,[
-  [-.3,42.29,0],[doorRun-1.1,43.95,9],[doorRun,43.95,0]
+  [-.3,42.29,0],[doorRun-1.1,43.95,9],[doorRun+doorLanding,43.95,0]
 ],{cut:true,surface:'#aaa8a0'});
-export const foundersTerraceEntrance={door:[3.5,75.0],arrival:[3.5,75.55],floor:43.95};
+export const foundersTerraceEntrance={door:[3.5,74.8],arrival:[3.5,75.35],floor:43.95};
 campusStairs.push(foundersTerraceTurn,foundersTerraceDoorStair);
 // Bluestone bands follow the south facade and its west lawn, preserving the
 // uphill grade visible in the 1998 plan and the class-2 terrace returns.

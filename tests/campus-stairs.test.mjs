@@ -69,7 +69,7 @@ test('Founders Terrace main flight follows the 2021 ground profile and reaches t
   // patch there, and within a few centimetres of the 2 m survey.
   assert.ok(Math.abs(ground(...at(p,-4.99))-surface(...at(p,-4.99)))<.04);
   assert.ok(Math.abs(raw(...at(p,-4.99))-surface(...at(p,-4.99)))<.08);
-  assert.deepEqual(foundersTerraceEntrance.door,[3.5,75]);
+  assert.deepEqual(foundersTerraceEntrance.door,[3.5,74.8]);
   assert.ok(surface(...foundersTerraceEntrance.arrival)>43.8);
   assert.ok(contains(foundersTerraceStairPlan,...at(p,8)));
   const batch=new Batch(),drawn=createPavementSurface();addCampusStairs(batch,ground);

@@ -464,12 +464,13 @@ export function buildTerrain(scene,geo) {
   hayLawn.side=T.DoubleSide;
   hayLawn.onBeforeCompile=shader=>shadeLawn(shader,'');
   addHayAmphitheater(scene,groundHeight,hayLawn);
-  // Alumnae's west terrace is level to the back of its wall, over the grid's ramp: its grass
-  // takes the lawn's own shading (dist/yard-walls.js).
+  // Alumnae's west terrace is level to the back of its wall, over the grid's ramp, and Founders'
+  // south bank stands at its grass behind the strip's wall: their grass takes the lawn's own
+  // shading (dist/yard-walls.js).
   const terraceGrass=new Batch();
   alumnaeTerraceGrass(terraceGrass);
   const terraceMesh=terraceGrass.mesh(scene);
-  if(terraceMesh){terraceMesh.material.dispose();terraceMesh.material=hayLawn;terraceMesh.name='Alumnae west terrace grass';terraceMesh.receiveShadow=true;}
+  if(terraceMesh){terraceMesh.material.dispose();terraceMesh.material=hayLawn;terraceMesh.name='Retaining wall terrace grass';terraceMesh.receiveShadow=true;}
   // The retaining walls at the Davis/Jewett yard and Shafer's east court, in one mesh: split,
   // both halves stay in the frustum from the bench views and cost a draw call each.
   const yardWalls=new Batch();

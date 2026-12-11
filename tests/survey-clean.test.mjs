@@ -57,17 +57,16 @@ test('the East dorms are flat roofs joined by walls, not by slanted roof faces',
 });
 
 test('the wall at the south-east corner of Founders stands at its eave, not at the level of the taller block beside it',()=>{
-  // Levelling carried the 58.9 m of the block at the west end of edge 50 along to the corner at (17.5, 80.1),
-  // where the returns read 46.1 to 55.1 m and the roof behind lies near 53 m: a brick peak 5 m above its eave.
-  const s=geo.buildings[49].roofSurvey,was=raw.get(49).v,ring=s.edges[0];
-  const tops=ring.filter(id=>Math.hypot(s.v[3*id]/10-13.5,s.v[3*id+2]/10-78.6)<6.2);
-  assert.equal(tops.length,5);
-  for(const id of tops){
-    assert.ok(was[3*id+1]<=551,'the survey never read these samples above 55.1 m');
-    assert.ok(s.v[3*id+1]>=535&&s.v[3*id+1]<=538,`wall top at ${s.v[3*id]/10}, ${s.v[3*id+2]/10}: ${s.v[3*id+1]/10} m`);
-  }
-  // The taller block west of them keeps its own level.
-  const west=ring.filter(id=>Math.hypot(s.v[3*id]/10-4,s.v[3*id+2]/10-75.2)<3);
-  assert.equal(west.length,4);
-  for(const id of west)assert.ok(s.v[3*id+1]===589||s.v[3*id+1]===591);
+  // Levelling carried the 58.9 m of the block at the west end of edge 50 along to the corner, a brick peak over
+  // a lower block. The 2021 class-6 returns along the face put the green door's gable at 54.4 to 58.9 m and the
+  // lower block's eave, east of it, at 47.3 m; those ring samples are set, and the rest of the ring is untouched.
+  const s=geo.buildings[49].roofSurvey,ring=s.edges[0];
+  const at=(x,z)=>ring.filter(id=>Math.hypot(s.v[3*id]/10-x,s.v[3*id+2]/10-z)<.15);
+  const heights=points=>points.map(p=>{const ids=at(...p);assert.equal(ids.length,1,`one ring sample at ${p}`);return s.v[3*ids[0]+1]/10;});
+  assert.deepEqual(heights([[3.4,74.8],[6.1,75.5],[7.6,75.8],[10.3,76.6]]),[56.7,58.9,57.4,54.4]);
+  assert.deepEqual(heights([[10.6,76.6],[12.5,77.1],[15.3,77.9]]),[47.3,47.3,47.3]);
+  // The corner stands at the east end's eave.
+  assert.deepEqual(heights([[18.1,78.6]]),[51.8]);
+  // The taller block west of the gable keeps its own level.
+  assert.ok(heights([[1.3,74.2]])[0]>=58.9);
 });
