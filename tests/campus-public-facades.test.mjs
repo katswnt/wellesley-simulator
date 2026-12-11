@@ -26,6 +26,7 @@ import {physicalPlantFootprint,plantYardParts,plantEast,plantBlockWindows} from 
 import {parkingAt} from '../dist/parking.js';
 import {campusCollision} from '../dist/world.js';
 import {garageEntryPoint,garageEntryPocket,garageEntryBarrier} from '../dist/davis-garage-entry.js';
+import {garageStair,garageStairPoint,garageStairDoor} from '../dist/davis-garage-stair.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 test('Davis garage admits an approach into its two entry bays without opening a cross-building route',()=>{
@@ -377,6 +378,23 @@ test('the Physical Plant ends east at its surveyed wall, over a low roof below t
   }
   assert.equal(panes.length,2*plantBlockWindows.count);
   for(const [s,y] of panes)assert.ok(s>plantEast.block[0]&&s<plantEast.block[1]&&y<model.blockTop-plantBlockWindows.head);
+});
+test('the Davis garage stair tower stands in its surveyed two parts, with its door in the bay the path reaches',()=>{
+  const {from,to,depth,roof,bay}=garageStair,walk=campusCollision(ground),free=(t,d)=>{const p=garageStairPoint(t,d);return walk.canTraverse(...p,walk.hAt(...p));};
+  // The box stands out 4.8 m; the bay south of it only 0.4 m, so the lawn in front of the bay is open up to its door.
+  assert.equal(free((from+to)/2,depth/2),false);
+  assert.equal(free((bay.from+from)/2,bay.depth+3),true);
+  assert.equal(free((bay.from+from)/2,depth-1),true,'the lawn beside the box, in front of the bay, is open');
+  assert.ok(to-from>3.5&&to-from<4.5&&from-bay.from>1.5,'a 4 m box and a 2 m bay');
+  const garage=geo.buildings[38],trim=new Batch(),bricks=new Batch(),roofs=new Batch();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},new THREE.Scene())(garage);
+  const frame=trim.tint('#77736b'),[dx,dz]=garageStairDoor,[wx,wz]=garageStairPoint((from+to)/2,depth);let door=0,top=-Infinity;
+  for(let i=0;i<trim.pos.length;i+=3){
+    if(trim.pos[i+1]>top&&Math.hypot(trim.pos[i]-wx,trim.pos[i+2]-wz)<2.2)top=trim.pos[i+1];
+    if(i%9===0&&trim.col[i]===frame.r&&trim.col[i+1]===frame.g&&trim.col[i+2]===frame.b&&Math.hypot(trim.pos[i]-dx,trim.pos[i+2]-dz)<1)door++;
+  }
+  assert.ok(door>=2,'the door frame is drawn on the bay');
+  assert.equal(+top.toFixed(2),roof,'the tower tops out at its surveyed roof');
 });
 test('the lakeside Schneider walks lead to the rendered glass door through clear planting',()=>{
   const building=geo.buildings[64],ground=(x,z)=>sampleGrid(geo.dem,x,z);
