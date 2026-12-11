@@ -19,12 +19,14 @@ const portal=entrancePortals.find(p=>p.building.id==='slater-international-cente
 test('Slater’s four risers join the drawn patio and deck to the door sill',()=>{
   const parts=Object.fromEntries(['bricks','trim','roofs'].map(key=>[key,new Batch()]));
   assert.ok(createCampusHouseExteriors(geo,ground,parts)(geo.buildings[63]));
-  const mesh=parts.trim.mesh(new T.Scene());mesh.updateMatrixWorld(true);
-  const stations=[.55,1.55,...porch.treads.map(tread=>(tread.front+tread.back)/2),3.36,4.3,5.3,6.6,8.69,9.51];
+  // The deck and steps are trim; the patio is laid with the brick texture.
+  const meshes=['trim','bricks'].map(key=>parts[key].mesh(new T.Scene()));
+  for(const mesh of meshes)mesh.updateMatrixWorld(true);
+  const stations=[.55,1.55,...porch.treads.map(tread=>(tread.front+tread.back)/2),3.36,4.3,5.3,6.6,8.2,8.95];
   // The steps lie mostly north of the door: they end 0.83 m south of its middle.
   for(const offset of [-1,0,.7])for(const d of stations){
     const [x,z]=slaterPoint(s+offset,d),y=walk.hAt(x,z);
-    const hits=new T.Raycaster(new T.Vector3(x,y+.3,z),new T.Vector3(0,-1,0)).intersectObject(mesh);
+    const hits=new T.Raycaster(new T.Vector3(x,y+.3,z),new T.Vector3(0,-1,0)).intersectObjects(meshes);
     assert.ok(hits.length&&Math.abs(hits[0].point.y-y)<.002,`footing and mesh differ at ${offset}, ${d}`);
   }
   const descending=[porch.floor,...porch.treads.map(tread=>tread.top),porch.toe];

@@ -11,6 +11,7 @@ import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js
 import * as T from './vendor/three.module.min.js';
 import { Batch,triangles } from './landscape-kit.js';
 import {gradeBanks} from './graded-banks.js';
+import {gradeSlaterForecourt} from './slater-entry-site.js';
 import {gradeYardWalls,yardWallBounds,yardWallTerrainCut,addYardWalls,alumnaeTerraceGrass} from './yard-walls.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
 import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
@@ -415,6 +416,7 @@ export function buildTerrain(scene,geo) {
   gradeQuadForecourts(grid);
   gradeYardWalls(grid);
   gradeBanks(grid);
+  gradeSlaterForecourt(grid,groundHeight);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the

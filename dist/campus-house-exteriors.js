@@ -96,14 +96,14 @@ function approach(f,x,halfWidth,near,far,tone){
       [x+halfWidth,f.ground(x+halfWidth,end)+.105,end],[x-halfWidth,f.ground(x-halfWidth,end)+.105,end]],tone);
   }
 }
-function slater(f,i,y,top,entry){
+function slater(f,i,y,top,entry,bricks){
   const front=i===0;
   if(Math.abs(top[0]-top[1])<.5)f.box(0,f.len,Math.min(...top)-.22,Math.min(...top)-.09,-.03,.13,cream);
   if(!front){
     const n=Math.floor(f.len/3.9);for(let j=0;j<n;j++)sash(f,(j+.5)*f.len/n,y+1.03,1.12,2.57,.08,cream,3,5);return;
   }
-  const {center:x,deckNorth,stairSouth,deckSouth,deckFront,walkFront,foot,pathHalfWidth,landingBack,board,doorDepth}=slaterEntry;
-  const {floor,treads,approach:walk,railTop}=entry,w=5.75,header=floor+5.25;
+  const {center:x,deckNorth,stairSouth,deckSouth,deckFront,walkFront,foot,landingBack,board,doorDepth}=slaterEntry;
+  const {floor,treads,railTop}=entry,w=5.75,header=floor+5.25;
   const porchWhite='#e9e7de',moulding='#d8d6cc';
   // Two Palladian windows: a tall round-headed light whose arch reaches
   // nearly to the frieze, between narrow sidelights under small entablatures.
@@ -154,11 +154,14 @@ function slater(f,i,y,top,entry){
   }
   f.box(x-.133,x+.133,lampBottom-.03,lampBottom+.018,lampDepth-.133,lampDepth+.133,metal);
   // The timber deck: white skirting boards down to the lawn under grey
-  // decking laid along the front, one board to each 0.14 m.
-  const skirt='#e2e2dc',decking=['#9c9d99','#a6a7a3'],riser='#e8e8e2';
+  // decking laid along the front, one board to each 0.14 m. A shadow line
+  // under each skirting board lets the skirt read as boards, not a plinth.
+  const skirt='#e2e2dc',seam='#c4c5bd',decking=['#939693','#a2a5a2'],riser='#e8e8e2';
   const footing=(l,r,n,m)=>Math.min(...[l,r].flatMap(s=>[n,m].map(d=>f.ground(s,d))))-.12;
   function deck(l,r,n,m){
-    f.box(l,r,footing(l,r,n,m),floor-.03,n,m,skirt);
+    const base=footing(l,r,n,m);
+    f.box(l,r,base,floor-.03,n,m,skirt);
+    for(let h=floor-.03-board;h>base;h-=board)f.box(l-.004,r+.004,h-.014,h,n,m+.004,seam);
     for(let d=n,k=0;d<m-.001;d+=board,k++){
       const e=Math.min(m,d+board);
       f.box(l,r,floor-.03,floor,d,e,decking[k%2]);
@@ -173,23 +176,32 @@ function slater(f,i,y,top,entry){
     f.box(deckNorth,stairSouth,top-.03,top,(back+front)/2,front,decking[1]);
   }
 
-  // The brick patio flattens at the bottom riser and resumes the lawn's incline.
-  const pathLeft=x-pathHalfWidth,pathRight=x+pathHalfWidth;
-  for(let j=1;j<walk.length;j++){
-    const a=walk[j-1],b=walk[j];
-    const nearLeft=[pathLeft,a.left,a.d],farLeft=[pathLeft,b.left,b.d];
-    const farRight=[pathRight,b.right,b.d],nearRight=[pathRight,a.right,a.d];
-    f.quad([nearLeft,farLeft,farRight,nearRight],'#9b6253');
-    for(const [p,q] of [[nearLeft,farLeft],[farRight,nearRight]]){
-      const bottom=([s,,d])=>[s,f.ground(s,d)-.015,d];
-      f.quad([p,bottom(p),bottom(q),q],'#7f5046');
-    }
+  // The brick patio, laid in courses along the front, falls gently from the
+  // bottom riser to the lakeside walk. Its sides stand a few centimetres
+  // over the graded lawn, rising to the walk's own height where they meet it.
+  const {patio}=entry,paver='#a87262',paverEdge='#97624f';
+  const courses=([s,y,d])=>[s/2.8,d/2.8];
+  for(let i=1;i<patio.length;i++)for(let j=1;j<patio[i].length;j++){
+    const p=patio[i-1][j-1],q=patio[i][j-1],r=patio[i][j],w=patio[i-1][j];
+    bricks.tri(f.p(...p),f.p(...r),f.p(...q),paver,[p,r,q].map(courses));
+    bricks.tri(f.p(...p),f.p(...w),f.p(...r),paver,[p,w,r].map(courses));
   }
-  // The patio's near edge where no riser stands over it.
-  for(const [l,r] of [[pathLeft,deckNorth],[stairSouth,pathRight]]){
-    const near=walk[0];
-    const at=s=>near.left+(near.right-near.left)*(s-pathLeft)/(pathRight-pathLeft);
-    f.quad([[l,f.ground(l,foot)-.015,foot],[r,f.ground(r,foot)-.015,foot],[r,at(r),foot],[l,at(l),foot]],'#7f5046');
+  // Its edges are faced with the same brick, the courses level.
+  const patioSide=(m,n)=>{
+    const foot=([s,,d])=>[s,f.ground(s,d)-.015,d],face=[m,foot(m),foot(n),n];
+    bricks.quad(...face.map(q=>f.p(...q)),paverEdge,face.map(([s,y,d])=>[(s+d)/2.8,y/2.8]));
+  };
+  const columns=patio.length-1,rows=patio[0].length-1;
+  for(let j=1;j<=rows;j++){patioSide(patio[0][j-1],patio[0][j]);patioSide(patio[columns][j],patio[columns][j-1]);}
+  for(let i=1;i<=columns;i++){
+    patioSide(patio[i][rows],patio[i-1][rows]);
+    // The near edge, where no riser stands over it.
+    const [l,r]=[patio[i-1][0],patio[i][0]];
+    for(const [from,to] of [[l[0],Math.min(r[0],deckNorth)],[Math.max(l[0],stairSouth),r[0]]]){
+      if(to-from<.001)continue;
+      const at=t=>[t,l[1]+(r[1]-l[1])*(t-l[0])/(r[0]-l[0]),foot];
+      patioSide(at(from),at(to));
+    }
   }
   // Black rails: square posts and a round-topped rail, level along the deck
   // and sloping with the steps.
@@ -539,7 +551,7 @@ export function createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs}){
       f.ground=(t,d)=>{const q=f.p(t,0,d);return hAt(q[0],q[2]);};
       f.top=t=>{const pt=f.p(t,0);return eave(pt[0],pt[2],base+4);};
       const eTop=[f.top(.01),f.top(f.len-.01)];
-      if(style==='slater')slater(f,i,y,eTop,slaterFront);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop,simpsonEntry);
+      if(style==='slater')slater(f,i,y,eTop,slaterFront,bricks);else if(style==='weaver')weaver(f,i,y,eTop);else if(i>=4&&i<=12)simpson(f,i,y,eTop,simpsonEntry);
     });
     if(style==='weaver')weaverGable(trim,roof,hAt);
     return true;
