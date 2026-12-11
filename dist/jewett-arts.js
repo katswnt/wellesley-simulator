@@ -2,8 +2,9 @@ import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
 import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
-import {Batch,triangles} from './landscape-kit.js';
-import {jewettPoint as point,passageTop,passageLeft,passageRight} from './campus-passages.js';
+import {jewettDockTop} from './yard-walls.js';
+import {Batch,seatedSill,triangles} from './landscape-kit.js';
+import {jewettPoint as point,passageTop,passageLeft,passageRight,jewettRecess,jewettDockDoors,jewettRecessBed,jewettRecessBedGround} from './campus-passages.js';
 export {jewettPassage,jewettPaving} from './campus-passages.js';
 
 // Paul Rudolph's ground and third-floor drawings, checked against the built
@@ -102,6 +103,25 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     facade(batch,r,n,l,n,lo,hi,color,useBrick);facade(batch,l,n,l,s,lo,hi,color,useBrick);
     quad(batch,[[l,hi,s],[r,hi,s],[r,hi,n],[l,hi,n]],color);
   }
+  // Separate Davis–Jewett link over the east parking drive. July 2017
+  // reciprocal street views show brick sides and exposed pale steel below;
+  // the adjacent survey roof dips to roughly 52.4 m at this station. The
+  // span and soffit are estimates, fitted to the two modeled facing walls.
+  const link={u:-3.55,v:-56.9,w:6.1,d:4.0,soffit:48.95,top:52.48};
+  block(link.u,link.v,link.w,link.d,49.48,link.top,red,bricks);
+  block(link.u,link.v,link.w,link.d,49.20,49.48,precast);
+  block(link.u,link.v,link.w,link.d,49.14,49.20,shadow);
+  quad(trim,[[link.u-link.w/2,49.14,link.v-link.d/2],
+    [link.u+link.w/2,49.14,link.v-link.d/2],
+    [link.u+link.w/2,49.14,link.v+link.d/2],
+    [link.u-link.w/2,49.14,link.v+link.d/2]],shadow);
+  for(const v of [link.v-1.80,link.v+1.80])
+    block(link.u,v,link.w,.22,link.soffit,49.20,precast);
+  for(let i=0;i<12;i++)
+    block(link.u-2.8+i*.51,link.v,.07,3.45,49.04,49.14,shadow);
+  // Each side has one small dark window near the Jewett end.
+  for(const v of [link.v-2.012,link.v+2.012])
+    facade(trim,-1.85,v,-.95,v,50.48,51.68,glass);
   function lid(poly,y,color=roof,holes=[]){
     for(const face of triangles(poly,holes)){
       const vertices=face.map(([u,v])=>point(u,y,v));
@@ -120,7 +140,11 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   }
   const asBuilt=b.roofSurvey;
   const music=[[-.78,-41.42],[-.73,-81.2],[18.23,-85.92],[37.3,-81.22],[37.21,-41.87]];
-  wallRing(music,bottom,53.42,red);
+  // The west face (the ring's first edge) is drawn below with the recess
+  // under the slab; the other faces run full height.
+  for(let i=1;i<music.length;i++){
+    const a=music[i],c=music[(i+1)%music.length];facade(bricks,...a,...c,bottom,53.42,red,true);
+  }
   // The clerestory surrounds the taller closed performance volume. Classified
   // roof returns put this crown 4.6 m above the surrounding practice rooms.
   const auditorium=[[5.1,-76.6],[15.8,-80.5],[20.0,-80.5],[29.0,-76.6],
@@ -140,11 +164,114 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
       facade(trim,u-dx*.57,v-dv*.57,u+dx*.57,v+dv*.57,53.59,54.32,glass);
     }
   }
+  // On both long faces the glass is a clerestory band right under the roof
+  // slab, filling each bay between the cross columns over a plain brick panel:
+  // the east face from the east lawn (September 2012 Street View), the west face
+  // from the Davis court (July 2017).
+  // On the west face the stair tower stands over the second bay and the
+  // first bay's light stops at it and at the glazed corner bay.
+  const stairTower={v:-73.8,width:6.0,u:.75,depth:3.3};
+  const towerN=stairTower.v-stairTower.width/2,towerS=stairTower.v+stairTower.width/2;
   for(const u of [-.84,37.33])for(let k=0;k<8;k++){
+    const v=-78.37+k*bay,west=u<0;
+    const a=west&&k===0?-80.3:v-1.88,c=west&&k===0?towerN-.05:v+1.88;
+    const sill=west&&k===1?null:seatedSill(raw,51.0,52.85,point(u,51,a),point(u,51,c));
+    if(sill!==null){
+      facade(trim,u,a,u,c,sill,52.85,glass);
+      block(u,(a+c)/2,.13,.075,sill,52.9,precast);
+      block(u,(a+c)/2,.16,c-a+.06,sill-.09,sill,precast);
+    }
+    // On the west face the photographs show plain brick under the slab: the
+    // cross columns there start at the slab. The stair tower covers two.
+    const cv=v+bay/2;
+    if(west&&cv>towerN&&cv<towerS)continue;
+    column(u,cv,west?48.2:bottom,53.35);
+  }
+  // From the Davis court and the north-west drive (July 2017) the west side also
+  // has a pale floor slab under the upper storey, about 6 m over the court, with
+  // a dark ribbon of lower-level lights tucked under it. At the north corner a
+  // pale glazed bay runs from the slab to the roof slab, a little proud of the
+  // wall and wrapping the corner, then one clerestory light, and beside it a brick
+  // stair tower about 6 m across rises about 3 m over the roof in place of the
+  // second clerestory light. The ribbon stops
+  // at the Davis link, where the drive passes under.
+  const slab=48.2,ribbon='#4d5556',paleGlass='#7f9599';
+  block(-1.12,-61.3,.56,39.8,slab,slab+.26,precast);
+  quad(trim,[[-1.39,slab-.005,-81.2],[-1.39,slab-.005,-41.4],[-.85,slab-.005,-41.4],[-.85,slab-.005,-81.2]],shadow);
+  // From the drive under the Davis link (September 2012) the lower wall
+  // beside and under the link stands back under the upper storey, which
+  // rests there on two thin round pale columns. The recess spans the three
+  // bays round the link; its depth and the columns' places are estimates
+  // from the view (campus-passages.js keeps the walk in step).
+  const recess={n:jewettRecess.n,s:jewettRecess.s,u:jewettRecess.back},westU=v=>-.78+(v+41.42)*(.05/-39.78);
+  facade(bricks,westU(-41.42),-41.42,westU(recess.s),recess.s,bottom,53.42,red,true);
+  facade(bricks,westU(recess.s),recess.s,westU(recess.n),recess.n,slab,53.42,red,true);
+  facade(bricks,westU(recess.n),recess.n,-.73,-81.2,bottom,53.42,red,true);
+  facade(bricks,recess.u,recess.s,recess.u,recess.n,bottom,slab,red,true);
+  facade(bricks,westU(recess.s),recess.s,recess.u,recess.s,bottom,slab,red,true);
+  facade(bricks,recess.u,recess.n,westU(recess.n),recess.n,bottom,slab,red,true);
+  quad(trim,[[-.84,slab-.004,recess.n],[recess.u,slab-.004,recess.n],[recess.u,slab-.004,recess.s],[-.84,slab-.004,recess.s]],shadow);
+  {
+    // The passage planter's mulch runs back under the slab to the set-back wall,
+    // and a kerb returns along its north end (campus-passages.js keeps the walk).
+    const bed=jewettRecessBed,mulch='#4f3b2c',face='#aba79c',cap='#bcb8ad',from=bed.from-.05,back=recess.u;
+    const steps=8,level=v=>jewettRecessBedGround(v);
+    for(let i=0;i<steps;i++){
+      const v0=bed.n+(recess.s-bed.n)*i/steps,v1=bed.n+(recess.s-bed.n)*(i+1)/steps;
+      quad(trim,[[from,level(v0)+bed.mulch,v0],[back,level(v0)+bed.mulch,v0],[back,level(v1)+bed.mulch,v1],[from,level(v1)+bed.mulch,v1]],mulch);
+    }
+    const y=level(bed.n),n=bed.n,k=bed.n+bed.thick;
+    quad(trim,[[back,y-.2,n],[from,y-.2,n],[from,y+bed.height,n],[back,y+bed.height,n]],face);
+    quad(trim,[[from,y+bed.height,n],[from,y+bed.height,k],[back,y+bed.height,k],[back,y+bed.height,n]],cap);
+    quad(trim,[[from,y+bed.mulch,k],[back,y+bed.mulch,k],[back,y+bed.height,k],[from,y+bed.height,k]],face);
+  }
+  for(const v of jewettRecess.columns){
+    const cu=jewettRecess.columnU,r=jewettRecess.radius,[x,,z]=point(cu,0,v),foot=raw(x,z)-.1;
+    for(let i=0;i<10;i++){
+      const at=(j,y)=>{const a=Math.PI*2*j/10;return point(cu+r*Math.cos(a),y,v+r*Math.sin(a));};
+      trim.quad(at(i,foot),at(i+1,foot),at(i+1,slab),at(i,slab),i%2?offWhite:'#d0cfbf');
+    }
+  }
+  for(let k=0;k<8;k++){
     const v=-78.37+k*bay;
-    facade(trim,u,v-1.38,u,v+1.38,49.55,51.52,glass);
-    block(u,v,.13,.075,49.55,51.57,precast);
-    column(u,v+bay/2,bottom,53.35);
+    if(Math.abs(v-link.v)<link.d/2+1.88)continue;
+    const inside=v>recess.n&&v<recess.s,u=inside?recess.u-.08:-.86;
+    const sill=seatedSill(raw,47.42,slab-.04,point(u,47.42,v-1.88),point(u,47.42,v+1.88));
+    if(sill!==null)facade(trim,u,v-1.88,u,v+1.88,sill,slab-.04,ribbon);
+  }
+  {
+    // The glazed bay is about 1.9 m across and stands at the corner itself,
+    // north of the first bay's light (July 2017 drive view and the Google
+    // Earth 3D mesh, both of which put it a little past the footprint corner).
+    const front=-1.3,n=-82.3,s=-80.4,lo=slab+.26,hi=52.85;
+    const sill=seatedSill(raw,lo,hi,point(front,lo,n),point(front,lo,s));
+    if(sill!==null){
+      facade(trim,front,n,front,s,sill,hi,paleGlass);
+      // Past the brick corner the bay wraps round: glass on the north, closed
+      // behind, with a pale floor and cap.
+      const corner=-81.2,back=1.0;
+      facade(trim,back,n,front,n,sill,hi,paleGlass);facade(trim,front,s,-.84,s,sill,hi,paleGlass);
+      facade(bricks,back,corner,back,n,sill,hi,red,true);facade(bricks,-.73,corner,front,corner,sill,hi,red,true);
+      quad(trim,[[front,sill,n],[front,sill,corner],[back,sill,corner],[back,sill,n]],offWhite);
+      quad(trim,[[front,hi+.14,n],[back,hi+.14,n],[back,hi+.14,corner],[front,hi+.14,corner]],offWhite);
+      block(front-.02,n,.08,.08,sill,hi,offWhite);block(back,n,.08,.08,sill,hi,offWhite);
+      for(const m of [n,(n+s)/2,s])block(front-.02,m,.08,.08,sill,hi,offWhite);
+      block(front-.02,(n+s)/2,.08,s-n,50.62,50.7,offWhite);
+      block((front-.84)/2,(n+s)/2,.5,s-n+.08,hi,hi+.14,offWhite);
+    }
+    // The stair tower is about 6 m across, measured against the 4.57 m bays
+    // in the July 2017 drive view and in the Google Earth 3D mesh.
+    block(stairTower.u,stairTower.v,stairTower.depth,stairTower.width,slab+.26,56.3,red,bricks);
+    block(stairTower.u,stairTower.v,stairTower.depth+.12,stairTower.width+.12,56.3,56.45,precast);
+    // Under the stair tower, white double doors open at grade onto the yard
+    // by the Davis link (north-west drive view, July 2017). They stand on the
+    // loading dock the ground pass draws in yard-walls.js.
+    const foot=jewettDockTop-.03;
+    // The walking outline follows the door leaves (jewettDockDoors).
+    facade(trim,-.84,jewettDockDoors.n,-.84,jewettDockDoors.s,foot,foot+2.58,'#b9b6a9');
+    facade(trim,jewettDockDoors.face,-75.0,jewettDockDoors.face,-72.6,foot,foot+2.52,'#e6e5dd');
+    facade(trim,-.9,-73.83,-.9,-73.77,foot,foot+2.52,'#a9a79c');
+    for(const v of [-74.0,-73.6])facade(trim,-.92,v-.03,-.92,v+.03,foot+1.0,foot+1.3,'#8f8d84');
   }
   for(let k=0;k<8;k++){
     const u=1.7+k*bay;
@@ -169,8 +296,9 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
       column(u+.13,v-sgn*.53,bottom,53.12);
       facade(trim,u+.10,v+sgn*.016,r-.1,v+sgn*.016,54.22,59.72,k%3===0?'#6c8186':glass);
       for(let j=0;j<3;j++)block(u+j*bay/3,v+sgn*.09,.065,.095,54.22,59.75,mullion);
-      facade(trim,u,v-sgn*1.62,r-.07,v-sgn*1.62,46.3,49.15,'#576b71');
-      block(u+bay/2,v-sgn*1.60,.10,.09,46.3,49.17,precast);
+      const lowSill=seatedSill(raw,46.3,49.15,point(u,46.3,v-sgn*1.62),point(r-.07,46.3,v-sgn*1.62));
+      if(lowSill!==null)facade(trim,u,v-sgn*1.62,r-.07,v-sgn*1.62,lowSill,49.15,'#576b71');
+      if(lowSill!==null)block(u+bay/2,v-sgn*1.60,.10,.09,lowSill,49.17,precast);
       for(let j=0;j<3;j++)block(u+j*bay/3,v-sgn*1.53,.072,.13,49.55,52.89,mullion);
       block(u+bay/2,v-sgn*1.54,bay-.10,.15,51.95,52.04,'#92978d');
       quad(screen,[[u,53.34,brise],[r-.07,53.34,brise],[r-.07,60.0,brise],[u,60,brise]],'#ffffff',[[0,0],[1.7,0],[1.7,1.65],[0,1.65]]);

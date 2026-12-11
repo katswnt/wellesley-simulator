@@ -1,6 +1,6 @@
 # Credits and reuse
 
-Three.js r160 and its geometry utility are distributed under the [MIT license](dist/vendor/THREE-LICENSE.txt). The site is set in Baskervville and DM Sans. Both typefaces are distributed under the SIL Open Font License 1.1. [Baskervville license](dist/assets/baskervville-license.txt) · [DM Sans license](dist/assets/dm-sans-license.txt)
+Three.js r160 and its geometry utility are distributed under the [MIT license](dist/vendor/THREE-LICENSE.txt). The word list that checks visitors’ names is [obscenity](https://github.com/jo3-l/obscenity) 0.4.6 by Joseph Liu, bundled unchanged as one module in [obscenity.module.min.js](dist/vendor/obscenity.module.min.js) and distributed under the [MIT license](dist/vendor/OBSCENITY-LICENSE.md). The site is set in Baskervville and DM Sans. Both typefaces are distributed under the SIL Open Font License 1.1. [Baskervville license](dist/assets/baskervville-license.txt) · [DM Sans license](dist/assets/dm-sans-license.txt)
 
 The campus database is available in full in [map-data.js](dist/map-data.js). OpenStreetMap contributors are credited under ODbL 1.0. Survey sources, processing, uncertainties and attribution are documented in [DATA-SOURCES.md](DATA-SOURCES.md).
 
@@ -28,7 +28,7 @@ You are welcome to build on this project. What you may do depends on which part 
 | The evergreen canopy mask, [evergreen-mask.js](dist/evergreen-mask.js) | Not MIT: it is derived from other people’s data. It is a ten-metre grid of bits made from the Evergreen Forest class of MassGIS’s 2016 Land Cover/Land Use layer, which rests on NOAA Office for Coastal Management land cover. Credit MassGIS (Bureau of Geographic Information), Commonwealth of Massachusetts. [Seasons and evergreen canopy](DATA-SOURCES.md#seasons-and-evergreen-canopy) |
 | The night-sky grid, [sky-map.js](dist/sky-map.js) | Not MIT: it is derived from other people’s data. It holds the median night-sky brightness in each hundred-metre square, from a Wellesley College class survey whose public layer states no licence. No reading, position, name or note from the survey is included. The survey keeps its own terms. [Night sky](DATA-SOURCES.md#night-sky) |
 | The recorded positions of beaver-cut trees, bird houses and garden benches, [wildlife-sites.js](dist/wildlife-sites.js) | Not MIT: it is drawn from three Wellesley College field layers whose metadata states no licence for reuse. Only a position, a kind and a bench’s own name are kept; no collector’s name, note or photograph. The layers retain their own terms. [Wildlife](DATA-SOURCES.md#wildlife) |
-| Three.js and the two typefaces | Their own licences, linked at the top of this file |
+| Three.js, obscenity and the two typefaces | Their own licences, linked at the top of this file |
 
 Four things are not ours to license, or are kept back:
 

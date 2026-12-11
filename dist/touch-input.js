@@ -1,12 +1,14 @@
 // Touch controls. A fixed movement pad and a Run toggle sit at bottom left, the
 // action keys stack on the right edge, and the canvas itself takes the look drag
 // (one finger) and the zoom drag (two fingers moved up or down together).
+// keysHost, if given, is an element of the page's own that takes the action keys as
+// its first child, so the page can lay them out beside what else it shows there.
 const isFinger=e=>e.pointerType==='touch'||e.pointerType==='pen';
 // A touch can emit a native click with detail 0 after pointerup.
 const keyboardClick=e=>e.detail===0&&!e.pointerType;
 const DEAD=.14,REACH=.62,ZOOM_PER_PX=.005;
 
-export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,actions=[]}) {
+export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,actions=[],keysHost}) {
   const host=canvas.parentElement??document.body;
   const own=new AbortController(),on={signal:own.signal};
   const coarse=globalThis.window?.matchMedia?.('(any-pointer:coarse)');
@@ -20,7 +22,8 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   const runKey=make('button','touch-run','Run');
   const stack=make('div','touch-actions');
   runKey.type='button';runKey.textContent='Run';runKey.setAttribute('aria-pressed','false');
-  pad.append(knob);layer.append(pad,runKey,stack);layer.hidden=true;host.append(layer);
+  pad.append(knob);layer.append(pad,runKey);layer.hidden=stack.hidden=true;host.append(layer);
+  if(keysHost)keysHost.prepend(stack);else layer.append(stack);
 
   let seen=false,padId=null,running=false,poll=null;
   const fingers=new Map();
@@ -79,11 +82,15 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   });
   const live=keys.some(k=>typeof k.spec.label==='function'||k.spec.disabled);
   function relabel() {
-    for(const {spec,el} of keys) {
+    for(const key of keys) {
+      const {spec,el}=key;
       const text=typeof spec.label==='function'?spec.label():spec.label??spec.id;
       if(el.textContent!==text)el.textContent=text;
       const off=Boolean(spec.disabled?.());
-      if(el.disabled!==off)el.disabled=off;
+      if(el.disabled===off)continue;
+      el.disabled=off;
+      // A key that goes out of use under a finger is let go, since a disabled button may never report its release.
+      if(off&&key.pointer!==null){const id=key.pointer;key.drop();letGo(el,id);spec.cancel?.();}
     }
   }
 
@@ -117,7 +124,7 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   function sync() {
     const show=enabled()&&Boolean(seen||coarse?.matches);
     const hiding=!show&&!layer.hidden;
-    layer.hidden=!show;
+    layer.hidden=stack.hidden=!show;
     globalThis.document?.documentElement?.classList?.toggle('touch-controls',show&&keys.length>0);
     relabel();
     if(hiding)reset();
@@ -128,7 +135,7 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
     own.abort();
     if(poll!==null){clearInterval(poll);poll=null;}
     globalThis.document?.documentElement?.classList?.remove('touch-controls');
-    layer.remove();
+    layer.remove();stack.remove();
   }
   coarse?.addEventListener?.('change',sync,on);
   signal?.addEventListener?.('abort',dispose,{once:true});

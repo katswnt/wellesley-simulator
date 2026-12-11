@@ -3,8 +3,9 @@
 // https://www.som.com/projects/wellesley-college-new-building-and-science-center-renovations/
 // https://magazine.wellesley.edu/issues/spring-2022/science-made-visible
 // https://www1.wellesley.edu/sites/default/files/assets/departments/alumnae/files/global_flora_2021_.pdf#page=9
+import {scienceCourtBay,scienceCourtWall} from './science-court-bay.js';
 import * as T from './vendor/three.module.min.js';
-import { Batch, seeded, triangles } from './landscape-kit.js';
+import { Batch, seatedSill, seeded, triangles } from './landscape-kit.js';
 import { drawGlobalFlora } from './global-flora-exterior.js';
 
 const mix=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
@@ -118,7 +119,7 @@ function labFace(f,bottom,top,wall,windows,end) {
   f.rect(wall,0,L,top-.28,top+.08,'#c4c3b8',.28);
 }
 
-function zincFace(f,bottom,top,zinc,wall,windows,index) {
+function zincFace(f,bottom,top,zinc,wall,windows,index,ground) {
   const L=f.length,pavilion=index>=10&&index<=18;
   const bays=index===20?13:Math.floor(L/(pavilion?6.9:3.7));
   // Rectangles touch along their zinc courses. The glass actually sits behind
@@ -138,15 +139,19 @@ function zincFace(f,bottom,top,zinc,wall,windows,index) {
       const mid=(n+.5)*L/bays;
       const wide=pavilion?((n+level)%3===1?1.23:2.95):Math.min(2.03,L/bays-.62);
       const l=mid-wide/2,r=mid+wide/2;
-      sheet(end,l,y,y+h);end=r;
-      const cut=-.26;
-      wall.quad(f.at(l,y),f.at(l,y,cut),f.at(l,y+h,cut),f.at(l,y+h),'#686e77');
-      wall.quad(f.at(r,y),f.at(r,y+h),f.at(r,y+h,cut),f.at(r,y,cut),'#969da6');
-      wall.quad(f.at(l,y),f.at(r,y),f.at(r,y,cut),f.at(l,y,cut),'#b4bac0');
-      wall.quad(f.at(l,y+h),f.at(l,y+h,cut),f.at(r,y+h,cut),f.at(r,y+h),'#545a61');
-      f.rect(wall,l,r,y,y+h,'#41484b',cut);
-      const v=.13+(level%4)*.13,u=.04+.131*n+index*.29+.17*level;
-      f.rect(windows,l+.064,r-.064,y+.055,y+h-.055,'#ecf3fb',cut+.012,[[u,v],[u+wide/9,v],[u+wide/9,v+.40],[u,v+.40]]);
+      // The shared window rule: a light whose sill would sit in the ground
+      // is raised clear of it, or left as zinc when too little glass remains.
+      const sill=seatedSill(ground,y,y+h,f.at(l,y),f.at(r,y));
+      if(sill===null)continue;
+      sheet(end,l,y,y+h);sheet(l,r,y,sill);end=r;
+      const cut=-.26,t=y+h,v0=(sill-y)/h;
+      wall.quad(f.at(l,sill),f.at(l,sill,cut),f.at(l,t,cut),f.at(l,t),'#686e77');
+      wall.quad(f.at(r,sill),f.at(r,t),f.at(r,t,cut),f.at(r,sill,cut),'#969da6');
+      wall.quad(f.at(l,sill),f.at(r,sill),f.at(r,sill,cut),f.at(l,sill,cut),'#b4bac0');
+      wall.quad(f.at(l,t),f.at(l,t,cut),f.at(r,t,cut),f.at(r,t),'#545a61');
+      f.rect(wall,l,r,sill,t,'#41484b',cut);
+      const v=.13+(level%4)*.13+v0*.40,u=.04+.131*n+index*.29+.17*level;
+      f.rect(windows,l+.064,r-.064,sill+.055,t-.055,'#ecf3fb',cut+.012,[[u,v],[u+wide/9,v],[u+wide/9,.13+(level%4)*.13+.40],[u,.13+(level%4)*.13+.40]]);
     }
     sheet(end,L,y,y+h);
   }
@@ -176,6 +181,38 @@ function lanternFace(f,bottom,top,wall,windows,{jambs=3,wood=false,stairs=false}
     f.rect(wall,x-.045,x+.045,bottom,top,frame,.07);
   }
   for(const y of [bottom+.06,bottom+(top-bottom)*.51,top-.09])f.rect(wall,0,w,y-.041,y+.041,frame,.085);
+}
+
+function foldedCourtBay(wall,windows,roofs,height){
+  const {face,back,head}=scienceCourtBay,frame='#55574f',cap='#5c605d';
+  for(let i=0;i<2;i++){
+    const f=facade(face[i],face[i+1]),count=4;
+    const left=height(...face[i])+.07,right=height(...face[i+1])+.07;
+    const floor=t=>left+(right-left)*t/f.length;
+    const top=t=>head[i]+(head[i+1]-head[i])*t/f.length;
+    const rail=t=>47.72+(top(t)-51.26)*.19;
+    function strip(batch,l,r,bottom,upper,n,color,uv){
+      batch.quad(f.at(l,bottom(l),n),f.at(r,bottom(r),n),
+        f.at(r,upper(r),n),f.at(l,upper(l),n),color,uv);
+    }
+    strip(wall,0,f.length,t=>floor(t)-.24,t=>floor(t)+.08,0,'#73746c');
+    for(let j=0;j<count;j++){
+      const l=j*f.length/count,r=(j+1)*f.length/count,u=.08+j*.114+i*.32;
+      strip(windows,l,r,floor,top,-.024,'#e5d5b9',[[u,20.05],[u+.114,20.05],[u+.114,20.98],[u,20.98]]);
+    }
+    for(let j=0;j<=count;j++){
+      const t=j*f.length/count,l=Math.max(0,t-.044),r=Math.min(f.length,t+.044);
+      strip(wall,l,r,floor,top,.032,frame);
+      if(j>0&&j<count)strip(wall,l+.018,r+.062,floor,top,-.055,'#9d805a');
+    }
+    strip(wall,0,f.length,t=>floor(t)+.015,t=>floor(t)+.085,.048,frame);
+    strip(wall,0,f.length,t=>rail(t)-.034,t=>rail(t)+.034,.043,frame);
+    strip(wall,0,f.length,t=>top(t)-.105,top,.04,frame);
+    roofs.quad(up(back[i],51.30),up(back[i+1],51.30),f.at(f.length,head[i+1]),f.at(0,head[i]),cap);
+  }
+  // The two draws meet at one visible, dark corner mullion.
+  const point=face[1];
+  beam(wall,up(point,height(...point)+.035),up(point,head[1]+.01),.10,frame);
 }
 
 function timberDoor(f,grade,top,depth,wall,windows) {
@@ -354,8 +391,10 @@ function drawScience(scene,building,height) {
     wall.quad(end.at(start,y),end.at(stop,y),end.at(stop,y,depth),end.at(start,y,depth),col);
     frontage.rect(wall,0,frontage.length,y-.07,y+.07,'#7a838a',.08);
   }
+  // Its glazed screen stands on the higher of the two jambs' ground, so no
+  // corner of the glass is sunk into the slope.
   const eastDoor=facade([274.92,-71.8],[278.21,-68.6]);
-  timberDoor(eastDoor,height(277,-71)+.02,49.08,1.68,wall,windows);
+  timberDoor(eastDoor,Math.max(height(274.92,-71.8),height(278.21,-68.6))+.02,49.08,1.68,wall,windows);
   const footLevel=Math.min(...p.map(q=>height(...q)))-.27;
   for(let i=0;i<p.length;i++){
     const f=facade(p[i],p[(i+1)%p.length]);if(f.length<.15)continue;
@@ -364,11 +403,14 @@ function drawScience(scene,building,height) {
     if(isLab)labFace(f,footLevel,top,wall,windows,i!==0);
     else if(i===22||i===23)teachingFacade(f,footLevel,top,wall,windows);
     else if(greenhouse)researchGlass(f,footLevel,top,wall,windows);
-    else if(i===19 || i===8 || i===9)lanternFace(f,footLevel,top,wall,windows,{jambs:Math.max(2,Math.round(f.length/1.12)),wood:true});
-    else if(i!==15)zincFace(f,footLevel,top,zinc,wall,windows,i);
+    else if(i===scienceCourtWall){
+      lanternFace(f,51.27,top,wall,windows,{jambs:Math.round(f.length/1.12),wood:true});
+      foldedCourtBay(wall,windows,roofs,height);
+    }else if(i===8 || i===9)lanternFace(f,footLevel,top,wall,windows,{jambs:Math.max(2,Math.round(f.length/1.12)),wood:true});
+    else if(i!==15)zincFace(f,footLevel,top,zinc,wall,windows,i,height);
     // Timber circulation glazing at the far end of the four-storey court.
     // The north approach and the east garden have their own different doors.
-    if(i===19) {
+    if(i===scienceCourtWall) {
       // Raised cross-link over the two-storey glazed court. The single window
       // in its metal cheek and recessed upper lights are visible from the east.
       const band=(l,r,y,t)=>f.rect(zinc,l,r,y,t,'#f5f7fc',.15,[[l/6.4,y/4.2],[r/6.4,y/4.2],[r/6.4,t/4.2],[l/6.4,t/4.2]]);
@@ -376,7 +418,7 @@ function drawScience(scene,building,height) {
       band(0,w,51.34,51.96);band(0,w*.51,51.96,53.42);band(w*.76,w,51.96,53.42);band(0,w,53.42,53.98);
       f.rect(windows,w*.51,w*.76,51.96,53.42,'#b7c3c8',.09,[[.15,.1],[.34,.1],[.34,.73],[.15,.73]]);
       f.rect(wall,0,w,51.27,51.34,'#8d9090',.23);
-      for(const y of [46.05,48.8,51.16,54.04])f.rect(wall,0,w,y,y+.10,timber,.14);
+      for(const y of [51.27,54.04])f.rect(wall,0,w,y,y+.10,timber,.14);
     }
     if(i===8) {
       const v=f.at(f.length/2,0),grade=height(v[0],v[2]);
@@ -457,7 +499,9 @@ export function buildScienceHill(scene,geo,height) {
   const built=new Set();
   const flora=geo.buildings.find(b=>b.name==='Global Flora Conservatory'&&b.poly.length===44);
   const annexIds=['global-flora-camellia-pavilion','global-flora-visitor-center'];
-  for(const b of geo.buildings) {
+  // entries(), not a plain loop: the exterior checks tag every triangle with
+  // the footprint the iteration is on, so the register can own these panes.
+  for(const [,b] of geo.buildings.entries()) {
     // The profiles address the vertices of these two surveyed footprints.
     if(b.structureId==='216259_893723'&&b.poly.length===29)drawScience(scene,b,height);
     else if(b===flora)drawGlobalFlora(scene,b,height,beam,finish);

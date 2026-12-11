@@ -2,10 +2,12 @@
 // georeferenced vertices; the tilted light collectors are part of that surface.
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
-import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers} from './campus-passages.js';
+import {addDoorwayLettering} from './doorway-lettering.js';
+import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers,wangOpenCorners,wangOpenCeiling} from './campus-passages.js';
+import {wangNorthEntry,wangNorthDeck,wangNorthApronRows,wangNorthApronHeight,wangNorthCover,wangNorthDoorDistance} from './wang-north-entry.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
-const copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
+const westBrick='#87686a',copper='#985f4e',oxide='#795e56',slate='#797679',soffit='#d0cdc2',bronze='#624e43',shadow='#525756';
 const landingRoof=[[-291.2,-130.68],[-288.6,-130.81],[-287.82,-130.34],[-283.06,-123.06],[-286.52,-123.31],[-290.93,-129.57]];
 // This is the projection OVER the stairs. Its elevation is a roof-class return.
 const southwestRoofY=46.17;
@@ -96,8 +98,9 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       }
       return samples.at(-1)?.[1]??53.9;
     }
-    function panel(batch,left,right,low,high,depth,color){
-      const L=Math.min(high,top(left)),R=Math.min(high,top(right));
+    // drop keeps a panel that far under the eave, for a box standing out under the roof fold.
+    function panel(batch,left,right,low,high,depth,color,drop=0){
+      const L=Math.min(high,top(left)-drop),R=Math.min(high,top(right)-drop);
       if(Math.max(L,R)<=low||right-left<.002)return;
       batch.quad(at(left,Math.min(low,L),depth),at(right,Math.min(low,R),depth),at(right,R,depth),at(left,L,depth),color,
         [[left/3.8,Math.min(low,L)/2.3],[right/3.8,Math.min(low,R)/2.3],[right/3.8,R/2.3],[left/3.8,L/2.3]]);
@@ -136,8 +139,24 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     return {l,index,at,panel,glass,reveal,endReturn,top,samples};
   }
 
+  // Per metre pushed out, how far edge i's line runs past its corner with edge i+1
+  // before it meets the next edge's line pushed out as far (negative: stops short).
+  function mitre(i){
+    const p=wangEdge(i),q=wangEdge(i+1),cross=(a,b,c,d)=>a*d-b*c,det=cross(p.ux,p.uz,q.ux,q.uz);
+    return cross(q.nx-p.nx,q.nz-p.nz,q.ux,q.uz)/det;
+  }
+  // The west lawn (August 2020) and south-west (July 2017) panoramas show two brick
+  // boxes standing proud of one another under the folded roof: the lower box
+  // cantilevers well past the dark ground storey and the upper box overhangs it, with
+  // no blank wall between the upper box and the fold. The lower box runs to about
+  // 48.3 m and the upper box up to the fold. Edges 17 to 24 carry them as one run,
+  // mitred where the edges meet and closed at both ends: at the prow flank on edge 17
+  // and at the north-west corner, the end of edge 24.
+  const lowerOut=.45,upperOut=1.25,split=48.3;
   for(const [i,e] of edges.entries()){
     const f=facade(e,i),l=f.l;
+    const pushed=i>=17&&i<=24;
+    const startRun=d=>i===17?wangProwSide:-d*mitre(i-1),endRun=d=>i===24?l:l+d*mitre(i);
     const west=i>=17&&i<=23,valley=i>=9&&i<=16;
     // Valley eave in the architects’ west photograph. The existing survey
     // sets the heel elevations. Miter adjacent folds at the footprint corners.
@@ -160,24 +179,113 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
         trim.quad(tip(t,A-.22),tip(r,B-.22),tip(r,B),tip(t,A),bronze);
       }
     }
-    // The west dining bays step out obliquely, with a glazed short return
-    // and a sloping opaque underside. Keep them above pedestrian clearance.
-    const bayEdge=i===17||i===19||i===22;
+    // The August 2020 west lawn panorama shows a single projecting glazed box on the
+    // middle front under the fold: rectangular, glass on its front and both sides,
+    // standing a metre out of the lower box on a dark base band, with a bronze cap.
+    const bayEdge=i===22;
     function windowBand(start,end,lo,hi,depth){
       if(!bayEdge){f.glass(start,end,lo,hi,depth,true,west);return;}
-      const left=start+(end-start)*.12,right=start+(end-start)*.88;
-      f.glass(start,left,lo,hi,depth,true,true);
-      f.glass(right,end,lo,hi,depth,true,true);
-      const a=f.at(left,lo,depth),b=f.at(right,lo,1.33),c=f.at(right,lo,depth);
-      f.panel(modernWall,left,right,lo,hi,depth-1.1,interior[0]);
-      for(const [p,q] of [[a,b],[b,c]]){
-        const dx=q[0]-p[0],dz=q[2]-p[2],length=Math.hypot(dx,dz);
-        const bay=facade({a:[p[0],p[2]],ux:dx/length,uz:dz/length,l:length,samples:[[0,hi],[length,hi]]},i);
-        bay.glass(0,length,lo,hi,0,true,true,false);
+      const out=1.0,front=depth+out;
+      f.panel(modernWall,start,end,lo,hi,depth-1.1,interior[0]);
+      f.glass(start,end,lo,hi,front,true,true,false);
+      for(const t of [start,end]){
+        const p=f.at(t,lo,depth),q=f.at(t,lo,front),dx=q[0]-p[0],dz=q[2]-p[2],length=Math.hypot(dx,dz);
+        const side=facade({a:[p[0],p[2]],ux:dx/length,uz:dz/length,l:length,samples:[[0,hi+.2],[length,hi+.2]]},i);
+        side.glass(0,length,lo,hi,0,true,true,false);
+        side.panel(skin,0,length,lo-.32,lo,0,'#4a3d38');
+        side.panel(skin,0,length,hi,hi+.16,0,bronze);
       }
-      trim.tri(a,b,[c[0],lo-.44,c[2]],soffit);
-      trim.tri([a[0],hi,a[2]],[b[0],hi,b[2]],[c[0],hi,c[2]],oxide);
+      f.panel(skin,start,end,lo-.32,lo,front,'#4a3d38');
+      f.panel(skin,start,end,hi,hi+.16,front,bronze);
+      trim.quad(f.at(start,lo-.32,depth),f.at(end,lo-.32,depth),f.at(end,lo-.32,front),f.at(start,lo-.32,front),'#3f3531');
+      trim.quad(f.at(start,hi+.16,depth),f.at(end,hi+.16,depth),f.at(end,hi+.16,front),f.at(start,hi+.16,front),bronze);
     }
+    // Above the undercroft the west front is two brick boxes with separate
+    // openings, not glass bands (west lawn, August 2020; south-west, July
+    // 2017): a ribbon at the head of the lower box, one tall window and two
+    // glazed corners in the upper box, a small square light, a dark recess,
+    // and a row of punched lights over the dining room at the south end.
+    // Each opening is [from, to, spans], a column of [sill, head, kind] spans
+    // with brick between them; kind 'recess' is a dark panel set back in the
+    // brick instead of glass.
+    // An opening reaching an end of the edge runs to the end of the box, which is
+    // mitred past or short of the corner. Brick is split at the eave samples so a
+    // box held under the roof fold (drop) follows it.
+    function brickBox(from,to,lo,hi,depth,openings,drop=0){
+      const brick=(x0,x1,y0,y1)=>{
+        const cuts=[x0,...f.samples.map(s=>s[0]).filter(t=>t>x0+.01&&t<x1-.01),x1];
+        for(let k=1;k<cuts.length;k++)f.panel(skin,cuts[k-1],cuts[k],y0,y1,depth,westBrick,drop);
+      };
+      // Glass a little behind the brick, and a room 0.7 m behind the glass inside the
+      // box. Where the light reaches an end of the run each layer stops on the mitre at
+      // its own depth, so nothing passes through the neighbouring face.
+      const light=(l,r,sill,head,depth)=>{
+        const fit=d=>[l<=from+.001?startRun(d):l,r>=to-.001?endRun(d):r];
+        const glass=depth-.16,room=depth-.7;
+        f.glass(...fit(glass),sill,head,glass,true,true,false);
+        for(const y of [sill,head])f.reveal(...fit(room),y,room,glass,y===sill?'#8e7767':'#ded9ca');
+        f.panel(modernWall,...fit(room),sill,head,room,'#827969');
+      };
+      let x=from;
+      const fitted=openings.map(([l0,r0,spans])=>[l0<=0?from:Math.max(l0,from),r0>=l?to:Math.min(r0,to),spans]).filter(o=>o[1]-o[0]>.3);
+      for(const [l,r,spans] of fitted.toSorted((m,n)=>m[0]-n[0])){
+        brick(x,l,lo,hi);
+        let y=lo;
+        for(const [sill,head,kind] of spans.toSorted((m,n)=>m[0]-n[0])){
+          brick(l,r,y,sill);
+          if(kind==='recess')f.panel(skin,l,r,sill,head,depth-.55,'#5c4b45');
+          else if(kind==='bay')windowBand(l,r,sill,head,depth-.05);
+          else light(l,r,sill,head,depth);
+          y=head;
+        }
+        brick(l,r,y,hi);
+        x=r;
+      }
+      brick(x,to,lo,hi);
+    }
+    // A level ledge between two depths along the mitred run: soffits and the box top.
+    function ledge(y,back,fore,color,drop=0){
+      const at=(t,d)=>f.at(t,Math.min(y,f.top(Math.max(0,Math.min(l,t)))-drop),d);
+      // Split where the eave turns, as a fraction of the run, and step both edges of the ledge together.
+      const a=startRun(fore),b=endRun(fore);
+      const cuts=[0,...f.samples.map(([t])=>(t-a)/(b-a)).filter(u=>u>.002&&u<.998),1];
+      const along=(d,u)=>startRun(d)+(endRun(d)-startRun(d))*u;
+      for(let k=1;k<cuts.length;k++){
+        const u0=cuts[k-1],u1=cuts[k];
+        trim.quad(at(along(back,u0),back),at(along(back,u1),back),at(along(fore,u1),fore),at(along(fore,u0),fore),color);
+      }
+    }
+    // The upright end of a pushed box, from the wall behind (at station t) out to its
+    // face (at station u, the same unless the end follows a mitre).
+    function boxEnd(t,u,lo,hi,back,fore,color,glazed){
+      const p=f.at(t,0,back),q=f.at(u,0,fore),dx=q[0]-p[0],dz=q[2]-p[2],length=Math.hypot(dx,dz);
+      if(length<.05)return;
+      const h=Math.min(hi,f.top(Math.max(0,Math.min(l,t)))-.24);
+      const side=facade({a:[p[0],p[2]],ux:dx/length,uz:dz/length,l:length,samples:[[0,h],[length,h]]},i);
+      if(!glazed){side.panel(skin,0,length,lo,h,0,color);return;}
+      side.panel(skin,0,length,lo,glazed[0],0,color);
+      side.glass(0,length,glazed[0],Math.min(glazed[1],h),0,true,true,false);
+      side.panel(skin,0,length,Math.min(glazed[1],h),h,0,color);
+    }
+    const punched=(n,sill,head,w=1.0,from=i===17?wangProwSide:0)=>Array.from({length:n},(_,k)=>{const c=from+(k+.5)*(l-from)/n;return [c-w/2,c+w/2,[[sill,head]]];});
+    // From the south-west the lower box on edge 17 is a two-storey frame of tall lights,
+    // five bays wide, with a roof terrace behind a glass rail and no upper box over it.
+    // Seen from the west lawn, the fold's high point stands over the corner of edges 22
+    // and 23. North of it the left box (edges 23 and 24) has a ribbon at the head of its
+    // lower box with a slatted recess under the south end, and a glazed north-west
+    // corner. The middle front (edge 22) has the projecting glazed box, a small square
+    // light and a tall glazed corner beside the fold's high point. Edges 17 to 21 come
+    // from the south-west panorama.
+    const westMid={
+      17:Array.from({length:5},(_,k)=>{const c=wangProwSide+(k+.5)*(l-wangProwSide)/5;return [c-.8,c+.8,[[43.7,45.6],[46.1,48.0]]];}),18:punched(Math.round(l/1.7),45.2,47.6),19:punched(3,45.2,47.6),
+      20:[[.9,2.15,[[46.6,47.85]]]],21:[[0,l,[[43.3,48.0,'recess']]]],
+      22:[[1.5,9.4,[[44.6,47.9,'bay']]],[l-2.4,l-1.3,[[46.6,47.85]]]],23:[],
+      24:[[.6,.9,[[47.0,48.0]]],[.9,3.2,[[43.5,46.7,'recess'],[47.0,48.0]]],[3.2,7.0,[[47.0,48.0]]]]
+    }[i];
+    const westUpper={
+      17:[],18:[],19:[[l-1.45,l-.15,[[49.1,51.6]]]],20:[],21:[[0,l,[[49.0,56]]]],
+      22:[[l-1.6,l,[[49.0,56]]]],23:[[0,1.2,[[49.0,56]]]],24:[[0,2.4,[[49.2,52.8]]],[l-1.8,l,[[49.2,52.8]]]]
+    }[i];
     // Edge 7 is open over the ramp but for a flush shingled stub at its west end.
     const recess=i===7?-.18:-wangSetback(i);
     const floor=Math.min(ground(...e.a),ground(...ring[(i+1)%ring.length]))-.42;
@@ -221,25 +329,86 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       skin.tri(a,b,c,'#8d736e',[[0,1],[firstLow/3.8,0],[firstLow/3.8,1]]);
       if(i===17)f.endReturn(firstLow,floor,49.42,-3.85,oxide);
     }
-    if(glassLow){
+    // Where the open undercroft under the north-west box meets edge 0.
+    const openEnd=i===0?wangEdge(0).station(...wangOpenCorners[1])[0]:0;
+    if(i>=20&&i<=24){
+      // Under the boxes in the west lawn panorama: a dark brown base wall under the
+      // middle front, and under the left box the undercroft, open on its pilotis
+      // through to the north side. Its walls stand on the line the walker stops at:
+      // the wall under edge 23 runs on to the inner line, which turns north to the
+      // wall under edge 0.
+      if(i<=22)f.panel(skin,0,l,floor,42.52,recess,'#4d3b34');
+      else if(i===23)f.panel(trim,0,wangEdge(23).station(...wangOpenCorners[0])[0],floor,42.52,recess,'#2b2725');
+      else{
+        const [p,q]=wangOpenCorners;
+        trim.quad([p[0],floor,p[1]],[q[0],floor,q[1]],[q[0],42.52,q[1]],[p[0],42.52,p[1]],'#2b2725');
+        const c=wangOpenCeiling.map(([x,z])=>[x,42.5,z]);
+        trim.quad(c[0],c[1],c[2],c[3],'#3a312d');
+      }
+    }else if(i===0){
+      f.panel(skin,openEnd,to,floor,42.52,recess,oxide);
+    }else if(glassLow){
       const lo=west?40.43:40.77;
       f.panel(skin,firstLow,to,floor,lo,recess,oxideEnd?copper:oxide);
       f.glass(firstLow,to,lo,42.52,recess,false);
     }else f.panel(skin,firstLow,to,floor,42.52,recess,side?'#827d7b':oxide);
-    f.reveal(firstLow,to,42.52,recess,-.19,soffit);
-    f.panel(skin,firstLow,to,42.51,43.22,-.18,west?'#726968':copper);
-    if(glassMid)windowBand(firstLow,to,43.21,46.10,-.24);
+    if(i!==24)f.reveal(firstLow,to,42.52,recess,pushed?0:-.19,pushed&&i>=20?'#4a3d38':soffit);
+    if(pushed)ledge(42.52,0,lowerOut,i>=20?'#4a3d38':soffit);
+    // Keep the lower storey below the north bridge. The bridge recess opens
+    // through the next storey, at the junction of edges 0 and 1.
+    const midFrom=i===1?6.55:firstLow,midTo=i===0?l-.54:to;
+    const midBottom=i===0||i===1?43.18:43.21;
+    if(pushed){
+      f.panel(skin,startRun(lowerOut),endRun(lowerOut),42.51,43.22,lowerOut,'#726968');
+      brickBox(startRun(lowerOut),endRun(lowerOut),43.21,split,lowerOut,westMid);
+      if(i===17){
+        // The terrace: its deck on the lower box, a glass rail at the front, the wall
+        // behind it standing on the outline up to the fold.
+        brickBox(firstLow,l,split,80,-.04,[],.24);
+        ledge(split,-.04,lowerOut,'#a39b8f');
+        f.panel(trim,startRun(lowerOut-.08),endRun(lowerOut-.08),split,split+1.05,lowerOut-.08,'#c3cfcc');
+        f.panel(trim,startRun(lowerOut-.06),endRun(lowerOut-.06),split+1.02,split+1.08,lowerOut-.06,bronze);
+      }else{
+        ledge(split,lowerOut,upperOut,soffit);
+        f.panel(skin,startRun(upperOut),endRun(upperOut),split,split+.56,upperOut,oxide,.24);
+        brickBox(startRun(upperOut),endRun(upperOut),split+.55,80,upperOut,westUpper,.24);
+        ledge(80,.10,upperOut,bronze,.24);
+      }
+      // Close the boxes where they stop: the lower box at the prow flank, the upper box
+      // where it starts over the terrace (along the mitre), and both at the north-west
+      // end, where the upper box is a glazed corner.
+      if(i===17)boxEnd(firstLow,firstLow,42.51,split,0,lowerOut,westBrick);
+      if(i===18)boxEnd(startRun(-.04),startRun(upperOut),split,80,-.04,upperOut,westBrick);
+      if(i===24){
+        boxEnd(l,l,42.51,split,-.2,lowerOut,westBrick);
+        boxEnd(l,l,split,80,-.2,upperOut,westBrick,[49.2,52.8]);
+      }
+      for(let j=0;j+1<f.samples.length;j++){
+        const [left]=f.samples[j],[right]=f.samples[j+1],A=f.top(left),B=f.top(right);
+        trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
+      }
+      if(i!==17&&i!==24)f.endReturn(0,floor,42.53,recess,oxide);
+      if(i<23)f.endReturn(l,floor,42.53,recess,oxide);
+      continue;
+    }
+    f.panel(skin,firstLow,to,42.51,i===0||i===1?43.18:43.22,-.18,west?'#726968':copper);
+    if(west&&westMid)brickBox(midFrom,midTo,midBottom,46.10,-.19,westMid);
+    else if(glassMid)windowBand(midFrom,midTo,midBottom,46.10,-.24);
     else if(i===0||i===2||i===24){
-      f.panel(skin,firstLow,to,43.21,46.1,-.21,slate);
+      f.panel(skin,midFrom,midTo,midBottom,46.1,-.21,slate);
       if(l>8)f.glass(l*.22,l*.72,44.35,45.68,-.19,false);
-    }else f.panel(skin,firstLow,to,43.21,46.1,-.19,slate);
-    f.reveal(firstLow,to,46.1,-.24,.055,soffit);
+    }else f.panel(skin,midFrom,midTo,midBottom,46.1,-.19,slate);
+    f.reveal(midFrom,midTo,46.1,-.24,.055,soffit);
     // The fascia carries across the entrance recess.
-    f.panel(skin,i===7||i===8?0:firstLow,l,46.1,46.66,.042,oxide);
+    f.panel(skin,i===7||i===8?0:midFrom,i===0?midTo:l,46.1,46.66,.042,oxide);
     const upperGlazing=west||i===5||i===6||i===7||i===8||i===11||i===14||i===15||i===16||i===1;
-    if(upperGlazing){
+    if(west)brickBox(i===17?firstLow:0,l,46.65,49.87,-.04,westUpper);
+    else if(upperGlazing){
       if(bayEdge)windowBand(firstLow,l,46.65,49.87,-.42);
-      else f.glass(i===15||i===17?firstLow:0,l,46.65,49.87,-.42,true,true);
+      else{
+        f.glass(i===15||i===17?firstLow:i===1?midFrom:0,i===0?midTo:l,46.65,49.87,-.42,true,true);
+        if(i===1)f.glass(0,midFrom,wangNorthEntry.ceiling,49.87,-.42,true,true);
+      }
       f.reveal(0,l,49.87,-.42,.10,soffit);
     }else f.panel(skin,0,l,46.65,49.87,-.04,slate);
     f.panel(skin,0,l,49.87,50.35,.10,oxideEnd?copper:slate);
@@ -249,7 +418,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       if(upperEnd){
         f.panel(skin,left,right,50.31,80,.10,oxideEnd?'#866b66':slate);
       }else{
-        const clerestory=Math.min(53.76,Math.min(f.top(left),f.top(right))-.26);
+        const clerestory=west?50.33:Math.min(53.76,Math.min(f.top(left),f.top(right))-.26);
         if(clerestory>50.35)f.glass(left,right,50.33,clerestory,-.18,true,true);
         f.panel(skin,left,right,Math.max(50.33,clerestory),80,.09,west?'#817578':slate);
       }
@@ -258,7 +427,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
     }
     // Nothing returns across the ramp landing at the corner of edges 7 and 8.
-    if(i!==7&&i!==15){if(i!==17)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
+    if(i!==7&&i!==15){if(i!==17&&i!==0)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
   }
   function pier(x,z,low,high,radius){
     for(let j=0;j<8;j++){
@@ -266,6 +435,96 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const px=x+Math.cos(a)*radius,pz=z+Math.sin(a)*radius,qx=x+Math.cos(b)*radius,qz=z+Math.sin(b)*radius;
       trim.quad([px,low,pz],[qx,low,qz],[qx,high,qz],[px,high,pz],j%2?shadow:'#666760');
     }
+  }
+
+  // The July 2017 panorama registers the signed shingle cheek, glazed
+  // recess and asymmetrical rails of the separate north bridge.
+  {
+    const {at,sill,ceiling}=wangNorthEntry,end=wangNorthDoorDistance;
+    const point=(u,d,y)=>{const [x,z]=at(u,d);return [x,y,z];};
+    const lift=([x,y,z],h)=>[x,y+h,z];
+    const apron=wangNorthApronRows.map(row=>row.map(([x,z])=>[x,wangNorthApronHeight(x,z,ground),z]));
+    for(let i=1;i<apron.length;i++){
+      const prev=apron[i-1],next=apron[i];
+      for(let j=1;j<next.length;j++)trim.quad(prev[j-1],next[j-1],next[j],prev[j],'#979087');
+    }
+    for(let i=1;i<wangNorthDeck.length;i++){
+      const [a,b]=wangNorthDeck[i-1],[c,d]=wangNorthDeck[i];
+      trim.quad(a,c,d,b,'#979087');
+      for(const [p,q] of [[a,c],[d,b]])trim.quad(lift(p,-.30),lift(q,-.30),q,p,bronze);
+      if(i===wangNorthDeck.length-1)trim.quad(lift(a,-.30),lift(b,-.30),lift(d,-.30),lift(c,-.30),soffit);
+      const l=Math.hypot(c[0]-a[0],c[2]-a[2]);
+      const thick=p=>lift([p[0]-.28,p[1],p[2]+.08],.91);
+      if(i>1){
+        const uv=[[0,0],[l/3.8,0],[l/3.8,.91/2.3],[0,.91/2.3]];
+        approachSlate.quad(a,c,lift(c,.91),lift(a,.91),'#ffffff',uv);
+        approachSlate.quad(lift(thick(c),-.91),lift(thick(a),-.91),thick(a),thick(c),'#ffffff',uv);
+        const count=Math.ceil(l/.60);
+        for(let j=0;j<count;j++){
+          const t=j/count,r=(j+1)/count-.009/l;
+          const between=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);
+          const p=between(a,c,t),q=between(a,c,r);
+          trim.quad(lift(p,.93),lift(q,.93),lift(thick(q),.02),lift(thick(p),.02),j%3===0?'#6d7073':'#76777a');
+        }
+      }else{
+        trim.quad(a,c,lift(c,.91),lift(a,.91),'#74574f');
+        trim.quad(lift(a,.91),lift(c,.91),thick(c),thick(a),'#6d514b');
+      }
+      const rail=(p,q,h,color)=>trim.quad(lift(p,h),lift(q,h),lift(q,h+.042),lift(p,h+.042),color);
+      panes.quad(lift(b,.08),lift(d,.08),lift(d,.99),lift(b,.99),'#b9cdc0');
+      rail(b,d,.96,'#a39e93');rail(b,d,.78,'#54534d');
+      const posts=Math.ceil(l/1.15);
+      for(let j=0;j<posts;j++){
+        const t=j/posts,p=b.map((v,k)=>v+(d[k]-v)*t),q=[p[0]+.025,p[1],p[2]+.055];
+        trim.quad(p,q,lift(q,1.02),lift(p,1.02),'#6c645a');
+      }
+    }
+
+    const panel=(batch,a,b,lo,hi,color,textured=false)=>{
+      const l=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      batch.quad([a[0],lo,a[1]],[b[0],lo,b[1]],[b[0],hi,b[1]],[a[0],hi,a[1]],color,
+        textured?[[0,lo/2.3],[l/2.67,lo/2.3],[l/2.67,hi/2.3],[0,hi/2.3]]:undefined);
+    };
+    const edge=wangEdge(0),signAt=(s,d)=>edge.at(s,d);
+    const front=edge.l-.68;
+    const a=signAt(.40,.14),b=signAt(front,.14),c=at(-2.1,end);
+    panel(approachSlate,a,b,sill-2.92,ceiling,'#ffffff',true);
+    panel(approachSlate,b,c,sill-2.92,ceiling,'#ffffff',true);
+    panel(trim,a,b,ceiling-.16,ceiling,'#705e51');
+    const sign=(s,y)=>{const [x,z]=signAt(s,.156);return [x,y,z];};
+    const lettering=addDoorwayLettering(scene,[sign(front-.95,44.62),sign(1.0,44.62),sign(1.0,45.20),sign(front-.95,45.20)],
+      building.name,{font:'48px Arial, sans-serif',ink:'#f2f1e9',highlight:'#4a4341',tracking:1.4});
+    lettering.material.emissive.set('#ffffff');
+    lettering.material.emissiveMap=lettering.material.map;
+    lettering.material.emissiveIntensity=.22;
+
+    // A shallow light slot divides the pale soffit from the signed cheek.
+    const lid=(a,b,d0,d1)=>trim.quad(point(a,d0,ceiling),point(b,d0,ceiling),point(b,d1,ceiling),point(a,d1,ceiling),soffit);
+    lid(-1.68,4.45,wangNorthCover,end);
+    lid(-6.3,-2.11,wangNorthCover,end);
+    lid(-2.11,-1.68,end-1.32,end);
+
+    const glazing=(u,d0,d1)=>{
+      const a=at(u,d0),b=at(u,d1);
+      panel(panes,a,b,sill-2.85,ceiling,'#7b9691');
+      panel(modernWall,at(u+.75,d0),at(u+.75,d1),sill-2.85,ceiling,'#a09780');
+      for(const h of [sill-.30,sill+1.98,ceiling-.08])panel(trim,a,b,h,h+.07,bronze);
+      for(let d=d0;d<d1;d+=.96)panel(trim,at(u-.02,d),at(u-.02,d+.048),sill-2.85,ceiling,bronze);
+    };
+    glazing(3.8,wangNorthCover+.40,end);
+    for(const d of [wangNorthCover+.64,wangNorthCover+2.64]){
+      const [x,z]=at(2.65,d);
+      pier(x,z,ground(x,z)-.06,ceiling,.24);
+    }
+    const doorFace=(a,b,lo,hi,color,batch=trim,depth=0)=>panel(batch,at(a,end+depth),at(b,end+depth),sill+lo,sill+hi,color);
+    const H=ceiling-sill;
+    doorFace(-2.1,3.9,-2.9,0,'#624b42');
+    doorFace(-2.1,-1.03,0,H,'#69544a');doorFace(1.03,3.9,0,H,'#765b4c');
+    doorFace(-1.03,1.03,0,H,'#556865',panes);
+    doorFace(-1.03,1.03,0,H,'#474747',modernWall,.65);
+    doorFace(-1.03,1.03,-.03,.14,'#544641',trim,-.032);
+    for(const u of [-1.03,-.028,.97])doorFace(u,u+.060,0,H,'#463d37',trim,-.027);
+    for(const h of [.11,1.02,2.28,H-.07])doorFace(-1.03,1.03,h,h+.061,'#463d37',trim,-.029);
   }
 
   // Cladding turns across the two exposed folds in the central collector.

@@ -1,5 +1,8 @@
+import {chapelDellPlanting} from './chapel-dell-site.js';
+import {studyPoint,studyMid} from './child-study-entry-site.js';
 import {continuingEducationPoint} from './continuing-education-site.js';
 import {ridgewayEntry,ridgewayPoint} from './ridgeway-entry-site.js';
+import {distributionFrontPoint} from './distribution-front-site.js';
 
 // Original planting masses in local metres. The state aerial locates the
 // teaching garden islands and paths. The College's guides identify each
@@ -86,6 +89,15 @@ export const approachBeds=plantingBeds({
     ['rhododendron',-16,86.5,5.4,2.15,25],['rhododendron',-42.3,79.2,3.8,1.7,20],
     ['rhododendron',-27.5,84.6,4.9,1.6,19]
   ],
+  // Rounded masses frame the photographed steps; species are not resolved.
+  'Wellesley Community Children’s Center':[
+    ['leafyShrub',526.9,-199.2,1.1,.8,0],
+    ['leafyShrub',537.4,-199.2,1.1,.8,0]
+  ],
+  'Child Study Center':[
+    ['leafyShrub',...studyPoint(-1.5,1.7),1.1,.9,0],
+    ['leafyShrub',...studyPoint(2*studyMid+1.5,1.7),1.1,.9,0]
+  ],
   'Continuing Education':[
     ['leafyShrub',...continuingEducationPoint(.18,3.85),1.16,1.60,-28],
     ['leafyShrub',...continuingEducationPoint(4.53,3.67),1.17,1.61,-28],
@@ -117,5 +129,50 @@ export const approachBeds=plantingBeds({
   'Cedar Lodge':[
     ['leafyShrub',644.9,277.7,1.6,.9,-30],
     ['leafyShrub',645.8,284.1,1.5,.9,-30]
-  ]
+  ],
+  // The west ground photos show a low flowering border by the plaza edge.
+  'Houghton Peace Plaza':[
+    ['flowers',58.95,203.66,.64,1.12,23],
+    ['floweringShrub',60.6,205.10,1.12,1.06,19]
+  ],
+  // Owner's winter view shows loose understory on the west bank of the lake stair.
+  // Patches stay outside the stair and its lower turning landing.
+  'Tower lake bank':[
+    ['leafyShrub',-270.2,129.9,1.05,1.25,15],
+    ['leafyShrub',-271.1,132.4,1.35,1.25,-20],
+    ['leafyShrub',-270.3,135.2,1.05,1.5,12],
+    ['leafyShrub',-271.5,137.5,1.30,1.05,-25]
+  ],
+  'Founders west stair':[
+    ['westNeedles',-68.98,69.73,4.05,1.63,-52],
+    ['westNeedles',-65.01,72.15,4.15,1.74,-51],
+    ['westNeedles',-65.15,66.43,2.62,1.54,-31],
+    ['westNeedles',-62.58,69.14,2.56,1.57,-33],
+    ['rhododendron',-61.88,65.79,2.48,2.10,-41],
+    ['rhododendron',-62.27,71.09,2.65,1.66,-26]
+  ],
+  // NIOST and Town driveway photographs show low masses beside the porch
+  // and the front bay; individual plants and species are approximate.
+  'Waban House':[
+    ['leafyShrub',230.8,733.0,1.05,.8,12],
+    ['leafyShrub',231.3,739.7,1.2,1.0,-20],
+    ['leafyShrub',231.5,742.2,1.2,1.1,8],
+    ['leafyShrub',232.2,745.0,1.2,1.1,20],
+    ['leafyShrub',235.1,748.4,1.35,.85,-10],
+    ['leafyShrub',238.0,748.6,1.25,.85,8]
+  ],
+  // Near-door shrub and low wall-side strip in the College road photograph.
+  'Distribution Center': [
+    ['leafyShrub',...distributionFrontPoint(6.8,.8),1.25,.58,-14],
+    ['leafyShrub',...distributionFrontPoint(14,.55),3.8,.34,-14]
+  ],
+  // The two 2017 views locate a mulched inside wedge and a lower bed
+  // below the projecting crown. Keep the grass shoulder beside the lane.
+  [chapelDellPlanting]: [
+    ['leafyShrub',13.35,107.1,2.35,3.15,25],
+    ['floweringShrub',14.45,105.15,1.04,2.28,8],
+    ['strappyLeaves',15.0,109.55,.83,1.85,-36],
+    ['leafyShrub',20.1,106.45,1.65,1.76,10],
+    ['strappyLeaves',19.21,110.26,1.05,1.72,21]
+  ],
 });

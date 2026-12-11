@@ -126,7 +126,7 @@ It is drawn in the 3D campus only. The 2D map shown without WebGL has no hoop ro
 
 ## Performance
 
-Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera's view, High graphics:
+Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera's view, High graphics. These counts predate the 2 m terrain, which raised draw calls and triangles in every view; the before-and-after figures are in [SURVEY-REBUILD.md](SURVEY-REBUILD.md), and this table needs a fresh run:
 
 | View | Draw calls | Triangles |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera'
 | Davis Museum | 76 | 239,894 |
 | Science Center | 81 | 249,874 |
 
-The whole site is 2.0 MB to download with Brotli. Script bundles, images and fonts have content-hashed addresses and are cached for a year. At the Galen Stone Tower start on High, a 1024 × 720 CSS viewport at DPR 2 drew a 2048 × 1440 buffer on an Apple M1 Pro. Both 240-frame stationary samples measured 16.7 ms median and 16.8 ms at the 95th percentile between animation frames. The check used Chromium 141 with a Metal renderer on 2 December 2026. These results cover this desktop and view. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 253,171 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
+The whole site is 3.2 MB to download with Brotli (the build's own figure for the complete distribution, December 3 preview). Script bundles, images and fonts have content-hashed addresses and are cached for a year. At the Galen Stone Tower start on High, a 1024 × 720 CSS viewport at DPR 2 drew a 2048 × 1440 buffer on an Apple M1 Pro. Both 240-frame stationary samples measured 16.7 ms median and 16.8 ms at the 95th percentile between animation frames. The check used Chromium 141 with a Metal renderer on 2 December 2026. These results cover this desktop and view. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 253,171 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
 
 ## Devices
 

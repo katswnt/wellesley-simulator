@@ -119,6 +119,7 @@ const landmarkRooms = {
     ['campus-center', 'campus-center-dining-seating', 'Lulu dining seating room']
   ]
 };
+// A landmark that is also a directory building carries the same inventory note as its entry in the building guides.
 const cards = places.map(place => {
   const photo=landmarkReferences[place.id];
   const figure='<p>'+photo.links.map(([url,label])=>link(url,label)).join(' · ')+'</p>';
@@ -134,7 +135,7 @@ const cards = places.map(place => {
     return link('../?' + query, label);
   });
   if(place.id==='hazard-quadrangle')roomLinks.push(link('../?visit=beebe-hallway','Start in the Beebe hallway'));
-  return `<section id="${place.id}"><p class="kind">${escape(place.category)}</p><h2>${escape(place.name)}</h2><p>${escape(place.description)}</p>${figure}${references.length ? '<p>'+references.join(' · ')+'</p>' : ''}<p>${link('../?visit='+place.id+'&light=day','Walk here in daylight')} · ${link('../?place='+place.id,'Find on the atlas')} · ${link(satelliteAt(place.id),'Satellite view')} · ${link(place.source,'College source')}</p>${roomLinks ? '<p>Explore '+roomLinks.join(' · ')+'</p>' : ''}</section>`;
+  return `<section id="${place.id}"><p class="kind">${escape(place.category)}</p><h2>${escape(place.name)}</h2><p>${escape(place.description)}</p>${historyNote(historyFor.get(place.id))}${figure}${references.length ? '<p>'+references.join(' · ')+'</p>' : ''}<p>${link('../?visit='+place.id+'&light=day','Walk here in daylight')} · ${link('../?place='+place.id,'Find on the atlas')} · ${link(satelliteAt(place.id),'Satellite view')} · ${link(place.source,'College source')}</p>${roomLinks ? '<p>Explore '+roomLinks.join(' · ')+'</p>' : ''}</section>`;
 }).join('\n');
 const interiors = `<section id="interiors"><h2>Inside Wellesley</h2>
 <p>Open the ${link('structures/#checklist','campus structure checklist')} to walk to a building or enter it directly.</p><p>Visit ${link('../?inside=severance-hall&room=severance-hall-212','Severance Hall room 212')}, explore the printing presses and type cabinets in the ${link('../?inside=clapp-library&room=clapp-library-book-arts','Clapp Library Book Arts Lab')}, or walk through the ${link('../?inside=global-flora&room=global-flora-wet','Global Flora Conservatory')}.</p>

@@ -12,6 +12,10 @@ function revisedHeights(survey,heightAt){
 export function fiskeRoofSurvey(survey){
   const eastLength=Math.hypot(2.9,15.4),ux=2.9/eastLength,uz=15.4/eastLength;
   return revisedHeights(survey,(x,z,y)=>{
+    // In front of the middle range's south wall the survey reads the one-storey entry projection's flat roof;
+    // two stray high returns within 2.6 m of its front are that roof too (Google Earth 3D, 2022).
+    const t=(x-497.7)*-.983+(z+248.5)*.183,d=(x-497.7)*-.183+(z+248.5)*-.983;
+    if(t>1&&t<15.4&&d>-.5&&d<2.6&&y>52)return 50.9;
     const dx=x-509.2,dz=z+261.2;
     const along=dx*ux+dz*uz,inset=-dx*uz+dz*ux;
     const toEave=Math.min(along,eastLength-along,inset,13.6-inset);
@@ -23,8 +27,12 @@ export function fiskeRoofSurvey(survey){
 // The 2025 aerial resolves three distinct roof ranges on this shared outline.
 // Keep the mapped corners. Give the link and the upper roofs separate eaves
 // at their common wall, where a continuous height field used to invent a slope.
-export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72};
-export const billingsRoof={eave:47.25,rise:5.1};
+// The September 2012 panoramas from the west and south-west show the south end of the
+// Schneider range as a two-storey block, its eave about 6.7 m over the ground, under a roof
+// hipped at the south. Its west face carries the oculus gable. The block runs 12.9 m north of
+// the south wall, to the arched gable beside it; north of that the eave drops to 41.4 m.
+export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72,block:{length:12.9,eave:43.6}};
+export const billingsRoof={eave:44.3,rise:5.1};
 export function schneiderRoofSurvey(survey,poly){
   const {eave,rise}=billingsRoof,low=40.9;
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -50,14 +58,24 @@ export function schneiderRoofSurvey(survey,poly){
   face(l[0],l[1],l[2]);face(l[0],l[2],l[6],l[7]);
   face(l[2],l[3],l[4],l[5]);face(l[2],l[5],l[6]);edges.push(l);
 
-  // Each gable is a brick triangle above the level eave of the south wing.
-  const south=[poly[8],poly[5],poly[6],poly[7]];
-  const h=south.map(p=>vertex(p,schneiderRoof.eave));
-  const near=vertex(mix(south[0],south[1],.5),schneiderRoof.ridge);
-  const far=vertex(mix(south[3],south[2],.5),schneiderRoof.ridge);
-  face(h[0],near,far,h[3]);face(near,h[1],h[2],far);
+  // The north end of the south wing is a brick gable over its level 41.4 m eave. The two-storey
+  // block at the south end is hipped; where its higher eave meets the lower range, a brick
+  // step closes each side under the common ridge.
+  const {ridge,block}=schneiderRoof,low2=schneiderRoof.eave;
+  const [nw,ne,se,sw]=[poly[8],poly[5],poly[6],poly[7]];
+  const at=(from,to,distance)=>mix(from,to,distance/Math.hypot(to[0]-from[0],to[1]-from[1]));
+  const southMid=mix(sw,se,.5),northMid=mix(nw,ne,.5),wing=Math.hypot(northMid[0]-southMid[0],northMid[1]-southMid[1]);
+  const pitch=(ridge-block.eave)/schneiderRoof.halfWidth;
+  const westLow=at(sw,nw,block.length+.05),westHigh=at(sw,nw,block.length);
+  const eastLow=at(se,ne,block.length+.05),eastHigh=at(se,ne,block.length);
+  const h=[vertex(nw,low2),vertex(ne,low2),vertex(eastLow,low2),vertex(eastHigh,block.eave),
+    vertex(se,block.eave),vertex(sw,block.eave),vertex(westHigh,block.eave),vertex(westLow,low2)];
+  const near=vertex(northMid,ridge),step=vertex(mix(southMid,northMid,block.length/wing),ridge);
+  const apex=vertex(mix(southMid,northMid,(ridge-block.eave)/pitch/wing),ridge);
+  face(h[0],near,step,h[7]);face(near,h[1],h[2],step);
+  face(h[6],step,apex,h[5]);face(step,h[3],h[4],apex);face(h[4],h[5],apex);
   edges.push(h);
-  const gableFaces=[[h[0],h[1],near],[h[2],h[3],far]];
+  const gableFaces=[[h[0],h[1],near],[h[7],step,h[6]],[h[3],step,h[2]]];
   return {...survey,v,t,edges,gableFaces};
 }
 
@@ -89,4 +107,54 @@ export function stoneDavisRoofSurvey(survey,poly){
       return y+t*dy+pitch*Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
     }));
   });
+}
+
+// Acorns: gables at the photographed pitch over the 14-edge plan. The July 2017 panoramas show both
+// gable ends steeper than the old fitted roof; the 2021 survey's own slopes read 21 degrees, and its
+// ridges fix the heights. Plan frame: a runs south-east along the long walls from corner 0, c north-east.
+// The main range's ridge runs from the north-west end (edge 0) to its apex on the south-east gable
+// end (edge 8); the cross range's ridge runs from the main roof to its apex on the north-east gable
+// end (edge 3); the lakeside block between them stands taller and wider; a flat porch roof fills the
+// corner south-east of it. The survey puts the lakeside ridge at 41.7 m; it is held at the fitted
+// roof's 41.5 m top, since a revision never raises a roof over its measured top. No photograph sees
+// that block's pitch; 18.5 degrees from that ridge meets the survey's eaves on both of its walls.
+export const acornsRoof={pitch:23,main:{c:4.5,west:40.97,east:40.77},cross:{a:10.25,ridge:40.80,from:6.4,to:14.5},
+  middle:{c:2.4,ridge:41.5,pitch:18.5,from:10.45,to:21.7},porch:{height:39.7,from:21.7,to:25.1,below:1.0}};
+export function acornsRoofSurvey(survey,poly){
+  const o=poly[0],e=[poly[6][0]-poly[5][0],poly[6][1]-poly[5][1]],len=Math.hypot(...e),A=[e[0]/len,e[1]/len],C=[A[1],-A[0]];
+  const toPlan=([x,z])=>[(x-o[0])*A[0]+(z-o[1])*A[1],(x-o[0])*C[0]+(z-o[1])*C[1]];
+  const toMap=(a,c)=>[o[0]+a*A[0]+c*C[0],o[1]+a*A[1]+c*C[1]];
+  const {pitch,main,cross,middle,porch}=acornsRoof,t=Math.tan(pitch*Math.PI/180);
+  const height=(a,c)=>{
+    const ridge=main.west+(main.east-main.west)*Math.max(0,Math.min(1,(a-5.6)/23.4));
+    let h=ridge-t*Math.abs(c-main.c);
+    if(a>=cross.from-.01&&a<=cross.to+.01)h=Math.max(h,cross.ridge-t*Math.abs(a-cross.a));
+    if(a>=middle.from+.16&&a<=middle.to-.16)h=Math.max(h,middle.ridge-Math.tan(middle.pitch*Math.PI/180)*Math.abs(c-middle.c));
+    if(a>=porch.from-.01&&a<=porch.to+.01&&c<porch.below)h=Math.max(h,porch.height);
+    return h;
+  };
+  // Grid lines: the plan's own lines (corners within 0.15 m merged), the ridges, the steps, and fill.
+  const cluster=values=>{const s=[...values].sort((p,q)=>p-q),out=[];for(const v of s){const last=out.at(-1);if(last&&v-last.at(-1)<.15)last.push(v);else out.push([v]);}return out.map(g=>g.reduce((p,q)=>p+q,0)/g.length);};
+  const plan=poly.map(toPlan);
+  const fill=(lines,step)=>{lines=cluster(lines);const out=[];lines.forEach((v,i)=>{out.push(v);const next=lines[i+1];if(next!==undefined){const k=Math.ceil((next-v)/step);for(let j=1;j<k;j++)out.push(v+(next-v)*j/k);}});return out;};
+  const as=fill([...plan.map(p=>p[0]),cross.a,middle.from,middle.from+.2,middle.to-.2,middle.to,porch.to],4);
+  const cs=fill([...plan.map(p=>p[1]),main.c,middle.c,porch.below],3);
+  const inside=(x,z)=>{let r=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)r=!r;}return r;};
+  const v=[],t3=[],ids=new Map();
+  const node=(i,j)=>{const key=i+','+j;if(!ids.has(key)){let [x,z]=toMap(as[i],cs[j]);
+    for(const p of poly)if(Math.hypot(p[0]-x,p[1]-z)<.15){x=p[0];z=p[1];}
+    ids.set(key,v.length/3);v.push(Math.round(x*10),Math.round(height(as[i],cs[j])*10),Math.round(z*10));}return ids.get(key);};
+  for(let i=0;i+1<as.length;i++)for(let j=0;j+1<cs.length;j++){
+    if(!inside(...toMap((as[i]+as[i+1])/2,(cs[j]+cs[j+1])/2)))continue;
+    const a=node(i,j),b=node(i+1,j),c=node(i+1,j+1),d=node(i,j+1),H=id=>v[id*3+1];
+    if(Math.abs(H(a)-H(c))<=Math.abs(H(b)-H(d)))t3.push(a,b,c,a,c,d);else t3.push(a,b,d,b,c,d);
+  }
+  for(let k=0;k<t3.length;k+=3){const [a,b,c]=t3.slice(k,k+3);if((v[b*3]-v[a*3])*(v[c*3+2]-v[a*3+2])-(v[b*3+2]-v[a*3+2])*(v[c*3]-v[a*3])>0){t3[k+1]=c;t3[k+2]=b;}}
+  // The eave ring: every used node on each plan edge, in order from corner 0.
+  const used=[...new Set(t3)],ring=[];
+  poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz;
+    const on=used.map(id=>{const x=v[id*3]/10,z=v[id*3+2]/10,s=((x-p[0])*dx+(z-p[1])*dz)/l2;return [id,s,Math.hypot(x-p[0]-s*dx,z-p[1]-s*dz)];})
+      .filter(([,s,d])=>s>-.01&&s<.999&&d<.12).sort((m,n)=>m[1]-n[1]);
+    for(const [id] of on)if(!ring.includes(id))ring.push(id);});
+  return {...survey,v,t:t3,edges:[ring]};
 }

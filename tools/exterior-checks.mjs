@@ -11,6 +11,7 @@ import {cleanSurveys} from '../dist/survey-clean.js';
 import {campusCollision} from '../dist/world.js';
 import {buildCampus} from '../dist/campus-buildings.js';
 import {Batch,contains,edgeDistance} from '../dist/landscape-kit.js';
+import {walkingClearance} from '../dist/walk-geometry.js';
 import {buildings,entrancePortals} from '../dist/room-directory.js';
 import {academicExteriorReview} from './academic-exterior-review.mjs';
 import {residenceExteriorReview} from './residence-exterior-review.mjs';
@@ -20,7 +21,8 @@ const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
 
 // Every exterior draws through Batch. Each triangle is tagged with the footprint
 // buildCampus was on when it was drawn and, sampled, the module that drew it.
-export function build(){
+// ground is what the buildings are seated on: the source grid here, the carved lawn in tools/audit-drawn-floors.mjs.
+export function build(ground=terrain){
   const previous=globalThis.document,paint=new Proxy({},{get:()=>()=>paint});
   globalThis.document={createElement:()=>({getContext:()=>paint})};
   const {appendTriangle,quad,mesh}=Batch.prototype,made=[],drawnBy=new Map();
@@ -36,13 +38,13 @@ export function build(){
     }
   };
   Batch.prototype.appendTriangle=function(...a){(this.owner??=[]).push(current);note(this);return appendTriangle.apply(this,a);};
-  Batch.prototype.quad=function(a,b,c,d,color,uv){(this.quads??=[]).push([this.pos.length/9,color]);return quad.call(this,a,b,c,d,color,uv);};
+  Batch.prototype.quad=function(a,b,c,d,color,uv){(this.quads??=[]).push([this.pos.length/9,color,uv!==undefined]);return quad.call(this,a,b,c,d,color,uv);};
   Batch.prototype.mesh=function(scene,map){const m=mesh.call(this,scene,map);made.push([this,m]);return m;};
   const list=[...geo.buildings],scene=new T.Scene();
   list.entries=function*(){for(let i=0;i<list.length;i++){current=i;yield [i,list[i]];}current=-1;};
   try{
-    cleanSurveys(geo.buildings,terrain);
-    buildCampus(scene,{...geo,buildings:list},terrain);
+    cleanSurveys(geo.buildings,ground);
+    buildCampus(scene,{...geo,buildings:list},ground);
   }finally{Object.assign(Batch.prototype,{appendTriangle,quad,mesh});globalThis.document=previous;}
   scene.updateMatrixWorld(true);
   // buildCampus meshes its shared batches last, in a fixed order around the town massing.
@@ -52,7 +54,7 @@ export function build(){
 }
 
 // All drawn triangles in world space, binned on a 4 m plan grid for level rays.
-function triangleIndex({scene,made,shared}){
+export function triangleIndex({scene,made,shared}){
   const byMesh=new Map(made.filter(([,m])=>m).map(([b,m])=>[m,b])),chunks=[],sources=[];
   let total=0;
   scene.traverse(o=>{
@@ -147,7 +149,17 @@ function collisionRays(i,rules,tris){
       let reach=0;
       while(reach<limits.standoff&&!blocked(x+nx*(reach+.25),z+nz*(reach+.25)))reach+=.25;
       if(reach<1){out.enclosed++;continue;}
-      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,wall=tris.cast(x+nx*reach,y,z+nz*reach,-nx,-nz,reach+2);
+      // A walk cut short by something solid ends where the walker's body can
+      // stand, its clearance short of that thing, not against it: trim thinner
+      // than the clearance on a wall behind is then never mistaken for a wall
+      // in front of the outline.
+      if(reach<limits.standoff)reach-=walkingClearance;
+      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,cast=side=>tris.cast(x+nx*reach+nz*side*walkingClearance,y,z+nz*reach-nx*side*walkingClearance,-nx,-nz,reach+2);
+      let wall=cast(0);
+      // The walker is as wide as its clearance. When nothing stands on the centre
+      // line where the walk stops, a post or rail thinner than the walker, drawn
+      // within the gap at either side of its body, is what stopped it.
+      if(!wall||reach-wall.distance<-limits.gap)wall=[-1,1].map(cast).find(w=>w&&Math.abs(reach-w.distance)<=limits.gap)||wall;
       const lead=wall?reach-wall.distance:-2;
       out.rays++;
       if(lead<-limits.gap){out.invisible++;out.worstInvisible=Math.max(out.worstInvisible,-lead);}
@@ -162,18 +174,27 @@ function collisionRays(i,rules,tris){
 // Window panes that can be told from the geometry: every quad of the shared window
 // batches and of a mesh named for its windows or casements, and upright glass-toned
 // rectangles in the shared trim batch, where the hand-built houses draw their sashes.
+// A trim quad drawn with texture coordinates is a surveyed wall, such as Shepard's slate, not glass.
+// Darker glass that is not blue-green enough for the rule below, named one tone at a time:
+// the French Carriage House's photographed panes.
+const darkGlass=new Set(['#4d5556']);
 const glassTone=color=>{
   if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return false;
+  if(darkGlass.has(color.toLowerCase()))return true;
   const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
   return g-r>=12&&b-r>=8&&r>=60&&r<=140&&g<=165;
 };
+// A mesh named for a curtain wall (the Campus Center, the Science Center, Pendleton West's
+// east front) is glazing that is itself the wall: its glass rectangles are counted as panes
+// and rows of kind 'curtain wall', but no wall stands behind them, so they skip the heads check.
+export const curtainWall=name=>/curtain wall/i.test(name||'');
 export function panes({made,shared}){
   const found=[];
   for(const [batch,mesh] of made){
-    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:batch===shared.trim?'trim glass':null;
+    const named=/window|casement/i.test(mesh?.name||''),kind=batch===shared.gothicWindows?'gothicWindows':batch===shared.roundWindows?'roundWindows':batch===shared.plainWindows?'plainWindows':named?mesh.name:curtainWall(mesh?.name)?'curtain wall':batch===shared.trim?'trim glass':null;
     if(!kind||!mesh)continue;
-    for(const [start,color] of batch.quads||[]){
-      if(kind==='trim glass'&&!glassTone(color))continue;
+    for(const [start,color,textured] of batch.quads||[]){
+      if(kind==='trim glass'&&(textured||!glassTone(color)))continue;
       const o=start*9,c=[[0,1,2],[3,4,5],[6,7,8],[15,16,17]].map(k=>k.map(j=>batch.pos[o+j])).sort((m,n)=>m[1]-n[1]);
       const [a,b,d,e]=c,width=Math.hypot(b[0]-a[0],b[2]-a[2]),height=d[1]-a[1];
       if(Math.abs(b[1]-a[1])>.02||Math.abs(e[1]-d[1])>.02||width<.25||width>9||height<.3||height>7)continue;
@@ -186,8 +207,10 @@ export function panes({made,shared}){
   return found.filter(w=>!found.some(v=>v!==w&&v.owner===w.owner&&v.kind===w.kind&&v.head>=w.head-.001&&v.sill<=w.sill+.001&&v.width>w.width&&
     Math.abs((w.a[0]-v.a[0])*v.uz-(w.a[2]-v.a[2])*v.ux)<.08&&Math.abs((w.a[0]+w.b[0]-v.a[0]-v.b[0])*v.ux+(w.a[2]+w.b[2]-v.a[2]-v.b[2])*v.uz)/2<v.width/2));
 }
+// A sill is buried when it lies more than 5 cm under the source ground at either jamb.
+export const sillBuried=w=>w.sill<terrain(w.a[0],w.a[2])-.05||w.sill<terrain(w.b[0],w.b[2])-.05;
 // 4. A head is bare when no wall lies within 1.2 m behind it at either end or the middle;
-// a sill is buried when it is under the ground at either jamb.
+// a sill is buried as sillBuried says.
 function windowChecks(windows,tris,shared){
   const glazed=new Set(tris.sources.filter(s=>/window|casement/i.test(s.name)||s.batch===shared.gothicWindows||s.batch===shared.roundWindows||s.batch===shared.plainWindows||s.batch===shared.doors));
   const masonry=new Set([shared.bricks,shared.stone,shared.modernWall]),out=new Map();
@@ -209,8 +232,8 @@ function windowChecks(windows,tris,shared){
       return true;
     };
     const backed=s=>ways.some(k=>tris.cast(w.a[0]+w.ux*s+nx*k*.01,w.head-.04,w.a[2]+w.uz*s+nz*k*.01,nx*k,nz*k,limits.behind,skip));
-    if(![.08,w.width/2,w.width-.08].every(backed)){row.headsAbove++;row.bare.push([+mx.toFixed(1),+w.head.toFixed(1),+mz.toFixed(1),w.kind]);}
-    if(w.sill<terrain(w.a[0],w.a[2])-.05||w.sill<terrain(w.b[0],w.b[2])-.05)row.sillsBelow++;
+    if(w.kind!=='curtain wall'&&![.08,w.width/2,w.width-.08].every(backed)){row.headsAbove++;row.bare.push([+mx.toFixed(1),+w.head.toFixed(1),+mz.toFixed(1),w.kind]);}
+    if(sillBuried(w))row.sillsBelow++;
   }
   return out;
 }
@@ -231,16 +254,17 @@ function doorChecks({shared,drawnBy}){
   };
 }
 
-let result;
+let result,campus;
 export function exteriorChecks(){
   if(result)return result;
-  const built=build(),tris=triangleIndex(built),rules=campusCollision(terrain);
+  const built=build(),tris=triangleIndex(built),rules=campusCollision(terrain),windows=panes(built);
+  campus={built,tris,windows};
   const audited=new Set([...academicExteriorReview,...residenceExteriorReview].map(r=>r.id)),footprints=new Map();
   for(const b of buildings){
     if(!footprints.has(b.footprint))footprints.set(b.footprint,[]);
     footprints.get(b.footprint).push(b.id);
   }
-  const glazing=windowChecks(panes(built),tris,built.shared),entrances=doorChecks(built);
+  const glazing=windowChecks(windows,tris,built.shared),entrances=doorChecks(built);
   const rows=[...footprints].map(([i,ids])=>{
     const b=geo.buildings[i],rays=collisionRays(i,rules,tris),w=glazing.get(i)||{windows:0,headsAbove:0,sillsBelow:0,kinds:{},bare:[]};
     const row={key:ids.join('+'),footprint:i,ids,name:b.name||ids[0],audited:ids.some(id=>audited.has(id)),drawnBy:[...built.drawnBy.get(i)||[]].sort(),
@@ -252,6 +276,8 @@ export function exteriorChecks(){
   }).sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
   return result={limits,rows,sources:tris.sources.map(s=>s.name),triangles:tris.total};
 }
+// The campus the checks were measured on, built once: {built, tris, windows}. tools/build-building-register.mjs reads it.
+export const exteriorCampus=()=>(exteriorChecks(),campus);
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const started=performance.now(),{rows}=exteriorChecks(),json=process.argv.indexOf('--json');

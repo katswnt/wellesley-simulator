@@ -1,4 +1,4 @@
-import {addPendletonQuadFront} from './pendleton-quad-front.js';
+import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable,addPendletonWestEnd,clearPendletonWestEnd} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -10,7 +10,7 @@ import {createFacultyEastExteriors} from './faculty-east-exteriors.js';
 import {createFacultyHouseExteriors} from './faculty-house-exteriors.js';
 import {createCampusHouseExteriors} from './campus-house-exteriors.js';
 import {createResidenceExteriors} from './residence-exteriors.js';
-import {beginKeohaneCourt} from './keohane-court.js';
+import {addKeohaneFront,beginKeohaneCourt,keohaneBlindWalls,keohaneCladding,keohaneCladdingColor} from './keohane-court.js';
 import {addClappLibrary} from './library-and-sculpture.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {lakesideRoofSurvey} from './reference-roofs.js';
@@ -21,15 +21,18 @@ import {addDavisMuseum} from './davis-museum.js';
 import {addCollinsTerrace} from './collins-terrace.js';
 import {addWhitinObservatory} from './whitin-exterior.js';
 import {addSocietyExterior} from './society-exteriors.js';
+import {addPeacePlazaDoor,cutPeacePlazaWall,peacePlazaThreshold} from './houghton-peace-plaza.js';
 import {houghtonApproaches} from './campus-stairs.js';
 import {addHoughtonEntrance,addHoughtonSteeple} from './houghton-steeple.js';
+import {addHoughtonPeaceFlank,addHoughtonNaveSide,addHoughtonTransept,splitHoughtonSlate} from './houghton-flank.js';
 import {addHazardQuad} from './quad-exteriors.js';
-import {addPendletonWest} from './pendleton-west.js';
+import {addPendletonWest,pendletonTerraceWall} from './pendleton-west.js';
 import {addPendletonQuadDoor,addPendletonChemistryArch} from './pendleton-quad-entries.js';
 import {isPendletonQuadDoor,pendletonChemistryArch} from './pendleton-site.js';
 import {addWangCampusCenter} from './wang-campus-center.js';
+import {addOutbuilding} from './campus-outbuildings.js';
 import * as T from './vendor/three.module.min.js';
-import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround } from './landscape-kit.js';
+import { Batch, Instances, edgeDistance, extent, seeded, texture, triangles, lowestGround, seatedSill } from './landscape-kit.js';
 import { makeTower } from './tower.js';
 import { buildScienceHill } from './science-exteriors.js';
 import {addWestonTerrace} from './weston-terrace.js';
@@ -173,7 +176,6 @@ export function buildCampus(scene,geo,hAt) {
   const facultyHouseExterior=createFacultyHouseExteriors(geo,hAt,{bricks,trim,roofs,stone});
   const houseExterior=createCampusHouseExteriors(geo,hAt,{bricks,trim,roofs});
   const residenceExterior=createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindows,roundWindows,plainWindows});
-  addPendletonWest(scene,hAt,{trim,roofs,bricks});
   for(const [index,b] of geo.buildings.entries()) {
     if(scienceHill.has(b))continue;
     const poly=b.poly.filter((p,i)=>!i||p[0]!==b.poly[0][0]||p[1]!==b.poly[0][1]);
@@ -210,7 +212,7 @@ export function buildCampus(scene,geo,hAt) {
     if(chapel)addHoughtonSteeple(trim,roofs);
     const wall=gray?stone:modern?modernWall:bricks;
     const lakeside=index===lakesideStructureIndex;
-    const survey=lakeside&&b.roofSurvey?lakesideRoofSurvey(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
+    const survey=lakeside&&b.roofSurvey?lakesideRoofSurvey(b.roofSurvey):index===48&&b.roofSurvey?clearPendletonWestEnd(b.roofSurvey):b.roofSurvey,heightAtEave=surveyEaves(survey);
     const roofColor=modern?'#727a79':['#575e63','#63666e','#66685f','#555f65'][Math.floor(random()*4)];
     if(b===geo.buildings[15]){addWabanHouse(b,hAt,{trim,roofs,plainWindows});continue;}
     if(index===71&&addEastLodge(b,hAt,{stone,trim,roofs,plainWindows,doors}))continue;
@@ -222,10 +224,16 @@ export function buildCampus(scene,geo,hAt) {
     if(addClappLibrary(scene,b,hAt,{trim,roofs}))continue;
     if(addHazardQuad(b,hAt,{bricks,trim,roofs,plainWindows,doors},scene))continue;
     if(addWangCampusCenter(scene,b,hAt,{trim,roofs,modernWall}))continue;
+    // Three photographed timber outbuildings (footprints 288, 308 and 309) have their own module.
+    if(addOutbuilding(index,b,hAt,{modernWall,trim,roofs,plainWindows,doors}))continue;
     if(!college.has(index)){addTownMassing(town,b,index,hAt);continue;}
-    if(index===48)addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);
-    const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors});
-    if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f');
+    // Pendleton West is drawn with its footprint so the register owns its curtain wall.
+    if(index===48){addPendletonQuadFront({bricks,trim,roofs,doors,plainWindows,wallColor,roofColor},hAt);addPendletonWestGable({bricks,trim,roofs,plainWindows,wallColor,roofColor},hAt);addPendletonWestEnd(scene,{bricks,trim,roofs,wallColor},hAt);addPendletonWest(scene,hAt,{trim,roofs,bricks});}
+    const finishKeohane=beginKeohaneCourt(b,hAt,{modernWall,trim,plainWindows,doors,bricks,roofs});
+    const peaceFloor=chapel?peacePlazaThreshold(hAt):null;
+    if(survey)addSurveyWalls(wall,trim,survey,base,chapel?'#e7e2cd':wallColor,modern?'#a4a29a':'#aaa08f',
+      chapel?(a,b)=>cutPeacePlazaWall(a,b,wall,trim,base,'#e7e2cd',peaceFloor):
+      index===53?(p,q)=>keohaneCladding(p,q,{wall,trim},base,poly):null);
     let longest=0, longestSide=null;
     const floors=Math.max(1,Math.round((h-1.5)/(modern?4.2:3.65)));
     const rise=(h-1.1)/floors,glazing=Math.max(1.2,Math.min(3.2,rise-1.1)),width=modern?2.75:1.54;
@@ -250,6 +258,19 @@ export function buildCampus(scene,geo,hAt) {
         }
         if(ring===facadePoly&&len>longest) {longest=len;longestSide={vert,rect,ux,uz,nx,nz,len};}
         const groundAt=t=>hAt(a[0]+ux*t,a[1]+uz*t),topAt=t=>heightAtEave(a[0]+ux*t,a[1]+uz*t,eaves);
+        if(chapel&&ring===facadePoly&&(i===3||i===4)){
+          if(i===4)addPeacePlazaDoor(trim,doors,peaceFloor);
+          addHoughtonPeaceFlank(trim,i,{vert,rect,len},peaceFloor);
+          continue;
+        }
+        if(chapel&&ring===facadePoly&&(i===0||i===10)){
+          addHoughtonNaveSide(i,{vert,rect,len},{trim,gothicWindows},hAt);
+          continue;
+        }
+        if(chapel&&ring===facadePoly&&i===9){
+          addHoughtonTransept({vert,rect,len},{trim,gothicWindows},hAt);
+          continue;
+        }
         if(chapel&&ring===facadePoly&&houghtonApproaches[i]){
           addHoughtonEntrance({vert,rect,len,threshold:houghtonApproaches[i].rows[0][1],top:topAt,trim});
           continue;
@@ -271,7 +292,7 @@ export function buildCampus(scene,geo,hAt) {
         for(const t of arrivals) {
           const y=groundAt(t)-.03,head=Math.min(y+3.25,Math.min(topAt(t-1.05),topAt(t),topAt(t+1.05))-.2);
           if(t<1.25||t>len-1.25||head-y<2.3)continue;
-          if(index===48&&isPendletonQuadDoor(a[0]+ux*t,a[1]+uz*t))addPendletonQuadDoor(scene,{trim,doors},vert,t,groundAt(t));
+          if(index===48&&isPendletonQuadDoor(a[0]+ux*t,a[1]+uz*t))addPendletonQuadDoor(scene,{trim,doors},vert,t,groundAt(t),hAt);
           else rect(doors,t-1.05,t+1.05,y,head,0xffffff,.075);
           openings.push(t);
         }
@@ -286,16 +307,34 @@ export function buildCampus(scene,geo,hAt) {
           for(const t of openings){if(t-1.2>from)rect(trim,from,t-1.2,y-.2,y,'#b5aa93',.04);from=t+1.2;}
           if(from<len)rect(trim,from,len,y-.2,y,'#b5aa93',.04);
         }
-        for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
+        const blind=index===53&&ring===facadePoly&&keohaneBlindWalls.has(i);
+        if(index===53&&ring===facadePoly)addKeohaneFront(i,{vert,len,groundAt,ground:hAt},{trim,bricks,roofs,doors,plainWindows});
+        // Pendleton's photographed east gable takes its own column of windows.
+        const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<.2;
+        if(index===48&&ring===facadePoly&&near(a,pendletonEastGable.a)&&near(b,pendletonEastGable.b)){addPendletonEastGable({trim,plainWindows,bricks:wall,wallColor},vert,hAt);continue;}
+        // Its north wing's west face takes the two columns the 3D mesh shows, on the generic rows.
+        // The terrace face of its low west block is drawn in pendleton-west.js.
+        if(index===48&&ring===facadePoly&&near(a,pendletonTerraceWall.a)&&near(b,pendletonTerraceWall.b))continue;
+        if(index===48&&ring===facadePoly&&near(a,pendletonWestWing.a)&&near(b,pendletonWestWing.b)){
+          addPendletonWestWing({trim,plainWindows},vert,hAt,Array.from({length:face.storeys},(_,f)=>face.datum+rise*f+sillHeight),glazing);continue;}
+        if(!blind)for(let f=0;f<face.storeys;f++)for(const t of face.bays) {
           if(quadFront&&i===10&&t<7.6)continue;
           if(!f&&openings.some(o=>Math.abs(o-t)<1.35+width/2))continue;
           const y=face.datum+rise*f+sillHeight;
-          rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,y,y+glazing,0xffffff,.075);
+          const sill=seatedSill(hAt,y,y+glazing,vert(t-width/2,y),vert(t+width/2,y)),v=(sill-y)/glazing;
+          if(sill===null)continue;
+          if(index===48){addPendletonCasement({trim,plainWindows},vert,t,width,sill,y+glazing);continue;}
+          rect(ornate?gothicWindows:plainWindows,t-width/2,t+width/2,sill,y+glazing,0xffffff,.075,[[0,v],[1,v],[1,1],[0,1]]);
         }
       }
     }
     if(lakeside)addLakesideWing(poly,hAt,{wall,trim,roofs},wallColor,roofColor);
-    if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':chapel?'#a46961':roofColor,greenhouse||lakeside?null:{wall,color:chapel?'#e7e2cd':wallColor});
+    // Houghton's side chambers are slate; the rest of the chapel roof is red.
+    if(survey&&chapel){
+      const {chapel:red,slate}=splitHoughtonSlate(survey);
+      addSurveyRoof(roofs,red,'#a46961',{wall,color:'#e7e2cd'});
+      addSurveyRoof(roofs,slate,'#5f6670',{wall,color:'#e7e2cd'});
+    }else if(survey)addSurveyRoof(greenhouse?glassRoof:roofs,survey,greenhouse?'#adc5bd':roofColor,greenhouse||lakeside?null:{wall,color:index===53?keohaneCladdingColor:wallColor});
     else if(greenhouse) roofMesh(poly,b.holes||[],eaves+.06,.7,glassRoof,'#adc5bd');
     else roofMesh(poly,b.holes||[],eaves+.06,modern?0:1,roofs,roofColor);
     // Measured upper roof footprints capture raised gallery volumes.

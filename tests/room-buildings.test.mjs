@@ -8,6 +8,8 @@ import {makeTowerPassages,towerPlan} from '../dist/tower-court-passages.js';
 import {contains, edgeDistance} from '../dist/landscape-kit.js';
 import {roomBuildings, roomBuildingById} from '../dist/room-buildings.js';
 
+import {wangNorthEntry,wangNorthPassage} from '../dist/wang-north-entry.js';
+
 const presentBuildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint);
 function walkable(x, z) {
   const [l, t, r, b] = geo.bounds;
@@ -28,6 +30,8 @@ test('each exterior jump arrives on clear ground facing the selected facade', ()
       assert.ok(contains(wall,dx,dz) && Math.hypot(rear[0]-dx,rear[1]-dz)<.012,'Tower door lies in the rear wall of its covered drive');
     }else if(id==='cazenove-hall'){
       assert.deepEqual([dx,dz],cornerEntrances[0].door,'Cazenove recessed leaf');
+    }else if(id==='campus-center'){
+      assert.deepEqual([dx,dz],wangNorthEntry.door,'Campus Center recessed north leaf');
     }else{
       const leafOffset=id==='shafer-hall'?.12:id==='pomeroy-hall'?.07:.012;
       assert.ok(edgeDistance(wall, dx, dz)<leafOffset, id+' door on facade');
@@ -35,14 +39,18 @@ test('each exterior jump arrives on clear ground facing the selected facade', ()
     const arrivalDistance=Math.hypot(dx-x,dz-z);
     for (const offset of [0, .34, .69, 1].map(t=>t*(arrivalDistance-.9))) {
       const px=x+offset*Math.sin(yaw),pz=z+offset*Math.cos(yaw);
-      assert.ok(walkable(px,pz)||(tower&&makeTowerPassages().canPass(px,pz))||(id==='cazenove-hall'&&cornerHit(px,pz)),id+' approach clearance');
+      assert.ok(walkable(px,pz)||(tower&&makeTowerPassages().canPass(px,pz))||(id==='cazenove-hall'&&cornerHit(px,pz))||(id==='campus-center'&&wangNorthPassage(px,pz,wangNorthEntry.sill)),id+' approach clearance');
     }
     const expectedDistance=id==='shepard-house'?3.2-shepardBay.depth:3.2;
     assert.ok(Math.abs(arrivalDistance-expectedDistance) < .02, id+' arrival distance');
     assert.equal(yaw, Math.atan2(dx-x, dz-z));
     assert.ok(geo.landmarks.every(p => Math.hypot(p.x-x, p.z-z) > 3), id+' keeps own arrival');
     for (const other of roomBuildings) {
-      if (other!==building) assert.ok(Math.hypot(other.door[0]-dx, other.door[1]-dz)>14, id+' separate from '+other.id);
+      if(other===building)continue;
+      // Davis and Collins flank the same covered plaza passage. Their public
+      // doors are roughly 10.6 m apart and give each wing its own approach.
+      const sharedArtsPassage=[id,other.id].includes('davis-museum')&&[id,other.id].includes('collins-cinema');
+      assert.ok(Math.hypot(other.door[0]-dx, other.door[1]-dz)>(sharedArtsPassage?10:14), id+' separate from '+other.id);
     }
   }
 });

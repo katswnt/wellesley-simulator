@@ -3,6 +3,10 @@ import {cornerEntrances} from './quad-corner-porches.js';
 import {towerRearDoor} from './tower-court-passages.js';
 import {additionalBuildings} from './additional-buildings.js';
 import {mungerNorthDoor,mungerNorthArrival} from './munger-north-entry.js';
+import {wangNorthEntry} from './wang-north-entry.js';
+import {lakeHouseEastPortal} from './lake-house-east-site.js';
+import {davisPublicEntrance} from './davis-entry-site.js';
+import {floraVisitorCenter} from './global-flora-visitor-site.js';
 // Building wings, residence pins and ramp locations come from Wellesley's campus map.
 // Coordinates use the simulator's surveyed footprint mesh (east / south metres).
 // A portal is a simulated approach. The exterior point remains outside collision
@@ -22,7 +26,7 @@ const residences = [
   ["pomeroy-hall", "Pomeroy Hall", 42, [-153.87, -287.15], pomeroyWingEntrance.door, pomeroyWingEntrance.arrival, "pomeroy-hall", null],
   ["shafer-hall", "Shafer Hall", 41, [-138.73, -219.36], shaferQuadEntrance.door, shaferQuadEntrance.arrival, "shafer-hall", null],
   ["claflin-hall", "Claflin Hall", 51, [-311.67, 102.85], [-320.58, 112.66], [-323.78, 112.56], "claflin-hall", "Wheelchair access 49"],
-  ["lake-house", "Lake House", 50, [-364.8, 85.05], [-356.8, 74.16], [-353.6, 74.34], "lake-house", "Wheelchair access 50"],
+  ["lake-house", "Lake House", 50, [-364.8, 85.05], lakeHouseEastPortal.door, lakeHouseEastPortal.arrival, "lake-house", "Wheelchair access 50", lakeHouseEastPortal.walkInDepth],
   ["severance-hall", "Severance Hall", 51, [-219.39, 79.04], [-228.92, 43.2], [-228.83, 40.0], "severance-hall", "Wheelchair access 47"],
   ["tower-court", "Tower Court", 51, [-283.82, 65.91], towerRearDoor.door, towerRearDoor.arrival, "tower-court", "Wheelchair access 48", towerRearDoor.walkInDepth],
   ["bates-hall", "Bates Hall", 72, [432.77, 169.22], [436.44, 129.24], [435.99, 126.07], "bates-hall", null],
@@ -34,17 +38,17 @@ const residences = [
 ];
 
 const academicBuildings = [
-  ["global-flora", "Global Flora Conservatory", 76, [283.02, -28.18], [311.65, -57.42], [312.51, -60.51], null, null],
+  ["global-flora", "Global Flora Conservatory", 76, [283.02, -28.18], floraVisitorCenter.door, floraVisitorCenter.arrival, null, null],
   ["collins-cinema", "Collins Cinema", 46, [-160.99, -31.63], [-149.25, -35.32], [-146.19, -34.38], "collins", "Wheelchair access 7"],
   ["clapp-library", "Clapp Library", 57, [-80.93, 185.85], [-61.70, 160.45], [-60.63, 157.43], "margaret-clapp-library", null],
-  ["davis-museum", "Davis Museum", 46, [-147.43, -58.9], [-145.11, -50.57], [-142.06, -49.6], "davis-museum", "Wheelchair access 7"],
+  ["davis-museum", "Davis Museum", 46, [-147.43, -58.9], davisPublicEntrance.door, davisPublicEntrance.arrival, "davis-museum", "Wheelchair access 7"],
   ["founders-hall", "Founders Hall", 49, [-2.68, 59.49], [25.58, 55.31], [28.08, 57.31], "founders-hall", "Wheelchair access 17"],
   ["green-hall", "Green Hall", 49, [27.56, 5.08], [30.39, 1.85], [33.2, 3.37], "green-hall", "Wheelchair access 52"],
   ["jewett-arts-center", "Jewett Arts Center", 47, [-101.22, -34.05], [-124.54, 0.41], [-125.55, 3.45], "jewett-art-center", "Wheelchair access 51"],
   ["pendleton-east", "Pendleton East", 48, [13.97, -73.02], [13.65, -82.07], [15.21, -84.86], "pendleton-hall", "Wheelchair access 18"],
   ["pendleton-west", "Pendleton West", 48, [-52.6, -88.73], [-68.84, -82.62], [-72.04, -82.6], "pendleton-hall", "Wheelchair access 29"],
   ["science-center", "Science Center", 75, [219.03, -73.25], [241.17, -29.63], [243.43, -31.89], "science-center", "Wheelchair access 14"],
-  ["campus-center", "Lulu Chow Wang Campus Center", 43, [-280.65, -148.62], [-300.28, -175.33], [-300.72, -178.5], "lulu-chow-wang-campus-center", "Wheelchair access 36"],
+  ["campus-center", "Lulu Chow Wang Campus Center", 43, [-280.65, -148.62], wangNorthEntry.door, wangNorthEntry.arrival, "lulu-chow-wang-campus-center", "Wheelchair access 36"],
   ["whitin-observatory", "Whitin Observatory", 73, [242.73, -199.88], [237.71, -200.64], [234.51, -200.62], "whitin-observatory", "Wheelchair access 16"],
 ];
 
@@ -53,7 +57,7 @@ const societyHouses = [
 ];
 
 const additionalSources = {
-  'nehoiden-golf-house': 'https://nehoidengolf.com/nehoidengolf?qt-course_tour=5',
+  'nehoiden-golf-house': 'https://www.nehoidengolf.com/golf#coursetour',
   'tower-court': 'https://theswellesleyreport.com/artsentertainment/wellesley-outdoor-art-gallery/',
   'nehoiden-house': 'https://www.wellesley.edu/about-us/offices-departments/investment-office',
   'tau-zeta-epsilon': 'https://www.historicnewengland.org/explore/collections-access/gusn/303318',
@@ -67,6 +71,7 @@ function makeBuilding(category, [id, name, footprint, center, door, arrival, map
   return {
     id, name, category, footprint, center, door, arrival, mapFeature, mapRamp,
     ...(walkInDepth===undefined?{}:{walkInDepth}),
+    ...(id==='global-flora'?{approach:floraVisitorCenter}:{}),
     source: additionalSources[id] || buildingMapSource,
     yaw: Math.atan2(door[0] - arrival[0], door[1] - arrival[1])
   };

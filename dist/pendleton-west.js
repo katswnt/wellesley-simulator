@@ -3,7 +3,7 @@
 // Architectural Record, Nov. 2017, pp. 104–107: east terrace and west Arts Passage.
 // The podium, frames, visible circulation and low planting are visual approximations.
 import * as T from './vendor/three.module.min.js';
-import {Batch,triangles} from './landscape-kit.js';
+import {Batch,sillClears,triangles} from './landscape-kit.js';
 import {pendletonBlocks,pendletonHeight,pendletonTerraceLevel as deck,pendletonBeds,pendletonDeckBounds} from './pendleton-site.js';
 
 // Weathered board-form concrete. Mipmaps retain the broad boards at walking
@@ -22,6 +22,11 @@ function castConcrete(){
   tex.generateMipmaps=true;tex.anisotropy=4;tex.needsUpdate=true;
   return tex;
 }
+
+// The terrace face of Pendleton Hall's low west block (footprint edge from
+// -52.2,-93.1 to -68.9,-93.0) is drawn here, not by the generic window rows.
+export const pendletonTerraceWall={a:[-52.2,-93.1],b:[-68.9,-93.0],bays:[-59.7,-63.4,-67.0],
+  column:{x:-53.3,windows:[47.4,50.9]}};
 
 export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   const glass=new Batch(),cast=new Batch();
@@ -57,9 +62,12 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   for(let z=-102.82;z<-94;z+=.88)box(-92.68,z,-92.45,z+.11,56.06,60.08,'#c9c6b4');
   faceZ(-87.025,-89.1,-80.22,56.15,59.98,'#465455');
   for(let x=-89.14;x<-80.15;x+=.9)box(x,-87.08,x+.12,-86.83,56.05,60.09,'#c9c6b4');
-  faceX(-92.48,-99.9,-93.83,42.62,45.67,'#606f6d');
-  for(let z=-99.9;z< -93.9;z+=1.48)faceX(-92.50,z,z+.045,42.62,45.67,'#a7a89a');
-  faceX(-92.49,-99.9,-93.83,44.55,44.62,'#9a9b8c');
+  // The low glazing steps down the slope: a bay is glazed only where its sill clears the ground.
+  for(let z=-99.9;z< -93.9;z+=1.48){
+    const z1=Math.min(z+1.48,-93.83);
+    if(!sillClears(ground,[-92.48,42.62,z],[-92.48,42.62,z1]))continue;
+    faceX(-92.48,z,z1,42.62,45.67,'#606f6d');faceX(-92.50,z,z+.045,42.62,45.67,'#a7a89a');faceX(-92.49,z,z1,44.55,44.62,'#9a9b8c');
+  }
   mass(link,40.7,'#a6a596');
   mass(bridge,bridge.soffit,'#aaa99d');
   cast.mesh(scene,castConcrete()).name='Pendleton West cast concrete';
@@ -148,13 +156,25 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   faceZ(facadeZ-.018,-72.97,-69.02,deck+.24,52.46,'#536567');
   for(const x of [-72.94,-71.63,-70.33,-69.05])faceZ(facadeZ-.065,x-.036,x+.036,deck+.24,52.52,metal);
   faceZ(facadeZ-.071,-72.97,-69.01,48.35,48.52,'#9b9c8e');
-  for(let x=-67.4;x< -52.6;x+=3.22)for(const y of [deck+.58,deck+4.54]){
-    const w=2.02;
-    faceZ(facadeZ-.022,x-w/2-.11,x+w/2+.11,y-.1,y+2.38,'#c0b7a2');
-    faceZ(facadeZ-.043,x-w/2,x+w/2,y,y+2.29,'#627477');
-    faceZ(facadeZ-.055,x-.032,x+.032,y,y+2.29,'#c3bba4');
-    faceZ(facadeZ-.055,x-w/2,x+w/2,y+1.72,y+1.765,'#a99f8c');
-  }
+  // Google Earth's 3D mesh from the north (heading 180, tilt 78, imagery June
+  // 2022), pinned with the status-bar probe, shows this face in two parts: under
+  // the planted roof's coping, three window groups in two rows (centres at
+  // x -59.7, -63.4 and -67.0); east of x -57.6, under the gable block, one column
+  // 1.1 m from the corner with a glazed door at the terrace and two windows above
+  // it, on its own levels. The places are good to about half a metre.
+  const studio=(x,w,y,h)=>{
+    if(!sillClears(ground,[x-w/2,y,facadeZ],[x+w/2,y,facadeZ]))return;
+    faceZ(facadeZ-.022,x-w/2-.11,x+w/2+.11,y-.1,y+h+.09,'#c0b7a2');
+    faceZ(facadeZ-.043,x-w/2,x+w/2,y,y+h,'#627477');
+    faceZ(facadeZ-.055,x-.032,x+.032,y,y+h,'#c3bba4');
+    faceZ(facadeZ-.055,x-w/2,x+w/2,y+h*.75,y+h*.75+.045,'#a99f8c');
+  };
+  for(const x of pendletonTerraceWall.bays)for(const y of [deck+.58,deck+4.54])studio(x,2.02,y,2.29);
+  const {column}=pendletonTerraceWall;
+  for(const y of column.windows)studio(column.x,1.3,y,1.75);
+  faceZ(facadeZ-.022,column.x-.6,column.x+.6,deck,deck+2.4,'#c0b7a2');
+  faceZ(facadeZ-.043,column.x-.5,column.x+.5,deck,deck+2.3,'#53666c');
+  faceZ(facadeZ-.055,column.x-.5,column.x+.5,deck+.95,deck+1.0,'#c3bba4');
 
   const height=(x,z)=>pendletonHeight(x,z,ground)??deck;
   const paving=['#c3c0b3','#c6c3b7','#c0bdb0','#c7c4b9'];

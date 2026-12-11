@@ -7,7 +7,7 @@ import {buildWaterQuery} from '../dist/swimming.js';
 import {geo} from '../dist/map-data.js';
 
 const water=buildWaterQuery(geo);
-const places=buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt});
+const places=buildSoundPlaces(geo,{shoreAt:water.shoreAt});
 
 test('the loud-and-quiet map ships only coarse squares and levels, never a reading or a remark',async()=>{
   assert.equal(soundMap.cell,100);
@@ -66,21 +66,6 @@ test('mapped woodland is fully wooded and an open lawn is not',()=>{
   for(const [x,z] of [[0,0],[300,300],[-500,-200],[900,1100]]){const w=places.at(x,z).woods;assert.ok(w>=0&&w<=1);}
 });
 
-test('the ground underfoot is boards on a dock, path on a walk and grass on a lawn',()=>{
-  assert.equal(places.surface(-415,60),'boards');
-  assert.equal(places.surface(-132,65),'grass');
-  const road=geo.paths.find(p=>p.name==='Washington Street'),[rx,rz]=road.points[10];
-  assert.equal(places.surface(rx,rz),'path');
-  const walk=geo.paths.find(p=>p.kind==='footway'&&!p.bridge),[a,b]=walk.points;
-  assert.equal(places.surface((a[0]+b[0])/2,(a[1]+b[1])/2),'path');
-  assert.equal(places.surface(16.6,26),'path','a building’s own floor or roof is hard');
-});
-
-test('a road bridge is paved and a footbridge is planked',()=>{
-  const footbridge=geo.paths.find(p=>p.bridge&&p.kind==='footway'),middle=footbridge.points[Math.floor(footbridge.points.length/2)];
-  assert.ok(water.deckAt(...middle)!==null);
-  assert.equal(places.surface(...middle),'boards');
-  const without=buildSoundPlaces(geo);
-  assert.notEqual(without.surface(...middle),'boards','without the water query no deck is known');
-  assert.ok(without.at(-415,60).shore<12,'and the shore is read from the grid');
+test('without the water query the shore is read from the grid',()=>{
+  assert.ok(buildSoundPlaces(geo).at(-415,60).shore<12);
 });

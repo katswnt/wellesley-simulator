@@ -30,6 +30,21 @@ export function lowestGround(poly,ground,spacing=2) {
   return low;
 }
 
+// One rule for every exterior window: it is drawn only where its sill clears the ground
+// the building is seated on, at each jamb, by sillClearance. On a slope the lowest row
+// then exists only where the ground has fallen away, as in a hillside building; the wall
+// and the storey lines stay as they are. Jambs are world points [x, sill, z]. Called once
+// per window while the campus is built, never per frame.
+export const sillClearance=.15;
+export const sillClears=(ground,...jambs)=>jambs.every(([x,y,z])=>y>=ground(x,z)+sillClearance);
+// The sill a window keeps: its own where it clears, else raised level to the higher jamb's ground
+// plus sillClearance when at least sillMinGlass of glass stays under the unmoved head; null drops it.
+export const sillMinGlass=.9;
+export function seatedSill(ground,sill,head,...jambs){
+  const need=Math.max(...jambs.map(([x,,z])=>ground(x,z)))+sillClearance;
+  return sill>=need?sill:head-need>=sillMinGlass?need:null;
+}
+
 export function contains(poly,x,z) {
   let edges;
   if(poly.length>32) {
@@ -58,13 +73,7 @@ export function contains(poly,x,z) {
   return inside;
 }
 
-export function foot(x,z,a,b) {
-  const dx=b[0]-a[0], dz=b[1]-a[1];
-  const t=T.MathUtils.clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
-  return [a[0]+t*dx,a[1]+t*dz];
-}
-
-export {edgeDistance} from './walk-geometry.js';
+export {edgeDistance,foot} from './walk-geometry.js';
 
 // Small spatial bins keep collision and placement queries local to a campus block.
 export class Grid {
@@ -115,13 +124,17 @@ export class Batch {
     this.appendTriangle(a,b,c,tint,uv[0],uv[1],uv[2]);
     this.appendTriangle(a,c,d,tint,uv[0],uv[2],uv[3]);
   }
-  mesh(scene,map=null) {
-    if(!this.pos.length) return;
-    const geom=new T.BufferGeometry();geom.userData.campusBatch=true;
+  geometry() {
+    const geom=new T.BufferGeometry();
     geom.setAttribute('position',new T.Float32BufferAttribute(this.pos,3));
     geom.setAttribute('color',new T.Float32BufferAttribute(this.col,3));
     geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2)); geom.computeVertexNormals();
-    const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    return geom;
+  }
+  mesh(scene,map=null) {
+    if(!this.pos.length) return;
+    const geom=this.geometry(),mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    geom.userData.campusBatch=true;
     const mesh=new T.Mesh(geom,mat); mesh.receiveShadow=true; scene.add(mesh);
     return mesh;
   }

@@ -1,4 +1,5 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
+import {sillClears} from './landscape-kit.js';
 
 const stone='#c7bda6',light='#ded4bd',shadow='#8d8373';
 
@@ -28,7 +29,7 @@ function stoneSurround(trim,pt){
   }
 }
 
-export function addPendletonQuadDoor(scene,{trim,doors},vert,t,grade){
+export function addPendletonQuadDoor(scene,{trim,doors},vert,t,grade,ground){
   const pt=(u,y,d)=>vert(t+u,grade+y,d);
   const panel=(x0,x1,y0,y1,d,c)=>trim.quad(pt(x0,y0,d),pt(x1,y0,d),pt(x1,y1,d),pt(x0,y1,d),c);
   // The College history's figure 6a shows this modest portal under the east
@@ -44,7 +45,7 @@ export function addPendletonQuadDoor(scene,{trim,doors},vert,t,grade){
     for(const y of [1.31,1.63])panel(x+.025,x+.29,y,y+.023,.15,'#b8c0af');
     panel(x+.025,x+.29,.17,.86,.145,'#375147');
   }
-  for(const x of [-.81,.51])for(const [low,hi] of [[.17,.86],[1.04,1.91]])panel(x,x+.29,low,hi,.142,'#3c594b');
+  for(const x of [-.81,.51])for(const [low,hi] of [[.17,.86],[1.04,1.91]])if(sillClears(ground,pt(x,low,.142),pt(x+.29,low,.142)))panel(x,x+.29,low,hi,.142,'#3c594b');
   panel(.32,.37,.83,1.02,.163,'#bdad83');
   trim.quad(pt(-1.24,.025,.095),pt(1.24,.025,.095),pt(1.24,.025,.60),pt(-1.24,.025,.60),stone);
   // Contemporary simulator wayfinding is a separate plaque beside the door.

@@ -2,6 +2,7 @@
 // and walking queries use the same measured building coordinates in metres.
 import {geo} from './map-data.js';
 import {weaverEntryHeight} from './weaver-entry-site.js';
+import {sampleGrid} from './swimming.js';
 // Kept local: the 2D walking map loads this module and must not pull in the 3D engine.
 export const contains=(poly,x,z)=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;};
 
@@ -85,11 +86,28 @@ export const wangProwFlanks=[
   [wangEdge(15).a,wangProwFront[0]],
   [wangProwFront[1],wangEdge(17).at(wangProwSide,-3.85)]
 ];
-// Slender piers stand 35 cm inside the outline of the longer glazed sides.
+// Where two offset edge lines meet: edge i pushed out by d, edge j by e.
+function offsetMeet(i,d,j,e){
+  const p=wangEdge(i),q=wangEdge(j),[ax,az]=p.at(0,d),[bx,bz]=q.at(0,e);
+  const s=((bx-ax)*q.uz-(bz-az)*q.ux)/(p.ux*q.uz-p.uz*q.ux);
+  return [ax+s*p.ux,az+s*p.uz];
+}
+// The north-west box (edges 23 and 24) stands on round pilotis over an undercroft
+// open from the west lawn through to the north side: the west lawn panorama
+// (August 2020) sees planting through it. The enclosed ground storey stops on a
+// line this far in from edge 24, between the wall under edge 23 and the wall
+// under edge 0.
+export const wangOpenDepth=6;
+export const wangOpenCorners=[offsetMeet(23,-wangSetback(23),24,-wangOpenDepth),offsetMeet(24,-wangOpenDepth,0,-wangSetback(0))];
+// The covered plan of the open undercroft, from the outline of edge 24 to the inner line.
+export const wangOpenCeiling=[offsetMeet(23,-wangSetback(23),24,0),wangOpenCorners[0],wangOpenCorners[1],offsetMeet(24,0,0,-wangSetback(0))];
+// Slender piers stand 35 cm inside the outline of the longer glazed sides, and
+// in two staggered rows under the north-west box.
 export const wangPiers=[1,6,9,22].flatMap(i=>{
   const e=wangEdge(i),n=Math.max(2,Math.round(e.l/6.5));
   return Array.from({length:n},(_,k)=>[...e.at((k+.45)*e.l/n,-.35),.21,42.55]);
-}).concat([.08,.91].map(k=>[...prow.at(prow.l*k,-.70),.24,49.42]),[[-285.72,-123.95,.135,45.32]]);
+}).concat([.08,.91].map(k=>[...prow.at(prow.l*k,-.70),.24,49.42]),[[-285.72,-123.95,.135,45.32]],
+  [[3.2,-.35],[10.2,-.35],[5.0,-3.6],[12.0,-3.6]].map(([t,d])=>[...wangEdge(24).at(t,d),.21,42.55]));
 // The outline a walker meets: the drawn ground-storey walls and their returns.
 // The roof outline stays on the map; the piers are collision blocks.
 export const wangGroundStorey=wangRing.flatMap((_,i)=>{
@@ -99,9 +117,25 @@ export const wangGroundStorey=wangRing.flatMap((_,i)=>{
   if(i===7)return [wangEntrance.north,wangEntrance.south,wangEntrance.side[1],wangEntrance.side[0]];
   if(i===8)return [e.at(wangEntrance.jamb,d),e.at(e.l,d),e.b];
   if(i===17)return [...wangProwFlanks[1],e.at(wangProwSide,d),e.at(e.l,d),e.b];
+  // The open undercroft: the wall under edge 23 runs on to the inner line, which
+  // turns north to meet the wall under edge 0.
+  if(i===23)return [e.at(0,d),wangOpenCorners[0]];
+  if(i===24)return [wangOpenCorners[1]];
+  if(i===0)return [e.at(e.l,d),e.b];
   return [e.at(0,d),e.at(e.l,d),e.b];
 });
-export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b;
+// Jewett's white dock doors (jewett-arts.js) stand out from the surveyed west
+// face. The walking outline steps out to the door leaves there, so a walker on
+// the dock stops at the doors rather than reaching through them to the wall.
+export const jewettDockDoors={face:-.88,n:-75.06,s:-72.54};
+const jewettOutline=geo.buildings.find(b=>b.name==='Jewett Arts Center')?.poly;
+const jewettDoorOutline=jewettOutline&&(()=>{
+  const [a,b]=jewettOutline.map(([x,z])=>station(x,z)),{face,n,s}=jewettDockDoors;
+  const wallAt=v=>a[0]+(b[0]-a[0])*(v-a[1])/(b[1]-a[1]);
+  const plan=([u,v])=>{const [x,,z]=jewettPoint(u,0,v);return [x,z];};
+  return [jewettOutline[0],...[[wallAt(n),n],[face,n],[face,s],[wallAt(s),s]].map(plan),...jewettOutline.slice(1)];
+})();
+export const wangWalkingFootprint=b=>b.poly===wangRing?{...b,poly:wangGroundStorey}:b.poly===jewettOutline?{...b,poly:jewettDoorOutline}:b;
 export const wangBlocks=wangPiers.map(([x,z,radius])=>({hall:'Lulu Chow Wang Campus Center',poly:Array.from({length:8},(_,k)=>[x+Math.cos(k*Math.PI/4)*radius,z+Math.sin(k*Math.PI/4)*radius])}));
 export const wangPierAt=(x,z)=>x> -316&&x< -244&&z> -179&&z< -119&&wangPiers.some(([px,pz,radius])=>Math.hypot(x-px,z-pz)<radius+.35);
 // The covered strip under the upper floors, where nothing is planted.
@@ -115,7 +149,42 @@ export function wangApproachPassage(x,z,feet=-Infinity){
 // behind each end, and cross columns 53 cm inside the long faces on the bays.
 const artLength=58,artDepth=17.02,artSoffit=52.97,artBay=4.572;
 export const jewettColumns=[-.53,.53-artDepth].flatMap(v=>Array.from({length:13},(_,k)=>[1.70+k*artBay,v]));
+// Jewett music wing, west side: beside and under the Davis link the lower
+// wall stands 1.8 m back under the upper storey (September 2012 Street View),
+// and the upper storey rests on two thin round columns (jewett-arts.js).
+export const jewettRecess={n:-66.94,s:-53.22,front:-.78,back:1.02,soffit:48.2,columnU:.1,columns:[-62.37,-57.80],radius:.15};
+// The passage planter's mulched bed (the ground pass's kerb in yard-walls.js, along
+// the wall from v -61.18 to -43.47 with its face at u -1.74 to -1.80) runs on back
+// under the slab to the set-back wall, round the columns (July 2017 view from the
+// Davis plaza). A kerb returns along the planter's north end to the back wall. The
+// bed's level is the planter's: the ground at the kerb face, plus the mulch.
+export const jewettRecessBed={n:-61.18,from:-.74,height:.45,mulch:.39,thick:.15};
+export const jewettRecessBedGround=v=>{
+  const [x,,z]=jewettPoint(-1.74+(v+61.18)*(-.06/17.71),0,v);
+  return sampleGrid(geo.dem,x,z);
+};
+const inRecessBed=(u,v,grow=0)=>u>jewettRecessBed.from-.05-grow&&u<jewettRecess.back+grow&&v>jewettRecessBed.n-grow&&v<jewettRecess.s+grow;
+export function jewettRecessBedHeight(x,z){
+  if(x< -126||x> -104||z< -76||z> -48)return null;
+  const [u,v]=station(x,z);
+  return inRecessBed(u,v)?jewettRecessBedGround(v)+jewettRecessBed.mulch:null;
+}
+export function jewettRecessPassage(x,z,feet=-Infinity){
+  if(x< -126||x> -104||z< -76||z> -48||feet+1.45>jewettRecess.soffit)return false;
+  const [u,v]=station(x,z),{n,s,front,back,columnU,columns,radius}=jewettRecess;
+  // The bed's north kerb stops a walker below its top; one who climbs it stands on the mulch.
+  const bed=jewettRecessBed;
+  if(Math.abs(v-bed.n)<.21&&u>bed.from-.21&&u<back&&feet<jewettRecessBedGround(bed.n)+bed.height-.05)return false;
+  // Open from just outside the outline to the walker's radius off the back
+  // wall; the two short returns are let a little closer, so the walk meets
+  // the drawn brick at the recess ends rather than an unseen line.
+  if(u<front-.36||u>back-.36||v<n+.25||v>s-.25)return false;
+  // The columns stand under the overhang about 0.9 m behind the outline;
+  // the walker is held off each one at the usual clearance.
+  return !columns.some(cv=>Math.hypot(u-columnU,v-cv)<radius+.35);
+}
 export function jewettColonnade(x,z,feet=-Infinity){
+  if(jewettRecessPassage(x,z,feet))return true;
   if(x< -136||x> -73||z< -20||z>16.5||feet+1.45>artSoffit)return false;
   const [u,v]=station(x,z);
   // The surveyed north-west corner lies 8 cm beyond the modeled face.
@@ -138,7 +207,7 @@ export const porches=[
   {name:'Harambee House portico',a:[-95.1,263.4],b:[-101.8,260.8],l:.35,r:6.84,depth:.93,soffit:39.9,posts:[.50,2.57,4.63,6.69],post:.30},
   {name:'Weaver House porch',a:[260.2,281.4],b:[267.1,281.5],l:2.08,r:4.68,depth:1.27,soffit:45.8,deck:[1.65,5.11,-.22,2.92,.17]},
   {name:'Shakespeare House west porch',a:[-205.84,-16.32],b:[-209.52,-13.80],l:.45,r:2.45,depth:1.20,soffit:42.98,deck:[-.07,4.53,-.15,1.63,.21]},
-  {name:'Shakespeare House east porch',a:[-196.37,-22.75],b:[-199.60,-20.54],l:.45,r:3.46,depth:1.25,soffit:43.01,deck:[-.07,3.98,-.15,1.68,.21]}
+  {name:'Shakespeare House east porch',a:[-196.37,-22.75],b:[-199.60,-20.54],l:.45,r:3.46,depth:1.25,soffit:43.01}
 ].map(p=>{
   const dx=p.b[0]-p.a[0],dz=p.b[1]-p.a[1],len=Math.hypot(dx,dz);
   return {...p,ux:dx/len,uz:dz/len,mid:[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2],reach:len/2+3.5};
@@ -156,6 +225,9 @@ export function porchPassage(x,z,feet=-Infinity){
   return false;
 }
 export function porchHeight(x,z,ground){
+  // Jewett's planted bed under the slab is reached through this hook of the walk's heights.
+  const bed=jewettRecessBedHeight(x,z);
+  if(bed!==null)return bed;
   for(const p of porches){
     if(!p.deck||!nearPorch(p,x,z))continue;
     const [t,d]=porchStation(p,x,z),[l,r,front,back,rise]=p.deck;

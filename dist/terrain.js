@@ -1,9 +1,21 @@
+import {stoneDavisEntryBounds,stoneDavisTerrainCut} from './stone-davis-site.js';
+import {addStoneDavisForecourt} from './stone-davis-exterior.js';
+import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
+import {addHayAmphitheater} from './hay-amphitheater.js';
+import {iceMargin,iceCoverageShader} from './lake-ice.js';
+import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
+import {gradeTowerBankTrails,fillSeveranceHollow} from './tower-court-bank.js';
 import {gradeClubBanks} from './college-club-site.js';
-import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
+import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
-import { triangles } from './landscape-kit.js';
+import { Batch,triangles } from './landscape-kit.js';
+import {gradeBanks} from './graded-banks.js';
+import {gradeSlaterForecourt} from './slater-entry-site.js';
+import {gradeYardWalls,yardWallBounds,yardWallTerrainCut,addYardWalls,alumnaeTerraceGrass,yardWallLawns} from './yard-walls.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
+import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
+import {foundersWestBounds,foundersWestTerrainCut} from './founders-west-stair.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
 import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
@@ -125,6 +137,18 @@ export function paintGround(geo,size=2048) {
     g.globalAlpha=1;
   };
   const {fields,lawns}=groundPaintKinds(geo);
+  // Only a few lawns are mapped, but the College mows the ground around every building and
+  // beside every walk: without this the grass at a building's foot bleaches to straw each
+  // winter like an unmown field. It goes down first, so a mapped wood keeps its own floor.
+  const mown=tone(1.03,1.09,.88);
+  g.strokeStyle=mown;g.lineCap='round';
+  for(const [alpha,around,beside] of [[.25,70,26],[.35,58,20],[.5,46,14],[.8,34,8]]){
+    g.globalAlpha=alpha;g.fillStyle=mown;
+    g.lineWidth=around;for(const b of geo.buildings??[]){outline(b);g.fill();g.stroke();}
+    g.lineWidth=beside;
+    for(const p of geo.paths??[]){g.beginPath();p.points.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();}
+  }
+  g.globalAlpha=1;
   lay(geo.woods,tone(.78,.83,.74,.8),12);
   lay(lawns,tone(1.03,1.09,.88,.8),5);
   lay(valleyMeadows,tone(1.14,1.02,.79,.82),1.5);
@@ -146,7 +170,7 @@ export function paintGround(geo,size=2048) {
 // Where ice lies in deep winter: white over each lake and pond, falling to
 // black within a few metres of every shore and island, where the water stays
 // open. Map metres, north at the top, like the ground paint.
-export const iceMargin={open:2.5,solid:7};
+export {iceMargin} from './lake-ice.js';
 export function paintIce(geo,outlines,size=1024) {
   if(typeof document==='undefined')return null;
   const [west,north,east,south]=geo.bounds,k=size/(east-west);
@@ -189,11 +213,21 @@ function fillInside(segments,{x,z,step,cols,rows},mark) {
 
 // The ground a walker stands on: every node of the survey grid, with the lake bed inside mapped
 // water and the last 24 m of bank eased down to each shoreline. Also returns each node's
-// squared distance to the nearest shoreline, capped at that 24 m.
+// squared distance to the nearest shoreline, capped at that 24 m, and its height over
+// that shore's water.
 const shoreReach=24;
+// Banks the survey shows rising steeply from Lake Waban. The broad shore blend
+// would pull them down toward the water, so within these boxes the survey is
+// kept from the distance each box's keep names, a metre or a few from the
+// waterline. Each box fades in over its first and last 20 m. Below Tower Court
+// the upper gravel walk and the lower lake trail sit on separate benches that
+// the blend cut through. In front of Slater the lawn and lakeside walk stand
+// 2-3 m above the water, and the survey's eaves (41 m) sit Slater's 4.9 m
+// above that lawn, not above the lake.
+const steepBanks=[{x:[-385,-365,-250,-230],z:[80,100,211,231],keep:[1,5]},{x:[-175,-155,-115,-95],z:[245,265,315,335],keep:[0,1.5]}];
 export function carveGround(source,water) {
   const {cols,rows,step}=source,count=cols*rows,heights=Float32Array.from(source.heights);
-  const near=new Float32Array(count).fill(shoreReach*shoreReach);
+  const near=new Float32Array(count).fill(shoreReach*shoreReach),rise=new Float32Array(count).fill(Infinity);
   const nearest=new Int16Array(count).fill(-1),wet=new Int16Array(count).fill(-1);
   const lakes=water.lakes;
   for(const e of water.edges) {
@@ -214,19 +248,26 @@ export function carveGround(source,water) {
   for(let iz=0,i=0;iz<rows;iz++)for(let ix=0;ix<cols;ix++,i++) {
     if(wet[i]<0&&nearest[i]<0)continue;
     const distance=Math.sqrt(near[i]);
-    if(wet[i]>=0)heights[i]=water.bed(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);
+    if(wet[i]>=0){heights[i]=water.bed(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);rise[i]=heights[i]-lakes[wet[i]].surface;}
     else {
-      const shore=lakes[nearest[i]].surface-.23+Math.max(0,distance-7)*.096;
-      heights[i]=T.MathUtils.lerp(shore,heights[i],smooth(9,24,distance));
+      const lake=lakes[nearest[i]],shore=lake.surface-.23+Math.max(0,distance-7)*.096;
+      let surveyWeight=smooth(9,shoreReach,distance);
+      const x=source.x+ix*step,z=source.z+iz*step;
+      if(lake.body.name==='Lake Waban')for(const b of steepBanks)if(z>b.z[0]&&z<b.z[3]&&x>b.x[0]&&x<b.x[3]){
+        const along=smooth(b.x[0],b.x[1],x)*(1-smooth(b.x[2],b.x[3],x))*smooth(b.z[0],b.z[1],z)*(1-smooth(b.z[2],b.z[3],z));
+        surveyWeight=T.MathUtils.lerp(surveyWeight,smooth(...b.keep,distance),along);
+      }
+      heights[i]=T.MathUtils.lerp(shore,heights[i],surveyWeight);
+      rise[i]=heights[i]-lake.surface;
     }
   }
-  return {grid:{x:source.x,z:source.z,cols,rows,step,heights},shore:near};
+  return {grid:{x:source.x,z:source.z,cols,rows,step,heights},shore:near,rise};
 }
 
 // The meadow's colour, one texel for about every 4 m: mottled grass, darker under mapped woods,
-// sandy within 10 m of water. It is a texture so that it does not change when a tile of ground
+// sandy within 10 m of water and 1.6 m of its level. It is a texture so that it does not change when a tile of ground
 // is redrawn with fewer vertices. Texels hold the square root of the linear colour.
-function tintGround(geo,grid,shore) {
+function tintGround(geo,grid,shore,rise) {
   const every=Math.max(1,Math.round(4/grid.step)),spacing=every*grid.step;
   const w=Math.ceil(grid.cols/every),h=Math.ceil(grid.rows/every),data=new Uint8Array(w*h*4);
   const wooded=new Uint8Array(w*h),lattice={x:grid.x,z:grid.z,step:spacing,cols:w,rows:h};
@@ -241,8 +282,9 @@ function tintGround(geo,grid,shore) {
     const patch=.53+.19*Math.sin(x*.022+z*.013)+.16*Math.sin(x*.032-z*.036)+.105*Math.cos((x+z)*.061);
     tint.copy(meadowA).lerp(meadowB,clamp(patch,0,1));
     if(wooded[i])tint.lerp(forestTint,.64);
-    const shoreDistance=Math.sqrt(shore[j*every*grid.cols+k*every]);
-    if(shoreDistance<10)tint.lerp(shoreTint,.69*(1-smooth(0,10,shoreDistance)));
+    // Sand only at the water's edge: on a steep bank it gives way to grass within 1.6 m of rise.
+    const node=j*every*grid.cols+k*every,shoreDistance=Math.sqrt(shore[node]);
+    if(shoreDistance<10)tint.lerp(shoreTint,.69*(1-smooth(0,10,shoreDistance))*(1-smooth(.4,1.6,rise[node])));
     data[i*4]=Math.round(Math.sqrt(tint.r)*255);data[i*4+1]=Math.round(Math.sqrt(tint.g)*255);
     data[i*4+2]=Math.round(Math.sqrt(tint.b)*255);data[i*4+3]=255;
   }
@@ -373,18 +415,24 @@ export function buildTerrain(scene,geo) {
   const waterAt=(x,z)=>waterSample.waterBody(x,z)?.body??null;
   const carved=carveGround(source,waterSample);
   grid=carved.grid;
+  smoothAlumnaeValley(grid,geo.paths);
+  gradeTowerBankTrails(grid,geo.paths);
+  fillSeveranceHollow(grid);
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
   gradeCheeverApproach(grid);
   gradeQuadForecourts(grid);
+  gradeYardWalls(grid);
+  gradeBanks(grid);
+  gradeSlaterForecourt(grid,groundHeight);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
   // mapped polygons, over a meadow tint that is too soft to carry their edges.
   const paint={value:paintGround(geo)??new T.DataTexture(new Uint8Array([128,128,128,255]),1,1)};
   paint.value.needsUpdate=true;
-  const meadow=tintGround(geo,grid,carved.shore);
+  const meadow=tintGround(geo,grid,carved.shore,carved.rise);
   let released=false;
   lawnMaterial.addEventListener('dispose',()=>{if(!released){released=true;paint.value.dispose();meadow.map.dispose();}});
   function shadeLawn(shader,stairCut) {
@@ -414,12 +462,13 @@ export function buildTerrain(scene,geo) {
     `);
   };
   const stairLawn=lawnMaterial.clone();
+  const peacePlazaCut=peacePlazaTerrainCut(groundHeight);
   // Survey ground reaches the paving surface at the glazed entrance. Mask it
   // only above the mortar bed on the flat part of the podium.
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut+yardWallTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -428,13 +477,32 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||yardWallBounds.some(box=>touches(b,box))||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
   }
   // Every tile starts at its coarsest level, so the ground is whole before the first frame.
   for(const tile of tiles)draw(tile,coarsest);
+  const hayLawn=lawnMaterial.clone();
+  hayLawn.side=T.DoubleSide;
+  hayLawn.onBeforeCompile=shader=>shadeLawn(shader,'');
+  addHayAmphitheater(scene,groundHeight,hayLawn);
+  // Alumnae's west terrace is level to the back of its wall, over the grid's ramp, and Founders'
+  // south bank stands at its grass behind the strip's wall, and Stone-Davis's forecourt walls carry
+  // a strip of lawn behind them: their grass takes the lawn's own shading (dist/yard-walls.js).
+  const terraceGrass=new Batch();
+  alumnaeTerraceGrass(terraceGrass);
+  yardWallLawns(terraceGrass);
+  const terraceMesh=terraceGrass.mesh(scene);
+  if(terraceMesh){terraceMesh.material.dispose();terraceMesh.material=hayLawn;terraceMesh.name='Retaining wall terrace grass';terraceMesh.receiveShadow=true;}
+  // The retaining walls at the Davis/Jewett yard and Shafer's east court, in one mesh: split,
+  // both halves stay in the frustum from the bench views and cost a draw call each.
+  const yardWalls=new Batch();
+  addYardWalls(yardWalls,groundHeight);
+  addStoneDavisForecourt(yardWalls,groundHeight);
+  const yardWallMesh=yardWalls.mesh(scene);
+  if(yardWallMesh)yardWallMesh.name='Yard retaining walls';
   const seen=new T.Vector3(Infinity,Infinity,Infinity);
   function refine(eye) {
     // Tiles are 128 m across: a few metres of travel cannot change which level one needs.
@@ -458,9 +526,32 @@ export function buildTerrain(scene,geo) {
     for(let z=0;z<h-1;z++)for(let x=0;x<w-1;x++){
       const i=z*w+x;index.push(i,i+w,i+w+1,i,i+w+1,i+1);
     }
+    // A skirt 0.3 m deep hangs from the patch's edge, so where a coarser tile of the grid meets it a
+    // little lower no crack of sky opens along the seam.
+    const rim=[];
+    for(let x=0;x<w-1;x++)rim.push([x,x+1],[(h-1)*w+x+1,(h-1)*w+x]);
+    for(let z=0;z<h-1;z++)rim.push([z*w+w-1,(z+1)*w+w-1],[(z+1)*w,z*w]);
+    // Its own vertices, both ways round, so it neither bends the edge's shading nor shows only one side;
+    // it is lit as the grass above it is, so a sliver of it seen along the seam reads as grass.
+    const sources=[];
+    for(const [a,b] of rim)for(const [p,q] of [[a,b],[b,a]]){
+      const base=position.length/3,top=[...position.slice(p*3,p*3+3),...position.slice(q*3,q*3+3)];
+      position.push(...top,...top);
+      position[base*3+7]-=.3;position[base*3+10]-=.3;
+      index.push(base,base+1,base+3,base,base+3,base+2);
+      sources.push(p,q,p,q);
+    }
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));
     geometry.setIndex(index);geometry.computeVertexNormals();
+    const normal=geometry.attributes.normal,first=w*h;
+    // The ground's own slope across each node, reaching past the edge, so the patch is shaded as the
+    // grid beside it is and no line of lighter grass shows where they meet.
+    for(let z=north,i=0;z<=south;z++)for(let x=west;x<=east;x++,i++){
+      const nx=groundHeight(x-1,z)-groundHeight(x+1,z),nz=groundHeight(x,z-1)-groundHeight(x,z+1),l=Math.hypot(nx,2,nz);
+      normal.setXYZ(i,nx/l,2/l,nz/l);
+    }
+    sources.forEach((source,i)=>normal.setXYZ(first+i,normal.getX(source),normal.getY(source),normal.getZ(source)));
     const patch=new T.Mesh(geometry,localLawn);
     patch.name='Founders measured south bank';patch.receiveShadow=true;scene.add(patch);
   }
@@ -488,12 +579,13 @@ export function buildTerrain(scene,geo) {
   const iced={value:0},iceTone={value:new T.Color('#c9dde9')};
   const sheet={value:paintIce(geo,shores)??new T.DataTexture(new Uint8Array([255,255,255,255]),1,1)};
   sheet.value.needsUpdate=true;
+  const [left,top,right,bottom]=geo.bounds;
+  const lakeIceMap={iceSheet:sheet,iceBounds:{value:new T.Vector4(left,top,right-left,bottom-top)}};
   waterMaterial.addEventListener('dispose',()=>sheet.value.dispose());
   waterMaterial.onBeforeCompile=shader=>{
     positionVarying(shader);
-    const [left,top,right,bottom]=geo.bounds;
-    Object.assign(shader.uniforms,{lakeTime:time,lakeIced:iced,iceTone,iceSheet:sheet,iceBounds:{value:new T.Vector4(left,top,right-left,bottom-top)}});
-    shader.fragmentShader='uniform float lakeTime,lakeIced;\nuniform vec3 iceTone;\nuniform sampler2D iceSheet;\nuniform vec4 iceBounds;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    Object.assign(shader.uniforms,{lakeTime:time,lakeIced:iced,iceTone,...lakeIceMap});
+    shader.fragmentShader='uniform float lakeTime,lakeIced;\nuniform vec3 iceTone;\n'+iceCoverageShader+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 p=vCampusPosition.xz;
       float phase=p.y*1.76+p.x*.12+1.5*sin(p.x*.17+p.y*.11)+lakeTime*.62;
@@ -510,9 +602,8 @@ export function buildTerrain(scene,geo) {
         // Wind-swept snow dust and darker clear ice drift across the sheet.
         float dust=sin(p.x*.031+p.y*.047+2.*sin(p.y*.013))*sin(p.x*.011-p.y*.019);
         float grain=sin(p.x*.41+p.y*.23)*sin(p.x*.17-p.y*.37);
-        float cover=texture2D(iceSheet,(p-iceBounds.xy)/iceBounds.zw).r+.09*grain;
-        float ice=lakeIced*smoothstep(.34,.6,cover);
-        vec3 pale=iceTone*(1.+.07*dust+.03*grain)+.05*ice*(1.-smoothstep(.6,.8,cover));
+        float ice=lakeIced*iceCoverage(p);
+        vec3 pale=iceTone*(1.+.07*dust+.03*grain)+.05*ice*(1.-ice);
         diffuseColor.rgb=mix(diffuseColor.rgb,pale,ice);
       }
     `);
@@ -532,6 +623,6 @@ export function buildTerrain(scene,geo) {
     waterMaterial.specular.set(ice?frozen.specular:open.specular);
     waterMaterial.shininess=ice?frozen.shininess:open.shininess;
   }
-  return {groundHeight,waterAt,waterSample,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,setSeason,get lakeIced(){return iced.value>0;},
+  return {groundHeight,waterAt,waterSample,lakeIceMap,bridgeHeight:waterSample.deckAt,waterHeights:waterSample.levels,seamDrop,setSeason,get lakeIced(){return iced.value>0;},
     tiles,update:(elapsed,camera)=>{time.value=elapsed;if(camera)refine(camera.position);}};
 }

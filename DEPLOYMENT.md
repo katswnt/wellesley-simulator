@@ -28,6 +28,33 @@ vercel install upstash/upstash-kv --name wellesley-simulator-visitors --billing-
 
 The local preview server has no Functions, so the count never appears on `localhost`. The tests in [visitor-count.test.mjs](tests/visitor-count.test.mjs) cover the Function and the page against a stand-in for Redis.
 
+## Other visitors
+
+Other people walking the campus at the same moment appear as explorers in their own outfits, on foot, on the bicycle or swimming. The room is `wss://campus-visitors.katswint.workers.dev/room`, set in `dist/visitors-config.js`. With that address empty the feature is off: the Menu control is hidden and no request is made. A page served over plain http, such as the local preview, does not join a `wss://` room either, since the room would refuse it.
+
+- **Where.** A Cloudflare Worker named `campus-visitors` on the free plan, in [visitors-worker/](visitors-worker/), with one SQLite-backed Durable Object that is the single room for the whole campus. It is not part of the Vercel build: `tools/build.mjs` bundles only `dist/`.
+- **What is sent.** Only while the page is in the campus and someone else is there: fourteen numbers per update. Position, height, heading and speed, whether the explorer is on foot, riding, swimming or away (indoors, on the title screen or the atlas), the seven outfit colours, and one number for build, clothes, hair style and backpack. A visitor alone sends nothing. With company, a visitor sends twice a second while moving, one last state on stopping, and nothing while standing still. The room gives each connection a random six-letter id, relays each state to the others and tells everyone how many are connected, at most once a second. A page that understands names and waves joins at `…/room?v=2`; the room greets it with the names of those already there and sends name and wave messages only to such pages, so a page from before them is greeted and served exactly as before. A wave is one message carrying nothing, relayed only to the others, at most one every two seconds; a quicker one is dropped. A name, if the visitor chose one, is sent once a connection has company and again only when it changes, at most once every ten seconds.
+- **What is not sent or kept.** No chat and no other text than the optional name, which is up to 16 letters, numbers, spaces, apostrophes, hyphens or full stops, no links, handles or email addresses, at most four digits, and no slur or strong profanity by the obscenity word list (vendored in `dist/vendor/`, with a few extra words and a measured whitelist of real names), checked by the same rules ([visitor-names.js](dist/visitor-names.js)) on the page and in the room; a name the room refuses leaves that visitor unnamed. The page fetches the word list, about 14 KB compressed, only once a name is in play: its own, with somebody there to see it, another visitor's, or the name field in use. The name is kept in the visitor's own browser. The room stores nothing about a visitor: each connection's last state and name live in memory on that connection and go when it closes. The only thing written to storage is the day's message count. The Worker writes no logs, and `observability` is off in its config. Unlike the old peer-to-peer prototype, visitors never connect to each other, so nobody's network address reaches anyone else.
+- **Rules the room enforces.** An upgrade is accepted only from this site's production origin, this project's Vercel previews, or, for a Worker running under `wrangler dev`, `localhost`; anything else gets a 403 or 404. An Origin header can be forged outside a browser, so the other rules are what count: a message must be fourteen finite numbers under 200 bytes, positions are clamped to the map, a connection may send a burst of six and then three a second, and one that breaks a rule is closed. The room holds 60 at once and turns the 61st away.
+- **Free plan limits, and how the room stays under them.** The free plan allows 100,000 Durable Object requests a day, reset at 00:00 UTC; every connection and every incoming message is one. The room counts them and holds 5,000 back, so its own budget is 95,000. It tells pages the pace: two updates a second, one a second once a quarter of the budget is left, one every two seconds in the last twentieth, and stop at the budget, when pages disconnect and come back after midnight UTC. The count is kept in memory and written to storage every 200 messages and when a connection closes, well under the 100,000 rows a day the free plan allows. The sockets use the Hibernation API, so the room is asleep, and uses no duration, whenever nobody is moving. Two people walking for ten minutes cost about 2,400 requests. Names, waves and the count add little: the count needs no incoming message, and on a busy day of 150 page loads, half of them named and each waving ten times, names and waves add about 1,600 requests, and with an hour of walking the whole day comes to about 8,900 of the 95,000.
+- **When it fails.** A refused, dropped or stopped connection makes the others fade, and the walk carries on. The page tries again after 30 seconds, then doubles the wait up to 30 minutes; a full room waits 10 minutes. The Menu says which: connected, trying again…, full, trying later, or today’s limit reached. A visitor can turn **Other visitors** off in the Menu, which closes the connection, and can hide names with **Show names**; the choices are kept in the browser like the other Menu choices. The page connects from the title screen, so the count shows there; while connected, the count line shows the room’s count, otherwise the heartbeat count above, and it keeps the last number while switching between them.
+
+To run it locally, with no account:
+
+```sh
+cd visitors-worker && npm install && npx wrangler dev --port 8787
+```
+
+Then set `visitorsAddress` to `ws://127.0.0.1:8787/room` and add `ws://127.0.0.1:8787` to `connect-src` in `dist/index.html` for the session, and do not commit either. The tests in [visitors.test.mjs](tests/visitors.test.mjs) cover the message format, the room, the pace and the page against stand-ins, with no network.
+
+To deploy, with a Workers-only API token in `CLOUDFLARE_API_TOKEN`:
+
+```sh
+cd visitors-worker && npx wrangler deploy
+```
+
+The account's `workers.dev` subdomain is `katswint`. A new account needs one first; its name is public, so the owner chooses it. Then set `visitorsAddress` to `wss://campus-visitors.<subdomain>.workers.dev/room`, and add `wss://campus-visitors.<subdomain>.workers.dev` to `connect-src` in both `vercel.json` and `dist/index.html`. The test checks the two policies list exactly the configured room and nothing else new.
+
 ## Before every deploy
 
 Two checks stand between a change and the public site.

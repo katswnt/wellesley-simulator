@@ -63,3 +63,25 @@ test('each fact shows in its building’s field guide entry with a link to its i
   for(const page of pages.values())assert.equal(page.split('Massachusetts Historical Commission inventory lists').length-1,
     buildingHistory.filter(f=>pages.get(guides[byId.get(f.building).category])===page).length);
 });
+
+test('a landmark card for a building with a record carries the same note as the building’s own entry',async()=>{
+  const {places}=await import('../dist/places.js');
+  const overview=await readFile(new URL('../dist/field-guide/index.html',import.meta.url),'utf8');
+  const recorded=places.filter(place=>buildingHistory.some(f=>f.building===place.id)).map(place=>place.id);
+  assert.deepEqual(recorded,['tower-court','houghton-chapel']);
+  for(const place of places){
+    const start=overview.indexOf('<section id="'+place.id+'">');
+    assert.ok(start>=0,place.id);
+    const card=overview.slice(start,overview.indexOf('</section>',start));
+    const fact=buildingHistory.find(f=>f.building===place.id);
+    assert.equal(card.split('Massachusetts Historical Commission inventory lists').length-1,fact?1:0,place.id);
+    if(!fact)continue;
+    // The note is the entry's, word for word, links included.
+    const slug=guides[byId.get(place.id).category];
+    const page=await readFile(new URL('../dist/field-guide/'+slug+'/index.html',import.meta.url),'utf8');
+    const from=page.indexOf('<p>The Massachusetts Historical Commission inventory lists',page.indexOf('<section class="guide-building" id="'+place.id+'">'));
+    const note=page.slice(from,page.indexOf('MassGIS copy of the record</a></p>',from)+'MassGIS copy of the record</a></p>'.length);
+    assert.ok(note.includes('number '+fact.mhc)&&card.includes(note),place.id+' repeats its entry’s note');
+  }
+  assert.equal(overview.split('Massachusetts Historical Commission inventory lists').length-1,recorded.length);
+});

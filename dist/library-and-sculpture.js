@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {Batch,lowestGround} from './landscape-kit.js';
+import {Batch,lowestGround,seatedSill} from './landscape-kit.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {campusSculptures} from './sculpture-sites.js';
 export {campusSculptures,museumMap} from './sculpture-sites.js';
@@ -521,7 +521,7 @@ function libraryAtlas(){
 // returns repeat at the glass line and at the outer edges of the four
 // concrete blades, 1.7–2.1m out. Frame spacing and circular reveals follow
 // the College's 2026 photograph and the 2006 frontal photograph.
-function stackFront(g,n,floor,high,west){
+function stackFront(g,n,floor,high,west,ground){
   const {block,panel,quad}=g,left=west?4.8:2.2,right=n-(west?2.7:2.15),w=right-left,bays=5;
   const pale='#d0cdbe',trim='#dcd8c9',soffit='#afa999',pier='#bebbae';
   panel(0,n,floor,high,.075,pale);
@@ -532,6 +532,9 @@ function stackFront(g,n,floor,high,west){
   panel(left,right,floor,37.07,.099,'#5c615a');
   const beams=[39.80,42.84,45.91,48.83],face=1.82,baseDepth=west?.81:.42;
   function pane(x0,x1,lo,hi,index){
+    const sill=seatedSill(ground,lo,hi,g.point(x0,lo,.130),g.point(x1,lo,.130));
+    if(sill===null)return;
+    lo=sill;
     panel(x0,x1,lo,hi,.130,index%2?'#495d56':'#586961');
     for(let j=0;j<3;j++){
       const l=x0+j*(x1-x0)/3,r=x0+(j+1)*(x1-x0)/3;
@@ -613,7 +616,7 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
     }
     // The fountain and road elevations have projecting concrete bands. The long
     // side walls look quite different from the oblique views on the walking paths.
-    if(i===0||i===6){stackFront(g,n,floor,high,i===0);continue;}
+    if(i===0||i===6){stackFront(g,n,floor,high,i===0,raw);continue;}
     if(i===1||i===5||i===7||i===11){
       g.panel(0,n,floor,high,.04,stone);
       for(let h=floor+.95;h<high-.25;h+=1.12){
@@ -622,12 +625,14 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
       g.block(0,n,high-.22,high,.045,.13,sill);
       // The south faces have small square lights clustered toward the
       // historic range. The northwest approach sees the plain stone return.
+      // From the south-east (September 2012) the east wing's lights alternate
+      // narrow slots and squares, a slot at each end of every row.
       if(i===1||i===5){
         const start=i===1?6.8:1.5;
         for(let row=0;row<3;row++)for(let col=0;col<5;col++){
-          const t=start+col*2.18,h=high-3.05-row*3.05;
-          g.panel(t,t+.68,h,h+.84,.065,'#50605d');
-          g.block(t-.025,t+.71,h-.06,h,.045,.12,sill);
+          const half=i===5&&col%2===0?.15:.34,t=start+col*2.18+.34-half,h=high-3.05-row*3.05;
+          g.panel(t,t+2*half,h,h+.84,.065,'#50605d');
+          g.block(t-.025,t+2*half+.03,h-.06,h,.045,.12,sill);
         }
       }
       continue;
@@ -638,7 +643,12 @@ export function addClappLibrary(scene,b,raw,{trim,roofs}){
       const lowerTop=Math.min(y+5.1,high-3.4),upperTop=Math.min(high-.96,y+9.93);
       glazed(g,x,1.63,y+.81,lowerTop-y-.81,false,2);
       if(upperTop>lowerTop+1.12)glazed(g,x,1.53,Math.max(lowerTop+.0,upperTop-2.18),Math.min(upperTop-lowerTop,2.18),false,2);
-      if((i===3||i===4)&&y-1.90>floor+.25)glazed(g,x,1.58,y-2.70,1.72,false,2);
+      // The bottom row runs round both returns of the 1910 block: the south-west
+      // view (July 2017) shows it on the west return too, not vents.
+      if((i===2||i===3||i===4)&&y-1.90>floor+.25){
+        const lo=y-2.70,hi=lo+1.72,seat=seatedSill(raw,lo,hi,g.point(x-.79,lo,.133),g.point(x+.79,lo,.133));
+        if(seat!==null)glazed(g,x,1.58,seat,hi-seat,false,2);
+      }
       else if(y-.61>floor+.4)g.panel(x-.53,x+.53,y-1.17,y-.66,.065,'#656965');
     }
     g.block(0,n,high-.33,high-.17,.01,.23,sill);

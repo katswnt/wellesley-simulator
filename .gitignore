@@ -3,5 +3,6 @@ node_modules/
 .vercel/
 build/
 test-results/
-.claude/worktrees/
 .vercel
+.DS_Store
+.claude/

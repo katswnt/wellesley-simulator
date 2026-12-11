@@ -56,7 +56,7 @@ function addCrossing(paint,row,pavements,ground,surface) {
     for(let i=1;i<apron.length;i++){
       const [v0,left0,right0]=apron[i-1],[v1,left1,right1]=apron[i];
       const low=Math.min(left0,left1),high=Math.max(right0,right1);
-      const tints=i===apron.length-1?['#8b8c88','#969691','#a09f96','#aba999']:['#868785'];
+      const tints=i===apron.length-1?['#8b8c88','#969691','#8a8e98','#868b98']:['#868785'];
       for(let j=0;j<tints.length;j++){
         const a=v0+(v1-v0)*j/tints.length,b=v0+(v1-v0)*(j+1)/tints.length;
         strip(low,high,a-offset,b-offset,.05,tints[j],true);
@@ -94,7 +94,8 @@ function addShaferRack(paint) {
   }
 }
 
-export function addCampusFixtures(paint,roads,walks,ground,surface) {
-  for(const row of crossings)addCrossing(paint,row,[roads,walks],ground,surface);
+export function addCampusFixtures(paint,roads,walks,ground,surface,otherPavement=[]) {
+  const pavements=[roads,walks,...otherPavement];
+  for(const row of crossings)addCrossing(paint,row,pavements,ground,surface);
   addShaferRack(paint);
 }

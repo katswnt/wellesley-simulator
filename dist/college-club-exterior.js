@@ -82,24 +82,27 @@ export function addClubCrossing(batch,masonry,surface,ground){
         }
         batch.quad(pt(a,inner,.67),pt(a,outer,.67),pt(b,outer,.67),pt(b,inner,.67),'#777d75');
       }
-      for(let course=0;course<4;course++){
+      // Owner photographs show large, irregular stones rather than four
+      // even courses; retain the existing mortar core and wall profile.
+      for(let course=0;course<3;course++){
         let s=0;
         while(s<clubStoneSpan-.001){
-          const end=Math.min(clubStoneSpan,s+.36+random()*(course===3?.54:.42));
-          const a=s/clubStoneSpan,b=end/clubStoneSpan,lo=course*.18,hi=lo+.18;
+          const end=Math.min(clubStoneSpan,s+.36+random()*(course===2?.54:.42));
+          const a=s/clubStoneSpan,b=end/clubStoneSpan,lo=course*.24,hi=lo+.24;
+          const upperJitter=(random()-.5)*.10,lowerJitter=(random()-.5)*.08;
           const color=stones[Math.floor(random()*stones.length)];
           const cut=Math.min(.065,(end-s)*.12)/clubStoneSpan;
           // Project individual chipped faces just proud of the mortar core.
           for(const [edge,out] of [[inner,-side],[outer,side]]){
             const face=edge+out*(.012+random()*.025);
             const ring=[pt(a+cut,face,lo+.014),pt(b-cut,face,lo+.009),pt(b,face,lo+.045),
-              pt(b-cut*.25,face,hi-.035),pt(b-cut,face,hi+.008),pt(a+cut,face,hi-.008),
-              pt(a,face,hi-.044),pt(a,face,lo+.05)];
+              pt(b-cut*.25,face,hi-.035+upperJitter),pt(b-cut,face,hi-.018+upperJitter),pt(a+cut,face,hi-.025-upperJitter),
+              pt(a,face,hi-.044-upperJitter),pt(a,face,lo+.05+lowerJitter)];
             const center=pt((a+b)/2,face+out*.025,(lo+hi)/2);
             for(let j=0;j<ring.length;j++)masonry.tri(center,ring[j],ring[(j+1)%ring.length],color);
           }
           for(const t of [a,b])masonry.quad(pt(t,inner,lo),pt(t,outer,lo),pt(t,outer,hi-.018),pt(t,inner,hi-.018),color);
-          if(course===3){
+          if(course===2){
             const hump=random()*.02;
             masonry.quad(pt(a+.0003,inner-.012*side,hi+hump),pt(a+.0003,outer+.012*side,hi-.006),pt(b-.0003,outer+.012*side,hi+.003),pt(b-.0003,inner-.012*side,hi+hump),color);
           }

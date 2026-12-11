@@ -1,0 +1,720 @@
+{
+ "about": "What the model assumes about each College building, kept by hand. Each entry: what is assumed, why, the source it rests on (or \"none\"), where in the code it lives, and, where the docs already say so, the section that states it. Keys are directory building ids (dist/room-directory.js). Seeded on 4 December 2026 from heightEstimated in the map data and the stated estimates in DATA-SOURCES.md, EXTERIOR-NOTES.md and code comments; planting, paths and interiors are left out. tools/build-building-register.mjs merges these into survey/building-register.json.",
+ "buildings": {
+  "acorns-house": [
+   {
+    "what": "Terrace dimensions and the stair through the terrace guard.",
+    "why": "Read from one College photograph.",
+    "source": "College photograph",
+    "where": "dist/acorns-lakeside.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-landmark-views"
+   }
+  ],
+  "alumnae-hall": [
+   {
+    "what": "Window recesses, pediment depth, carving and overall dimensions of the north portico.",
+    "why": "Read from photographs.",
+    "source": "Commons photograph (2014); College photograph",
+    "where": "dist/alumnae-north-portico.js",
+    "stated": "EXTERIOR-NOTES.md#diana-chapman-walsh-alumnae-hall"
+   },
+   {
+    "what": "Stone dimensions of the north drive wings.",
+    "why": "Photo estimates.",
+    "source": "Photographs",
+    "where": "dist/alumnae-north-site.js"
+   }
+  ],
+  "bates-hall": [
+   {
+    "what": "Parapet, pavement joints and fixture sizes of the roof courtyard.",
+    "why": "Read from the 2025 aerial; slab level is surveyed.",
+    "source": "2025 MassGIS aerial; 2021 LiDAR",
+    "where": "dist/bates-courtyard.js",
+    "stated": "DATA-SOURCES.md#bates-roof-courtyard"
+   },
+   {
+    "what": "Position of the Persephone statue in the court.",
+    "why": "Placed from the College grounds photograph; marked approximate in the code.",
+    "source": "College grounds photograph",
+    "where": "dist/bates-persephone-site.js; dist/bates-persephone.js"
+   }
+  ],
+  "beebe-hall": [
+   {
+    "what": "Finial heights, stone sizes, sash spacing and brick spandrel relief of the College Road pavilion.",
+    "why": "Dome profiles are surveyed; the rest is read from photographs.",
+    "source": "Wellesley Historical Commission photograph; College residence photographs",
+    "where": "dist/beebe-pavilion.js",
+    "stated": "DATA-SOURCES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Quad doorway: stair rise, tread lengths, and the flag pole and cloth sizes.",
+    "why": "Estimated from photographs and a former resident’s account.",
+    "source": "Alumni photograph",
+    "where": "dist/beebe-quad-door.js; dist/campus-stairs.js (beebeQuadStair)"
+   },
+   {
+    "what": "Woodwork dimensions at the road entrance.",
+    "why": "Estimates.",
+    "source": "Photographs",
+    "where": "dist/beebe-road-site.js"
+   },
+   {
+    "what": "Rear windows nobody photographed.",
+    "why": "They repeat the observed sash family, with an approximate horizontal rhythm below the eave.",
+    "source": "none",
+    "where": "dist/quad-exteriors.js"
+   }
+  ],
+  "billings-hall": [
+   {
+    "what": "Gable returns and ridge heights.",
+    "why": "Estimated from the front photograph, survey and aerial.",
+    "source": "College photograph; 2021 LiDAR; 2025 aerial",
+    "where": "dist/campus-public-facades.js",
+    "stated": "EXTERIOR-NOTES.md#corrections-on-the-fidelity-branch"
+   }
+  ],
+  "butler-boathouse": [
+   {
+    "what": "Dock heights, individual boards and glazing.",
+    "why": "Read from architect’s and visitor photographs.",
+    "source": "Architect’s photographs",
+    "where": "dist/butler-exterior.js",
+    "stated": "DATA-SOURCES.md#butler-boathouse-and-lake-waban"
+   }
+  ],
+  "campus-center": [
+   {
+    "what": "Projecting bays and eave: their depths and the side-wall junctions under the south prow.",
+    "why": "Only one side is photographed square-on; the survey cannot see under the projections.",
+    "source": "Architects’ photographs and plans",
+    "where": "dist/wang-campus-center.js",
+    "stated": "DATA-SOURCES.md#lulu-chow-wang-campus-center"
+   },
+   {
+    "what": "Grade at the walls, window subdivisions, setbacks beneath projections and the spaces seen through the glass.",
+    "why": "Not measured by any source used.",
+    "source": "Architects’ photographs; 2025 aerial",
+    "where": "dist/wang-campus-center.js",
+    "stated": "DATA-SOURCES.md#lulu-chow-wang-campus-center"
+   },
+   {
+    "what": "Risers, parapet heights and the short path connection of the south-west stair.",
+    "why": "The survey shows only a band of low returns along the treads.",
+    "source": "2021 LiDAR ground returns; architects’ photograph",
+    "where": "dist/campus-stairs.js",
+    "stated": "DATA-SOURCES.md#outdoor-stairs-and-approaches"
+   },
+   {
+    "what": "Door leaves and frame sections; north entry dimensions.",
+    "why": "Estimates relative to the surveyed north corner.",
+    "source": "Architects’ photographs",
+    "where": "dist/wang-campus-center.js; dist/wang-north-entry.js"
+   }
+  ],
+  "cazenove-hall": [
+   {
+    "what": "Gate-leaf proportions and individual window positions on the Central Street link.",
+    "why": "Read from one road panorama and one 1922 photograph.",
+    "source": "Street View (March 2022); 1922 architectural photograph",
+    "where": "dist/quad-exteriors.js",
+    "stated": "DATA-SOURCES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Positions, dimensions and tread counts of the south corner entrances; the name-stone positions.",
+    "why": "The photographs do not resolve them; the name stones follow the owner’s confirmation of the common carved style.",
+    "source": "Owner-supplied Street View captures (July 2017); Pomeroy first-floor plan",
+    "where": "dist/quad-corner-porches.js",
+    "stated": "EXTERIOR-NOTES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Rear windows nobody photographed.",
+    "why": "They repeat the observed sash family, with an approximate horizontal rhythm below the eave.",
+    "source": "none",
+    "where": "dist/quad-exteriors.js"
+   }
+  ],
+  "cedar-lodge": [
+   {
+    "what": "Porch floor at 46.23 m.",
+    "why": "Not a surveyed threshold; the DEM at the door is 45.71 m and three shallow steps show in the photograph.",
+    "source": "Town assessor photograph; 2021 LiDAR ground",
+    "where": "dist/campus-stairs.js (cedarPorchStair)",
+    "stated": "EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
+   },
+   {
+    "what": "Station and size of the separate gabled entrance on the long wall.",
+    "why": "Read from a 2012 road panorama and the assessor image; not a mapped portal.",
+    "source": "Street View (2012); Town assessor photograph",
+    "where": "dist/residence-exteriors.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
+   }
+  ],
+  "child-study-center": [
+   {
+    "what": "Entrance dimensions and the four shallow risers.",
+    "why": "From the College’s undated ground photograph.",
+    "source": "College photograph",
+    "where": "dist/child-study-entry-site.js; dist/child-study-entry-exterior.js"
+   }
+  ],
+  "childrens-center": [
+   {
+    "what": "Porch supports, depth, floor datum, stair rails and walk width.",
+    "why": "Proportional estimates from operator photographs; the floor is fitted to local ground, not surveyed.",
+    "source": "Operator photographs",
+    "where": "dist/childrens-center-porch.js; dist/childrens-center-porch-site.js; dist/campus-stairs.js (childrensCenterStair)"
+   }
+  ],
+  "clapp-library": [
+   {
+    "what": "Window spacings and the details hidden by trees.",
+    "why": "Trees block the photographs.",
+    "source": "Commons photographs",
+    "where": "dist/library-and-sculpture.js",
+    "stated": "DATA-SOURCES.md#clapp-library-and-outdoor-art"
+   }
+  ],
+  "college-club": [
+   {
+    "what": "Terrace spacing and the masonry courses of the parapets.",
+    "why": "Approximations of the visible construction.",
+    "source": "Ground photographs",
+    "where": "dist/club-terrace-site.js; dist/college-club-site.js"
+   }
+  ],
+  "davis-garage": [
+   {
+    "what": "Recess and louvred roof tower dimensions.",
+    "why": "Read from two ground photographs.",
+    "source": "Owner’s view from the drive; College photograph",
+    "where": "dist/campus-public-facades.js",
+    "stated": "EXTERIOR-NOTES.md#harris-lower-stair-and-davis-garage-approach"
+   }
+  ],
+  "distribution-center": [
+   {
+    "what": "Front apron widths and curb height.",
+    "why": "Approximate; the mapped entrance is kept.",
+    "source": "Photographs",
+    "where": "dist/distribution-front-site.js"
+   }
+  ],
+  "dower-orchard": [
+   {
+    "what": "Rises of the front stairs; position and size of the arched attic light.",
+    "why": "Visual estimates from the College ground view, not surveyed grades.",
+    "source": "College ground view",
+    "where": "dist/dower-porch-site.js; dist/residence-exteriors.js"
+   }
+  ],
+  "east-lodge": [
+   {
+    "what": "Setting of the gateway piers on the imported footway.",
+    "why": "The images establish the gateway but not its modern position.",
+    "source": "Historic and 2014 images",
+    "where": "dist/east-lodge-site.js"
+   }
+  ],
+  "fiske-house": [
+   {
+    "what": "Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure.",
+    "why": "Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph.",
+    "source": "Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR",
+    "where": "dist/campus-public-facades.js; dist/lakeside-wing.js",
+    "stated": "DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35"
+   },
+   {
+    "what": "Height of the exposed grey foundation on the campus side; basement openings left out.",
+    "why": "Foliage and perspective do not fix them.",
+    "source": "Street View (July 2017)",
+    "where": "dist/campus-public-facades.js (fiskeWing)"
+   }
+  ],
+  "founders-hall": [
+   {
+    "what": "Façade relief, sill depths, individual carvings and glazing.",
+    "why": "Modelled at game scale from photographs.",
+    "source": "Photographs; Society of Architectural Historians description",
+    "where": "dist/green-hall.js",
+    "stated": "DATA-SOURCES.md#green-hall-founders-hall-and-galen-stone-tower"
+   },
+   {
+    "what": "Placement of the single-arched side entrance along the wall, its moulding depths and door dimensions.",
+    "why": "Placed from one photograph and the architects’ north elevation.",
+    "source": "An alum’s photograph; Day & Klauder north elevation",
+    "where": "dist/founders-entry.js",
+    "stated": "DATA-SOURCES.md#street-level-details"
+   },
+   {
+    "what": "Founders Terrace threshold set about 1.7 m above the surveyed landing.",
+    "why": "The second-floor level is estimated from the adjacent window rows.",
+    "source": "2017 panorama; owner’s winter photograph; 2021 LiDAR landing",
+    "where": "dist/founders-entry.js",
+    "stated": "EXTERIOR-NOTES.md#follow-up-walk-from-founders-to-alumnae-valley"
+   }
+  ],
+  "french-carriage-house": [
+   {
+    "what": "Stucco wall finish.",
+    "why": "The assessor lists stucco for the shared parcel, not for the annex itself.",
+    "source": "Town assessor record",
+    "where": "dist/french-carriage-exterior.js",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   }
+  ],
+  "global-flora": [
+   {
+    "what": "Pitch of the entry roof.",
+    "why": "Estimated below the far lip in the entry photograph.",
+    "source": "Architects’ photograph",
+    "where": "dist/global-flora-exterior.js"
+   }
+  ],
+  "green-hall": [
+   {
+    "what": "Façade relief, sill depths, individual carvings and glazing.",
+    "why": "Modelled at game scale from photographs.",
+    "source": "Photographs; Society of Architectural Historians description",
+    "where": "dist/green-hall.js",
+    "stated": "DATA-SOURCES.md#green-hall-founders-hall-and-galen-stone-tower"
+   },
+   {
+    "what": "Headroom, stone courses and opening widths of the rear driveway arches.",
+    "why": "Approximate model dimensions.",
+    "source": "Photographs; mapped ways",
+    "where": "dist/green-drive-arches.js",
+    "stated": "DATA-SOURCES.md#green-hall-rear-driveway-and-harris-courtyard"
+   },
+   {
+    "what": "Carved relief on Galen Stone Tower.",
+    "why": "An approximation of the carving at game scale.",
+    "source": "Photographs",
+    "where": "dist/tower.js (makeTower)",
+    "stated": "EXTERIOR-NOTES.md#galen-stone-tower"
+   }
+  ],
+  "harambee-house": [
+   {
+    "what": "Window positions; the current use of the porch door is unconfirmed.",
+    "why": "Read from College photographs.",
+    "source": "College photographs",
+    "where": "dist/harambee-entry-exterior.js; dist/campus-public-facades.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
+   }
+  ],
+  "health-services": [
+   {
+    "what": "Window spacing and precise terrace grades.",
+    "why": "Read from photographs.",
+    "source": "College photographs",
+    "where": "dist/kao-center-exterior.js; dist/simpson-porch-site.js",
+    "stated": "DATA-SOURCES.md#kao-center-and-simpson-cottage"
+   },
+   {
+    "what": "Stations of the entrance and planting along the facade.",
+    "why": "Estimated from the nearby facade bays.",
+    "source": "Ground photograph",
+    "where": "dist/kao-site.js"
+   }
+  ],
+  "homestead-instead": [
+   {
+    "what": "Porch dimensions.",
+    "why": "Modelled estimates.",
+    "source": "Photographs",
+    "where": "dist/instead-porch-site.js"
+   }
+  ],
+  "houghton-chapel": [
+   {
+    "what": "Step heights, carving, glass and moulding depths.",
+    "why": "Not measured; read from photographs.",
+    "source": "Photographs",
+    "where": "dist/houghton-flank.js",
+    "stated": "DATA-SOURCES.md#houghton-chapel"
+   },
+   {
+    "what": "Nine risers and the ironwork of the west stair.",
+    "why": "Read from the July 2017 panorama.",
+    "source": "Street View (July 2017)",
+    "where": "dist/campus-stairs.js",
+    "stated": "EXTERIOR-NOTES.md#houghton-memorial-chapel"
+   }
+  ],
+  "jewett-arts-center": [
+   {
+    "what": "Riser counts and material colours of the covered stair flights.",
+    "why": "The gallery canopy hides the stair from the survey.",
+    "source": "2021 LiDAR landings; Rudolph’s drawings; College photographs",
+    "where": "dist/campus-stairs.js",
+    "stated": "DATA-SOURCES.md#outdoor-stairs-and-approaches"
+   },
+   {
+    "what": "Span and soffit of the bridge between the two wings.",
+    "why": "Fitted to the two modelled facing walls.",
+    "source": "Rudolph’s drawings; photographs",
+    "where": "dist/jewett-arts.js"
+   }
+  ],
+  "munger-hall": [
+   {
+    "what": "Centre gable profile on the north facade and hedge heights.",
+    "why": "Estimated from photographs.",
+    "source": "Street View from Central Street",
+    "where": "dist/munger-north-entry.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
+   },
+   {
+    "what": "Riser counts, the door, the pavilion windows and ironwork of the court stair.",
+    "why": "Estimated from one photograph (18 October 2017).",
+    "source": "College photograph",
+    "where": "dist/munger-court.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-court-stair-window-bases-and-raised-edges"
+   }
+  ],
+  "nehoiden-golf-house": [
+   {
+    "what": "Porch depth and timber dimensions.",
+    "why": "Read from photographs.",
+    "source": "Photographs",
+    "where": "dist/golf-porch.js",
+    "stated": "DATA-SOURCES.md#sixth-fairway-golf-house"
+   },
+   {
+    "what": "Porch recesses.",
+    "why": "Approximate.",
+    "source": "Photographs",
+    "where": "dist/golf-porch-site.js"
+   }
+  ],
+  "pendleton-east": [
+   {
+    "what": "Dimensions, green paint and joinery of the Quad entries.",
+    "why": "Approximate.",
+    "source": "Street View (July 2017)",
+    "where": "dist/pendleton-quad-entries.js"
+   }
+  ],
+  "pendleton-west": [
+   {
+    "what": "Frame details of the east terrace front.",
+    "why": "Visual approximations.",
+    "source": "Photographs",
+    "where": "dist/pendleton-west.js",
+    "stated": "DATA-SOURCES.md#pendleton-west-east-terrace"
+   }
+  ],
+  "physical-plant": [
+   {
+    "what": "Equipment heights and present-day fixtures.",
+    "why": "Read from a 2017 ground view and the 2025 aerial.",
+    "source": "Street View (July 2017); 2025 aerial",
+    "where": "dist/physical-plant-exterior.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-service-courts-and-college-club-bridge"
+   }
+  ],
+  "pomeroy-hall": [
+   {
+    "what": "Gate-leaf proportions and individual window positions on the Central Street link.",
+    "why": "Read from one road panorama and one 1922 photograph.",
+    "source": "Street View (March 2022); 1922 architectural photograph",
+    "where": "dist/quad-exteriors.js",
+    "stated": "DATA-SOURCES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Positions, dimensions and tread counts of the south corner entrances; the name-stone positions.",
+    "why": "The photographs do not resolve them; the name stones follow the owner’s confirmation of the common carved style.",
+    "source": "Owner-supplied Street View captures (July 2017); Pomeroy first-floor plan",
+    "where": "dist/quad-corner-porches.js",
+    "stated": "EXTERIOR-NOTES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Rear windows nobody photographed.",
+    "why": "They repeat the observed sash family, with an approximate horizontal rhythm below the eave.",
+    "source": "none",
+    "where": "dist/quad-exteriors.js"
+   }
+  ],
+  "presidents-house": [
+   {
+    "what": "Ramp lengths, bay spacing, decks and planted edges.",
+    "why": "Read from College photographs and the aerial.",
+    "source": "College exterior photographs; 2025 state aerial",
+    "where": "dist/services-and-housing-exteriors.js",
+    "stated": "DATA-SOURCES.md#science-modulars-services-building-and-presidents-house"
+   }
+  ],
+  "schneider-center": [
+   {
+    "what": "Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure.",
+    "why": "Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph.",
+    "source": "Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR",
+    "where": "dist/campus-public-facades.js; dist/lakeside-wing.js",
+    "stated": "DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35"
+   }
+  ],
+  "science-center": [
+   {
+    "what": "Projection and top heights of the court bay.",
+    "why": "The survey anchors only the two ends.",
+    "source": "2021 LiDAR; photographs",
+    "where": "dist/science-court-bay.js"
+   }
+  ],
+  "science-modulars": [
+   {
+    "what": "Eave height 4.2 m over the ground, with a generic roof.",
+    "why": "A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[310].height",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   },
+   {
+    "what": "Ramp lengths, bay spacing, decks and planted edges.",
+    "why": "Read from College photographs and the aerial.",
+    "source": "College exterior photographs; 2025 state aerial",
+    "where": "dist/services-and-housing-exteriors.js",
+    "stated": "DATA-SOURCES.md#science-modulars-services-building-and-presidents-house"
+   }
+  ],
+  "services-building": [
+   {
+    "what": "Ramp lengths, bay spacing, decks and planted edges.",
+    "why": "Read from College photographs and the aerial.",
+    "source": "College exterior photographs; 2025 state aerial",
+    "where": "dist/services-and-housing-exteriors.js",
+    "stated": "DATA-SOURCES.md#science-modulars-services-building-and-presidents-house"
+   },
+   {
+    "what": "Parapet height of the long loading wing.",
+    "why": "Estimated from the College yard view.",
+    "source": "College photograph",
+    "where": "dist/services-and-housing-exteriors.js"
+   }
+  ],
+  "shafer-hall": [
+   {
+    "what": "Route width and threshold coordinates of the main Quad door.",
+    "why": "Aligned with the photographed bay using the 2025 aerial.",
+    "source": "College housing photograph; 2025 MassGIS aerial",
+    "where": "dist/shafer-quad-door.js",
+    "stated": "EXTERIOR-NOTES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Position of the separate accessible entrance (“Wheelchair access 39”), about (−153.56, −231.20).",
+    "why": "Placed from the College access map pin; no facade reference yet.",
+    "source": "College access map",
+    "where": "dist/shafer-quad-door.js",
+    "stated": "EXTERIOR-NOTES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Stair dimensions and colours of the main west door.",
+    "why": "Scaled from photographs.",
+    "source": "College photographs",
+    "where": "dist/shafer-quad-door.js",
+    "stated": "EXTERIOR-NOTES.md#hazard-quadrangle"
+   },
+   {
+    "what": "Roof depth of the canted bay between the turrets and the end of the low brick edge.",
+    "why": "Read from ground photographs and the College plan.",
+    "source": "College photographs; 2018 College plan, p. 162",
+    "where": "dist/quad-court-bays.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-entrance-and-planting-checks"
+   },
+   {
+    "what": "Rear windows nobody photographed.",
+    "why": "They repeat the observed sash family, with an approximate horizontal rhythm below the eave.",
+    "source": "none",
+    "where": "dist/quad-exteriors.js"
+   },
+   {
+    "what": "Placement of the carved name cartouche over the recessed leaf.",
+    "why": "Approximate in the supplied photographs.",
+    "source": "Owner’s confirmation; photographs",
+    "where": "dist/quad-exteriors.js"
+   }
+  ],
+  "slater-international-center": [
+   {
+    "what": "Dimensions of the Tupelo Lane entrance stair, rails and portico.",
+    "why": "Read from one photograph.",
+    "source": "College photograph",
+    "where": "dist/slater-entry-site.js",
+    "stated": "EXTERIOR-NOTES.md#december-3-landmark-views"
+   }
+  ],
+  "stone-center": [
+   {
+    "what": "Window spacing and precise terrace grades.",
+    "why": "Read from photographs.",
+    "source": "College photographs",
+    "where": "dist/kao-center-exterior.js; dist/simpson-porch-site.js",
+    "stated": "DATA-SOURCES.md#kao-center-and-simpson-cottage"
+   }
+  ],
+  "structure-238": [
+   {
+    "what": "Profiles of the projecting bays and the neutral wall finishes; door stations repeat an observed unit.",
+    "why": "No surveyed door stations; repeated from the units that were photographed.",
+    "source": "Ground photographs",
+    "where": "dist/weston-terrace.js",
+    "stated": "DATA-SOURCES.md#weston-terrace-faculty-housing"
+   }
+  ],
+  "structure-284": [
+   {
+    "what": "Eave height 6.8 m over the ground.",
+    "why": "The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data).",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[284].height",
+    "stated": "DATA-SOURCES.md#geometry-and-scale"
+   }
+  ],
+  "structure-286": [
+   {
+    "what": "Eave height 6.8 m over the ground.",
+    "why": "The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data).",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[286].height",
+    "stated": "DATA-SOURCES.md#geometry-and-scale"
+   }
+  ],
+  "structure-292": [
+   {
+    "what": "Profiles of the projecting bays and the neutral wall finishes; door stations repeat an observed unit.",
+    "why": "No surveyed door stations; repeated from the units that were photographed.",
+    "source": "Ground photographs",
+    "where": "dist/weston-terrace.js",
+    "stated": "DATA-SOURCES.md#weston-terrace-faculty-housing"
+   }
+  ],
+  "structure-304": [
+   {
+    "what": "Eave height 3.6 m over the ground, with a generic roof.",
+    "why": "A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[304].height",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   }
+  ],
+  "structure-305": [
+   {
+    "what": "Eave height 3.6 m over the ground, with a generic roof.",
+    "why": "A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[305].height",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   }
+  ],
+  "structure-307": [
+   {
+    "what": "Eave height 3.6 m over the ground, with a generic roof.",
+    "why": "A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[307].height",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   }
+  ],
+  "structure-308": [
+   {
+    "what": "Eave height 3.6 m over the ground, with a generic roof.",
+    "why": "A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[308].height",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   }
+  ],
+  "structure-309": [
+   {
+    "what": "Eave height 3.6 m over the ground, with a generic roof.",
+    "why": "A MassGIS footprint added to the original extract with no surveyed roof; the docs say the heights of these supplemental, unsurveyed structures are estimates.",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[309].height",
+    "stated": "DATA-SOURCES.md#campus-structure-checklist"
+   }
+  ],
+  "structure-35": [
+   {
+    "what": "Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure.",
+    "why": "Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph.",
+    "source": "Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR",
+    "where": "dist/campus-public-facades.js; dist/lakeside-wing.js",
+    "stated": "DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35"
+   }
+  ],
+  "tower-court": [
+   {
+    "what": "Widths and vertical clearances of the passages through the range.",
+    "why": "The mapped ways fix only the passage axes.",
+    "source": "OpenStreetMap ways (axes only)",
+    "where": "dist/tower-court-passages.js",
+    "stated": "DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall"
+   },
+   {
+    "what": "Individual recess depths and repeated window spacing.",
+    "why": "Photographs show the pattern but do not measure it.",
+    "source": "2023 restoration photographs",
+    "where": "dist/tower-court.js",
+    "stated": "DATA-SOURCES.md#tower-court-claflin-hall-and-severance-hall"
+   },
+   {
+    "what": "Details and dimensions of the courtyard crown screen.",
+    "why": "Read from the owner’s photograph and restoration views.",
+    "source": "Owner’s photograph; restoration contractor’s views",
+    "where": "dist/tower-court.js",
+    "stated": "EXTERIOR-NOTES.md#walking-patrol-findings-december-2"
+   }
+  ],
+  "weaver-house": [
+   {
+    "what": "Height and tread dimensions of the raised front landing.",
+    "why": "Read from one Admission photograph.",
+    "source": "College Admission photograph",
+    "where": "dist/campus-house-exteriors.js",
+    "stated": "EXTERIOR-NOTES.md#second-building-photo-pass"
+   }
+  ],
+  "west-lodge": [
+   {
+    "what": "Eave height 6.8 m over the ground.",
+    "why": "The 2021 survey had too few roof returns over this footprint to measure an eave (heightEstimated in the map data).",
+    "source": "none",
+    "where": "dist/map-data.js geo.buildings[295].height",
+    "stated": "DATA-SOURCES.md#geometry-and-scale"
+   },
+   {
+    "what": "Dimensions of the pale oriel on the east gable.",
+    "why": "Estimated from the July 2017 campus-side view.",
+    "source": "Street View (July 2017)",
+    "where": "dist/faculty-house-exteriors.js"
+   }
+  ],
+  "whitin-observatory": [
+   {
+    "what": "Stone joints, window spacing, reflection artwork and shutter positions.",
+    "why": "Not resolved by the photographs at this scale.",
+    "source": "College and Commons photographs",
+    "where": "dist/whitin-exterior.js",
+    "stated": "DATA-SOURCES.md#whitin-observatory"
+   },
+   {
+    "what": "Station and tread dimensions of the west entry.",
+    "why": "Visual estimates.",
+    "source": "Photographs",
+    "where": "dist/whitin-west-entry.js"
+   }
+  ],
+  "zeta-alpha": [
+   {
+    "what": "Column profiles and the lantern position.",
+    "why": "Read from one town street photograph.",
+    "source": "Town exterior photograph",
+    "where": "dist/zeta-alpha-exterior.js",
+    "stated": "DATA-SOURCES.md#shakespeare-society-tau-zeta-epsilon-and-zeta-alpha-houses"
+   }
+  ]
+ }
+}

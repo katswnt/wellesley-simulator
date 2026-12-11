@@ -10,14 +10,24 @@ import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {edgeDistance} from '../dist/landscape-kit.js';
+import {beebeRoadPathPlans,beebeRoadPathRail,beebeRoadPoint} from '../dist/beebe-road-site.js';
 import {dowerPorch,dowerPorchPoint} from '../dist/dower-porch-site.js';
+import {shakespearePoint,shakespeareWalkPlan} from '../dist/shakespeare-porch-site.js';
 import {foundersTerraceStair} from '../dist/campus-stairs.js';
+import {wangNorthEntry,wangNorthDoorDistance} from '../dist/wang-north-entry.js';
 import {wangEdge,wangPiers,wangRamp} from '../dist/campus-passages.js';
 import {garageEntryPoint} from '../dist/davis-garage-entry.js';
 import {arcade,arcadeGate,arcadePoint,pavilions} from '../dist/quad-plan.js';
 import {campusCollision} from '../dist/world.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {openings} from './support/campus-openings.mjs';
+import {stoneDavisOriel,stoneDavisOrielPoint,stoneDavisOrielBlock} from '../dist/stone-davis-oriel-site.js';
+import {cheeverPorch,cheeverPorchPoint,cheeverPorchColumns} from '../dist/cheever-porch-site.js';
+import {presidentPortico,presidentPorticoPoint,presidentPorticoColumns} from '../dist/presidents-portico-site.js';
+import {wabanPorchBlocks,wabanColumns} from '../dist/waban-site.js';
+import {tzePoint,tzeShed,tzeShedBlock} from '../dist/tze-shed-site.js';
+import {westLodgeBay,westLodgePoint,westLodgeBayBlock} from '../dist/west-lodge-site.js';
+import {davisServiceLanding,davisServicePoint,davisServiceMap} from '../dist/davis-service-landing-site.js';
 
 // Record canvas operations in screen coordinates, including the canvas transform
 // stack. The first mapped polygon of a frame is filled in map metres, so its
@@ -77,11 +87,30 @@ function mapBrowser(t) {
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
 
+test('the drawn Beebe road path reaches the quad and the wood landing without crossing a rail',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  const [x,z]=[-219.62,-180.24];
+  for(const p of [[x,z],[-213.0,-176.98],[-199.6,-192.9],[-193.28,-211.05],beebeRoadPoint(0,.56)])assert.ok(world.canWalk(...p));
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(-.2,2),beebeRoadPoint(0,.13)])assert.equal(world.canWalk(...p),false);
+  game.start({x,z,yaw:0});render();
+  for(const ring of beebeRoadPathPlans)assert.ok(fills.some(f=>f.start?.every((value,i)=>value===ring[0][i])));
+});
+
+test('the drawn Shakespeare walk reaches the secondary porch without entering the house',t=>{
+  const {world,game,fills,render}=mapBrowser(t),at=d=>shakespearePoint(17.3,d);
+  for(const d of [13.2,12.23,12.05,11.7,11,10.27])assert.ok(world.canWalk(...at(d)));
+  assert.ok(!world.canWalk(...at(9.8)));
+  assert.ok(!world.canWalk(...shakespearePoint(18.86,10.4)),'corner post remains solid');
+  const [x,z]=at(13.2);
+  game.start({x,z,yaw:0});render();
+  assert.ok(fills.some(f=>f.start?.every((v,i)=>v===shakespeareWalkPlan[0][i])));
+});
+
 test('the drawn Dower porch leaves the center steps open and blocks its side guard',t=>{
   const {world}=mapBrowser(t),center=dowerPorch.center;
   assert.ok(world.canWalk(...dowerPorchPoint(center,2.75)));
   assert.ok(world.canWalk(...dowerPorchPoint(center,1.1)));
-  assert.ok(!world.canWalk(...dowerPorchPoint(center+dowerPorch.width/2,1.1)));
+  assert.ok(!world.canWalk(...dowerPorchPoint(dowerPorch.to,1.1)));
 });
 
 test('the drawn Founders Terrace stair connects the south path and blocks its rails',t=>{
@@ -265,8 +294,10 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
     assert.ok(world.canWalk(x,z-radius-2));assert.equal(world.canWalk(x,z),false);
     const stopped=advance(x,z-radius-2,0,150);
     assert.ok(edgeDistance(stoneDavisDiningBlocks[i].poly,stopped.x,stopped.z)<.08);
+    // The west pavilion's outer path starts on the terrace's lawn, inside the fieldstone wall that
+    // now holds the terrace along the drive (dist/yard-walls.js).
     const side=x+(i?1:-1)*(radius+.85);
-    const passed=advance(side,z-radius-2,0,180);
+    const passed=advance(side,z-radius-1,0,180);
     assert.ok(passed.z>z+1);
   }
 
@@ -278,7 +309,8 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
 
 test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the south prow',t=>{
   const {world,game}=mapBrowser(t),edge=wangEdge(16);
-  const routes=[wangRamp.map(([x,,z])=>[x,z]),[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
+  const north=[-3.5,.3,6,10,wangNorthDoorDistance-.40].map(d=>wangNorthEntry.at(0,d));
+  const routes=[wangRamp.map(([x,,z])=>[x,z]),north,[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
   for(const route of routes)for(const points of [route,route.slice().reverse()]){
     game.start({x:points[0][0],z:points[0][1],yaw:0});
     for(const [tx,tz] of points.slice(1)){
@@ -292,6 +324,9 @@ test('Wang’s Canvas walker climbs and leaves the ramp and walks beneath the so
     }
   }
   assert.equal(world.canWalk(...edge.at(12,-5.4)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(-1.22,6)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(1.22,6)),false);
+  assert.equal(world.canWalk(...wangNorthEntry.at(0,wangNorthDoorDistance+.25)),false);
   for(const [x,z] of wangPiers)assert.equal(world.canWalk(x,z),false);
 });
 
@@ -303,7 +338,7 @@ test('the Canvas Quad and Green passages match the 3D ground routes and solid wa
     {name:'Hazard Quad covered gallery',line:[arcadePoint(-209,-2.4),arcadePoint(-161,-2.4)]},
   ];
   for(const front of [1,-1]){
-    const {start,span,n}=arcade(front);
+    const {first:start,span,n}=arcade(front);
     for(let i=0;i<n;i++){
       const center=start+(i+.5)*span;
       routes.push({name:'Hazard Quad lawn arch '+center,line:[arcadePoint(center,2),arcadePoint(center,-2.4)]});
@@ -338,4 +373,60 @@ test('the Canvas Quad and Green passages match the 3D ground routes and solid wa
       assert.ok(frames<1800,name+' blocked before '+[tx,tz]);
     }
   }
+});
+
+test('the walking map separates seasonal ice, winter canopy and the current ground cover',t=>{
+  const {game,world,fills,render}=mapBrowser(t);
+  game.start({x:-264,z:148,yaw:0});
+  const frame=(season,weather)=>{
+    world.setTime('day',{season,weather});render();
+    return new Set(fills.filter(f=>f.shape).map(f=>f.color));
+  };
+  const winter=frame('winter',null);
+  assert.equal(world.lakeIced,true);
+  const snow=frame('winter',{kind:null,ground:'after-snow'});
+  assert.equal(world.lakeIced,true);
+  const summer=frame('summer',null);
+  assert.equal(world.lakeIced,false);
+  assert.notDeepEqual(winter,snow);assert.notDeepEqual(summer,winter);
+  frame('summer',{kind:'snow'});
+  assert.equal(world.lakeIced,false,'a snow shower does not set the lake ice date');
+  const lawn=frame('winter',null);assert.deepEqual(lawn,winter);
+});
+
+// The 2D map walker and the 3D walker read the same site modules for the Stone–Davis
+// oriel, the Cheever porch columns, the West Lodge bay, the Davis service landing,
+// the Waban porch columns and railing, the President's House drive portico and the TZE shed.
+// Around each, every point clear of an outline's edge must be open or shut in both.
+test('the map walker and the 3D walker agree around the oriel, porch columns, bay and service landing',t=>{
+  const {world,game,fills,render}=mapBrowser(t);
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),walk=campusCollision(ground);
+  const L=davisServiceLanding,rails=[[[L.foot+.15,L.depth-.06],[L.to-.06,L.depth-.06]],[[L.to-.06,L.depth-.06],[L.to-.06,.08]]].map(l=>l.map(p=>davisServicePoint(...p)));
+  const near=(p,x,z)=>edgeDistance(p,x,z)<.7;
+  const sites=[
+    [stoneDavisOrielPoint((stoneDavisOriel.from+stoneDavisOriel.to)/2,stoneDavisOriel.depth/2),[stoneDavisOrielBlock.poly]],
+    [cheeverPorchPoint(cheeverPorch.center,cheeverPorch.front),cheeverPorchColumns.map(c=>c.poly)],
+    [westLodgePoint(westLodgeBay.at,westLodgeBay.depth/2),[westLodgeBayBlock.poly]],
+    [davisServicePoint(L.from,L.depth/2),[...davisServiceMap,...rails]],
+    [[(wabanColumns[0][0]+wabanColumns[3][0])/2,(wabanColumns[0][1]+wabanColumns[3][1])/2],wabanPorchBlocks.map(c=>c.poly)],
+    [presidentPorticoPoint(presidentPortico.center,presidentPortico.depth),presidentPorticoColumns.map(c=>c.poly)],
+    [tzePoint(tzeShed.x1,tzeShed.z0),[tzeShedBlock.poly]]
+  ];
+  let compared=0,shut=0;
+  for(const [[cx,cz],outlines] of sites)for(let dx=-4;dx<=4;dx+=.25)for(let dz=-4;dz<=4;dz+=.25){
+    const x=cx+dx,z=cz+dz;
+    // Within reach of any outline the two walkers' clearances may differ; compare beyond it.
+    if(outlines.some(p=>near(p,x,z))||[66,16,295,46,15,282,59].some(i=>near(geo.buildings[i].poly,x,z)))continue;
+    const three=walk.canTraverse(x,z,walk.hAt(x,z)),two=world.canWalk(x,z);
+    assert.equal(two,three,`map and 3D walkers disagree at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+    compared++;if(!two)shut++;
+  }
+  assert.ok(compared>1500&&shut>100,'the sweep compares open and shut ground at every site');
+  // Each block is shut to both, and the landing is open to both.
+  for(const [x,z] of [davisServicePoint(7.4,L.depth-.06),davisServicePoint(L.to-.06,.75),stoneDavisOrielPoint(7.6,.6),cheeverPorchPoint(cheeverPorch.center+cheeverPorch.columns[1],cheeverPorch.front),westLodgePoint(westLodgeBay.at,.5),wabanColumns[1],presidentPorticoPoint(presidentPortico.center+presidentPortico.wide,presidentPortico.depth),tzePoint((tzeShed.x0+tzeShed.x1)/2,(tzeShed.z0+tzeShed.z1)/2)])
+    assert.equal(world.canWalk(x,z)||walk.canTraverse(x,z,walk.hAt(x,z)),false);
+  const [lx,lz]=davisServicePoint((L.door[0]+L.door[1])/2,L.depth/2);
+  assert.ok(world.canWalk(lx,lz)&&walk.canTraverse(lx,lz,walk.hAt(lx,lz)),'the service landing is open to both');
+  game.start({x:lx,z:lz+3,yaw:0});render();
+  assert.ok(fills.some(f=>f.start?.every((v,i)=>v===davisServiceMap[0][0][i])),'the landing is drawn on the map');
 });

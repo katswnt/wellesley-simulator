@@ -1,12 +1,10 @@
 // What a place on the map sounds like: how far the nearest shore, lake and main road are, how
-// wooded it is, how loud it was measured to be, and what is underfoot. Distances that change
-// slowly are kept on a 40-metre grid and read between its points; the shore and the ground
-// under a shoe are found exactly.
+// wooded it is, and how loud it was measured to be. Distances that change slowly are kept on a
+// 40-metre grid and read between its points; the shore is found exactly.
 import {soundMap} from './sound-map.js';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const mainRoads=new Set(['primary','secondary','secondary_link']);
-const carriageways=new Set(['primary','secondary','secondary_link','tertiary','residential','unclassified','service']);
 
 function distanceToStretch(x,z,ax,az,bx,bz){
   const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1),0,1);
@@ -44,9 +42,9 @@ export function loudnessAt(x,z,map=soundMap){
   return weight<.2?null:sum/weight;
 }
 
-// geo is the campus database. shoreAt and deckAt come from the water query in swimming.js
-// when one is to hand; without them the shore is read from the grid and no deck is found.
-export function buildSoundPlaces(geo,{shoreAt=null,deckAt=null,map=soundMap}={}){
+// geo is the campus database. shoreAt comes from the water query in swimming.js when one is
+// to hand; without it the shore is read from the grid.
+export function buildSoundPlaces(geo,{shoreAt=null,map=soundMap}={}){
   const step=40,[left,top,right,bottom]=geo.bounds;
   const cols=Math.ceil((right-left)/step)+1,rows=Math.ceil((bottom-top)/step)+1;
   const water=new Float32Array(cols*rows),lake=new Float32Array(cols*rows),road=new Float32Array(cols*rows),wooded=new Float32Array(cols*rows);
@@ -112,36 +110,5 @@ export function buildSoundPlaces(geo,{shoreAt=null,deckAt=null,map=soundMap}={})
     out.loud=loudnessAt(x,z,map);
     return out;
   }
-
-  // Every stretch of path and road, filed by the 24-metre squares it passes through.
-  const filed=new Map(),file=24;
-  for(const path of geo.paths??[]){
-    if(path.tunnel)continue;
-    const reach=(path.width||2)/2+.4,drive=carriageways.has(path.kind);
-    for(let k=1;k<path.points.length;k++){
-      const [ax,az]=path.points[k-1],[bx,bz]=path.points[k],stretch={ax,az,bx,bz,reach,drive};
-      for(let c=Math.floor((Math.min(ax,bx)-reach)/file);c<=Math.floor((Math.max(ax,bx)+reach)/file);c++)
-        for(let r=Math.floor((Math.min(az,bz)-reach)/file);r<=Math.floor((Math.max(az,bz)+reach)/file);r++){
-          const key=c+','+r;
-          if(!filed.has(key))filed.set(key,[]);
-          filed.get(key).push(stretch);
-        }
-    }
-  }
-  const buildings=(geo.buildings??[]).map(b=>boxOf(b.poly));
-  // What a shoe lands on: 'boards' on a dock or footbridge, 'path' on a walk, road, terrace or
-  // roof, and 'grass' anywhere else.
-  function surface(x,z){
-    let onPath=false,onDrive=false;
-    for(const s of filed.get(Math.floor(x/file)+','+Math.floor(z/file))??[]){
-      if(distanceToStretch(x,z,s.ax,s.az,s.bx,s.bz)>s.reach)continue;
-      onPath=true;onDrive||=s.drive;
-    }
-    // A road bridge is paved; any other deck over water is planked.
-    if(!onDrive&&deckAt&&deckAt(x,z)!==null)return 'boards';
-    if(onPath)return 'path';
-    for(const b of buildings)if(inBox(b,x,z))return 'path';
-    return 'grass';
-  }
-  return {at,surface,loudness:(x,z)=>loudnessAt(x,z,map)};
+  return {at,loudness:(x,z)=>loudnessAt(x,z,map)};
 }

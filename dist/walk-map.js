@@ -1,46 +1,80 @@
+import {childrensCenterPierBarrier,childrensWalkPlan} from './childrens-center-porch-site.js';
+import {modularEntryHeight} from './modulars-entry-site.js';
+import {childrensEastDeckHeight} from './childrens-center-porch.js';
+import {seasonLook} from './season.js';
+import {iceMargin} from './lake-ice.js';
+import {mapCanopy,walkingSeason} from './walk-map-season.js';
+import {studyHeight,studyPavingPlan,studyTreadPlan} from './child-study-entry-site.js';
+import {createHayAmphitheater,hayEastWalk,haySeatTrace,hayStairTrace,hayTerraceTrace,hayTreeBeds} from './hay-amphitheater-site.js';
+import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from './houghton-peace-plaza.js';
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
+import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
+import {residenceProjectionBlocks} from './residence-projections-site.js';
+import {cheeverPorchColumns,cheeverPorchHeight} from './cheever-porch-site.js';
+import {presidentPorticoColumns,presidentPorticoHeight} from './presidents-portico-site.js';
+import {tzeShedBlock} from './tze-shed-site.js';
+import {wabanPorchBlocks} from './waban-site.js';
+import {westLodgeBayBlock} from './west-lodge-site.js';
+import {davisServiceHeight,davisServiceBarrier,davisServiceMap,davisServiceTreads,davisServiceRails} from './davis-service-landing-site.js';
 import {chapelWestTreads,chapelWestRail} from './houghton-west-stair.js';
+import {smoothAlumnaeValley} from './alumnae-valley.js';
+import {gradeTowerBankTrails} from './tower-court-bank.js';
 import {gradeQuadForecourts,quadForecourtPlans} from './quad-forecourts.js';
 import {cornerStairPlans,cornerTreads} from './quad-corner-porches.js';
 import {jewettUpperPaving,jewettUpperFlight,jewettTreads,jewettCheeks,jewettPosts} from './jewett-stair-site.js';
 import {clubBridgeWay,clubBridgeBarrier,drawClubBridgePlan} from './college-club-site.js';
-import {daffodilHill,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
+import {clubTerraceCore} from './club-terrace-site.js';
+import {distributionFrontPaving} from './distribution-front-site.js';
+import {daffodilHill,daffodilsInBloom,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
 import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
 import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
-import {cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
+import {createSimpsonPorch,simpsonRails,simpsonStairPlan,simpsonTreads,simpsonWalkPlan} from './simpson-porch-site.js';
+import {beebeRoadPathPlans,beebeRoadPathRail,beebeRoadStairRails,beebeRoadSteps,beebeRoadTreads,createBeebeRoadSite} from './beebe-road-site.js';
+import {shakespeareWalkPlan,shakespeareStairPlan,shakespeareStepPlan,shakespeareTreads} from './shakespeare-porch-site.js';
+import {createWhitinWestEntry,whitinWestApron,whitinWestPlan,whitinWestRails,whitinWestRecess,whitinWestTreads} from './whitin-west-entry.js';
+import {childrensCenterPlan,childrensCenterTreads,cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
-import {currentBuildingFootprint} from './kao-site.js';
+import {currentBuildingFootprint,kaoVergeTrees} from './kao-site.js';
+import {scienceCourtWalkingFootprint} from './science-court-bay.js';
+import {keohaneDoorHull,keohanePlanter} from './keohane-door-site.js';
 import {shepardGroundFloor,shepardWalkingFootprint} from './shepard-house-site.js';
 import {traceContours} from './drawn-map.js';
 import {coarseGrid} from './height-grid.js';
 import {stoneDavisDiningBlocks,stoneDavisEntryBarrier,stoneDavisEntryPavingPolys,stoneDavisTreadLines,stoneDavisRailLines} from './stone-davis-site.js';
 import {harambeeEntryBarrier,harambeePavingPlan,harambeeTreadPlan,harambeeRailPlan} from './harambee-entry-site.js';
 import {dowerPorchBarrier,dowerPorchMap,dowerPorchTreads} from './dower-porch-site.js';
+import {createInsteadPorch,insteadWalkPlan,insteadStairPlan,insteadTreads,insteadRails} from './instead-porch-site.js';
+import {greenQuadPlan,greenQuadRail,greenQuadTreads} from './green-quad-entry.js';
 import {acornsTerraceBarrier,acornsTerraceMap,acornsTerraceTreads,acornsTerraceRails,acornsScreenLine} from './acorns-lakeside-site.js';
 import {plantYardParts} from './physical-plant-site.js';
 import {serviceCourts} from './service-courts.js';
-import {onSlaterRail,slaterPavingPlan,slaterTreadLines,slaterRailLines} from './slater-entry-site.js';
+import {onSlaterRail,onSlaterColumn,slaterPavingPlan,slaterTreadLines,slaterRailLines,slaterColumnPlan} from './slater-entry-site.js';
 import {createRidgewayEntry,ridgewayEntryBarrier,ridgewayPavingPlan,ridgewayTreads,ridgewayRails} from './ridgeway-entry-site.js';
+import {createLakeHouseEastApproach,lakeHouseEastGuard,lakeHouseEastPlan,lakeHouseEastRails} from './lake-house-east-site.js';
 import {createLakeHouseEntry,lakeHouseRailBarrier,lakeHouseEntryPlan,lakeHouseRailLines,lakeHouseTreadLines} from './lake-house-entry-site.js';
 import {createMungerNorthEntry,mungerNorthPlan} from './munger-north-entry.js';
 import {garageEntryPocket,garageEntryBarrier,garageEntryMap,garageEntryApron} from './davis-garage-entry.js';
 import {mungerCourtBarrier} from './munger-court.js';
+import {yardWallHeight,yardWallBarrier} from './yard-walls.js';
 import {mcafeeCourtPassage,mcafeePierBarrier} from './mcafee-court-site.js';
 import {longfellowBasinContains,longfellowBasinOutline,nearbyLongfellowFountain} from './longfellow-basin.js';
 import {keohaneCoveredTraces,keohanePassage} from './keohane-walk.js';
 import {artsApproaches,davisPassagePoint,davisStairPassage} from './arts-campus-walk.js';
+import {davisAccessPlan} from './davis-access-walk.js';
 import {davisEntrancePassage} from './modeled-entrances.js';
 // A canvas campus walk for browsers without a working WebGL context.
 // Coordinates, elevations and collision geometry come from the same map as the 3D scene.
 import {drawLabyrinthMap,classroomStones} from './garden-classroom-plan.js';
 import {createBotanicMap,nearbyBotanicCollection} from './botanic-map.js';
 import {drawWalkingTrail} from './walking-trail.js';
+import {createFoundersWestStair,foundersWestStairPlan,foundersWestTreads,foundersWestRail} from './founders-west-stair.js';
 import {createGreenDrive,greenDriveAprons} from './green-drive.js';
+import {createHarrisStair,harrisStairPlan,harrisTreadLines,harrisCheeks} from './harris-stair.js';
 import {makeTowerPassages,towerPassageLines,towerBasin} from './tower-court-passages.js';
 import {loadMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createTouchInput} from './touch-input.js';
@@ -52,9 +86,11 @@ import {batesCourtyard,batesCourtyardApproach,batesCourtyardBarrier,batesCourtya
 import {persephoneBlocks} from './bates-persephone-site.js';
 import {eastLodgeBlocks,eastLodgeGatewayPiers,eastLodgeBayOutline,eastLodgePorchOutline} from './east-lodge-site.js';
 import {zetaPoint,zetaPath,zetaPorticoPassage,zetaTreadLines} from './zeta-alpha-site.js';
+import {schneiderEntryWalks} from './schneider-entry-site.js';
 import {continuingEducationColumns,continuingEducationWalk,continuingEducationHeight} from './continuing-education-site.js';
 import {buildWaterQuery,sampleGrid,waterShoreline,waterSpeed} from './swimming.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
+import {wangNorthDeck,wangNorthApronPlan,wangNorthPassage,wangNorthGuard} from './wang-north-entry.js';
 import {jewettPassage,porchPassage,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
@@ -104,7 +140,7 @@ function contourPath(dem) {
   return path;
 }
 
-export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {}) {
+export function createMapGame(container, geo, {onState,onBikeChange,onPause,keysHost} = {}) {
   const canvas=document.createElement('canvas');
   const {bindings}=loadMovementSettings();
   const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
@@ -114,11 +150,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),continuingEducationColumns,plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk].map(feature);
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(feature);
   const historicFootprint=buildings[whitinHouseIndex];
   let historicalWhitinHouse=false,historicalLabyrinth=false;
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
-  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,...houghtonPaving,...serviceCourts.map(site=>site.poly)].map(poly=>feature({poly}));
+  const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,clubTerraceCore,distributionFrontPaving,...houghtonPaving,...serviceCourts.map(site=>site.poly)].map(poly=>feature({poly}));
+  const harrisPlan=harrisStairPlan.map(poly=>feature({poly}));
+  const harrisTreads=harrisTreadLines.map(line=>makePath(line,false));
+  const harrisWalls=harrisCheeks.map(poly=>makePath(poly));
   const pendletonStairPlan=(start,end,inner,outer)=>[
     eastRange.point(start,inner),eastRange.point(end,inner),
     eastRange.point(end,outer),eastRange.point(start,outer)
@@ -134,11 +173,32 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const stoneDavisEntry=stoneDavisEntryPavingPolys.map(poly=>feature({poly}));
   const stoneDavisTreads=stoneDavisTreadLines.map(points=>makePath(points,false));
   const stoneDavisRails=stoneDavisRailLines.map(points=>makePath(points,false));
+  const studyEntry=feature({poly:studyPavingPlan}),studyTreads=studyTreadPlan.map(points=>makePath(points,false));
   const harambeeEntry=harambeePavingPlan.map(poly=>feature({poly}));
   const harambeeTreads=harambeeTreadPlan.map(points=>makePath(points,false));
   const harambeeRails=harambeeRailPlan.map(points=>makePath(points,false));
+  const insteadWalk=feature({poly:insteadWalkPlan}),insteadStair=feature({poly:insteadStairPlan});
+  const beebeRoadPaths=beebeRoadPathPlans.map(poly=>feature({poly}));
+  const beebeRoadStairs=feature({poly:beebeRoadSteps});
+  const beebeRoadRails=[beebeRoadPathRail,...beebeRoadStairRails].map(line=>makePath(line,false));
+  const beebeRoadRisers=beebeRoadTreads.map(line=>makePath(line,false));
+  const shakespeareWalk=feature({poly:shakespeareWalkPlan});
+  const shakespeareStair=feature({poly:shakespeareStairPlan}),shakespeareSteps=makePath(shakespeareStepPlan);
+  const shakespeareTreadLines=shakespeareTreads.map(points=>makePath(points,false));
+  const simpsonWalk=feature({poly:simpsonWalkPlan}),simpsonStair=feature({poly:simpsonStairPlan});
+  const simpsonTreadLines=simpsonTreads.map(points=>makePath(points,false));
+  const simpsonRailLines=simpsonRails.map(points=>makePath(points,false));
+  const whitinWestWalk=feature({poly:whitinWestApron}),whitinWestStair=feature({poly:whitinWestPlan});
+  const whitinWestTreadLines=whitinWestTreads.map(points=>makePath(points,false));
+  const whitinWestRailLines=whitinWestRails.map(points=>makePath(points,false));
+  const greenQuadApron=feature({poly:greenQuadPlan}),greenQuadHandrail=makePath(greenQuadRail,false);
+  const greenQuadRisers=greenQuadTreads.map(points=>makePath(points,false));
+  const insteadTreadLines=insteadTreads.map(points=>makePath(points,false));
+  const insteadRailLines=insteadRails.map(points=>makePath(points,false));
   const dowerEntry=dowerPorchMap.map(poly=>feature({poly}));
   const dowerTreads=dowerPorchTreads.map(points=>makePath(points,false));
+  const davisService=davisServiceMap.map(poly=>feature({poly}));
+  const davisServiceLines=davisServiceTreads.map(points=>makePath(points,false)),davisServiceRailLines=davisServiceRails.map(points=>makePath(points,false));
   const batesDeck=feature({poly:batesCourtyard});
   const batesPaving=feature({poly:batesCourtyardApproach});
   const batesServiceRoof=feature({poly:batesKitchenProjection});
@@ -152,21 +212,31 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const slaterTreads=slaterTreadLines.map(points=>makePath(points,false));
   const slaterRails=slaterRailLines.map(points=>makePath(points,false));
   const ridgewayPlan=ridgewayPavingPlan.map(poly=>feature({poly}));
-  const lakeHousePlan=lakeHouseEntryPlan.map(poly=>feature({poly}));
+  const lakeHousePlan=[...lakeHouseEntryPlan,lakeHouseEastPlan].map(poly=>feature({poly}));
   const lakeHouseTreads=lakeHouseTreadLines.map(points=>makePath(points,false));
-  const lakeHouseRails=lakeHouseRailLines.map(points=>makePath(points,false));
+  const lakeHouseRails=[...lakeHouseRailLines,...lakeHouseEastRails].map(points=>makePath(points,false));
   const mungerNorthWalk=feature({poly:mungerNorthPlan});
   const ridgewayStepLines=ridgewayTreads.map(points=>makePath(points,false));
   const ridgewayRailLines=ridgewayRails.map(points=>makePath(points,false));
   const cornerStairs=cornerStairPlans.map(poly=>feature({poly}));
   const cornerStairLines=cornerTreads.map(line=>makePath(line,false));
+  const childrenWalk=feature({poly:childrensWalkPlan});
+  const childrenPorch=feature({poly:childrensCenterPlan}),childrenTreads=childrensCenterTreads.map(points=>makePath(points,false));
   const cedarPorch=feature({poly:cedarPorchPlan});
   const cedarTreads=cedarPorchTreads.map(points=>makePath(points,false));
+  const hayTerrace=feature({poly:hayTerraceTrace});
+  const haySidePath=feature({poly:hayEastWalk});
+  const hayBeds=hayTreeBeds.map(poly=>feature({poly}));
+  const hayTreads=[...haySeatTrace,...hayStairTrace].map(points=>makePath(points,false));
   const quadForecourts=quadForecourtPlans.map(poly=>feature({poly}));
+  const peacePlaza=peacePlazaPlans.map(poly=>feature({poly}));
+  const peaceEdging=peacePlazaEdge.map(poly=>feature({poly}));
   const quadStairs=[beebeStairPlan,shaferStairPlan].map(poly=>feature({poly}));
   const quadTreads=[...beebeTreadLines,...shaferTreadLines].map(points=>makePath(points,false));
   const foundersStair=feature({poly:foundersTerraceStairPlan});
   const foundersUpper=foundersTerraceUpperPlans.map(poly=>feature({poly}));
+  const westStairPlan=foundersWestStairPlan.map(poly=>feature({poly})),westStairTreads=foundersWestTreads.map(line=>makePath(line,false));
+  const westStairRail=makePath(foundersWestRail,false);
   const foundersTreads=foundersTerraceTreads.map(points=>makePath(points,false));
   const foundersRails=foundersTerraceRails.map(points=>makePath(points,false));
   const jewettPaving=[jewettUpperPaving,jewettUpperFlight].map(poly=>feature({poly}));
@@ -183,9 +253,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const wangOutline=buildings.find(b=>b.name==='Lulu Chow Wang Campus Center');
   const wangLower=makePath(wangGroundStorey),wangPierPlans=wangBlocks.map(b=>makePath(b.poly));
   const wangRampPlan=makePath([...wangDeck.map(pair=>pair[0]),...wangDeck.map(pair=>pair[1]).reverse()].map(([x,,z])=>[x,z]));
+  const wangNorthPlan=makePath([...wangNorthDeck.map(pair=>pair[0]),...wangNorthDeck.map(pair=>pair[1]).reverse()].map(([x,,z])=>[x,z]));
+  const wangNorthApron=makePath(wangNorthApronPlan);
   const garageBays=garageEntryMap.map(poly=>feature({poly}));
   const garageApron=feature({poly:garageEntryApron});
   const keohaneWalks=keohaneCoveredTraces.map(points=>makePath(points,false));
+  const davisAccessWalk=feature({poly:davisAccessPlan});
   const davisUnderpass=makePath([davisPassagePoint(1.55,0),davisPassagePoint(22.1,0)],false);
   const towerPassages=makeTowerPassages(),towerWays=towerPassageLines.map(points=>feature({points}));
   const boatDocks=[...butlerDocks,...butlerApproaches].map(feature);
@@ -194,13 +267,21 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   const valleyBeds=[...valleyMeadows,valleyMarsh].map(feature);
   const longfellowBasin=feature({poly:longfellowBasinOutline});
   const greens=geo.greens.map(feature), woods=geo.woods.map(feature), campus=makePath(geo.campus);
+  const canopy=mapCanopy(geo,kaoVergeTrees);
   const mapGround=geo.dem?.heights?{...geo.dem,heights:Float32Array.from(geo.dem.heights)}:geo.dem;
-  if(mapGround?.heights)gradeQuadForecourts(mapGround);
+  if(mapGround?.heights){
+    gradeQuadForecourts(mapGround);
+    smoothAlumnaeValley(mapGround,geo.paths);
+    gradeTowerBankTrails(mapGround,geo.paths);
+  }
   const contour=contourPath(coarseGrid(mapGround,10)), waterAt=buildWaterQuery(geo);
   const rawGround=(x,z)=>sampleGrid(mapGround,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
-  const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain),mungerNorth=createMungerNorthEntry(terrain);
-  const stairFloor=(x,z)=>ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??campusStairOrForecourtHeight(terrain,x,z);
+  const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain),lakeHouseEast=createLakeHouseEastApproach(terrain),mungerNorth=createMungerNorthEntry(terrain);
+  const instead=createInsteadPorch(terrain),whitinWest=createWhitinWestEntry(terrain),simpson=createSimpsonPorch(terrain);
+  const hay=createHayAmphitheater(terrain),harris=createHarrisStair(terrain),westStair=createFoundersWestStair(terrain);
+  const beebeRoad=createBeebeRoadSite(terrain);
+  const stairFloor=(x,z)=>modularEntryHeight(x,z,terrain)??childrensEastDeckHeight(x,z,terrain)??westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??davisServiceHeight(x,z,terrain)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,terrain)??presidentPorticoHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -211,37 +292,43 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   let dragId=null,lastX=0,camX=x,camZ=z;
   let rightPad=0, forwardPad=0, bikeSpeed=0;
   let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
+  let progress=seasonLook('summer').progress,palette=walkingSeason(palettes.day,progress,null);
   let hoopOverlay=null;
   let entrance=null,entryShapes=[],walkingTrail=null;
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
   const touch=createTouchInput({
-    canvas,signal,active:()=>screen==='play',
+    canvas,signal,keysHost,active:()=>screen==='play',
     move(right,forward){rightPad=right;forwardPad=forward;},
     sprint(on){touchRun=on;},look:rotate,
     zoom(factor){zoomFactor=clamp(zoomFactor/factor,.55,2.4);dirty=true;},
-    actions:[{id:'jump',label:()=>waterHere?.deep?'Climb out':'Jump',down(){jump();}}]
+    // The same two keys as the 3D walk, so the page's own Bicycle button gives way to them here too.
+    actions:[
+      {id:'jump',label:()=>waterHere?.deep&&shoreAhead()?'Climb out':'Jump',disabled:()=>Boolean(waterHere)&&!shoreAhead(),down(){jump();}},
+      {id:'bike',label:()=>riding?'Dismount':'Bicycle',disabled:()=>Boolean(waterHere),up(){toggleBike();}}
+    ]
   });
   function resetInput(){held.clear();touch.reset();rightPad=forwardPad=0;touchRun=false;dragId=null;}
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
     const move=swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
-    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
+    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz,feet=-Infinity){
-    if(cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet))return false;
-    if(wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
-    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!buildings.some(shape=>
+    if(childrensCenterPierBarrier(px,pz,.3)||feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||onSlaterColumn(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet)||lakeHouseEastGuard(px,pz,feet)||instead.guard(px,pz,feet)||simpson.guard(px,pz,feet)||beebeRoad.guard(px,pz,feet)||whitinWest.guard(px,pz,feet))return false;
+    if(wangNorthGuard(px,pz)||wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
+    return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!davisServiceBarrier(px,pz,feet,terrain)&&!yardWallBarrier(px,pz,feet)&&!buildings.some(shape=>
       present(shape)&&inside(px,pz,shape,shape.clearance)&&!(shape.name==='Bates/Freeman/McAfee (New Dorms)'&&mcafeeCourtPassage(px,pz))&&!(shape.soffit&&pendletonBridgePassage(px,pz))&&!(shape.name==='Davis Parking Facility'&&garageEntryPocket(px,pz))&&!(shape.name==='Davis Museum'&&(davisEntrancePassage(px,pz)||davisStairPassage(px,pz)))&&
-      !(shape.name==='Harambee House'&&porchPassage(px,pz))&&
+      !((shape.name==='Harambee House'||shape.name==='Shakespeare')&&porchPassage(px,pz))&&
       !(shape.name==='Zeta Alpha House'&&zetaPorticoPassage(px,pz))&&
       !(shape.name==='Nehoiden Golf House'&&golfPorchPassage(px,pz))&&
       !(shape.name==='Keohane Sports Center'&&keohanePassage(px,pz))&&
+      !(shape.name==='Whitin Observatory'&&whitinWestRecess(px,pz))&&
       !(shape.name==='Jewett Arts Center'&&jewettPassage(px,pz))&&
       !(shape.name==='Green Hall and Founders Hall'&&drive.canPass(px,pz))&&
       !(shape.name==='Tower Court / Claflin Hall / Severance Hall'&&towerPassages.canPass(px,pz))&&
-      !(shape.name==='Lulu Chow Wang Campus Center'&&(wangApproachPassage(px,pz)||wangUndercroft(px,pz))));
+      !(shape.name==='Lulu Chow Wang Campus Center'&&(wangNorthPassage(px,pz)||wangApproachPassage(px,pz)||wangUndercroft(px,pz))));
   }
   function dryAt(px,pz){return openAt(px,pz)&&!waterAt(px,pz);}
   function findSpawn(px,pz){
@@ -270,20 +357,27 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     if(riding)facing=yaw;
     onBikeChange?.(riding);dirty=true;notify();
   }
+  // Dry ground within reach ahead of someone in the water, or null. The jump key hops out onto it.
+  function shoreAhead(){
+    if(!waterHere)return null;
+    const dx=Math.sin(facing),dz=Math.cos(facing);
+    for(let d=.2;d<=1.61;d+=.2){
+      const sx=x+dx*d,sz=z+dz*d;
+      if(!openAt(sx,sz))break;
+      if(waterAt(sx,sz))continue;
+      const deck=waterAt.deckAt(sx,sz);
+      if(deck!==null&&deck>waterHere.surface+1.0)break;
+      return [sx,sz];
+    }
+    return null;
+  }
   function jump(){
     if(screen!=='play'||airborne||vY)return;
     if(waterHere){
-      const dx=Math.sin(facing),dz=Math.cos(facing);
-      for(let d=.2;d<=1.61;d+=.2){
-        const sx=x+dx*d,sz=z+dz*d;
-        if(!openAt(sx,sz))break;
-        if(waterAt(sx,sz))continue;
-        const deck=waterAt.deckAt(sx,sz);
-        if(deck!==null&&deck>waterHere.surface+1.0)break;
-        ripples.push({x,z,start:elapsed,splash:true});
-        x=sx;z=sz;waterHere=null;speed=0;elevation=.12;vY=2.3;airborne=true;dirty=true;notify();return;
-      }
-      return;
+      const out=shoreAhead();
+      if(!out)return;
+      ripples.push({x,z,start:elapsed,splash:true});
+      [x,z]=out;waterHere=null;speed=0;elevation=.12;vY=2.3;airborne=true;dirty=true;notify();return;
     }
     walkingJump=!riding;
     vY=riding?3.8:jumpSpeed;airborne=true;dirty=true;
@@ -351,7 +445,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     while(ripples.length&&elapsed-ripples[0].start>1.85){ripples.shift();dirty=true;}
     if((waterHere||ripples.length)&&elapsed-lastWaveDraw>.055){lastWaveDraw=elapsed;dirty=true;}
     if(walkingJump){
-      const ground=stairFloor(x,z),guard=stairGuardTop(terrain,x,z);
+      const ground=stairFloor(x,z),guard=Math.max(westStair.guardTop(x,z),stairGuardTop(terrain,x,z));
       const floor=guard<=feet?Math.max(ground,guard):ground;
       const nextFeet=feet+(vY-.5*jumpGravity*dt)*dt;
       vY-=jumpGravity*dt;
@@ -379,16 +473,28 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
     for(const [features,color] of [[greens,p.green],[woods,p.woods]]){
       ctx.fillStyle=color;for(const f of features)if(visible(f))ctx.fill(f.path);
     }
+    for(const trees of canopy)if(visible(trees)){
+      if(p.leaf>.03){ctx.fillStyle=p.deciduous;ctx.globalAlpha=.36*p.leaf;ctx.fill(trees.deciduous);}
+      ctx.fillStyle=p.evergreen;ctx.globalAlpha=.41;ctx.fill(trees.evergreen);
+    }
+    ctx.globalAlpha=1;
     ctx.strokeStyle=p.contour;ctx.lineWidth=.32;ctx.globalAlpha=.54;ctx.stroke(contour);ctx.globalAlpha=1;
     for(const bed of valleyBeds)if(visible(bed)){
       ctx.fillStyle=bed.poly===valleyMarsh.poly?(time==='night'?'#485b49':'#9eae80'):(time==='night'?'#5c604e':'#c3bf88');
       ctx.fill(bed.path);
     }
     for(const w of water)if(visible(w)){
-      ctx.fillStyle=p.water;ctx.fill(w.path);ctx.save();ctx.clip(w.path);ctx.strokeStyle=p.wave;
+      ctx.fillStyle=p.ice??p.water;ctx.fill(w.path,'evenodd');ctx.save();ctx.clip(w.path,'evenodd');
+      if(p.ice){
+        ctx.strokeStyle=p.water;
+        for(const [margin,alpha] of [[iceMargin.solid,.35],[iceMargin.open,1]]){
+          ctx.lineWidth=2*margin;ctx.globalAlpha=alpha;ctx.stroke(w.path);
+        }
+      }
+      ctx.strokeStyle=p.wave;
       for(const n of [11,5,1]){ctx.globalAlpha=.23;ctx.lineWidth=n;ctx.stroke(w.path);}ctx.restore();
     }
-    if(visible(springPlanting)){
+    if(daffodilsInBloom(progress)&&visible(springPlanting)){
       ctx.fillStyle=time==='night'?'#8c7952':'#d5c269';
       ctx.globalAlpha=.64;ctx.fill(springPlanting.path);ctx.globalAlpha=1;
     }
@@ -406,6 +512,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
         ctx.lineWidth=Math.max(1,r.width)+(outline?.85:0);ctx.stroke(r.path);
       }
     }
+    if(visible(davisAccessWalk)){ctx.fillStyle=p.path;ctx.fill(davisAccessWalk.path);}
     if(visible(batesDeck)){
       ctx.fillStyle=p.roof;ctx.fill(batesServiceRoof.path);
       ctx.fillStyle=p.road;ctx.fill(batesPaving.path);
@@ -422,15 +529,31 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.rim;ctx.lineWidth=.28;
       for(const line of stoneDavisRails)ctx.stroke(line);
     }
+    if(visible(childrenWalk)){ctx.fillStyle=p.road;ctx.fill(childrenWalk.path);}
+    if(visible(childrenPorch)){
+      ctx.fillStyle=p.road;ctx.fill(childrenPorch.path);ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const line of childrenTreads)ctx.stroke(line);
+    }
     if(visible(cedarPorch)){
       ctx.fillStyle=p.road;ctx.fill(cedarPorch.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const line of cedarTreads)ctx.stroke(line);
     }
+    if(visible(hayTerrace)){
+      ctx.fillStyle='#b0ab9d';ctx.fill(hayTerrace.path);
+      ctx.strokeStyle='#878174';ctx.lineWidth=.19;
+      for(const path of hayTreads)ctx.stroke(path);
+      ctx.fillStyle='#796f5b';for(const bed of hayBeds)ctx.fill(bed.path);
+    }
+    if(visible(haySidePath)){ctx.fillStyle='#606260';ctx.fill(haySidePath.path);}
     if(quadForecourts.some(visible)||quadStairs.some(visible)){
       ctx.fillStyle=p.road;
       for(const item of [...quadForecourts,...quadStairs])if(visible(item))ctx.fill(item.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;
       for(const line of quadTreads)ctx.stroke(line);
+    }
+    if(westStairPlan.some(visible)){
+      ctx.fillStyle=p.road;for(const shape of westStairPlan)ctx.fill(shape.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.16;for(const line of westStairTreads)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.19;ctx.stroke(westStairRail);
     }
     if(visible(foundersStair)||foundersUpper.some(visible)){
       ctx.fillStyle=p.road;for(const path of [foundersStair,...foundersUpper])if(visible(path))ctx.fill(path.path);
@@ -438,6 +561,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of foundersTreads)ctx.stroke(line);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.14;
       for(const line of foundersRails)ctx.stroke(line);
+    }
+    if(peacePlaza.some(visible)){
+      ctx.fillStyle=p.road;for(const f of peacePlaza)ctx.fill(f.path);
+      ctx.fillStyle=p.rim;for(const f of peaceEdging)ctx.fill(f.path);
     }
     if(visible(chapelWestBounds)){
       ctx.strokeStyle=p.edge;ctx.lineWidth=.13;for(const line of chapelStepLines)ctx.stroke(line);
@@ -477,6 +604,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.rim;ctx.lineWidth=.21;for(const bay of garageBays)ctx.stroke(bay.path);
     }
     if(visible(garageApron)){ctx.fillStyle=p.road;ctx.fill(garageApron.path);}
+    if(visible(studyEntry)){ctx.fillStyle=p.road;ctx.fill(studyEntry.path);ctx.strokeStyle=p.edge;ctx.lineWidth=.19;for(const line of studyTreads)ctx.stroke(line);}
     if(harambeeEntry.some(visible)){
       ctx.fillStyle=p.road;
       for(const a of harambeeEntry)ctx.fill(a.path);
@@ -485,11 +613,59 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.strokeStyle=p.rim;ctx.lineWidth=.24;
       for(const line of harambeeRails)ctx.stroke(line);
     }
+    if(visible(insteadWalk)){
+      ctx.fillStyle=p.road;ctx.fill(insteadWalk.path);
+      ctx.fillStyle=p.path;ctx.fill(insteadStair.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.15;
+      for(const line of insteadTreadLines)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.12;
+      for(const line of insteadRailLines)ctx.stroke(line);
+    }
+    if(visible(beebeRoadPaths[0])){
+      ctx.fillStyle=p.road;
+      for(const path of beebeRoadPaths)ctx.fill(path.path);
+      ctx.fillStyle=p.path;ctx.fill(beebeRoadStairs.path);
+      ctx.strokeStyle=p.ink;ctx.lineWidth=.11;
+      for(const line of [...beebeRoadRails,...beebeRoadRisers])ctx.stroke(line);
+    }
+    if(visible(shakespeareWalk)){
+      ctx.fillStyle=p.path;ctx.fill(shakespeareWalk.path);ctx.fill(shakespeareStair.path);ctx.fill(shakespeareSteps);
+      ctx.strokeStyle=p.ink;ctx.lineWidth=.12;for(const line of shakespeareTreadLines)ctx.stroke(line);
+    }
+    if(visible(simpsonWalk)){
+      ctx.fillStyle=p.road;ctx.fill(simpsonWalk.path);
+      ctx.fillStyle=p.path;ctx.fill(simpsonStair.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.15;
+      for(const line of simpsonTreadLines)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.12;
+      for(const line of simpsonRailLines)ctx.stroke(line);
+    }
+    if(visible(whitinWestWalk)){
+      ctx.fillStyle=p.road;ctx.fill(whitinWestWalk.path);
+      ctx.fillStyle=p.path;ctx.fill(whitinWestStair.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.15;
+      for(const line of whitinWestTreadLines)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.12;
+      for(const line of whitinWestRailLines)ctx.stroke(line);
+    }
+    if(visible(greenQuadApron)){
+      ctx.fillStyle=p.path;ctx.fill(greenQuadApron.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.14;
+      for(const line of greenQuadRisers)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;ctx.stroke(greenQuadHandrail);
+    }
     if(dowerEntry.some(visible)){
       ctx.fillStyle=p.road;
       for(const a of dowerEntry)ctx.fill(a.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.16;
       for(const line of dowerTreads)ctx.stroke(line);
+    }
+    if(davisService.some(visible)){
+      ctx.fillStyle=p.road;
+      for(const a of davisService)ctx.fill(a.path);
+      ctx.strokeStyle=p.edge;ctx.lineWidth=.14;
+      for(const line of davisServiceLines)ctx.stroke(line);
+      ctx.strokeStyle=p.rim;for(const line of davisServiceRailLines)ctx.stroke(line);
     }
     if(visible(pendletonStair)){
       ctx.fillStyle=p.road;ctx.fill(pendletonStair.path);
@@ -513,6 +689,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle=p.road;for(const shape of slaterEntry)ctx.fill(shape.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const tread of slaterTreads)ctx.stroke(tread);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.16;for(const rail of slaterRails)ctx.stroke(rail);
+      ctx.fillStyle=p.rim;ctx.beginPath();
+      for(const [cx,cz,radius] of slaterColumnPlan){ctx.moveTo(cx+radius,cz);ctx.arc(cx,cz,radius,0,TAU);}
+      ctx.fill();
     }
     if(acornsEntry.some(visible)){
       ctx.fillStyle=time==='night'?'#777a72':'#b4b1a5';
@@ -523,6 +702,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       for(const line of acornsRails)ctx.stroke(line);
       ctx.strokeStyle=p.ink;ctx.lineWidth=.35;ctx.stroke(acornsScreen);
     }
+    if(harrisPlan.some(visible)){
+      ctx.fillStyle=p.road;for(const shape of harrisPlan.slice(3))ctx.fill(shape.path);
+      ctx.strokeStyle=p.rim;ctx.lineWidth=.19;
+      for(const line of harrisTreads.slice(-5))ctx.stroke(line);
+      for(const wall of harrisWalls)ctx.stroke(wall);
+    }
     // Show covered ways above the roof overlay so walkers can follow them.
     ctx.save();ctx.strokeStyle=p.paper;ctx.lineWidth=.65;ctx.setLineDash([1,.9]);
     for(const r of roads)if(r.greenDrive&&r.tunnel)ctx.stroke(r.path);
@@ -530,7 +715,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
   }
   function render(){
     resize();if(!dirty||width<2||height<2)return;dirty=false;
-    const p=palettes[time], scale=clamp(Math.min(width,height)/250,1.25,3.3)*zoomFactor;
+    const p=palette, scale=clamp(Math.min(width,height)/250,1.25,3.3)*zoomFactor;
     frameScale=scale;
     const midX=width/2,midY=height/2+6,angle=yaw-Math.PI,co=Math.cos(angle),si=Math.sin(angle);
     const clipRadius=Math.hypot(width,height)/(2*scale)+35;
@@ -546,6 +731,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       ctx.fillStyle=p.roof;ctx.fill(wangLower);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.25;ctx.stroke(wangLower);
       ctx.fillStyle=p.road;ctx.fill(wangRampPlan);ctx.stroke(wangRampPlan);
+      ctx.fill(wangNorthApron);ctx.fill(wangNorthPlan);ctx.stroke(wangNorthPlan);
       ctx.fillStyle=p.ink;
       for(const pier of wangPierPlans)ctx.fill(pier);
     }
@@ -712,6 +898,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause} = {
       if(entrance===portal)return;
       entrance=portal;entryShapes=(entranceInlay(portal)??[]).map(points=>makePath(points));dirty=true;
     },findSpawn,canWalk:dryAt,waterAt,groundHeight(){return 0;},
-    setTime(value){if(palettes[value]){time=value;dirty=true;}},titleView(){}};
+    setTime(value,conditions={}){
+      if(!palettes[value])return;
+      time=value;
+      progress=conditions.yearProgress??(conditions.season?seasonLook(conditions.season).progress:progress);
+      palette=walkingSeason(palettes[time],progress,conditions.weather);dirty=true;
+    },get lakeIced(){return Boolean(palette.ice);},titleView(){}};
   return {game,world};
 }

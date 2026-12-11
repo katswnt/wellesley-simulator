@@ -130,8 +130,8 @@ export function addMungerNorthGable(bricks,trim,windows,wallColor){
     bricks.quad(p(s,bottom,face),p(s,bottom,back),p(s,y,back),p(s,y,face),wallColor);
     trim.quad(p(s,y,face+.055),p(s,y,back-.035),p(s,y+cap,back-.035),p(s,y+cap,face+.055),'#b9b5a8');
   }
-  for(const s of [-3.14,0,3.14])for(const y of [49.29,52.40]){
-    const l=s-.64,r=s+.64,h=1.67,d=.17;
+  for(const s of [-3.14,0,3.14])for(const y of [49.6,52.5]){
+    const l=s-.64,r=s+.64,h=1.55,d=.17;
     windows.quad(p(l,y,d),p(r,y,d),p(r,y+h,d),p(l,y+h,d),'#ffffff');
     trim.quad(p(l-.10,y-.075,d+.018),p(r+.10,y-.075,d+.018),p(r+.10,y+.015,d+.018),
       p(l-.10,y+.015,d+.018),'#c7c0aa');

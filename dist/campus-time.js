@@ -85,7 +85,10 @@ export function wellesleyInstant(date,hour){
 // and where the sun truly is, below the horizon included, to light it from.
 export function nightSky(date=new Date()){
   const moon=moonPosition(date),sun=sunPosition(date);
-  return {moon:{...moon,direction:skyVector(moon),name:moonPhaseName(moon.phase)},sun:{...sun,direction:skyVector(sun)}};
+  const sunDirection=skyVector(sun);
+  // sunDirection goes with the moon so that its phase is drawn from the date in every light,
+  // a fixed hour included, and never from wherever a preset puts its sun.
+  return {moon:{...moon,direction:skyVector(moon),sunDirection,name:moonPhaseName(moon.phase)},sun:{...sun,direction:sunDirection}};
 }
 
 const dayPhase=altitude=>altitude<CIVIL_TWILIGHT?'night':altitude<LOW_SUN?'dusk':'day';
@@ -94,6 +97,10 @@ export function campusTime(date=new Date()){
   const {altitude,azimuth}=sunPosition(date),flat=cos(altitude);
   return {label:eastern.format(date),hour:clockHour(date),phase:dayPhase(altitude),direction:[flat*sin(azimuth),sin(altitude),-flat*cos(azimuth)]};
 }
+
+// The share of the moon's disc that is lit when it stands in one direction and the sun in
+// another: none with the sun behind it, all of it with the sun opposite.
+export const moonLitShare=(moonDirection,sunDirection)=>(1-moonDirection.reduce((sum,v,i)=>sum+v*sunDirection[i],0))/2;
 
 // How hard the trees and the grass sway, from 0 (still) upward. A calm day is
 // gentle, rain brings gusts, and a reported wind adds to it. Anyone who asks
@@ -106,8 +113,9 @@ export function windSway(weather,reducedMotion=false){
 
 // What each kind of weather does to the sky, and what it lays on the ground.
 export const weatherKinds=Object.freeze({
-  rain:{label:'Rain',clouds:1,visibility:2600,snow:0,wet:1},
-  snow:{label:'Snow',clouds:.9,visibility:1500,snow:1,wet:0}
+  rain:{kind:'rain',label:'Rain',clouds:1,visibility:2600,snow:0,wet:1},
+  snow:{kind:'snow',label:'Snow',clouds:.9,visibility:1500,snow:1,wet:0},
+  'after-snow':{kind:null,ground:'after-snow',label:'After snow',clouds:0,visibility:null,snow:1,wet:0}
 });
 // A reported observation ("Light Snow", "Rain Showers") names its own kind.
 export function weatherKindOf(text='') {
@@ -126,18 +134,21 @@ export function readObservation(data, now=Date.now()){
   // Wind in kilometres an hour, when the station reports one.
   const wind=p.windSpeed?.unitCode==='wmoUnit:km_h-1'&&Number.isFinite(p.windSpeed.value)?p.windSpeed.value:null;
   return {label:[p.textDescription?.trim(),temp===null?'':temp+'°F'].filter(Boolean).join(' · '),kind:weatherKindOf(p.textDescription),
+    ground:/freezing (?:rain|drizzle)/i.test(p.textDescription)?'freezing-rain':undefined,
     clouds,wind,visibility:p.visibility?.unitCode==='wmoUnit:m'&&Number.isFinite(p.visibility.value)?p.visibility.value:null};
 }
-// The weather shown is the visitor's choice: clear, rain, snow, or the latest observation near Wellesley.
+// The weather shown is the visitor's choice: clear, rain, snow, settled snow, or the latest observation near Wellesley.
 // The season is the visitor's choice too: today's, or one of the four by name.
 const fixedHour={day:15.5,dusk:18.75,night:22};
-export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherChoice,seasonChoice,active}){
+export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherChoice,seasonChoice,initialWeather,active}){
   let choice='clear',pending=false,nextRefresh=0,nextTick=0,observation=null;
   try{
     const saved=localStorage.getItem('wellesley.weather');
     // Before the choice existed, one switch turned the live observation on.
-    choice=['clear','rain','snow','live'].includes(saved)?saved:localStorage.getItem('wellesley.liveWeather')==='1'?'live':'clear';
+    choice=(saved==='clear'||saved==='live'||Object.hasOwn(weatherKinds,saved))?saved:localStorage.getItem('wellesley.liveWeather')==='1'?'live':'clear';
   }catch{}
+  // A shared scene can set a local weather preset for this visit.
+  if(initialWeather==='clear'||Object.hasOwn(weatherKinds,initialWeather))choice=initialWeather;
   weatherChoice.value=choice;
   let enabled=choice==='live';
   // The season by name and how far the year has run, as setTime takes them.
@@ -149,7 +160,7 @@ export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherCho
     const local=campusTime(date),live=mode.value==='local',phase=live?local.phase:mode.value;
     clockLabel.textContent=live?local.label:({day:'3:30 PM',dusk:'6:45 PM',night:'10:00 PM'}[phase]||local.label);
     clockLabel.title=live?'Time in Wellesley, Massachusetts':'Simulated time';
-    const wx=enabled?observation:weatherKinds[choice]?{...weatherKinds[choice],kind:choice}:null;
+    const wx=enabled?observation:weatherKinds[choice]??null;
     // A fixed time has no hour of its own, so the world uses the one its label shows,
     // and the moon is where it stands at that hour tonight.
     const sky=nightSky(live?date:wellesleyInstant(date,fixedHour[phase]??fixedHour.day));

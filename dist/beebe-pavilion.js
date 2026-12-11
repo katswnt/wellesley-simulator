@@ -51,11 +51,14 @@ export function beebeSash(f,t,y,w,h,batches){
   f.rect(trim,t-half-.15,t+half+.15,y-.14,y-.035,sunlit,.118);
 }
 
-export function beebeWing(f,length,base,head,batches){
+export function beebeWing(f,length,base,head,batches,end=false){
   const {bricks,trim}=batches;
   // A low return faces College Road below the higher main range. A brick
   // rebate and counter-band sit below each of its narrow sash openings.
-  const bays=Math.max(1,Math.round(length/3.12)),tint='#835347';
+  // Its west end (July 2017 panorama from the south-west) has one central
+  // column of sash between quoined corners, under a shaped parapet crest.
+  const bays=end?1:Math.max(1,Math.round(length/3.12)),tint='#835347';
+  if(end)beebeEndCrest(f,length,head,batches);
   for(let k=0;k<bays;k++){
     const t=length*(k+.5)/bays,top=head(t);
     for(let y=46.12;y+1.87<top-.33;y+=3.4){
@@ -66,7 +69,27 @@ export function beebeWing(f,length,base,head,batches){
       f.rect(trim,t-.70,t+.70,y-.37,y-.29,'#764b44',.07);
     }
   }
+  f.rect(trim,0,length,46.01,46.13,'#c4bca9',.105);
   for(const y of [48.5,51.9])if(y<head(length/2)-.25)f.rect(bricks,0,length,y,y+.13,'#805449',.065);
+}
+
+function beebeEndCrest(f,length,head,{trim}){
+  const mid=length/2,top=head(mid),start=46.13,course=.40;
+  for(const [a,b,side] of [[0,.2,0],[length-.2,length,1]]){
+    f.rect(trim,a,b,start,head(side?length-.1:.1)-.12,pale,.045);
+    for(let j=0,y=start;y<head(side?length-.1:.1)-.3;j++,y=start+j*course){
+      const l=side?(j%2?length-.62:length-.36):0,r=side?length:(j%2?.62:.36);
+      f.rect(trim,l,r,y,y+course-.03,j%3===1?sunlit:pale,.05);
+    }
+  }
+  // The crest: scrolled shoulders, a round medallion and a short finial.
+  for(const side of [-1,1])trim.quad(f.at(mid+side*1.05,top-.35,.07),f.at(mid+side*.45,top-.35,.07),
+    f.at(mid+side*.3,top+.25,.07),f.at(mid+side*.62,top+.05,.07),sunlit);
+  f.rect(trim,mid-.3,mid+.3,top-.35,top+.4,pale,.065);
+  const disc=(r,d,color)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+    trim.tri(f.at(mid,top-.02,d),f.at(mid+r*Math.cos(a),top-.02+r*Math.sin(a),d),f.at(mid+r*Math.cos(b),top-.02+r*Math.sin(b),d),color);}};
+  disc(.24,.08,shade);disc(.15,.09,pale);
+  f.rect(trim,mid-.07,mid+.07,top+.4,top+.95,pale,.07);
 }
 
 export function beebeTurret(x,z,px,pz,base,cap,along,dome,batches){

@@ -30,6 +30,39 @@ test('Cheever House approach follows the adjacent lawn and driveway grade',()=>{
   }
 });
 
+test('the lawn meets the east wall of Severance\'s north block, where the survey dips in one 2 m cell',()=>{
+  // The survey drops to 46.35 m at the wall foot (x -212, z 90) in lawn at 47.7 to 47.9 m. On the 2 m grid that
+  // drew a V-shaped notch under the ledge there; the four nodes are filled level with the lawn around them.
+  assert.ok(sampleGrid(geo.dem,-212,90)<46.5);
+  for(const [x,z] of [[-211.8,89],[-211.8,90],[-211.8,91],[-211.8,92],[-210,90.5],[-209,91.5]]){
+    const y=terrain.groundHeight(x,z);
+    assert.ok(y>47.65&&y<47.95,`lawn at ${x}, ${z} stands at ${y.toFixed(2)} m`);
+  }
+  // Beyond the filled nodes the survey is left as it was.
+  for(const [x,z] of [[-208,90],[-212,88],[-212,94]])
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-sampleGrid(geo.dem,x,z))<1e-4,`survey at ${x}, ${z}`);
+});
+
+test('Tower Court keeps the surveyed bank and two walkable treads above the water',()=>{
+  for(const [x,z] of [[-310,148],[-340,140],[-316,138]]){
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-sampleGrid(geo.dem,x,z))<.015,`dry bank at ${x}, ${z}`);
+  }
+  // The two trail centres stay at their own grades. At the lower station the
+  // tread joins the measured grades bracketing a narrow survey spike.
+  // Check the actual width of each tread across the hill.
+  for(const [x,z,nx,nz,half] of [[-301.05,144.93,-.102,.995,.9],[-302.96,154.37,-.245,.970,.6]]){
+    const expected=z<150?sampleGrid(geo.dem,x,z):sampleGrid(geo.dem,-306.4,153.5);
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-expected)<.18);
+    const across=terrain.groundHeight(x+nx*half,z+nz*half)-terrain.groundHeight(x-nx*half,z-nz*half);
+    assert.ok(Math.abs(across)/(2*half)<.06,`trail slopes across the hill at ${x}, ${z}`);
+  }
+  const water=terrain.waterSample,lake=water.lakes.find(l=>l.body.name==='Lake Waban');
+  assert.ok(terrain.groundHeight(-322,162)<lake.surface,'the shore meets the water');
+  const x=-322,z=166,distance=water.shoreAt(x,z,lake).distance;
+  assert.equal(water.waterBody(x,z),lake);
+  assert.ok(Math.abs(terrain.groundHeight(x,z)-water.bed(lake,x,z,distance))<.01);
+});
+
 test('the lake bed comes from the one function the swimmer uses',()=>{
   const lake=terrain.waterSample.lakes.find(l=>l.body.name==='Lake Waban');
   assert.ok(lake,'Lake Waban is one of the carved lakes');
@@ -76,11 +109,12 @@ test('the ground is whole before the first frame and refines around the camera',
   const near=triangles();
   assert.ok(near>coarse&&near<260000,near+' ground triangles around the Academic Quad');
 
-  // The finest level is the walking grid: every vertex above its skirt is a survey node at the walked height.
+  // The finest level is the walking grid: every vertex above its skirt is a survey node at the walked
+  // height, which is the survey after grading (the Davis yard in this tile is cut down to its plane).
   const position=under.mesh.geometry.attributes.position;
   let nodes=0;
   for(let i=0;i<position.count;i++){
-    const x=position.getX(i),y=position.getY(i),z=position.getZ(i),h=sampleGrid(geo.dem,x,z);
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i),h=terrain.groundHeight(x,z);
     if(Math.abs(y-h)<.006){nodes++;assert.ok(Number.isInteger((x-geo.dem.x)/step)&&Number.isInteger((z-geo.dem.z)/step));}
     else assert.ok(y<h,'only a skirt vertex leaves the surface, and it hangs below');
   }

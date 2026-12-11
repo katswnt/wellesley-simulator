@@ -380,27 +380,3 @@ test('TZE visitors can walk the stage beneath the gallery and members can reach 
   }finally{setTzeMember(false);session.dispose();}
 });
 
-test('a building reports the visitor’s pace while they walk, and none when they stop or meet a wall',async()=>{
-  const {host,nodes,frame,steps}=browser();
-  const rooms=residenceRooms.filter(r=>r.buildingId==='severance-hall');
-  const paces=[];
-  const session=await createInteriorSession(host,{place:{name:'Severance Hall'},rooms,initialRoomId:rooms[0].id,onMove:pace=>paces.push(pace)});
-  frame();const canvas=nodes.find(n=>n.attrs['aria-label']==='Interior exploration view');
-  const press=code=>canvas.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{code}));
-  const release=code=>{window.dispatchEvent(Object.assign(new Event('keyup'),{code}));frame();};
-  paces.length=0;
-  press('KeyS');steps(4);
-  assert.equal(paces.length,4,'once for each frame drawn while walking');
-  for(const pace of paces)assert.ok(Math.abs(pace-2.1)<.01,'an indoor walk is 2.1 metres a second: '+pace);
-  release('KeyS');
-  assert.equal(paces.at(-1),0,'the frame after the key is let go reports standing still');
-  const settled=paces.length;frame();frame();
-  assert.equal(paces.length,settled,'and nothing is reported while nothing moves');
-  press('KeyQ');steps(3);release('KeyQ');
-  assert.ok(paces.slice(settled).every(pace=>pace===0),'turning on the spot is not walking');
-  // Walking on into the far wall: the pace falls to nothing though the key is still held.
-  press('KeyW');steps(120);
-  assert.ok(paces.at(-1)<.05,'held against a wall: '+paces.at(-1));
-  release('KeyW');
-  session.dispose();
-});

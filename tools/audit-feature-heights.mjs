@@ -16,22 +16,31 @@
 // A height is flagged when it lies more than 0.25 m under the ground, or more than 0.6 m over it
 // without being raised on purpose. A piece of footing is raised on purpose when a walker can step
 // onto it from the ground somewhere along its rim (a stair, a ramp, a terrace with a way up).
+// The lattice finds the pieces, but a 1 m lattice can step over a short flight's first tread, so the
+// way up is walked finely: from each plain ground cell beside a piece to the piece cell next to it,
+// every limits.rim metres, taking the largest rise met on the way and stopping at a rail or wall.
 // A flight marked cut lies in a trench where the ground is not drawn, so it is not held to the
-// ground above it: Jewett's, Founders Terrace's and Tower Court's flights run through banks.
+// ground above it: Jewett's, Founders Terrace's and Tower Court's flights run through banks, and
+// Stone-Davis's north flight falls between beds held at its landing (stoneDavisTerrainCut).
+// Slater's steps and patio come down four risers into the lawn, which is cut to them
+// (gradeSlaterForecourt).
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {geo} from '../dist/map-data.js';
-import {buildWaterQuery,sampleGrid} from '../dist/swimming.js';
+import {sampleGrid} from '../dist/swimming.js';
 import {campusCollision} from '../dist/world.js';
 import {contains,edgeDistance,extent} from '../dist/landscape-kit.js';
 import {buildings} from '../dist/room-directory.js';
 import {build,panes} from './exterior-checks.mjs';
 import {campusStairs} from '../dist/campus-stairs.js';
-import {carveGround} from '../dist/terrain.js';
-import {slaterPavingPlan} from '../dist/slater-entry-site.js';
+import {slaterPaving} from '../dist/slater-entry-site.js';
 import {lakeHousePaving} from '../dist/lake-house-entry-site.js';
+import {harrisStairPaving} from '../dist/harris-stair.js';
+import {hayGroundCutContains} from '../dist/hay-amphitheater-site.js';
+import {yardWallGroundCut,yardWallLawnHeight} from '../dist/yard-walls.js';
+import {stoneDavisEntryPaving} from '../dist/stone-davis-site.js';
 
-export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6};
+export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6,rim:.05};
 const terrain=(x,z)=>sampleGrid(geo.dem,x,z);
 const read=name=>JSON.parse(readFileSync(new URL('../survey/'+name,import.meta.url),'utf8'));
 const round=(v,d=2)=>+v.toFixed(d);
@@ -56,9 +65,12 @@ function nearest(x,z){
 // A floor datum is not a height anything stands on outdoors: it may stand over a falling site.
 const raisedKind=/landing|stair row|row after|stair head|\btop\b|deck|bridge|ramp|terrace|threshold|sill|tread|wall top|veranda|portico|station|rotunda|turn|datum/i;
 const groundKind=/foot|lower landing|bottom landing|lowest|walk$|^walk|plaza|path|approach|grass|lawn/i;
-// A flight marked cut is laid in a trench: the drawn ground is removed over it.
+// A flight marked cut is laid in a trench: the drawn ground is removed over it, as it is in
+// front of the yard walls (dist/yard-walls.js), where the survey's ramp stands above the yard.
+// Behind Stone-Davis's forecourt walls the lawn is drawn as a strip over the grid, which is held
+// under it, so the survey's ramp across the wall's line is not the ground there either.
 const cuts=campusStairs.filter(p=>p.cut);
-const inCut=(x,z)=>lakeHousePaving(x,z)||cuts.some(p=>{
+const inCut=(x,z)=>hayGroundCutContains(x,z)||yardWallGroundCut(x,z)||yardWallLawnHeight(x,z)!==null||harrisStairPaving(x,z)||lakeHousePaving(x,z)||stoneDavisEntryPaving(x,z)||slaterPaving(x,z)||cuts.some(p=>{
   const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
   return s>=p.rows[0][0]-.5&&s<=p.rows.at(-1)[0]+.5&&Math.abs(v)<=p.width/2+.5;
 });
@@ -69,6 +81,18 @@ function setRows(){
   });
 }
 
+// The largest rise a walker takes going straight from plain ground at (ax, az) to footing at
+// (bx, bz), read every limits.rim metres; Infinity where a rail or wall stands in the way.
+function climb(rules,ax,az,bx,bz){
+  const n=Math.ceil(Math.hypot(bx-ax,bz-az)/limits.rim);
+  let last=rules.hAt(ax,az),most=0;
+  for(let k=1;k<=n;k++){
+    const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n,h=rules.hAt(x,z);
+    if(rules.solid(x,z,0,Math.max(h,last)))return Infinity;
+    most=Math.max(most,Math.abs(h-last));last=h;
+  }
+  return most;
+}
 function footingRows(rules,ground){
   const [west,north,east,south]=geo.bounds,step=limits.lattice,cols=Math.floor((east-west-8)/step),rows=Math.floor((south-north-8)/step);
   const kind=new Uint8Array(cols*rows),gap=new Float32Array(cols*rows),at=i=>[west+4+(i%cols)*step,north+4+Math.floor(i/cols)*step];
@@ -98,7 +122,7 @@ function footingRows(rules,ground){
         // Plain ground beside the piece: the step a walker takes onto it.
         const [nx,nz]=at(j);
         if(rules.solid(nx,nz,0,ground(nx,nz)))continue;
-        meets=Math.min(meets,Math.abs(rules.hAt(x,z)-ground(nx,nz)));
+        meets=Math.min(meets,climb(rules,nx,nz,x,z));
       }
     }
     if(cells.length<2)continue;
@@ -149,13 +173,8 @@ export function allowanceFor(row,allowances){
 let result;
 export function featureHeights(){
   if(result)return result;
-  // The shore-carved lawn under this porch is nearly 3 m below the source DEM.
-  // Use its in-game ground for both the footing and the neighboring cells it meets.
-  const [west,north,east,south]=extent(slaterPavingPlan.flat()),margin=limits.lattice;
-  const carved=carveGround(geo.dem,buildWaterQuery(geo)).grid;
-  const footingGround=(x,z)=>x>=west-margin&&x<=east+margin&&z>=north-margin&&z<=south+margin?sampleGrid(carved,x,z):terrain(x,z);
-  const rules=campusCollision(footingGround),built=build();
-  const rows=[...setRows(),...footingRows(rules,footingGround),...doorRows(built,rules),...sillRows(built)];
+  const rules=campusCollision(terrain),built=build();
+  const rows=[...setRows(),...footingRows(rules,terrain),...doorRows(built,rules),...sillRows(built)];
   const allowances=read('feature-height-allowances.json');
   for(const row of rows){
     // Under the ground counts only where the ground is drawn: not in the trench of a cut flight.

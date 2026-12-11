@@ -5,7 +5,7 @@ import {parkingSites} from './parking-sites.js';
 
 // The lot lies just under a service road's ribbon and shares its tone, so an
 // aisle crossing it reads as one sheet of asphalt. Walks cross on top.
-export const parkingLift=.1,parkingColor='#aba999',parkingEdge='#b4afa0';
+export const parkingLift=.1,parkingColor='#868b98',parkingEdge='#959aa3';
 const longest=7,shortest=1.4,stub=.2,sag=.03,proud=.04,deepest=12,verge=.26;
 
 const lots=[...parkingSites,...serviceCourts].map(site=>({...site,box:extent(site.poly)}));
@@ -86,9 +86,10 @@ function pieces(a,b,height,depth=0){
 export function parkingFaces(height,covered=()=>false){
   const faces=[],verges=[];
   const lifted=([x,z])=>[x,height(x,z)+parkingLift,z];
-  for(const {poly,holes=[]} of lots){
+  // A lot paved in something other than asphalt carries its own colour and verge.
+  for(const {poly,holes=[],color=parkingColor,edge=parkingEdge} of lots){
     for(const face of triangles(poly,holes))drape(...face,height,(a,b,c)=>{
-      if(!covered((a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3))faces.push([lifted(a),lifted(b),lifted(c)]);
+      if(!covered((a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3))faces.push(Object.assign([lifted(a),lifted(b),lifted(c)],{color}));
     });
     for(const ring of [poly,...holes])for(let i=0;i<ring.length;i++){
       const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
@@ -105,7 +106,7 @@ export function parkingFaces(height,covered=()=>false){
         const p=line[k-1],q=line[k];
         if(covered((p[0]+q[0])/2,(p[1]+q[1])/2))continue;
         const outer=([x,z])=>[x+nx,height(x+nx,z+nz),z+nz];
-        verges.push([lifted(p),outer(p),outer(q),lifted(q)]);
+        verges.push(Object.assign([lifted(p),outer(p),outer(q),lifted(q)],{color:edge}));
       }
     }
   }

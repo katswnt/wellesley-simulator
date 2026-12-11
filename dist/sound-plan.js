@@ -22,11 +22,20 @@ export function seasonOf(date=new Date()){
   return {name,early:month===first||(month===first%12+1&&day<=15)};
 }
 
+// How hard it rains, from 0 (not at all) to 1 (a downpour), from the words of the report.
+export function rainStrength(weather){
+  if(weather?.kind!=='rain')return 0;
+  const words=weather.label??'';
+  return /heavy|thunder|downpour/i.test(words)?1:/light|drizzle|sprinkl|mist/i.test(words)?.3:.7;
+}
+
 // The clock a fixed light stands for, matching the label the campus clock shows.
 const hourOfPhase={day:15.5,dusk:18.75,night:22};
-const birds=['robin','chickadee','cardinal','dove','goose','hawk'];
-export const callers=[...birds,'owl','bullfrog'];
-export const beds=['rain','leaves','water','traffic','peepers','crickets','deep'];
+export const birdCalls=['robin','chickadee','cardinal','dove','goose','hawk','owl'];
+export const callers=[...birdCalls,'bullfrog'];
+export const beds=['rain','water','traffic','peepers','crickets','deep'];
+// How much of the year's foliage is out to catch the rain: spring, summer, autumn, winter.
+const foliage=[.75,1,1,0];
 // Calls a minute on a fine day, by season: spring, summer, autumn, winter.
 const calls={
   robin:[6,4,.8,.2],chickadee:[3,1.5,1.2,1.8],cardinal:[3.5,2,.6,1],dove:[2,2,.6,.2],
@@ -36,20 +45,31 @@ const near=(metres,reach)=>1/(1+(Math.max(0,metres)/reach)**2);
 
 // place is {shore, water, lake, road, woods, loud} from sound-places.js; phase is the campus
 // light ('day', 'dusk' or 'night'); hour is the clock in Wellesley, when it is known;
-// weather is 'rain', 'snow' or nothing; season is one of `seasons`. indoors is inside a
-// building, afloat is wading or swimming, and underwater is with the head below the surface.
-// Fills and returns `out`: `beds`, each bed's strength from 0 to 1, and `calls`, each caller's
-// calls a minute.
-export function soundPlan({place,phase='day',hour,weather=null,season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
+// weather is 'rain', 'snow' or nothing; rainfall is rainStrength of that weather; season is one
+// of `seasons`. indoors is inside a building, afloat is wading or swimming, and underwater is
+// with the head below the surface.
+// Fills and returns `out`: `beds`, each bed's strength from 0 to 1; `calls`, each caller's calls
+// a minute; `rain`, how much of the rain is heard, `rainfall`, how hard it falls, and `drops`,
+// the part of it that lands on `water` and on `leaves`, the rest landing on the ground.
+export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStrength({kind:weather}),season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
   const clock=Number.isFinite(hour)?hour:hourOfPhase[phase]??hourOfPhase.day,index=Math.max(0,seasons.indexOf(season));
   const night=phase==='night',dusk=phase==='dusk',morning=clock<12,evening=dusk&&!morning;
   const rain=weather==='rain',snow=weather==='snow',warm=season==='spring'||season==='summer';
   // Indoors only the weather on the roof and the road outside come through, faintly.
   const outside=indoors?0:1;
   const b=out.beds,c=out.calls;
-  b.rain=rain?(indoors?.3:1):0;
-  // Bare branches hardly rustle; dry autumn leaves rustle most.
-  b.leaves=outside*place.woods*[.8,1,1.1,.15][index]*(rain?.6:1);
+  // How much of the rain is heard: all of it in the open, and half through a roof, which also
+  // takes the brightness out of every drop, so that less would not be heard at all. The bed is
+  // only the far wash under the drops, and it grows faster than the rain does: in a light rain
+  // it is all but absent, so that single drops are heard.
+  out.rainfall=rain?clamp(rainfall,0,1):0;
+  out.rain=out.rainfall>0?(indoors?.5:1):0;
+  b.rain=out.rain*out.rainfall**1.5;
+  // Where the rain lands: on water for someone in the lake or at its edge, on leaves under trees
+  // in leaf, and otherwise on the ground. Through a roof it is all one patter.
+  const drops=out.drops??={};
+  drops.water=outside*(afloat?.85:clamp((16-place.shore)/14,0,.7));
+  drops.leaves=outside*(1-drops.water)*.7*place.woods*foliage[index];
   // Under the surface the lapping gives way to the water's own low rumble.
   b.water=underwater?0:outside*(afloat?1:clamp((10-place.shore)/7,0,1));
   b.deep=underwater?1:0;
@@ -75,14 +95,6 @@ export function soundPlan({place,phase='day',hour,weather=null,season='summer',e
   if(underwater)for(const kind of callers)c[kind]=0;
   return out;
 }
-
-// What is underfoot for a footstep: lying snow covers everything outdoors.
-export function footing({surface='grass',weather=null,indoors=false}){
-  return indoors?'indoors':surface==='boards'?'boards':weather==='snow'?'snow':surface;
-}
-// Footfalls per second at a walking or running speed, matching the figure's stride: one full
-// stride, two steps, every 2.2 metres at a walk and every 3.2 at a run.
-export const stepsPerSecond=speed=>2*speed/(2.2+clamp((speed-3.8)/3.4,0,1));
 
 // The timetable in force on a date in Wellesley: 'weekday', 'saturday' or 'sunday'.
 export const serviceOn=weekday=>weekday===0?'sunday':weekday===6?'saturday':'weekday';

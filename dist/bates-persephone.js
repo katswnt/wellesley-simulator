@@ -10,7 +10,7 @@ export function addBatesPersephone(scene,groundHeight){
   const {x,z}=persephoneSite,y=groundHeight(x,z);
   const stone=new T.MeshStandardMaterial({color:0xbab5a5,roughness:1,flatShading:true});
   const light=new T.MeshStandardMaterial({color:0xd0cab9,roughness:1,flatShading:true});
-  const shadowStone=new T.MeshStandardMaterial({color:0x4b4843,roughness:1,flatShading:true});
+  const shadowStone=new T.MeshStandardMaterial({color:0x8f8a7f,roughness:1,flatShading:true});
   // A modest brick setting evokes the paved Bates court in the ground photo.
   // Terrain-following individual faces keep the surface seated on the slope.
   const paving=new Batch();
@@ -26,14 +26,15 @@ export function addBatesPersephone(scene,groundHeight){
   const floor=paving.mesh(scene);floor.name='Persephone court · brick paving';
   const group=new T.Group();group.name='Persephone · John Rood · schematic limestone study';
   group.position.set(x,y,z);
-  const slab=new T.Mesh(new T.CylinderGeometry(1.06,1.14,.13,9),shadowStone);
+  const slab=new T.Mesh(new T.CylinderGeometry(.9,.98,.13,9),shadowStone);
   slab.position.y=.105;slab.rotation.y=Math.PI/9;group.add(slab);
-  const calyx=new T.Mesh(new T.CylinderGeometry(.60,.75,.39,9),light);
+  const calyx=new T.Mesh(new T.CylinderGeometry(.46,.58,.39,9),light);
   calyx.position.y=.35;group.add(calyx);
-  // The photograph shows a carved central face, two flanking recesses and
-  // substantial curved outer edges. Four broad radial stone leaves give that
-  // pierced-bud reading from successive walks; the exact petal count is not
-  // documented and this remains a modest schematic interpretation.
+  // The Wellesley News (3 Dec 2014) calls it a tall stone bud with a hollow
+  // in the middle; Rood meant the enclosed space to be the figure. Four radial
+  // stone leaves, thin enough that the hollow shows between them, give that
+  // reading. No published source gives its size, petal count or surface
+  // carving, so the leaves are left plain and the proportions are a guess.
   const contour=new T.Shape();
   contour.moveTo(.26,.32);
   contour.bezierCurveTo(.63,.48,.82,.97,.75,1.43);
@@ -42,23 +43,16 @@ export function addBatesPersephone(scene,groundHeight){
   contour.bezierCurveTo(.35,1.74,.45,1.28,.38,.82);
   contour.bezierCurveTo(.36,.62,.29,.47,.19,.33);
   contour.closePath();
-  const petalGeometry=new T.ExtrudeGeometry(contour,{depth:.46,steps:1,bevelEnabled:true,
-    bevelThickness:.07,bevelSize:.055,bevelSegments:1,curveSegments:10});
-  petalGeometry.translate(0,0,-.23);
+  const petalGeometry=new T.ExtrudeGeometry(contour,{depth:.26,steps:1,bevelEnabled:true,
+    bevelThickness:.05,bevelSize:.045,bevelSegments:1,curveSegments:10});
+  petalGeometry.translate(0,0,-.13);
+  // Taller and slimmer than the contour as drawn: an upright bud, not a dome.
+  petalGeometry.scale(.78,1.22,1);
   for(let i=0;i<4;i++){
     const petal=new T.Mesh(petalGeometry,i%2?stone:light);
     petal.name='carved bud face '+(i+1);
     petal.rotation.y=i*Math.PI/2;
     group.add(petal);
-    // Small raised leaf cuts suggest hand-carved limestone without tracing
-    // the historic floral and animal reliefs.
-    for(let j=0;j<4;j++){
-      const leaf=new T.Mesh(new T.IcosahedronGeometry(.135,0),j%2?light:stone);
-      leaf.name='simple stone relief';leaf.scale.set(.75,1.6,.38);
-      const a=i*Math.PI/2,h=.66+j*.31,r=.87-j*.035;
-      leaf.position.set(Math.cos(a)*r,h,Math.sin(a)*r);
-      group.add(leaf);
-    }
   }
   group.rotation.y=.20;
   scene.add(group);

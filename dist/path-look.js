@@ -1,6 +1,7 @@
 // How a mapped path is drawn: its width, its tone and its edge.
 // The width and surface of a walk are measured facts where a survey gives them
 // (path-facts.js); the walks modelled from their own evidence keep their own look.
+import {schneiderEntryWalks,schneiderWalkLift} from './schneider-entry-site.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
 import {pathFacts} from './path-facts.js';
 import {harrisCourtyardWalk} from './harris-courtyard.js';
@@ -17,7 +18,7 @@ const defaultWalk={color:'#d7cbb1',edge:'#baad93'};
 // kerb. Earth, gravel, mulch and mown grass run out into the lawn through a
 // wider verge without a lip. Where two walks cross, the harder surface lies on top.
 export const surfaceLooks={
-  asphalt:{color:'#aba999',edge:'#b4afa0',lift:.008},
+  asphalt:{color:'#868b98',edge:'#959aa3',lift:.008},
   concrete:{color:'#c3bdb0',edge:'#aaa395',lift:.016},
   pavers:{color:'#c3bdb0',edge:'#aaa395',lift:.016},
   paved:{...defaultWalk,lift:0},
@@ -56,10 +57,11 @@ export function pathLook(p,fact){
   if(quadWalk)return {...base,color:'#898782',edge:'#908f87'};
   if(gardenWalk)return {...base,color:'#c3bdb0',edge:'#aaa395'};
   if(p.greenDrive&&road)return {...base,color:driveColor,edge:'#a7a197'};
-  if(collegeRoad)return {...base,color:'#686969',edge:carriage?'#b4afa0':defaultWalk.edge};
-  if(carriage)return {...base,color:'#888a88',edge:'#b4afa0'};
-  if(road)return {...base,color:'#aba999',edge:defaultWalk.edge};
+  if(collegeRoad)return {...base,color:'#686969',edge:carriage?'#959aa3':defaultWalk.edge};
+  if(carriage)return {...base,color:'#888a88',edge:'#959aa3'};
+  if(road)return {...base,color:'#868b98',edge:defaultWalk.edge};
   if(p.aerialWalk)return {...base,color:'#b5b1a5',edge:defaultWalk.edge};
+  if(schneiderEntryWalks.includes(p))return {...base,...surfaceLooks.asphalt,lift:schneiderWalkLift,color:'#767873',edge:'#888981',surface:'asphalt'};
   if(p===continuingEducationWalk)return {...base,...surfaceLooks.asphalt,color:'#797971',edge:'#908e83',surface:'asphalt'};
   const surface=!boardwalk&&!spoonholder&&surfaceLooks[fact?.surface];
   if(surface)return {...base,...surface,soft:Boolean(surface.soft),surface:fact.surface};

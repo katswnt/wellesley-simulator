@@ -3,7 +3,7 @@
 // Stone & Lime's restoration photographs and Hoffmann's courtyard elevation
 // document the dressed-stone bays, slate gables, parapet and copper lanterns.
 import * as T from './vendor/three.module.min.js';
-import {Batch,seeded} from './landscape-kit.js';
+import {Batch,seeded,seatedSill} from './landscape-kit.js';
 import {makeTowerPassages} from './tower-court-passages.js';
 import {addTowerCourtDrive} from './tower-court-drive.js';
 import {addTowerFigure} from './tower-court-figure.js';
@@ -136,13 +136,22 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   function face(u,v,du,dv,nu,nv){
     const at=(t,y,d=0)=>[u+t*du+d*nu,y,v+t*dv+d*nv];
     const panel=(batch,a,b,lo,hi,color,d=0,uv)=>quad(batch,[at(a,lo,d),at(b,lo,d),at(b,hi,d),at(a,hi,d)],color,uv);
-    function window(t,y,w,h,kind='triple',d=.09){
+    // crop is the share of the frame cut from below when a sill is raised; the head and mullions keep their place.
+    function window(t,y,w,h,kind='triple',d=.09,crop=0){
       const i=winFrames.indexOf(kind),x=(i%4)/4,top=1-Math.floor(i/4)/2;
-      const l=x+.001,r=x+.249,b=top-.499,hv=top-.001;
+      const l=x+.001,r=x+.249,hv=top-.001,b=top-.499+.498*crop;
       panel(windows,t-w/2,t+w/2,y,y+h,'#ffffff',d,[[l,b],[r,b],[r,hv],[l,hv]]);
       panel(trim,t-w/2-.12,t+w/2+.12,y-.105,y+.055,stone,d+.065);
     }
-    return {at,panel,window};
+    // A pane on the ground keeps its head. Where the ground has risen into it, its sill is raised level to the
+    // higher jamb's ground (seatedSill in landscape-kit.js); a pane with too little glass left is not drawn.
+    // raise=false keeps the drop-only rule on walls no photograph shows near the ground.
+    function seated(t,y,w,h,kind,d,jambs=[t-w/2,t+w/2],raise=true){
+      const sill=seatedSill(ground,y,y+h,...jambs.map(s=>at(s,y)));
+      if(sill===null||sill>y&&!raise)return;
+      window(t,sill,w,h-(sill-y),kind,d,(sill-y)/h);
+    }
+    return {at,panel,window,seated};
   }
   function box(u,v,w,d,lo,hi,color){
     if(hi<=lo)return;
@@ -170,8 +179,9 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       tri(hips?roofs:bricks,[a,b,p],hips?slate:masonry,[[0,0],[width/3,0],[width/6,(peak-eave)/3]]);
     }
   }
-  // The court panorama shows four window rows on each long wing and three
-  // beside the tower. The next row breaks the eave in banded wall dormers.
+  // The College's 2017 court photograph and the Commons court panorama show three window rows in the
+  // wall of each long wing, level with the end pavilions' rows, and a fourth in banded wall dormers
+  // that break the eave. Beside the tower the dormers stand over three rows.
   // Indices follow the building outline from the east pavilion to the west.
   const ranges=[
     {first:76,last:77,bays:5,floors:4,eave:59.98,pitch:.96},
@@ -208,6 +218,10 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     if(v>50)return 53.8;
     return 56.2;
   }
+  // Claflin's west range over the service court (Street View, July 2017, from (-350, 79) looking east):
+  // four bays of paired windows in three rows, the fourth row in four banded wall dormers through the eave,
+  // with small roof dormers between them. The dormers are drawn once roofDormer exists, below.
+  const claflinWest={edge:8,dormers:[]};
   const passages=makeTowerPassages(hAt);
   const claflinArches=buildDriveArches(building.poly,{routes:[passages.foot]},trim);
   function shell(loop,interior=false){
@@ -241,18 +255,39 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       }
       if(e>68)continue;
       f.panel(trim,0,len,e-.18,e+.18,stone,.05);
-      if(main || len>6)f.panel(trim,0,len,e-2.85,e-2.63,stone,.065);
+      const westRange=!interior&&i===claflinWest.edge;
+      if((main || len>6)&&!westRange)f.panel(trim,0,len,e-2.85,e-2.63,stone,.065);
       if(court)continue; // One set of bays spans the short wall segments beside the tower.
+      if(westRange){
+        for(let j=0;j<4;j++){
+          const c=(j+.5)*len/4;
+          for(const [y,h] of [[e-12.32,1.88],[e-7.5,1.88],[e-4.4,1.75]])for(const side of [-1,1])f.seated(c+side,y,1.4,h,'pair',.09,undefined,false);
+          claflinWest.dormers.push([f,c,e]);
+        }
+        continue;
+      }
       if(main&&v>43.9&&v<46.3&&Math.abs(dx)>12)continue; // modeled end bays
       if(len<2.15)continue;
       const bays=Math.max(1,Math.round(len/(main?6.85:4.45))),spacing=len/bays;
       for(let j=0;j<bays;j++){
-        const t=(j+.5)*spacing;
-        for(let y=groundFloor+.68;y+1.55<e-.22;y+=main?3.32:3.25){
-          if(y+1.85<ground(...[a[0]+dx*t/len,a[1]+dz*t/len]))continue;
-          const w=Math.min(spacing*.72,main?3.65:2);
+        const eastBlock=!interior&&u>55.9&&u<57&&v>50&&v<68&&bays===3;
+        // On Severance's east block the bays stand under the dormers (z 97.5, 102.5, 107.8).
+        const t=eastBlock?[2.45,7.5,12.8][j]:(j+.5)*spacing,w=Math.min(spacing*.72,main?3.65:2);
+        // Storeys hang from the surveyed eave, so where the hill rises along a wing the lowest one runs
+        // into it. A pane is drawn only where its sill clears the ground at both jambs and the bay's middle.
+        // No photograph found shows these outer walls at the ground (Severance's east and lake sides,
+        // Claflin's south side, the east light court), so a low pane is left out here, not raised.
+        // Google Earth's 3D mesh shows the east block south of the light court (z 95–110) with its
+        // lowest row at the grass under the upper row and the wall dormers, so there it is raised.
+        // There the mesh centres the rows near 50 and 53 m, and the 2021 survey's flat returns at 49.0 m
+        // under the wall dormers give the lower sills: sills 49.0 and 52.1, heads under the eave.
+        const meshLow=eastBlock;
+        const rows=[];
+        if(meshLow)rows.push([49.0,1.88],[52.1,1.5]);
+        else for(let y=groundFloor+.68;y+1.55<e-.22;y+=main?3.32:3.25)rows.push([y,main?2.05:1.88]);
+        for(const [y,h] of rows){
           if(!interior&&claflinArches.windowOverlap(i,t,y,w))continue;
-          f.window(t,y,w,main?2.05:1.88,main?'triple':w<1.5?'single':'pair');
+          f.seated(t,y,w,h,main?'triple':w<1.5?'single':'pair',.09,[t-w/2,t,t+w/2],meshLow);
         }
       }
     }
@@ -401,8 +436,10 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     f.panel(trim,c-1.12,c+1.12,64.77,65.04,stone,.18);
   }
   endElevation(-21.55,44.88,15.45,-12.3);endElevation(23.68,45.81,14.0,31.7);
-  function roofDormer(f,t,e,w,pitch){
-    const faceY=e-.08,shoulder=e+1.75,top=e+3.25;
+  // sill: where the dormer's window starts. Under the eave, the dormer face comes down to frame it.
+  // top and shoulder: the gable's apex and the feet of its coping, where a survey has measured them.
+  function roofDormer(f,t,e,w,pitch,sill=e+.12,height=1.48,kind='triple',top=e+3.25,shoulder=e+1.75){
+    const faceY=Math.min(e-.08,sill-.2);
     f.panel(bricks,t-w/2,t+w/2,faceY,shoulder,masonry,.09);
     stripeGable(f,t,w/2,shoulder,top,.10);
     const ridgeDepth=pitch?(top-e)/pitch:4.2,sideDepth=pitch?(shoulder-e)/pitch:2;
@@ -412,17 +449,19 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
       if(pitch)tri(bricks,[f.at(t+side*w/2,e,.1),f.at(t+side*w/2,shoulder,.1),
         f.at(t+side*w/2,shoulder,-sideDepth)],masonry);
     }
-    f.window(t,e+.12,w*.74,1.48,'triple',.19);
+    f.window(t,sill,w*.74,height,kind,.19);
     f.panel(trim,t-w/2-.12,t+w/2+.12,shoulder-.12,shoulder+.1,stone,.16);
   }
   for(const r of ranges){
     const spacing=r.length/r.bays;
     for(let i=0;i<r.bays;i++){
       const t=(i+.5)*spacing;
-      const [u,,v]=r.frame.at(t,0);
-      const sill=Math.max(48.50,ground(u,v)+.30);
-      for(let floor=0;floor<r.floors;floor++)r.frame.window(t,sill+3.08*floor,3.25,1.95,'triple');
-      roofDormer(r.frame,t,r.eave,Math.min(4.15,spacing*.72),r.pitch);
+      // The storeys are level along the court. They used to start 0.3 m over the ground at each bay, so where
+      // the court rises toward the tower the top row stood over the surveyed eave; the lowest row now meets the grass.
+      // A long wing's rows match the pavilions' (51.68, 55.10, 58.58); its fourth is the dormer's.
+      const wing=r.floors===4,step=wing?3.36:3.08;
+      for(let floor=0;floor<3;floor++)r.frame.seated(t,48.50+step*floor,3.25,1.95,'triple');
+      roofDormer(r.frame,t,r.eave,Math.min(4.15,spacing*.72),r.pitch,...(wing?[48.50+step*3,1.95]:[]));
     }
   }
   for(const [u,start,end,dir] of [[-20.16,13,32.8,-1],[37.75,17.2,41.5,1]]){
@@ -572,9 +611,79 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   ridge(48.0,49.5,58.2,83.25,53.8,59.05,true);
   ridge(46.5,66.95,77.55,76.1,53.8,59.0,false,2.3);
   ridge(38.15,80.95,57.5,90.0,52.5,56.8,false,2.0);
-  for(const [u,v,e] of [[-48.53,44.05,57.5],[-35.22,44.06,57.5],[58.23,52.2,53.8]]){
+  for(const [u,v,e] of [[-48.53,44.05,57.5],[-35.22,44.06,57.5]]){
     const f=face(u,v,0,1,u===-48.53?-1:1,0);
-    for(const t of [4.5,13.5,23])roofDormer(f,t,e,2.75);
+    // On Claflin's west range the small dormers sit between the wall dormers.
+    for(const t of u===-48.53?[8.44,17.74,27.04]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
+  }
+  // A stone slab standing out from a wall, `top` its upper face, `out` its depth, `length` its run along the
+  // wall centred on t, carried on a tapered corbel 0.2 m wide under each end, so it is open underneath.
+  function ledge(f,t,length,top,out){
+    const lo=top-.15,half=length/2;
+    f.panel(trim,t-half,t+half,lo,top,stone,out);
+    quad(trim,[f.at(t-half,top,.01),f.at(t+half,top,.01),f.at(t+half,top,out),f.at(t-half,top,out)],stone);
+    quad(trim,[f.at(t-half,lo,.01),f.at(t+half,lo,.01),f.at(t+half,lo,out),f.at(t-half,lo,out)],shadow);
+    for(const side of [-1,1]){
+      quad(trim,[f.at(t+side*half,lo,.01),f.at(t+side*half,lo,out),f.at(t+side*half,top,out),f.at(t+side*half,top,.01)],stone);
+      const m=t+side*(half-.2);
+      for(const s of [m-.1,m+.1])tri(trim,[f.at(s,lo,.01),f.at(s,lo-.42,.01),f.at(s,lo,out-.12)],stone);
+      quad(trim,[f.at(m-.1,lo-.42,.01),f.at(m+.1,lo-.42,.01),f.at(m+.1,lo,out-.12),f.at(m-.1,lo,out-.12)],shadow);
+    }
+  }
+  {
+    // Severance's east block (z 95–110), from the 2021 class-6 returns: eave lip 53.8 m, as fitted, with the
+    // wall about 0.4 m behind it (x −215.0 to −215.5), where Google Earth's 3D mesh also puts it. Two gabled
+    // wall dormers break the eave, each about 3 m wide, centred near z 97.5 and 107.8: apex 58.2 m, coping
+    // feet about 56.5, the cheeks running back into the 45° roof, and a flat sill return at 54.85 under the
+    // gable window (Earth: a pair of lights high in the gable). A shed dormer sits between them near
+    // z 102.5, its front about 0.4 m up the slope. Under each wall dormer a flat return at 49.0 m, 1.05 m
+    // over the grass (47.95), 2.2 m long and 0.4 m out from the wall, is a stone slab: too high for a seat,
+    // and open underneath, since under the south one the survey has ground returns 0.27 m in from the wall
+    // line (x −215.17, z 108.3–108.7) beside slab returns further out. Earth's mesh shows a pale mass at the
+    // wall foot there but cannot show what carries it. It was drawn on a stone post at each end down to the
+    // grass, which from the lawn read as an empty frame stuck to the wall; it is now drawn as a deep sill on
+    // two corbels (ledge, below), which keeps it open underneath and clear of the uneven grass.
+    const f=face(56.59,52.2,-.0061,1,1,.0061),e=53.8;
+    roofDormer(f,23,e,2.75);
+    for(const t of [2.69,13.0]){
+      roofDormer(f,t,e,3.0,.98,54.85,1.4,'pair',58.2,56.5);
+      f.panel(bricks,t-1.5,t+1.5,53.6,53.75,masonry,.09); // the gable's brick runs through the eave course
+      ledge(f,t,2.2,49.0,.3);
+    }
+    // The small dormer is a shed dormer: across its 3 m width (z 101–104) the returns stand level, 1.2 to
+    // 1.5 m over the slope at its front (x −215.6) and falling to nothing by x −217.5, so its roof runs
+    // back nearly level from about 56.85 m into the slope at about 57.0 m, with no ridge. Google Earth's
+    // mesh shows the same flat-topped box with a band of lights.
+    {
+      const d=face(56.14,52.2,0,1,1,0),t=7.69,w=3.0,top=56.85,back=-1.9,foot=54.4;
+      d.panel(bricks,t-w/2,t+w/2,foot,top,masonry,.09);
+      d.window(t,55.2,w*.74,1.1,'four',.19);
+      d.panel(trim,t-w/2-.08,t+w/2+.08,top-.1,top+.08,stone,.16);
+      quad(roofs,[d.at(t-w/2-.08,top+.08,.25),d.at(t+w/2+.08,top+.08,.25),d.at(t+w/2+.08,57.05,back),d.at(t-w/2-.08,57.05,back)],slate);
+      for(const side of [-1,1])tri(bricks,[d.at(t+side*w/2,foot,.09),d.at(t+side*w/2,top,.09),d.at(t+side*w/2,57.0,back)],masonry);
+    }
+  }
+  for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
+  {
+    // In front of Severance's north block, on its east wall (x −211.9), ten level returns at 49.1 m run from
+    // z 88.7 to 92.3, over a dip to 46.4 m in the survey that is filled level with the lawn (fillSeveranceHollow
+    // in tower-court-bank.js), so about 1.3 m over the grass: the same stone slab as under the east block's wall
+    // dormers, here 3.6 m long and 0.3 m out. It is drawn the same way, on two corbels, so nothing stands in
+    // the dip or in the walk along the wall.
+    const toLocal=(x,z)=>[(x+270)*cs+(z-41)*sn,-(x+270)*sn+(z-41)*cs],[u,v]=toLocal(-211.9,90.5);
+    ledge(face(u,v,0,1,1,0),0,3.6,49.1,.3);
+  }
+  // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;
+  // counted, not measured): two narrow gabled wall dormers with paired lights over the middle block,
+  // a small dormer beside each, and on the end block's gable a four-light window at the eave and a
+  // slit under the apex.
+  {
+    const f=face(58.23,-12,0,1,1,0);
+    for(const t of [5.47,13.17])roofDormer(f,t,50,2.4,0,49.5,1.45,'pair');
+    for(const t of [2.37,8.87])roofDormer(f,t,50,2.5,0,50.12,1.2,'triple');
+    const end=face(60.9,-15.6,0,1,1,0);
+    end.seated(0,50.0,2.6,1.5,'four',.09);
+    end.seated(0,52.6,.36,.9,'single',.09);
   }
   // Claflin's garden fronts show grouped chimney flues, banded brick gables
   // and a pale pointed arch at the end of the lawn.
@@ -599,7 +708,8 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
         f.at(t,crown+.34,.28),f.at(t+side*(half+.38),shoulder+.1,.28)],stone);
     }
   }
-  pointedEntrance(face(-34.3,43.94,1,0,0,1),.9,ground(-33.4,44.3),1.95);
+  // The lawn falls across this doorway: its threshold stands on the higher jamb's ground, not the middle's.
+  pointedEntrance(face(-34.3,43.94,1,0,0,1),.9,Math.max(...[-34.38,-33.4,-32.42].map(u=>ground(u,44.3))),1.95);
   // The eastern ranges of Severance rise behind the green in steps. Paired
   // chimney flues at the cross-wing mark the break to the lower north range.
   chimneyStack(57.0,12.78,60.09,1.92);

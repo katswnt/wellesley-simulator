@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov wss://campus-visitors.katswint.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
 <meta name="description" content="Explore Wellesley College in 3D, on foot or by bicycle from Galen Stone Tower to Lake Waban. Building interiors are coming soon.">
 <link rel="canonical" href="https://wellesleysimulator.katswint.com/">
 <meta property="og:site_name" content="Wellesley Simulator">
@@ -9,6 +9,7 @@
 <meta property="og:url" content="https://wellesleysimulator.katswint.com/"><meta property="og:image" content="https://wellesleysimulator.katswint.com/assets/title-campus.webp"><link rel="preload" href="./assets/baskervville.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="./assets/crest.svg"><link rel="stylesheet" href="./styles.css"></head>
 <body data-screen="title">
 <div id="loadBar" role="progressbar" aria-label="Loading the campus"><i></i></div>
+<p id="visitorsLive" class="visually-hidden" aria-live="polite"></p>
 <p id="loadHint">The campus is taking a long time to load. Check your connection, then reload the page.</p>
 <div id="trouble" role="alert" hidden><p id="troubleText"></p><button id="troubleReload" type="button">Reload</button></div>
 <section id="title" class="reel" aria-labelledby="sim-name">
@@ -33,7 +34,7 @@
     <p class="reel-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><a href="https://x.com/katswint" target="_blank" rel="noopener">Made by Kat Swint</a></p>
   </div>
 </section>
-<header id="atlasHeader"><button id="atlasHome" class="brand" type="button" aria-label="Return to main menu"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></button><nav aria-label="Campus navigation"><button id="exploreTab" class="tab active"><i data-i="compass"></i>Explore</button><a href="./field-guide/" id="guideTab" class="tab"><i data-i="book"></i>Field guide</a></nav><div class="utility"><button id="sound" class="round" type="button" aria-label="Campus sounds" aria-pressed="false" title="Turn campus sounds on"><i data-i="mute"></i></button><button id="help" class="round" aria-label="Show controls" title="Controls"><i data-i="keys"></i></button></div></header>
+<header id="atlasHeader"><button id="atlasHome" class="brand" type="button" aria-label="Return to main menu"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></button><nav aria-label="Campus navigation"><button id="exploreTab" class="tab active"><i data-i="compass"></i>Explore</button><a href="./field-guide/" id="guideTab" class="tab"><i data-i="book"></i>Field guide</a></nav><div class="utility"><button id="sound" class="round" type="button" aria-label="Campus sounds" aria-pressed="true" title="Turn campus sounds off"><i data-i="audio"></i></button><button id="help" class="round" aria-label="Show controls" title="Controls"><i data-i="keys"></i></button></div></header>
 <main id="atlas" aria-label="Campus map" hidden><div class="art-layer" id="artLayer"><canvas id="mapArt" role="img" aria-label="Drawn map of Wellesley College and Lake Waban"></canvas><div id="pins"></div></div>
 <div class="edge-frame"></div>
 <section class="intro"><div class="eyebrow"><span class="tiny-rule"></span> Campus explorer</div><h2>Wellesley<br><em>College</em></h2><p class="location"><i data-i="pin"></i> Wellesley, Massachusetts</p><div class="rule"></div><p class="intro-copy">Choose a landmark on the map to explore it on foot.</p><label for="destination">Starting location</label><div class="select-wrap"><i data-i="pin"></i><select id="destination"></select><i data-i="down"></i></div><button id="enter" class="primary"><i data-i="walk"></i>Enter campus</button><div class="atlas-sources"><a id="photoCompare" target="_blank" rel="noopener">Field guide</a><a id="earthCompare" target="_blank" rel="noopener noreferrer">Google Earth</a></div><p id="loadStatus" role="status" hidden></p></section>
@@ -44,6 +45,7 @@
   <button type="button" id="houseHistory" hidden>See Whitin House in 2023</button>
   <div id="viewport"></div>
   <div id="playHud">
+    <div id="hudCorner">
     <aside id="mapCard" aria-label="Where you are">
       <span id="currentPlace" role="status"></span>
       <span id="waterDepth" hidden></span>
@@ -51,18 +53,27 @@
       <div class="campus-weather"><time id="campusClock" aria-label="Wellesley local time"></time><span id="weatherLine"></span></div>
       <p id="hudVisitors" class="visitors"></p>
     </aside>
+    </div>
     <details id="hudOptions">
       <summary aria-label="Game menu" title="Game menu"><i data-i="menu"></i><span>Menu</span></summary>
       <div class="hud-options-list">
         <button id="hoopMenu" type="button">Hoop rolling</button>
         <button id="carillonMenu" type="button">Ring the carillon</button>
-        <button id="soundMenu" type="button" aria-pressed="false">Campus sounds <span id="windStatus" aria-hidden="true">Off</span></button>
-        <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="100"></label>
+        <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="soundStatus" aria-hidden="true">On</span></button>
+        <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
+        <label for="birdActivity">Bird activity<input id="birdActivity" type="range" min="0" max="100" step="5" value="30"></label>
         <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
+        <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
+        <span id="nameRow" class="name-row" hidden>
+          <label for="visitorName">Your name on campus</label>
+          <span class="name-field"><input id="visitorName" name="nickname" type="text" autocomplete="nickname" spellcheck="false" autocapitalize="words" maxlength="16" enterkeyhint="done" placeholder="Optional, e.g. Kat…" aria-describedby="visitorNameNote"><button id="visitorNameSave" type="button">Save</button></span>
+          <span id="visitorNameNote" class="name-note" aria-live="polite">Others nearby see it over your explorer. This browser remembers it; the room forgets it when you leave.</span>
+        </span>
+        <button id="namesMenu" type="button" aria-pressed="true" hidden>Show names <span id="namesStatus" aria-hidden="true">On</span></button>
         <button id="settings" type="button">Explorer settings</button>
         <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
-        <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="live">As it is in Wellesley</option></select></label>
+        <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="after-snow">After snow</option><option value="live">As it is in Wellesley</option></select></label>
         <button id="fullMap" type="button">Campus map</button>
         <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
         <button id="reportBug" type="button">Report a bug</button>
@@ -79,6 +90,7 @@
   <div class="actions" aria-label="Movement actions">
     <button id="bike" class="hud-action" type="button"><i data-i="bike"></i><span>Bicycle</span></button>
     <button id="jump" class="hud-action" type="button">Jump</button>
+    <button id="wave" class="hud-action" type="button" aria-label="Wave to other visitors" aria-keyshortcuts="H" hidden>Wave</button>
   </div>
 </section>
 <section id="interior" hidden aria-label="Building interior">

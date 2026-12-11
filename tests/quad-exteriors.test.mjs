@@ -6,6 +6,10 @@ import {addHazardQuad} from '../dist/quad-exteriors.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Group,Raycaster,Vector3} from '../dist/vendor/three.module.min.js';
 import {addBeebeFoundationPlanting} from '../dist/beebe-pavilion.js';
+import {beebeRoadFoot,beebeRoadPathRail,beebeRoadPoint,beebeRoadStair,createBeebeRoadSite} from '../dist/beebe-road-site.js';
+import {addBeebeRoadGround} from '../dist/beebe-road-exterior.js';
+import {createPavementSurface} from '../dist/path-surface.js';
+import {campusCollision} from '../dist/world.js';
 
 test('each Quad hall retains its surveyed corner turrets and the shared link has one lantern',()=>{
   const evidence={
@@ -64,7 +68,49 @@ test('Beebe’s copper domes sit on the surveyed octagonal shafts and its road w
     assert.equal(neck.size,8,'faceted copper finial knop');
   }
   assert.ok(plainWindows.pos.some((x,i,p)=>i%3===0&&x< -230&&Math.abs(p[i+1]-46.12)<.001&&Math.abs(p[i+2]+194.44)<.12));
-  assert.ok(trim.pos.length/9<7800,'shared trim including the sculpted entrance remains bounded');
+  // 7800 until the west wing face was counted from the 2012 service-court panorama (about 90 more);
+  // 7900 until the road wing's end crest, quoins and medallion were drawn from the Central Street view (7938).
+  assert.ok(trim.pos.length/9<8000,'shared trim including the sculpted entrance remains bounded');
+});
+
+test('the Beebe road stairs and continuous asphalt branch share their drawn footing',()=>{
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z);
+  const site=createBeebeRoadSite(ground),world=campusCollision(ground),paving=new Batch(),wood=new Batch();
+  const surface=createPavementSurface(),scene=new Group();
+  addBeebeRoadGround(paving,wood,surface,ground);
+  const meshes=[paving.mesh(scene),wood.mesh(scene)];
+  scene.updateMatrixWorld(true);
+  for(const [a,b,c,d] of site.faces){
+    for(const edge of [[a,b],[b,c],[c,d],[d,a],[a,c]]){
+      const [x,y,z]=edge[0].map((value,i)=>(value+edge[1][i])/2);
+      assert.ok(y>=ground(x,z),'grade-following asphalt remains above the local ground');
+    }
+  }
+  for(const px of [
+    [-219.62,-180.24],[-212.0,-177.19],[-202.72,-188.05],[-195.72,-203.2],
+    beebeRoadPoint(0,.56),...[.56,1.41,1.72,2.20,2.52,3.42,beebeRoadFoot+.06].map(d=>beebeRoadPoint(beebeRoadStair.shift,d))
+  ]){
+    const feet=world.hAt(...px);
+    assert.ok(site.paving(...px)&&world.canTraverse(...px,feet),String(px));
+    const [x,z]=px,ray=new Raycaster(new Vector3(x,feet+.05,z),new Vector3(0,-1,0));
+    assert.ok(Math.abs((ray.intersectObjects(meshes)[0]?.point.y??0)-feet)<.001,'drawn surface supports the avatar');
+  }
+  for(const direction of [-1,1]){
+    let previous;
+    for(let i=0;i<94;i++){
+      const d=2.9+direction*(i-46)*.049,x=beebeRoadPoint(beebeRoadStair.shift,d),y=world.hAt(...x);
+      assert.ok(world.canTraverse(...x,y));
+      if(previous!==undefined)assert.ok(Math.abs(y-previous)<.18);
+      previous=y;
+    }
+  }
+  const {shift,rail,landing}=beebeRoadStair;
+  for(const p of [beebeRoadPathRail[3],beebeRoadPoint(shift-rail,2),beebeRoadPoint(shift+rail,2),beebeRoadPoint(0,landing),beebeRoadPoint(0,.13)]){
+    assert.equal(world.canTraverse(...p,world.hAt(...p)),false,'rail or exterior wall stays solid');
+  }
+  // From the door the deck runs west to the head of the flight.
+  for(let s=0;s>=shift;s-=.1){const p=beebeRoadPoint(s,.65);assert.ok(world.canTraverse(...p,world.hAt(...p)),'deck open at '+s.toFixed(1));}
+  assert.equal(site.height(-208.5,-211.7),null,'front threshold stays independent');
 });
 
 test('the College Road side of Beebe shows its brick upper wall and sash above a continuous low roof',()=>{

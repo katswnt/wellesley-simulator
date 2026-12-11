@@ -115,10 +115,10 @@ test('when the store is down or answers nonsense the reply says so and gives no 
 });
 
 test('the label reads naturally for one, for many, and for nothing',()=>{
-  assert.equal(visitorLabel(1,'en-US'),'Just you on campus');
-  assert.equal(visitorLabel(2,'en-US'),'2 on campus now');
-  assert.equal(visitorLabel(1234,'en-US'),'1,234 on campus now');
-  assert.equal(visitorLabel(1234,'de-DE'),'1.234 on campus now');
+  assert.equal(visitorLabel(1,'en-US'),'You have the campus to yourself');
+  assert.equal(visitorLabel(2,'en-US'),'2 people on campus now');
+  assert.equal(visitorLabel(1234,'en-US'),'1,234 people on campus now');
+  assert.equal(visitorLabel(1234,'de-DE'),'1.234 people on campus now');
   for(const none of [0,-3,1.5,NaN,null,undefined,'12'])assert.equal(visitorLabel(none,'en-US'),'');
 });
 
@@ -180,9 +180,9 @@ function page({hidden=false,hostname='wellesleysimulator.katswint.com',answers=[
 test('the labels follow the count while the page is in view',async()=>{
   const p=page({answers:[1,12]});
   await p.settle();
-  assert.deepEqual(p.text(),['Just you on campus','Just you on campus']);
+  assert.deepEqual(p.text(),['You have the campus to yourself','You have the campus to yourself']);
   await p.minute();
-  assert.deepEqual(p.text(),['12 on campus now','12 on campus now']);
+  assert.deepEqual(p.text(),['12 people on campus now','12 people on campus now']);
   assert.equal(new Set(p.beats).size,1,'one id for the life of the page');
   assert.equal(p.beacons.length,0);
 });
@@ -224,11 +224,11 @@ test('where there is no count the labels stay empty and the page stops asking',a
 test('a failed heartbeat clears the labels; three in a row end it, one success resets the tally',async()=>{
   const p=page({answers:[5,0,0,4,0,0,0]});
   await p.settle();
-  assert.deepEqual(p.text(),['5 on campus now','5 on campus now']);
+  assert.deepEqual(p.text(),['5 people on campus now','5 people on campus now']);
   await p.minute();
   assert.deepEqual(p.text(),['',''],'no stale number is left on screen');
   await p.minute();await p.minute();
-  assert.deepEqual(p.text(),['4 on campus now','4 on campus now']);
+  assert.deepEqual(p.text(),['4 people on campus now','4 people on campus now']);
   await p.minute();await p.minute();
   assert.equal(p.running(),true);
   await p.minute();
@@ -245,9 +245,10 @@ test('the count is on the title card and the map card, and is not read out every
   assert.match(html.match(/<section id="title"[\s\S]*?<\/section>/)[0],/<p id="titleVisitors" class="visitors"><\/p>/);
   assert.match(html.match(/<aside id="mapCard"[\s\S]*?<\/aside>/)[0],/<p id="hudVisitors" class="visitors"><\/p>/);
   assert.doesNotMatch(html,/<p id="(?:title|hud)Visitors"[^>]*(?:aria-live|role=)/,'a number that changes by itself is not a live region');
-  assert.match(app,/createVisitorCount\(\{labels:\[\$\('titleVisitors'\),\$\('hudVisitors'\)\]\}\)/);
+  assert.match(app,/createCountLine\(\{labels:\[\$\('titleVisitors'\),\$\('hudVisitors'\)\],live:\$\('visitorsLive'\)\}\)/);
+  assert.match(app,/createVisitorCount\(\{onCount:n=>\{\n  countLine\.beat\(n\);/,'the heartbeat feeds the same single line');
   assert.match(css,/\.visitors\{[^}]*font-variant-numeric:tabular-nums/);
-  assert.match(css,/\.visitors:empty\{display:none\}/,'no empty badge when there is no count');
+  assert.match(css,/\.visitors:empty\{visibility:hidden\}/,'no empty badge when there is no count, and its line keeps its space');
   assert.match(css,/#titleVisitors\{position:absolute;[^}]*bottom:calc\(100% \+ 8px\)/,'the title tab is out of the card\'s flow, so the buttons do not move when the count arrives');
   assert.match(css,/@media\(max-height:640px\) and \(min-width:701px\)\{\.reel-card>#titleVisitors\.visitors\{grid-column:auto;left:calc\(100% \+ 10px\);top:-1px;bottom:auto\}\}/,'on a short screen the tab stands beside the card, still out of its flow');
   const policy=JSON.parse(await readFile(here+'/../vercel.json','utf8')).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;

@@ -47,7 +47,7 @@ for(const file of walkBundles){
     if(!dep.external && dep.kind==='import-statement')walkBundles.add(dep.path);
   }
 }
-for(const name of ['robots.txt','sitemap.xml','field-guide','vendor/THREE-LICENSE.txt']){
+for(const name of ['robots.txt','sitemap.xml','field-guide','vendor/THREE-LICENSE.txt','vendor/OBSCENITY-LICENSE.md']){
   await cp(path.join(src,name),path.join(out,name),{recursive:true});
 }
 await cp(path.join(src,'assets'),path.join(out,assetDir),{recursive:true});

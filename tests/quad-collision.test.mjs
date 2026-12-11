@@ -78,14 +78,15 @@ test('the whole plan of each Quad hall agrees with its collision outline',()=>{
   }
 });
 
-test('all eight lawn arches enter the covered Quad gallery, with a clear walk along its length',()=>{
+test('all sixteen lawn arches, eight each side of the tower, enter the covered Quad gallery, with a clear walk along its length',()=>{
   const openLine=(a,b)=>{
     const length=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;
     assert.equal(drawn(...a,dx,dz,length),undefined,`wall between ${a} and ${b}`);
     for(let step=0;step<=length;step+=.1)assert.ok(!solid(a[0]+dx*step,a[1]+dz*step,.35),`blocked ${step} m from ${a}`);
   };
   for(const front of [1,-1]){
-    const {start,span,n}=arcade(front);
+    const {first:start,span,n}=arcade(front);
+    assert.equal(n,8,'the MHC area form counts eight arched bays each side of the tower');
     for(let i=0;i<n;i++){
       const t=start+(i+.5)*span,a=arcadePoint(t,2),b=arcadePoint(t,-2.4);
       openLine(a,b);openLine(b,a);

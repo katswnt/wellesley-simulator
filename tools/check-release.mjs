@@ -139,5 +139,6 @@ for(const file of visited)if(/\.(?:html|css|js)$/.test(file)&&!file.endsWith('ma
 for(const name of await readdir(resolve(root,assetDirs[0])))
   assert.ok(!/^(?:photo-|campus-aerial|tower-court-stonework|tower-court-west-spandrels)/.test(name),name+' is an imported photograph');
 await access(resolve(root,'vendor/THREE-LICENSE.txt'));
+await access(resolve(root,'vendor/OBSCENITY-LICENSE.md'));
 assert.ok(![...visited].some(f=>/\/tests\/|node_modules/.test(f)));
 console.log('Release link, bundle, canonical, sitemap, asset and license checks passed.');

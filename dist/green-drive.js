@@ -1,9 +1,9 @@
 // Covered ways use OSM centre lines. Their widths are approximate and their
 // vertical clearances are illustrative; no vehicle clearance is represented.
-export function createGreenDrive(paths,groundHeight=()=>0) {
+export function createGreenDrive(paths,groundHeight=()=>0,footGround=groundHeight) {
   const routes=paths.filter(p=>p.greenDrive&&p.tunnel==='building_passage').map(p=>{
     const half=p.width/2,foot=p.kind==='footway';
-    const stations=p.points.map(([x,z])=>({x,z,base:groundHeight(x,z)}));
+    const stations=p.points.map(([x,z])=>({x,z,base:(foot?footGround:groundHeight)(x,z)}));
     const segments=stations.slice(1).map((b,i)=>{
       const a=stations[i],length=Math.hypot(b.x-a.x,b.z-a.z);
       return {a,b,length,dx:(b.x-a.x)/length,dz:(b.z-a.z)/length};
@@ -12,7 +12,7 @@ export function createGreenDrive(paths,groundHeight=()=>0) {
     // visible in the ground-level Green Hall passage photograph.
     function clearance(side) {
       const u=Math.min(1,Math.abs(side)/half);
-      return (foot?2.05:2.48)+(foot?.65:1.08)*Math.sqrt(1-u);
+      return foot?2.05+.78*(1-u**.72):2.48+1.08*Math.sqrt(1-u);
     }
     return {half,foot,stations,segments,clearance};
   });

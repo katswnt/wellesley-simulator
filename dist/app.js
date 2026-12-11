@@ -7,16 +7,19 @@ import {atlasMarkers} from './atlas-markers.js';
 import {icon} from './icons.js';
 import {createCampusClock} from './campus-time.js';
 import {seasonChoice} from './season.js';
-import {createVisitorCount} from './visitor-count.js';
-import {nearbyLongfellowFountain} from './longfellow-basin.js';
+import {createVisitorCount,createCountLine} from './visitor-count.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
-import {nearbyTupeloLane} from './tupelo-lane.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
+import {visitorsAddress} from './visitors-config.js';
+import {clearSpot} from './visitors-spot.js';
 
 const $ = id => document.getElementById(id);
+// The room for Other visitors. The deployed room lets in only this site's own https pages, so a page
+// served over plain http (a local preview) does not knock on its door and earn a refusal in the console.
+const visitorsRoom=visitorsAddress&&(location.protocol==='https:'||!visitorsAddress.startsWith('wss:'))?visitorsAddress:'';
 // The bar creeps forward in CSS before this script runs; here it starts over for each load and finishes at the first frame.
 const loadBar={el:$('loadBar'),
   start(){const fill=this.el.firstElementChild;this.el.classList.remove('done');fill.style.transform='';fill.style.animation='none';fill.offsetWidth;fill.style.animation='';},
@@ -89,20 +92,30 @@ art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
 let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 let resumeOnClose=false;
+let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
 let carillon=null,carillonTimer=0;
-// One engine carries the wind, the carillon and the campus soundscape. Sound stays off until
-// the visitor turns it on, and that click is what lets the browser start it.
+// One engine carries the carillon and the campus soundscape. Sound is on, at the middle of its
+// volume, unless the visitor has turned it off or muted it. A browser lets it start only from a
+// click, tap or key press: the one that enters the campus starts it, and if the browser still
+// holds it back, or the campus was opened by a link with no click at all, the next one does.
 const sound=createSoundEngine();
-let ambience=null,ambienceLoading=null,sky=['day',{}];
+let ambience=null,ambienceLoading=null,sky=['day',{}],soundDue=false;
+function startSound(){
+  soundDue=true;
+  // A phone call or another app can stop the audio after it has started; the next gesture restarts it.
+  if(sound.enabled&&(!sound.running||sound.context.state!=='running')&&(navigator.userActivation?.isActive??true))sound.wake();
+}
+for(const type of ['pointerdown','pointerup','keydown','touchend'])
+  document.addEventListener(type,()=>{if(soundDue)startSound();},{capture:true,passive:true});
 const directory=$('buildingDirectory');
 if(!interiorsOpen){
   for(const id of ['titleBuildings','browseBuildings','roomDirectoryHeading'])$(id).textContent='Buildings';
   $('titleSoon').hidden=false;
 }
-let roomDirectory,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
+let roomDirectory,placeNames,atDoor=null,nearDoor=null,indoorSession=null,indoorBuilding=null,indoorVisit=0,indoorAbort=null;
 let directoryOrigin=null,priorWalk=null,nearPortal=null,returnPortal=null;
 let historicalWhitinHouse=false,historicalLabyrinth=false,comparisonStation=null;
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,12 +130,20 @@ function soundSeason([,conditions]){
   ambience?.setSeason(conditions.season,(day-seasonStart[conditions.season]+365)%365<45);
 }
 const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
-const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),seasonChoice:$('season'),active:()=>inGame});
-createVisitorCount({labels:[$('titleVisitors'),$('hudVisitors')]});
+const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),initialWeather:launchParams.get('weather'),seasonChoice:$('season'),active:()=>inGame});
+// One line, on the title and in the map card, says how many are here: the room's count while
+// Other visitors is connected, the heartbeat's otherwise.
+const countLine=createCountLine({labels:[$('titleVisitors'),$('hudVisitors')],live:$('visitorsLive')});
+createVisitorCount({onCount:n=>{
+  countLine.beat(n);
+  // A site with no heartbeat and no room has no count at all, and keeps no space for one.
+  if(n===null&&!visitorsRoom)for(const id of ['titleVisitors','hudVisitors'])$(id).hidden=true;
+}});
 const visibleScreen=()=>document.body.dataset.screen;
 
 function screen(name){
   if(name!=='play')carillon?.stop();
+  visitors?.setPresent(name==='play');
   document.body.dataset.screen=name;
   titleScreen.hidden=name!=='title';
   atlas.hidden=name!=='atlas';
@@ -183,6 +204,7 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
+  visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
   if(carillon){
     carillon.hear(game.state.x,game.state.z);
@@ -197,6 +219,7 @@ function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
     [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
+  if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
   showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
@@ -252,15 +275,12 @@ function stateUpdate(state){
   $('houseHistory').hidden=!historicalWhitinHouse&&!atHouseSite;
   minimap?.update(state);
   ambience?.hear(state);
+  visitors?.report(state);
+  stepAside(state);
   updateEntrance(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
-  const jumpLabel=state.swimming?'Climb out':'Jump';
+  const jumpLabel=state.climbOut?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
-  let nearest=null,dist=Infinity;
-  for(const l of geo.landmarks){
-    const d=Math.hypot(l.x-state.x,l.z-state.z);
-    if(d<dist){nearest=l;dist=d}
-  }
   const waterAction=state.underwater?'Diving':state.swimming?'Swimming':state.wading?'Wading':'';
   showWaterDepth(state);
   // Easter egg: each time the explorer steps into Lake Waban, a warning shows for a few seconds.
@@ -270,7 +290,10 @@ function stateUpdate(state){
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
-  const place=(waterAction&&state.waterName)||nearDoor?.name||nearbyLongfellowFountain(state.x,state.z)?.name||gardenName||comparisonStation?.name||nearbyTupeloLane(geo,state.x,state.z)?.name||(dist<120?nearest.name:'Wellesley College');
+  // An entrance shown from outside only (no rooms yet) is named by its approach.
+  const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:null;
+  const place=(waterAction&&state.waterName)||approachName||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name,
+    approach:roomDirectory?.exteriorApproachAt?.(state.x,state.z)?.name})||'Wellesley College';
   const locationText=waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
@@ -281,7 +304,11 @@ function pauseMenu(){
 }
 let nearbyGarden,preWalkCamera;
 const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
+// The room takes a wave every two seconds; alone, or with the room off, the explorer still waves.
+callbacks.onWave=()=>link?link.wave():true;
 callbacks.hoopKey={label:()=>hoop?.keyLabel()??null,press:()=>hoop?.press()};
+// The touch keys go in the same corner as the map card, so the page's layout keeps the two apart.
+callbacks.keysHost=$('hudCorner');
 async function prepareScene(){
   if(scenePromise)return scenePromise;
   scenePromise=(async()=>{
@@ -304,6 +331,11 @@ async function prepareScene(){
 }
 async function enter(resume=false,building=null,view=null){
   if(loading)return;
+  startSound();
+  // Opened now, while the campus loads, so the first stride is not where the page stops to open it.
+  sound.prepare();
+  // A walk begun from a control takes that control's focus with it. A link straight into the campus has none to take.
+  const fromControl=Boolean(document.activeElement&&document.activeElement!==document.body);
   minimap?.clearTrail();cancelAnimationFrame(tourFrame);
   loading=true;$('enter').disabled=$('titlePlay').disabled=true;
   loadBar.start();
@@ -330,6 +362,7 @@ async function enter(resume=false,building=null,view=null){
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
+    placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
     if(!hoop){
       const {createHoopRolling}=fallback?await import('./hoop-map.js'):await import('./hoop-rolling.js');
       hoop=createHoopRolling({container:$('play'),geo,game,world});
@@ -370,9 +403,14 @@ async function enter(resume=false,building=null,view=null){
     $('play').setAttribute('aria-label',fallback?'Campus walking map':'3D campus');
     cancelAnimationFrame(frame);last=performance.now();paint();
     $('settings').hidden=fallback;
+    startVisitors();
+    arrivalCheck=performance.now()+3000;
     stateUpdate(game.state);
     if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
-    $('viewport').tabIndex=-1;$('viewport').focus({preventScroll:true});
+    // The control is hidden by now, so its focus moves to the view. With no control, focusing the view
+    // would draw a ring round the whole screen for a visitor who has pressed nothing.
+    $('viewport').tabIndex=-1;
+    if(fromControl)$('viewport').focus({preventScroll:true});
   }catch(err){
     console.error(err);inGame=false;game?.title();screen('atlas');loadAtlasPhoto();$('loadStatus').hidden=false;
     $('loadStatus').textContent='The campus could not load. Please try again.';sizeArt();
@@ -393,9 +431,12 @@ function updateEntrance(state){
   arcadeDoorSide=canEnter?nearbyArcadeDoor(state.x,state.z):null;
   $('arcadeDoor').hidden=!arcadeDoorSide;
   if(arcadeDoorSide)$('arcadeDoor').textContent=arcadeDoorSide==='street'?'Open door to Central Street':'Open door to Hazard Quad';
-  nearPortal=canEnter?roomDirectory?.nearestPortal(state.x,state.z):null;
-  if(!historicalWhitinHouse&&nearPortal?.building.id==='whitin-house')nearPortal=null;
-  world?.setEntrancePortal?.(interiorsOpen?nearPortal:null);
+  // The card names the door a rider or a jumper is at too: only walking in needs feet on the ground.
+  let portal=state.active?roomDirectory?.nearestPortal(state.x,state.z)??null:null;
+  if(!historicalWhitinHouse&&portal?.building.id==='whitin-house')portal=null;
+  atDoor=portal?.building??null;
+  nearPortal=canEnter?portal:null;
+  world?.setEntrancePortal?.(interiorsOpen&&!nearPortal?.exteriorOnly?nearPortal:null);
   const candidate=nearPortal?.building??null;
   const crossing=canEnter&&!loading&&crossesThreshold(nearPortal,priorWalk,state);
   priorWalk=canEnter?{x:state.x,z:state.z}:null;
@@ -407,9 +448,10 @@ function updateEntrance(state){
     // The notice stays until the walker leaves the door that prompted it.
     if(nearDoor)$('interiorsSoon').hidden=true;
     nearDoor=candidate;
-    $('nearbyDoor').hidden=!candidate||!interiorsOpen;
     if(candidate)$('nearbyDoor').textContent='Enter '+candidate.name;
   }
+  const button=$('nearbyDoor'),hidden=!candidate||!interiorsOpen||Boolean(nearPortal?.exteriorOnly);
+  if(button.hidden!==hidden)button.hidden=hidden;
   if(crossing)$('interiorsSoon').hidden=false;
 }
 function dismissDirectory(){
@@ -447,7 +489,7 @@ $('arcadeDoor').onclick=()=>{
   const {point,yaw}=arcadeDoorDestination(arcadeDoorSide);
   game.teleport(...point,yaw);
 };
-$('nearbyDoor').onclick=()=>{if(nearDoor)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
+$('nearbyDoor').onclick=()=>{if(nearDoor&&!nearPortal?.exteriorOnly)visitInterior(nearDoor,roomDirectory.walkInRoom(nearDoor.id,nearPortal),nearPortal);};
 
 function enterAtRoomDoor(building,roomId){
   const portal=roomDirectory?.roomEntrance(building.id,roomId);
@@ -462,6 +504,7 @@ async function startAtDoor(building,roomId){
 async function visitInterior(building,roomId,approach=null,initialView=null){
   if(loading||visibleScreen()==='interior')return;
   if(!interiorsOpen)return startAtDoor(building,roomId);
+  startSound();
   const visit=++indoorVisit;
   const controller=new AbortController();
   indoorAbort=controller;returnPortal=approach??roomDirectory?.roomEntrance(building.id,roomId);priorWalk=null;
@@ -477,7 +520,7 @@ async function visitInterior(building,roomId,approach=null,initialView=null){
     const [catalog,{createInteriorSession}]=await Promise.all([loadRoomDirectory(),import('./interiors.js')]);
     if(indoorVisit!==visit)return;
     const session=await createInteriorSession(viewport,{place:building,rooms:catalog.roomsIn(building.id),
-      initialRoomId:roomId,initialView:initialView??approach?.view,onExit:leaveInterior,onMove:speed=>ambience?.walkIndoors(speed),signal:controller.signal});
+      initialRoomId:roomId,initialView:initialView??approach?.view,onExit:leaveInterior,signal:controller.signal});
     if(indoorVisit!==visit){session.dispose();return;}
     indoorSession=session;
     $('roomLoad').textContent='';
@@ -519,24 +562,24 @@ function showSound(){
   for(const id of ['sound','soundMenu'])$(id).setAttribute('aria-pressed',String(on));
   $('sound').title=on?'Turn campus sounds off':'Turn campus sounds on';
   $('sound').innerHTML=icon(on?'audio':'mute');
-  $('windStatus').textContent=on?'On':'Off';
+  $('soundStatus').textContent=on?'On':'Off';
   $('muteMenu').textContent=sound.muted?'Unmute all sound':'Mute all sound';
   $('muteMenu').setAttribute('aria-pressed',String(sound.muted));
 }
-// The birds, water, weather and footsteps load the first time sound is on during a walk.
+// The birds, water and weather load on the first frame of a walk with sound on.
 function startAmbience(){
   if(ambience||ambienceLoading||!geo||!game)return;
   ambienceLoading=Promise.all([import('./soundscape.js'),import('./sound-places.js'),import('./swimming.js')]).then(([scape,place,swim])=>{
     const water=swim.buildWaterQuery(geo,world?.groundHeight);
-    ambience=scape.createSoundscape({engine:sound,places:place.buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt})});
+    ambience=scape.createSoundscape({engine:sound,places:place.buildSoundPlaces(geo,{shoreAt:water.shoreAt})});
     soundSeason(sky);ambience.setTime(...sky);ambience.hear(game.state);ambience.setIndoors(Boolean(indoorBuilding));
     soundscape.attach(ambience);
     // The animals on the ground are the ones heard: a goose that takes off honks from where it is.
-    world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
+    if(world.wildlife)world.wildlife.onVoice=(kind,x,z)=>soundscape.voice(kind==='frog'?'bullfrog':kind,x,z);
   }).catch(e=>console.warn('Campus sounds unavailable',e));
 }
 // Inside a building the campus frame loop is stopped, so the soundscape is stepped from here:
-// the rain and the road come faintly through the walls, and footfalls follow the visitor.
+// the rain and the road come faintly through the walls.
 let indoorSoundFrame=0,indoorSoundLast=0;
 function soundIndoors(on){
   cancelAnimationFrame(indoorSoundFrame);indoorSoundFrame=0;
@@ -551,24 +594,121 @@ function soundIndoors(on){
   };
   indoorSoundFrame=requestAnimationFrame(step);
 }
-async function toggleSound(){
-  try{
-    await sound.setEnabled(!sound.enabled);
-    showSound();
-  }catch{
-    for(const id of ['sound','soundMenu'])$(id).title='Campus sounds unavailable';
-  }
+// The buttons show the visitor's choice at once. They do not wait for the browser to start the
+// audio, which it may put off, and a browser with no audio leaves them working and silent.
+function toggleSound(){
+  sound.setEnabled(!sound.enabled);
+  showSound();
 }
 $('sound').onclick=$('soundMenu').onclick=toggleSound;
 $('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};
-$('volume').value=String(Math.round(sound.volume*100));
-$('volume').oninput=()=>{
-  sound.setVolume($('volume').value/100);
-  $('volume').setAttribute('aria-valuetext',$('volume').value+'%');
-};
-$('volume').setAttribute('aria-valuetext',$('volume').value+'%');
+function soundSlider(id,initial,set,describe){
+  const input=$(id);
+  input.value=String(Math.round(initial*100));
+  const describeValue=()=>input.setAttribute('aria-valuetext',describe(input.valueAsNumber));
+  input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
+  describeValue();
+}
+soundSlider('volume',sound.volume,sound.setVolume,value=>value+'%');
+soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
 showSound();
 sizeArt();
+
+// Other visitors, drawn as explorers in their own outfits. Off entirely, with no request made and
+// the Menu controls hidden, until a room address is configured. The room is joined from the title
+// screen, so the head count can show there; one connection per page load, idle while nobody moves.
+// The explorers load with the 3D walk. The choices are kept like the other Menu choices.
+const visitorsKey='wellesley.visitors',nameKey='wellesley.visitorName',namesKey='wellesley.visitorNames';
+let visitorsOn=true,namesOn=true,myName='';
+try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';namesOn=localStorage.getItem(namesKey)!=='off';myName=(localStorage.getItem(nameKey)??'').slice(0,64);}catch{}
+let link=null,linkReady=null,linkStatus='connecting',arrivalCheck=0;
+// What the Menu says about the connection, in a few words. No dialogs: the walk carries on regardless.
+const visitorsWords={connecting:'Connecting…',connected:'Connected',retrying:'Trying again…',full:'Full, trying later',limit:'Today’s limit reached',refused:'Unavailable'};
+function showVisitors(){
+  $('visitorsMenu').setAttribute('aria-pressed',String(visitorsOn));
+  $('visitorsStatus').textContent=visitorsOn?visitorsWords[linkStatus]??'On':'Off';
+  const shown=Boolean(visitorsRoom)&&visitorsOn;
+  $('nameRow').hidden=$('namesMenu').hidden=!shown;
+  $('wave').hidden=!shown||fallback;
+  $('namesMenu').setAttribute('aria-pressed',String(namesOn));
+  $('namesStatus').textContent=namesOn?'On':'Off';
+}
+function startLink(){
+  if(!visitorsRoom)return Promise.resolve(null);
+  linkReady??=import('./visitors-link.js').then(({createVisitorLink})=>{
+    link=createVisitorLink({address:visitorsRoom,onCount:n=>countLine.room(n),
+      onStatus:status=>{
+        linkStatus=status;showVisitors();
+        // A first join may find somebody standing exactly where this visitor arrived.
+        if(status==='connected')arrivalCheck=performance.now()+3000;
+      }});
+    link.setName(myName);link.setEnabled(visitorsOn);
+    return link;
+  }).catch(e=>{console.warn('Other visitors unavailable',e);return null;});
+  return linkReady;
+}
+async function startVisitors(){
+  if(!visitorsRoom||fallback||!game?.groundAt||visitors)return;
+  const shared=await startLink();
+  if(!shared||visitors||!inGame)return;
+  try{
+    const {createVisitors}=await import('./visitors.js');
+    visitors??=createVisitors({link:shared,scene:world.scene,camera:world.camera,ground:game.groundAt,calm:()=>reducedMotion.matches,names:()=>namesOn});
+    visitors.setPresent(visibleScreen()==='play');
+  }catch(e){console.warn('Other visitors unavailable',e);}
+}
+// For a few seconds after arriving, and after joining the room, a visitor standing inside another
+// takes a step to the side, onto ground the game says an explorer can stand on.
+function stepAside(state){
+  if(!arrivalCheck)return;
+  if(performance.now()>arrivalCheck||!visitors||!game?.spotFree){if(performance.now()>arrivalCheck)arrivalCheck=0;return;}
+  if(state.move!=='ground'||state.speed>.2)return;
+  const spot=clearSpot({x:state.x,z:state.z,facing:state.facing},visitors.positions(),game.spotFree);
+  if(spot){arrivalCheck=0;game.teleport(spot.x,spot.z,state.yaw,state.pitch,state.facing);}
+}
+$('visitorsMenu').hidden=!visitorsRoom;
+$('visitorsMenu').onclick=()=>{
+  visitorsOn=!visitorsOn;
+  try{localStorage.setItem(visitorsKey,visitorsOn?'on':'off');}catch{}
+  if(visitorsOn)linkStatus='connecting';
+  (visitors??link)?.setEnabled(visitorsOn);
+  showVisitors();
+};
+$('namesMenu').onclick=()=>{
+  namesOn=!namesOn;
+  try{localStorage.setItem(namesKey,namesOn?'on':'off');}catch{}
+  showVisitors();
+};
+$('wave').onclick=()=>game?.wave?.();
+// The name is checked when it is saved (Enter, the Save button, or leaving the field), never while
+// typing. The rules (with their word list) load when the field is first used. A saved name was
+// checked when it was saved, and the link checks it again before sending it.
+const nameField=$('visitorName'),nameNote=$('visitorNameNote'),nameHelp=nameNote.textContent;
+nameField.value=myName;
+const nameRules=()=>import('./visitor-names.js');
+nameField.addEventListener('focus',()=>nameRules().catch(()=>{}),{once:true});
+async function saveName(){
+  let rules;
+  try{rules=await nameRules();}catch{nameNote.textContent='Names can’t be checked right now. Try again in a moment.';return;}
+  const {checkName,nameAdvice}=rules;
+  const {name,problem}=checkName(nameField.value);
+  nameNote.classList.toggle('error',Boolean(problem));
+  if(problem){
+    nameField.setAttribute('aria-invalid','true');nameNote.textContent=nameAdvice[problem];
+    return;
+  }
+  nameField.removeAttribute('aria-invalid');nameField.value=name;
+  myName=name;
+  try{name?localStorage.setItem(nameKey,name):localStorage.removeItem(nameKey);}catch{}
+  link?.setName(name);
+  nameNote.textContent=name?'Saved. Others nearby see “'+name+'”.':'No name. You walk unnamed.';
+}
+nameField.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();saveName();}});
+nameField.addEventListener('change',saveName);
+nameField.addEventListener('input',()=>{if(nameField.hasAttribute('aria-invalid')){nameField.removeAttribute('aria-invalid');nameNote.classList.remove('error');nameNote.textContent=nameHelp;}});
+$('visitorNameSave').onclick=saveName;
+showVisitors();
+startLink();
 
 $('settings').onclick=()=>{
   if(!game?.setAppearance)return;
@@ -619,7 +759,7 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu)'))$('hudOptions').open=false});
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;

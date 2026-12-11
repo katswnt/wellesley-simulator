@@ -10,8 +10,9 @@ export const eastLodgePorchPosts=[
   {x:598.34,z:243.33,radius:.23}
 ];
 export const eastLodgeObstacles=[...eastLodgeGatewayPiers,...eastLodgePorchPosts];
-// The ground-floor three-light bay projects beyond the imported rectangle.
-const origin=[596,237.8],u=[.702,.712*-1],v=[.707,.707],bay=[5.15,9.15,6.50,7.18];
+// The ground-floor three-light bay projects beyond the imported rectangle at the
+// south-west end of the street face (Street View, August 2023).
+const origin=[596,237.8],u=[.702,.712*-1],v=[.707,.707],bay=[.9,3.5,6.50,7.18];
 const at=(along,across)=>[origin[0]+along*u[0]+across*v[0],origin[1]+along*u[1]+across*v[1]];
 export const eastLodgeBayOutline=[at(bay[0],bay[2]),at(bay[1],bay[2]),at(bay[1],bay[3]),at(bay[0],bay[3])];
 export const eastLodgePorchOutline=[at(-2.50,.45),at(.15,.45),at(.15,5.85),at(-2.50,5.85)];

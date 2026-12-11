@@ -10,7 +10,9 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 ## Release status
 
-On December 2, the public app, world and 2D race bundles matched commit `2dd75bd` (through #55): the Canvas hoop race (#54) and Galen Stone Tower parapet (#55) were live. Houghton (#53), sound controls (#56), Cheever House (#57) and the Clapp junction trial (#58) have since merged on `main`; Vercel rate limiting delayed their deployment. Check the deployed build before describing them as live.
+On December 3, the approved campus playtest went live at main revision `7727682`. It includes the 2 m terrain, seasonal trees, lake diving, opt-in sound, Jewett’s bike route and the shared outfit palettes. The Vercel production domain serves that revision. [Play the release](https://wellesleysimulator.katswint.com/) · [Release PR #81](https://github.com/katswnt/wellesley-simulator/pull/81)
+
+On December 3, pull request 81 put the 2 m surveyed terrain, sound, wildlife, seasons and the night sky, the measured lake bed and diving, path surfaces and car parks, the golf course and courts, the commuter train and building repairs on `main`. Pull request 82 (`preview/next`) holds the playtest fixes made since and is awaiting the owner's review. See [Built on December 3](#built-on-december-3) and [Known open faults](#known-open-faults). Seeing other live visitors is being built on the local branch `wip/visitors` and is on neither.
 
 ## Release 1: exterior preview
 
@@ -39,20 +41,20 @@ A public, exterior-only build that looks convincing, with interiors marked as co
 
 ## Ship checklist
 
-- [ ] Review the named outdoor spaces around each signature building, starting with Harris Courtyard, Founders Terrace and Alumnae Valley. The [outdoor review](EXTERIOR-NOTES.md#named-outdoor-spaces) records coverage and the next viewpoints. Track each building entrance and the space reached through it. A local audit tool is in progress with Claude; its results have not been reviewed or shipped.
+- [ ] Review the named outdoor spaces around each signature building, starting with Harris Courtyard, Founders Terrace and Alumnae Valley. The [outdoor review](EXTERIOR-NOTES.md#named-outdoor-spaces) records coverage and the next viewpoints. Track each building entrance and the space reached through it. The outdoor-space audit (`tools/outdoor-space-audit.mjs`, [OUTDOOR-AUDIT.md](OUTDOOR-AUDIT.md)) is on `main`: it found 38 differences at 21 footprints, all checked against the 2025 aerial and 23 from a standing view in the game.
 
 The published campus-simulator checklist, worked through in December 2026. Done: own first screen (a walking reel), HUD, typeface and touch controls; hoop rolling as the signature mechanic; no copied code, photographs or map tiles; original explorer and bicycle; multiplayer, swing, glide, wall run, double and charged jump and the landmark circuit removed; loading bar; reload notice for a lost graphics context; unofficial statement; `DESIGN.md`; boot check before every deploy; rollback path.
 
 Still open:
 
 - [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. The pilot supplies 96 camera positions across 15 sites. Some point indoors, at another building or behind dense foliage. Use an exterior view with a visible facade before recording a correction.
-- [x] Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro. Median frame interval 16.7 ms, p95 16.8 ms over two 240-frame samples. See `DESIGN.md`.
+- [ ] Frame rate on the 2 m terrain. Before the terrain, the Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro measured a median frame interval of 16.7 ms, p95 16.8 ms over two 240-frame samples (`DESIGN.md`). The terrain raised draw calls by about 60 % and triangles by 10 to 25 % (`SURVEY-REBUILD.md`). Re-measure on a real desktop and a real phone.
 - [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
-- [x] Triangle and draw-call counts: recorded per view in `DESIGN.md`. Buildings are drawn in campus-wide batches, so there is no count per landmark.
+- [ ] Triangle and draw-call counts per view. The table in `DESIGN.md` is from December 2 and predates the 2 m terrain; the before-and-after figures are in `SURVEY-REBUILD.md`. Run `npm run bench` and update the table. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
 - [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
-- [ ] Hoop rolling is playable on the 2D map and in 3D (#54). It still needs a human difficulty check, graduation robes and the lake victory celebration described below.
+- [ ] Hoop rolling is playable on the 2D map and in 3D (#54). It still needs a human difficulty check. Robes and the lake celebration are under [On the lake](#on-the-lake).
 
 ### Exterior preview priorities
 
@@ -112,15 +114,15 @@ In order:
 - [x] Tower Court and the Hazard Quad have a roof storey on their courtyard ranges. The eaves now sit below the upper windows. Tower Court has banded wall dormers. The Quad has shaped gables on the wings and hipped dormers along the arcade.
 - [x] Alumnae Hall’s gable now spans about five arcade bays and rises just under one quarter of its width. Its paired side pavilions, three attic windows and glazed arcade doors were checked from the lawn and the approach.
 - [x] Wang Campus Center: the valley approach now shows the projecting folded eave and three angled glazed bays. The field-guide viewpoint faces the photographed elevation (#52).
-- [ ] Houghton Chapel: match the flank windows and lower entrance against ground photographs. The west flight and centre rail, upper gable tracery and glazed doors are on the December 3 terrain preview. The comparison viewpoint now shows the existing crossing lantern (#53); the north, west and east gables already have traceried windows, doors and stepped buttresses. The lower entrance and its approach remain simplified.
+- [ ] Houghton Chapel: match the remaining flank windows and southwest stair connection against ground photographs. The west flight and centre rail, upper gable tracery and glazed doors are live since December 3. The comparison viewpoint now shows the existing crossing lantern (#53); the north, west and east gables already have traceried windows, doors and stepped buttresses. The lower Peace Plaza entrance now has the photographed round arch, pale parapet, paving and planted edge. The far stair connection and upper side openings need a clearer view.
 - [x] Galen Stone Tower: diamond brickwork and blind tracery panels on the parapet.
-- [ ] Green Hall: the frieze under the eaves, larger dormer windows, stone mullions.
+- [ ] Green Hall: the dormers and stone mullions are present. Still needed: the carved frieze band under the eaves, and taller, more deeply recessed dormer lights with transoms ([Exterior notes](EXTERIOR-NOTES.md#walking-patrol-findings-december-2)).
 - [ ] Hoop rolling: verify the start and finish against a precise College source. The course follows Tupelo Lane, with estimated gates near its head and turning loop. [Hooprolling sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
 - [ ] Review the remaining campus buildings in the [two exterior patrol queues](FIDELITY-PATROLS.md). Refresh each affected field-guide thumbnail when its view or model changes.
 
 ### Correctness
 
-- [ ] Walkable arches and colonnades. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot from both ends, with keyboard and with touch. The trouble spots first reported were the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening.
+- [ ] Walkable arches and colonnades. Partly done: 33 drawn openings pass both ways (see Release 1); the ones still closed are listed there. Every arch, arcade, colonnade and covered passage on a College building should be passable on foot from both ends, with keyboard and with touch. The trouble spots first reported were the Cazenove–Pomeroy arcade in the Hazard Quad and the Green–Founders courtyard opening.
 - [ ] Window and door placement on every College building, matched to references.
 - [ ] Clipping: no geometry intersecting or showing through where it should not.
 
@@ -128,14 +130,14 @@ In order:
 
 `node tools/exterior-checks.mjs` measures every College footprint on five counts and prints the table worst first. `tests/exterior-checks.test.mjs` pins today's numbers as ceilings, so a fix lowers a ceiling and nothing can get worse unnoticed. The readings below are inferred from the numbers and have not been confirmed by eye.
 
-- [ ] Wang Campus Center: the east ramp and south undercroft now pass in both directions in both renderers, and the twelve piers block the walker (#52). Four of 563 wall probes still hit cladding before the collision boundary. Check those four against an identifiable ground view.
+- [ ] Wang Campus Center: the east ramp and south undercroft now pass in both directions in both renderers, and the twelve piers block the walker (#52). Two of 563 wall probes still hit cladding before the collision boundary. Check those four against an identifiable ground view.
 - [ ] Shakespeare House: drawn about 1.5 m inside its collision outline on most sides.
 - [ ] Global Flora: the glazing sits about 0.6 m inside the outline; planting drawn outside it has no collision.
-- [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into; 34 window sills dip below the ground.
-- [ ] Bates, Freeman and McAfee: 49 window sills below the ground on the sloping site; drawn links or canopies without collision.
+- [ ] Tower Court, Claflin and Severance: stone trim and window bays stand 0.7 to 0.8 m proud of the outline and can be walked into. In the preview no sill stands in the ground: 48 low panes on the brick wings were withdrawn, none shortened, and need close photographs before what the bases really have is restored.
+- [ ] Bates, Freeman and McAfee: drawn links or canopies without collision. (The 49 buried sills are gone: the lowest row now stands only where the ground falls away.)
 - [x] Cheever House: repaired the enclosed rear wall and aligned nine veranda-side windows in front of it, removing steep roof-survey curtains from that wall. The 2013 assessor photo confirms the rounded outer veranda is open; the audit still counts its open perimeter as missing wall. The rear window arrangement is estimated.
 - [x] Shepard House: collision follows the two enclosed, glazed front bays in both renderers. The large offsets come from the clipped hedge in the [College photograph](https://sites.google.com/wellesley.edu/faculty-housing/faculty-housing-facilities/apartment-buildings). The paths at its ends stay open.
-- [ ] Weaver House: trim drawn inside and outside the outline; 11 window sills in the ground.
+- [ ] Weaver House: trim drawn inside and outside the outline; 19 walk-through rays, listed in `tests/exterior-checks.test.mjs`.
 - [ ] Hazard Quad halls: 1 to 8 top-row window heads on each hall have no wall behind them, down from 9 to 17 before the courtyard roof storeys (#27). Pomeroy went from 10 to 13 when the walls beside the turrets were corrected, and now reads 3.
 - [ ] Triage lower-count scripted findings against the ground views for each building.
 - [ ] Entrances: doors can be found by script on only 19 of the 72 footprints. Give every exterior one entrance table, read by both the walk-in points and the drawing code, so the rest can be checked.
@@ -148,14 +150,14 @@ In order:
 
 ### Grounds
 
-- [ ] Finer terrain. Replace the 15 m elevation grid with the 2 m grid staged in `survey/` (#78), built from the ground returns of the 2021 LiDAR survey. The renderer must first stop drawing one vertex per half-step of the grid. Recheck the hand-coded heights listed in `survey/hand-set-heights.json` against the new surface.
+- [x] Finer terrain. The 2 m grid from the ground returns of the 2021 LiDAR survey replaced the 15 m grid (#81), drawn as level-of-detail tiles (`dist/terrain.js`). `tools/audit-feature-heights.mjs` checked every hand-set height against it: 42 flagged, 17 fixed, 25 left with reasons in `survey/feature-height-allowances.json`. The roofs were not refit; how to handle the 1 to 2 m outline offset is still open ([SURVEY-REBUILD.md](SURVEY-REBUILD.md)).
 - [ ] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
 
 ### The explorer
 
-- [x] Redesign the walker, first pass: a rounded figure with a face, in a feminine or masculine build, dressed for cold weather (coat, scarf, bobble hat, mittens, boots) or warm (T-shirt, shorts, socks, shoes), with three hair styles. Skin, hair and every piece of clothing take any colour.
+- [x] Redesign the walker, first pass: a rounded figure with a face, in a feminine or masculine build, dressed for cold weather (coat, scarf, bobble hat, mittens, boots) or warm (T-shirt, shorts, socks, shoes), with four hair styles (bob, short, long, low bun). Skin, hair and every piece of clothing take any colour.
 - [ ] Walker, next pass: more hair styles and textures, more clothes (skirt, long trousers in warm weather, a cap), facial expression, clothes that follow the weather choice, and the same rounding for the bicycle.
 
 ### Places
@@ -165,7 +167,7 @@ In order:
 
 ### Campus systems
 
-- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. The Menu separately controls ambient wind and carillon sound (#56, merged).
+- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with rain made of separate drops. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
 - [ ] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck.
 
@@ -199,18 +201,19 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### The explorer and getting around
 
+- [ ] Photo mode for taking pictures around campus.
 - [ ] Class colour. A visitor picks a way to show their class year's colour: purple, yellow, green or red.
 - [ ] More hair styles (also in the walker's next pass, above).
 - [ ] More speed options than there are now.
 - [ ] A navigation display: where a chosen place is and how to walk there.
-- [ ] Place labels while walking. A small building's name appears only when the explorer is almost touching it. Rework when a name shows, so it depends on what is in view and how near, not on one fixed distance.
+- [ ] Place labels while walking. A small building's name appears only when the explorer is almost touching it. Rework when a name shows, so it depends on what is in view and how near, not on one fixed distance. In the preview, the location card names the building whose walls are nearest, on foot or on the bicycle (`dist/place-name.js`).
 
 ### People and animals
 
-- [ ] Multiplayer: visitors see one another on campus. An original local spike at `e1fa3e9` is unmerged and based on #42; four transport-independent tests pass. A local two-tab BroadcastChannel check passed arrival, keyboard movement and departure, but an outfit change sent no new outfit message to the other tab. The current CSP does not allow its signaling relays, and a remote two-device connection has not been verified. The earlier copied implementation was removed in December 2026.
+- [ ] Multiplayer: visitors see one another on campus. On the preview, awaiting review: other visitors walk as explorers through one shared room on Cloudflare (`visitors-worker/`), with the live count from that room, a wave, and an optional name above each explorer, checked on the page and again in the room by `dist/visitor-names.js`. Nothing personal is stored; a name lives only as long as its connection. The earlier peer-to-peer spike at `e1fa3e9` exposed visitors' addresses and is not to be reused.
 - [ ] Professors and other students on campus.
 - [ ] Townies among them, who shout at the explorer for running past.
-- [ ] More flora and fauna.
+- [x] More flora and fauna. Wildlife is live (`dist/wildlife-rules.js`): Canada geese, mute swans, mallards, a great blue heron, gray squirrels, robins, a red-tailed hawk, cottontails, wild turkeys, fireflies and frogs (heard, not seen), each by hour and season. More planting is under Grounds.
 
 ### The carillon
 
@@ -219,7 +222,6 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 ### From visitors
 
 - [ ] Photograph submissions. A way for people to send photographs of Wellesley for modelling, dorm rooms included: send a picture of your room and say where it is, and it gets modelled and made visitable. Needs a destination for reference submissions and consent for using each photograph as a modelling reference. No submitted photograph ships in the site.
-- [x] Players can send a private report from the in-game menu and include a screenshot.
 
 ## Repository fixes
 
@@ -228,22 +230,22 @@ Found in the December 2026 review. These are defects in what exists today, separ
 ### Data pipeline
 
 - [x] North–south scale mismatch fixed in the builders (#78). `tools/build-trees.py` and `tools/build-roofs.py` converted LiDAR points at about 111,319.5 m per degree of latitude where the map uses 111,132, which stretched trees and roofs 0.17% (2 m at the south edge). Both now share one conversion. The corrected trees and a 2 m terrain are staged in `survey/`; swapping them into the map is tracked under Finer terrain. See `SURVEY-REBUILD.md`.
-- [ ] The base map cannot be rebuilt from the repository. No script regenerates the original footprints, paths, terrain grid or building heights, and no raw inputs are stored. Add the missing builders, or record the exact extraction steps and source dates.
+- [ ] The base map cannot be rebuilt from the repository. No script regenerates the original footprints, paths, terrain grid or building heights, and no raw inputs are stored. Add the missing builders, or record the exact extraction steps and source dates. Builders now exist for the terrain, trees, roofs, water, path facts, car parks, sport grounds, rail line, lake bed and horizon (`tools/`); the footprints, path centrelines and building heights still have none.
 - [ ] Nine supplemental building heights that the docs call estimates are not flagged `heightEstimated`.
 
 ### Documentation that has drifted
 
 - [ ] `ROOM-SOURCES.md` says 47 buildings have reference-based interior scenes. 29 have a room-specific scene; the other 18 use only templates or generated studies.
 - [x] `DATA-SOURCES.md` now gives the water polygons (11), bridge-tagged ways (17) and measured decks (7) the data has.
-- [ ] `DATA-SOURCES.md` says there are 12 arrival points. Recount them and correct the figure.
+- [x] `DATA-SOURCES.md` said there were 12 arrival points. `dist/places.js` has eight named starting points, as the README says, and the figure is corrected.
 - [x] `PASSAGE-AUDIT.md` lists the Pendleton West bridge, the Wang Campus Center approach and the golf porch.
 
 ### Rough edges
 
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
 - [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. This trial covered only those checked junctions; other campus junctions still use the original mapped ribbons.
-- [ ] Review other overlapping paving junctions before extending the Clapp approach.
-- [x] The in-game Menu has sound controls on desktop and phones. It shares the ambient wind setting with the atlas and can mute both the wind and carillon.
+- [ ] Review other overlapping paving junctions before extending the Clapp approach. In the preview, two paths that meet end to end are drawn as one ribbon (134 of 147 such joins were torn; `dist/path-joins.js`). Where two surfaces overlap, which one is drawn on top can still flip, near (−35, 29) and (556, −293).
+- [x] The in-game Menu has sound controls on desktop and phones. It shares the campus sounds setting with the atlas, and one volume and one mute govern all sound. The preview turns sound on by default.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
 
@@ -259,8 +261,52 @@ To add when the place each one belongs to is built.
 - [x] A warning when you step into Lake Waban: it is full of lead, snapping turtles and first-years' pennies.
 - [ ] The 9¾ passage. The owner's Apple Maps Look Around screenshot shows a short paved spur off a cross-path leading to a small arch in a low stone retaining wall, with two narrow arched windows above and to the right. El Table and Wellesley College Road provide only approximate screenshot context, not surveyed coordinates. Confirm the building side, passage geometry and other end before modeling it; place the trans flag after its visible position is verified.
 - [ ] Kat's white dog, somewhere on campus.
-- [ ] The rare books room and the archives in Clapp Library.
 - [x] The carillon plays "America the Beautiful" (words by Katharine Lee Bates, class of 1880). The melody was written out from memory and has not been checked by ear.
+
+## Built on December 3
+
+Built in the December 3 work and not listed above when it was planned.
+
+### Live
+
+- [x] One synthesised soundscape, with no audio files: lapping water, traffic, birds, frogs and crickets by place, season and hour (`dist/soundscape.js`).
+- [x] Seasons follow the date in Wellesley: foliage, ground tint and lake ice (`dist/season.js`).
+- [x] The night sky: stars as bright as a College class measured the campus sky to be, and the moon (`dist/night-sky.js`).
+- [x] Lake Waban's measured bed, diving and an underwater view (`dist/lake-bed.js`, `dist/underwater.js`).
+- [x] Path widths and surfaces (`dist/path-facts.js`, `dist/path-surface.js`) and surface car parks (`dist/parking.js`).
+- [x] The golf course (`dist/golf-course-3d.js`) and the sport courts (`dist/sport-courts.js`).
+- [x] The commuter train on the northern line at its timetable times, with its horn (`dist/commuter-train.js`).
+- [x] A live count of visitors (`dist/visitor-count.js`, `api/visitors.js`) and visit analytics (`dist/analytics.js`).
+- [x] The distant hills, from the 3DEP elevation model (`dist/horizon-data.js`).
+- [x] Trees with no recorded species are drawn as evergreens where state land cover maps evergreen canopy (`dist/evergreen-mask.js`).
+- [x] Catching the edge of a low wall and climbing up (`dist/parkour.js`).
+- [x] An audit of every hand-set height against the surveyed ground (`tools/audit-feature-heights.mjs`, `tests/feature-heights.test.mjs`).
+
+### In the preview (pull request 82)
+
+- [ ] Rain made of separate drops that differs on open ground, under trees and on the lake (`dist/sound-weather.js`). The wind sound that came with it was removed at the owner’s request on 3 December 2026.
+- [ ] Court fences, nets and the soccer goal stop the walker, with a gate on each long fence side (`dist/sport-barriers.js`).
+- [ ] The location card names the building you stand at (`dist/place-name.js`), and path ends are joined (`dist/path-joins.js`).
+- [ ] The Munger court stair is rebuilt solid in its surveyed place; Slater's portico columns are solid.
+- [ ] Houghton's Peace Plaza entrance (`dist/houghton-peace-plaza.js`), the Davis plaza (`dist/davis-plaza-site.js`) and the Child Study Center's front stair (`dist/child-study-entry-site.js`).
+- [ ] New audits, each with a test: drawn floors (`tools/audit-drawn-floors.mjs`), raised edges (`tools/audit-raised-edges.mjs`), place names (`tools/audit-place-names.mjs`) and path joins (`tools/check-path-joins.mjs`).
+- [ ] The moon's phase follows the date in every light setting; seasonal flowers; Menu and phone layout fixes.
+
+## Known open faults
+
+Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
+
+- [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
+- [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
+- [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
+- [ ] Where two path surfaces overlap, which one is drawn on top can flip, near (−35, 29) and (556, −293).
+- [ ] Clouds still drift under reduced motion.
+- [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
+- [ ] The land-cover ground mask was planned and not done.
+- [ ] 21 buildings still stand over their published exterior-check ceilings since the surveyed ground, each listed in `sinceSurvey` in `tests/exterior-checks.test.mjs`. Among them: Shepard 73 walk-through rays. No building is listed for sills any more.
+- [ ] Nobody has listened to the new rain; it was tuned by measurement.
+- [ ] Seeing other live visitors: being built on `wip/visitors`, not yet on `main` or the preview.
+- [ ] Waiting on the owner: licences for the class noise survey, the sky survey and the MBTA timetable; the softball, fence, gate and court-colour assumptions; Houghton's date (1898 or 1899); Slater's wall colour; how to refit the roofs against the outline offset.
 
 ## Decisions
 

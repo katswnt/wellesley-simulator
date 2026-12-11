@@ -5,9 +5,10 @@ import {geo} from '../dist/map-data.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {Batch,contains} from '../dist/landscape-kit.js';
 import {createPavementSurface} from '../dist/path-surface.js';
-import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceWalks,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier} from '../dist/campus-stairs.js';
+import {addCampusStairs,campusStairs,campusStairHeight,houghtonApproaches,houghtonPaving,foundersTerraceStair,foundersTerraceWalks,foundersTerraceStairPlan,foundersTerraceEntrance,foundersTerrainHeight,stairBarrier,childrensCenterStair} from '../dist/campus-stairs.js';
 import {jewettPoint,jewettPaving,jewettPassage,wangApproachHeight,wangApproachPassage} from '../dist/campus-passages.js';
 import {jewettLandingHeight} from '../dist/jewett-stair-site.js';
+import {addChildrensWalk,porchRailX,porchRailTop} from '../dist/childrens-center-porch-site.js';
 import {createGame} from '../dist/game.js';
 
 const raw=(x,z)=>sampleGrid(geo.dem,x,z),ground=(x,z)=>foundersTerrainHeight(raw,x,z);
@@ -55,8 +56,10 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,ground);
-  // The chapel approaches and Founders Terrace flight add treads, shoulders and handrails.
-  assert.ok(batch.pos.length/9<4200 && batch.pos.every(Number.isFinite));
+  // The Children’s Center adds an estimated six-step porch flight; the Founders terrace wall is drawn with the
+  // retaining walls now (dist/yard-walls.js), and the south stair's skirt closes each riser with a triangle;
+  // Houghton's north terrace and its eight-riser flight to Tupelo Lane about 90.
+  assert.ok(batch.pos.length/9<4475 && batch.pos.every(Number.isFinite));
 });
 
 test('Founders Terrace main flight follows the 2021 ground profile and reaches the second-floor approach',()=>{
@@ -67,7 +70,7 @@ test('Founders Terrace main flight follows the 2021 ground profile and reaches t
   // patch there, and within a few centimetres of the 2 m survey.
   assert.ok(Math.abs(ground(...at(p,-4.99))-surface(...at(p,-4.99)))<.04);
   assert.ok(Math.abs(raw(...at(p,-4.99))-surface(...at(p,-4.99)))<.08);
-  assert.deepEqual(foundersTerraceEntrance.door,[3.5,75]);
+  assert.deepEqual(foundersTerraceEntrance.door,[3.5,74.8]);
   assert.ok(surface(...foundersTerraceEntrance.arrival)>43.8);
   assert.ok(contains(foundersTerraceStairPlan,...at(p,8)));
   const batch=new Batch(),drawn=createPavementSurface();addCampusStairs(batch,ground);
@@ -206,4 +209,81 @@ test('a touch walk climbs and descends the measured flights continuously at 30 H
     }
     assert.ok(Math.abs(game.state.y-42.24)<.04);
   }finally{game.dispose();}
+});
+
+
+test('Children’s Center stair meets the modeled porch and approach',()=>{
+  const p=childrensCenterStair;
+  assert.equal(p.rows[2][2],6);
+  assert.ok(Math.abs(surface(...at(p,4.0))-51.555)<.01);
+  const end=at(p,7.15),outside=at(p,7.151);
+  assert.ok(Math.abs(surface(...end)-ground(...outside))<.04);
+  for(let i=0;i<6;i++)assert.ok(Math.abs(surface(...at(p,4.05+i*.45+.2))-surface(...at(p,4.05+i*.45+.46)))<.20);
+});
+
+test('Children’s Center pavement reaches the full stair width and the player can clear each rail',()=>{
+  const pavement=createPavementSurface();
+  addChildrensWalk(new Batch(),pavement,ground);
+  for(const x of [529.4,530.85,532.35,533.85,535.3]){
+    const walk=pavement.groundAt(x,-204.50);
+    assert.notEqual(walk,null);
+    assert.ok(Math.abs(walk-surface(x,-204.49999))<.001);
+  }
+  for(const x of porchRailX){
+    for(const z of [-203.90,-202.80,-201.75]){
+      const top=porchRailTop(z);
+      assert.equal(stairBarrier(ground,x,z,top-.01),true);
+      assert.equal(stairBarrier(ground,x,z,top+.01),false);
+    }
+  }
+});
+
+test('the green-door flight runs up against the building, with a stone cheek and rail on its open side',async()=>{
+  const {foundersTerraceDoorStair:p,foundersDoorCheek,foundersDoorPitch,foundersDoorCheekAt,stairGuardTop}=await import('../dist/campus-stairs.js');
+  const green=geo.buildings.find(b=>b.name==='Green Hall and Founders Hall');
+  // Its west side reaches the south-east face (edge 49) all the way up: no trench of ground between.
+  const [a,b]=[green.poly[49],green.poly[50]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const gap=([x,z])=>((x-a[0])*(b[1]-a[1])-(z-a[1])*(b[0]-a[0]))/l;
+  for(const s of [0,4,8,10])assert.ok(Math.abs(gap(at(p,s,-p.width/2)))<.45,`flight ${gap(at(p,s,-p.width/2)).toFixed(2)} m from the wall at ${s}`);
+  // The door keeps its place on the landing, which still meets the south face.
+  assert.ok(Math.abs(surface(...foundersTerraceEntrance.arrival)-43.95-.025)<.01);
+  // The cheek's coping stands 0.3 m over the nosings and the rail 0.95 m, from either side.
+  for(const s of [1,4,7,9.5]){
+    const top=foundersDoorPitch(s)+foundersDoorCheek.rail;
+    assert.ok(Math.abs(stairGuardTop(ground,...foundersDoorCheekAt(s,foundersDoorCheek.thick/2))-top)<1e-9,`rail at ${s}`);
+    assert.ok(top-surface(...at(p,s,0))>.75&&top-surface(...at(p,s,0))<1.1,`rail height at ${s}`);
+    assert.equal(stairBarrier(ground,...foundersDoorCheekAt(s,.2),surface(...at(p,s,p.width/2-.3))),true,`cheek from the treads at ${s}`);
+    assert.equal(stairBarrier(ground,...foundersDoorCheekAt(s,.3),ground(...foundersDoorCheekAt(s,.6))),true,`cheek from the bank at ${s}`);
+  }
+  assert.equal(stairGuardTop(ground,...at(p,4,0)),-Infinity,'the treads themselves are open');
+});
+
+test('the Founders terrace wall stands about 1.3 m over the bank by the stair head and stops a walker',async()=>{
+  const {foundersTerraceWall,onFoundersTerraceWall}=await import('../dist/campus-stairs.js');
+  const {buildTerrain}=await import('../dist/terrain.js');
+  const {campusCollision}=await import('../dist/world.js');
+  const scene=new T.Scene(),land=buildTerrain(scene,geo).groundHeight,{hAt,canTraverse}=campusCollision(land);
+  const [[ax,az],[bx,bz]]=foundersTerraceWall.line,length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
+  const beside=(s,v)=>[ax+ux*s-uz*v,az+uz*s+ux*v];
+  // By the stair the bank meets the wall about 1.3 m under its top; the top is about 1 m over the stair head.
+  for(const s of [.3,1.2]){
+    const rise=foundersTerraceWall.top-land(...beside(s,.6));
+    assert.ok(rise>.95&&rise<1.6,`wall stands ${rise.toFixed(2)} m over the bank at ${s} m`);
+  }
+  assert.ok(Math.abs(foundersTerraceWall.top-1-surface(...at(foundersTerraceStair,14)))<.15);
+  // Westward the bank and the walk behind rise toward the top; the wall never sinks under either.
+  for(let s=0;s<=length;s+=.5){
+    assert.ok(foundersTerraceWall.top>land(...beside(s,.6))+.1,`bank under the top at ${s} m`);
+    assert.ok(foundersTerraceWall.top>surface(...beside(s,-.6))-.05,`walk side under the top at ${s} m`);
+  }
+  for(const s of [1,3.5,6]){
+    const [x,z]=beside(s,0),front=beside(s,.8),back=beside(s,-.8);
+    assert.ok(onFoundersTerraceWall(x,z));
+    assert.equal(canTraverse(x,z,hAt(...front)),false,`wall stops a walker from the bank at ${s} m`);
+    assert.equal(canTraverse(x,z,hAt(...back)),false,`wall stops a walker from the terrace at ${s} m`);
+    assert.ok(canTraverse(...front,hAt(...front)),`bank open in front of the wall at ${s} m`);
+  }
+  // The second bluestone walk beside it stays open.
+  const walk=foundersTerraceWalks[1];
+  for(const s of [1,6,11])assert.ok(canTraverse(...at(walk,s,-1.1),surface(...at(walk,s,-1.1))),`walk open at ${s} m`);
 });
