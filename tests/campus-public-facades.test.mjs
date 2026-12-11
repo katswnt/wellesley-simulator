@@ -145,7 +145,8 @@ test('reference roof revisions retain plan coordinates and resolve the flagged r
   assert.equal(m.edges.length,3,'the two higher ranges meet a separate low link');
   for(let i=0;i<m.t.length;i+=3){
     const heights=m.t.slice(i,i+3).map(id=>m.v[3*id+1]);
-    if(heights.includes(409))assert.ok(heights.every(y=>y===409),'no slate slope descends onto the flat connector');
+    // The link stands at its surveyed 41.2 m.
+    if(heights.includes(412))assert.ok(heights.every(y=>y===412),'no slate slope descends onto the flat connector');
   }
   const l=lakesideRoofSurvey(lake.roofSurvey).v;
   assert.equal(l.filter((v,i)=>v!==lake.roofSurvey.v[i]).length,4);

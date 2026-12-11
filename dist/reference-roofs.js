@@ -31,10 +31,13 @@ export function fiskeRoofSurvey(survey){
 // Schneider range as a two-storey block, its eave about 6.7 m over the ground, under a roof
 // hipped at the south. Its west face carries the oculus gable. The block runs 12.9 m north of
 // the south wall, to the arched gable beside it; north of that the eave drops to 41.4 m.
-export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72,block:{length:12.9,eave:43.6}};
+// The 2021 survey's building returns put the range's north gable 1.6 m north of the mapped corner where the
+// east wall meets the link (the ridge runs on to there and drops straight to the link's roof), and that flat
+// link at 41.2 m (median of about 1,500 returns between the gable and Billings).
+export const schneiderRoof={eave:41.4,ridge:48.6,halfWidth:7.72,block:{length:12.9,eave:43.6},north:1.6,link:41.2};
 export const billingsRoof={eave:44.3,rise:5.1};
 export function schneiderRoofSurvey(survey,poly){
-  const {eave,rise}=billingsRoof,low=40.9;
+  const {eave,rise}=billingsRoof,low=schneiderRoof.link;
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
   const v=[],t=[],edges=[];
   const vertex=([x,z],height)=>{
@@ -62,8 +65,8 @@ export function schneiderRoofSurvey(survey,poly){
   // block at the south end is hipped; where its higher eave meets the lower range, a brick
   // step closes each side under the common ridge.
   const {ridge,block}=schneiderRoof,low2=schneiderRoof.eave;
-  const [nw,ne,se,sw]=[poly[8],poly[5],poly[6],poly[7]];
   const at=(from,to,distance)=>mix(from,to,distance/Math.hypot(to[0]-from[0],to[1]-from[1]));
+  const [se,sw]=[poly[6],poly[7]],nw=at(poly[8],sw,-schneiderRoof.north),ne=at(poly[5],se,-schneiderRoof.north);
   const southMid=mix(sw,se,.5),northMid=mix(nw,ne,.5),wing=Math.hypot(northMid[0]-southMid[0],northMid[1]-southMid[1]);
   const pitch=(ridge-block.eave)/schneiderRoof.halfWidth;
   const westLow=at(sw,nw,block.length+.05),westHigh=at(sw,nw,block.length);

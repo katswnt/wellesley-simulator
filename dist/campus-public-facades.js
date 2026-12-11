@@ -305,8 +305,10 @@ function schneiderSouthBlock(f,bricks,trim,roofs,ground,slate){
 // on the low range, each over one tall arched window, a pair of windows and a single between them, and at the south
 // block a broad gable with four small upper lights over a white flat porch. The 2021 survey places the gables' crests
 // near 4.7, 11.3 and 18.0 m and the broad gable's at 28.5 m, about 49 m high, with the porch roof near 41 m.
+// The same view shows two small square roof lights in the slope just above the eave, one between each pair of
+// gables, over the pair and the single window: about 0.85 m across, framed dark, near 14.1 and 7.8 m.
 export const schneiderEast={gables:[4.7,11.3,18.0],half:1.8,rise:3.6,pair:14.65,single:8.0,kept:[2.07,22.7,26.9,31.0],
-  south:{center:28.5,half:3.5},porch:{from:21.0,to:32.0,depth:1.6,height:41.1}};
+  south:{center:28.5,half:3.5},porch:{from:21.0,to:32.0,depth:1.6,height:41.1},roofLights:{at:[14.1,7.8],size:.85,up:.6}};
 function schneiderEastWall(f,bricks,trim,roofs,ground){
   const {eave,ridge,halfWidth,block}=schneiderRoof,slate='#73777a',E=schneiderEast;
   for(const c of E.gables){
@@ -322,6 +324,14 @@ function schneiderEastWall(f,bricks,trim,roofs,ground){
   for(const x of [E.pair-.62,E.pair+.62,E.single,...E.kept]){
     const q=f.p(x,0),y=ground(q[0],q[2])+.75,h=1.67,sill=seatedSill(ground,y,y+h,f.p(x-.48,y),f.p(x+.48,y));
     if(sill!==null)sash(f,x,sill,.95,y+h-sill,'#b28a74',.09,2,2);
+  }
+  // Each roof light lies in the slope, a frame with its glass a little proud of the slates.
+  const pitch=(ridge-eave)/halfWidth,run=1/Math.hypot(1,pitch),{size,up}=E.roofLights;
+  const slope=(u,along,lift)=>f.p(u,eave+(along*run)*pitch+lift,-along*run);
+  for(const c of E.roofLights.at){
+    const box=(half,a0,a1,lift,tone)=>roofs.quad(slope(c-half,a0,lift),slope(c+half,a0,lift),slope(c+half,a1,lift),slope(c-half,a1,lift),tone);
+    box(size/2,up,up+size,.07,'#3f4544');
+    box(size/2-.09,up+.09,up+size-.09,.1,'#8a9ea2');
   }
   const {from,to,depth,height}=E.porch;
   trim.quad(f.p(from,height,0),f.p(to,height,0),f.p(to,height,depth),f.p(from,height,depth),'#eceae2');
