@@ -299,7 +299,7 @@ Built in the December 3 work and not listed above when it was planned.
 
 ### In the preview
 
-- [ ] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare must be redeployed for it to work.
+- [ ] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare was redeployed with it on 11 December 2026 (version 917f07f2), and still serves the live site's older pages.
 - [ ] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
 - [ ] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
 - [ ] The birds are about 4 dB quieter.
