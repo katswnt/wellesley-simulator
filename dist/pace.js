@@ -1,12 +1,13 @@
 // How fast the explorer goes. Walk is the pace the campus has always had; Shift (or the run key)
 // goes one pace faster than the one chosen while it is held, up to Sprint. On the bicycle the pace
 // sets the top speed, and in the water Run and Sprint swim the faster stroke. Speeds are metres a second.
+// From Jog up each pace on foot is at least 1.4 times the one below, so every step up is felt.
 export const paces=Object.freeze([
-  {id:'stroll',name:'Stroll',foot:1.5,bike:4.2},
-  {id:'walk',name:'Walk',foot:3.8,bike:6.9},
-  {id:'jog',name:'Jog',foot:5.5,bike:8.6},
-  {id:'run',name:'Run',foot:7.2,bike:10.6},
-  {id:'sprint',name:'Sprint',foot:9.5,bike:12}
+  {id:'stroll',name:'Stroll',foot:1.6,bike:4.2},
+  {id:'walk',name:'Walk',foot:3.8,bike:7},
+  {id:'jog',name:'Jog',foot:6.5,bike:10},
+  {id:'run',name:'Run',foot:10,bike:13},
+  {id:'sprint',name:'Sprint',foot:14,bike:16}
 ].map(Object.freeze));
 export const defaultPace=1;
 const runPace=3;

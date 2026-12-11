@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import {cleanOutfit,loadOutfit} from './explorer-outfit.js';
 import {createCycle,cycleFit} from './explorer-bike.js';
+import {paceIndex,paces} from './pace.js';
 
 // The campus explorer: a walker in a long coat, scarf and bobble hat with a canvas
 // satchel-backpack, jointed from rigid prisms. Forward is +Z; +X is the left side.
@@ -8,6 +9,10 @@ const clamp=THREE.MathUtils.clamp;
 const ease=(rate,dt)=>dt>0?1-Math.exp(-rate*dt):1;
 const thigh=.43,shin=.47,upperArm=.27,foreArm=.3,hipHeight=.9,hipWide=.095,shoulderWide=.235,shoulderHigh=.49,chest=1.05;
 const tau=Math.PI*2;
+// The stride turns from a walk into a full run by the Run pace, and leans into a sprint above it.
+const [walkSpeed,runSpeed,sprintSpeed]=['walk','run','sprint'].map(id=>paces[paceIndex(id)].foot);
+const running=speed=>clamp((speed-walkSpeed)/(runSpeed-walkSpeed),0,1);
+const sprinting=speed=>clamp((speed-runSpeed)/(sprintSpeed-runSpeed),0,1);
 const shoeY=-.418,shoeZ=.04,shoeRadius=.052,shoeLength=.11;
 const shoeReach=Math.hypot(shoeY,shoeZ),shoeAngle=Math.atan2(-shoeZ,-shoeY);
 
@@ -182,13 +187,14 @@ export function createFigure(initial){
   }
   wear(outfit);
   function step(speed,lift=0){
-    const run=clamp((speed-3.8)/3.4,0,1),go=clamp(speed/1.1,0,1),a=(.5+.42*run)*go;
-    const s=Math.sin(stride),c=Math.cos(stride),fold=.75+.75*run+lift;
+    // A sprint drives the arms and knees harder and leans the trunk further forward.
+    const run=running(speed),drive=sprinting(speed),go=clamp(speed/1.1,0,1),a=(.5+.42*run+.18*drive)*go;
+    const s=Math.sin(stride),c=Math.cos(stride),fold=.75+.75*run+.35*drive+lift;
     want.hipL=-a*s-.1*run-lift*.35*Math.max(0,c);want.hipR=a*s-.1*run-lift*.35*Math.max(0,-c);
     want.kneeL=.1*go+fold*go*Math.max(0,c);want.kneeR=.1*go+fold*go*Math.max(0,-c);
-    want.armL=.85*a*s;want.armR=-.85*a*s;
-    want.elbowL=want.elbowR=-.12-(.2+1.15*run)*go;
-    want.bend=.05*go+.17*run;want.twist=.16*a*s;want.drop=-.05*go*Math.abs(s);
+    want.armL=(.85+.25*drive)*a*s;want.armR=-(.85+.25*drive)*a*s;
+    want.elbowL=want.elbowR=-.12-(.2+1.15*run+.2*drive)*go;
+    want.bend=.05*go+.17*run+.13*drive;want.twist=.16*a*s;want.drop=-.05*go*Math.abs(s);
   }
   // Breathing and a slow look around while standing.
   function idle(){
@@ -271,7 +277,8 @@ export function createFigure(initial){
       want.elbowL=want.elbowR=-.45;want.bend=.1*rising;
     }else{
       const deep=s.wading?clamp((s.depth??.5)/1.1,0,1):0;
-      stride=(stride+dt*speed/(2.2+clamp((speed-3.8)/3.4,0,1))*tau)%tau;
+      // Metres to a full stride: longer at a run and longer again at a sprint.
+      stride=(stride+dt*speed/(2.2+1.2*running(speed)+sprinting(speed))*tau)%tau;
       step(speed,.7*deep);
       if(deep){want.outL=want.outR=.07+.4*deep;want.elbowL=want.elbowR=-.5;}
       if(speed<.2&&alive)idle();

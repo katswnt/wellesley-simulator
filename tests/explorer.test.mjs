@@ -51,7 +51,7 @@ test('every way of moving poses the joints differently and stays finite',()=>{
   const figure=createFigure();
   const hipL=part(figure,.095,.9),kneeL=part(figure,.095,.47),armR=part(figure,-.235,1.41);
   const states={
-    idle:{},walk:{speed:3.8},run:{speed:7.2},rise:{airborne:true,vy:6},fall:{airborne:true,vy:-9},
+    idle:{},walk:{speed:3.8},run:{speed:10},sprint:{speed:14},rise:{airborne:true,vy:6},fall:{airborne:true,vy:-9},
     ledge:{airborne:true,hold:'ledge'},climb:{airborne:true,hold:'climb',amount:.5},
     wade:{wading:true,depth:.8,speed:2.4},tread:{swimming:true,speed:0},crawl:{swimming:true,speed:2}
   };
@@ -69,7 +69,9 @@ test('every way of moving poses the joints differently and stays finite',()=>{
   assert.ok(figure.root.children[0].rotation.x<.2,'treading water is upright');
   // Stride length follows speed: a runner's knees fold further than a walker's.
   const fold=speed=>{figure.still();let most=0;for(let i=0;i<120;i++){figure.pose(1/60,{speed});most=Math.max(most,kneeL.rotation.x);}return most;};
-  assert.ok(fold(7.2)>fold(3.8)+.3&&fold(3.8)>.4);
+  assert.ok(fold(10)>fold(3.8)+.3&&fold(3.8)>.4);
+  // A sprint is more than a run: the knees fold further still.
+  assert.ok(fold(14)>fold(10)+.15);
   figure.dispose();
 });
 

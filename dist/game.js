@@ -4,7 +4,7 @@ import {createExplorer} from './explorer.js';
 import {saveOutfit} from './explorer-outfit.js';
 import {createTouchInput} from './touch-input.js';
 import {bikeControls} from './bike-input.js';
-import {bikeTop,fastStroke,footSpeed,loadPace,nextPace,paceForKey,paces,savePace} from './pace.js';
+import {bikeTop,defaultPace,fastStroke,footSpeed,loadPace,nextPace,paceForKey,paces,savePace} from './pace.js';
 import {createParkour} from './parkour.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
 import {createWaterState,waterSpeed,headUnder} from './swimming.js';
@@ -19,12 +19,19 @@ const arrowKeys = {forward:'ArrowUp', back:'ArrowDown', left:'ArrowLeft', right:
 const normalKey = code => code === 'ShiftRight' ? 'ShiftLeft' : code;
 
 // Camera views: vertical field of view in degrees, and metres the camera trails the walker.
+// In the close views the field of view widens by up to `widen` degrees with speed, so a sprint
+// reads as faster than a jog; the walk view also draws back up to `drawBack` metres.
 const views = {
-  walk: {degrees:62, trail:3.4},
+  walk: {degrees:62, trail:3.4, widen:8, drawBack:.4},
   lawn: {degrees:45, trail:7.5},
   tower: {degrees:24, trail:16},
-  'first-person': {degrees:76, trail:0}
+  'first-person': {degrees:76, trail:0, widen:6}
 };
+// The view starts to widen above a walk and is widest at a sprint on foot.
+const calmSpeed = paces[defaultPace].foot, fullSpeed = paces.at(-1).foot;
+// The most a walker or rider moves between two collision checks. A long frame at a sprint or on
+// the bicycle is split into steps this short, so no wall or railing is passed through between checks.
+const longestStep = .35;
 const cameraModes = Object.keys(views);
 function readCameraMode() {
   try {
@@ -62,7 +69,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     return parkour.support(x,z,ref);
   };
   const avatar = createExplorer({scene:world.scene,ground:rideHeight,footing:shoeHeight,spotFree:(x,z)=>!waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)});
-  const proposed = new THREE.Vector3(), previous = new THREE.Vector3();
+  const proposed = new THREE.Vector3(), previous = new THREE.Vector3(), frameStart = new THREE.Vector3();
   const eye = new THREE.Vector3(), target = new THREE.Vector3();
   const cameraFloor={y:0,velocity:0};
   const held = new Set();
@@ -74,6 +81,8 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   let touchRun = false, airborne = false, jumpVelocity = 0, frameElapsed = 0, pace = loadPace();
   let lastReport = -1, dragId = null, lastX = 0, lastY = 0, manualOrbit = 0;
   let lastRiding = false, launched = false;
+  // How far the view has widened with speed, from 0 to 1. It stays 0 under reduced motion.
+  let hurry = 0;
   // Diving: the drop key or the Dive touch key swims down, the jump key swims back up.
   // A tap or a keyboard press of a touch key counts as one short stroke.
   let touchDive = false, touchRise = false, diveStroke = 0, riseStroke = 0, cameraUnder = false;
@@ -163,9 +172,9 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     if(cameraUnder!==wasUnder)snap=true;
     const freeVertical=airborne||waterState.swimming||parkour.mode==='ledge'||parkour.mode==='climb';
     const floorShift=followCameraHeight(cameraFloor,pos.y,freeVertical?pos.y-previous.y:0,dt,snap);
-    const view = views[cameraMode];
-    if (Math.abs(camera.fov-view.degrees)>0.02) {
-      camera.fov = view.degrees;
+    const view = views[cameraMode], degrees = view.degrees + (view.widen ?? 0)*hurry;
+    if (Math.abs(camera.fov-degrees)>0.02) {
+      camera.fov = degrees;
       camera.updateProjectionMatrix();
     }
     if (cameraMode === 'first-person') {
@@ -175,7 +184,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
       camera.lookAt(target.set(pos.x + Math.sin(yaw)*Math.cos(pitch), camera.position.y-Math.sin(pitch), pos.z+Math.cos(yaw)*Math.cos(pitch)));
       return;
     }
-    const back = view.trail * zoom + (avatar.riding ? 0.9 : 0);
+    const back = (view.trail + (view.drawBack ?? 0)*hurry) * zoom + (avatar.riding ? 0.9 : 0);
     const dx = -Math.sin(yaw) * Math.cos(pitch);
     const dz = -Math.cos(yaw) * Math.cos(pitch);
     target.set(pos.x, cameraFloor.y + 1.3, pos.z);
@@ -217,7 +226,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     pitch = clamp(angle,-.95,1.12);
     resetInput();
     velocity.set(0,0,0);
-    jumpVelocity = 0;
+    jumpVelocity = 0; hurry = 0;
     airborne = launched = false;
     roofContact = false; parkour.reset();
     avatar.place(pos, facing);
@@ -369,6 +378,29 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     const turn = Number(pressed('lookLeft')) - Number(pressed('lookRight'));
     if (turn) {yaw += turn * dt * 1.65; manualOrbit = 1.8;}
     manualOrbit = Math.max(0,manualOrbit-dt);
+    // The fastest the walker or rider could go this frame: as fast as now, or the pace's top if steering.
+    const top = forward||right ? (avatar.riding ? bikeTop : footSpeed)(pace,sprint) : 0;
+    const most = Math.max(top, avatar.riding ? Math.abs(avatar.speed) : Math.hypot(velocity.x,velocity.z));
+    const steps = Math.max(1,Math.ceil(most*dt/longestStep));
+    frameStart.copy(pos);
+    for (let i=0; i<steps; i++) move(dt/steps,forward,right,sprint);
+    // The camera follows the whole frame's climb or fall, not only the last step's.
+    previous.copy(frameStart);
+    const speed=Math.hypot(velocity.x,velocity.z);
+    // The view widens smoothly with speed, and under reduced motion not at all.
+    const moving=avatar.riding?Math.abs(avatar.speed):speed;
+    hurry=calm?.matches?0:hurry+(clamp((moving-calmSpeed)/(fullSpeed-calmSpeed),0,1)-hurry)*blend(4,dt);
+    waveLeft=Math.max(0,waveLeft-dt);
+    avatar.animate(dt,{pos,facing,speed,vy:jumpVelocity,airborne,hold:parkour.mode,amount:parkour.progress||0,
+      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,calm:Boolean(calm?.matches),
+      wave:waveLeft>0?1-waveLeft/2:undefined});
+    waterTrail.update(pos,facing,speed,waterState,dt);
+    moveCamera(false,dt);
+    underwater.update(elapsed);
+    if (frameElapsed-lastReport > 0.12 || lastRiding !== avatar.riding) notify();
+  }
+  // One step of walking, riding, swimming or climbing, with its collisions.
+  function move(dt,forward,right,sprint) {
     previous.copy(pos);
     if (avatar.riding) {
       avatar.pedal(dt,pos,{...bikeControls(right,forward,sprint),top:bikeTop(pace,sprint)});
@@ -446,15 +478,6 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
       else if(Math.hypot(velocity.x,velocity.z)>.15)
         facing+=angleDelta(facing,Math.atan2(velocity.x,velocity.z))*blend(15,dt);
     }
-    const speed=Math.hypot(velocity.x,velocity.z);
-    waveLeft=Math.max(0,waveLeft-dt);
-    avatar.animate(dt,{pos,facing,speed,vy:jumpVelocity,airborne,hold:parkour.mode,amount:parkour.progress||0,
-      swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,calm:Boolean(calm?.matches),
-      wave:waveLeft>0?1-waveLeft/2:undefined});
-    waterTrail.update(pos,facing,speed,waterState,dt);
-    moveCamera(false,dt);
-    underwater.update(elapsed);
-    if (frameElapsed-lastReport > 0.12 || lastRiding !== avatar.riding) notify();
   }
   refreshVisibility();
   return {

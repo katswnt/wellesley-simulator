@@ -95,6 +95,9 @@ import {wangNorthDeck,wangNorthApronPlan,wangNorthPassage,wangNorthGuard} from '
 import {jewettPassage,porchPassage,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+// The most the walker or rider moves between two collision checks, so a long frame at a sprint
+// or on the bicycle cannot pass through a thin wall or post.
+const longestStep = .35;
 const TAU = 2 * Math.PI;
 const palettes = {
   day: {land:'#d8d8b5',campus:'#dce3c1',green:'#c3d4a5',woods:'#a2bd94',contour:'#879671',water:'#85afb0',wave:'#d4e4d4',road:'#e9e4cc',edge:'#b3ae95',path:'#f7f1d9',roof:'#b18068',rim:'#805d51',shadow:'#796b5170',text:'#354d40',paper:'#fcf7e9',ink:'#254e43'},
@@ -423,8 +426,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     const sprint=touchRun||pressed('run');
     if(riding){
       const input=bikeControls(right,forward,sprint);
-      // The map's bicycle has always gone a little faster than the 3D one; Run's pace is its old sprint.
-      const fast=fastStroke(pace,sprint),top=Math.min(13,bikeTop(pace,sprint)*9.5/6.9);
+      // The map's bicycle has always gone a little faster than the 3D one: 9.5 m/s at a walk, as before.
+      const fast=fastStroke(pace,sprint),top=bikeTop(pace,sprint)+2.5;
       if(input.forward) bikeSpeed=Math.min(top,bikeSpeed+(fast?3.8:2.8)*dt);
       else if(input.back) bikeSpeed=Math.max(-1.3,bikeSpeed-(bikeSpeed>0?6.5:1.6)*dt);
       else bikeSpeed-=Math.sign(bikeSpeed)*Math.min(Math.abs(bikeSpeed),(.12+.004*bikeSpeed*bikeSpeed)*dt);
@@ -432,15 +435,20 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       facing+=input.steer*2.4/(1+.28*speed)*Math.min(1,speed/1.2)*Math.sign(bikeSpeed)*dt;
       const stride=bikeSpeed*dt;
       const nx=x+Math.sin(facing)*stride, nz=z+Math.cos(facing)*stride;
-      // Sample the middle of a long frame so the bike cannot skip over a post.
-      if(dryAt(nx,nz)&&(Math.abs(stride)<=.45||dryAt((x+nx)/2,(z+nz)/2))){x=nx;z=nz;}else bikeSpeed=0;
+      // Sample a long frame every short step so the bike cannot skip over a post.
+      const parts=Math.ceil(Math.abs(stride)/longestStep);
+      let clear=true;
+      for(let i=1;i<=parts&&clear;i++)clear=dryAt(x+(nx-x)*i/parts,z+(nz-z)*i/parts);
+      if(clear){x=nx;z=nz;}else bikeSpeed=0;
       if(speed>.01)dirty=true;
     }else if(forward||right){
       const rate=waterHere?waterSpeed({water:waterHere,swimming:waterHere.deep},fastStroke(pace,sprint)):footSpeed(pace,sprint);
       const stride=rate*dt/Math.max(1,Math.hypot(forward,right));
       const dx=(forward*Math.sin(yaw)-right*Math.cos(yaw))*stride;
       const dz=(forward*Math.cos(yaw)+right*Math.sin(yaw))*stride;
-      if(openAt(x+dx,z,feet))x+=dx;if(openAt(x,z+dz,feet))z+=dz;
+      for(let i=0,parts=Math.max(1,Math.ceil(stride/longestStep));i<parts;i++){
+        if(openAt(x+dx/parts,z,feet))x+=dx/parts;if(openAt(x,z+dz/parts,feet))z+=dz/parts;
+      }
       facing=Math.atan2(dx,dz);phase+=Math.hypot(x-oldX,z-oldZ);dirty=true;
     }
     speed=dt?Math.hypot(x-oldX,z-oldZ)/dt:0;
