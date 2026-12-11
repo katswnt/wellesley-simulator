@@ -14,7 +14,7 @@
 <div id="trouble" role="alert" hidden><p id="troubleText"></p><button id="troubleReload" type="button">Reload</button></div>
 <section id="title" class="reel" aria-labelledby="sim-name">
   <img id="titleStill" class="reel-still" src="./assets/title-campus.webp" fetchpriority="high" alt="" width="1680" height="945">
-  <p class="reel-caption"><span>On the walk</span><b id="titlePlace">Academic Quad, toward Galen Stone Tower</b></p>
+  <p class="reel-caption"><b id="titlePlace">Academic Quad, toward Galen Stone Tower</b></p>
   <div class="reel-card">
     <h1 id="sim-name" class="brand"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></h1>
     <p class="reel-lede">Wellesley College at walking pace, from the Academic Quad to the Lake Waban shore.</p>
@@ -37,7 +37,7 @@
 <header id="atlasHeader"><button id="atlasHome" class="brand" type="button" aria-label="Return to main menu"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></button><nav aria-label="Campus navigation"><button id="exploreTab" class="tab active"><i data-i="compass"></i>Explore</button><a href="./field-guide/" id="guideTab" class="tab"><i data-i="book"></i>Field guide</a></nav><div class="utility"><button id="sound" class="round" type="button" aria-label="Campus sounds" aria-pressed="true" title="Turn campus sounds off"><i data-i="audio"></i></button><button id="help" class="round" aria-label="Show controls" title="Controls"><i data-i="keys"></i></button></div></header>
 <main id="atlas" aria-label="Campus map" hidden><div class="art-layer" id="artLayer"><canvas id="mapArt" role="img" aria-label="Drawn map of Wellesley College and Lake Waban"></canvas><div id="pins"></div></div>
 <div class="edge-frame"></div>
-<section class="intro"><div class="eyebrow"><span class="tiny-rule"></span> Campus explorer</div><h2>Wellesley<br><em>College</em></h2><p class="location"><i data-i="pin"></i> Wellesley, Massachusetts</p><div class="rule"></div><p class="intro-copy">Choose a landmark on the map to explore it on foot.</p><label for="destination">Starting location</label><div class="select-wrap"><i data-i="pin"></i><select id="destination"></select><i data-i="down"></i></div><button id="enter" class="primary"><i data-i="walk"></i>Enter campus</button><div class="atlas-sources"><a id="photoCompare" target="_blank" rel="noopener">Field guide</a><a id="earthCompare" target="_blank" rel="noopener noreferrer">Google Earth</a></div><p id="loadStatus" role="status" hidden></p></section>
+<section class="intro"><h2>Wellesley<br><em>College</em></h2><p class="location"><i data-i="pin"></i> Wellesley, Massachusetts</p><div class="rule"></div><p class="intro-copy">Choose a landmark on the map to explore it on foot.</p><label for="destination">Starting location</label><div class="select-wrap"><i data-i="pin"></i><select id="destination"></select><i data-i="down"></i></div><button id="enter" class="primary"><i data-i="walk"></i>Enter campus</button><div class="atlas-sources"><a id="photoCompare" target="_blank" rel="noopener">Field guide</a><a id="earthCompare" target="_blank" rel="noopener noreferrer">Google Earth</a></div><p id="loadStatus" role="status" hidden></p></section>
 <div class="rose" aria-hidden="true"><b>N</b><svg viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="40" cy="40" r="24"/><circle cx="40" cy="40" r="20"/><path d="m16 16 48 48m0-48L16 64"/></g><g stroke="currentColor" stroke-width="1.3"><path d="M40 2l6 32 32 6-32 6-6 32-6-32-32-6 32-6Z" fill="#f6efd7"/><path d="m40 2 0 38 6-6zm38 38H40l6 6zM40 78V40l-6 6zM2 40h38l-6-6z" fill="currentColor"/></g><circle cx="40" cy="40" r="3" fill="#f4ecd5" stroke="currentColor"/></svg></div>
 <div class="atlas-caption"><i data-i="map"></i> Drawn from the campus survey · 5 m contours</div><div class="zoom"><button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button><button id="resetMap" title="Reset map view" aria-label="Reset map view"><i data-i="target"></i></button></div>
 </main>
@@ -136,7 +136,7 @@
       <p id="bugCount" class="bug-note"></p>
       <label for="bugShot">Screenshot (optional)</label>
       <input id="bugShot" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="bugShotHelp bugShotStatus">
-      <p id="bugShotHelp" class="bug-note">PNG, JPEG, WebP or GIF. It is shrunk in your browser, stored privately, and seen only by the maintainer. Do not include anything personal.</p>
+      <p id="bugShotHelp" class="bug-note">PNG, JPEG, WebP or GIF. It is stored privately and seen only by the maintainer. Do not include anything personal.</p>
       <p id="bugShotStatus" class="bug-note" role="status"></p>
       <button type="button" id="bugShotRemove" hidden>Remove screenshot</button>
       <p id="bugError" role="alert"></p>
@@ -150,7 +150,7 @@
     </div>
   </form>
 </dialog>
-<footer id="atlasFooter"><span class="status"><i></i><span id="footerMode">Exploration mode</span></span><div class="coordinates">42.2932° N <b>·</b> 71.3055° W</div><a class="osm-credit" id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><button id="about"><i data-i="info"></i> About the map</button></footer>
+<footer id="atlasFooter"><a class="osm-credit" id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><button id="about"><i data-i="info"></i> About the map</button></footer>
 <dialog id="panel" aria-labelledby="panelHeading"><button id="close" class="round" aria-label="Close dialog"><i data-i="x"></i></button><div id="dialogBody"></div></dialog>
 <noscript><p>Turn on JavaScript to play the simulator, or <a href="./field-guide/">read the campus field guide</a>.</p></noscript>
 <script type="module" src="./app.js"></script></body></html>

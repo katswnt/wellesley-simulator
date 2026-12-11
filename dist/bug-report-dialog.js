@@ -41,7 +41,7 @@ export function createBugReportDialog({onClosed}={}){
     pending=0;
     if(result.ok){
       shot=result;
-      shotStatus.textContent='Screenshot ready: '+result.width+' × '+result.height+', about '+Math.max(1,Math.round(result.bytes/1000))+' KB after shrinking. Only the maintainer can see it.';
+      shotStatus.textContent='Screenshot ready: '+result.width+' × '+result.height+', about '+Math.max(1,Math.round(result.bytes/1000))+' KB.';
     }else{
       file.value='';shotStatus.textContent='';setError(result.message,file);
     }

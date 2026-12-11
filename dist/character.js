@@ -19,7 +19,7 @@ dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:n
 .outfit-desk .od-status{position:absolute;inset:45% 0 auto;text-align:center;font-style:italic;font-family:Baskervville,Georgia,serif}
 .outfit-desk .od-form{display:grid;gap:15px;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;padding:15px 18px 18px}
 .outfit-desk fieldset{border:0;margin:0;padding:0;min-width:0}
-.outfit-desk legend{padding:0 0 7px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.outfit-desk legend{padding:0 0 7px;font-size:13px;font-weight:600}
 .outfit-desk button{min-height:40px;padding:0 14px;border:1px solid #0f3d8c;border-radius:3px;background:#f8f5e9;color:#0f3d8c;font:500 14px "DM Sans",Arial,sans-serif;cursor:pointer}
 .outfit-desk button[aria-pressed=true]{background:#0f3d8c;color:#f8f5e9}
 .outfit-desk .od-pair{display:flex;gap:7px}.outfit-desk .od-pair button{flex:1}

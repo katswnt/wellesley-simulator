@@ -222,7 +222,7 @@ function showControls(){
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
-  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place in the Menu shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  showPanel('Controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place in the Menu shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -250,7 +250,7 @@ function campusMap(){
   minimap?.clearTrail();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
   screen('atlas');
   loadAtlasPhoto();
-  $('footerMode').textContent='Exploration mode';sizeArt();
+  sizeArt();
   select.focus({preventScroll:true});
 }
 $('exploreTab').onclick=campusMap;$('leave').onclick=campusMap;
@@ -408,7 +408,6 @@ async function enter(resume=false,building=null,view=null){
     // Camera changes report the old position. Name this view once the walker has arrived.
     if(!resume)comparisonStation=view?.comparison?view:null;
     hasExplored=true;$('osmCredit').hidden=false;
-    $('footerMode').textContent=fallback?'2D walking map':'Campus exploration';
     $('play').setAttribute('aria-label',fallback?'Campus walking map':'3D campus');
     cancelAnimationFrame(frame);last=performance.now();paint();
     $('settings').hidden=fallback;
