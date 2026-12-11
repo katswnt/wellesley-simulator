@@ -105,11 +105,13 @@ test('crickets sing on summer and early-autumn nights',()=>{
   assert.ok(plan({...night,season:'summer',weather:'rain'}).beds.crickets<.4,'rain quiets them');
 });
 
-test('water laps only within a few metres of a shore',()=>{
-  assert.equal(plan({place:shoreOf(2)}).beds.water,1);
-  assert.ok(plan({place:shoreOf(6)}).beds.water>.4&&plan({place:shoreOf(6)}).beds.water<.7);
-  assert.equal(plan({place:shoreOf(10)}).beds.water,0);
+test('water is heard fully at the edge, fades over thirty metres of bank and not beyond',()=>{
+  assert.equal(plan({place:shoreOf(1)}).beds.water,1);
+  assert.ok(plan({place:shoreOf(6)}).beds.water>.6&&plan({place:shoreOf(6)}).beds.water<.8);
+  assert.ok(plan({place:shoreOf(20)}).beds.water>.08&&plan({place:shoreOf(20)}).beds.water<.16);
+  assert.equal(plan({place:shoreOf(30)}).beds.water,0);
   assert.equal(plan({place:shoreOf(60)}).beds.water,0);
+  assert.equal(plan({place:{...shoreOf(15),over:1}}).beds.water,1,'on the end of a dock');
   assert.equal(plan({afloat:true}).beds.water,1,'wading or swimming is in the water itself');
 });
 

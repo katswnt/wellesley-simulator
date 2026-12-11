@@ -247,7 +247,7 @@ ${selected.map(buildingSection).join('\n')}`;
   const used=recordingCredits.filter(c=>Object.values(recordings).flat().some(piece=>piece.source===c.id));
   const items=used.map(c=>`<li><b>${escape(c.voice)}.</b> <a href="${escape(c.page)}">${escape(c.title)}</a>, by ${escape(c.credit)}. <a href="${recordingLicences[c.licence]}">${escape(c.licence)}</a>.</li>`).join('\n');
   guides.set('sounds', page({title:'Sound credits · Wellesley Simulator', description:'The recordings of birds, frogs, insects, water, rain and traffic heard in the Wellesley Simulator, with their recordists and licences.', route:'/field-guide/sounds/', fromRoot:'../../', roomGuide:true, content:`<h1>Sound credits</h1>
-<p>The birds, frogs and other sounds of the open air on campus are short pieces of these recordings. The carillon, the train’s horn and the falling drops of rain are not recordings. Pieces cut from a recording under CC BY-SA are shared under the same licence.</p>
+<p>The birds, frogs and other sounds of the open air on campus are short pieces of these recordings. The lake’s water is laid from shifting stretches of the two Lake Ontario recordings, softened, with single laps picked out of them, so it never plays the same stretch twice. The carillon, the train’s horn and the rumble under the lake are not recordings. Pieces cut from a recording under CC BY-SA are shared under the same licence.</p>
 <ul class="sound-credits">
 ${items}
 </ul>`}));

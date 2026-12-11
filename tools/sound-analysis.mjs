@@ -171,6 +171,86 @@ export const weatherSamples=[
   {name:'rain-heavy',weather:{kind:'rain',label:'Heavy Rain'}},
   {name:'rain-indoors',weather:{kind:'rain',label:'Rain'},indoors:true}
 ];
+// The measures below are for the lake (owner, 11 December 2026: "the lake sounds are weird").
+// A bed that plays one recorded piece round and round repeats, and the ear catches the repeat
+// within a few turns; a piece that does not join up clicks where it does; one microphone's worth
+// of sound is flat in the middle of the head; and the roar of breaking surf is a steady wash with
+// little between the waves, where a calm lake laps now and then against stone and timber.
+
+// How alike the sound is to itself `lag` seconds later, the highest found for any lag between
+// `from` and `to` seconds, from 0 (nothing alike) to 1 (an exact repeat): {match, lag}. The sound
+// is first thinned to its lower band, at about `band` samples a second, so a long stretch can be compared.
+export function selfMatch(samples,rate,{from=.5,to=60,band=4000}={}){
+  const k=Math.max(1,Math.round(rate/band)),n=Math.floor(samples.length/k),x=new Float64Array(n);
+  let mean=0;
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<k;j++)s+=samples[i*k+j];x[i]=s/k;mean+=x[i];}
+  mean/=n||1;for(let i=0;i<n;i++)x[i]-=mean;
+  let size=1;while(size<2*n)size<<=1;
+  const re=new Float64Array(size),im=new Float64Array(size);re.set(x);
+  transform(re,im);
+  for(let i=0;i<size;i++){re[i]=re[i]*re[i]+im[i]*im[i];im[i]=0;}
+  // The inverse transform, as a forward transform of the conjugate.
+  transform(re,im);
+  // Running sums of power, so each lag is weighed by the two stretches it compares.
+  const energy=new Float64Array(n+1);for(let i=0;i<n;i++)energy[i+1]=energy[i]+x[i]*x[i];
+  const r=rate/k;let best={match:0,lag:0};
+  for(let lag=Math.max(1,Math.round(from*r));lag<=Math.min(n-Math.round(r*2),Math.round(to*r));lag++){
+    const a=energy[n-lag],b=energy[n]-energy[lag],match=re[lag]/size/Math.sqrt(a*b||1);
+    if(match>best.match)best={match,lag:lag/r};
+  }
+  return best;
+}
+// How alike the left and right channels are, from 1 (one sound in the middle of the head) down.
+export function channelMatch(left,right){
+  let lr=0,ll=0,rr=0;
+  for(let i=0;i<left.length;i++){lr+=left[i]*right[i];ll+=left[i]*left[i];rr+=right[i]*right[i];}
+  return lr/Math.sqrt(ll*rr||1);
+}
+// The biggest step from one sample to the next, over the step that only one in ten thousand
+// exceed. A click (a cut that does not join up) is one step far bigger than the sound's own.
+export function stepOverSound(samples){
+  const steps=new Float32Array(samples.length-1);
+  for(let i=1;i<samples.length;i++)steps[i-1]=Math.abs(samples[i]-samples[i-1]);
+  const most=peak(steps),sorted=steps.slice().sort();
+  return most/(sorted[Math.floor(sorted.length*.9999)]||1e-12);
+}
+// How much of a sound's power the ear makes of (the A curve), in decibels: 0 for a sound in the
+// ear's best range, well below for a rumble.
+export function earShareDb(samples,rate){
+  const {power,hertzPerBin}=averagePower(samples,rate);
+  let all=0,heard=0;
+  for(let i=1;i<power.length;i++){all+=power[i];heard+=power[i]*earWeight(i*hertzPerBin);}
+  return all?10*Math.log10(heard/all||1e-12):-240;
+}
+// Everything measured about the lake, for a left and right pair: how loud, how much it repeats,
+// whether it clicks, how wide, and how much it is a steady roar rather than separate laps.
+// `floor` is the quiet between laps against the mean loudness (near 1 for a steady roar), and
+// `laps` the swells a minute that stand out from it.
+export function lakeMeasures([left,right],rate,{to=60}={}){
+  const mono=new Float32Array(left.length);
+  for(let i=0;i<mono.length;i++)mono[i]=(left[i]+right[i])/2;
+  const loud=envelope(mono,rate,.05),sorted=Float32Array.from(loud).sort();
+  let mean=0;for(const v of loud)mean+=v;mean/=loud.length||1;
+  const median=sorted[loud.length>>1];
+  let laps=0;
+  for(let i=2;i<loud.length-2;i++)if(loud[i]>loud[i-1]&&loud[i]>=loud[i+1]&&loud[i]>loud[i-2]&&loud[i]>=loud[i+2]&&loud[i]>1.6*median)laps++;
+  const {power,hertzPerBin}=averagePower(mono,rate);
+  let total=0,low=0,weighed=0;
+  for(let i=1;i<power.length;i++){const f=i*hertzPerBin,p=power[i]*earWeight(f);total+=p;weighed+=p*f;if(f<250)low+=power[i];}
+  let all=0;for(let i=1;i<power.length;i++)all+=power[i];
+  const repeat=selfMatch(mono,rate,{to:Math.min(to,mono.length/rate/2)});
+  const rmsDb=20*Math.log10(Math.hypot(rms(left),rms(right))/Math.SQRT2||1e-12);
+  return {rmsDb,heardDb:rmsDb+earShareDb(mono,rate),repeat:repeat.match,repeatAt:repeat.lag,
+    step:stepOverSound(left),width:channelMatch(left,right),centre:total?weighed/total:0,below250:all?low/all:0,
+    floor:sorted[Math.floor(loud.length*.1)]/(mean||1),laps:laps/(mono.length/rate)*60};
+}
+// What the lake is held to. repeat: nothing comes back alike within a minute; step: no click;
+// width: the two ears hear different water; floor: separate laps over a quiet wash, not a
+// steady roar. The shipped pieces played round as the old bed played them measured repeat 0.998
+// at 12 s, width 1 and floor 0.75 to 0.79 at the bank (in Node and in Chromium), and were silent
+// twenty metres back and on the end of the rowing dock.
+export const lakeLimits={repeat:[0,.25],step:[0,4],width:[-.5,.8],floor:[0,.65]};
+
 // Holds measures to limits. Returns what is wrong, empty when everything is inside.
 export function outside(measures,limits){
   const wrong=[];

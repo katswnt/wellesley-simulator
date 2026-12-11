@@ -49,3 +49,10 @@ PLAYWRIGHT_MODULE=/path/to/playwright/index.js node tools/dev/sound-check.mjs /t
 ```
 
 It prints one JSON line per voice, per weather and per scene and exits with an error if any voice or weather measures wrong, the rain's levels are out of order, a scene clips, or more than twelve voices sound at once. The same measurements run without a browser in `tests/sound-voices.test.mjs` and `tests/sound-weather.test.mjs`. The second of those plays the rain, through the real sound engine, into `tools/offline-audio.mjs`, a small audio context that renders to memory. It follows the Web Audio rules for the few kinds of node the simulator uses, and its renders of the rain agree with Chromium’s to within a quarter of a decibel; Chromium’s are the ones a visitor hears.
+
+**The lake.** `lake-check.mjs` plays the lake's water with the shipped recordings, decoded by Chromium, at the bank, twenty metres back and on the end of the rowing dock, saves each as a WAV and holds it to `lakeLimits` in `tools/sound-analysis.mjs`: nothing comes back alike within a minute, no click, two ears' worth of water, and separate laps rather than a steady roar. Given a commit, it serves the modules as they were then, to measure before a change. `node tools/lake-render.mjs <folder>` does the same in Node (with ffmpeg to decode), and adds the level against the birds; `tests/lake-sound.test.mjs` runs it on stand-in pieces.
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright/index.js node tools/dev/lake-check.mjs /tmp/campus-sounds after
+PLAYWRIGHT_MODULE=/path/to/playwright/index.js node tools/dev/lake-check.mjs /tmp/campus-sounds before 033c268
+```

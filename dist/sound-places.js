@@ -100,10 +100,19 @@ export function buildSoundPlaces(geo,{shoreAt=null,map=soundMap}={}){
     return (field[i]*(1-u)+field[i+1]*u)*(1-v)+(field[i+cols]*(1-u)+field[i+cols+1]*u)*v;
   }
   // Fills `out` with what is around a point: metres to the nearest shore, any water, Lake Waban
-  // and a main road; `woods` from 0 (open) to 1; and `loud`, the measured level or null.
+  // and a main road; `woods` from 0 (open) to 1; and `loud`, the measured level or null. Near
+  // water, `over` is 1 over it (on a dock, a bridge or swimming) and 0 on land, and `toShore` is
+  // the way to the nearest shore as [x, z], one metre long, where it can be told; otherwise null.
   function at(x,z,out={}){
     out.water=read(water,x,z);
     out.shore=out.water<70&&shoreAt?Math.min(shoreAt(x,z).distance,out.water+step):out.water;
+    out.over=out.water<70&&bodies.some(body=>inBox(body,x,z)&&!body.holes.some(hole=>inside(hole,x,z)))?1:0;
+    out.toShore=null;
+    if(shoreAt&&!out.over&&out.shore<40){
+      // The shore lies the way its distance falls fastest.
+      const gx=shoreAt(x-1,z).distance-shoreAt(x+1,z).distance,gz=shoreAt(x,z-1).distance-shoreAt(x,z+1).distance,length=Math.hypot(gx,gz);
+      if(length>.5)out.toShore=[gx/length,gz/length];
+    }
     out.lake=read(lake,x,z);
     out.road=read(road,x,z);
     out.woods=read(wooded,x,z);

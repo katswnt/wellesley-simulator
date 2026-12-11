@@ -47,7 +47,7 @@ Eight things are not ours to license, or are kept back:
 
 ## Recorded sounds
 
-The soundscape plays short pieces of these recordings, filtered, looped and levelled by `tools/build-sounds.mjs`. The list is written by that tool; the game links to the same list at [field-guide/sounds/](dist/field-guide/sounds/index.html).
+The soundscape plays short pieces of these recordings, filtered, looped and levelled by `tools/build-sounds.mjs`. The lake’s water is not looped: `dist/soundscape.js` lays random stretches of its pieces end to end, crossfaded, filtered again and played a little fast, and picks single laps out of them. The list is written by that tool; the game links to the same list at [field-guide/sounds/](dist/field-guide/sounds/index.html).
 
 <!-- recordings:start -->
 - American robin: [American robin song, Goulds, Newfoundland, 8 May 2010](https://commons.wikimedia.org/wiki/File:Turdus_migratorius_-_American_Robin_XC570791.mp3), by Doug Hynes, xeno-canto XC570791. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
