@@ -315,14 +315,15 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] Snow chosen in winter no longer carries into a summer chosen after it: snow is offered in winter, or from November to April when the season follows the date.
 - [ ] The paces are spread out: jog 6.5, run 10 and sprint 14 m/s on foot (bicycle 7 to 16), the view widens a little with speed (not under reduced motion), a sprint has its own lean, and movement is checked every 0.35 m so nothing is passed through. Hoop rolling counts Jog, or Walk with Shift, as a run.
 - [ ] Holding Shift for four seconds at a stroll, walk or jog says once a visit that 4 and 5 go faster still. A crew coming into sight on Lake Waban is named whenever one is out.
+- [ ] Snow: under Jewett the stair cut was lost in snow, because the snow shader made every covered material share one compiled program; each keeps its own now, and the walker stands on the stairs. Tower Court's drive is ploughed and the floor under the porte cochère stays dry, and about thirty other paved yards, aprons, decks and treads are ploughed too, with a test that new paving cannot forget it. Roofs do take snow; only faces steeper than about 60° stay dark.
 
 ### From the owner's walk, 11 December 2026
 
 To fix:
 - [x] Jog, run and sprint feel no faster than before. Run is the old Shift speed (7.2 m/s), sprint is only 1.32 times run and uses the same pose, the view never widens with speed, and Shift on Walk gives 5.5 m/s where it gave 7.2 this morning.
 - [ ] Gaps in the paths, still, in several places.
-- [ ] Under Jewett the explorer is buried in snow and then climbs the stairs.
-- [ ] The road in front of Tower Court, under the bridge, looks snowed over.
+- [x] Under Jewett the explorer is buried in snow and then climbs the stairs.
+- [x] The road in front of Tower Court, under the bridge, looks snowed over.
 - [x] Pendleton: the door marked Chemistry is the walled-up former door (College photograph, November 2021) and is now drawn as coursed ashlar under its carved arch, so it no longer reads as a doorway missing its leaf; the shrubs before it stay, as the 1998 plan's band. Every modelled door, Pendleton's three Quad doors among them, is now kept clear of planting. The middle portal's red lines down the jambs and the brick at its crown are gone. The raised green door stays up its steps, as the 2017 panorama shows; its treads now reach the wall.
 - [x] Pendleton East's labelled doorway stands at the Quad lawn's level on a graded landing, and the walker reaches it from the footway (`tests/pendleton-east-door.test.mjs`).
 - [ ] Green Hall's left side is missing its small projecting bay. Nothing in the repo places one (EXTERIOR-NOTES, 11 December): a photograph of it, or where it stands, is needed before it is drawn.
