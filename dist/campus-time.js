@@ -1,7 +1,7 @@
 // The sun and the moon over the Wellesley map origin, for the live clock. The
 // steps are the textbook ones: declination, equation of time, hour angle, then
 // altitude and azimuth. All angles below are in degrees unless a name says otherwise.
-import {seasonLook} from './season.js';
+import {seasonLook,seasonChoice as chosenSeason} from './season.js';
 const DEG=Math.PI/180;
 const sin=a=>Math.sin(a*DEG),cos=a=>Math.cos(a*DEG);
 const site={latitude:42.2932,longitude:-71.3055};
@@ -137,6 +137,17 @@ export function readObservation(data, now=Date.now()){
     ground:/freezing (?:rain|drizzle)/i.test(p.textDescription)?'freezing-rain':undefined,
     clouds,wind,visibility:p.visibility?.unitCode==='wmoUnit:m'&&Number.isFinite(p.visibility.value)?p.visibility.value:null};
 }
+// Snow lies only in a season that can have it: winter, when a season is chosen, and November
+// to April when the season follows the date. Snow chosen in winter does not carry into a summer
+// chosen after it (owner, 11 December 2026).
+const easternMonth=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'numeric'});
+export function snowFits(choice,date=new Date()){
+  const name=chosenSeason(choice);
+  if(name!=='today')return name==='winter';
+  const month=Number(easternMonth.format(date));
+  return month>=11||month<=4;
+}
+const snowy=kind=>weatherKinds[kind]?.snow>0;
 // The weather shown is the visitor's choice: clear, rain, snow, settled snow, or the latest observation near Wellesley.
 // The season is the visitor's choice too: today's, or one of the four by name.
 const fixedHour={day:15.5,dusk:18.75,night:22};
@@ -151,12 +162,24 @@ export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherCho
   if(initialWeather==='clear'||Object.hasOwn(weatherKinds,initialWeather))choice=initialWeather;
   weatherChoice.value=choice;
   let enabled=choice==='live';
+  // Snow and settled snow are offered only in a season that can have them; out of season the
+  // weather clears. With no season menu (a test) there is nothing to fit.
+  function fitWeather(date=new Date()){
+    if(!seasonChoice)return;
+    const fits=snowFits(seasonChoice.value,date);
+    for(const option of weatherChoice.options??[])if(snowy(option.value))option.disabled=!fits;
+    if(fits||!snowy(choice))return;
+    choice='clear';weatherChoice.value=choice;
+    try{localStorage.setItem('wellesley.weather',choice)}catch{}
+  }
+  fitWeather();
   // The season by name and how far the year has run, as setTime takes them.
   function season(date=new Date()){
     const look=seasonLook(seasonChoice?.value,date);
     return {season:look.season,yearProgress:look.progress};
   }
   function draw(date){
+    fitWeather(date);
     const local=campusTime(date),live=mode.value==='local',phase=live?local.phase:mode.value;
     clockLabel.textContent=live?local.label:({day:'3:30 PM',dusk:'6:45 PM',night:'10:00 PM'}[phase]||local.label);
     clockLabel.title=live?'Time in Wellesley, Massachusetts':'Simulated time';
