@@ -197,7 +197,7 @@ test('a sample exactly on the upper landing’s north line reads the landing, no
 
 test('the passage south of the Davis yard is paved wall to wall, with Jewett’s planter standing on it',async()=>{
   const {parkingAt}=await import('../dist/parking.js');
-  const {jewettPassagePlanter}=await import('../dist/yard-walls.js');
+  const {jewettPassagePlanter}=await import('../dist/jewett-planter-site.js');
   const {davisAccessPaving}=await import('../dist/davis-access-walk.js');
   // Across the passage at three stations: the museum's raised walk, then paving to the planter.
   for(const z of [-58,-53,-48]){

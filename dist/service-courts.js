@@ -1,5 +1,6 @@
 import {contains} from './campus-passages.js';
 import {stoneDavisEntryPoint} from './stone-davis-site.js';
+import {jewettPassagePlanter,planterFaceAtZ} from './jewett-planter-site.js';
 
 // Exterior paving traced approximately from the 2025 orthophoto and ground views.
 // Keep the shared French House drive and the two separate plant approaches local.
@@ -46,12 +47,14 @@ export const shaferEastCourt=[[-135.6,-230.9],[-127.0,-230.7],[-121.0,-230.5],[-
 // behind a retaining wall. The notch at the wall is the museum's raised service
 // landing (davis-service-landing-site.js), which keeps its own paving. On the
 // east the lot stops at the face of Jewett's loading dock and goes round the
-// foot of its steps (dist/yard-walls.js).
+// foot of its steps (dist/yard-walls.js), then runs along the face of the planter's
+// kerb (dist/jewett-planter-site.js) from the dock to the seam under the link.
+const passageSeam=planterFaceAtZ(-61.5),[,planterNorthFace,planterSouthFace]=jewettPassagePlanter.poly;
 export const davisNorthYard=[[-155.9,-76.3],[-157.6,-81.0],[-160.8,-85.8],[-135.0,-77.9],[-133.0,-81.2],
   [-130.6,-83.0],[-129.4,-85.5],[-128.8,-88.8],[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],
-  [-114.6,-83.0],[-112.57,-80.86],[-112.09,-80.71],[-112.60,-79.19],[-111.27,-78.74],[-115.15,-67.07],[-116.4,-61.5],
+  [-114.6,-83.0],[-112.57,-80.86],[-112.09,-80.71],[-112.60,-79.19],[-111.27,-78.74],[-115.15,-67.07],planterNorthFace,
   // The passage south (davisJewettPassage) meets the yard here and shares these corners.
-  [-116.84,-61.5],[-120.08,-61.5],[-121.5,-61.5],[-120.6,-65.3],
+  passageSeam,[-120.08,-61.5],[-121.5,-61.5],[-120.6,-65.3],
   [-124.78,-66.61],[-124.63,-67.60],[-128.57,-68.84],[-128.85,-67.87]];
 // The car park along the Keohane Sports Center's west gable: the July 2017
 // panorama (42.295482,-71.3128076, heading 82) shows asphalt with marked bays
@@ -91,9 +94,10 @@ export const stoneDavisForecourtLot=[[195.4,192.0],[195.2,200.6],[195.0,203.0],[
 // gallery link: the July 2017 panorama from the Davis plaza (42.2936017,-71.3070099,
 // heading 15) shows it paved in pale exposed-aggregate concrete from the plaza to the link,
 // where the yard's asphalt begins, between the museum's raised walk
-// (dist/davis-access-walk.js) and a raised planter along Jewett's wall (dist/yard-walls.js).
+// (dist/davis-access-walk.js) and a raised planter along Jewett's wall
+// (dist/jewett-planter-site.js, drawn in dist/yard-walls.js).
 // The yard panorama (42.2930,-71.3068 area, heading 150) shows the same seam under the link.
-export const davisJewettPassage=[[-120.08,-61.5],[-116.84,-61.5],[-122.48,-44.72],[-124.53,-47.2]];
+export const davisJewettPassage=[[-120.08,-61.5],passageSeam,planterSouthFace,[-124.53,-47.2]];
 export const passageConcrete='#b3afa4',passageConcreteEdge='#a29e94';
 // The forecourt, its beds and its walls together: the footway OpenStreetMap draws across
 // them to the flight stops at their edge, as the drive's service lines do at the Davis yard.
