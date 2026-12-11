@@ -86,6 +86,7 @@ import {moonSunDirection} from './night-sky.js';
 import {skyBrightnessAt,starShare} from './night-sky.js';
 import {addWildlife} from './wildlife.js';
 import {addCommuterTrain} from './commuter-train.js';
+import {addLakeRowing} from './lake-rowing.js';
 import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
 import {plantYardBlocks} from './physical-plant-site.js';
@@ -286,6 +287,7 @@ export function createWorld(container, context) {
   addSportGrounds(scene,hAt);
   const wildlife=addWildlife(scene,{geo,ground:hAt,water:terrain.waterSample,blocked:rooted,paths:grounds.paths});
   const commuterTrain=addCommuterTrain(scene,{ground:hAt,deck:terrain.bridgeHeight,bounds:geo.bounds});
+  const lakeRowing=addLakeRowing(scene,{surface:terrain.waterHeights.get(geo.water.find(body=>body.name==='Lake Waban'))});
   function canWalk(x,z){return canTraverse(x,z)&&!waterSample(x,z);}
   function findSpawn(x,z) {
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<3);
@@ -394,6 +396,7 @@ export function createWorld(container, context) {
     settleMotion();
     wildlife.setTime(time,conditions);
     commuterTrain.setTime(time,conditions);
+    lakeRowing.setTime(time,conditions);
   }
   function resize(){
     const w=container.clientWidth||innerWidth,h=container.clientHeight||innerHeight;
@@ -453,6 +456,7 @@ export function createWorld(container, context) {
     sky.uniforms.starCut.value+=(stars(camera.position.x,camera.position.z)-sky.uniforms.starCut.value)*(1-Math.exp(-Math.max(0,dt)*1.5));
     wildlife.update(dt,t||0,camera,walker,nearLeaves<200?'low':quality);
     commuterTrain.update(dt,t||0);
+    lakeRowing.update();
   }
   const cullBatches=createCampusBatchCulling(scene);
   const precipitation=createWeather(scene);

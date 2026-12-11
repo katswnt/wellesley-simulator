@@ -12,6 +12,7 @@ import {createCampusBatchCulling} from '../dist/campus-batch-culling.js';
 import { Grid, contains, edgeDistance, extent } from '../dist/landscape-kit.js';
 import {addWildlife} from '../dist/wildlife.js';
 import {addCommuterTrain} from '../dist/commuter-train.js';
+import {addLakeRowing} from '../dist/lake-rowing.js';
 
 // Texture paint commands leave mesh topology unchanged.
 const paint = new Proxy({}, {get: () => () => paint});
@@ -43,6 +44,11 @@ const wildDone=performance.now(),beforeRailway=new Set(scene.children);
 const railway=addCommuterTrain(scene,{ground:terrain.groundHeight,deck:terrain.bridgeHeight,bounds:geo.bounds,clock:()=>Date.parse('2026-12-09T06:50:40-05:00'),reducedMotion:false});
 railway.update(0,0);
 const rail=new Set(scene.children.filter(o=>!beforeRailway.has(o)));
+// The barges on Lake Waban at the most they ever draw: all three out on a fall afternoon.
+const beforeRowing=new Set(scene.children);
+const rowing=addLakeRowing(scene,{surface:terrain.waterHeights.get(geo.water.find(b=>b.name==='Lake Waban')),clock:()=>Date.parse('2026-10-14T15:45:00-04:00'),reducedMotion:false});
+rowing.setTime('day',{hour:15.75,yearProgress:286/365});rowing.update();
+const rowed=new Set(scene.children.filter(o=>!beforeRowing.has(o)));
 const finished = performance.now();
 console.log('Construction (CPU, ms)', {
   terrain: Math.round(landed-started), buildings: Math.round(built-landed),
@@ -73,7 +79,7 @@ for (const l of geo.landmarks.filter(p=>['galen-stone-tower','lake-waban','davis
   camera.updateMatrixWorld(true);cullBatches(camera);
   frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   wildlife.update(0,0,camera,{x,z},'high');
-  let calls=0,triangles=0,wildCalls=0,wildTriangles=0,railCalls=0,railTriangles=0;
+  let calls=0,triangles=0,wildCalls=0,wildTriangles=0,railCalls=0,railTriangles=0,rowCalls=0,rowTriangles=0;
   scene.traverseVisible(mesh=>{
     if (!mesh.isMesh || (mesh.frustumCulled && !frustum.intersectsObject(mesh))) return;
     calls++;
@@ -82,8 +88,9 @@ for (const l of geo.landmarks.filter(p=>['galen-stone-tower','lake-waban','davis
     triangles+=drawn;
     if(wild.has(mesh)){wildCalls++;wildTriangles+=drawn;}
     if(rail.has(mesh)){railCalls++;railTriangles+=drawn;}
+    if(rowed.has(mesh)){rowCalls++;rowTriangles+=drawn;}
   });
-  stats.push({view:l.id,calls,triangles,wildlifeCalls:wildCalls,wildlifeTriangles:wildTriangles,railwayCalls:railCalls,railwayTriangles:railTriangles});
+  stats.push({view:l.id,calls,triangles,wildlifeCalls:wildCalls,wildlifeTriangles:wildTriangles,railwayCalls:railCalls,railwayTriangles:railTriangles,rowingCalls:rowCalls,rowingTriangles:rowTriangles});
 }
 console.table(stats);
 if(process.argv.includes('--route')){

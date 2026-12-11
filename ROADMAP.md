@@ -196,7 +196,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 - [ ] Hoop rolling victory celebration. The current lake toss looks like a black tube. Show the winning explorer in their chosen outfit being tossed into Lake Waban, then have them surface and swim.
 
-- [ ] Crew shells rowing on Lake Waban.
+- [x] Crew shells rowing on Lake Waban. Three colourful barges, as Class Crew and Dorm Crew row today, go out from Butler's docks on fall weekday afternoons, round their own loops and home again, oars in time and a light wake behind. None at night, in other seasons or on the ice; still on the water for reduced motion. The varsity eights and fours are built but kept off the lake, since the team trains on the Charles ([DATA-SOURCES.md](DATA-SOURCES.md#rowing-on-lake-waban)).
 - [ ] Rowing as something the visitor does: a crew rowing mechanic.
 
 ### The explorer and getting around
