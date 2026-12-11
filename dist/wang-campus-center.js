@@ -446,11 +446,11 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     const apron=wangNorthApronRows.map(row=>row.map(([x,z])=>[x,wangNorthApronHeight(x,z,ground),z]));
     for(let i=1;i<apron.length;i++){
       const prev=apron[i-1],next=apron[i];
-      for(let j=1;j<next.length;j++)trim.quad(prev[j-1],next[j-1],next[j],prev[j],'#979087');
+      for(let j=1;j<next.length;j++)trim.part('pavement').quad(prev[j-1],next[j-1],next[j],prev[j],'#979087');
     }
     for(let i=1;i<wangNorthDeck.length;i++){
       const [a,b]=wangNorthDeck[i-1],[c,d]=wangNorthDeck[i];
-      trim.quad(a,c,d,b,'#979087');
+      trim.part('pavement').quad(a,c,d,b,'#979087');
       for(const [p,q] of [[a,c],[d,b]])trim.quad(lift(p,-.30),lift(q,-.30),q,p,bronze);
       if(i===wangNorthDeck.length-1)trim.quad(lift(a,-.30),lift(b,-.30),lift(d,-.30),lift(c,-.30),soffit);
       const l=Math.hypot(c[0]-a[0],c[2]-a[2]);
@@ -576,7 +576,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
   let parapetDistance=0;
   for(let i=1;i<deck.length;i++){
     const [a,b]=deck[i-1],[c,d]=deck[i];
-    trim.quad(a,c,d,b,'#b0aaa2');
+    trim.part('pavement').quad(a,c,d,b,'#b0aaa2');
     for(const [k,[u,end]] of [[a,c],[b,d]].entries()){
       const up=raised;
       trim.quad(up(u,-.23),up(end,-.23),end,u,oxide);

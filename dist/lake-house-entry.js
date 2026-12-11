@@ -10,7 +10,7 @@ export function addLakeHouseEastEntry(trim,ground){
   const strip=(s,a,b,lo,hi,tint)=>trim.quad(p(s,lo,a),p(s,lo,b),p(s,hi,b),p(s,hi,a),tint);
   for(let i=1;i<rows.length;i++){
     const a=rows[i-1],b=rows[i],color=i===1?'#b3b0a0':'#a8a59a';
-    for(let j=1;j<a.length;j++)trim.quad(a[j-1],b[j-1],b[j],a[j],color);
+    for(let j=1;j<a.length;j++)trim.part('pavement').quad(a[j-1],b[j-1],b[j],a[j],color);
   }
 
   const timber='#625448',shadow='#50473f',frame='#ddd8c3',leaf='#d1cfb7';

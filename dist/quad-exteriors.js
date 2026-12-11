@@ -681,7 +681,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       const l0=front>0&&i===0?start:edge,r0=front<0&&i===n-1?end:edge+span;
       for(let j=1;j<depths.length;j++){
         const d0=depths[j-1],d1=depths[j];
-        trim.quad(floorPoint(l0,d0),floorPoint(r0,d0),floorPoint(r0,d1),floorPoint(l0,d1),'#a5786a');
+        trim.part('sheltered').quad(floorPoint(l0,d0),floorPoint(r0,d0),floorPoint(r0,d1),floorPoint(l0,d1),'#a5786a');
       }
       // The end bays carry the floor and upper wall on into the wing's corner.
       const wl=front>0?l0:Math.max(edge,-179.3),wr=front>0?Math.min(edge+span,-188.02):r0;
@@ -745,7 +745,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       // Three shallow treads lead north into the recessed, south-facing leaf.
       for(let i=0;i<3;i++){
         const near=-2.65-i*.56,far=near-.56,y=baseY+(i+1)*.16;
-        trim.quad(f.at(left,y,near),f.at(right,y,near),f.at(right,y,far),f.at(left,y,far),'#aa9f8c');
+        trim.part('pavement').quad(f.at(left,y,near),f.at(right,y,near),f.at(right,y,far),f.at(left,y,far),'#aa9f8c');
         trim.quad(f.at(left,y-.16,near),f.at(right,y-.16,near),f.at(right,y,near),f.at(left,y,near),'#817b6f');
       }
       trim.quad(f.at(left,threshold,-4.33),f.at(right,threshold,-4.33),f.at(right,threshold,-5.24),f.at(left,threshold,-5.24),'#a79f8d');
@@ -859,7 +859,7 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
       };
       for(let d=arcadeRear-.12;d> -20.25;d-=1){
         const end=Math.max(d-1,-20.25),l=passageCenter-1.5,r=passageCenter+1.5;
-        trim.quad(apronPoint(l,d),apronPoint(r,d),apronPoint(r,end),apronPoint(l,end),'#99958a');
+        trim.part('pavement').quad(apronPoint(l,d),apronPoint(r,d),apronPoint(r,end),apronPoint(l,end),'#99958a');
       }
     }
     f.rect(trim,start,end,ceiling-.04,ceiling+.14,sand,.06);

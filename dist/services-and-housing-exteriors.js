@@ -186,7 +186,7 @@ function services(building,ground,{trim,roofs}) {
     if(i===0 || i===1 || i===2 || i===5) {
       for(let t=0;t<l;t+=5) {
         const r=Math.min(l,t+5),points=[[t,0],[r,0],[r,4.0],[t,4.0]].map(([s,n])=>w.point(s,w.sill(s,n)+.055,n));
-        trim.quad(...points,'#a8a399');
+        trim.part('pavement').quad(...points,'#a8a399');
       }
     }
   }

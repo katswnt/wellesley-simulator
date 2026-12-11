@@ -81,7 +81,7 @@ export function addAlumnaeNorthPortico(f,ground,trim,bricks,brick,scene){
   }
   panel(start,end,y-.13,board,back);
   for(const t of [start,end])quad([[t,y,back],[t,y,.035],[t,board,.035],[t,board,back]],brick);
-  quad([[start,y,back],[end,y,back],[end,y,.42],[start,y,.42]],'#b5b3a6');
+  quad([[start,y,back],[end,y,back],[end,y,.42],[start,y,.42]],'#b5b3a6',trim.part('sheltered'));
   quad([[start,board-.14,back],[end,board-.14,back],[end,board-.14,.01],[start,board-.14,.01]],'#d1cabc');
   // Verge between the north wall and the existing service drive. The
   // outside edge follows the drive through its shallow bend at station 18 m.

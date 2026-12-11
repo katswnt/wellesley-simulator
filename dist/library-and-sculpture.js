@@ -314,28 +314,30 @@ function entrance(trim,raw,textBatch){
   if(textBatch)textBatch.quad(front(-1.26,mainCornice+1.61,.273),front(1.26,mainCornice+1.61,.273),front(1.26,mainCornice+2.72,.273),front(-1.26,mainCornice+2.72,.273),'#ffffff',[[.01,atlasV(.772)],[.99,atlasV(.772)],[.99,atlasV(.995)],[.01,atlasV(.995)]]);
   // The landing, broad shallow flight and side ramp are genuine traversable
   // surfaces, sharing these limits/elevations with clappApproachHeight.
-  block(-7.2,7.2,y-1.8,y,0,landing,'#c6c0b3');
+  // They are cleared after snow with the walks they join.
+  const paved=builders(trim.part('pavement'),front);
+  paved.block(-7.2,7.2,y-1.8,y,0,landing,'#c6c0b3');
   panel(-7.2,7.2,y-stepRise,y-.025,landing+.001,'#959288');
   for(let i=0;i<steps;i++){
     const t=y-(i+1)*stepRise,v=landing+i*stepRun;
-    block(-7.2,7.2,t-.75,t,v,v+stepRun,'#cdc8bb');
+    paved.block(-7.2,7.2,t-.75,t,v,v+stepRun,'#cdc8bb');
     panel(-7.2,7.2,t-stepRise,t-.025,v+stepRun+.001,'#959288');
-    block(-7.20,7.20,t-.032,t+.005,v+stepRun-.055,v+stepRun+.008,'#e2dccd');
+    paved.block(-7.20,7.20,t-.032,t+.005,v+stepRun-.055,v+stepRun+.008,'#e2dccd');
   }
   // A paved apron widens out to the curved entrance walk seen on the
   // 2025 orthophotograph. Follow the hillside, including at the step toe.
-  forEachClappApronFace(raw,y,quad);
+  forEachClappApronFace(raw,y,paved.quad);
   for(const delta of [0,1.95]){
     for(let i=0;i<18;i++){
       const u=-7.2+i*.80,next=u+.80;
       const groove=(x,offset)=>{const v=toe+.82+.43*Math.cos(x/7.2*Math.PI)+delta+offset;
         return [x,apronHeight(raw,x,v,y)+.012,v];};
-      quad(groove(u,0),groove(next,0),groove(next,.018),groove(u,.018),'#88867f');
+      paved.quad(groove(u,0),groove(next,0),groove(next,.018),groove(u,.018),'#88867f');
     }
   }
   const {low,bend}=rampLevels(raw,y);
   function rampStrip(l,r,near,far,yl,yr,yfar,corner){
-    quad([l,yl,near],[r,yr,near],[r,yfar,far],[l,corner,far],'#c7c2b6');
+    paved.quad([l,yl,near],[r,yr,near],[r,yfar,far],[l,corner,far],'#c7c2b6');
     for(const [u,v,h,x,z,t] of [[l,near,yl,r,near,yr],[l,far,corner,r,far,yfar],[l,near,yl,l,far,corner],[r,near,yr,r,far,yfar]]){
       quad([u,grade(raw,u,v)-.04,v],[x,grade(raw,x,z)-.04,z],[x,t,z],[u,h,v],'#a6aa97');
     }

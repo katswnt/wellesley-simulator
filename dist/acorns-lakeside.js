@@ -11,7 +11,7 @@ export function addAcornsLakeside(f,ground,trim,roofs){
     trim.quad(at(s0,d1,lo),at(s1,d1,lo),at(s1,d1,hi),at(s0,d1,hi),tone);
   };
   // The paved platform carries over the falling lawn, with a visible stone edge.
-  quad(.02,site.length-.02,.03,site.front,floor,'#a9a89e');
+  trim.part('pavement').quad(at(.02,.03,floor),at(site.length-.02,.03,floor),at(site.length-.02,site.front,floor),at(.02,site.front,floor),'#a9a89e');
   // The slab had only an edge beam under it: where the lawn falls away it showed up to 1.6 m of open air.
   // The stone edge now runs down to the ground along the front and both ends. The real base is not
   // photographed. One quad to each run, its foot level under the lowest ground along it, and the beam's

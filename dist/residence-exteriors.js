@@ -61,11 +61,12 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     f.rect(trim,t-width*.31,t+width*.31,y+1.04,y+1.90,.15,'#5c7571');
     f.rect(trim,t+width*.30,t+width*.34,y+.85,y+1.01,.158,'#b8aa83');
   }
-  function box(f,t,depth,w,d,lo,hi,tone){
+  // top: the batch its top goes into, when that is walked on (weather.js).
+  function box(f,t,depth,w,d,lo,hi,tone,top=trim){
     const l=t-w/2,r=t+w/2,a=depth-d/2,b=depth+d/2;
     f.rect(trim,l,r,lo,hi,b,tone);f.rect(trim,l,r,lo,hi,a,tone);
     for(const u of [l,r])trim.quad(f.pt(u,lo,a),f.pt(u,lo,b),f.pt(u,hi,b),f.pt(u,hi,a),tone);
-    trim.quad(f.pt(l,hi,a),f.pt(l,hi,b),f.pt(r,hi,b),f.pt(r,hi,a),tone);
+    top.quad(f.pt(l,hi,a),f.pt(l,hi,b),f.pt(r,hi,b),f.pt(r,hi,a),tone);
   }
   // Height of the surveyed roof mesh at a point (null outside it).
   function roofSampler(survey){
@@ -234,7 +235,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     const point=(s,y,d)=>f.pt(t+s,y,d);
     for(const band of insteadTreadBands){
       const top=base+band.rises*rise;
-      box(f,t,(band.start+band.end)*.5,half*2,band.end-band.start,base-.16,top,step);
+      box(f,t,(band.start+band.end)*.5,half*2,band.end-band.start,base-.16,top,step,trim.part('pavement'));
       f.rect(trim,t-half,t+half,top-.038,top,band.end+.003,pale);
     }
     const rows=insteadWalkDepths.map(d=>{
@@ -245,7 +246,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       });
     });
     for(let j=1;j<rows.length;j++)for(let i=1;i<rows[j].length;i++)
-      trim.quad(rows[j-1][i-1],rows[j][i-1],rows[j][i],rows[j-1][i],'#4e4b45');
+      trim.part('pavement').quad(rows[j-1][i-1],rows[j][i-1],rows[j][i],rows[j-1][i],'#4e4b45');
 
     door(f,t,threshold,1.05,'#303831',pale);
     const roofBack=threshold+2.71,roofFront=threshold+2.53,overhang=1.17,lip=1.14;
@@ -485,7 +486,7 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       const skirt=Math.min(floor-.04,...[[from-.08,.3],[from-.08,depth-.1],[to+.08,.3],[to+.08,depth-.1],
         ...[0,.25,.5,.75,1].map(q=>[from+q*w,depth+.08])].filter(([u])=>Math.abs(u-t)>stairWidth/2+.1)
         .map(([u,d])=>{const p=f.pt(u,0,d);return hAt(p[0],p[2])-.06;}));
-      box(f,m,depth/2,w,depth,skirt,floor+rise,'#bcbdb4');
+      box(f,m,depth/2,w,depth,skirt,floor+rise,'#bcbdb4',trim.part('sheltered'));
       box(f,m,depth/2,w,depth,floor+2.64,floor+2.88,'#e6e3d5');
       box(f,t,depth+.22,stairWidth,.44,floor-.04,floor+rise*.5,'#b5b5a9');
       box(f,t,depth+.66,stairWidth,.44,floor-.04,floor+.035,'#b2b2a6');

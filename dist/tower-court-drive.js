@@ -18,17 +18,18 @@ export function addTowerCourtDrive({ashlar,trim,roofs,face,ground,hAt,box,quad})
     const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz);
     return [[x+dz/len*2.27,z-dx/len*2.27],[x-dz/len*2.27,z+dx/len*2.27]];
   });
-  const surf=(x,z)=>[x,hAt(x,z)+.172,z];
+  // It is ploughed with the campus roads; the floor under the shelter stays dry.
+  const surf=(x,z)=>[x,hAt(x,z)+.172,z],drivePaving=trim.part('pavement'),shelterFloor=trim.part('sheltered');
   for(let i=1;i<drive.length;i++){
     const last=sections[i-1],next=sections[i],steps=Math.ceil(Math.hypot(drive[i][0]-drive[i-1][0],drive[i][1]-drive[i-1][1])/1.1);
     const station=(side,t)=>surf(last[side][0]+(next[side][0]-last[side][0])*t,last[side][1]+(next[side][1]-last[side][1])*t);
-    for(let j=0;j<steps;j++)trim.quad(station(0,j/steps),station(1,j/steps),station(1,(j+1)/steps),station(0,(j+1)/steps),'#747573');
+    for(let j=0;j<steps;j++)drivePaving.quad(station(0,j/steps),station(1,j/steps),station(1,(j+1)/steps),station(0,(j+1)/steps),'#747573');
   }
   // The pavement widens inside the shelter beneath the ceiling.
   const floorPoint=(u,v)=>[u,ground(u,v)+.188,v];
   for(let i=0;i<4;i++)for(let j=0;j<5;j++){
     const u=west+.12+i*1.424,v=north+.75+j*1.38;
-    quad(trim,[floorPoint(u,v),floorPoint(u,v+1.38),floorPoint(u+1.424,v+1.38),floorPoint(u+1.424,v)],'#737472');
+    quad(shelterFloor,[floorPoint(u,v),floorPoint(u,v+1.38),floorPoint(u+1.424,v+1.38),floorPoint(u+1.424,v)],'#737472');
   }
   function portal(f,left,right,center,half,spring,rise,upperWindows){
     const sill=base-.66;

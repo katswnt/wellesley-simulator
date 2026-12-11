@@ -494,7 +494,9 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
     }
   }
   const mesh=glass.mesh(scene,atlas());mesh.material.alphaTest=.30;mesh.name='Davis Museum · courtyard glass and incised inscription';
-  aggregate.mesh(scene,aggregateMap).name='Davis Museum · aggregate plaza';
+  // The forecourt is a walk, ploughed after snow (weather.js).
+  const plaza=aggregate.mesh(scene,aggregateMap);
+  plaza.name='Davis Museum · aggregate plaza';plaza.material.userData.weatherSurface='pavement';
   plinth.mesh(scene).name='Davis Museum · fixed glass plinth';
   return true;
 }

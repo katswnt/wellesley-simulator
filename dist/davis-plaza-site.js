@@ -40,6 +40,8 @@ export const davisPlantingIsland=Array.from({length:20},(_,i)=>{
 export function davisPlazaPaving(x,z){
   return x>-151&&x< -122&&z> -55&&z< -22&&contains(pavingOutline,x,z)&&!contains(davisPlantingIsland,x,z);
 }
+// A visitor walks on the forecourt as drawn (davis-museum.js), not on the ground under it.
+export const davisPlazaHeight=(x,z,ground)=>davisPlazaPaving(x,z)?ground(x,z)+davisPavingLift:null;
 
 // Small deciduous crowns in the photographed planting island. Nearby
 // laser-detected trees stay in place outside the island.
