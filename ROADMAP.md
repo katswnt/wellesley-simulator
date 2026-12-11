@@ -169,7 +169,7 @@ In order:
 
 - [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with rain made of separate drops. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
-- [ ] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck.
+- [x] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck. The console opens from the Menu or from a button at the foot of Galen Stone Tower. Its 32 batons follow the real bells, G below middle C up to E with the two missing bass semitones, and each can be rung by mouse, touch or the key printed on it. Five public-domain tunes, Wellesley’s first: “America the Beautiful” and Queen’s Change, which ends every Guild concert. The hour is struck on the bourdon at the real Wellesley hour, from 8 AM to 9 PM; the real tower strikes no hours, so this is the simulator’s own addition (`DATA-SOURCES.md`, The carillon). Not yet: the alma mater, for want of a score, and the melodies have not been checked by ear.
 
 ## Phase 2: Interiors, high fidelity
 
