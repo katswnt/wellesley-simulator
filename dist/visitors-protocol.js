@@ -68,20 +68,48 @@ export function spend(bucket,now,{burst,perSecond}=rateLimit){
   if(tokens<1){bucket.k=tokens;return false;}
   bucket.k=tokens-1;return true;
 }
-// Version 2 added the wave, the name and the count notice for pages on the title screen. The room
-// says which version it speaks in its greeting; a page sends a wave or a name only to a room that
-// says 2 or more, since an older room cuts off anything but fourteen numbers.
-export const protocolVersion=2;
+// Version 2 added the wave, the name and the count notice for pages on the title screen; version 3
+// the carillon's bells. The room says which version it speaks in its greeting; a page sends a wave
+// or a name only to a room that says 2 or more, and bells only to one that says 3, since an older
+// room cuts off anything it does not know.
+export const protocolVersion=3;
+// The version a page asks for in its address (…/room?v=3), as the room reads it: silence is 1.
+export const versionAsked=value=>Math.min(protocolVersion,Math.max(1,Math.floor(Number(value))||1));
 // The room relays one wave every two seconds from each visitor, takes one name change every ten
 // seconds, and tells everyone the head count at most once a second.
 export const waveGap=2000,nameGap=10000,countGap=1000;
 // A name is at most sixteen characters once tidied; this bound only stops a long message early.
 const nameBytes=64;
 export const encodeWave=()=>'{"t":"w"}';
+// ── The carillon (version 3) ──
+// Bells struck at the console travel as a phrase: the strikes of up to `phraseMs`, each as
+// [bell, milliseconds from the phrase's first], so the room is asked at most about twice a second
+// however fast the batons are played, and the rhythm arrives intact. Bell 0 is the bourdon.
+export const bellCount=32,phraseMs=400,phraseStrikes=16;
+// A tune from the console's list starts with its id and stops with an empty one. Listeners play it
+// from their own copy of the list, so a tune costs two messages, not one per note.
+const tuneId=/^[a-z0-9-]{0,32}$/;
+// Bells and tunes have their own allowance, apart from walking: a phrase every 0.4 s is 2.5 a second.
+export const bellLimit={burst:6,perSecond:4};
+export const encodeBells=strikes=>JSON.stringify({t:'b',n:strikes});
+export const encodeTune=id=>JSON.stringify({t:'tn',v:id||''});
+// Strikes in order, each a whole bell and a whole number of milliseconds inside the phrase, or null.
+export function checkBells(value){
+  if(!Array.isArray(value)||value.length<1||value.length>phraseStrikes)return null;
+  let last=0;
+  for(const strike of value){
+    if(!Array.isArray(strike)||strike.length!==2)return null;
+    const [bell,ms]=strike;
+    if(!Number.isInteger(bell)||bell<0||bell>=bellCount||!Number.isInteger(ms)||ms<last||ms>phraseMs)return null;
+    last=ms;
+  }
+  return value.map(([bell,ms])=>[bell,ms]);
+}
+export const checkTune=value=>typeof value==='string'&&tuneId.test(value)?value:null;
 export const encodeName=name=>JSON.stringify({t:'nm',v:name||''});
 // What a page sent: {t:'s',s} for a state, cleaned; {t:'w'} for a wave; {t:'nm',v} for a name, where v
-// is the text as sent, for the room to pass through cleanName(). Null means the message itself
-// breaks the format and its sender should be cut off.
+// is the text as sent, for the room to pass through cleanName(); {t:'b',n} for bells and {t:'tn',v}
+// for a tune, cleaned. Null means the message itself breaks the format and its sender should be cut off.
 export function readMessage(text){
   if(typeof text!=='string'||text.length>maxMessageBytes)return null;
   let value;
@@ -91,6 +119,8 @@ export function readMessage(text){
   const keys=Object.keys(value).sort().join();
   if(value.t==='w'&&keys==='t')return {t:'w'};
   if(value.t==='nm'&&keys==='t,v'&&typeof value.v==='string'&&value.v.length<=nameBytes)return {t:'nm',v:value.v};
+  if(value.t==='b'&&keys==='n,t'){const n=checkBells(value.n);return n&&{t:'b',n};}
+  if(value.t==='tn'&&keys==='t,v'){const v=checkTune(value.v);return v===null?null:{t:'tn',v};}
   return null;
 }
 export const utcDay=now=>Math.floor(now/86400000);

@@ -240,7 +240,8 @@ test('the walking map preserves movement and bicycle controls configured in 3D',
   hold('KeyK',5);assert.ok(Math.abs(game.state.z-start.z)<.01);
   hold('KeyL',5);assert.ok(game.state.x<start.x-.1);
   hold('KeyJ',5);assert.ok(Math.abs(game.state.x-start.x)<.01);
-  key('keydown','KeyU');hold('ArrowUp',5);key('keyup','KeyU');assert.ok(game.state.z-start.z>walk*1.6);
+  // The run key, rebound to U, goes one pace faster: a walk becomes a jog.
+  key('keydown','KeyU');hold('ArrowUp',5);key('keyup','KeyU');assert.ok(game.state.z-start.z>walk*1.35);
   hold('Digit3',5);const yaw=game.state.yaw;assert.ok(yaw>0);
   hold('Digit4',5);assert.ok(Math.abs(game.state.yaw)<.01);
   hold('Digit2',1);assert.equal(game.state.riding,true);

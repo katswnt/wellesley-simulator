@@ -217,7 +217,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### The carillon
 
-- [ ] Playable by anybody. The playing console under Campus systems is the first step.
+- [ ] Playable by anybody. The playing console under Campus systems is the first step; in the preview, other visitors hear it played.
 
 ### From visitors
 
@@ -292,10 +292,19 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] New audits, each with a test: drawn floors (`tools/audit-drawn-floors.mjs`), raised edges (`tools/audit-raised-edges.mjs`), place names (`tools/audit-place-names.mjs`) and path joins (`tools/check-path-joins.mjs`).
 - [ ] The moon's phase follows the date in every light setting; seasonal flowers; Menu and phone layout fixes.
 
-### In the preview (pull request 83)
+### Released 11 December 2026 (pull request 83)
 
-- [ ] Real recordings for the birds, frogs, insects, water, rain and distant traffic, cut, filtered and levelled by `tools/build-sounds.mjs`, with a sound credits page linked from the Menu (`dist/sound-recordings.js`, `dist/field-guide/sounds/`). The owner chose them on 11 December 2026. Not yet heard in the game by the owner.
-- [ ] A “WZLY radio” switch in the Menu plays the College's student station live from its public stream (`dist/wzly-radio.js`). The owner asked for a Menu switch only on 11 December 2026. Not yet heard by the owner.
+- [x] Real recordings for the birds, frogs, insects, water, rain and distant traffic, cut, filtered and levelled by `tools/build-sounds.mjs`, with a sound credits page linked from the Menu (`dist/sound-recordings.js`, `dist/field-guide/sounds/`). The owner chose them on 11 December 2026. Not yet heard in the game by the owner.
+- [x] A “WZLY radio” switch in the Menu plays the College's student station live from its public stream (`dist/wzly-radio.js`). The owner asked for a Menu switch only on 11 December 2026. Not yet heard by the owner.
+
+### In the preview
+
+- [ ] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare was redeployed with it on 11 December 2026 (version 917f07f2), and still serves the live site's older pages.
+- [ ] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
+- [ ] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
+- [ ] The birds are about 4 dB quieter.
+- [ ] Where two paths overlap, one surface is cut out from under the other (`joinPaving()`, now at every junction, not only the Clapp forecourt and Schneider), so ribbons no longer cut through each other in jagged wedges, as they did on the walk overlooking Green Hall (`tests/path-overlaps.test.mjs`).
+- [ ] WZLY's stream is tagged `referer=wellesley-simulator`, so the station's listener statistics can tell the simulator's listeners apart. Every connection already counts as a listener.
 
 ## Known open faults
 
@@ -304,7 +313,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
 - [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
-- [ ] Where two path surfaces overlap, which one is drawn on top can flip, near (−35, 29) and (556, −293).
+- [ ] Where two path surfaces overlap, which one is drawn on top can flip near (556, −293), and where the green drive's apron meets a road (it sits 1.3 cm above it). Fixed near (−35, 29) in the preview.
 - [ ] Clouds still drift under reduced motion.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.

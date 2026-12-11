@@ -7,7 +7,9 @@
 // when the page is shown.
 import {gainFor} from './sound-engine.js';
 
-export const wzlyStream='https://streams.radiomast.io/227fcab5-1465-4698-bf3b-139f9673df7d';
+// Every connection to the stream counts as one of the station's listeners. The referer tag is
+// Radio Mast's own way to let the station see, in its listener statistics, who came from here.
+export const wzlyStream='https://streams.radiomast.io/227fcab5-1465-4698-bf3b-139f9673df7d?referer=wellesley-simulator';
 // How long to wait for the broadcast before saying it is not coming through.
 export const tuningSeconds=15;
 

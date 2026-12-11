@@ -398,7 +398,7 @@ for(const input of ['keyboard','touch']){
   });
 }
 
-test('number keys choose a pace in 3D and on the map; Shift still runs; the bicycle follows the pace',()=>{
+test('number keys choose a pace in 3D and on the map; Shift goes one pace faster; the bicycle follows the pace',()=>{
   const key=(type,code)=>window.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code}));
   const {host,canvas,point,parts}=phone({coarse:false}),game=createGame(scene(canvas),{});
   game.start({x:600,z:-70,yaw:0});
@@ -406,8 +406,11 @@ test('number keys choose a pace in 3D and on the map; Shift still runs; the bicy
   const walkFor=frames=>{key('keydown','KeyW');tick(game,frames);const speed=game.state.speed;key('keyup','KeyW');tick(game,30);return speed;};
   assert.equal(pace(),'walk');assert.ok(Math.abs(walkFor(60)-3.8)<.1,'Walk is the pace the campus has always had');
   key('keydown','Digit1');key('keyup','Digit1');assert.equal(pace(),'stroll');assert.ok(Math.abs(walkFor(60)-1.5)<.1);
-  key('keydown','ShiftLeft');assert.ok(Math.abs(walkFor(60)-7.2)<.1,'Shift runs from a stroll');key('keyup','ShiftLeft');
+  key('keydown','ShiftLeft');assert.ok(Math.abs(walkFor(60)-3.8)<.1,'Shift takes a stroll up one pace, to a walk');key('keyup','ShiftLeft');
+  key('keydown','Digit4');key('keyup','Digit4');assert.equal(pace(),'run');
+  key('keydown','ShiftLeft');assert.ok(Math.abs(walkFor(60)-9.5)<.1,'and a run to a sprint');key('keyup','ShiftLeft');
   key('keydown','Digit5');key('keyup','Digit5');assert.equal(pace(),'sprint');assert.ok(Math.abs(walkFor(60)-9.5)<.1);
+  key('keydown','ShiftLeft');assert.ok(Math.abs(walkFor(60)-9.5)<.1,'Sprint is the top');key('keyup','ShiftLeft');
   key('keydown','Digit3');key('keyup','Digit3');assert.equal(pace(),'jog');assert.ok(Math.abs(walkFor(60)-5.5)<.1);
   key('keydown','Digit9');key('keyup','Digit9');assert.equal(pace(),'jog','only 1 to 5 are paces');
   // A number key the visitor has given to an action does that action instead.

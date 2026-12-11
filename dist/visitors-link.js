@@ -1,9 +1,9 @@
 // The page's one connection to the room, with nothing to draw: it is loaded on the title screen so
 // the head count can show there, and the explorers (visitors.js) hang off it once the campus loads.
 // It sends fourteen numbers per update only while moving with company, one wave when asked, and
-// the visitor's chosen name once per connection (and again only if it changes), and only when
-// somebody else is there to see it. Every failure is quiet: the others fade and the walk carries on.
-import {encodeState,readState,modes,protocolVersion,encodeWave,encodeName,waveGap,nameGap} from './visitors-protocol.js';
+// the visitor's chosen name once per connection (and again only if it changes), the carillon's
+// bells as they are played, and only when somebody else is there to see or hear it. Every failure is quiet: the others fade and the walk carries on.
+import {encodeState,readState,modes,protocolVersion,encodeWave,encodeName,waveGap,nameGap,encodeBells,encodeTune,checkBells,checkTune,phraseMs,phraseStrikes} from './visitors-protocol.js';
 
 // The name rules carry a word list (obscenity, some 13 KB), so they load only once a name is in
 // play: this visitor's own, when there is somebody to send it to, or another visitor's, when it arrives.
@@ -25,6 +25,8 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
   let count=0,pace=500,owed=false,due=0,lastLook='',wasMoving=false,sentAway=true,local=null,openedAt=0;
   // What the room has been told this connection, and when; version 1 rooms are told neither.
   let version=1,generation=0,wanted=null,myName=null,roomName=null,nameAt=-Infinity,nameTimer=0,waveAt=-Infinity;
+  // The phrase of bells being gathered, its first strike's time, and the tune waiting to be told.
+  let phrase=null,phraseAt=0,phraseTimer=0,tuneWanted=null,tuneAt=-Infinity,tuneTimer=0;
 
   const emit=(...args)=>{for(const listener of listeners)listener(...args);};
   const company=()=>ws?.readyState===1&&count>1;
@@ -78,8 +80,24 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
       setStatus('retrying');schedule(backoff);backoff=Math.min(backoff*2,30*minute);
     };
   }
+  // Bells go only to a room that knows them, with somebody in it to hear.
+  const bellsHeard=()=>ready()&&version>=3;
+  function sendPhrase(){
+    cancel(phraseTimer);phraseTimer=0;
+    const strikes=phrase;phrase=null;
+    if(strikes&&bellsHeard())send(encodeBells(strikes));
+  }
+  // A tune is told at most once a phrase; a quicker change waits, and only the latest is sent.
+  function sendTune(){
+    cancel(tuneTimer);tuneTimer=0;
+    if(tuneWanted===null||!bellsHeard()){tuneWanted=null;return;}
+    const wait=tuneAt+phraseMs-clock();
+    if(wait>0){tuneTimer=later(sendTune,wait);return;}
+    if(send(encodeTune(tuneWanted)))tuneAt=clock();
+    tuneWanted=null;
+  }
   function disconnect(){
-    cancel(timer);cancel(nameTimer);
+    cancel(timer);cancel(nameTimer);cancel(phraseTimer);cancel(tuneTimer);phrase=null;tuneWanted=null;
     const socket=ws;ws=null;setCount(0);
     if(socket)try{socket.close(1000);}catch{}
   }
@@ -129,6 +147,12 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
       if(goodId(message.id))emit('wave',message.id);
     }else if(message.t==='nm'){
       if(goodId(message.id))name(message.id,message.v);
+    }else if(message.t==='b'){
+      const strikes=checkBells(message.n);
+      if(strikes&&goodId(message.id))emit('bells',message.id,strikes);
+    }else if(message.t==='tn'){
+      const tune=checkTune(message.v);
+      if(tune!==null&&goodId(message.id))emit('tune',message.id,tune);
     }
   }
   // Called with the game's state several times a second while walking.
@@ -166,6 +190,22 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
       return true;
     },
     setName(next){wanted=typeof next==='string'&&next.trim()?next:null;sendName();},
+    // A bell struck at the console, by its place in the carillon (0 is the bourdon). The first
+    // strike opens a phrase; the phrase goes when it is full or `phraseMs` after it opened.
+    ring(bell){
+      if(!bellsHeard()||!Number.isInteger(bell))return;
+      const now=clock();
+      if(!phrase){phrase=[];phraseAt=now;phraseTimer=later(sendPhrase,phraseMs);}
+      phrase.push([bell,Math.min(phraseMs,Math.round(now-phraseAt))]);
+      if(phrase.length>=phraseStrikes)sendPhrase();
+    },
+    // A tune from the console's list starting, by its id, or '' when it is stopped.
+    playTune(id){
+      if(!bellsHeard())return;
+      tuneWanted=id||'';sendTune();
+    },
+    // True when bells rung here reach somebody: the console says so.
+    get heard(){return bellsHeard();},
     setEnabled(on){
       enabled=on;
       if(on){backoff=30000;connect();}
