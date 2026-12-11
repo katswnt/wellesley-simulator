@@ -20,6 +20,7 @@ import {pendletonBlocks,pendletonHeight,pendletonBridgePassage,pendletonGuard} f
 import {golfPorchPassage} from './golf-porch-site.js';
 import {tzeShedBlock} from './tze-shed-site.js';
 import {cheeverRearBlocks} from './cheever-rear-site.js';
+import {keohaneStairTowerBlock} from './keohane-inner-site.js';
 import {wabanPorchBlocks,wabanPorchPassage,wabanPorchHeight} from './waban-site.js';
 import {addWhitinHouseSite} from './whitin-house.js';
 import {createSimpsonPorch,simpsonPorchPaving} from './simpson-porch-site.js';
@@ -191,7 +192,7 @@ export function campusCollision(ground,houseStanding=()=>false) {
   const towerPassages=makeTowerPassages(hAt);
   const passageAt=(x,z,feet)=>whitinWest.passage(x,z,feet)||zetaPorticoPassage(x,z)||(!houseStanding()&&inWhitinHouseClearing(x,z))||pendletonBridgePassage(x,z,feet)||towerPassages.canPass(x,z,feet)||golfPorchPassage(x,z,feet)||wabanPorchPassage(x,z,feet)||keohanePassage(x,z,feet)||davisEntrancePassage(x,z,feet)||davisStairPassage(x,z,feet)||jewettPassage(x,z,feet)||wangNorthPassage(x,z,feet)||wangApproachPassage(x,z,feet)||garageEntryPocket(x,z,feet)||greenDrive.canPass(x,z,feet)||jewettColonnade(x,z,feet)||porchPassage(x,z,feet)||mcafeeCourtPassage(x,z,feet);
   const buildings=new Grid(36),bounds=geo.bounds,spoonholders=spoonholderLayouts(geo.paths);
-  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(childrensCenterPorchPiers,...modularEntryBlocks(ground),...studySouthPorchPosts,...garageStairBlocks,pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,cedarGabledPiers,wangBlocks,stoneDavisDiningBlocks,stoneDavisOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,cheeverRearBlocks,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,mcafeeCourtPiers,classroomObstacles(hAt),plantYardBlocks(hAt))};
+  const walkingGeo={...geo,buildings:geo.buildings.map(currentBuildingFootprint).map(wangWalkingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(childrensCenterPorchPiers,...modularEntryBlocks(ground),...studySouthPorchPosts,...garageStairBlocks,pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,arcadeDeck,arcadeGateHeader,cedarGabledPiers,wangBlocks,stoneDavisDiningBlocks,stoneDavisOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,cheeverRearBlocks,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,keohaneStairTowerBlock,mcafeeCourtPiers,classroomObstacles(hAt),plantYardBlocks(hAt))};
   for(const b of walkingGeo.buildings) {
     const [l,t,r,bottom]=extent(b.poly);buildings.add(b,[l-5,t-5,r+5,bottom+5]);
   }

@@ -13,6 +13,7 @@ import {campusCollision} from '../dist/world.js';
 import {addSurveyWalls,addSurveyRoof} from '../dist/survey-roof.js';
 import {beginKeohaneCourt,createKeohaneFloor} from '../dist/keohane-court.js';
 import {keohaneBridges,keohanePoint,keohanePassage,keohaneStair} from '../dist/keohane-walk.js';
+import {keohaneStairTower} from '../dist/keohane-inner-site.js';
 
 const building=geo.buildings.find(b=>b.name==='Keohane Sports Center');
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
@@ -114,4 +115,34 @@ test('Keohane door 2 leads to its photographed leaf while the separate access-ma
   const ray=new THREE.Raycaster(new THREE.Vector3(ax,y,az),new THREE.Vector3(dx-ax,0,dz-az).normalize());
   const hit=ray.intersectObjects(meshes)[0];
   assert.ok(hit&&Math.hypot(hit.point.x-dx,hit.point.z-dz)<.04);
+});
+
+// The octagonal stair tower at the court's west corner (Google Earth 3D, July 2014):
+// drawn round the outline's arc, solid to a walker in the court, with its windows
+// on the two faces the mesh shows.
+test('Keohane’s stair tower stands drawn and solid where the court wraps it, with the court open before it',()=>{
+  const t=keohaneStairTower;
+  const walk=campusCollision(ground);
+  for(let k=0;k<3;k++){
+    const a=k*Math.PI/4,x=t.x+(t.apothem-.3)*Math.cos(a),z=t.z+(t.apothem-.3)*Math.sin(a);
+    assert.equal(walk.solid(x,z,0,walk.hAt(x,z)),true,`open inside the tower's face ${k}`);
+  }
+  const ox=t.x+t.apothem+1.2,oz=t.z;
+  assert.equal(walk.canTraverse(ox,oz,walk.hAt(ox,oz)),true,'the court in front of the east face');
+  const s=Object.fromEntries(['modernWall','trim','plainWindows','doors','bricks','roofs'].map(k=>[k,new Batch()]));
+  beginKeohaneCourt(building,ground,s,building.roofSurvey)();
+  // Each face of the octagon is drawn in brick at its apothem, down into the court.
+  let faces=0,low=Infinity;
+  for(let i=0;i<s.bricks.pos.length;i+=9){
+    const cx=(s.bricks.pos[i]+s.bricks.pos[i+3]+s.bricks.pos[i+6])/3,cz=(s.bricks.pos[i+2]+s.bricks.pos[i+5]+s.bricks.pos[i+8])/3;
+    if(Math.abs(Math.hypot(cx-t.x,cz-t.z)-t.apothem)<.2){faces++;low=Math.min(low,s.bricks.pos[i+1],s.bricks.pos[i+4],s.bricks.pos[i+7]);}
+  }
+  assert.ok(faces>=16,'eight brick faces');
+  assert.ok(low<ground(t.x+t.apothem+.5,t.z),'the court faces reach the paving');
+  let lights=0;
+  for(let i=0;i<s.plainWindows.pos.length;i+=18){
+    const cx=s.plainWindows.pos[i],cz=s.plainWindows.pos[i+2];
+    if(Math.hypot(cx-t.x,cz-t.z)<t.apothem+.3)lights++;
+  }
+  assert.equal(lights,t.windowFaces.length*t.windows.length*t.lights);
 });

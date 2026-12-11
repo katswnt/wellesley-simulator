@@ -1,4 +1,6 @@
 import {addKeohaneDoor} from './keohane-door.js';
+import {addKeohaneInner} from './keohane-inner.js';
+import {nearKeohaneTower} from './keohane-inner-site.js';
 import {triangles,seatedSill} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {createPavementSurface} from './path-surface.js';
@@ -130,6 +132,8 @@ function nearestEdge(poly,x,z){
 }
 // The skip hook of addSurveyWalls: returns true when it has drawn the segment.
 export function keohaneCladding(p,q,{wall,trim},base,poly){
+  // The court outline's arc round the stair tower is the tower's own drawn faces.
+  if(nearKeohaneTower((p[0]+q[0])/2,(p[2]+q[2])/2))return true;
   if(!cladEdges.includes(nearestEdge(poly,(p[0]+q[0])/2,(p[2]+q[2])/2)))return false;
   const dx=q[0]-p[0],dz=q[2]-p[2],len=Math.hypot(dx,dz);
   wall.quad([p[0],base,p[2]],[q[0],base,q[2]],q,p,cladding,[[0,0],[len/3.5,0],[len/3.5,(q[1]-base)/3.5],[0,(p[1]-base)/3.5]]);
@@ -275,7 +279,7 @@ function furnishSteps(batch,steps,ground){
   }
 }
 
-export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,doors,bricks,roofs}){
+export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,doors,bricks,roofs},survey=null){
   if(building.name!=='Keohane Sports Center'||building.poly.length!==23||building.holes?.[0]?.length!==28)return null;
   const batches=[modernWall,trim,plainWindows,doors],offsets=batches.map(b=>b.pos.length);
   return ()=>{
@@ -288,5 +292,7 @@ export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,
     for(const [a,b,c] of paving)trim.tri(a,b,c,'#aba398');
     furnishSteps(trim,steps,ground);
     addKeohaneDoor({bricks,trim,roofs,doors},(x,z)=>height(x,z)??ground(x,z));
+    // The stair tower, the old hall's high windows and the round-windowed gable, inside the outline.
+    if(survey)addKeohaneInner({bricks,trim,plainWindows},(x,z)=>height(x,z)??ground(x,z),court,survey);
   };
 }
