@@ -74,6 +74,19 @@ function faded(samples){
   for(let i=0;i<f&&i<out.length;i++){const u=i/f;out[i]*=u;out[out.length-1-i]*=u;}
   return out;
 }
+// For a background: brings brief peaks (a big drop near the microphone, a passing truck) under
+// the ceiling and leaves the rest alone, so the bed can reach its voice's loudness without
+// clipping. The gain falls 5 ms ahead of a peak and recovers over about 80 ms.
+function limited(samples,ceiling=.89){
+  const look=Math.round(.005*rate),recover=1-Math.exp(-1/(.08*rate)),need=new Float32Array(samples.length);
+  for(let i=0;i<samples.length;i++)need[i]=Math.min(1,ceiling/(Math.abs(samples[i])||1e-9));
+  const out=new Float32Array(samples.length);let g=1;
+  for(let i=0;i<samples.length;i++){
+    let lowest=1;for(let k=Math.max(0,i-look);k<=Math.min(samples.length-1,i+look);k++)if(need[k]<lowest)lowest=need[k];
+    g=Math.min(lowest,g+(1-g)*recover);out[i]=samples[i]*g;
+  }
+  return out;
+}
 
 const made={};
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
@@ -85,18 +98,28 @@ for(const entry of list){
     if(!response.ok)throw new Error(`${entry.id}: ${response.status} from ${entry.url}`);
     await writeFile(original,Buffer.from(await response.arrayBuffer()));
   }
-  for(const [n,[from,to]] of entry.cuts.entries()){
-    let samples=decode(original,from,to+(voices[entry.kind].loop?crossfade:0));
-    // Take out what lies below (and above) the voice: wind, traffic, handling, other birds.
-    const filters=[entry.highpass&&`highpass=f=${entry.highpass}`,entry.lowpass&&`lowpass=f=${entry.lowpass}`].filter(Boolean);
-    if(filters.length){
-      const file=path.join(work,'hp.wav');await writeWav(file,samples);
-      const pcm=run('ffmpeg',['-v','error','-i',file,'-af',filters.join(','),'-f','f32le','-']);
-      samples=new Float32Array(pcm.buffer,pcm.byteOffset,pcm.byteLength/4).slice();
+  // A layered entry sums all its cuts into one piece: several passing cars heard together are
+  // the steady hum of a road some way off.
+  const groups=entry.layered?[entry.cuts]:entry.cuts.map(cut=>[cut]);
+  for(const [n,group] of groups.entries()){
+    const layers=[];
+    for(const [from,to] of group){
+      let samples=decode(original,from,to+(voices[entry.kind].loop?crossfade:0));
+      // Take out what lies below (and above) the voice: wind, traffic, handling, other birds.
+      const filters=[entry.highpass&&`highpass=f=${entry.highpass}`,entry.lowpass&&`lowpass=f=${entry.lowpass}`].filter(Boolean);
+      if(filters.length){
+        const file=path.join(work,'hp.wav');await writeWav(file,samples);
+        const pcm=run('ffmpeg',['-v','error','-i',file,'-af',filters.join(','),'-f','f32le','-']);
+        samples=new Float32Array(pcm.buffer,pcm.byteOffset,pcm.byteLength/4).slice();
+      }
+      layers.push(voices[entry.kind].loop?seamless(samples):faded(samples));
     }
-    samples=voices[entry.kind].loop?seamless(samples):faded(samples);
+    let samples=new Float32Array(Math.min(...layers.map(l=>l.length)));
+    for(const layer of layers)for(let i=0;i<samples.length;i++)samples[i]+=layer[i];
     const gain=10**((await targetFor(entry.kind)+(entry.trim??0)-await lufs(samples))/20);
-    let peak=0;for(let i=0;i<samples.length;i++){samples[i]*=gain;peak=Math.max(peak,Math.abs(samples[i]));}
+    for(let i=0;i<samples.length;i++)samples[i]*=gain;
+    if(voices[entry.kind].loop)samples=limited(samples);
+    let peak=0;for(let i=0;i<samples.length;i++)peak=Math.max(peak,Math.abs(samples[i]));
     // Keep a little headroom: the soundscape mixes many voices into one master. A real call is
     // far peakier than a synthesised whistle of the same loudness, so a piece held under the
     // ceiling may fall short of its voice's loudness; the shortfall is listed with the piece and

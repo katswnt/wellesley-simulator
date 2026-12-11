@@ -56,6 +56,13 @@ The soundscape plays short pieces of these recordings, filtered, looped and leve
 - Owls: [Great horned owl hoots, near Cincinnati, Ohio](https://commons.wikimedia.org/wiki/File:Bubo_virginianus_-_Great_Horned_Owl_XC450919.mp3), by Michael and Katie LaTour, xeno-canto XC450919. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - American bullfrog: [American bullfrog calling, from the USGS amphibian call library](https://umesc.usgs.gov/terrestrial/amphibians/armi/frog_calls.html), by U.S. Geological Survey, Upper Midwest Environmental Sciences Center. [Public domain](https://creativecommons.org/publicdomain/mark/1.0/).
 - Spring peeper: [A spring peeper calling, 30 April 2016](https://commons.wikimedia.org/wiki/File:Spring_Peeper_(Pseudacris_crucifer).ogg), by Don Becker. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Spring peepers at night: [A pond of spring peepers and wood frogs an hour after sunset, Presqu’ile Provincial Park, Ontario, 16 April 2006](https://commons.wikimedia.org/wiki/File:Pseudacris-crucifer-003.ogg), by Mdf. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- Spring peepers at night: [Spring peepers singing at night, Pittston, Pennsylvania, 21 April 2019](https://commons.wikimedia.org/wiki/File:Spring_Peeper_Frogs_(Pseudacris_crucifer)_singing_on_night_of_April_21_of_2019_in_North_Pittston_PA.ogg), by JohnDziak. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+- Crickets and katydids: [Katydids and crickets calling, Wyckoff, New Jersey, 15 August 2024](https://commons.wikimedia.org/wiki/File:Orthoptera_Calls_-_Wyckoff,_New_Jersey_2024-08-15.mp3), by Ryan Hodnett. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Water on the shore: [Small waves on the shore of Lake Ontario, Webster, New York, autumn 2008](https://commons.wikimedia.org/wiki/File:Waves.ogg), by Dsw4. [Public domain](https://creativecommons.org/publicdomain/mark/1.0/).
+- Water on the shore: [Water on rocks at the shore of Lake Ontario, Webster, New York, 2008](https://commons.wikimedia.org/wiki/File:Water_on_Rocks.ogg), by Dsw4. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- Rain: [Rain in the Réserve faunique La Vérendrye, Quebec, 29 August 2026](https://commons.wikimedia.org/wiki/File:Rain_-_R%C3%A9serve_faunique_La_V%C3%A9rendrye,_Quebec_2026-08-29.mp3), by Ryan Hodnett. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Distant traffic: [Highway traffic heard from a bridge, 26 April 2007](https://commons.wikimedia.org/wiki/File:Highway_from_bridge_center.ogg), by stephan. [Public domain](https://creativecommons.org/publicdomain/mark/1.0/).
 <!-- recordings:end -->
 
 ## Thanks

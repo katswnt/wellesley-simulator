@@ -287,5 +287,163 @@
    ]
   ],
   "highpass": 1500
+ },
+ {
+  "id": "peepers-mdf-003",
+  "kind": "peepers",
+  "title": "A pond of spring peepers and wood frogs an hour after sunset, Presqu’ile Provincial Park, Ontario, 16 April 2006",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Pseudacris-crucifer-003.ogg",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Mdf",
+  "cuts": [
+   [
+    20,
+    32
+   ],
+   [
+    88,
+    100
+   ]
+  ],
+  "highpass": 400,
+  "page": "https://commons.wikimedia.org/wiki/File:Pseudacris-crucifer-003.ogg"
+ },
+ {
+  "id": "peepers-dziak-cc0",
+  "kind": "peepers",
+  "title": "Spring peepers singing at night, Pittston, Pennsylvania, 21 April 2019",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Spring_Peeper_Frogs_%28Pseudacris_crucifer%29_singing_on_night_of_April_21_of_2019_in_North_Pittston_PA.ogg",
+  "licence": "CC0 1.0",
+  "credit": "JohnDziak",
+  "cuts": [
+   [
+    10,
+    22
+   ]
+  ],
+  "highpass": 400,
+  "page": "https://commons.wikimedia.org/wiki/File:Spring_Peeper_Frogs_(Pseudacris_crucifer)_singing_on_night_of_April_21_of_2019_in_North_Pittston_PA.ogg"
+ },
+ {
+  "id": "crickets-hodnett",
+  "kind": "crickets",
+  "title": "Katydids and crickets calling, Wyckoff, New Jersey, 15 August 2024",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Orthoptera_Calls_-_Wyckoff%2C_New_Jersey_2024-08-15.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Ryan Hodnett",
+  "cuts": [
+   [
+    4,
+    16
+   ],
+   [
+    18,
+    30
+   ]
+  ],
+  "highpass": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Orthoptera_Calls_-_Wyckoff,_New_Jersey_2024-08-15.mp3"
+ },
+ {
+  "id": "water-waves-dsw4",
+  "kind": "water",
+  "title": "Small waves on the shore of Lake Ontario, Webster, New York, autumn 2008",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Waves.ogg",
+  "licence": "Public domain",
+  "credit": "Dsw4",
+  "cuts": [
+   [
+    140,
+    152
+   ],
+   [
+    244,
+    256
+   ]
+  ],
+  "highpass": 80,
+  "page": "https://commons.wikimedia.org/wiki/File:Waves.ogg"
+ },
+ {
+  "id": "water-rocks-dsw4",
+  "kind": "water",
+  "title": "Water on rocks at the shore of Lake Ontario, Webster, New York, 2008",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Water_on_Rocks.ogg",
+  "licence": "CC BY 3.0",
+  "credit": "Dsw4",
+  "cuts": [
+   [
+    40,
+    52
+   ]
+  ],
+  "highpass": 80,
+  "page": "https://commons.wikimedia.org/wiki/File:Water_on_Rocks.ogg"
+ },
+ {
+  "id": "rain-hodnett",
+  "kind": "rain",
+  "title": "Rain in the Réserve faunique La Vérendrye, Quebec, 29 August 2026",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Rain_-_R%C3%A9serve_faunique_La_V%C3%A9rendrye%2C_Quebec_2026-08-29.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Ryan Hodnett",
+  "cuts": [
+   [
+    1,
+    11
+   ],
+   [
+    14,
+    24
+   ]
+  ],
+  "highpass": 150,
+  "page": "https://commons.wikimedia.org/wiki/File:Rain_-_R%C3%A9serve_faunique_La_V%C3%A9rendrye,_Quebec_2026-08-29.mp3"
+ },
+ {
+  "id": "traffic-highway-pd",
+  "kind": "traffic",
+  "title": "Highway traffic heard from a bridge, 26 April 2007",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Highway_from_bridge_center.ogg",
+  "licence": "Public domain",
+  "credit": "stephan",
+  "cuts": [
+   [
+    10,
+    22
+   ],
+   [
+    30,
+    42
+   ],
+   [
+    60,
+    72
+   ],
+   [
+    84,
+    96
+   ],
+   [
+    110,
+    122
+   ],
+   [
+    140,
+    152
+   ],
+   [
+    154,
+    166
+   ],
+   [
+    176,
+    188
+   ]
+  ],
+  "layered": true,
+  "highpass": 50,
+  "lowpass": 500,
+  "page": "https://commons.wikimedia.org/wiki/File:Highway_from_bridge_center.ogg"
  }
 ]
