@@ -1,4 +1,4 @@
-import {schneiderRoofSurvey,stoneDavisRoofSurvey} from './reference-roofs.js';
+import {acornsRoofSurvey,schneiderRoofSurvey,stoneDavisRoofSurvey} from './reference-roofs.js';
 
 // The 2021 LiDAR roof surveys carry tree returns, pits and eaves read off a
 // roof slope where the mapped outline is a metre or two out. Every exterior
@@ -26,6 +26,10 @@ const rules={
   72:{steps:2.2,set:[[412.8,130.8,.2,50.1],[415.9,130.6,.2,50.1],[419,130.5,.2,50.1],
     [421.5,130.4,.2,50.1],[424,130.4,.2,50.1],[412.5,132,.2,50.1],[415.5,132,.2,50.1],
     [418.5,132,.2,50.1],[421.5,132,.2,50.1],[430.5,130.5,.2,50.1]]},
+  // Fiske's north wall: one low sample (56.2 m, 8.7 m from the west corner) bridges the 2.9 m step from the low west
+  // wing to the mansard range, and the run levelling then carried the wing's 54.3 m eave 5 m too far east. The raw
+  // samples, the 2022 Google Earth 3D roof and its top view all end the wing about 4.7 m from the corner.
+  78:{set:[[481,-256.2,.2,57.2],[483.9,-256.8,.2,57.2]]},
   73:{skip:true},     // Whitin's domes and Global Flora's glass shell are curved, not eaved.
   76:{skip:true}
 };
@@ -128,8 +132,8 @@ function terrace(survey,drop){
 export function cleanSurvey(building,index,ground){
   const survey=building?.roofSurvey,rule=rules[index]??{};
   if(!survey||survey.cleaned||rule.skip)return survey;
-  if(index===64||index===66){
-    const fit=index===64?schneiderRoofSurvey:stoneDavisRoofSurvey;
+  if(index===64||index===66||index===58){
+    const fit=index===64?schneiderRoofSurvey:index===58?acornsRoofSurvey:stoneDavisRoofSurvey;
     Object.assign(survey,fit(survey,building.poly));
     survey.cleaned=true;
     return survey;

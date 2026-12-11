@@ -144,10 +144,14 @@ export function addHoughtonNaveSide(edge,{vert,rect,len},{trim,gothicWindows},gr
 // south-west corner, the east chamber's south-east corner) at 17.4 px a metre,
 // the scale the two corners give. Each is a cut-cornered octagon: square at the
 // outer corner, two short facets turning in towards the apse, its back meeting
-// the transept roof in a valley.
+// the transept roof in a valley. The survey's laser points classed as building
+// trace the free eaves at 46.8 m (0.5 m bins): they agree with the mesh at the
+// west chamber's south face and the east chamber's south-east corner, and move
+// the west chamber's south-west corner 0.8 m east and the east chamber's two
+// south-western corners about a metre north, which is where they now stand.
 export const houghtonChambers=[
-  [[61.75,195.59],[67.61,194.39],[69.68,196.51],[69.57,198.47],[67.38,202.37],[65.09,203.41],[60.2,201.8]],
-  [[80.75,199.83],[83.51,199.77],[86.84,204.83],[85.0,210.4],[80.06,209.54],[78.45,207.24],[78.91,202.93],[79.48,201.38]]];
+  [[61.75,195.59],[67.61,194.39],[69.68,196.51],[69.57,198.47],[67.38,202.37],[65.09,203.41],[61.0,201.6]],
+  [[80.75,199.83],[83.51,199.77],[86.84,204.83],[85.0,210.4],[81.0,208.5],[78.7,206.4],[78.91,202.93],[79.48,201.38]]];
 // The survey roof is one mesh, so its faces are cut along those outlines in
 // plan: the part of a face inside an outline is slate, the rest stays red, and
 // both keep the face's own plane, so the roof keeps its surveyed heights with a

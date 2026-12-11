@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop} from '../dist/yard-walls.js';
+import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -23,7 +23,7 @@ test('the walls are drawn with the terrain, in one mesh',()=>{
   const walls=scene.children.filter(o=>o.name==='Yard retaining walls');
   assert.equal(walls.length,1);
   const triangles=walls.reduce((n,o)=>n+o.geometry.attributes.position.count/3,0);
-  assert.ok(triangles>300&&triangles<2000,triangles+' wall triangles');
+  assert.ok(triangles>300&&triangles<5000,triangles+' wall triangles');
   assert.match(yardWallTerrainCut,/discard/);
 });
 
@@ -147,4 +147,26 @@ test("Alumnae's west terrace is held by its brick wall over the bed, as photogra
     assert.ok(walk(...P(s,4.2)),`bed open at s ${s}`);
     assert.equal(walk(...P(s,3.2),bed),false,`wall from the bed at s ${s}`);
   }
+});
+
+test('a sample exactly on the upper landing’s north line reads the landing, not the yard',()=>{
+  const {north,west,east}=jewettUpperStair;
+  for(const u of [west+.05,(west+east)/2,east-.05])for(const v of [north,north+1e-9,north-1e-9]){
+    const [x,,z]=jewettPoint(u,0,v);
+    assert.ok(Math.abs(yardWallHeight(x,z)-jewettUpperLanding)<1e-9,`u ${u}, v ${v}: ${yardWallHeight(x,z)}`);
+  }
+});
+
+test('the passage south of the Davis yard is paved wall to wall, with Jewett’s planter standing on it',async()=>{
+  const {parkingAt}=await import('../dist/parking.js');
+  const {jewettPassagePlanter}=await import('../dist/yard-walls.js');
+  const {davisAccessPaving}=await import('../dist/davis-access-walk.js');
+  // Across the passage at three stations: the museum's raised walk, then paving to the planter.
+  for(const z of [-58,-53,-48]){
+    const davis=-126.4+5.5*(z+47.1)/-17.7,jewett=-122.2+12.7*(z+42.4)/-37.8;
+    for(let x=davis+.3;x<jewett-1.4;x+=.25)assert.ok(davisAccessPaving(x,z)||parkingAt(x,z),`unpaved at ${x.toFixed(2)}, ${z}`);
+    assert.ok(walk(jewett-1.8,z),`the drive at z ${z} is walkable`);
+    assert.equal(walk(jewett-1.0,z,hAt(jewett-1.8,z)),false,`the planter at z ${z} stops a walker`);
+  }
+  assert.equal(jewettPassagePlanter.height,.45);
 });

@@ -173,7 +173,11 @@ campusStairs.push(shaferQuadStair);
 export const houghtonApproaches={
   2:houghtonWestStair,
   8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]],{cut:true}),
-  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[6.6,null,0]])
+  // North: the July 2017 panorama from Tupelo Lane (42.2918996,-71.3043177, heading 200)
+  // shows the porch steps landing on a level paved terrace between the beds, and a wide
+  // flight from its edge down to the brick walk at the lane. The survey has the terrace at
+  // 39.1 m to 7.2 m out and the bank falling 1.25 m to 37.85 m by 11 m out: eight risers.
+  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[7.2,39.1,0],[11.0,37.85,8],[11.8,null,0]])
 };
 const houghtonFlights=Object.values(houghtonApproaches);
 campusStairs.push(...houghtonFlights);

@@ -294,7 +294,9 @@ function stoneWall(batch,f,top,bottom,index,ground,west,hAt){
   for(const [off,h,c,o] of [[-.32,.12,shade,.07],[-.21,.12,cream,.13],[-.08,.12,lip,.18]])f.rect(batch,-.03,len+.03,top+off,top+off+h,c,o);
   // The September 2012 south panorama shows three lights in the short link
   // between the west wing and the centre block, under its lower metal roof.
-  for(const [t,w] of {67:[[.7,1.0],[1.9,.62]],65:[[.6,.62]]}[index]||[])surround(batch,f,t,top-2.42,w,1.30);
+  // The July 2017 west view puts all three, narrow, wide, narrow, on the link's
+  // south wall west of the glass entrance, close together; none east of it.
+  for(const [t,w] of {67:[[.42,.62],[1.3,1.0],[2.18,.62]]}[index]||[])surround(batch,f,t,top-2.42,w,1.30);
   if(len<2.45&&index!==74)return;
   if(len>=2.45)for(const t of [.04,len-.35])f.rect(batch,t,t+.28,Math.min(ground+.34,top-.5),top-.2,lip,.062);
   if(index===72){

@@ -293,13 +293,18 @@ export function addPendletonWestGable(parts,ground){
 // north side by a white, flat-roofed glazed link with mullioned glass on both
 // faces, which runs east into a white flat roof between the gable and the north
 // wing. The surveyed roof gives the heights: 53.5 m for the planted roof, 56.85 m
-// for the link between z -89.45 and -86.15, and 57.0 m for the white roof.
+// for the link and 57.0 m for the white roof. The link's place is the LiDAR's:
+// in every 1 m strip from x -74 to -58 its class-6 roof returns run from
+// z -89.05 to -86.3 (medians of the strips' edge points), with the 53.4 m
+// planted roof's returns 0.1 m beyond each edge. That is the survey band's place
+// (it was a little wider, -89.45 to -86.15), not the metre further north the
+// mesh suggested.
 // The class-6 LiDAR points (0.5 m bins) carry the link's 56.6 to 56.9 m roof on
 // west past the outline, over Pendleton West's 53.4 m south link and the
 // Arts Passage bridge, to the 56.65 m glazed circulation block at x -73.1;
 // the mesh's white strip runs on there too. The link is drawn that far.
 export const pendletonWestEnd={x0:-68.9,x1:-57.6,z0:-93.0,z1:-76.2,roof:53.5,
-  link:{west:-73.1,z0:-89.45,z1:-86.15,top:56.85,bays:7,westBays:3,over:{north:53.42,south:52.92}},
+  link:{west:-73.1,z0:-89.1,z1:-86.3,top:56.85,bays:7,westBays:3,over:{north:53.42,south:52.92}},
   flat:{x0:-57.6,x1:-52.25,z0:-93.05,z1:-85.3,top:57.0}};
 // The survey's faces over that ground (the low block and the white roof) are
 // replaced by the drawing below; the rest of the surveyed roof stays. The
