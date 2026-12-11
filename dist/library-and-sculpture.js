@@ -64,13 +64,40 @@ function rampLevels(raw,level){
   const bend=low+(level-low)*(lowerEnd-2.34)/(lowerEnd-2.34-7.20-turnRight);
   return {low,bend};
 }
+// Walking surface along the upper leg (by u) and down the lower leg (by v).
+function rampSurfaces(raw,level){
+  const {low,bend}=rampLevels(raw,level);
+  return {
+    upper:u=>u<=turnRight?bend:bend+(level-bend)*(u-turnRight)/(-7.20-turnRight),
+    lower:v=>v<2.34?bend:bend+(low-bend)*(v-2.34)/(lowerEnd-2.34)
+  };
+}
 function rampHeight(raw,u,v,level){
   if(u<turnLeft||u> -7.20||v<.67||v>lowerEnd)return null;
-  const {low,bend}=rampLevels(raw,level);
-  if(u<=turnRight){
-    return v<2.34?bend:bend+(low-bend)*(v-2.34)/(lowerEnd-2.34);
+  const {upper,lower}=rampSurfaces(raw,level);
+  if(u<=turnRight)return lower(v);
+  return v<=2.34?upper(u):null;
+}
+// The ramp is a solid stone body. Its open sides stand on the lawn and bed
+// as cheek walls finished with a pale coping that rises a kerb above the
+// walking surface; on the façade side the body fills the strip to the wall.
+// Each cheek is [start, end, outward normal, which surface it follows].
+const curb=.10,copingWidth=.165,cheekFace=.14,ledgeBack=.03;
+const rampCheeks=[
+  [[turnLeft,ledgeBack],[turnLeft,lowerEnd],[-1,0],'lower'],
+  [[turnRight,2.34+cheekFace],[turnRight,lowerEnd],[1,0],'lower'],
+  [[turnRight,2.34],[-7.20,2.34],[0,1],'upper']
+];
+function rampKerbHeight(raw,u,v,level){
+  const {upper,lower}=rampSurfaces(raw,level);
+  if(u>=turnLeft&&u<=-7.20&&v>=ledgeBack&&v<.67)return upper(u)+curb;
+  // Where two copings meet at the inner corner, the higher one is on top.
+  let top=null;
+  for(const [[u0,v0],[u1,v1],[nu,nv],leg] of rampCheeks){
+    const along=nu?v:u,from=nu?v0:u0,to=nu?v1:u1,out=nu?(u-u0)*nu:(v-v0)*nv;
+    if(out>0&&out<=copingWidth&&along>=from&&along<=to)top=Math.max(top??-Infinity,(leg==='upper'?upper(u):lower(v))+curb);
   }
-  return v<=2.34?bend+(level-bend)*(u-turnRight)/(-7.20-turnRight):null;
+  return top;
 }
 // An open forecourt flows into the mapped front walk on the right (west) and
 // the ramp's approach on the left (east). Each cross-section is [u, near v, far v].
@@ -125,12 +152,12 @@ export function clappApronFaces(raw){
 export function clappApproachHeight(raw,x,z){
   if(Math.abs(x-cx)>26||Math.abs(z-cz)>26)return null;
   const dx=x-cx,dz=z-cz,u=dx*ux+dz*uz,v=-dx*uz+dz*ux;
-  if(v<0||v>13.0||u<turnLeft||u>9.73)return null;
+  if(v<0||v>13.0||u<turnLeft-copingWidth||u>9.73)return null;
   const level=entranceLevel(raw);
   if(Math.abs(u)<=7.20&&v<=landing)return level;
   if(Math.abs(u)<=7.20&&v>landing&&v<=toe)return level-Math.ceil((v-landing)/stepRun)*stepRise;
   if(Math.abs(u)<=7.22&&v>toe&&v<=apronEnd(u))return apronHeight(raw,u,v,level);
-  const ramp=rampHeight(raw,u,v,level);
+  const ramp=rampHeight(raw,u,v,level)??rampKerbHeight(raw,u,v,level);
   if(ramp!==null)return ramp;
   return courtHeight(raw,u,v,level,u<0?eastCourt:westCourt);
 }
@@ -335,16 +362,44 @@ function entrance(trim,raw,textBatch){
       paved.quad(groove(u,0),groove(next,0),groove(next,.018),groove(u,.018),'#88867f');
     }
   }
-  const {low,bend}=rampLevels(raw,y);
-  function rampStrip(l,r,near,far,yl,yr,yfar,corner){
-    paved.quad([l,yl,near],[r,yr,near],[r,yfar,far],[l,corner,far],'#c7c2b6');
-    for(const [u,v,h,x,z,t] of [[l,near,yl,r,near,yr],[l,far,corner,r,far,yfar],[l,near,yl,l,far,corner],[r,near,yr,r,far,yfar]]){
-      quad([u,grade(raw,u,v)-.04,v],[x,grade(raw,x,z)-.04,z],[x,t,z],[u,h,v],'#a6aa97');
+  const {low,bend}=rampLevels(raw,y),{upper,lower}=rampSurfaces(raw,y);
+  paved.quad([turnRight,bend,.67],[-7.2,y,.67],[-7.2,y,2.34],[turnRight,bend,2.34],'#c7c2b6');
+  paved.quad([turnLeft,bend,.67],[turnRight,bend,.67],[turnRight,bend,2.34],[turnLeft,bend,2.34],'#c7c2b6');
+  paved.quad([turnLeft,bend,2.34],[turnRight,bend,2.34],[turnRight,low,lowerEnd],[turnLeft,low,lowerEnd],'#c7c2b6');
+  // Stone cheeks in the stair's own limestone under a pale coping. The ramp
+  // surfaces are planar, so the coping needs a break only at the turn; the
+  // wall foot follows the lawn every metre, a little below it, leaving no gap.
+  const wall='#c6c0b3',coping='#e2dccd',copingSide='#d3ccbd';
+  const p=([u,v],h)=>[u,h,v],foot=q=>grade(raw,...q)-.10;
+  for(const [a,b,[nu,nv],leg] of rampCheeks){
+    const surface=([u,v])=>leg==='upper'?upper(u):lower(v);
+    const at=(s,d)=>[a[0]+(b[0]-a[0])*s+nu*d,a[1]+(b[1]-a[1])*s+nv*d];
+    const turn=leg==='lower'?(2.34-a[1])/(b[1]-a[1]):0;
+    const breaks=[0,...(turn>0&&turn<1?[turn]:[]),1];
+    for(let i=1;i<breaks.length;i++){
+      const s0=breaks[i-1],s1=breaks[i],h0=surface(at(s0,0))+curb,h1=surface(at(s1,0))+curb;
+      quad(p(at(s0,0),h0-curb),p(at(s1,0),h1-curb),p(at(s1,0),h1),p(at(s0,0),h0),copingSide);
+      quad(p(at(s0,0),h0),p(at(s1,0),h1),p(at(s1,copingWidth),h1),p(at(s0,copingWidth),h0),coping);
+      quad(p(at(s0,copingWidth),h0-.09),p(at(s1,copingWidth),h1-.09),p(at(s1,copingWidth),h1),p(at(s0,copingWidth),h0),copingSide);
+    }
+    const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));
+    for(let i=0;i<n;i++){
+      const q0=at(i/n,cheekFace),q1=at((i+1)/n,cheekFace);
+      quad(p(q0,foot(q0)),p(q1,foot(q1)),p(q1,surface(at((i+1)/n,0))+curb-.09),p(q0,surface(at(i/n,0))+curb-.09),wall);
+    }
+    for(const s of [0,1]){
+      const h=surface(at(s,0))+curb;
+      quad(p(at(s,0),foot(at(s,0))),p(at(s,cheekFace),foot(at(s,cheekFace))),p(at(s,cheekFace),h-.09),p(at(s,0),h-.09),wall);
+      quad(p(at(s,0),h-.09),p(at(s,copingWidth),h-.09),p(at(s,copingWidth),h),p(at(s,0),h),copingSide);
     }
   }
-  rampStrip(turnRight,-7.2,.67,2.34,bend,y,y,bend);
-  rampStrip(turnLeft,turnRight,.67,2.34,bend,bend,bend,bend);
-  rampStrip(turnLeft,turnRight,2.34,lowerEnd,bend,bend,low,low);
+  // Behind the upper leg the body runs back to the façade as a coped ledge,
+  // so no slot of lawn opens between the ramp and the wall.
+  for(const [l,r] of [[turnLeft,turnRight],[turnRight,-7.2]]){
+    quad([l,upper(l)+curb,ledgeBack],[r,upper(r)+curb,ledgeBack],[r,upper(r)+curb,.67],[l,upper(l)+curb,.67],coping);
+    quad([l,upper(l),.67],[r,upper(r),.67],[r,upper(r)+curb,.67],[l,upper(l)+curb,.67],copingSide);
+  }
+  quad([-7.2,y,ledgeBack],[-7.2,y,.67],[-7.2,y+curb,.67],[-7.2,y+curb,ledgeBack],copingSide);
   function guard(u,v,h,x,z,t,pickets){
     const span=Math.hypot(x-u,z-v),length=Math.max(1,Math.round(span/1.38));
     // The dark bars in the 2026 approach photograph read through the shadow.
@@ -352,7 +407,7 @@ function entrance(trim,raw,textBatch){
     for(const rail of pickets?[.13,.88,.985]:[.52,.91])beam([u,h+rail,v],[x,t+rail,z],.027,metal,5);
     for(let i=0;i<=length;i++){
       const f=i/length,a=u+(x-u)*f,c=v+(z-v)*f,lo=h+(t-h)*f;
-      beam([a,lo,c],[a,lo+(pickets?.99:.91),c],.025,metal,5);
+      beam([a,lo+curb,c],[a,lo+(pickets?.99:.91),c],.025,metal,5);
     }
     if(pickets){
       const n=Math.ceil(span/.135);
@@ -363,10 +418,14 @@ function entrance(trim,raw,textBatch){
       }
     }
   }
-  guard(turnLeft,.67,bend,turnRight,.67,bend,true);
-  for(const v of [.67,2.34])guard(turnRight,v,bend,-7.2,v,y,true);
-  guard(turnLeft,.67,bend,turnLeft,2.34,bend,false);
-  for(const u of [turnLeft,turnRight])guard(u,2.34,bend,u,lowerEnd,low,false);
+  // Rails are set on the middle of the coping, the posts on its top.
+  const rail=copingWidth/2,outer=turnLeft-rail,inner=turnRight+rail;
+  guard(outer,.67-rail,bend,turnRight,.67-rail,bend,true);
+  guard(turnRight,.67-rail,bend,-7.2,.67-rail,y,true);
+  guard(inner,2.34+rail,bend,-7.2,2.34+rail,y,true);
+  guard(outer,.67-rail,bend,outer,2.34,bend,false);
+  guard(outer,2.34,bend,outer,lowerEnd,low,false);
+  guard(inner,2.34+rail,lower(2.34+rail),inner,lowerEnd,low,false);
   entryPlanting(g,raw,y);
   for(const x of [-2.84,2.84]){
     const far=landing+steps*stepRun,near=1.58;
@@ -388,7 +447,9 @@ function entrance(trim,raw,textBatch){
 // unspecified. One deterministic mesh avoids extra materials or a texture.
 function entryPlanting(g,raw,level){
   const {quad,beam}=g;
-  const bed=[[-15.8,2.45],[-7.28,2.45],[-7.28,5.65],[-9.2,7.17],[-12.6,8.04],[-15.78,8.60]];
+  // The bed fills the corner from the ramp's cheek walls and the stair flank
+  // out to the forecourt's edge, leaving no lawn sliver around it.
+  const bed=[[turnRight+cheekFace,2.34+cheekFace],[-7.2,2.34+cheekFace],[-7.2,toe],[-9.2,7.35],[-12.6,8.26],[turnRight+cheekFace,lowerEnd]];
   const bedHeight=(u,v)=>Math.max(grade(raw,u,v)+.08,level-1.39);
   const soil=(u,v)=>[u,bedHeight(u,v),v];
   for(let i=1;i<bed.length-1;i++)g.tri(soil(...bed[0]),soil(...bed[i]),soil(...bed[i+1]),'#706550');

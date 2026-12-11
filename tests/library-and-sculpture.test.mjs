@@ -140,3 +140,44 @@ test('the diagram’s nine credited original studies and their camera arrivals o
     assert.ok(verticesNearSite>=12,r.name+' has no geometry above grade');
   }
 });
+
+// The owner found the low walls by Clapp's entrance odd: the ramp stood on bare
+// grey-green slabs with no coping, a lawn slot ran between it and the façade,
+// and a generated lantern stood in the lower leg. On the graded game ground the
+// cheeks must reach the lawn, stop at the ramp plus its kerb, wear the stair's
+// stone, and the walking heights must follow the coping that is drawn.
+test('Clapp’s ramp cheeks sit on the lawn under a coping in the stair’s stone',async()=>{
+  const {buildTerrain}=await import('../dist/terrain.js');
+  const {lanternSites}=await import('../dist/lantern-sites.js');
+  const ground=buildTerrain(new T.Scene(),geo).groundHeight;
+  const trim=new Batch();
+  assert.equal(addClappLibrary(new T.Scene(),building,ground,{trim,roofs:new Batch()}),true);
+  const mesh=trim.mesh(new T.Scene());
+  const here=(u,v)=>{const p=point(u,0,v);return {p,ground:ground(p.x,p.z),walk:clappApproachHeight(ground,p.x,p.z)};};
+  const colour=hit=>{const c=mesh.geometry.attributes.color;return new T.Color(c.getX(hit.face.a),c.getY(hit.face.a),c.getZ(hit.face.a)).getHexString();};
+  // Low on the lower leg the coping itself meets the lawn.
+  const level=here(0,1).walk,stone=['#c6c0b3','#d3ccbd'].map(c=>new T.Color(c).getHexString());
+  // Each open side: outward normal in (u,v) and the ramp edge it bounds.
+  const cheeks=[[[-17.58,.2],[-17.58,8.7],[-1,0]],[[-15.86,2.6],[-15.86,8.7],[1,0]],[[-15.7,2.34],[-7.4,2.34],[0,1]]];
+  for(const [[u0,v0],[u1,v1],[nu,nv]] of cheeks){
+    for(let t=0;t<=1.0001;t+=.05){
+      const u=u0+(u1-u0)*t,v=v0+(v1-v0)*t,top=here(u+nu*.14,v+nv*.14),lawn=here(u+nu*.6,v+nv*.6);
+      const down=new T.Raycaster(point(u+nu*.14,level+2,v+nv*.14),new T.Vector3(0,-1,0)).intersectObject(mesh)[0];
+      assert.ok(down&&Math.abs(down.point.y-top.walk)<.015,'coping and footing agree at '+[u,v]);
+      assert.ok(top.walk<=level+.105&&top.walk-top.ground<1.2,'no taller than the landing plus a kerb at '+[u,v]);
+      const outside=point(u+nu*.6,lawn.ground+.03,v+nv*.6),inward=new T.Vector3(-nu*ux+nv*uz,0,-nu*uz-nv*ux);
+      const face=new T.Raycaster(outside,inward,0,.6).intersectObject(mesh)[0];
+      assert.ok(face&&face.distance>.42&&face.distance<.49,'the cheek reaches the lawn at '+[u,v]);
+      assert.ok(stone.includes(colour(face)),'the cheek is the landing’s limestone at '+[u,v]);
+    }
+  }
+  for(const u of [-17,-15,-12,-9,-7.6]){
+    const ledge=here(u,.35),ramp=here(u,1.5);
+    assert.ok(Math.abs(ledge.walk-ramp.walk-.10)<.005,'the façade ledge is a kerb above the ramp at '+u);
+    const hit=new T.Raycaster(point(u,level+2,.35),new T.Vector3(0,-1,0)).intersectObject(mesh)[0];
+    assert.ok(hit&&Math.abs(hit.point.y-ledge.walk)<.015,'no lawn slot behind the ramp at '+u);
+  }
+  for(const [x,z] of lanternSites)
+    for(const [dx,dz] of [[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]])
+      assert.equal(clappApproachHeight(ground,x+dx,z+dz),null,'a lantern stands on the Clapp approach at '+[x,z]);
+});
