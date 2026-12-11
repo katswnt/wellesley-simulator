@@ -33,7 +33,7 @@ You are welcome to build on this project. What you may do depends on which part 
 | The roof height and extent read from the 2010 FEMA laser survey, in [physical-plant-site.js](dist/physical-plant-site.js) | Public domain: the survey is a work of the United States government, published by NOAA. The code around them is under the MIT License. [Earlier laser survey](DATA-SOURCES.md#earlier-laser-survey-2010) |
 | Three.js, obscenity and the two typefaces | Their own licences, linked at the top of this file |
 
-Six things are not ours to license, or are kept back:
+Eight things are not ours to license, or are kept back:
 
 - Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
 - The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
