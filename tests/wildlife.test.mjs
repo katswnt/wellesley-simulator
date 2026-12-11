@@ -8,6 +8,7 @@ import {makeGrounds} from '../dist/campus-grounds.js';
 import {campusCollision} from '../dist/world.js';
 import {contains,foot} from '../dist/landscape-kit.js';
 import {addWildlife} from '../dist/wildlife.js';
+import {severanceGreenGeese} from '../dist/wildlife-habitat.js';
 import {modeledKinds,wildlifeGeometry} from '../dist/wildlife-models.js';
 import {seasonOf,seasons,wildlifeActive,wildlifeKinds,wildlifeLevels,wildlifeVoices} from '../dist/wildlife-rules.js';
 import {wildlifeSites} from '../dist/wildlife-sites.js';
@@ -109,7 +110,8 @@ test('every kind of animal has a place on the map',()=>{
 });
 
 test('geese stand on dry lawn near the lake, never in a building or on a path',()=>{
-  for(const g of placed.groups.filter(g=>g.kind==='goose')){
+  // The Severance Green gaggle is the one exception, tested on its own below.
+  for(const g of placed.groups.filter(g=>g.kind==='goose'&&!g.site)){
     assert.ok(g.animals.length>=3,'a flock');
     for(const a of g.animals){
       assert.ok(!terrain.waterAt(a.x,a.z),'dry');
@@ -188,6 +190,78 @@ test('a goose walks away from the walker and takes to the water',()=>{
   walker.x=flock.x+Math.sin(inland)*150;walker.z=flock.z+Math.cos(inland)*150;
   stand(wild,walker,180,clock);
   assert.ok(flock.animals.every(a=>!terrain.waterAt(a.x,a.z)&&far(a,{x:a.ox,z:a.oz})<9),'back on their lawn');
+});
+
+const severanceGreen=geo.greens.find(g=>g.name==='Severance Green');
+const gaggleOf=wild=>wild.groups.find(g=>g.site===severanceGreenGeese.name);
+
+test('the Severance Green gaggle is out by day and at dusk in every season',()=>{
+  for(const season of seasons){
+    const {scene,wild}=wildlife({sites:false,season}),gaggle=gaggleOf(wild);
+    assert.ok(gaggle&&gaggle.kind==='goose'&&gaggle.landlocked,season);
+    assert.ok(gaggle.animals.length>=5&&gaggle.animals.length<=9,`${season}: ${gaggle.animals.length} geese`);
+    const geese=scene.children.find(o=>o.name==='Canada goose');
+    for(const phase of ['day','dusk']){
+      wild.setTime(phase);
+      // From the Severance Green arrival, looking at the gaggle, on the lowest graphics level.
+      const [x,z]=geo.landmarks.find(l=>l.id==='severance-green').arrival;
+      camera.position.set(x,hAt(x,z)+1.6,z);camera.lookAt(gaggle.x,hAt(gaggle.x,gaggle.z)+.3,gaggle.z);camera.updateMatrixWorld(true);
+      wild.update(1/60,1,camera,{x,z},'low');
+      assert.ok(wild.active('goose')&&geese.visible&&geese.count>=gaggle.animals.length,`${season} ${phase}: ${geese.count} drawn`);
+    }
+  }
+});
+
+test('geese graze Severance Green and a pair stands on the footway across it',()=>{
+  const gaggle=gaggleOf(placed);
+  assert.equal(placed.groups.filter(g=>g.site).length,1,'one remembered site');
+  for(const a of gaggle.animals){
+    assert.ok(contains(severanceGreen.poly,a.x,a.z),'on Severance Green');
+    assert.ok(!terrain.waterAt(a.x,a.z)&&!inBuilding(a.x,a.z)&&!rooted(a.x,a.z,.4),'dry, free ground');
+    assert.ok(Math.abs(a.y-hAt(a.x,a.z))<.01,'feet on the ground');
+  }
+  const standing=gaggle.animals.filter(a=>onPath(a.x,a.z));
+  assert.ok(standing.length>=2,`${standing.length} on the path`);
+  assert.ok(gaggle.animals.some(a=>!onPath(a.x,a.z)),'the rest graze');
+  // The path is the mapped footway between Severance Hall, the Jewett Arts Center and Clapp Library.
+  const [a,b]=severanceGreenGeese.path;
+  assert.ok(geo.paths.some(p=>p.points.some(q=>q[0]===a[0]&&q[1]===a[1])&&p.points.some(q=>q[0]===b[0]&&q[1]===b[1])),'a mapped footway');
+  for(const a of standing){
+    const q=foot(a.x,a.z,...severanceGreenGeese.path);
+    assert.ok(Math.hypot(q[0]-a.x,q[1]-a.z)<.8,'on that footway');
+  }
+  const centre=name=>{const p=geo.buildings.find(b=>b.name.includes(name)).poly;return {x:p.reduce((s,q)=>s+q[0],0)/p.length,z:p.reduce((s,q)=>s+q[1],0)/p.length};};
+  for(const name of ['Severance Hall','Jewett Arts Center','Clapp Library'])assert.ok(far(gaggle,centre(name))<190,name);
+});
+
+test('the Severance Green geese stand their ground, then waddle aside for the walker and come back',()=>{
+  const {wild,voices}=wildlife({sites:false,season:'winter'});wild.setTime('day');
+  const gaggle=gaggleOf(wild),rule=wildlifeKinds.goose;
+  const [a,b]=severanceGreenGeese.path,length=Math.hypot(b[0]-a[0],b[1]-a[1]),u={x:(a[0]-b[0])/length,z:(a[1]-b[1])/length};
+  // Walk the footway at a stroll, from 35 m on one side of the gaggle to 35 m past it.
+  const walker={x:gaggle.x-u.x*35,z:gaggle.z-u.z*35},clock=stand(wild,walker,1);
+  assert.ok(gaggle.animals.every(g=>g.state==='idle'),'grazing at a distance');
+  const onFoot=gaggle.animals.filter(g=>onPath(g.x,g.z)),started=new Map(),states=new Set();
+  let closest=Infinity;
+  for(let i=0;i<70*60;i++){
+    walker.x+=u.x*1.4/60;walker.z+=u.z*1.4/60;
+    stand(wild,walker,1/60,clock);
+    for(const g of gaggle.animals){
+      states.add(g.state);
+      if(g.state==='aside'&&!started.has(g))started.set(g,far(g,walker));
+      closest=Math.min(closest,far(g,walker));
+      assert.ok(!terrain.waterAt(g.x,g.z)&&!inBuilding(g.x,g.z)&&Number.isFinite(g.x+g.z+g.heading),'on dry ground');
+    }
+    if(i===Math.round((35-rule.flee-1)/1.4*60))assert.ok(onFoot.every(g=>onPath(g.x,g.z)),'still on the path just outside the approach distance');
+  }
+  assert.ok(voices.some(v=>v.kind==='goose'&&Math.hypot(v.x-gaggle.x,v.z-gaggle.z)<15),'one of them honks');
+  assert.ok(!states.has('walk')&&!states.has('fly')&&!states.has('swim'),'no flight and no run for the lake');
+  for(const g of onFoot)assert.ok(started.has(g)&&started.get(g)<=rule.flee,'the pair on the path moved aside once the walker was within the approach distance');
+  assert.ok(closest>2.5,`nobody is underfoot (${closest.toFixed(1)} m)`);
+  // The walker has gone by; the geese walk back to their places.
+  stand(wild,walker,120,clock);
+  assert.ok(gaggle.animals.every(g=>g.state==='idle'&&far(g,{x:g.ox,z:g.oz})<6.5),'back where they were');
+  assert.ok(onFoot.every(g=>onPath(g.x,g.z)),'the pair is back on the path');
 });
 
 test('geese rushed at close quarters take to the air and come down on the lake',()=>{

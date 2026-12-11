@@ -527,7 +527,7 @@ The kinds come from the species most often reported on campus in public iNatural
 
 | Animal | When it is out | Where it is placed |
 | --- | --- | --- |
-| Canada goose | Day and dusk, all year | Flocks of three to seven on open lawn within about 45 m of the lake shore, with clear ground down to the water |
+| Canada goose | Day and dusk, all year | Flocks of three to seven on open lawn within about 45 m of the lake shore, with clear ground down to the water. One gaggle of seven is placed from memory, not by habit: on the footway across Severance Green and the grass beside it, where the owner remembers geese always stood (11 December 2026). With no water near, these step aside on the grass instead of making for the lake |
 | Mute swan | Day and dusk, spring to autumn | Pairs on Lake Waban, at least 26 m off the campus shore |
 | Mallard | Day and dusk, spring to autumn | Small groups close under the bank of the lake and the larger ponds |
 | Great blue heron | Day and dusk, spring to autumn | One bird, at the lake’s edge where no path comes within about 40 m. It keeps three such shores and flies between them |

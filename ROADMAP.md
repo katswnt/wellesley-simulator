@@ -310,6 +310,7 @@ Built in the December 3 work and not listed above when it was planned.
 
 - [ ] "Sound…" in the Menu opens a Sound window: campus sounds on or off, Mute all, the volume, a slider each for birds, how often birds call, frogs and insects, water and rain, roads and trains, the carillon and WZLY, "Others at the carillon", the WZLY switch, Reset levels and the credits. The walk goes on behind it, so each change is heard as it is made. Each slider is a gain in the shared engine (`setMix`, `channel` in `dist/sound-engine.js`), remembered between visits. The Menu goes from 25 rows to 18.
 - [ ] The rain is now the recorded rain alone, by the owner’s decision on 11 December 2026: the drops made in code over it sounded like pebbles, even softened. `dist/sound-weather.js` and the drop voices are gone. The recording is about 1 dB louder than it was under the drops, so a steady rain is as loud as before; it grows with the rainfall, is half as loud and muffled indoors, and stops with the rain, with sound turned off or when the walk ends (`tests/soundscape.test.mjs`, `tests/sound-weather.test.mjs`).
+- [ ] Geese on the path across Severance Green, between Severance, Clapp and the art library, where there always were (owner's Easter egg, 11 December 2026). Seven Canada geese by day and dusk in every season, two of them standing on the footway; at 11 m each stands its ground a moment, then waddles aside off the walker's line, and they walk back once the walker has passed (`severanceGreenGeese` in `dist/wildlife-habitat.js`, `tests/wildlife.test.mjs`).
 
 ### From the owner's walk, 11 December 2026
 
@@ -326,7 +327,7 @@ To fix:
 - [ ] A lot is not yet made for phones.
 
 To build or decide:
-- [ ] Geese on the path across Severance Green between Severance, the art library and Clapp, where there were always geese (an Easter egg).
+- [x] Geese on the path across Severance Green between Severance, the art library and Clapp, where there were always geese (an Easter egg). In the preview.
 - [ ] A clock and calendar on screen for the time, date and season, apart from the Menu.
 - [ ] "Find a place" belongs with the map, not in the Menu. Hoop rolling may move too.
 - [ ] Tell someone who holds Shift a while that faster paces are on the number keys.
