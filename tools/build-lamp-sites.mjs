@@ -4,6 +4,7 @@
 import {writeFileSync} from 'node:fs';
 import {greenDriveAprons} from '../dist/green-drive.js';
 import {kaoPoint} from '../dist/kao-site.js';
+import {clappApproachHeight} from '../dist/library-and-sculpture.js';
 import {geo} from '../dist/map-data.js';
 import {contains,edgeDistance,extent,foot,Grid} from '../dist/landscape-kit.js';
 
@@ -104,8 +105,11 @@ const dowerPosts=[
 
 // Filter the generated layout after positioning it so adding a survey point
 // cannot displace other lamps down a path. Preserve photographed verges.
+// The hand-built Clapp ramp and forecourt are not mapped ways, so a verge
+// beside the front walk can land on them: keep the plinth off that paving.
+const onClappApproach=(x,z)=>[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].some(([dx,dz])=>clappApproachHeight(()=>0,x+dx,z+dz)!==null);
 const visible=sites.filter(([x,z,,source])=>
-  !greenDriveAprons.some(poly=>contains(poly,x,z))&&
+  !greenDriveAprons.some(poly=>contains(poly,x,z))&&(source<0||!onClappApproach(x,z))&&
   (source<0||!dowerPosts.some(([px,pz])=>Math.hypot(px-x,pz-z)<minimumSeparation))
 );
 const header=`// Local x, z, illustrative yaw and source: path index, photo verge −1…−5, or
