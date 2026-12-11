@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {soundPlan,seasonOf,campusDate,serviceOn,trainsBetween,rainStrength,beds,callers} from '../dist/sound-plan.js';
 import * as planModule from '../dist/sound-plan.js';
-import * as weatherModule from '../dist/sound-weather.js';
 import {voices} from '../dist/sound-voices.js';
 import {trainTimes,trainStation} from '../dist/train-times.js';
 
@@ -17,15 +16,14 @@ test('every bed and every caller has a number in every plan',()=>{
     const made=plan({phase,season,weather,hour:undefined});
     for(const kind of beds)assert.ok(made.beds[kind]>=0&&made.beds[kind]<=1.1,`${kind} in ${season} ${phase} ${weather}`);
     for(const kind of callers)assert.ok(made.calls[kind]>=0&&made.calls[kind]<60,`${kind} in ${season} ${phase} ${weather}`);
-    for(const value of [made.rain,made.rainfall,made.drops.water,made.drops.leaves])assert.ok(value>=0&&value<=1,`the weather in ${season} ${phase} ${weather}`);
-    assert.ok(made.drops.water+made.drops.leaves<=1);
+    for(const value of [made.rain,made.rainfall])assert.ok(value>=0&&value<=1,`the weather in ${season} ${phase} ${weather}`);
   }
 });
 
 test('no wind is heard: no wind or rustling-leaves voice, plan field or export comes back, whatever the station reports',()=>{
   // The owner removed the wind sound on 3 December 2026. Trees still sway; only the sound went.
   assert.ok(!beds.includes('wind')&&!beds.includes('leaves'));
-  for(const module of [planModule,weatherModule])assert.deepEqual(Object.keys(module).filter(name=>/wind|gust|leaf|rustle/i.test(name)),[]);
+  assert.deepEqual(Object.keys(planModule).filter(name=>/wind|gust|leaf|rustle/i.test(name)),[]);
   assert.ok(!('air' in voices)&&!('leaves' in voices),'the wind’s air and the rustle are not voices');
   for(const options of [{},{weather:'rain',wind:.9},{weather:'snow'},{place:{...lawn,woods:1},season:'summer'},{indoors:true},{underwater:true}]){
     const made=plan(options);
@@ -140,18 +138,6 @@ test('how hard it rains comes from the words of the report',()=>{
   assert.equal(rain(undefined),rain('Rain'),'a rain with no words is a steady one');
 });
 
-test('rain lands on the lake at its edge, on leaves under trees in leaf, and otherwise on the ground',()=>{
-  const drops=options=>plan({weather:'rain',season:'summer',...options}).drops;
-  assert.deepEqual(drops({place:{...lawn,woods:0}}),{water:0,leaves:0});
-  assert.ok(drops({place:shoreOf(2)}).water>=.6,'at the water’s edge most drops are heard on the water');
-  assert.ok(drops({place:shoreOf(10)}).water>0&&drops({place:shoreOf(10)}).water<drops({place:shoreOf(2)}).water);
-  assert.equal(drops({place:shoreOf(30)}).water,0);
-  assert.ok(drops({afloat:true}).water>.8,'a swimmer hears little else');
-  assert.ok(drops({place:{...lawn,woods:1}}).leaves>=.6);
-  assert.equal(drops({place:{...lawn,woods:1},season:'winter'}).leaves,0,'bare branches catch nothing');
-  assert.deepEqual(drops({place:{...shoreOf(2),woods:1},indoors:true}),{water:0,leaves:0},'through a roof it is all one patter');
-});
-
 test('traffic hums near the main roads and where the survey found it loud',()=>{
   const kerb={...lawn,road:10},quiet=plan({});
   assert.ok(plan({place:kerb}).beds.traffic>.7);
@@ -164,7 +150,7 @@ test('traffic hums near the main roads and where the survey found it loud',()=>{
 test('indoors the birds and the lake are shut out and the rain is faint',()=>{
   const inside=plan({indoors:true,weather:'rain',place:{...shoreOf(2),woods:1,road:10}});
   for(const kind of callers)assert.equal(inside.calls[kind],0,kind);
-  assert.equal(inside.beds.water,0);assert.equal(inside.drops.leaves,0);
+  assert.equal(inside.beds.water,0);
   assert.equal(inside.rain,.5);
   assert.ok(inside.beds.rain>0&&inside.beds.rain<.5);
 });

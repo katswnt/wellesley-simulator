@@ -111,8 +111,7 @@ export function unevenness(samples,rate){
 }
 
 // The measures below are for weather. Rain is noise, so pitch and rhythm say nothing about it;
-// what tells rain from a hiss is how the power is spread over frequency and how the loudness
-// moves in time.
+// what tells rain from a hiss is how its power is spread over frequency.
 
 // The power at each frequency, averaged over the whole sound in overlapping pieces, so that one
 // piece's chance ups and downs do not pass for the shape of the sound: {power, hertzPerBin}.
@@ -142,34 +141,12 @@ function evenness(power,hertzPerBin,weight){
   }
   return count&&sum?Math.exp(logs/count)/(sum/count):0;
 }
-// The loudness in quarter-second steps, in decibels, and how it moves: `depth` is the gap between
-// the loud moments and the quiet ones (the 95th and 5th hundredths), and `rate` is how many times
-// a second it swells by 3 dB or more and falls back.
-export function swell(samples,rate,{window=.25,swing=3}={}){
-  const loud=Array.from(envelope(samples,rate,window),v=>20*Math.log10(Math.max(v,1e-6))),sorted=[...loud].sort((p,q)=>p-q);
-  const at=share=>sorted[Math.min(sorted.length-1,Math.floor(share*sorted.length))]??0;
-  let swells=0,low=loud[0],high=loud[0],rising=false;
-  for(const v of loud){
-    if(rising){if(v>high)high=v;else if(v<high-swing){rising=false;low=v;swells++;}}
-    else if(v<low)low=v;else if(v>low+swing){rising=true;high=v;}
-  }
-  return {depth:at(.95)-at(.05),rate:swells/(loud.length*window||1)};
-}
-// Peak over average, in decibels: about 5 for an even hiss, far more for separate drops.
-export const crest=samples=>20*Math.log10(peak(samples)/(rms(samples)||1e-12)||1e-12);
-// The part of the time that is all but silent: hundredths of a second some 30 dB below the
-// loudest ones. Between separate drops there are gaps; in a hiss there are none.
-export function gaps(samples,rate){
-  const loud=envelope(samples,rate,.01),sorted=[...loud].sort((p,q)=>p-q),top=sorted[Math.floor(.99*sorted.length)]??0;
-  let quiet=0;
-  for(const v of loud)if(v<top/30)quiet++;
-  return loud.length?quiet/loud.length:0;
-}
-// Everything that tells weather from white noise, for one channel of a rendered sound.
-// `heard` repeats two of the measures with each frequency weighed as the ear weighs it, because
-// a rumble too low to hear, or for a laptop to play, hides how hissy the rest is.
+// Everything that tells weather from white noise, for one channel of a rendered sound: how loud
+// it is, and how its power is spread over frequency. `heard` repeats two of the measures with
+// each frequency weighed as the ear weighs it, because a rumble too low to hear, or for a laptop
+// to play, hides how hissy the rest is.
 export function weatherMeasures(samples,rate){
-  const {power,hertzPerBin}=averagePower(samples,rate),moves=swell(samples,rate);
+  const {power,hertzPerBin}=averagePower(samples,rate);
   const sums=weight=>{
     let total=0,weighed=0,over2=0,over6=0;
     for(let i=1;i<power.length;i++){
@@ -180,28 +157,19 @@ export function weatherMeasures(samples,rate){
   };
   const level=rms(samples),plain=sums(false),ear=sums(true);
   return {rmsDb:20*Math.log10(level||1e-12),peakDb:20*Math.log10(peak(samples)||1e-12),flatness:evenness(power,hertzPerBin,false),...plain,
-    depthDb:moves.depth,swellsPerSecond:moves.rate,crestDb:crest(samples),gaps:gaps(samples,rate),
     heard:{flatness:evenness(power,hertzPerBin,true),centre:ear.centre,above2k:ear.above2k}};
 }
-// What the tests and tools/dev/sound-check.mjs hold twenty seconds of rain to, so that it
-// cannot go back to being a hiss. Each entry is [least, most] for a measure above.
-export const weatherLimits={
-  // Rain is the recorded wash with drops heard over it: peakier than a hiss (whose crest is
-  // about 13 dB), and not bright. In a light rain the single drops stand out the most.
-  rain:{flatness:[0,.2],centre:[400,3200],above6k:[0,.06],crestDb:[14,60]},
-  lightRain:{crestDb:[18,60]},
-  heavyRain:{gaps:[0,.1]}
-};
-// Twenty seconds of each of these is rendered and held to the limits named. weather is what
-// the campus clock would report (a kind and the words of the report), place is what differs
-// from an open lawn, and season decides whether the trees are in leaf.
+// The rain is the recorded rain alone (owner, 11 December 2026): a dark wash, not a hiss. What
+// the tests and tools/dev/sound-check.mjs hold its stand-in to, as [least, most] for a measure above.
+export const weatherLimits={rain:{flatness:[0,.2],centre:[150,800],above6k:[0,.02]}};
+// Twenty seconds of each of these is rendered and measured. weather is what the campus clock
+// would report (a kind and the words of the report); indoors is under a roof.
 export const weatherSamples=[
-  {name:'rain-light',weather:{kind:'rain',label:'Light Rain'},limits:['rain','lightRain']},
+  {name:'rain-light',weather:{kind:'rain',label:'Light Rain'}},
   // The Menu's rain.
-  {name:'rain-steady',weather:{kind:'rain',label:'Rain'},limits:['rain']},
-  {name:'rain-heavy',weather:{kind:'rain',label:'Heavy Rain'},limits:['rain','heavyRain']},
-  {name:'rain-on-the-lake',weather:{kind:'rain',label:'Rain'},place:{shore:2,water:2,lake:2},limits:['rain']},
-  {name:'rain-under-trees',weather:{kind:'rain',label:'Rain'},place:{woods:1},limits:['rain']}
+  {name:'rain-steady',weather:{kind:'rain',label:'Rain'}},
+  {name:'rain-heavy',weather:{kind:'rain',label:'Heavy Rain'}},
+  {name:'rain-indoors',weather:{kind:'rain',label:'Rain'},indoors:true}
 ];
 // Holds measures to limits. Returns what is wrong, empty when everything is inside.
 export function outside(measures,limits){
