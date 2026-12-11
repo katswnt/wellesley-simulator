@@ -167,7 +167,7 @@ In order:
 
 ### Campus systems
 
-- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with rain made of separate drops. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
+- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, and the rain is the recorded rain alone. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
 - [x] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck. The console opens from the Menu or from a button at the foot of Galen Stone Tower. Its 32 batons follow the real bells, G below middle C up to E with the two missing bass semitones, and each can be rung by mouse, touch or the key printed on it. Five public-domain tunes, Wellesley’s first: “America the Beautiful” and Queen’s Change, which ends every Guild concert. The hour is struck on the bourdon at the real Wellesley hour, from 8 AM to 9 PM; the real tower strikes no hours, so this is the simulator’s own addition (`DATA-SOURCES.md`, The carillon). Not yet: the alma mater, for want of a score, and the melodies have not been checked by ear.
 
@@ -284,7 +284,7 @@ Built in the December 3 work and not listed above when it was planned.
 
 ### In the preview (pull request 82)
 
-- [ ] Rain made of separate drops that differs on open ground, under trees and on the lake (`dist/sound-weather.js`). The wind sound that came with it was removed at the owner’s request on 3 December 2026.
+- [ ] Rain made of separate drops that differs on open ground, under trees and on the lake. The wind sound that came with it was removed at the owner’s request on 3 December 2026. The drops were later removed too: the rain is the recording alone (owner, 11 December 2026).
 - [ ] Court fences, nets and the soccer goal stop the walker, with a gate on each long fence side (`dist/sport-barriers.js`).
 - [ ] The location card names the building you stand at (`dist/place-name.js`), and path ends are joined (`dist/path-joins.js`).
 - [ ] The Munger court stair is rebuilt solid in its surveyed place; Slater's portico columns are solid.
@@ -309,7 +309,7 @@ Built in the December 3 work and not listed above when it was planned.
 ### In the preview
 
 - [ ] "Sound…" in the Menu opens a Sound window: campus sounds on or off, Mute all, the volume, a slider each for birds, how often birds call, frogs and insects, water and rain, roads and trains, the carillon and WZLY, "Others at the carillon", the WZLY switch, Reset levels and the credits. The walk goes on behind it, so each change is heard as it is made. Each slider is a gain in the shared engine (`setMix`, `channel` in `dist/sound-engine.js`), remembered between visits. The Menu goes from 25 rows to 18.
-- [ ] The rain is the recorded rain with soft drops over it. It had sounded like pebbles (owner, 11 December 2026): the recording played 14 to 20 dB under drops that began in 0.4 ms, so only clicks were heard. Now the recording sits about 6 dB over the drops, which swell in over 3.5 ms and splat as broad noise (`tests/sound-weather.test.mjs`, "a raindrop lands softly").
+- [ ] The rain is now the recorded rain alone, by the owner’s decision on 11 December 2026: the drops made in code over it sounded like pebbles, even softened. `dist/sound-weather.js` and the drop voices are gone. The recording is about 1 dB louder than it was under the drops, so a steady rain is as loud as before; it grows with the rainfall, is half as loud and muffled indoors, and stops with the rain, with sound turned off or when the walk ends (`tests/soundscape.test.mjs`, `tests/sound-weather.test.mjs`).
 
 ### From the owner's walk, 11 December 2026
 
@@ -353,7 +353,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 ## Decisions
 
 - **Off-campus buildings:** town buildings become plain massing; College-owned ones are built properly.
-- **Sounds:** birds, frogs, insects, water, rain and traffic are real recordings under open licences; the carillon, the train’s horn and the raindrops stay synthesised (owner, 11 December 2026).
+- **Sounds:** birds, frogs, insects, water, rain and traffic are real recordings under open licences; the carillon and the train’s horn stay synthesised, and the rain is the recording alone, with no drops made in code (owner, 11 December 2026).
 - **Hunnewell:** both gardens are wanted. The topiary garden across the lake is the one meant by "the Hunnewell garden".
 
 ## Open questions
