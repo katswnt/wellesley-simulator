@@ -21,6 +21,7 @@ import {greenQuadPlanting,onGreenQuadEntry} from './green-quad-entry.js';
 import {clubApproachLamp,clubBridgeTree,clubBridgeWay} from './college-club-site.js';
 import {addLakesidePlanting,addSpoonholder} from './lakeside-scenery.js';
 import {towerBankTrail,towerBankWeight} from './tower-court-bank.js';
+import {onSlaterBench} from './slater-entry-site.js';
 import {addValleyPlanting} from './valley-planting.js';
 import {wangNorthPaving,wangNorthPlanting} from './wang-north-entry.js';
 import {wangApproachHeight} from './campus-passages.js';
@@ -173,7 +174,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const onBank=bankTrail&&Math.max(a[0],b[0])>-341&&Math.min(a[0],b[0])< -278;
-      const fineWalk=onBank||valleyFootway;
+      const fineWalk=onBank||valleyFootway||onSlaterBench(p,a,b);
       const spacing=flagstone&&Math.max(a[1],b[1])>=105.7?.72:boardwalk?.235:westSteps||meetsStair?.4:schneiderWalk?.75:fineWalk?1:gardenWalk?1.55:4;
       const n=Math.max(1,Math.ceil(len/spacing));
       for(let j=0;j<n;j++) {

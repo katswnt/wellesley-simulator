@@ -50,8 +50,9 @@ test('the audit sees every kind of height it claims to walk',()=>{
   const service=footing.find(r=>Math.hypot(r.x+127,r.z+67.5)<3);
   assert.ok(service?.raised&&service.meets<=.2&&service.high>.8,'the Davis service landing is reached by its steps');
   const slater=footing.find(r=>r.building==='Slater International Center');
-  assert.ok(slater?.raised&&slater.meets<.1&&slater.low>=-.05&&slater.high>.6&&!slater.allowed,
-    'Slater’s raised landing meets the carved lawn at the stair approach');
+  // Slater's deck stands over the surveyed lawn; its steps come down into the patio's cut.
+  assert.ok(slater?.raised&&slater.meets<.1&&slater.open>=-.05&&slater.low<-.4&&slater.high>.6&&!slater.allowed,
+    'Slater’s deck meets the lawn and its steps come down into the patio’s cut');
 });
 
 test('the doors that stood in the lawn stand on their stairs',()=>{

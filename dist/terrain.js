@@ -213,11 +213,21 @@ function fillInside(segments,{x,z,step,cols,rows},mark) {
 
 // The ground a walker stands on: every node of the survey grid, with the lake bed inside mapped
 // water and the last 24 m of bank eased down to each shoreline. Also returns each node's
-// squared distance to the nearest shoreline, capped at that 24 m.
+// squared distance to the nearest shoreline, capped at that 24 m, and its height over
+// that shore's water.
 const shoreReach=24;
+// Banks the survey shows rising steeply from Lake Waban. The broad shore blend
+// would pull them down toward the water, so within these boxes the survey is
+// kept from the distance each box's keep names, a metre or a few from the
+// waterline. Each box fades in over its first and last 20 m. Below Tower Court
+// the upper gravel walk and the lower lake trail sit on separate benches that
+// the blend cut through. In front of Slater the lawn and lakeside walk stand
+// 2-3 m above the water, and the survey's eaves (41 m) sit Slater's 4.9 m
+// above that lawn, not above the lake.
+const steepBanks=[{x:[-385,-365,-250,-230],z:[80,100,211,231],keep:[1,5]},{x:[-175,-155,-115,-95],z:[245,265,315,335],keep:[0,1.5]}];
 export function carveGround(source,water) {
   const {cols,rows,step}=source,count=cols*rows,heights=Float32Array.from(source.heights);
-  const near=new Float32Array(count).fill(shoreReach*shoreReach);
+  const near=new Float32Array(count).fill(shoreReach*shoreReach),rise=new Float32Array(count).fill(Infinity);
   const nearest=new Int16Array(count).fill(-1),wet=new Int16Array(count).fill(-1);
   const lakes=water.lakes;
   for(const e of water.edges) {
@@ -238,28 +248,26 @@ export function carveGround(source,water) {
   for(let iz=0,i=0;iz<rows;iz++)for(let ix=0;ix<cols;ix++,i++) {
     if(wet[i]<0&&nearest[i]<0)continue;
     const distance=Math.sqrt(near[i]);
-    if(wet[i]>=0)heights[i]=water.bed(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);
+    if(wet[i]>=0){heights[i]=water.bed(lakes[wet[i]],source.x+ix*step,source.z+iz*step,distance);rise[i]=heights[i]-lakes[wet[i]].surface;}
     else {
       const lake=lakes[nearest[i]],shore=lake.surface-.23+Math.max(0,distance-7)*.096;
       let surveyWeight=smooth(9,shoreReach,distance);
-      // Below Tower Court the upper gravel walk and lower lake trail occupy
-      // separate benches in the 2 m survey. The broad shore blend cut through
-      // both. Keep the waterline join within a few metres of this bank.
       const x=source.x+ix*step,z=source.z+iz*step;
-      if(lake.body.name==='Lake Waban'&&z>100&&z<211&&x>-385&&x< -230){
-        const along=smooth(-385,-365,x)*(1-smooth(-250,-230,x));
-        surveyWeight=T.MathUtils.lerp(surveyWeight,smooth(1,5,distance),along);
+      if(lake.body.name==='Lake Waban')for(const b of steepBanks)if(z>b.z[0]&&z<b.z[3]&&x>b.x[0]&&x<b.x[3]){
+        const along=smooth(b.x[0],b.x[1],x)*(1-smooth(b.x[2],b.x[3],x))*smooth(b.z[0],b.z[1],z)*(1-smooth(b.z[2],b.z[3],z));
+        surveyWeight=T.MathUtils.lerp(surveyWeight,smooth(...b.keep,distance),along);
       }
       heights[i]=T.MathUtils.lerp(shore,heights[i],surveyWeight);
+      rise[i]=heights[i]-lake.surface;
     }
   }
-  return {grid:{x:source.x,z:source.z,cols,rows,step,heights},shore:near};
+  return {grid:{x:source.x,z:source.z,cols,rows,step,heights},shore:near,rise};
 }
 
 // The meadow's colour, one texel for about every 4 m: mottled grass, darker under mapped woods,
-// sandy within 10 m of water. It is a texture so that it does not change when a tile of ground
+// sandy within 10 m of water and 1.6 m of its level. It is a texture so that it does not change when a tile of ground
 // is redrawn with fewer vertices. Texels hold the square root of the linear colour.
-function tintGround(geo,grid,shore) {
+function tintGround(geo,grid,shore,rise) {
   const every=Math.max(1,Math.round(4/grid.step)),spacing=every*grid.step;
   const w=Math.ceil(grid.cols/every),h=Math.ceil(grid.rows/every),data=new Uint8Array(w*h*4);
   const wooded=new Uint8Array(w*h),lattice={x:grid.x,z:grid.z,step:spacing,cols:w,rows:h};
@@ -274,8 +282,9 @@ function tintGround(geo,grid,shore) {
     const patch=.53+.19*Math.sin(x*.022+z*.013)+.16*Math.sin(x*.032-z*.036)+.105*Math.cos((x+z)*.061);
     tint.copy(meadowA).lerp(meadowB,clamp(patch,0,1));
     if(wooded[i])tint.lerp(forestTint,.64);
-    const shoreDistance=Math.sqrt(shore[j*every*grid.cols+k*every]);
-    if(shoreDistance<10)tint.lerp(shoreTint,.69*(1-smooth(0,10,shoreDistance)));
+    // Sand only at the water's edge: on a steep bank it gives way to grass within 1.6 m of rise.
+    const node=j*every*grid.cols+k*every,shoreDistance=Math.sqrt(shore[node]);
+    if(shoreDistance<10)tint.lerp(shoreTint,.69*(1-smooth(0,10,shoreDistance))*(1-smooth(.4,1.6,rise[node])));
     data[i*4]=Math.round(Math.sqrt(tint.r)*255);data[i*4+1]=Math.round(Math.sqrt(tint.g)*255);
     data[i*4+2]=Math.round(Math.sqrt(tint.b)*255);data[i*4+3]=255;
   }
@@ -423,7 +432,7 @@ export function buildTerrain(scene,geo) {
   // mapped polygons, over a meadow tint that is too soft to carry their edges.
   const paint={value:paintGround(geo)??new T.DataTexture(new Uint8Array([128,128,128,255]),1,1)};
   paint.value.needsUpdate=true;
-  const meadow=tintGround(geo,grid,carved.shore);
+  const meadow=tintGround(geo,grid,carved.shore,carved.rise);
   let released=false;
   lawnMaterial.addEventListener('dispose',()=>{if(!released){released=true;paint.value.dispose();meadow.map.dispose();}});
   function shadeLawn(shader,stairCut) {
