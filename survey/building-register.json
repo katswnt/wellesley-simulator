@@ -9935,7 +9935,7 @@
     ]
    },
    "modelled":{
-    "drawnBy":["campus-public-facades","survey-roof"],
+    "drawnBy":["campus-public-facades","schneider-entry-exterior","survey-roof"],
     "path":"bespoke",
     "wallTop":{"median":43.6,"aboveGround":6.63,"low":41.2,"high":46.23,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":41.4},

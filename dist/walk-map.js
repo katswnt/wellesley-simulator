@@ -28,7 +28,7 @@ import {distributionFrontPaving} from './distribution-front-site.js';
 import {daffodilHill,daffodilsInBloom,isPaintshopBoardwalk,isSpoonholder,spoonholderLayouts} from './lakeside-sites.js';
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
-import {pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
+import {gradePendletonEastLanding,pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
 import {eastRange,frontSteps} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -275,6 +275,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const mapGround=geo.dem?.heights?{...geo.dem,heights:Float32Array.from(geo.dem.heights)}:geo.dem;
   if(mapGround?.heights){
     gradeQuadForecourts(mapGround);
+    gradePendletonEastLanding(mapGround);
     smoothAlumnaeValley(mapGround,geo.paths);
     gradeTowerBankTrails(mapGround,geo.paths);
   }

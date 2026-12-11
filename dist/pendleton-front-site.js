@@ -13,7 +13,9 @@ export const middleBay=frontage(-11.7,-76.5,14.2,4.3);
 export const middleEntrance={door:middleBay.point(0,.84),arrival:middleBay.point(0,3.6)};
 export const upperDoorPosition=21.8;
 export const upperEntrance={door:eastRange.point(upperDoorPosition,.16),arrival:eastRange.point(upperDoorPosition,1.85)};
-export const frontSteps={start:14.95,tread:.35,count:16,end:23.2,inner:.08,outer:2.44};
+// The treads run to the wall's face. An 8 cm strip of lawn was left between them,
+// and from it the flight's head showed 2.35 m of open air under the landing.
+export const frontSteps={start:14.95,tread:.35,count:16,end:23.2,inner:0,outer:2.44};
 // The door stands on the first floor of the range, 0.9 m under its window sills.
 // The flight is counted down from it: sixteen risers reached the lawn of the
 // 15 m grid. On the surveyed ground the lowest treads lie in the bank that

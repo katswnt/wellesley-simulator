@@ -323,9 +323,9 @@ To fix:
 - [ ] Gaps in the paths, still, in several places.
 - [ ] Under Jewett the explorer is buried in snow and then climbs the stairs.
 - [ ] The road in front of Tower Court, under the bridge, looks snowed over.
-- [ ] Pendleton: the door marked Chemistry has plants in front of it and no green door; the second green door looks wrong; the third green door has a stair up.
-- [ ] Pendleton East's labelled doorway has a hill in front of it, so it cannot be reached.
-- [ ] Green Hall's left side is missing its small projecting bay.
+- [x] Pendleton: the door marked Chemistry is the walled-up former door (College photograph, November 2021) and is now drawn as coursed ashlar under its carved arch, so it no longer reads as a doorway missing its leaf; the shrubs before it stay, as the 1998 plan's band. Every modelled door, Pendleton's three Quad doors among them, is now kept clear of planting. The middle portal's red lines down the jambs and the brick at its crown are gone. The raised green door stays up its steps, as the 2017 panorama shows; its treads now reach the wall.
+- [x] Pendleton East's labelled doorway stands at the Quad lawn's level on a graded landing, and the walker reaches it from the footway (`tests/pendleton-east-door.test.mjs`).
+- [ ] Green Hall's left side is missing its small projecting bay. Nothing in the repo places one (EXTERIOR-NOTES, 11 December): a photograph of it, or where it stands, is needed before it is drawn.
 - [ ] The explorer still looks chopped (Explorer settings).
 - [ ] Lake sounds sound odd.
 - [ ] A lot is not yet made for phones.
@@ -345,7 +345,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
-- [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
+- [ ] The raised-edge audit lists 7 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
 - [ ] Where two path surfaces overlap, which one is drawn on top can flip near (556, −293), and where the green drive's apron meets a road (it sits 1.3 cm above it). Fixed near (−35, 29) in the preview.
 - [ ] Clouds still drift under reduced motion.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.

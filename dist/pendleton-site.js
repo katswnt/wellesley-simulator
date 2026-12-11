@@ -49,6 +49,7 @@ export function pendletonGuard(x,z,feet=-Infinity,ground){
 // The low east wing and its arched Quad door appear in the College history,
 // figure 6a. OSM footway 543827737 ends directly on the wall under the dormer.
 export const pendletonQuadDoor={door:[30.1,-53.2],arrival:[28.35,-50.52]};
+export const pendletonEastFootway=543827737;
 export function isPendletonQuadDoor(x,z){
   return Math.hypot(x-pendletonQuadDoor.door[0],z-pendletonQuadDoor.door[1])<.1;
 }
@@ -56,3 +57,38 @@ export function isPendletonQuadDoor(x,z){
 // Center of the former Quad door, fraction 0.53 along the south wall in the
 // pre-renovation plan relative to its west corner and the angled east wing.
 export const pendletonChemistryArch=[-38.5,-76.36];
+
+// The 2 m survey holds the door's foot in a hollow: the lawn the footway crosses
+// lies at 46.4 m from 1.5 m out, but the grid's nodes at the wall drop to 44.0 m
+// under the door and to 43.3 m along the wall east of it, so the door stood 2 m
+// down behind a crest the walker had to climb and descend. The wing's door opens
+// onto the Quad lawn, as the footway does, so its threshold is that lawn's level
+// and a landing is laid level in front of it, eased back into the survey around
+// it. s runs along the wall (east is +), o out from its face, both from the door.
+export const pendletonEastLanding={level:46.4,half:3,depth:3.2,ease:3.5};
+const eastWall=(()=>{
+  const [ax,az]=[20.1,-58.8],[bx,bz]=[42.7,-46.1],length=Math.hypot(bx-ax,bz-az);
+  return {ux:(bx-ax)/length,uz:(bz-az)/length};
+})();
+export function pendletonEastLocal(x,z){
+  const {ux,uz}=eastWall,dx=x-pendletonQuadDoor.door[0],dz=z-pendletonQuadDoor.door[1];
+  return [dx*ux+dz*uz,-dx*uz+dz*ux];
+}
+const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+// How much of the landing's level a point takes: all of it on the landing and
+// behind the wall (so the ground sampled at the threshold is the landing's), none
+// beyond the easing.
+export function pendletonEastLandingWeight(x,z){
+  const {half,depth,ease:reach}=pendletonEastLanding,[s,o]=pendletonEastLocal(x,z);
+  if(o< -4)return 0;
+  return (1-ease((Math.abs(s)-half)/reach))*(1-ease((o-depth)/reach));
+}
+export function gradePendletonEastLanding(grid){
+  const {x,z,step,cols,rows,heights}=grid,{level,half,depth,ease:reach}=pendletonEastLanding;
+  const span=Math.max(half,depth)+reach+2,[cx,cz]=pendletonQuadDoor.door;
+  for(let row=Math.max(0,Math.ceil((cz-span-z)/step));row<rows&&z+row*step<=cz+span;row++)
+    for(let col=Math.max(0,Math.ceil((cx-span-x)/step));col<cols&&x+col*step<=cx+span;col++){
+      const weight=pendletonEastLandingWeight(x+col*step,z+row*step),i=row*cols+col;
+      if(weight>0)heights[i]+=(level-heights[i])*weight;
+    }
+}
