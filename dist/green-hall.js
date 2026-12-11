@@ -306,6 +306,16 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     for(const t of [2.5,4.9,7.0])window(f,t,49.0,1.3,2.45,2);
     window(f,4.6,53.2,2.8,1.8,4);
     window(f,7.4,45.1,1.3,1.9,2);
+    // The lower-lawn panorama shows a green door at the sunken strip's west end, beside the flight's
+    // cheek: a plain stone frame and a pointed head, smaller than the door above.
+    {
+      const t=4.85,w=1.1,h=2.25,y=f.floor(t)+.02;
+      f.rect(trim,t-w/2-.22,t+w/2+.22,y,y+h+.26,.05,limestone);
+      arch(f,t,y,w+.14,h+.08,.075,shade);
+      arch(f,t,y,w,h,.09,'#304a3b');
+      f.rect(trim,t-.02,t+.02,y+.05,y+h-.45,.095,'#71816a');
+      f.rect(trim,t+.3,t+.36,y+1.0,y+1.1,.1,'#b5a77a');
+    }
     f.rect(trim,from,f.len-.04,eaves-.14,eaves,.05,limestone);
     for(const t of [11.0,14.4]){
       const w=1.7,d=.4,ground=Math.min(f.floor(t-w/2),f.floor(t+w/2))-.3,l=t-w/2-.07,r=t+w/2+.07,capTop=eaves+.3;

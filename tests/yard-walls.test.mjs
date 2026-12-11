@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop,foundersSouthAt,foundersStrip,foundersBankLevel} from '../dist/yard-walls.js';
+import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop,foundersSouthAt,foundersStrip,foundersBankLevel,foundersSteps,foundersCheekS} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -165,11 +165,26 @@ test("Founders' south face stands in its sunken strip, held by a stone wall unde
     assert.equal(walk(...P(s,wallOut+.2),39.1),false,`wall from the strip at s ${s}`);
   }
   assert.ok(Math.abs(hAt(...P(east-.1,1))-38.33)<.05,'the strip comes down to the lawn path at its east end');
+  // It comes down in five steps of 0.16 m, as the lower-lawn panorama shows, not as a slope.
+  const {from,run,rise,risers}=foundersSteps;
+  for(let k=0;k<=risers;k++){
+    const s=from+run*(k-.5);
+    assert.ok(Math.abs(hAt(...P(s,1))-(39.1-rise*k))<.01,`tread ${k} at s ${s.toFixed(2)}: ${hAt(...P(s,1)).toFixed(2)}`);
+    assert.ok(walk(...P(s,1)),`tread ${k} walked`);
+  }
+  assert.ok(Math.abs(39.1-rise*risers-38.3)<.01&&Math.abs(from+run*risers-east)<.01);
   // The oriel bays' lowest lights (sill 40.8 m, dist/green-hall.js) stand clear over the strip.
   for(const t of [10.15,11.85,13.55,15.25])assert.ok(ground(...P(t,.1))+sillClearance<=40.8,`oriel jamb at ${t}`);
-  // The flight's cheek at the strip's west end stays under the landing, so the landing is walked.
-  assert.ok(cheekTop<43.95&&cheekTop>43.7);
+  // The strip's west end is the green-door flight's stone cheek, whose coping stands 0.3 m over the
+  // landing; the landing beside it is still walked, to the door.
+  assert.ok(cheekTop>43.95+.25&&cheekTop<43.95+.35);
   assert.ok(Math.abs(hAt(3.5,74.95)-43.95)<.03,'the landing reaches the green door');
+  const west=foundersCheekS(1);
+  assert.ok(walk(...P(west+.4,1)),'the strip is open to the cheek');
+  assert.equal(walk(...P(west-.2,1),39.1),false,'the cheek stops a walker in the strip');
+  assert.equal(walk(...P(west-.2,1),43.95),false,'and one on the landing from stepping off its edge');
+  // The bank meets the cheek with no gap: it reaches the cheek's outer face along its whole width.
+  for(const o of [2.6,3.5,4.9])assert.ok(Math.abs(hAt(...P(foundersCheekS(o)+.05,o))-foundersBankLevel(foundersCheekS(o)))<.05,`bank at the cheek, o ${o}`);
 });
 
 test('a sample exactly on the upper landing’s north line reads the landing, not the yard',()=>{

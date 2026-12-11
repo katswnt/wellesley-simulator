@@ -44,8 +44,10 @@
 // 42.0 m at the flight to the lower lawn; nothing returns between the two, so the strip's outer
 // edge is a wall. The July 2017 panorama from the lower lawn (42.2924474,-71.3052435, heading
 // 330) shows it: a stone retaining wall along the bank, its top falling with the grass, and steps
-// at the strip's east end down to the lawn's path. The strip's west end is the flight's cheek.
+// at the strip's east end down to the lawn's path. The strip's west end is the green-door flight's
+// stone cheek (dist/campus-stairs.js), which this module draws with the strip's wall.
 import {contains,jewettPoint} from './campus-passages.js';
+import {foundersTerraceWall,foundersTerraceDoorStair,foundersDoorCheek,foundersDoorCheekAt,foundersDoorPitch} from './campus-stairs.js';
 import {geo} from './map-data.js';
 import {sampleGrid} from './swimming.js';
 import {davisNorthYard,shaferEastCourt,stoneDavisForecourtLot} from './service-courts.js';
@@ -119,31 +121,43 @@ export function alumnaeTerraceGrass(batch,color='#7d8a55'){
     const s1=Math.min(to,s0+1);
     batch.quad(v(alumnaeAt(s0,stone)),v(alumnaeAt(s0,out)),v(alumnaeAt(s1,out)),v(alumnaeAt(s1,stone)),color);
   }
-  // Founders' bank, from the back of the strip's wall out to where the grid holds the grass.
-  const {wallOut,thick,east,bankWest,bankOut}=foundersStrip,back=wallOut+thick,f=(s,o)=>{const [x,z]=foundersSouthAt(s,o);return [x,foundersBankLevel(s)+.012,z];};
-  for(let s0=bankWest;s0<east-1e-6;s0+=1){
-    const s1=Math.min(east,s0+1);
-    batch.quad(f(s0,bankOut),f(s0,back),f(s1,back),f(s1,bankOut),color);
-  }
+  // Founders' bank, from the back of the strip's wall out to where the grid holds the grass, and
+  // from the flight's cheek east to the strip's steps.
+  const {wallOut,thick,east,bankOut}=foundersStrip,back=wallOut+thick,columns=11;
+  const f=(u,o)=>{const w=foundersCheekS(o),s=w+(east-w)*u,[x,z]=foundersSouthAt(s,o);return [x,foundersBankLevel(s)+.012,z];};
+  for(let i=0;i<columns;i++)batch.quad(f(i/columns,bankOut),f(i/columns,back),f((i+1)/columns,back),f((i+1)/columns,bankOut),color);
 }
 // Founders' strip, measured along the face from its west corner (s) and out from it (o).
 const foundersFace={from:[1.3,74.2],to:[18.1,78.6]};
 const [foundersUx,foundersUz]=(([[ax,az],[bx,bz]])=>{const l=Math.hypot(bx-ax,bz-az);return [(bx-ax)/l,(bz-az)/l];})([foundersFace.from,foundersFace.to]);
 export const foundersSouthAt=(s,o)=>[1.3+foundersUx*s-foundersUz*o,74.2+foundersUz*s+foundersUx*o];
 export const foundersSouthLocal=(x,z)=>[(x-1.3)*foundersUx+(z-74.2)*foundersUz,-(x-1.3)*foundersUz+(z-74.2)*foundersUx];
-// Level at 39.1 m to 12 m along, then down 0.33 m a metre to the lawn's 38.3 m by 14.4 m.
-export const foundersStripLevel=(x,z)=>39.1-.33*Math.min(2.4,Math.max(0,foundersSouthLocal(x,z)[0]-12));
+// Level at 39.1 m to 12 m along, then five steps of 0.16 m on 0.48 m treads down to the lawn's 38.3 m
+// by 14.4 m: the lower-lawn panorama shows steps there, not a slope.
+export const foundersSteps={from:12,run:.48,rise:.16,risers:5};
+const foundersStepsDown=s=>Math.min(foundersSteps.risers,Math.max(0,Math.floor((s-foundersSteps.from)/foundersSteps.run)+1));
+export const foundersStripLevel=(x,z)=>39.1-foundersSteps.rise*foundersStepsDown(foundersSouthLocal(x,z)[0]);
 // The bank behind the wall, as the returns 2.5-7.5 m out read it in 2 m bins along the face: 42.0 m
 // at 5 m along, 41.4 at 7, 40.6 at 9, 39.7 at 11 and 38.9 at 13, a fall of 0.385 m a metre. It is
 // set 0.15 m over that fit, so the survey's own nodes behind the wall lie within 0.16 m of it.
 export const foundersBankLevel=s=>Math.min(42.15,42.15-.385*(s-5));
-// The bank reaches west to the flight's east side (bankWest), past the wall's west end.
-export const foundersStrip={wallOut:2.1,thick:.45,west:3.75,east:14.4,bankWest:3.4,bankOut:5,cheekTop:43.85};
-const foundersShader=`39.1-.33*min(2.4,max(0.,(p.x-1.3)*${foundersUx.toFixed(5)}+(p.y-74.2)*${foundersUz.toFixed(5)}-12.))`;
+// The outer face of the green-door flight's cheek, as s along the face at each o out from it. The strip
+// and the bank both reach west to it.
+const [foundersCheekA,foundersCheekB]=[foundersDoorCheek.from,foundersDoorCheek.to].map(s=>foundersSouthLocal(...foundersDoorCheekAt(s,foundersDoorCheek.thick)));
+export const foundersCheekS=o=>foundersCheekA[0]+(foundersCheekB[0]-foundersCheekA[0])*(o-foundersCheekA[1])/(foundersCheekB[1]-foundersCheekA[1]);
+// The cheek's coping stands over the landing, and the strip's wall runs on into the cheek a little.
+export const foundersStrip={wallOut:2.1,thick:.45,west:foundersCheekS(2.1),east:14.4,bankOut:5,cheekTop:foundersDoorPitch(Infinity)+foundersDoorCheek.rise};
+const foundersShader=`39.1-${foundersSteps.rise.toFixed(2)}*clamp(floor(((p.x-1.3)*${foundersUx.toFixed(5)}+(p.y-74.2)*${foundersUz.toFixed(5)}-${foundersSteps.from.toFixed(2)})/${foundersSteps.run.toFixed(2)})+1.,0.,${foundersSteps.risers.toFixed(1)})`;
 const onFoundersBank=(x,z)=>{
   if(x<2||x>20||z<74||z>86)return false;
-  const [s,o]=foundersSouthLocal(x,z),{wallOut,thick,east,bankWest,bankOut}=foundersStrip;
-  return s>=bankWest&&s<=east&&o>wallOut+thick&&o<=bankOut;
+  const [s,o]=foundersSouthLocal(x,z),{wallOut,thick,east,bankOut}=foundersStrip;
+  return s>=foundersCheekS(o)&&s<=east&&o>wallOut+thick&&o<=bankOut;
+};
+// The strip and its steps, from the face to the wall's face and from the cheek to the steps' foot.
+const onFoundersStrip=(x,z,margin=0)=>{
+  if(x<2||x>20||z<72||z>82)return false;
+  const [s,o]=foundersSouthLocal(x,z);
+  return o>=-margin&&o<=foundersStrip.wallOut+margin&&s>=foundersCheekS(o)-margin&&s<=foundersStrip.east+margin;
 };
 const sites=[
   {name:'davis',level:davisLevel,shader:shaderLevel.davis,yard:davisNorthYard,
@@ -174,14 +188,13 @@ const sites=[
   {name:'stoneDavisEast',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
     line:[[219.0,202.0],[217.0,204.6],stoneDavisEntryPoint(11.46,8),stoneDavisEntryPoint(10.5,3),stoneDavisEntryPoint(3.62,3)],
     tops:[42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[]},
-  // Founders' strip: the bank's wall from the steps at the east end west to the flight, its top
-  // 0.15 m over the grass to 7 m along, then rising to the flight's cheek, which runs back into
-  // the face just under the landing. (A run shorter than the cut's 3 m reach would fold its band.)
+  // Founders' strip: the bank's wall from the steps at the east end west to the flight's cheek, its
+  // top 0.15 m over the grass all the way, level where the bank is level. It runs 0.1 m into the cheek,
+  // which closes the strip's west end. The strip's paving and steps are drawn below, not as a bed.
   {name:'foundersSouth',level:foundersStripLevel,shader:foundersShader,yard:null,
-    line:[foundersSouthAt(foundersStrip.east,foundersStrip.wallOut),foundersSouthAt(7,foundersStrip.wallOut),
-      foundersSouthAt(foundersStrip.west,foundersStrip.wallOut),foundersSouthAt(foundersStrip.west,-1.5)],
-    tops:[foundersBankLevel(foundersStrip.east)+.15,foundersBankLevel(7)+.15,foundersStrip.cheekTop,foundersStrip.cheekTop],
-    kind:'stone',thick:foundersStrip.thick,rail:0,extra:[],bed:'#9a958a'}
+    line:[foundersStrip.east,7,5,foundersStrip.west-.1].map(s=>foundersSouthAt(s,foundersStrip.wallOut)),
+    tops:[foundersStrip.east,7,5,foundersStrip.west-.1].map(s=>foundersBankLevel(s)+.15),
+    kind:'stone',coping:true,thick:foundersStrip.thick,rail:0,extra:[]}
 ].map(site=>site.tops?{...site,runs:[{from:0,rise:site.line.map((q,i)=>site.tops[i]-site.level(...q))}]}:site);
 // How far in front of a wall the survey's ramp can reach: a grid triangle with a
 // corner behind the wall spans at most 2.83 m.
@@ -270,9 +283,9 @@ export function gradeYardWalls(grid){
   // returns read out to 5 m, and no higher out to 8 m, so that every grid triangle under the drawn
   // bank lies under it: the ramp across the wall dips beneath it, and none stands through it.
   forEachNode(grid,[1,72,24,90],(x,z,i)=>{
-    const [s,o]=foundersSouthLocal(x,z),{wallOut,west,east,bankWest,bankOut}=foundersStrip;
-    if(s<bankWest||s>east+2.2||o< -1.5||o>bankOut+3)return;
-    if(o<=wallOut){if(s>=west&&s<=east+.2)heights[i]=Math.min(heights[i],foundersStripLevel(x,z));}
+    const [s,o]=foundersSouthLocal(x,z),{wallOut,east,bankOut}=foundersStrip;
+    if(s<foundersCheekS(o)||s>east+2.2||o< -1.5||o>bankOut+3)return;
+    if(o<=wallOut){if(s<=east+.2)heights[i]=Math.min(heights[i],foundersStripLevel(x,z));}
     else if(o<=bankOut&&s<=east+.2)heights[i]=foundersBankLevel(s);
     else if(s>=2.2)heights[i]=Math.min(heights[i],foundersBankLevel(s));
   });
@@ -299,7 +312,11 @@ export function yardWallHeight(x,z){
   if(inPlanter(x,z))return planterGround(x,z)+jewettPassagePlanter.mulch;
   // Strictly inside, so the court's paving along the platform stays on the court.
   if(onShaferDock(x,z,.02))return z<shaferDock.south?shaferDock.top:shaferStepTop(z);
-  for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z)))return site.level(x,z);
+  for(const site of sites)if(inBox(site.box,x,z)&&site.cuts.some(planes=>inQuad(planes,x,z))){
+    // West of the cheek's outer face is the green-door flight, whose own height is read after this.
+    if(site.name==='foundersSouth'){const [s,o]=foundersSouthLocal(x,z);if(s<foundersCheekS(o))continue;}
+    return site.level(x,z);
+  }
   return null;
 }
 // Trees, grass and props keep off the flight and the dock.
@@ -332,6 +349,7 @@ const onPlanterKerb=(x,z)=>{
 };
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
+  if(onFoundersStrip(x,z,.05))return true;
   if(inPlanter(x,z,.05))return true;
   // Alumnae's terrace and the bed under its wall, where the drawn ground is not the grid's.
   if(x> -414&&x< -399&&z> -184&&z< -156){
@@ -407,8 +425,118 @@ function addJewettPassagePlanter(batch,ground){
     batch.quad(v(p,y-.2),v(q,y-.2),v(q,y+height),v(p,y+height),face);
   }
 }
+// Founders' south side in laid fieldstone, as the strip's wall is: the terrace wall west of the south stair's
+// head, which had been four plain grey lengths, and the green-door flight's east cheek, which had been a
+// plain side over the bank; each under a pale coping that overhangs its faces. The cheek carries an iron
+// rail like the south stair's. The strip is paved in slabs, with its five steps down to the lawn at the east end.
+const fieldstone=['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c'];
+const copingStone='#aca699',copingEdge='#958f83',mortar='#6f6a60',iron='#363d3a';
+function addFoundersSouth(batch,ground){
+  const random=seeded(7741),v3=([x,z],y)=>[x,y,z];
+  const upright=(a,b,lo,hi,color,lo2=lo,hi2=hi)=>batch.quad(v3(a,lo),v3(b,lo2),v3(b,hi2),v3(a,hi),color);
+  const shift=(p,n,d)=>[p[0]+n[0]*d,p[1]+n[1]*d];
+  // One face from a to b (plan), its stones standing 15 mm proud along n, between foot(t) and top(t):
+  // a mortar backing, then rough courses that follow the foot.
+  function face(a,b,n,foot,top){
+    const length=Math.hypot(b[0]-a[0],b[1]-a[1]),along=(t,d)=>shift([a[0]+(b[0]-a[0])*t/length,a[1]+(b[1]-a[1])*t/length],n,d);
+    const pieces=Math.max(1,Math.ceil(length/.5));
+    for(let k=0;k<pieces;k++){
+      const t0=length*k/pieces,t1=length*(k+1)/pieces;
+      upright(along(t0,0),along(t1,0),foot(t0),top(t0),mortar,foot(t1),top(t1));
+    }
+    let span=0;for(let k=0;k<=pieces;k++)span=Math.max(span,top(length*k/pieces)-foot(length*k/pieces));
+    for(let y0=0;y0<span-.08;){
+      const h=.2+random()*.1;
+      for(let t=random()*.3;t<length-.08;){
+        const w=Math.min(length-t,.3+random()*.32),lo=foot(t)+y0+.02,hi=Math.min(top(t)-.04,top(t+w)-.04,foot(t)+y0+h-.02);
+        if(hi-lo>.06)upright(along(t+.025,.015),along(t+w-.025,.015),lo,hi,fieldstone[Math.floor(random()*fieldstone.length)],lo+(random()-.5)*.04,hi+(random()-.5)*.04);
+        t+=w;
+      }
+      y0+=h;
+    }
+  }
+  // A coping 0.1 m deep on the centre line a-b, its top at ya and yb, overhanging both faces by 5 cm.
+  function coping(a,b,ya,yb,thick,ends=[true,true]){
+    const [ux,uz]=unit(b[0]-a[0],b[1]-a[1]),n=[-uz,ux],w=thick/2+.05;
+    batch.quad(v3(shift(a,n,-w),ya),v3(shift(b,n,-w),yb),v3(shift(b,n,w),yb),v3(shift(a,n,w),ya),copingStone);
+    for(const d of [-w,w])upright(shift(a,n,d),shift(b,n,d),ya-.1,ya,copingEdge,yb-.1,yb);
+    for(const [end,p,y] of [[ends[0],a,ya],[ends[1],b,yb]])if(end)upright(shift(p,n,-w),shift(p,n,w),y-.1,y,copingEdge);
+  }
+  // The terrace wall: both faces down to the ground, its coping's top at the wall's top.
+  {
+    const {line:[A,B],top,half}=foundersTerraceWall,[ux,uz]=unit(B[0]-A[0],B[1]-A[1]),n=[-uz,ux];
+    const foot=p=>t=>{const [x,z]=shift(p,[ux,uz],t);return ground(x,z)-.12;},wall=()=>top-.06;
+    for(const side of [-1,1]){
+      const a=shift(A,n,side*half),b=shift(B,n,side*half);
+      face(a,b,[n[0]*side,n[1]*side],foot(a),wall);
+    }
+    for(const [p,d] of [[A,-1],[B,1]])face(shift(p,n,-half),shift(p,n,half),[ux*d,uz*d],t=>{const [x,z]=shift(shift(p,n,-half),n,t);return ground(x,z)-.12;},wall);
+    coping(A,B,top,top,2*half);
+  }
+  // The green-door flight's east cheek: the outer face goes down to the bank and, by the landing, to the
+  // strip; the inner face shows over the treads.
+  {
+    const {thick,rise,rail,from,to}=foundersDoorCheek,top=s=>foundersDoorPitch(s)+rise;
+    const inner=s=>foundersDoorCheekAt(s,0),outer=s=>foundersDoorCheekAt(s,thick),middle=s=>foundersDoorCheekAt(s,thick/2);
+    const [a,b]=[outer(from),outer(to)],length=to-from,[ux,uz]=unit(b[0]-a[0],b[1]-a[1]),out=[-uz,ux];
+    const sAt=t=>from+t,low=([x,z])=>{const [s,o]=foundersSouthLocal(x,z);return Math.min(ground(x,z),o<=foundersStrip.wallOut+.05&&s>=foundersStrip.west-.6?foundersStripLevel(x,z):Infinity)-.1;};
+    face(a,b,out,t=>low(outer(sAt(t))),t=>top(sAt(t)));
+    face(inner(from),inner(to),[-out[0],-out[1]],t=>foundersDoorPitch(sAt(t))-.3,t=>top(sAt(t)));
+    // Under the treads the inner face is plain, down to the ground, so the hollow under the flight is closed.
+    for(let k=0;k<Math.ceil(length/.5);k++){
+      const s0=from+length*k/Math.ceil(length/.5),s1=Math.min(to,s0+length/Math.ceil(length/.5));
+      upright(inner(s0),inner(s1),low(inner(s0)),foundersDoorPitch(s0)-.28,mortar,low(inner(s1)),foundersDoorPitch(s1)-.28);
+    }
+    face(inner(from),outer(from),[-ux,-uz],t=>low(foundersDoorCheekAt(from,t))+.05,()=>top(from));
+    // The coping rises with the flight to the landing and runs level to the face.
+    const level=foundersTerraceDoorStair.rows[1][0]-(foundersTerraceDoorStair.rows[1][0]-foundersTerraceDoorStair.rows[0][0])*.5/foundersTerraceDoorStair.rows[1][2];
+    coping(middle(from),middle(level),top(from)+.06,top(level)+.06,thick,[true,false]);
+    coping(middle(level),middle(to),top(level)+.06,top(to)+.06,thick,[false,false]);
+    // The rail: posts on the coping about every 1.8 m from the foot to the door's pier, a handrail at the
+    // south stair's height over the nosings and a bar between it and the coping.
+    const posts=[],last=to-.75,count=Math.ceil((last-from-.2)/1.8);
+    for(let k=0;k<=count;k++)posts.push(from+.2+(last-from-.2)*k/count);
+    if(!posts.some(s=>Math.abs(s-level)<.4))posts.push(level),posts.sort((p,q)=>p-q);
+    for(const s of posts){
+      const [x,z]=middle(s),lo=top(s)+.06,hi=foundersDoorPitch(s)+rail;
+      upright([x-.022*ux,z-.022*uz],[x+.022*ux,z+.022*uz],lo,hi,iron);
+      upright([x-.022*out[0],z-.022*out[1]],[x+.022*out[0],z+.022*out[1]],lo,hi,iron);
+    }
+    for(const up of [rail,(rail+rise+.06)/2])for(let k=1;k<posts.length;k++){
+      const s0=posts[k-1],s1=posts[k];
+      for(const [p,q] of s0<level&&s1>level?[[s0,level],[level,s1]]:[[s0,s1]]){
+        const A=middle(p),B=middle(q),ya=foundersDoorPitch(p)+up,yb=foundersDoorPitch(q)+up;
+        upright(A,B,ya-.025,ya+.025,iron,yb-.025,yb+.025);
+        batch.quad(v3(shift(A,out,-.025),ya+.025),v3(shift(B,out,-.025),yb+.025),v3(shift(B,out,.025),yb+.025),v3(shift(A,out,.025),ya+.025),iron);
+      }
+    }
+  }
+  // The strip's paving: two rows of slabs 0.9 m long from the cheek to the steps, over mortar joints. It
+  // stands 4 cm over the walked level, clear of the grid's ramp that the cut leaves up to 3 cm over it.
+  {
+    const {wallOut,east}=foundersStrip,{from:stairs,run,rise,risers}=foundersSteps,y=39.1;
+    const P=(s,o,h)=>{const [x,z]=foundersSouthAt(s,o);return [x,h,z];};
+    const slab=['#a29e94','#9a968c','#a8a499'];
+    for(const [o0,o1] of [[0,wallOut/2],[wallOut/2,wallOut]]){
+      batch.quad(P(foundersCheekS(o0),o0,y+.035),P(stairs,o0,y+.035),P(stairs,o1,y+.035),P(foundersCheekS(o1),o1,y+.035),mortar);
+      for(let k=0;3+.9*k<stairs;k++){
+        const s0=3+.9*k,s1=Math.min(stairs,s0+.9),a=o=>Math.max(foundersCheekS(o),s0)+.012,b=s1-.012;
+        if(b-Math.max(a(o0),a(o1))<.05)continue;
+        batch.quad(P(a(o0+.012),o0+.012,y+.042),P(b,o0+.012,y+.042),P(b,o1-.012,y+.042),P(a(o1-.012),o1-.012,y+.042),slab[(k+(o0?1:0))%3]);
+      }
+    }
+    // The steps down to the lawn: each tread with a pale nosing, each riser the full width of the strip.
+    for(let k=1;k<=risers;k++){
+      const s0=stairs+run*(k-1),s1=Math.min(east,s0+run),hi=y-rise*(k-1)+.042,lo=y-rise*k+.042;
+      batch.quad(P(s0,0,lo),P(s0,wallOut,lo),P(s0,wallOut,hi),P(s0,0,hi),'#8e8a7f');
+      batch.quad(P(s0,0,lo),P(s1,0,lo),P(s1,wallOut,lo),P(s0,wallOut,lo),'#a5a196');
+      batch.quad(P(s0,0,lo+.004),P(s0+.05,0,lo+.004),P(s0+.05,wallOut,lo+.004),P(s0,wallOut,lo+.004),'#bdb9ad');
+    }
+  }
+}
 export function addYardWalls(batch,ground){
   addJewettPassagePlanter(batch,ground);
+  addFoundersSouth(batch,ground);
   const concrete={face:'#a8a59b',stain:'#918e85',back:'#9b988e',cap:'#b9b6ab'};
   const brick={face:'#8b4c3c',back:'#7f493b',cap:'#7d6250',base:'#a59d8c'};
   const stone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};
@@ -437,6 +565,14 @@ export function addYardWalls(batch,ground){
         upright(a,b,la,ta,tone.face,lb,tb);
         upright(A,B,Math.min(ground(...A),ta)-.4,ta,tone.back,Math.min(ground(...B),tb)-.4,tb);
         batch.quad(v3(a,ta),v3(b,tb),v3(B,tb),v3(A,ta),tone.cap);
+        if(site.coping){
+          // A pale coping 0.1 m deep over the cap, overhanging both faces by 5 cm.
+          const [nx,nz]=normals[i],o=d=>p=>[p[0]+nx*d,p[1]+nz*d],f=o(.05),k=o(-.05);
+          batch.quad(v3(f(a),ta+.06),v3(f(b),tb+.06),v3(k(B),tb+.06),v3(k(A),ta+.06),copingStone);
+          upright(f(a),f(b),ta-.04,ta+.06,copingEdge,tb-.04,tb+.06);
+          upright(k(A),k(B),ta-.04,ta+.06,copingEdge,tb-.04,tb+.06);
+          if(i===run.from)upright(f(a),k(A),ta-.04,ta+.06,copingEdge);
+        }
         const length=Math.hypot(b[0]-a[0],b[1]-a[1]),n=normals[i];
         const along=(t,d=0)=>[a[0]+(b[0]-a[0])*t/length+n[0]*d,a[1]+(b[1]-a[1])*t/length+n[1]*d];
         const height=t=>lerp(ta,tb,t/length),foot=t=>lerp(la,lb,t/length)+.25;
