@@ -28,6 +28,10 @@ export const entranceStyles=Object.freeze({
   'harambee-house':'groundcover','beebe-hall':'beds','ridgeway-apartments':'band','waban-house':'band',
   'science-center':'beds','global-flora':'beds'
 });
+// The doors given planting on 11 December 2026. Their beds, and the woodland beds, are planted
+// from a sequence of their own, so the beds placed before them keep their plants.
+export const laterDoors=Object.freeze(['green-hall','child-study-center','continuing-education','distribution-center',
+  'harambee-house','beebe-hall','ridgeway-apartments','waban-house','science-center','global-flora']);
 
 // The plants of each kind of bed, as atlas tiles (campus-planting-atlas.js), and how many
 // plants a square metre holds. A layered spot carries a bulb, a summer annual and a

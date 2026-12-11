@@ -4,7 +4,7 @@ import {foot} from './walk-geometry.js';
 import {geo} from './map-data.js';
 import {bedKinds,bedSeason} from './season.js';
 import {atlasSize,drawPlantAtlas,mulchRow,plantTiles} from './campus-planting-atlas.js';
-import {bedMixes,doorBeds,entranceStyles,ivyWalls,placeBeds,wallAt,woodlandBeds} from './campus-beds.js';
+import {bedMixes,doorBeds,entranceStyles,ivyWalls,laterDoors,placeBeds,wallAt,woodlandBeds} from './campus-beds.js';
 
 // The kind of planting (season.js bedKinds) each atlas tile follows through the year.
 const kindOf=Object.fromEntries(bedKinds.map((kind,i)=>[kind,i]));
@@ -33,10 +33,10 @@ export function campusBeds(buildings,solid=()=>false,woods=[]){
     // Both rows on one side move out together, by the wall behind the back row.
     return beds.map((bed,i)=>{
       const back=beds[i%2],shift=wallAt(solid,back,back.v);
-      return {...bed,x:bed.x+bed.out[0]*shift,z:bed.z+bed.out[1]*shift,source:b.id};
+      return {...bed,x:bed.x+bed.out[0]*shift,z:bed.z+bed.out[1]*shift,source:b.id,later:laterDoors.includes(b.id)};
     });
   });
-  return [...doors,...placeBeds,...woods];
+  return [...doors,...placeBeds,...woods.map(bed=>({...bed,later:true}))];
 }
 
 // ground is the height a visitor stands at, land the surveyed ground: where they differ a
@@ -45,7 +45,8 @@ export function campusBeds(buildings,solid=()=>false,woods=[]){
 // footprints: nothing grows under an arcade or a passage even where a visitor may walk.
 // trees and ways, the surveyed trees and mapped walks, say where a walk runs under close trees.
 export function addCampusPlanting(scene,{buildings,outlines=[],trees=geo.trees,ways=geo.paths,ground,land=ground,isSolid,isWet,nearPath,pavedAt=()=>false,surfaceAt=()=>null,doors=[],obstacles=[]}){
-  const random=seeded(52813),cells=new Map(),plants=[],ivy=[];
+  const first=seeded(52813),later=seeded(91127),cells=new Map(),plants=[],ivy=[];
+  let random=first;
   const corridors=doors.map(([door,arrival])=>{
     const dx=arrival[0]-door[0],dz=arrival[1]-door[1],l=Math.hypot(dx,dz)||1;
     return {a:door,b:[door[0]+dx/l*doorClearance.depth,door[1]+dz/l*doorClearance.depth]};
@@ -101,6 +102,7 @@ export function addCampusPlanting(scene,{buildings,outlines=[],trees=geo.trees,w
   }
   const mulchUV=(s,t)=>{const u=(plantTiles.stems%4)/4+.01,v=1-(Math.floor(plantTiles.stems/4)+1)/4+.002;return [u+.23*s,v+.25*mulchRow*.9*t];};
   for(const bed of campusBeds(buildings,isSolid,woodlandBeds(trees,ways,outlines))){
+    random=bed.later?later:first;
     const mix=bedMixes[bed.mix],spots=[];
     const a=bed.angle*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),area=Math.PI*bed.rx*bed.rz;
     for(let i=0;i<Math.ceil(area*mix.density*2.4);i++){
@@ -128,6 +130,7 @@ export function addCampusPlanting(scene,{buildings,outlines=[],trees=geo.trees,w
       card(c,corners.map(([px,pz])=>[px,land(px,pz)+.03,pz]),[mulchUV(0,0),mulchUV(1,0),mulchUV(1,1),mulchUV(0,1)],up,kindOf.stems,[0,0,0,0],.8+.2*random());
     }
   }
+  random=first;
   // Ivy: woody stems against the wall and a mat of leaf cards over them, ragged at the top.
   for(const wall of ivyWalls){
     const f=wall.faces*Math.PI/180,nx=Math.sin(f),nz=-Math.cos(f),[ax,az]=wall.a,[bx,bz]=wall.b;
