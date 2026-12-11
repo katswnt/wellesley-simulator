@@ -82,10 +82,11 @@ export const claflinWestCourt=[[-345.6,76.5],[-328.5,80.5],[-327.6,81.7],[-325.1
 // (42.2914762,-71.3030235, heading 180) shows the drive's asphalt running on into the
 // pocket between the two fieldstone walls to the kerb of the setts and the concrete apron
 // at the foot of the flight (dist/stone-davis-site.js). It starts at College Road's line and
-// runs along the walls' faces (dist/yard-walls.js); east of the setts it reaches the bed.
+// runs along the walls' faces (dist/yard-walls.js), round the east wall's corner onto the
+// drive's edge; east of the setts it reaches the bed.
 export const stoneDavisForecourtLot=[[195.4,192.0],[195.2,200.6],[195.0,203.0],[195.03,204.59],
   stoneDavisEntryPoint(9.5,11),stoneDavisEntryPoint(9.5,8),stoneDavisEntryPoint(11.46,8),[217.0,204.6],[219.0,202.0],
-  [218.3,198.0],[214.7,198.0],[208.0,196.8],[201.3,194.1]].map(([x,z])=>[+x.toFixed(2),+z.toFixed(2)]);
+  [220.6,199.9],[218.3,198.0],[214.7,198.0],[208.0,196.8],[201.3,194.1]].map(([x,z])=>[+x.toFixed(2),+z.toFixed(2)]);
 // The passage south of the Davis yard, between the Davis Museum and Jewett, under the
 // gallery link: the July 2017 panorama from the Davis plaza (42.2936017,-71.3070099,
 // heading 15) shows it paved in pale exposed-aggregate concrete from the plaza to the link,

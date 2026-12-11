@@ -294,8 +294,10 @@ test('Stone–Davis’s drawn dining walls stop the map walker and leave both ou
     assert.ok(world.canWalk(x,z-radius-2));assert.equal(world.canWalk(x,z),false);
     const stopped=advance(x,z-radius-2,0,150);
     assert.ok(edgeDistance(stoneDavisDiningBlocks[i].poly,stopped.x,stopped.z)<.08);
+    // The west pavilion's outer path starts on the terrace's lawn, inside the fieldstone wall that
+    // now holds the terrace along the drive (dist/yard-walls.js).
     const side=x+(i?1:-1)*(radius+.85);
-    const passed=advance(side,z-radius-2,0,180);
+    const passed=advance(side,z-radius-1,0,180);
     assert.ok(passed.z>z+1);
   }
 
