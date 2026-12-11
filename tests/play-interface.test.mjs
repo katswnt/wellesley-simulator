@@ -29,7 +29,7 @@ test('every select in the Menu takes one styled rule, at touch size on a touch s
   const [html,css]=await Promise.all([read('index.html'),read('styles.css')]);
   const menu=html.match(/<div class="hud-options-list">[\s\S]*?<\/details>/)[0];
   const selects=[...menu.matchAll(/<select id="(\w+)"/g)].map(m=>m[1]);
-  assert.deepEqual(selects,['light','season','weather']);
+  assert.deepEqual(selects,['pace','light','season','weather']);
   const shared=rule(css,'.hud-options-list select');
   // A native select takes the system's colours unless both are given.
   assert.match(shared,/background-color:#[0-9a-f]{6}/);assert.match(shared,/(^|;)color:var\(--ink\)/);

@@ -15,6 +15,7 @@ import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
 import {visitorsAddress} from './visitors-config.js';
 import {clearSpot} from './visitors-spot.js';
+import {paces,paceIndex} from './pace.js';
 
 const $ = id => document.getElementById(id);
 // The room for Other visitors. The deployed room lets in only this site's own https pages, so a page
@@ -91,6 +92,8 @@ art.onlostpointercapture=()=>drag=null;
 art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
 let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
+// Directions to a chosen place. ?to= names the place, so a link can share the way there.
+let navigation=null,pendingRoute=launchParams.get('to');
 let resumeOnClose=false;
 let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
@@ -216,12 +219,12 @@ function paint(){
   frame=requestAnimationFrame(paint);
 }
 function showControls(){
-  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
+  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
-  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place in the Menu shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -279,6 +282,7 @@ function stateUpdate(state){
   stepAside(state);
   updateEntrance(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
+  if(state.pace&&$('pace').value!==state.pace)$('pace').value=state.pace;
   const jumpLabel=state.climbOut?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
   const waterAction=state.underwater?'Diving':state.swimming?'Swimming':state.wading?'Wading':'';
@@ -359,7 +363,13 @@ async function enter(resume=false,building=null,view=null){
     }
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
-      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
+      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,
+        onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
+    }
+    if(!navigation){
+      const {createNavigation}=await import('./navigation.js');
+      navigation=createNavigation({geo,game,world,minimap,dialog:$('placeFinder'),onChange:routeAddress,
+        afterClose(){if(inGame&&!document.querySelector('dialog[open]'))game.resume();if(inGame)$('viewport').focus({preventScroll:true});}});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
@@ -406,6 +416,7 @@ async function enter(resume=false,building=null,view=null){
     startVisitors();
     arrivalCheck=performance.now()+3000;
     stateUpdate(game.state);
+    if(pendingRoute){const id=pendingRoute;pendingRoute=null;if(!navigation.startById(id))routeAddress(null);}
     if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
     // The control is hidden by now, so its focus moves to the view. With no control, focusing the view
     // would draw a ring round the whole screen for a visitor who has pressed nothing.
@@ -759,6 +770,15 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
+$('findPlace').onclick=()=>navigation?.open();
+for(const p of paces)$('pace').add(new Option(p.name,p.id));
+$('pace').onchange=()=>game?.setPace?.(paceIndex($('pace').value));
+// The address names the place directions lead to, so the way there can be shared, and forgets it when they end.
+function routeAddress(place){
+  const url=new URL(location.href);
+  if(place?.id)url.searchParams.set('to',place.id);else url.searchParams.delete('to');
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+}
 $('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
@@ -892,7 +912,7 @@ else if(exteriorView){openExteriorView(viewId);
     $('artCredit').textContent=work.artist+' · '+work.year+' · '+work.material+' · '+work.location;
     $('walkFromArt').onclick=()=>dialog.close();
   });
-}else if(visit)enter();
+}else if(visit||pendingRoute)enter();
 else if(places.some(place=>place.id===launchParams.get('place')))campusMap();
 else{
   screen('title');

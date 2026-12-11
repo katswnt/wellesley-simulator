@@ -111,6 +111,7 @@ The campus should look like Wellesley, measured and not invented.
 - After dusk the residence halls light their windows: six rooms in ten at half past eight in the evening, one in twenty at three in the morning. One room in five switches on and off as you watch. Only the residence halls do this. It adds one draw call for each window texture the halls use and one for their flat glass, five in all at present, after dusk and none by day ([dist/window-lights.js](dist/window-lights.js)).
 - There is no post-processing pass.
 - The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
+- Directions are drawn on the ground, not floated in the air: a row of lantern-amber chevrons with a dark rim on the next 60 m of the walk, glowing a little brighter in a slow wave toward the destination (still for visitors who ask for less motion). The full route is a teal line on the minimap and campus map. The visitor always does the walking.
 - The explorer is a rounded figure with a simple face and a backpack, who rides an upright bicycle with a basket. The visitor chooses a feminine or masculine build, cold-weather clothes (coat, scarf, bobble hat) or warm (T-shirt and shorts), a hair style, and any colour for skin, hair and each piece of clothing.
 
 ## Signature mechanic
