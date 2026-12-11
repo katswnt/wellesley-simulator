@@ -51,6 +51,8 @@ import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
 import {exteriorViews} from './exterior-views.js';
+import {modeledEntrances} from './modeled-entrances.js';
+import {pendletonEastFootway} from './pendleton-site.js';
 import {addCampusFixtures} from './campus-fixtures.js';
 import { addSurveyTree, seasonalFoliage } from './survey-trees.js';
 import {evergreenAt} from './evergreen-mask.js';
@@ -85,6 +87,12 @@ function scatterShade() {
   return new Instances(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat);
 }
 
+// Every doorway the planting keeps clear of, as [door, arrival]: each building's own door, the
+// doors modelled on its walls (Pendleton's three Quad doors among them) and the doors its
+// exterior views look at. Nothing is planted across any of them or on the walk up to it.
+export const plantingDoorways=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
+  ...modeledEntrances.map(({door,arrival})=>[door,arrival]),
+  ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
   const clubMasonry=new Batch(),walks=new Batch(),trails=new Batch(),highways=new Batch(),paint=new Batch();
@@ -182,7 +190,9 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       };
       const meetsStair=hasPaving(...a)||hasPaving(...b)||hasPaving((a[0]+b[0])/2,(a[1]+b[1])/2);
       const onBank=bankTrail&&Math.max(a[0],b[0])>-341&&Math.min(a[0],b[0])< -278;
-      const fineWalk=onBank||valleyFootway||onSlaterBench(p,a,b);
+      // The footway to Pendleton East's door crosses the edge of its graded landing, where 4 m
+      // stations would cut the chord under the lawn's shoulder.
+      const fineWalk=onBank||valleyFootway||onSlaterBench(p,a,b)||p.osmWay===pendletonEastFootway;
       const spacing=flagstone&&Math.max(a[1],b[1])>=105.7?.72:boardwalk?.235:westSteps||meetsStair?.4:schneiderWalk?.75:fineWalk?1:gardenWalk?1.55:4;
       const n=Math.max(1,Math.ceil(len/spacing));
       for(let j=0;j<n;j++) {
@@ -344,8 +354,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const lampSites=lampRows.map(([x,z,yaw])=>({x,z,yaw,y:hAt(x,z)}));
   // Shrub groups placed by hand from photographs, and the doors whose approaches stay open.
   const handShrubs=[...harrisPlanting,...mungerNorthHedges,...shaferBayPlanting,...peacePlazaShrubs,...harrisLowerPlanting,...wangNorthPlanting,...lakeHouseEastPlanting,...insteadPlanting,...greenQuadPlanting,...longfellowGroundcover,...schneiderEntryPlanting,...kaoVergeShrubs,...alumnaeNorthPlanting,...beebeRoadPlanting];
-  const entries=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
-    ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
+  const entries=plantingDoorways;
   // Beds, borders, bulb drifts and wall ivy at doors and in courtyards (campus-beds.js). They
   // keep clear of the planting placed by hand, the stone seat, the lamps and the benches.
   const updateBeds=addCampusPlanting(scene,{buildings:roomBuildings,outlines:geo.buildings,ground:hAt,land:landHeight,isSolid,isWet,nearPath,pavedAt:hasPaving,surfaceAt:surface.groundAt,doors:entries,

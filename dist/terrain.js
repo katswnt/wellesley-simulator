@@ -18,7 +18,7 @@ import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
 import {foundersWestBounds,foundersWestTerrainCut} from './founders-west-stair.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
-import {pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
+import {gradePendletonEastLanding,pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {gradeAcornsApproach} from './acorns-lakeside-site.js';
 import {lakeHouseEntryBounds,lakeHouseTerrainCut} from './lake-house-entry-site.js';
@@ -423,6 +423,7 @@ export function buildTerrain(scene,geo) {
   gradeClappApproach(grid,groundHeight);
   gradeCheeverApproach(grid);
   gradeQuadForecourts(grid);
+  gradePendletonEastLanding(grid);
   gradeYardWalls(grid);
   gradeBanks(grid);
   gradeSlaterForecourt(grid,groundHeight);

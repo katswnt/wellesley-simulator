@@ -136,7 +136,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Billings Hall, Schneider Center
 
-<a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
+<a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `schneider-entry-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.3 m. Surveyed roof up to 12.43 m, its rim at 4.43 m. Ground 35.8 to 37.63 m under the outline; the steepest wall (33.08 m) climbs 1.24 m.
 - **Modelled.** Walls top out at 6.63 m (4.23 to 9.26 m), over 100% of the outline. Eave: surveyed roof rim. 97 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.16 m over it; 0 buried, 0 heads over the wall.

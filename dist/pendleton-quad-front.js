@@ -54,15 +54,19 @@ function greenLeaf(parts,v,t,y,depth,half,head){
 function middlePortal(parts,ground){
   const v=frame(middleBay),y=ground(...middleBay.point(0,.44));
   const front=1.81,back=.83,half=4.29,shoulder=57.15,peak=63.62;
+  // The brick either side starts behind the hood's lip, not at the reveal: at
+  // 1.14 its face cut through the first stone course and showed as a red line
+  // down each jamb.
+  const jamb=1.2;
   for(const side of [-1,1]){
-    const a=side<0?-half:1.14,b=side<0?-1.14:half;
+    const a=side<0?-half:jamb,b=side<0?-jamb:half;
     brickPanel(parts,v,a,b,y-.5,shoulder,front);
     parts.trim.quad(v(side*1.14,y,front),v(side*1.14,y,back),v(side*1.14,y+3.6,back),v(side*1.14,y+3.6,front),shade);
     parts.bricks.quad(v(side*half,y-.5,-1.28),v(side*half,y-.5,front),v(side*half,shoulder,front),v(side*half,shoulder,-1.28),parts.wallColor,[[0,0],[.9,0],[.9,3],[0,3]]);
     panel(parts.trim,v,a,b,y-.25,y+.64,front+.025,plinth);
     panel(parts.trim,v,a,b,y+.62,y+.76,front+.06,stone);
   }
-  brickPanel(parts,v,-1.15,1.15,y+3.60,shoulder,front);
+  brickPanel(parts,v,-jamb,jamb,y+3.60,shoulder,front);
   gable(parts,v,0,half,shoulder,peak,front);
   // Square carved hood around the pointed recess. Each stone course follows
   // both jambs up to the crown and turns back towards the glazed door.
@@ -79,6 +83,10 @@ function middlePortal(parts,ground){
     const next=outline(half,spring,head,d);band(rim,next,color);rim=next;
   }
   band(rim,inner,stone);
+  // A dark frame fills the opening just behind the doors, so no brick shows
+  // between the transom's crown and the innermost stone course.
+  const opening=outline(1.03,1.96,3.04,back-.025);
+  for(let i=1;i<opening.length-1;i++)parts.trim.tri(opening[0],opening[i],opening[i+1],'#1f3530');
   for(let i=1;i<outer.length-2;i++){
     const a=outer[i],b=outer[i+1];parts.trim.quad(a,b,[b[0],y+3.85,b[2]],[a[0],y+3.85,a[2]],stone);
   }

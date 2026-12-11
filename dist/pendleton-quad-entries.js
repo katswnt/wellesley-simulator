@@ -62,7 +62,18 @@ export function addPendletonQuadDoor(scene,{trim,doors},vert,t,grade,ground){
 export function addPendletonChemistryArch(scene,trim,vert,t,grade){
   const pt=(u,y,d)=>vert(t+u,grade+y,d);
   stoneSurround(trim,pt);
-  trim.quad(pt(-.89,-.06,.11),pt(.89,-.06,.11),pt(.89,1.95,.11),pt(-.89,1.95,.11),'#b9b6a7');
+  // The infill is laid as coursed ashlar behind the jambs, so the arch reads as a
+  // walled-up doorway rather than an opening missing its leaf. Joints are drawn
+  // as the bed showing between blocks; the coursing itself is illustrative.
+  trim.quad(pt(-.89,-.06,.11),pt(.89,-.06,.11),pt(.89,1.95,.11),pt(-.89,1.95,.11),'#8f8a7b');
+  const tones=['#bdb9a9','#b3af9f','#c3beae'],courses=6,rise=2.01/courses;
+  for(let row=0;row<courses;row++){
+    const lo=-.06+row*rise,hi=lo+rise,joints=row%2?[-.89,-.3,.3,.89]:[-.89,-.6,0,.6,.89];
+    for(let i=0;i+1<joints.length;i++){
+      const l=joints[i]+(i?.007:0),r=joints[i+1]-(i+2<joints.length?.007:0);
+      trim.quad(pt(l,lo+(row?.007:0),.113),pt(r,lo+(row?.007:0),.113),pt(r,hi-.007,.113),pt(l,hi-.007,.113),tones[(row*2+i)%3]);
+    }
+  }
   trim.quad(pt(-.89,1.95,.11),pt(.89,1.95,.11),pt(.89,1.97,.11),pt(-.89,1.97,.11),shadow);
   addDoorwayLettering(scene,[pt(-.69,1.99,.116),pt(.69,1.99,.116),pt(.69,2.21,.116),pt(-.69,2.21,.116)],
     'CHEMISTRY',{font:'56px Georgia, serif',ink:'#8d816c',highlight:'#e5dcc7',tracking:4});

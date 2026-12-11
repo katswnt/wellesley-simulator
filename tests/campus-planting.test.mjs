@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain} from '../dist/terrain.js';
-import {makeGrounds} from '../dist/campus-grounds.js';
+import {makeGrounds,plantingDoorways} from '../dist/campus-grounds.js';
 import {campusCollision} from '../dist/world.js';
 import {onSportGround} from '../dist/sport-ground-site.js';
 import {roomBuildings} from '../dist/room-buildings.js';
 import {exteriorViews} from '../dist/exterior-views.js';
+import {modeledEntrances} from '../dist/modeled-entrances.js';
+import {middleEntrance,upperEntrance} from '../dist/pendleton-front-site.js';
+import {pendletonQuadDoor} from '../dist/pendleton-site.js';
 import {contains,foot} from '../dist/landscape-kit.js';
 import {bedSeason,bedKinds,dayOf} from '../dist/season.js';
 import {bedSources,entranceStyles,ivyWalls,placeBeds} from '../dist/campus-beds.js';
@@ -79,8 +82,7 @@ test('planting reaches the doors, courtyards, quads, and a wall, in few draw cal
 });
 
 test('every plant stands on the ground and clear of walls, water, walks, paving, steps and doorways',()=>{
-  const doors=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
-    ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
+  const doors=plantingDoorways;
   // The walks as the game draws them, some narrower than mapped.
   const walkEdge=(x,z)=>Math.min(...grounds.paths.map(s=>{const q=foot(x,z,s.a,s.b);return Math.hypot(x-q[0],z-q[1])-s.width/2;}));
   const problems=[];
@@ -120,3 +122,25 @@ test('the season reaches the shader and the atlas draws every tile',()=>{
   drawPlantAtlas(context,256);
   assert.equal(clips,16);
 });
+
+test('the planting knows every door the game draws, and leaves each doorway and its approach open',()=>{
+  // Pendleton's three Quad doors were modelled on the wall, not listed with the buildings, and the
+  // Academic Quad's rhododendron band was laid across the middle portal's and the raised green door's
+  // approaches. Every modelled door, every building door and every exterior view's door is known.
+  const known=new Set(plantingDoorways.map(([door])=>door.join(',')));
+  for(const {door} of [...roomBuildings,...modeledEntrances])assert.ok(known.has(door.join(',')),'the planting misses the door at '+door);
+  for(const view of Object.values(exteriorViews).filter(v=>v.buildingId))assert.ok(known.has(view.target.join(',')),'the planting misses '+view.buildingId);
+  for(const {door} of [pendletonQuadDoor,middleEntrance,upperEntrance])assert.ok(known.has(door.join(',')));
+  // Nothing stands within the doorway's width out along its approach, measured from the door itself.
+  const blocked=[];
+  for(const [door,arrival] of plantingDoorways){
+    const dx=arrival[0]-door[0],dz=arrival[1]-door[1],l=Math.hypot(dx,dz)||1,end=[door[0]+dx/l*doorClearance.depth,door[1]+dz/l*doorClearance.depth];
+    for(const p of beds.plants){
+      if(Math.abs(p.x-door[0])>8||Math.abs(p.z-door[1])>8)continue;
+      const q=foot(p.x,p.z,door,end);
+      if(Math.hypot(p.x-q[0],p.z-q[1])<doorClearance.half)blocked.push(`${p.place} plant at ${p.x.toFixed(2)}, ${p.z.toFixed(2)} before the door at ${door.map(v=>v.toFixed(2))}`);
+    }
+  }
+  assert.deepEqual(blocked,[]);
+});
+

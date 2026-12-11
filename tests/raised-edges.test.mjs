@@ -19,7 +19,6 @@ const bridges=[
 const left=[
   [-148.5,221.5,2,2,'Acorns: one cell of ground between the platform and the house wall at its west end, 0.8 m under the deck.'],
   [-73,-102.5,2,2,'Pendleton West: the terrace’s north-west corner stands 1.85 m over the lawn and the rays meet nothing across 2 m of it. Not looked at closely.'],
-  [6.5,-65.5,2,2,'Pendleton East: the head of the side stair stands 2.35 m over the lawn at its outer corner. The patrol already asks for a close photograph of this stair.'],
   [413.5,108,2,2,'Bates courtyard: under 2 m of the deck’s north edge the ray just over the grass meets nothing, though the one at mid-height does.'],
   [-209,-283,2,1,'Cazenove: one cell of raised floor by the arcade stands 0.5 m over the lawn to its east. Not looked at closely.'],
   [552,-260.5,5,2,'Child Study Center: the front stair modelled on 3 December has cheeks beside its treads but none beside its landing, 0.6 and 0.8 m over the lawn. Two quads would close it; the scenery triangle ceiling in campus-public-facades.test.mjs had two triangles left.'],
@@ -50,6 +49,7 @@ test('the flights that were hollow are looked at and found closed',()=>{
   // left the list with Codex’s 029095c and 68245d9: the court is paved up to the treads at their
   // grades, so no tread stands beside open ground, and both sides of every tread go down to it.
   // Stone-Davis's steps keep the open-edge check with no minimum of raised edges looked at.
+  // Pendleton East's side stair left the list when its treads, like Founders', were carried to the wall.
   // Founders' green-door flight left the list when its treads were carried to the building's wall and
   // its open side became a stone cheek whose faces go down to the ground on both sides.
   for(const [name,x,z,within,least] of [['Munger court',-46,-256,12,2],['Stone-Davis steps',204,215.5,5,0],
