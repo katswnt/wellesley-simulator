@@ -7449,7 +7449,7 @@
       "groundMax":47.03,
       "rise":0.08,
       "wallTop":57,
-      "panes":3,
+      "panes":6,
       "windowRows":3,
       "rowSills":[48.1,51.3,53.96],
       "buriedSills":0
@@ -7542,7 +7542,7 @@
     "windowRows":5,
     "lowestSill":46.44,
     "sillNearestGround":{"level":46.47,"aboveGround":0.16},
-    "panes":132,
+    "panes":135,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -7560,6 +7560,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
       "at":"EXTERIOR-NOTES.md:824"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2934849,-71.2964891,3a,60y,185h,108t",
+      "label":"Drive panorama, heading 185",
+      "at":"EXTERIOR-NOTES.md:1145"
      }
     ]
    },
