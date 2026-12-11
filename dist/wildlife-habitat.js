@@ -332,6 +332,34 @@ function placeCampusLife({habitat,geo,group,ofKind,scatter,far,seed,lake,offshor
     const members=scatter(x,z,size,kind==='crow'?6:3.5,(u,v)=>habitat.lawn(u,v,.8),kind==='crow'?1.8:.9,random);
     if(members.length)group(kind,x,z,members);
   }
+  // Most of what a visitor notices is close to the walk, so along the footpaths of the central
+  // campus every 20 m or so a squirrel by a trunk, or a few birds, feeds on the grass 3 to 9 m off it.
+  const walks=geo.paths.filter(p=>p.kind==='footway'||p.kind==='path');
+  let beside=0;
+  for(const way of shuffled(walks,random)){
+    const width=way.width||2.3;
+    for(let i=1;i<way.points.length&&beside<320;i++){
+      const [ax,az]=way.points[i-1],[bx,bz]=way.points[i],length=Math.hypot(bx-ax,bz-az);
+      if(!length)continue;
+      const ux=(bx-ax)/length,uz=(bz-az)/length;
+      for(let d=random()*20;d<length;d+=20){
+        const side=random()<.5?1:-1,off=width/2+3+random()*6,x=ax+ux*d-uz*off*side,z=az+uz*d+ux*off*side;
+        if(x<-680||x>680||z<-400||z>540||!habitat.lawn(x,z,1))continue;
+        const pick=random(),tree=habitat.nearestTrunk(x,z,10),wall=habitat.wallGap(x,z),shade=habitat.cover(x,z,14);
+        if(tree&&tree.base>=2.2&&tree.height>=8&&pick<.5){
+          if(!far('squirrel',x,z,12))continue;
+          group('squirrel',x,z,[{x,z,turn:random()*Math.PI*2}],{tree,beside:true,...(beside%3===2?{seasons:['spring','summer','autumn']}:{})});
+        }else{
+          const kind=wall<14?(pick<.75?'sparrow':'junco'):shade<=3?(pick<.65?'robin':'crow'):(pick<.7?'junco':'jay');
+          if(!far(kind,x,z,14))continue;
+          const members=scatter(x,z,kind==='jay'||kind==='crow'?1:1+Math.floor(random()*3),2.5,(u,v)=>habitat.lawn(u,v,.8),.9,random);
+          if(!members.length)continue;
+          group(kind,x,z,members,{beside:true});
+        }
+        beside++;
+      }
+    }
+  }
   // Chipmunks at the foot of the woods and of the buildings, each with a hole it dashes for.
   const edges=[];
   for(const w of geo.woods){
