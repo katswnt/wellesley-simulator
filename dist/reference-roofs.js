@@ -115,11 +115,11 @@ export function stoneDavisRoofSurvey(survey,poly){
 // The main range's ridge runs from the north-west end (edge 0) to its apex on the south-east gable
 // end (edge 8); the cross range's ridge runs from the main roof to its apex on the north-east gable
 // end (edge 3); the lakeside block between them stands taller and wider; a flat porch roof fills the
-// corner south-east of it. The survey puts the lakeside ridge at 41.7 m; it is held at the fitted
-// roof's 41.5 m top, since a revision never raises a roof over its measured top. No photograph sees
-// that block's pitch; 18.5 degrees from that ridge meets the survey's eaves on both of its walls.
+// corner south-east of it. The survey's returns put the lakeside ridge at 41.69 m (fit rms 0.03 m); the stored
+// survey's ridge point had been rounded down to 41.5 m when it was thinned, and now carries 41.7 m. No photograph
+// sees that block's pitch; 20.3 degrees from that ridge meets the survey's eaves (39.7 m) on its south-west wall.
 export const acornsRoof={pitch:23,main:{c:4.5,west:40.97,east:40.77},cross:{a:10.25,ridge:40.80,from:6.4,to:14.5},
-  middle:{c:2.4,ridge:41.5,pitch:18.5,from:10.45,to:21.7},porch:{height:39.7,from:21.7,to:25.1,below:1.0}};
+  middle:{c:2.4,ridge:41.7,pitch:20.3,from:10.45,to:21.7},porch:{height:39.7,from:21.7,to:25.1,below:1.0}};
 export function acornsRoofSurvey(survey,poly){
   const o=poly[0],e=[poly[6][0]-poly[5][0],poly[6][1]-poly[5][1]],len=Math.hypot(...e),A=[e[0]/len,e[1]/len],C=[A[1],-A[0]];
   const toPlan=([x,z])=>[(x-o[0])*A[0]+(z-o[1])*A[1],(x-o[0])*C[0]+(z-o[1])*C[1]];

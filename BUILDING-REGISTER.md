@@ -87,7 +87,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 <a id="acorns-house"></a>Footprint 58 (“Acorns” on the map). Drawn by `acorns-lakeside`, `campus-public-facades`, `survey-roof`; bespoke.
 
-- **Measured.** Eave 3.7 m. Surveyed roof up to 4.88 m, its rim at 2.83 m. Ground 36.11 to 36.91 m under the outline; the steepest wall (14.62 m) climbs 0.36 m.
+- **Measured.** Eave 3.7 m. Surveyed roof up to 5.08 m, its rim at 2.83 m. Ground 36.11 to 36.91 m under the outline; the steepest wall (14.62 m) climbs 0.36 m.
 - **Modelled.** Walls top out at 2.81 m (2.44 to 3.94 m), over 100% of the outline. Eave: surveyed roof rim. 19 panes in 1 rows on the fullest wall; the sill nearest the ground stands 0.52 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Nothing recorded yet. No storey count recorded yet.
 - **Assumed.**
