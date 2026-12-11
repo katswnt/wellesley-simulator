@@ -1,6 +1,6 @@
 // How fast the explorer goes. Walk is the pace the campus has always had; Shift (or the run key)
-// still runs at Run's pace, or faster if a faster pace is chosen. On the bicycle the pace sets the
-// top speed, and in the water Run and Sprint swim the faster stroke. Speeds are metres a second.
+// goes one pace faster than the one chosen while it is held, up to Sprint. On the bicycle the pace
+// sets the top speed, and in the water Run and Sprint swim the faster stroke. Speeds are metres a second.
 export const paces=Object.freeze([
   {id:'stroll',name:'Stroll',foot:1.5,bike:4.2},
   {id:'walk',name:'Walk',foot:3.8,bike:6.9},
@@ -15,8 +15,11 @@ const storageKey='wellesley.pace';
 const valid=index=>Number.isInteger(index)&&index>=0&&index<paces.length;
 export const paceIndex=id=>paces.findIndex(p=>p.id===id);
 
-export function footSpeed(pace,running=false){return paces[running?Math.max(pace,runPace):pace].foot;}
-export function bikeTop(pace,running=false){return paces[running?Math.max(pace,runPace):pace].bike;}
+// The pace in effect: the chosen one, or the next faster while Shift is held.
+export const heldPace=(pace,running=false)=>running?Math.min(pace+1,paces.length-1):pace;
+export function footSpeed(pace,running=false){return paces[heldPace(pace,running)].foot;}
+export function bikeTop(pace,running=false){return paces[heldPace(pace,running)].bike;}
+// There are only two strokes, so in the water Shift's one pace faster is always the fast stroke.
 export function fastStroke(pace,running=false){return running||pace>=runPace;}
 // A tap on the touch pace key goes one pace faster, and from Sprint back to Stroll.
 export const nextPace=pace=>(pace+1)%paces.length;

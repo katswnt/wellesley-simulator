@@ -7,8 +7,9 @@ const clock=hour=>new Intl.DateTimeFormat(undefined,{hour:'numeric'}).format(new
 const escape=text=>String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // carillon is the tower's createCarillon(); sound is the shared engine. onSound is told when the
-// visitor turns sound on or unmutes from here, and onClose when the console is put away.
-export function createCarillonConsole({carillon,sound,onSound,onClose}) {
+// visitor turns sound on or unmutes from here, and onClose when the console is put away. onRing
+// and onTune pass what is played to other visitors, and heard() says whether anybody hears it.
+export function createCarillonConsole({carillon,sound,onSound,onClose,onRing,onTune,heard=()=>false}) {
   const dialog=document.createElement('dialog');
   dialog.id='carillonConsole';dialog.className='carillon-console';
   dialog.setAttribute('aria-labelledby','carillonHeading');dialog.setAttribute('aria-describedby','carillonHow');
@@ -25,6 +26,7 @@ export function createCarillonConsole({carillon,sound,onSound,onClose}) {
   dialog.innerHTML='<button type="button" class="round carillon-close" aria-label="Close the carillon console"><span aria-hidden="true">×</span></button>'
     +'<h2 id="carillonHeading">The carillon</h2>'
     +'<p id="carillonHow">Galen Stone Tower’s '+BELL_COUNT+' bells, the heaviest on the left. Press a baton, or the key printed on it: the bottom two rows of letters ring the lower bells, the top two the upper bells.</p>'
+    +'<p class="carillon-heard" hidden>Other visitors on campus hear you play.</p>'
     +'<p class="carillon-sound" role="status" hidden><span></span> <button type="button" class="small-button"></button></p>'
     +'<div class="clavier-scroll"><div class="clavier" role="group" aria-label="Batons, from the bourdon on the left to the smallest bell on the right" style="grid-template-columns:repeat('+2*(natural+1)+',minmax(14px,1fr))">'+batons+'</div></div>'
     +'<div class="carillon-tunes"><label for="carillonTune">Tune</label><select id="carillonTune">'
@@ -36,11 +38,14 @@ export function createCarillonConsole({carillon,sound,onSound,onClose}) {
   const $=selector=>dialog.querySelector(selector);
   const choice=$('#carillonTune'),play=$('.carillon-play'),credit=$('.carillon-credit'),status=$('.carillon-sound');
   const chosen=()=>tunes.find(t=>t.id===choice.value)??tunes[0];
-  const showCredit=()=>{credit.textContent=chosen().credit;};
+  // While a tune with something to say plays, the line under the list says it.
+  const showCredit=()=>{const text=carillon.playing&&chosen().popup?chosen().popup:chosen().credit;if(credit.textContent!==text)credit.textContent=text;};
+  const showHeard=()=>{$('.carillon-heard').hidden=!heard();};
   // A struck baton lights for a moment, as a struck key does.
   const lit=new Map();
   function ring(index) {
     if(!carillon.ring(index))return;
+    onRing?.(index);showHeard();
     const baton=$('[data-bell="'+index+'"]');
     baton.classList.add('struck');
     clearTimeout(lit.get(index));
@@ -58,15 +63,15 @@ export function createCarillonConsole({carillon,sound,onSound,onClose}) {
     button.textContent=label;
     button.onclick=()=>{fix();onSound?.();showSound();};
   }
-  function showPlaying(){play.textContent=carillon.playing?'Stop':'Play';}
+  function showPlaying(){play.textContent=carillon.playing?'Stop':'Play';showCredit();showHeard();}
   let watch=0;
   play.onclick=()=>{
-    if(carillon.playing)carillon.stop();
-    else carillon.play(chosen());
+    if(carillon.playing){carillon.stop();onTune?.('');}
+    else if(carillon.play(chosen()))onTune?.(chosen().id);
     showSound();showPlaying();
     clearInterval(watch);watch=setInterval(()=>{showPlaying();if(!carillon.playing)clearInterval(watch);},500);
   };
-  choice.onchange=()=>{showCredit();if(carillon.playing){carillon.stop();showPlaying();}};
+  choice.onchange=()=>{if(carillon.playing){carillon.stop();onTune?.('');}showPlaying();};
   // A pointer rings on press, not release, as a baton does. A key press on a focused baton
   // arrives as a click with no pointer (detail 0).
   const clavier=$('.clavier');

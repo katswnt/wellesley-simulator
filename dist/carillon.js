@@ -106,6 +106,17 @@ const scale=['C6','B5','A5','G5','F5','E5','D5','C5'];
 const row=(order,last=1)=>order.map((n,i)=>({note:scale[n-1],beats:i===7?last:1}));
 const rounds=[1,2,3,4,5,6,7,8],queens=[1,3,5,7,2,4,6,8];
 const queensChange=[...row(rounds,2),...row(rounds,2),...row(queens,2),...row(queens,2),...row(queens,2),...row(rounds,2),...row(rounds,4)];
+// "Twinkle, Twinkle, Little Star", the French melody "Ah ! vous dirai-je, maman" (1761) to Jane
+// Taylor's words (1806), as a first year plays it on their first turn: two wrong bells, a slip
+// corrected, a long think before the last line, rushing at the end, and a stray bourdon.
+const twinkleFirstYear=[
+  ...line(['C5',1],['C5',1],['G5',1],['G5',1],['A5',1],['A5',1],['G5',2]),
+  ...line(['F5',1],['F5',1],['E5',1],['E5',1],['Ds5',.5],['D5',1.5],['D5',1],['C5',2]),
+  ...line(['G5',1],['G5',1],['F5',1],['Fs5',.5],['F5',1],['E5',1],['E5',1.25],['D5',2]),
+  ...line(['G5',.75],['G5',1],['F5',1],['F5',1],['E5',1],['E5',1],['Cs5',.5],['D5',3.5]),
+  ...line(['C5',1],['C5',.75],['G5',.75],['G5',.75],['A5',.75],['As5',.25],['A5',.75],['G5',1.5]),
+  ...line(['F5',.75],['F5',.75],['E5',.75],['E5',.75],['D5',.75],['D5',.75],['C5',2.5],['G3',2])
+];
 export const tunes=[
   {id:'america-the-beautiful',title:'America the Beautiful',notes:americaTheBeautiful,beat:.62,
     credit:'Words by Katharine Lee Bates, class of 1880; melody “Materna” by Samuel A. Ward, 1882.'},
@@ -116,7 +127,10 @@ export const tunes=[
   {id:'ode-to-joy',title:'Ode to Joy',notes:odeToJoy,beat:.5,
     credit:'Melody by Ludwig van Beethoven, 1824; words by Friedrich Schiller, 1785.'},
   {id:'queens-change',title:'Queen’s Change',notes:queensChange,beat:.32,
-    credit:'The change that ends every concert by Wellesley’s Guild of Carillonneurs: rounds, then Queens, then rounds again.'}
+    credit:'The change that ends every concert by Wellesley’s Guild of Carillonneurs: rounds, then Queens, then rounds again.'},
+  {id:'twinkle-first-year',title:'Twinkle, Twinkle, Little Star (a first year’s turn)',notes:twinkleFirstYear,beat:.5,
+    credit:'Melody “Ah ! vous dirai-je, maman”, France, 1761; words by Jane Taylor, 1806.',
+    popup:'Sorry, a first year is taking their turn on the bells.'}
 ];
 export const beatSeconds=.62;
 const notesOf=tune=>Array.isArray(tune)?tune:tune.notes;
@@ -177,6 +191,8 @@ export const carry=metres=>Math.max(.05,70/(70+Math.max(0,metres)));
 // bells play into, the shared engine's open-air bus; without it they play straight out.
 export function createCarillon({tower,makeContext,output}) {
   let context=null,master=null,tune=null,until=0,muted=false,seated=false,distance=0,level=carry(0);
+  // What other visitors ring arrives on its own gain, under the same distance, so it can be silenced at once.
+  let others=null,othersTune=null,othersUntil=0;
   // One gain, set by distance, carries everything the tower rings.
   function ready() {
     context??=makeContext();
@@ -210,6 +226,36 @@ export function createCarillon({tower,makeContext,output}) {
     strike(context,master,bell.hertz,context.currentTime+.01,force);
     return true;
   }
+  function heardFromOthers() {
+    if(!ready())return null;
+    if(!others){others=context.createGain();others.connect(master);}
+    return others;
+  }
+  // Another visitor's phrase: [bell, milliseconds] pairs, struck in the rhythm they were played.
+  function echo(strikes) {
+    const out=heardFromOthers();
+    if(!out)return false;
+    const start=context.currentTime+.05;
+    for(const [index,ms] of strikes){const bell=bells[index];if(bell)strike(context,out,bell.hertz,start+ms/1000);}
+    return true;
+  }
+  // Another visitor's tune from the list, or none to stop the one they were playing.
+  function echoTune(chosen) {
+    if(othersTune){try{othersTune.disconnect();}catch{}othersTune=null;othersUntil=0;}
+    if(!chosen)return true;
+    const out=heardFromOthers();
+    if(!out)return false;
+    othersTune=context.createGain();othersTune.connect(out);
+    const start=context.currentTime+.15;
+    for(const {hertz,at} of schedule(chosen))strike(context,othersTune,hertz,start+at);
+    othersUntil=start+tuneSeconds(chosen);
+    return true;
+  }
+  // Everything other visitors set ringing stops, struck bells and tunes alike.
+  function silenceOthers() {
+    if(others){try{others.disconnect();}catch{}}
+    others=null;othersTune=null;othersUntil=0;
+  }
   function strikeHour(count) {
     if(!(count>=1&&count<=12)||!ready())return false;
     const start=context.currentTime+.1;
@@ -229,6 +275,7 @@ export function createCarillon({tower,makeContext,output}) {
     muted=value;
     if(master)master.gain.setTargetAtTime(muted?0:level,context.currentTime,.02);
   }
-  return {play,stop,ring,strikeHour,hear,seat,setMuted,
-    get playing(){return Boolean(context&&tune&&context.currentTime<until);}};
+  return {play,stop,ring,strikeHour,hear,seat,setMuted,echo,echoTune,silenceOthers,
+    get playing(){return Boolean(context&&tune&&context.currentTime<until);},
+    get othersPlaying(){return Boolean(context&&othersTune&&context.currentTime<othersUntil);}};
 }

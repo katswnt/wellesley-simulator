@@ -147,7 +147,7 @@ createVisitorCount({onCount:n=>{
 const visibleScreen=()=>document.body.dataset.screen;
 
 function screen(name){
-  if(name!=='play')carillon?.stop();
+  if(name!=='play'){carillon?.stop();carillon?.silenceOthers();}
   visitors?.setPresent(name==='play');
   document.body.dataset.screen=name;
   titleScreen.hidden=name!=='title';
@@ -217,8 +217,8 @@ function paint(){
   frame=requestAnimationFrame(paint);
 }
 function showControls(){
-  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
+  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','One pace faster'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','One pace faster'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
@@ -631,9 +631,9 @@ sizeArt();
 // the Menu controls hidden, until a room address is configured. The room is joined from the title
 // screen, so the head count can show there; one connection per page load, idle while nobody moves.
 // The explorers load with the 3D walk. The choices are kept like the other Menu choices.
-const visitorsKey='wellesley.visitors',nameKey='wellesley.visitorName',namesKey='wellesley.visitorNames';
-let visitorsOn=true,namesOn=true,myName='';
-try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';namesOn=localStorage.getItem(namesKey)!=='off';myName=(localStorage.getItem(nameKey)??'').slice(0,64);}catch{}
+const visitorsKey='wellesley.visitors',nameKey='wellesley.visitorName',namesKey='wellesley.visitorNames',othersBellsKey='wellesley.othersBells';
+let visitorsOn=true,namesOn=true,myName='',othersBellsOn=true;
+try{visitorsOn=localStorage.getItem(visitorsKey)!=='off';namesOn=localStorage.getItem(namesKey)!=='off';othersBellsOn=localStorage.getItem(othersBellsKey)!=='off';myName=(localStorage.getItem(nameKey)??'').slice(0,64);}catch{}
 let link=null,linkReady=null,linkStatus='connecting',arrivalCheck=0;
 // What the Menu says about the connection, in a few words. No dialogs: the walk carries on regardless.
 const visitorsWords={connecting:'Connecting…',connected:'Connected',retrying:'Trying again…',full:'Full, trying later',limit:'Today’s limit reached',refused:'Unavailable'};
@@ -645,6 +645,27 @@ function showVisitors(){
   $('wave').hidden=!shown||fallback;
   $('namesMenu').setAttribute('aria-pressed',String(namesOn));
   $('namesStatus').textContent=namesOn?'On':'Off';
+  $('othersBellsMenu').hidden=!shown;
+  $('othersBellsMenu').setAttribute('aria-pressed',String(othersBellsOn));
+  $('othersBellsStatus').textContent=othersBellsOn?'On':'Off';
+}
+// Other visitors playing the carillon are heard from the tower, louder the nearer it is, while
+// walking outside with campus sounds on. A line says who is playing, and what.
+let othersNoteTimer=0;
+function hearOthersBells(kind,id,value){
+  if(kind!=='bells'&&kind!=='tune')return;
+  if(!othersBellsOn||visibleScreen()!=='play'||!sound.running)return;
+  loadCarillon().then(bells=>{
+    if(!othersBellsOn||visibleScreen()!=='play')return;
+    const tune=kind==='tune'&&value?carillonBells.tunes.find(t=>t.id===value):null;
+    if(kind==='bells')bells.echo(value);else bells.echoTune(tune);
+    if(kind==='tune'&&!tune)return;
+    const who=(namesOn&&link?.known.get(id)?.name)||'Another visitor';
+    const text=tune?.popup??(tune?who+' is playing “'+tune.title+'” on the carillon.':who+' is playing the carillon.');
+    const note=$('carillonNote');
+    if(note.textContent!==text||note.hidden){note.textContent=text;note.hidden=false;}
+    clearTimeout(othersNoteTimer);othersNoteTimer=setTimeout(()=>{note.hidden=true;},tune?12000:6000);
+  }).catch(()=>{});
 }
 function startLink(){
   if(!visitorsRoom)return Promise.resolve(null);
@@ -655,7 +676,7 @@ function startLink(){
         // A first join may find somebody standing exactly where this visitor arrived.
         if(status==='connected')arrivalCheck=performance.now()+3000;
       }});
-    link.setName(myName);link.setEnabled(visitorsOn);
+    link.setName(myName);link.subscribe(hearOthersBells);link.setEnabled(visitorsOn);
     return link;
   }).catch(e=>{console.warn('Other visitors unavailable',e);return null;});
   return linkReady;
@@ -685,6 +706,12 @@ $('visitorsMenu').onclick=()=>{
   try{localStorage.setItem(visitorsKey,visitorsOn?'on':'off');}catch{}
   if(visitorsOn)linkStatus='connecting';
   (visitors??link)?.setEnabled(visitorsOn);
+  showVisitors();
+};
+$('othersBellsMenu').onclick=()=>{
+  othersBellsOn=!othersBellsOn;
+  try{localStorage.setItem(othersBellsKey,othersBellsOn?'on':'off');}catch{}
+  if(!othersBellsOn){carillon?.silenceOthers();clearTimeout(othersNoteTimer);$('carillonNote').hidden=true;}
   showVisitors();
 };
 $('namesMenu').onclick=()=>{
@@ -818,11 +845,12 @@ async function openCarillonConsole(){
   if(!geo)return;
   try{
     await loadCarillon();
-    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound:showSound,onClose(){
+    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound:showSound,
+      onRing:bell=>link?.ring(bell),onTune:id=>link?.playTune(id),heard:()=>Boolean(link?.heard),onClose(){
       carillon.seat(false);
       if(inGame)game.resume();
       if(carillon.playing){
-        $('carillonNote').textContent='The carillon in Galen Stone Tower plays “'+carillonConsole.tune.title+'”.';
+        $('carillonNote').textContent=carillonConsole.tune.popup??'The carillon in Galen Stone Tower plays “'+carillonConsole.tune.title+'”.';
         $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
       }
       $('viewport').focus({preventScroll:true});

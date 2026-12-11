@@ -15,7 +15,8 @@ const TAU=Math.PI*2,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 // How loud each voice plays into the master gain with the volume slider at its middle. The rain
 // here is only the far wash under the drops; the drops' level is in sound-weather.js.
 export const bedLevel={rain:.007,water:.07,traffic:.06,peepers:.05,crickets:.03,deep:.08};
-export const callLevel={robin:.1,chickadee:.09,cardinal:.1,dove:.1,goose:.14,hawk:.1,owl:.12,bullfrog:.14,peeper:.06,horn:.16};
+// The birds sit about 4 dB under the frogs and the horn: they are company, not the main event (owner, 11 December 2026).
+export const callLevel={robin:.06,chickadee:.055,cardinal:.06,dove:.06,goose:.1,hawk:.07,owl:.08,bullfrog:.14,peeper:.06,horn:.16};
 // No more than this many voices sound at once, beds included. The rain's drops keep to a limit of their own.
 export const maxVoices=12;
 // Roughly how long each call lasts, so a bird does not sing over itself, and how far off it is.

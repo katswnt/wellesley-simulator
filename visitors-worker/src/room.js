@@ -4,7 +4,7 @@
 // name its visitor chose (if any) and when it last waved or changed name.
 // Nothing here logs, and nothing about a visitor is ever written to storage: a name lives only in
 // that socket's attachment, in memory, and goes when the socket closes.
-import {readMessage,paceFor,spend,utcDay,dailyBudget,protocolVersion,waveGap,nameGap,countGap} from '../../dist/visitors-protocol.js';
+import {readMessage,paceFor,spend,utcDay,dailyBudget,protocolVersion,versionAsked,waveGap,nameGap,countGap,bellLimit} from '../../dist/visitors-protocol.js';
 // The page's own name rules, the same file, so whatever the page refuses the room drops.
 import {cleanName} from '../../dist/visitor-names.js';
 
@@ -34,10 +34,10 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
   open(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===OPEN);}
   // The sockets still open, less any whose visitor is on the way out.
   here(){return this.open().filter(ws=>!ws.deserializeAttachment()?.gone);}
-  // `newer` sends only to pages that said on joining they speak protocol 2 or later: a page from
-  // before names and waves is never sent either.
-  broadcast(text,except,newer=false){
-    for(const ws of this.open())if(ws!==except&&(!newer||ws.deserializeAttachment()?.v>=2))try{ws.send(text);}catch{}
+  // `from` sends only to pages that said on joining they speak that protocol or later: a page from
+  // before names and waves is sent neither, and one from before the bells no bells.
+  broadcast(text,except,from=1){
+    for(const ws of this.open())if(ws!==except&&(from<=1||ws.deserializeAttachment()?.v>=from))try{ws.send(text);}catch{}
   }
   persist(){this.ctx.storage.kv.put('budget',{day:this.day,used:this.used});}
   // Counts one request against the day, and tells everyone when the pace changes.
@@ -51,8 +51,8 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
   }
   async fetch(request){
     const [client,server]=Object.values(new WebSocketPair());
-    // A page that speaks the newer protocol says so in the address (…/room?v=2). Silence means an older page.
-    const version=Number(new URL(request.url).searchParams.get('v'))>=2?2:1;
+    // A page that speaks a newer protocol says so in the address (…/room?v=3). Silence means an older page.
+    const version=versionAsked(new URL(request.url).searchParams.get('v'));
     if(!this.join(server,version)){
       // Over the cap the socket is opened only to say so, then closed: the page waits a long while before trying again.
       server.accept();server.close(4001,'full');
@@ -102,8 +102,12 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
     // A visitor told to stop who keeps sending, one who floods, or one who sends anything but
     // fourteen numbers, a wave or a name is cut off.
     const now=this.now();
-    const read=this.pace&&spend(a,now)?readMessage(message):null;
-    if(!read){this.drop(ws,a);return ws.close(1008,'rules');}
+    // Bells and tunes draw on their own allowance, kept beside the walking one, so a visitor who
+    // plays while walking is not mistaken for a flood.
+    const read=this.pace?readMessage(message):null;
+    const bell=read&&(read.t==='b'||read.t==='tn');
+    const allowed=read&&(bell?(a.bk??={},spend(a.bk,now,bellLimit)):spend(a,now));
+    if(!read||!allowed||bell&&a.v<3){this.drop(ws,a);return ws.close(1008,'rules');}
     if(read.t==='s'){
       a.s=read.s;a.c++;
       ws.serializeAttachment(a);
@@ -112,14 +116,21 @@ export const makeRoom=(Base,{now=()=>Date.now(),later=(f,ms)=>setTimeout(f,ms)}=
       // A wave carries nothing; the room says only who waved, and only to the others.
       if(now-(a.w??-Infinity)<waveGap){ws.serializeAttachment(a);return;}
       a.w=now;ws.serializeAttachment(a);
-      this.broadcast('{"t":"w","id":"'+a.id+'"}',ws,true);
+      this.broadcast('{"t":"w","id":"'+a.id+'"}',ws,2);
+    }else if(read.t==='b'){
+      // Bells say only which bells, when, and who rang them, and go only to pages that know bells.
+      ws.serializeAttachment(a);
+      this.broadcast('{"t":"b","id":"'+a.id+'","n":'+JSON.stringify(read.n)+'}',ws,3);
+    }else if(read.t==='tn'){
+      ws.serializeAttachment(a);
+      this.broadcast(JSON.stringify({t:'tn',id:a.id,v:read.v}),ws,3);
     }else{
       // A name too soon after the last is ignored. One that breaks the rules leaves its visitor unnamed.
       if(now-(a.nt??-Infinity)<nameGap){ws.serializeAttachment(a);return;}
       a.nt=now;
       const name=cleanName(read.v),changed=a.n!==name;
       a.n=name;ws.serializeAttachment(a);
-      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:name}),ws,true);
+      if(changed)this.broadcast(JSON.stringify({t:'nm',id:a.id,v:name}),ws,2);
     }
   }
   drop(ws,a=ws.deserializeAttachment()){
