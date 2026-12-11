@@ -31,12 +31,13 @@ You are welcome to build on this project. What you may do depends on which part 
 | The recorded sounds in [assets/sounds/](dist/assets/sounds/), listed in [sound-recordings.js](dist/sound-recordings.js) | Not MIT: each is a piece cut from someone else’s recording, listed under [Recorded sounds](#recorded-sounds) with its recordist and licence. Pieces cut from a CC BY-SA recording are under that same licence; credit the recordist as listed. [Recorded sounds](DATA-SOURCES.md#recorded-sounds) |
 | Three.js, obscenity and the two typefaces | Their own licences, linked at the top of this file |
 
-Four things are not ours to license, or are kept back:
+Six things are not ours to license, or are kept back:
 
 - Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
 - The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
 - The published depth map of Lake Waban is the College’s picture. It is not in this repository, and neither is any image made from it.
 - The path widths and surface classes in [path-facts.js](dist/path-facts.js) are facts measured against the Town of Wellesley’s path and sidewalk layers and the College’s garden trail map, which keep their own terms. No geometry from either is included. [Path widths and surfaces](DATA-SOURCES.md#path-widths-and-surfaces)
+- The carillon’s bells, the Guild’s playing customs and the credits of its tunes are facts from Tower Bells, the GCNA directory, the Guild of Carillonneurs, The Wellesley News, the Wellesley magazine and The Boston Globe, which keep their own terms. No text, image or recording from them is included, and every tune the bells play is in the public domain. [The carillon](DATA-SOURCES.md#the-carillon)
 - The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
 
 ## Recorded sounds

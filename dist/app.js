@@ -96,7 +96,8 @@ let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
-let carillon=null,carillonTimer=0;
+const TOWER_REACH=34;
+let carillon=null,carillonBells=null,carillonLoading=null,carillonConsole=null,carillonTimer=0;
 // One engine carries the carillon and the campus soundscape. Sound is on, at the middle of its
 // volume, unless the visitor has turned it off or muted it. A browser lets it start only from a
 // click, tap or key press: the one that enters the campus starts it, and if the browser still
@@ -206,11 +207,7 @@ function paint(){
   hoop?.update(dt);
   visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
-  if(carillon){
-    carillon.hear(game.state.x,game.state.z);
-    const label=carillon.playing?'Stop the carillon':'Ring the carillon';
-    if($('carillonMenu').textContent!==label)$('carillonMenu').textContent=label;
-  }
+  if(carillon)carillon.hear(game.state.x,game.state.z);else if(sound.running)loadCarillon().catch(()=>{});
   if(!inGame)return;
   world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
@@ -278,6 +275,7 @@ function stateUpdate(state){
   visitors?.report(state);
   stepAside(state);
   updateEntrance(state);
+  showTowerConsole(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
   const jumpLabel=state.climbOut?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
@@ -778,19 +776,60 @@ $('reportBug').onclick=async()=>{
     showPanel('Report a bug','<p>The bug reporter could not load. Check your connection and try again.</p>');
   }
 };
-// The bells are synthesised, and heard louder the nearer the explorer stands to the tower.
-$('carillonMenu').onclick=async()=>{
+// The bells are synthesised, and heard louder the nearer the explorer stands to the tower. The
+// module loads once campus sounds are running, so the tower can strike the hour, or when the
+// console is first opened.
+function loadCarillon(){
+  carillonLoading??=import('./carillon.js').then(module=>{
+    carillonBells=module;
+    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
+    return carillon;
+  }).catch(e=>{carillonLoading=null;throw e;});
+  return carillonLoading;
+}
+// The console opens from the Menu, or from the button at the foot of the tower. While it is
+// open the walk is paused and the bells are heard as the player in the cabin hears them.
+async function openCarillonConsole(){
   $('hudOptions').open=false;
+  if(!geo)return;
   try{
-    if(!carillon){
-      const {createCarillon}=await import('./carillon.js');
-      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
-    }
-    if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
-    if(!carillon.play())return;
-    $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
+    await loadCarillon();
+    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound:showSound,onClose(){
+      carillon.seat(false);
+      if(inGame)game.resume();
+      if(carillon.playing){
+        $('carillonNote').textContent='The carillon in Galen Stone Tower plays “'+carillonConsole.tune.title+'”.';
+        $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
+      }
+      $('viewport').focus({preventScroll:true});
+    }});
+    if(inGame)game.pause();
+    $('carillonNote').hidden=true;
+    carillon.seat(true);
+    carillonConsole.open();
   }catch(e){console.warn('Carillon unavailable',e)}
-};
+}
+$('carillonMenu').onclick=openCarillonConsole;
+$('towerConsole').onclick=openCarillonConsole;
+// Standing at the foot of the tower offers its console.
+function showTowerConsole(state){
+  const tower=geo.landmarks.find(l=>l.id==='galen-stone-tower');
+  const hidden=!(tower&&state.active&&state.move==='ground'&&Math.hypot(state.x-tower.x,state.z-tower.z)<TOWER_REACH);
+  if($('towerConsole').hidden!==hidden)$('towerConsole').hidden=hidden;
+}
+// The hour, struck at the real hour in Wellesley whatever time of day the sky shows. A strike that
+// falls during a tune waits for the tune to end, for up to two minutes.
+let hourChecked=Date.now(),hourWaiting=null;
+setInterval(()=>{
+  const now=Date.now(),last=hourChecked;hourChecked=now;
+  if(!carillonBells)return;
+  const due=carillonBells.hourStrike(last,now);
+  if(due)hourWaiting={count:due.count,until:now+120000};
+  if(!hourWaiting)return;
+  if(now>hourWaiting.until||!sound.running||!['play','interior'].includes(visibleScreen())){hourWaiting=null;return;}
+  if(carillon.playing)return;
+  carillon.strikeHour(hourWaiting.count);hourWaiting=null;
+},1000);
 async function startHoop(){
   if(loading)return;
   await enter(true);
