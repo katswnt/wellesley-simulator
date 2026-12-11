@@ -467,7 +467,7 @@ The inventory gives one year for a building and lists designers, builders, lands
 
 ## Campus beds, borders and ivy
 
-Beds and shrubs stand beside 25 building doors, along the foot of the Academic Quad buildings and the Tower Court courtyard wings, and in a border in Harris Courtyard. Ivy climbs the base of Founders Hall’s east end. About 1,200 plants are drawn. The daffodils on Weaver Hill are drawn by the lakeside planting and are left as they were.
+Beds and shrubs stand beside 35 building doors, along the foot of the Academic Quad buildings and the Tower Court courtyard wings, in a border in Harris Courtyard, and beside the walks that run under close trees. Ivy climbs the base of Founders Hall’s east end. About 2,000 plants are drawn. The daffodils on Weaver Hill are drawn by the lakeside planting and are left as they were.
 
 OpenStreetMap has no planting here. A December 11, 2026 query of an Overpass server for `landuse=flowerbed`, `natural=shrubbery`, `natural=shrub`, `natural=scrub`, `barrier=hedge` and `leisure=garden` inside the campus box returned nothing. The places come instead from these records:
 
@@ -475,6 +475,8 @@ OpenStreetMap has no planting here. A December 11, 2026 query of an Overpass ser
 - **Academic Quad.** The 1998 Landscape Master Plan (Working Paper 4, page 12) describes a nearly continuous band of rhododendron and shrubs at the base of the academic buildings round the quad, except Jewett. The band runs along Pendleton’s south faces and Green Hall’s west faces. This is the 1998 condition; the present extent is unverified.
 - **Tower Court courtyard.** The October 2017 College photograph shows clipped foundation shrubs at the foot of the wings and an open lawn between them.
 - **Harris Courtyard.** The College made the former parking court a garden in spring 2000. A perennial border lies between the courtyard walk and the shrub groups already traced from the aerial. Its plants are illustrative.
+- **Ten more doors (11 December 2026).** Green Hall, Beebe Hall, the Science Center, Global Flora, Harambee House, Continuing Education, the Child Study Center, the Distribution Center, Waban House and the Ridgeway Apartments: the same flora notes name shrubs, beds or planting at the front. Waban House’s note names a dense band of foundation shrubs and Ridgeway’s low shrubs along the building, so those two have a longer run of shrubs either side of the door. Five doors whose notes also name planting (Clapp Library, Munger, Bates, Cedar Lodge and the French carriage house) open onto paving or steps where nothing could be planted, and are left as they were.
+- **Woodland edges.** Shade planting (hostas, groundcover and sedge, no mulch) stands on both sides of a footpath on the central campus wherever at least four surveyed trees stand within 15 m of it, a bed every 9 m or so, kept 6 m from any building. The places follow the tree survey and the mapped paths; no record says what grows there, and the plants are illustrative.
 - **Founders Hall’s east end.** The 2012 panorama from the north-east shows heavy ivy over the dark masonry base (Exterior notes, Founders Hall). The ivy starts clear of the arched porch at the corner and reaches about three metres up.
 
 Every plant keeps off walls, building outlines (arcades included), water, walks, car parks, paved floors, stairs and landings, and a 2.6 m wide corridor running 4.5 m out from every door. Its foot sits at the lowest surveyed ground under its spread, and a spot where the ground falls more than 0.32 m across a plant is left as lawn. A test checks every plant against the walking heights, paving and walks the game itself uses.
@@ -521,7 +523,7 @@ node tools/build-sky-map.mjs --cache /tmp/wellesley-sky
 
 ## Wildlife
 
-The campus has animals and no simulated people. No animal in the simulator is a sighting. Each kind is placed by habit from the map, the same on every visit: geese on open lawn within a short walk of Lake Waban, a heron on a shore with no path near it, squirrels beside a surveyed trunk. The models are built in code from 70 to 170 triangles each. No photograph, recording or model file is used, and nothing is fetched while the simulator runs.
+The campus has animals and no simulated people. No animal in the simulator is a sighting. Each kind is placed by habit from the map, the same on every visit: geese on open lawn within a short walk of Lake Waban, a heron on a shore with no path near it, squirrels beside a surveyed trunk. The models are built in code from 80 to 190 triangles each. No photograph, recording or model file is used, and nothing is fetched while the simulator runs.
 
 The kinds come from the species most often reported on campus in public iNaturalist observations: 12,916 observations at the time of the count, with activity peaking in April and September. The count was made for this project and is not reproduced here. Hours and seasons are each animal’s ordinary habits in eastern Massachusetts. [iNaturalist](https://www.inaturalist.org/)
 
@@ -538,8 +540,26 @@ The kinds come from the species most often reported on campus in public iNatural
 | Wild turkey | Day and dusk, all year | Two small parties on quiet grass where the trees thin out, away from paths and buildings |
 | Fireflies | Dusk and night until 11:30 pm, summer, dry weather | Points of light over the meadows and the grass where trees begin. Fireflies are not on the reported list; they are an ordinary sight of a Massachusetts summer evening |
 | Spring peeper and bullfrog | Dusk and night, spring and summer | Not drawn. The still margins of the ponds are offered to a sound engine as places a frog may call |
+| White-tailed deer | Dusk (the low sun at either end of the day), all year | A few, one to three together, on quiet grass at least 8 m from a walk and 30 m from a building, with close trees within about 25 m to bound off into. Grey-brown coat in autumn and winter |
+| North American beaver | Dusk and night, spring to autumn | Swimming a slow beat 20 to 60 m off the north shore of Lake Waban, by the beaver-activity transect in the College's field layer below. Only the head, back and wake show |
+| Muskrat | Dusk, spring to autumn | One swimming a short beat on each of the smaller ponds |
 
-White-tailed deer, muskrat, beaver and wood frog are on the reported list and are not modelled. In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies or frogs. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts.
+White-tailed deer, muskrat and beaver are on the reported list; wood frog is on it and is not modelled.
+
+These kinds were added on 11 December 2026 so that the whole campus, not only the lake, has animals in it. The project keeps the size of the observation count, not its species list, so these are not checked against it; like the fireflies, they are the ordinary animals of a New England campus, placed by habit:
+
+| Animal | When it is out | Where it is placed |
+| --- | --- | --- |
+| Song sparrow | Day and dusk, all year | Two to five on grass within about 14 m of a building, where the trees are few |
+| Dark-eyed junco | Day and dusk, winter | Three to six where the trees begin, and some by the foundations |
+| American crow | Day, all year | One to three on open grass with few trees |
+| Blue jay | Day, all year | One or two on grass where the trees begin. Drawn with the crow's model in blue, at two thirds the size |
+| Eastern chipmunk | Day, spring to autumn | Alone, at the foot of a building near trees or at the edge of the woods, each with a hole it runs to and stays in until the walker has gone |
+| Canada geese in flight | Day and dusk, all year | A skein of nine in a V crossing high over the walker's part of the campus every one to three minutes, 72 to 96 m up, above every roof. It is drawn with the goose model |
+
+The squirrels now live by most climbable trees, one every 17 m or so, a few in pairs; a third of them stay in the drey in winter. There are more robins, cottontails, geese and mallards than before, in the same places. Birds that are put up fly only along a line with no roof or wall on it, and land on open grass.
+
+In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies, frogs, chipmunks, beavers or muskrats. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts, and no skein crosses the sky.
 
 ### Field layers
 

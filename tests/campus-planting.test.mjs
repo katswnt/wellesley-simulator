@@ -10,7 +10,7 @@ import {roomBuildings} from '../dist/room-buildings.js';
 import {exteriorViews} from '../dist/exterior-views.js';
 import {contains,foot} from '../dist/landscape-kit.js';
 import {bedSeason,bedKinds,dayOf} from '../dist/season.js';
-import {bedSources,entranceStyles,ivyWalls,placeBeds} from '../dist/campus-beds.js';
+import {bedSources,entranceStyles,ivyWalls,placeBeds,woodlandBeds} from '../dist/campus-beds.js';
 import {doorClearance,plantSlope,tileKind,walkClearance} from '../dist/campus-planting.js';
 import {drawPlantAtlas,plantTiles} from '../dist/campus-planting-atlas.js';
 import {academicExteriorReview} from '../tools/academic-exterior-review.mjs';
@@ -57,19 +57,23 @@ test('every planted spot has a recorded source',()=>{
     assert.ok(roomBuildings.some(b=>b.id===id),`${id} has a door`);
   }
   for(const bed of placeBeds)assert.ok(bedSources[bed.source],bed.place);
+  const woods=woodlandBeds(geo.trees,geo.paths,geo.buildings);
+  assert.ok(woods.length>30,`${woods.length} woodland beds`);
+  for(const bed of woods)assert.ok(bedSources[bed.source]&&bed.mix==='woodland',bed.place);
   for(const wall of ivyWalls)assert.ok(bedSources[wall.source],wall.place);
 });
 
 test('planting reaches the doors, courtyards, quads, and a wall, in few draw calls',()=>{
   const places=new Set(beds.plants.map(p=>p.place));
   assert.deepEqual(Object.keys(entranceStyles).filter(id=>!places.has(id)),[],'every listed door has planting');
-  for(const place of ['Academic Quad','Tower Court courtyard','Harris Courtyard'])assert.ok(places.has(place),place);
+  for(const place of ['Academic Quad','Tower Court courtyard','Harris Courtyard','Woodland edge'])assert.ok(places.has(place),place);
   assert.ok(beds.ivy.length>80,'ivy covers the Founders base');
-  assert.ok(beds.plants.length>1000);
+  assert.ok(beds.plants.length>1800);
   // One mesh, one draw call, for each 160 m square that has planting, culled with distance.
-  assert.ok(beds.meshes.length<=26,`${beds.meshes.length} meshes`);
+  // The shade planting along wooded walks (11 December 2026) took the squares from 23 to 42.
+  assert.ok(beds.meshes.length<=44,`${beds.meshes.length} meshes`);
   const triangles=beds.meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count/3,0);
-  assert.ok(triangles<15000,`${triangles} triangles`);
+  assert.ok(triangles<17000,`${triangles} triangles`);
   for(const mesh of beds.meshes)assert.equal(mesh.material,beds.meshes[0].material,'one material for every bed');
   beds(52,10,130);
   assert.ok(beds.meshes.filter(m=>m.visible).length<=4,'only nearby squares are drawn');

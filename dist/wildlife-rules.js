@@ -16,6 +16,18 @@ export const wildlifeKinds=Object.freeze({
   hawk:{name:'Red-tailed hawk',phases:['day'],seasons,dry:true,view:650},
   cottontail:{name:'Eastern cottontail',phases:['dusk'],seasons,alarm:10,flee:5.5,view:95},
   turkey:{name:'Wild turkey',phases:['day','dusk'],seasons,alarm:16,flee:10,view:200},
+  // The lawn birds and small animals of an ordinary New England campus, out beyond the lake.
+  sparrow:{name:'Song sparrow',phases:['day','dusk'],seasons,alarm:7,flee:4.5,flush:4.5,view:60},
+  junco:{name:'Dark-eyed junco',phases:['day','dusk'],seasons:['winter'],alarm:7,flee:4.5,flush:4.5,view:60},
+  crow:{name:'American crow',phases:['day'],seasons,alarm:17,flee:12,flush:11,view:140},
+  jay:{name:'Blue jay',phases:['day'],seasons,alarm:12,flee:8,flush:8,view:100},
+  chipmunk:{name:'Eastern chipmunk',phases:['day'],seasons:warm,alarm:8,flee:5.5,view:55},
+  // Dusk is the low sun at either end of the day, so the deer are out at dawn as well.
+  deer:{name:'White-tailed deer',phases:['dusk'],seasons,alarm:48,flee:32,view:260},
+  beaver:{name:'North American beaver',phases:['dusk','night'],seasons:warm,alarm:26,flee:15,view:200},
+  muskrat:{name:'Muskrat',phases:['dusk'],seasons:warm,alarm:15,flee:8,view:120},
+  // A skein of Canada geese crossing high over the campus now and then.
+  skein:{name:'Canada geese in flight',phases:['day','dusk'],seasons,view:700},
   // Fireflies are lights, not models; frogs are heard and not seen.
   firefly:{name:'Firefly',phases:['dusk','night'],seasons:['summer'],dry:true,until:23.5,view:150},
   frog:{name:'Spring peeper and bullfrog',phases:['dusk','night'],seasons:['spring','summer'],view:0}
@@ -45,7 +57,7 @@ export function wildlifeActive(kind,{season=seasonOf(),phase='day',hour,weather=
 
 // How much of everything a graphics level shows, and how much it may move per frame.
 export const wildlifeLevels=Object.freeze({
-  low:{share:.5,reach:.6,steps:20,fireflies:.4},
-  auto:{share:.85,reach:1,steps:48,fireflies:1},
-  high:{share:1,reach:1.25,steps:96,fireflies:1}
+  low:{share:.5,reach:.6,steps:40,fireflies:.4},
+  auto:{share:.85,reach:1,steps:110,fireflies:1},
+  high:{share:1,reach:1.25,steps:200,fireflies:1}
 });

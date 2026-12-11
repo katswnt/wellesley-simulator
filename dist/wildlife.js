@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
 import {Grid,seeded} from './landscape-kit.js';
 import {placeWildlife} from './wildlife-habitat.js';
-import {modeledKinds,wildlifeGeometry,wildlifeMaterial} from './wildlife-models.js';
+import {modeledKinds,wildlifeColouring,wildlifeGeometry,wildlifeMaterial,wildlifeModel,wildlifeSize} from './wildlife-models.js';
 import {seasonOf,seasons,wildlifeActive,wildlifeKinds,wildlifeLevels} from './wildlife-rules.js';
 import {addWildlifeSites} from './wildlife-site-models.js';
 
@@ -9,7 +9,8 @@ const TAU=Math.PI*2;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // How far each bird's feet hang below the waterline when it swims.
 const draught={goose:.235,mallard:.088,swan:0};
-const stride={goose:11,turkey:8,squirrel:26,robin:60,cottontail:20,mallard:24,heron:5};
+const stride={goose:11,turkey:8,squirrel:26,robin:60,cottontail:20,mallard:24,heron:5,sparrow:70,junco:70,crow:14,jay:40,chipmunk:30,deer:3.2};
+const wrap=d=>((d%TAU)+TAU*1.5)%TAU-Math.PI;
 
 // Fireflies are one cloud of points. Each blinks on its own slow clock, in the shader.
 function fireflyCloud(scene,sites){
@@ -62,7 +63,8 @@ export function addWildlife(scene,env){
     g.animals=g.members.map((m,i)=>{
       const a={kind:g.kind,group:g,ox:m.x,oz:m.z,hx:m.x,hz:m.z,x:m.x,z:m.z,y:0,turn:m.turn??0,heading:0,state:'idle',timer:random()*5,
         neck:0,flap:0,gait:0,spread:0,wake:0,pitch:0,roll:0,speed:0,travelled:0,beat:random()*TAU,moving:false,tx:m.x,tz:m.z,
-        variant:m.variant??0,upright:Boolean(m.upright),size:(.93+random()*.14)*(g.kind==='hawk'?1.3:1),luck:random(),sentinel:i===0,height:0,side:0,perch:0};
+        variant:m.variant??wildlifeColouring(g.kind),upright:Boolean(m.upright),size:(.93+random()*.14)*wildlifeSize(g.kind),luck:random(),sentinel:i===0,height:0,side:0,perch:0,
+        slot:m.slot??0,hidden:false};
       animals.push(a);return a;
     });
     g.quiet=99;g.near=Infinity;g.last=0;g.honked=-99;g.call=4+random()*20;g.flush=0;g.active=false;
@@ -74,18 +76,22 @@ export function addWildlife(scene,env){
   function settle(a){
     const g=a.group;
     a.hx=a.ox;a.hz=a.oz;a.x=a.hx;a.z=a.hz;a.heading=a.turn;a.state='idle';a.moving=false;a.speed=0;a.spread=0;a.flap=0;a.pitch=0;a.roll=0;a.wake=0;a.height=0;a.perch=0;
+    // A passing skein is out of sight until it next flies over.
+    a.hidden=a.kind==='skein';
+    if(a.hidden){g.flying=false;a.y=0;return;}
     if(a.kind==='hawk'){a.y=g.height;a.spread=1;a.flap=.16;return;}
     const level=surfaceAt(a.x,a.z);
     a.y=level===null?ground(a.x,a.z):a.kind==='heron'?Math.max(ground(a.x,a.z),level-.38):level-(draught[a.kind]??0);
     // Most of a flock has its head down; one bird keeps watch, and a goose on the paving stands tall.
-    const feeding=!a.sentinel&&!a.upright&&(a.kind==='goose'||a.kind==='turkey');
-    a.neck=feeding?a.kind==='goose'?2.05:1.75:0;a.pitch=feeding&&a.kind==='goose'?.2:0;
+    const feeding=!a.sentinel&&!a.upright&&(a.kind==='goose'||a.kind==='turkey'||a.kind==='deer');
+    a.neck=feeding?a.kind==='goose'?2.05:a.kind==='deer'?2.2:1.75:0;a.pitch=feeding&&a.kind==='goose'?.2:0;
   }
 
   const material=wildlifeMaterial(),pools=new Map(),dummy=new T.Object3D();
   dummy.rotation.order='YXZ';
+  // One instanced mesh for each model: a junco is drawn in the sparrow's, a jay in the crow's.
   for(const kind of modeledKinds){
-    const capacity=animals.filter(a=>a.kind===kind).length;
+    const capacity=animals.filter(a=>wildlifeModel(a.kind)===kind).length;
     if(!capacity)continue;
     const mesh=new T.InstancedMesh(wildlifeGeometry(kind),material,capacity);
     const pose=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4),aux=new T.InstancedBufferAttribute(new Float32Array(capacity*2),2);
@@ -190,6 +196,22 @@ export function addWildlife(scene,env){
   // Back to grazing, and back to where it stood.
   function goHome(a){a.state='idle';a.timer=random()*3;a.moving=true;a.tx=a.hx;a.tz=a.hz;}
 
+  // Hop, stop and peck; flit off over open grass when someone comes close, never across a roof.
+  function hopAbout(a,dt,d,rule,hop,pause,radius,[near,farther],cruise,top,beats){
+    if(a.state==='fly'){
+      if(flyTo(a,dt,a.tx,a.tz,ground(a.tx,a.tz),cruise,top,beats)){a.state='idle';a.timer=1+random()*2;a.pitch=0;}
+      return;
+    }
+    if(calm)return;
+    roam(a,dt,hop,pause,radius);
+    ease(a,'neck',!a.moving&&a.timer>.3&&a.timer<.65?1.15:0,dt,14);
+    if(d>=rule.flush)return;
+    for(let i=0;i<6;i++){
+      const t=away(a)+(random()-.5)*1.5,r=near+random()*(farther-near),x=a.x+Math.sin(t)*r,z=a.z+Math.cos(t)*r;
+      if(!habitat.lawn(x,z,1)||!habitat.clearLine(a.x,a.z,x,z))continue;
+      a.tx=a.hx=x;a.tz=a.hz=z;a.neck=0;a.heading=Math.atan2(x-a.x,z-a.z);takeOff(a);return;
+    }
+  }
   const behave={
     goose(a,g,dt,d){
       const rule=wildlifeKinds.goose;
@@ -388,9 +410,94 @@ export function addWildlife(scene,env){
       // Flit to open grass well away from the visitor.
       for(let i=0;i<5;i++){
         const t=away(a)+(random()-.5)*1.5,r=14+random()*11,x=a.x+Math.sin(t)*r,z=a.z+Math.cos(t)*r;
-        if(!habitat.lawn(x,z,1))continue;
+        if(!habitat.lawn(x,z,1)||!habitat.clearLine(a.x,a.z,x,z))continue;
         a.tx=a.hx=x;a.tz=a.hz=z;a.neck=0;a.heading=Math.atan2(x-a.x,z-a.z);takeOff(a);return;
       }
+    },
+    sparrow(a,g,dt,d){hopAbout(a,dt,d,wildlifeKinds.sparrow,1,[.5,2.6],2.5,[7,15],1.4,7,10);},
+    junco(a,g,dt,d){hopAbout(a,dt,d,wildlifeKinds.junco,1,[.5,2.6],2.5,[7,15],1.4,7,10);},
+    crow(a,g,dt,d){hopAbout(a,dt,d,wildlifeKinds.crow,.8,[1,4.5],5,[26,46],4,9,4);},
+    jay(a,g,dt,d){hopAbout(a,dt,d,wildlifeKinds.jay,1.2,[.8,3.2],4,[14,30],3,8.5,6);},
+    chipmunk(a,g,dt,d){
+      const rule=wildlifeKinds.chipmunk;
+      if(a.state==='idle'){
+        if(calm)return;
+        roam(a,dt,2.3,[.6,3.6],3.5);
+        ease(a,'flap',a.moving?-.7:Math.max(0,Math.sin(now*11+a.beat))*(a.timer%2<.4?.5:0),dt,12);
+        if(d<rule.flee||(d<rule.alarm&&walker.speed>3.5)){
+          // Into its hole, unless the hole lies past the walker: then under the nearest leaves.
+          const [hx,hz]=g.hole,t=away(a);
+          [a.tx,a.tz]=Math.hypot(hx-walker.x,hz-walker.z)>d?[hx,hz]:[a.x+Math.sin(t)*3,a.z+Math.cos(t)*3];
+          a.state='dash';a.moving=false;
+        }
+      }else if(a.state==='dash'){
+        const dx=a.tx-a.x,dz=a.tz-a.z;
+        turnTo(a,Math.atan2(dx,dz),12,dt);ease(a,'flap',-.6,dt,10);
+        if(Math.hypot(dx,dz)<.4||!tread(a,4.4,dt,passable)){a.state='hide';a.hidden=true;a.timer=6+random()*10;a.speed=0;a.gait=0;}
+      }else if(a.state==='hide'){
+        if(d>rule.alarm+6)a.timer-=dt;
+        // Back out at its usual place once nobody is near.
+        if(a.timer<=0){settle(a);a.timer=1+random()*2;}
+      }
+    },
+    deer(a,g,dt,d){
+      const rule=wildlifeKinds.deer;
+      if(a.state==='idle'){
+        if(calm)return;
+        if(g.near<rule.alarm){a.state='alert';a.moving=false;a.gait=0;a.timer=2+a.luck*4;return;}
+        roam(a,dt,.45,[4,12],5,(x,z)=>habitat.lawn(x,z,1.5));
+        ease(a,'neck',a.moving?.4:a.sentinel&&Math.sin(now*.3+a.beat)>.2?0:2.2,dt,2.5);ease(a,'flap',0,dt,4);
+      }else if(a.state==='alert'){
+        // Head up, facing the walker, the tail flicking.
+        turnTo(a,away(a)+Math.PI,2,dt);ease(a,'neck',0,dt,5);a.speed=0;a.gait=0;
+        ease(a,'flap',Math.sin(now*5+a.beat)>.7?.6:0,dt,10);
+        if(g.near>rule.alarm+8){a.state='idle';a.timer=random()*4;}
+        else if(d<rule.flee||walker.speed>4&&d<rule.alarm||(a.timer-=dt)<0&&g.near<rule.flee+8)a.state='bound';
+      }else if(a.state==='bound'){
+        // Off for the trees with the white flag up, and gone into them.
+        const flee=away(a),hide=Math.atan2(g.cover[0]-a.x,g.cover[1]-a.z);
+        turnTo(a,flee+clamp(wrap(hide-flee),-1.2,1.2),3,dt);ease(a,'neck',.15,dt,6);ease(a,'flap',1.8,dt,8);
+        if(!tread(a,6.5,dt,passable))a.heading+=2.5*dt;
+        if((habitat.wooded(a.x,a.z)||habitat.cover(a.x,a.z,10)>=6)&&Math.hypot(a.x-a.ox,a.z-a.oz)>12||d>rule.alarm+40){a.state='gone';a.hidden=true;a.timer=40+random()*40;a.speed=0;a.gait=0;}
+      }else if(a.state==='gone'){
+        if(g.quiet>30)a.timer-=dt;
+        if(a.timer<=0)settle(a);
+      }
+    },
+    beaver(a,g,dt,d){behave.swimmer(a,g,dt,d,wildlifeKinds.beaver,.5);},
+    muskrat(a,g,dt,d){behave.swimmer(a,g,dt,d,wildlifeKinds.muskrat,.42);},
+    // A slow V across the water and back along its beat; close up, a slap and a dive.
+    swimmer(a,g,dt,d,rule,speed){
+      if(a.state==='under'){
+        if(g.quiet>10)a.timer-=dt;
+        if(a.timer<=0)settle(a);
+        return;
+      }
+      if(calm)return;
+      if(d<rule.flee){a.state='under';a.hidden=true;a.timer=14+random()*14;a.speed=0;a.wake=0;return;}
+      const [p,q]=g.beat,goal=a.leg?q:p;
+      if(paddle(a,dt,goal[0],goal[1],d<rule.alarm?speed*1.6:speed)<2.5)a.leg=!a.leg;
+    },
+    skein(a,g,dt){
+      if(a.slot===0){
+        if(calm)g.flying=false;
+        else if(!g.flying){
+          g.wait=(g.wait??20+random()*40)-dt;
+          // Over the walker's part of the campus, high above every roof, on a line that clears them.
+          if(g.wait<=0){
+            const h=random()*TAU,ux=Math.sin(h),uz=Math.cos(h),off=(random()-.5)*120;
+            g.u=[ux,uz];g.start=[walker.x-ux*420+uz*off,walker.z-uz*420-ux*off];g.length=840;g.t=0;g.speed=13+random()*3;
+            g.alt=ground(walker.x,walker.z)+72+random()*24;g.flying=true;g.honked=false;
+          }
+        }else if((g.t+=dt)*g.speed>g.length){g.flying=false;g.wait=60+random()*100;}
+        if(g.flying&&!g.honked&&g.t*g.speed>380){g.honked=true;voice('goose',walker.x,walker.z);}
+      }
+      if(!g.flying){a.hidden=true;return;}
+      // A V: the leader at the point, the others back along both arms.
+      const row=Math.ceil(a.slot/2),side=a.slot%2?1:-1,[ux,uz]=g.u,s=g.t*g.speed-row*3.4,across=side*row*2.7;
+      a.hidden=false;a.x=g.start[0]+ux*s+uz*across;a.z=g.start[1]+uz*s-ux*across;
+      a.y=g.alt+row*.4+Math.sin(now*.7+a.slot)*.4;a.heading=Math.atan2(ux,uz);
+      a.beat+=dt*2.8*TAU;a.flap=Math.sin(a.beat)*.75;a.spread=1;a.neck=1.42;a.gait=0;a.pitch=0;
     },
     cottontail(a,g,dt,d){
       const rule=wildlifeKinds.cottontail;
@@ -443,7 +550,8 @@ export function addWildlife(scene,env){
     const next=[];
     for(const g of groups){
       const rule=wildlifeKinds[g.kind],reach=(rule.view||110)*level.reach+40;
-      const on=out.has(g.kind)&&g.rank<level.share&&(g.x-x)**2+(g.z-z)**2<reach*reach;
+      // A group may keep to fewer seasons than its kind: some squirrels stay in the drey all winter.
+      const on=out.has(g.kind)&&(!g.seasons||g.seasons.includes(season))&&g.rank<level.share&&(g.roams||(g.x-x)**2+(g.z-z)**2<reach*reach);
       if(on)next.push(g);
       else if(g.active)for(const a of g.animals)settle(a);
       if(on&&!g.active)g.last=now;
@@ -471,18 +579,24 @@ export function addWildlife(scene,env){
       fireflies.uniforms.clock.value=calm?t*.5:t;fireflies.uniforms.still.value=calm?1:0;
       fireflies.points.geometry.setDrawRange(0,Math.round(fireflies.count*level.fireflies));
     }
-    // A budget of animals each frame; the rest catch up on a later one.
-    if(dt>0)for(let spent=0,seen=0;seen<roster.length&&spent<level.steps;seen++){
-      const g=roster[cursor++%roster.length],elapsed=Math.min(.25,t-g.last);
+    function move(g){
+      const elapsed=Math.min(.25,t-g.last);
       g.last=t;
-      if(elapsed<=0)continue;
+      if(elapsed<=0)return 0;
       let near=Infinity;
       for(const a of g.animals)near=Math.min(near,Math.hypot(a.x-walker.x,a.z-walker.z));
       // Quiet means nobody near the animals or near the place they want to come back to.
-      g.near=near;g.quiet=Math.min(near,Math.hypot(g.x-walker.x,g.z-walker.z))>wildlifeKinds[g.kind].alarm+12?g.quiet+elapsed:0;
+      g.near=near;g.quiet=Math.min(near,Math.hypot(g.x-walker.x,g.z-walker.z))>(wildlifeKinds[g.kind].alarm??0)+12?g.quiet+elapsed:0;
       calls(g,elapsed);
       const step=behave[g.kind];
-      if(step)for(const a of g.animals){step(a,g,elapsed,Math.hypot(a.x-walker.x,a.z-walker.z));spent++;}
+      if(step)for(const a of g.animals)step(a,g,elapsed,Math.hypot(a.x-walker.x,a.z-walker.z));
+      return step?g.animals.length:0;
+    }
+    // Birds crossing the sky move every frame; the rest share a budget and catch up on a later one.
+    if(dt>0)for(const g of roster)if(g.roams)move(g);
+    if(dt>0)for(let spent=0,seen=0;seen<roster.length&&spent<level.steps;seen++){
+      const g=roster[cursor++%roster.length];
+      if(!g.roams)spent+=move(g);
     }
     // Draw the ones the camera can see and near enough to make out. The view is worked out
     // here from where the camera is now, so a quick turn of the head shows them at once.
@@ -490,17 +604,19 @@ export function addWildlife(scene,env){
     frustum.setFromProjectionMatrix(sight.copy(camera.matrixWorld).invert().premultiply(camera.projectionMatrix));
     const eye=camera.position;
     for(const pool of pools.values())pool.mesh.count=0;
+    const winterCoat=season==='autumn'||season==='winter'?1:0;
     for(const g of roster){
-      const pool=pools.get(g.kind);
+      const pool=pools.get(wildlifeModel(g.kind));
       if(!pool)continue;
       const reach=wildlifeKinds[g.kind].view*level.reach,{mesh,pose,aux}=pool;
       for(const a of g.animals){
+        if(a.hidden)continue;
         const dx=a.x-eye.x,dz=a.z-eye.z;
         if(dx*dx+dz*dz>reach*reach||!frustum.intersectsSphere(ball.set(ball.center.set(a.x,a.y+.4,a.z),2.6)))continue;
         const i=mesh.count++;
         dummy.position.set(a.x,a.y,a.z);dummy.rotation.set(a.pitch,a.heading,a.roll);dummy.scale.setScalar(a.size);dummy.updateMatrix();
         mesh.setMatrixAt(i,dummy.matrix);
-        pose.setXYZW(i,a.neck,a.flap,a.gait,a.spread);aux.setXY(i,a.wake,a.variant);
+        pose.setXYZW(i,a.neck,a.flap,a.gait,a.spread);aux.setXY(i,a.wake,a.kind==='deer'?winterCoat:a.variant);
       }
     }
     for(const {mesh,pose,aux} of pools.values()){

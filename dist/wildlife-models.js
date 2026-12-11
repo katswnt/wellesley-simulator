@@ -155,7 +155,9 @@ function heron(){
 }
 
 function squirrel(){
-  const m=maker(),grey='#8a8b8c',belly='#ebe9e2',brush='#a3a4a4',under='#7b7c7d';
+  // The second colouring is the eastern chipmunk's, drawn at about two thirds the size.
+  const grey='#8a8b8c',belly='#ebe9e2',brush='#a3a4a4',under='#7b7c7d';
+  const m=maker({[grey]:'#9a6a3e',[belly]:'#eadfca',[brush]:'#6e4a2c',[under]:'#4a3424'});
   m.tube([[-.115,.06,.02,.02,grey],[-.07,.07,.046,.046,grey,belly],[.02,.064,.038,.04,grey,belly],[.085,.072,.03,.032,grey,belly],
     [.13,.086,.03,.03,grey,belly],[.165,.076,.013,.013,grey]],6);
   m.pair([[.016,.105,.115],[.03,.135,.105],[.026,.1,.095]],grey);
@@ -221,9 +223,75 @@ function turkey(){
   return m.geometry();
 }
 
-const builders={goose,swan,mallard,heron,squirrel,robin,hawk,cottontail,turkey};
+// A small lawn bird: the song sparrow, with the dark-eyed junco as its second colouring.
+function sparrow(){
+  const back='#7a5e44',streak='#5c4532',breast='#d8cdb8',head='#6e5641',bill='#8c7b6a',wing='#5f4a37',tail='#4f3d2e';
+  const m=maker({[back]:'#545861',[streak]:'#474b53',[breast]:'#eeebe4',[head]:'#40444b',[bill]:'#e7cdb5',[wing]:'#4b4f57',[tail]:'#3c4047'});
+  m.tube([[-.085,.05,.01,.004,tail],[-.045,.06,.024,.018,back,breast],[0,.072,.034,.032,back,streak],[.035,.088,.032,.031,back,breast],[.052,.105,.022,.022,head,breast]],6,0,.1);
+  m.as(NECK,[0,.1,.04]);
+  m.tube([[.04,.112,.021,.021,head,breast],[.065,.122,.023,.022,head],[.083,.118,.012,.011,head],[.088,.116,.008,.007,bill],[.106,.112,.003,.002,bill]],4);
+  m.as(LEG_A,[.013,.045,0]);m.tri([.013,.052,.006],[.013,.052,-.006],[.015,0,.009],'#8a6e55');
+  m.as(LEG_B,[-.013,.045,0]);m.tri([-.013,.052,.006],[-.013,.052,-.006],[-.015,0,.009],'#8a6e55');
+  m.pair([[.022,.09,.035],[.14,.09,.02],[.11,.09,-.04],[.022,.09,-.03]],[wing,wing],[WING_L,WING_R],[.022,.09,.005]);
+  return m.geometry();
+}
+
+// The American crow, with the blue jay as its second colouring, drawn at about two thirds the size.
+function crow(){
+  const black='#1d1d22',gloss='#2b2c36',under='#18181c',bill='#141416',wing='#22232b',tip='#121216';
+  const m=maker({[black]:'#4c7cc0',[gloss]:'#5b8bd0',[under]:'#e6e8ec',[bill]:'#1b1b1e',[wing]:'#3f6fb5',[tip]:'#f1f1f1'});
+  m.tube([[-.25,.13,.02,.006,tip],[-.17,.15,.06,.02,black],[-.09,.17,.07,.06,gloss,under],[.04,.19,.075,.07,gloss,under],[.12,.23,.055,.055,black,under],[.16,.26,.035,.035,black]],6,0,.1);
+  m.as(NECK,[0,.24,.13]);
+  m.tube([[.14,.26,.04,.04,black,under],[.19,.285,.045,.042,black],[.235,.28,.03,.026,black],[.25,.276,.018,.014,bill],[.31,.262,.004,.003,bill]],4);
+  m.legs([.025,.14,0],[.025,0,.01],.008,'#1b1b1e',.035);
+  m.pair([[.05,.21,.11],[.3,.21,.1],[.36,.21,-.08],[.05,.21,-.1]],[wing,wing],[WING_L,WING_R],[.05,.21,.02]);
+  m.pair([[.3,.21,.1],[.52,.21,.0],[.36,.21,-.08]],tip,[WING_L,WING_R],[.05,.21,.02]);
+  return m.geometry();
+}
+
+// A white-tailed deer. The second colouring is the grey-brown winter coat.
+function deer(){
+  const coat='#9a6942',back='#83593a',belly='#efe7d8',dark='#3a2a20',leg='#86603f',muzzle='#d9cfc0';
+  const m=maker({[coat]:'#73624f',[back]:'#62533f',[leg]:'#6c5b48'});
+  m.tube([[-.6,.9,.04,.04,coat],[-.5,.91,.15,.17,back,belly],[-.3,.9,.18,.22,back,belly],[0,.88,.19,.23,back,belly],
+    [.25,.9,.17,.22,back,belly],[.42,.95,.13,.17,coat,belly],[.5,1.0,.06,.08,coat]],6);
+  const base=[0,1.0,.42],tip=[0,1.37,.68];
+  m.as(NECK,base);
+  m.tube([[.38,.98,.09,.11,coat,belly],[.53,1.2,.065,.075,coat,belly],[.65,1.35,.055,.06,coat]],4);
+  m.headOn(base,tip,.3);
+  m.tube([[.62,1.41,.06,.065,coat,muzzle],[.73,1.4,.055,.055,coat,muzzle],[.85,1.34,.03,.035,muzzle],[.88,1.32,.02,.02,dark]],4);
+  m.pair([[.035,1.44,.65],[.13,1.56,.59],[.06,1.46,.6]],coat);
+  // The white flag of the tail, raised when the deer takes alarm.
+  m.as(TAIL,[0,.92,-.6]);
+  m.pair([[0,.92,-.58],[.06,.85,-.64],[0,.72,-.68]],[back],[TAIL,TAIL]);
+  m.pair([[0,.91,-.595],[.055,.845,-.65],[0,.73,-.685]],[belly],[TAIL,TAIL]);
+  m.legs([.1,.76,.34],[.09,0,.38],.036,leg,0);
+  m.legs([.11,.78,-.4],[.1,0,-.44],.042,leg,0);
+  return m.geometry();
+}
+
+// A beaver swimming, as it shows above the water: the top of the head and back, and its wake.
+// The second colouring is the muskrat's, drawn at about half the size.
+function beaver(){
+  const fur='#4b3424',top='#3a281b',nose='#211712';
+  const m=maker({[fur]:'#5d4431',[top]:'#4a3626'});
+  m.tube([[-.42,-.02,.04,.03,top],[-.28,.035,.12,.07,top,fur],[-.05,.05,.13,.08,top,fur],[.14,.04,.1,.07,top,fur],[.24,.03,.07,.05,fur]],6);
+  m.as(NECK,[0,.02,.22]);
+  m.tube([[.22,.03,.07,.05,fur],[.33,.05,.07,.055,fur],[.42,.035,.045,.035,fur],[.46,.025,.02,.015,nose]],4);
+  m.pair([[.045,.085,.3],[.06,.11,.3],[.07,.085,.28]],top);
+  m.wake(-.1,0,3.2);
+  return m.geometry();
+}
+
+const builders={goose,swan,mallard,heron,squirrel,robin,hawk,cottontail,turkey,sparrow,crow,deer,beaver};
 export const modeledKinds=Object.keys(builders);
 export function wildlifeGeometry(kind){return builders[kind]();}
+
+// Kinds drawn with another kind's model: [model, colouring, size].
+const drawnAs={junco:['sparrow',1,1.05],jay:['crow',1,.64],chipmunk:['squirrel',1,.66],muskrat:['beaver',1,.55],skein:['goose',0,1]};
+export const wildlifeModel=kind=>drawnAs[kind]?.[0]??kind;
+export const wildlifeColouring=kind=>drawnAs[kind]?.[1]??0;
+export const wildlifeSize=kind=>drawnAs[kind]?.[2]??(kind==='hawk'?1.3:1);
 
 // Lambert shading with the parts turned in the vertex shader. Flat shading
 // takes its normals from the moved surface, so no normal needs turning.
