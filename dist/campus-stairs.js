@@ -199,12 +199,16 @@ export const houghtonApproaches={
   2:houghtonWestStair,
   8:flight('Houghton east entrance',93.85,198.95,14.7,5.1,4.4,[[-.1,39.98,0],[2.8,39.98,0],[13.5,null,0]],{cut:true}),
   // North: the July 2017 panorama from Tupelo Lane (42.2918996,-71.3043177, heading 200)
-  // shows the porch steps landing on a level paved terrace between the beds, and a wide
-  // flight from its edge down to the brick walk at the lane. The survey has the terrace at
-  // 39.1 m to 7.2 m out and the bank falling 1.25 m to 37.85 m by 11 m out: eight risers.
-  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,8.2,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[7.2,39.1,0],[11.0,37.85,8],[11.8,null,0]])
+  // shows the porch steps between two lamp pedestals, about 3.4 m wide (read from the
+  // panorama against the 2.4 m door), landing on a level paved terrace between the beds.
+  11:flight('Houghton north entrance',84.5,171.45,5.5,-15.8,3.4,[[-.1,39.85,0],[2.9,39.85,0],[5.5,39.13,5],[5.6,null,0]])
 };
-const houghtonFlights=Object.values(houghtonApproaches);
+// From the terrace a wide flight runs down to the brick walk at the lane, 7.0 m wide and
+// centred on the door (its foot reads 6.7 m and its head 7.2 m in the same panorama). The
+// survey has the terrace at 39.1 m to 7.2 m out and the bank falling 1.25 m to 37.85 m by
+// 11 m out: eight risers.
+export const houghtonNorthTerrace=flight('Houghton north terrace',86.28,166.35,5.5,-15.8,7.0,[[0,39.13,0],[1.8,39.1,0],[5.6,37.85,8],[6.4,null,0]]);
+const houghtonFlights=[...Object.values(houghtonApproaches),houghtonNorthTerrace];
 campusStairs.push(...houghtonFlights);
 // Operator approach photos: six broad white steps lead to a level covered
 // porch. Approximate datum fitted to local terrain, not a surveyed threshold.
@@ -222,13 +226,13 @@ export const cedarPorchTreads=Array.from({length:4},(_,i)=>{
   const s=.12+i*(1.06/3);return [point(cedarPorchStair,s,-.86),point(cedarPorchStair,s,.86)];
 });
 export function onHoughtonPaving(x,z,margin=0){
-  if(x<50-margin||x>110+margin||z<163-margin||z>206+margin)return false;
+  if(x<50-margin||x>110+margin||z<158-margin||z>206+margin)return false;
   return houghtonFlights.some(p=>{
     const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
     return s>=p.rows[0][0]-margin&&s<=p.rows.at(-1)[0]+margin&&Math.abs(v)<=p.width/2+margin;
   });
 }
-export const houghtonPaving=Object.values(houghtonApproaches).map(p=>{
+export const houghtonPaving=houghtonFlights.map(p=>{
   const near=p.rows[0][0],far=p.rows.at(-1)[0],w=p.width/2;
   return [point(p,near,-w),point(p,far,-w),point(p,far,w),point(p,near,w)];
 });
