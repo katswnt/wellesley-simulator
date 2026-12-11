@@ -20,7 +20,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 | [Campus Police](#campus-police) | — / — | 3.5 / 5.06 | 0 | 3.45 | 0 | yes: 1 Street View link | eave |
 | [Cheever House](#cheever-house) | 3½ / 4 | 9.4 / 7.89 | 0 | 0.33 | 0 | no | year |
 | [Weaver House](#weaver-house) | 3 / 4 | 7.1 / 8.18 | 0 | 1.86 | 1 | yes: 2 Street View links | storeys |
-| [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.44 | 0 | 4.9 | 1 | yes: 3 Street View links | storeys |
+| [Physical Plant](#physical-plant) | 2 / 3 | 6.7 / 6.04 | 0 | 4.9 | 1 | yes: 3 Street View links | storeys |
 | [Slater International Center](#slater-international-center) | 1 / 2 | 4.9 / 5.1 | 0 | 0.95 | 1 | yes: 1 folder, 1 Street View link | storeys |
 | [Whitin House](#whitin-house) | — / — | 7.7 / — | 0 | 0.6 | 0 | no | — |
 | [West Lodge](#west-lodge) | — / 2 | 6.8 (est.) / 4.31 | 0 | 0.31 | 2 | yes: 2 Street View links | — |
@@ -549,7 +549,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="physical-plant"></a>Footprint 45 (“Physical Plant” on the map). Drawn by `campus-public-facades`, `physical-plant-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 6.7 m. Surveyed roof up to 34.44 m, its rim at 6.54 m. Ground 34.22 to 41.01 m under the outline; the steepest wall (35.61 m) climbs 4.9 m.
-- **Modelled.** Walls top out at 6.44 m (4.74 to 6.64 m), over 92% of the outline. Eave: surveyed roof rim. 62 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.14 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 6.04 m (4.04 to 6.64 m), over 80% of the outline. Eave: surveyed roof rim. 55 panes in 3 rows on the fullest wall; the sill nearest the ground stands 0.16 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** year 1903 (MHC inventory WEL.479 (“Power House”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.479)). storeys 2; 1 more stated reading in the register (Sanborn fire-insurance map, Wellesley, sheet 18 (1919-11) [record](https://www.loc.gov/resource/g3764wm.g038801919/?sp=18)).
 - **Assumed.**
   - Equipment heights and present-day fixtures. Read from a 2017 ground view and the 2025 aerial. Source: Street View (July 2017); 2025 aerial. Code: `dist/physical-plant-exterior.js`. [Stated](EXTERIOR-NOTES.md#december-3-service-courts-and-college-club-bridge).

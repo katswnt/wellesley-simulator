@@ -8,8 +8,8 @@ import {addGolfPorch} from './golf-porch.js';
 // Original exterior studies. Source photographs and remaining uncertainties
 // appear alongside each building in tools/campus-exterior-review-a.mjs.
 // Measured eaves are used wherever a reference does not resolve the roof.
-import {addPlantYard,plantServiceWall} from './physical-plant-exterior.js';
-import {physicalPlantFootprint} from './physical-plant-site.js';
+import {addPlantYard,plantServiceWall,plantBlockEndWall} from './physical-plant-exterior.js';
+import {physicalPlantFootprint,plantBlockEnd} from './physical-plant-site.js';
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addAlumnaeNorthPortico,alumnaeNorth,alumnaeNorthFloor} from './alumnae-north-portico.js';
@@ -1096,7 +1096,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       addChildrensCenterPorch(trim,ground);
       addChildrensEastDeck(trim,ground);
     }
-    if(kind==='plant')addPlantYard(bricks,trim,ground);
+    if(kind==='plant'){
+      addPlantYard(bricks,trim,ground);
+      const end=plantBlockEnd(building);
+      plantBlockEndWall(facade(end.from,end.to,-1,trim),end,sash);
+    }
     if(kind==='garage'){garagePocket(trim,ground);garageStairTower(trim,ground);}
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){

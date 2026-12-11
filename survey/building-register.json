@@ -7074,10 +7074,10 @@
       "groundMin":34.95,
       "groundMax":35.3,
       "rise":0.35,
-      "wallTop":44.1,
-      "panes":4,
-      "windowRows":2,
-      "rowSills":[35.68,38.78],
+      "wallTop":41.7,
+      "panes":5,
+      "windowRows":3,
+      "rowSills":[35.68,38.78,42.97],
       "buriedSills":0
      },
      {
@@ -7087,10 +7087,10 @@
       "groundMin":35.32,
       "groundMax":35.92,
       "rise":0.61,
-      "wallTop":44,
+      "wallTop":41.7,
       "panes":4,
       "windowRows":2,
-      "rowSills":[36.21,39.31],
+      "rowSills":[37.57,42.97],
       "buriedSills":0
      },
      {
@@ -7100,10 +7100,9 @@
       "groundMin":35.85,
       "groundMax":35.92,
       "rise":0.07,
-      "wallTop":43.68,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[36.56,39.66],
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[37.57],
       "buriedSills":0
      },
      {
@@ -7113,10 +7112,9 @@
       "groundMin":35.86,
       "groundMax":39.52,
       "rise":3.67,
-      "wallTop":44.3,
-      "panes":7,
-      "windowRows":2,
-      "rowSills":[37.32,40.38],
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[37.69],
       "buriedSills":0
      },
      {
@@ -7127,9 +7125,9 @@
       "groundMax":40.8,
       "rise":1.32,
       "wallTop":44.2,
-      "panes":7,
-      "windowRows":1,
-      "rowSills":[41.13],
+      "panes":6,
+      "windowRows":2,
+      "rowSills":[41.2,42.97],
       "buriedSills":0
      },
      {
@@ -7179,12 +7177,12 @@
    "modelled":{
     "drawnBy":["campus-public-facades","physical-plant-exterior","survey-roof"],
     "path":"bespoke",
-    "wallTop":{"median":44.1,"aboveGround":6.44,"low":42.4,"high":44.3,"coverage":0.92},
+    "wallTop":{"median":43.7,"aboveGround":6.04,"low":41.7,"high":44.3,"coverage":0.8},
     "eave":{"from":"surveyed roof rim","level":44.2},
     "windowRows":3,
     "lowestSill":35.15,
-    "sillNearestGround":{"level":37.39,"aboveGround":0.14},
-    "panes":62,
+    "sillNearestGround":{"level":37.81,"aboveGround":0.16},
+    "panes":55,
     "buriedSills":0,
     "headsAboveWall":0
    },

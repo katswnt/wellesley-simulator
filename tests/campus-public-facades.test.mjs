@@ -22,7 +22,7 @@ import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
 import {buildings} from '../dist/room-directory.js';
-import {physicalPlantFootprint,plantYardParts} from '../dist/physical-plant-site.js';
+import {physicalPlantFootprint,plantYardParts,plantEast,plantBlockWindows} from '../dist/physical-plant-site.js';
 import {parkingAt} from '../dist/parking.js';
 import {campusCollision} from '../dist/world.js';
 import {garageEntryPoint,garageEntryPocket,garageEntryBarrier} from '../dist/davis-garage-entry.js';
@@ -346,6 +346,37 @@ test('the service courts connect to their entries and the north plant yard has o
   }
 });
 
+test('the Physical Plant ends east at its surveyed wall, over a low roof below the tall block and its four windows',()=>{
+  const plant=geo.buildings[45],model=physicalPlantFootprint(plant),walk=campusCollision(ground);
+  const r=Math.PI/180,U=[Math.sin(118*r),-Math.cos(118*r)],V=[Math.sin(28*r),-Math.cos(28*r)];
+  const at=(u,v)=>[-200+u*U[0]+v*V[0],-80+u*U[1]+v*V[1]],eu=(x,z)=>(x+200)*U[0]+(z+80)*U[1],ev=(x,z)=>(x+200)*V[0]+(z+80)*V[1];
+  // The outline's jog past the east wall is lawn in both surveys; the low roof's footprint stays solid.
+  for(const p of [at(6,5),at(8,12)]){
+    assert.ok(contains(plant.poly,...p)&&!contains(model.poly,...p));
+    assert.ok(walk.canTraverse(...p,walk.hAt(...p)),'the lawn past the east wall is open');
+  }
+  for(const p of [at(-1,0),at(1,-10),at(1,12)])assert.equal(walk.canTraverse(...p,walk.hAt(...p)),false);
+  const {v,t,edges}=model.roofSurvey,E=eu(...plant.poly[6]),used=[...new Set(t)].map(k=>[v[k*3]/10,v[k*3+1]/10,v[k*3+2]/10]);
+  for(const [x,y,z] of used){
+    assert.ok(eu(x,z)<=E+.01,'no roof past the east wall');
+    if(eu(x,z)>plantEast.blockEnd+.05&&ev(x,z)<plantEast.northRange-.05)assert.equal(y,plantEast.roof,'the low roof is flat');
+    if(eu(x,z)>plantEast.blockEnd+.05&&ev(x,z)>plantEast.northRange+.05)assert.ok(y>43.5,'the north range keeps its roof');
+  }
+  const rim=edges[0].map(k=>[v[k*3]/10,v[k*3+1]/10,v[k*3+2]/10]).filter(([x,,z])=>Math.abs(eu(x,z)-E)<.01);
+  assert.ok(rim.some(([,y])=>y===plantEast.roof)&&rim.some(([,y])=>y>43.5),'the east wall tops out at both roofs');
+  // The block rises over the low roof by more than a parapet, so its end is drawn as a wall with one row of windows.
+  assert.ok(model.blockTop-plantEast.roof>4);
+  const bricks=new Batch(),trim=new Batch(),roofs=new Batch();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},new THREE.Scene())(plant);
+  const glass=trim.tint('#74898c'),panes=[];
+  for(let i=0;i<trim.pos.length;i+=9){
+    if(trim.col[i]!==glass.r||trim.col[i+1]!==glass.g||trim.col[i+2]!==glass.b)continue;
+    const x=(trim.pos[i]+trim.pos[i+3]+trim.pos[i+6])/3,y=(trim.pos[i+1]+trim.pos[i+4]+trim.pos[i+7])/3,z=(trim.pos[i+2]+trim.pos[i+5]+trim.pos[i+8])/3;
+    if(Math.abs(eu(x,z)-plantEast.blockEnd)<.3&&y>plantEast.roof)panes.push([ev(x,z),y]);
+  }
+  assert.equal(panes.length,2*plantBlockWindows.count);
+  for(const [s,y] of panes)assert.ok(s>plantEast.block[0]&&s<plantEast.block[1]&&y<model.blockTop-plantBlockWindows.head);
+});
 test('the lakeside Schneider walks lead to the rendered glass door through clear planting',()=>{
   const building=geo.buildings[64],ground=(x,z)=>sampleGrid(geo.dem,x,z);
   const batches=Object.fromEntries(['trim','bricks','roofs'].map(k=>[k,new Batch()]));
