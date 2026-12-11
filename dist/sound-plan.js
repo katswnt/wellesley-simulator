@@ -96,14 +96,6 @@ export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStre
   return out;
 }
 
-// After a snowfall, cleared paths sound different from the snowy grass.
-export function footing({surface='grass',weather=null,indoors=false}){
-  return indoors?'indoors':surface==='boards'?'boards':weather==='snow'||weather==='after-snow'&&surface==='grass'?'snow':surface;
-}
-// Footfalls per second at a walking or running speed, matching the figure's stride: one full
-// stride, two steps, every 2.2 metres at a walk and every 3.2 at a run.
-export const stepsPerSecond=speed=>2*speed/(2.2+clamp((speed-3.8)/3.4,0,1));
-
 // The timetable in force on a date in Wellesley: 'weekday', 'saturday' or 'sunday'.
 export const serviceOn=weekday=>weekday===0?'sunday':weekday===6?'saturday':'weekday';
 // Trains calling at Wellesley Square between two moments, oldest first, as

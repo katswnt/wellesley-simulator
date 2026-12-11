@@ -22,7 +22,7 @@ test('no voice clips, is silent or holds a sample that is not a number',()=>{
 });
 
 test('a voice rendered twice from one seed is identical, and differs from another seed',()=>{
-  for(const kind of ['robin','goose','rain','step-snow']){
+  for(const kind of ['robin','goose','rain','drop']){
     assert.deepEqual(first(kind,5),first(kind,5),kind);
     const other=first(kind,6),same=first(kind,5);
     assert.ok(other.length!==same.length||other.some((v,i)=>v!==same[i]),kind+' varies from call to call');
@@ -107,18 +107,6 @@ test('the rumble under the lake is far lower than the lapping at its edge',()=>{
   assert.ok(centre(deep,16000)<420,'a low rumble: '+centre(deep,16000));
   assert.ok(centre(deep,16000)<centre(lapping,32000)/3);
   assert.equal(deep.length,8*16000);
-});
-
-test('each surface gives a different footstep',()=>{
-  const step=kind=>first('step-'+kind);
-  const middle=Object.fromEntries(['path','grass','boards','snow','indoors'].map(kind=>[kind,centre(step(kind),32000)]));
-  assert.ok(middle.grass<middle.path,'grass is duller than a path');
-  assert.ok(middle.snow>middle.path,'snow is brighter and crisper');
-  assert.ok(middle.boards<middle.grass,'boards ring low');
-  assert.ok(sounding(step('snow'),32000)>sounding(step('path'),32000),'a crunch outlasts a tap');
-  assert.ok(sounding(step('indoors'),32000)>sounding(step('path'),32000),'a room answers');
-  assert.ok(sounding(step('boards'),32000)>sounding(step('path'),32000),'a plank rings on');
-  for(const kind of Object.keys(middle))assert.ok(step(kind).length/32000<=.4,'a footfall is over before the next');
 });
 
 test('the beds join up where they repeat',()=>{

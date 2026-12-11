@@ -1,5 +1,5 @@
 // One audio context for everything the simulator plays. The carillon and the campus soundscape
-// (rain, water, birds, footsteps) all feed one master gain, so one volume and one mute
+// (rain, water, birds, the train's horn) all feed one master gain, so one volume and one mute
 // govern them, and the page falls silent while it is hidden. Nothing here is a recording: every
 // sound is worked out in code.
 //
@@ -13,7 +13,7 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 // Where the slider sits for someone who has never moved it.
 export const defaultVolume=.5;
 // What a wall or a lake does to the sounds of the open air: everything above `hertz` is lost
-// and the rest is turned down. Footsteps and the water's own rumble are not sheltered.
+// and the rest is turned down. The water's own rumble is not sheltered.
 export const shelters={indoors:{hertz:1100,gain:.6},underwater:{hertz:420,gain:.7}};
 // The middle of the slider leaves every sound at the level it was balanced at. Each halving of
 // the slider from there takes off 10 decibels, which the ear hears as half as loud, and the top

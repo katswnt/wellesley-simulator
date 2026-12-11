@@ -113,43 +113,6 @@ const one=out=>level([out])[0];
 // Left and right gains for a place across the stereo field, 0 to 1.
 const across=p=>[Math.cos(p*Math.PI/2),Math.sin(p*Math.PI/2)];
 
-// One footfall. Each surface is a different mixture of thud, scuff and ring.
-function footfall(rate,random,surface){
-  const out=new Float32Array(Math.round(rate*{path:.14,grass:.2,boards:.32,snow:.26,indoors:.4}[surface]));
-  // A thud sinks in pitch as it dies; a ring (sink 0) holds its note.
-  const thud=(hertz,amp,fade,sink=.8)=>{for(let i=0;i<out.length;i++){const t=i/rate;out[i]+=amp*Math.exp(-t/fade)*Math.sin(TAU*hertz*t*(1-sink*t));}};
-  const scuff=(kind,hertz,q,amp,fade,rise=0)=>{
-    const x=filter(hiss(rate,out.length/rate,random),rate,kind,hertz,q);
-    for(let i=0;i<out.length;i++){const t=i/rate;out[i]+=amp*(rise?Math.min(1,t/rise):1)*Math.exp(-t/fade)*x[i];}
-  };
-  if(surface==='path'){
-    // A shoe on asphalt or stone: a dull heel and a short gritty scrape.
-    thud(between(random,95,125),.7,.018);scuff('band',between(random,1500,2100),.8,1.6,.02);
-  }else if(surface==='grass'){
-    // Turf gives: a soft swish, hardly any heel.
-    scuff('low',between(random,1200,1600),.6,1,.045,.02);thud(between(random,70,85),.25,.03);scuff('band',3500,1,.25,.02,.01);
-  }else if(surface==='boards'){
-    // A dock plank rings at a few hollow pitches that are not multiples of each other.
-    const plank=between(random,150,180);
-    [[1,1,.07],[1.78,.6,.05],[2.9,.35,.03],[4.6,.2,.02]].forEach(([ratio,amp,fade])=>thud(plank*ratio,amp,fade,0));
-    scuff('band',2500,1,1.2,.006);
-  }else if(surface==='snow'){
-    // Packed snow creaks and crunches: many tiny cracks, and a squeak under the sole.
-    const x=filter(filter(hiss(rate,out.length/rate,random),rate,'high',700),rate,'low',5000),grains=new Float32Array(out.length);
-    for(let g=0;g<34;g++){
-      const start=Math.round(between(random,0,.17)*rate),fade=between(random,.004,.011)*rate,amp=between(random,.3,1);
-      for(let i=start;i<out.length&&i<start+fade*5;i++)grains[i]+=amp*Math.exp(-(i-start)/fade);
-    }
-    for(let i=0;i<out.length;i++)out[i]+=x[i]*grains[i]*swell(i/rate,.24,.02,.12);
-    const squeak=filter(hiss(rate,out.length/rate,random),rate,'band',between(random,1100,1600),8);
-    for(let i=0;i<out.length;i++)out[i]+=squeak[i]*3*swell(i/rate,.2,.03,.1);
-  }else{
-    // A hard floor in a room: a sharp heel and the room answering briefly.
-    scuff('high',1800,.7,.9,.007);thud(between(random,135,165),.6,.025);scuff('low',2500,.7,.16,.09,.012);
-  }
-  return one(out);
-}
-
 export const voices={
   // American robin: a string of short carolled phrases, each two or three slurred whistles,
   // "cheerily, cheer-up, cheerio", with a breath between phrases.
@@ -402,12 +365,7 @@ export const voices={
     filter(dry,rate,'low',900);
     for(let i=first;i<out.length;i++)out[i]+=.32*dry[i-first]+(i>=second?.18*dry[i-second]:0);
     return one(out);
-  }},
-  'step-path':{rate:32000,facts:{seconds:[.03,.2],centre:[500,2600]},make(random){return footfall(this.rate,random,'path');}},
-  'step-grass':{rate:32000,facts:{seconds:[.05,.25],centre:[200,1500]},make(random){return footfall(this.rate,random,'grass');}},
-  'step-boards':{rate:32000,facts:{seconds:[.08,.35],hertz:[140,340]},make(random){return footfall(this.rate,random,'boards');}},
-  'step-snow':{rate:32000,facts:{seconds:[.1,.3],centre:[1100,3500]},make(random){return footfall(this.rate,random,'snow');}},
-  'step-indoors':{rate:32000,facts:{seconds:[.05,.45],centre:[400,4500]},make(random){return footfall(this.rate,random,'indoors');}}
+  }}
 };
 export const voiceKinds=Object.keys(voices);
 // The samples of one voice, as a list of channels.

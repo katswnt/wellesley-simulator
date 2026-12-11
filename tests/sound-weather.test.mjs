@@ -147,7 +147,7 @@ test('rain sounds different on the lake and under trees in leaf',()=>{
   assert.ok(ringing('plink')>ringing('drop'),'the ring of a bubble outlasts a splat');
 });
 
-test('at the default volume the rain is gentle and leaves room for birds, footsteps and the carillon',()=>{
+test('at the default volume the rain is gentle and leaves room for birds and the carillon',()=>{
   assert.equal(gainFor(.5),1);
   const heavy=sound('rain-heavy'),steady=sound('rain-steady');
   assert.ok(heavy.measures.rmsDb<-38&&heavy.measures.peakDb<-17,'a heavy rain: '+heavy.measures.rmsDb+' dB, peaks '+heavy.measures.peakDb);
@@ -160,9 +160,6 @@ test('at the default volume the rain is gentle and leaves room for birds, footst
   const song=db(rms(robin.subarray(Math.round(sung[0].start*32000),Math.round(sung[0].end*32000)))*callLevel.robin*25/(25+40));
   const inRange=made=>made.measures.rmsDb+10*Math.log10(share(made.channels[0],made.rate,1700,4200)||1e-12);
   assert.ok(song>inRange(heavy)+6,`a robin (${song.toFixed(1)} dB) stands clear of a heavy rain in its range (${inRange(heavy).toFixed(1)} dB)`);
-  // A footfall on a path against the rain between its drops.
-  const step=db(peak(renderVoice('step-path',seeded(3))[0])*callLevel['step-path']);
-  assert.ok(step>heavy.measures.rmsDb+10,'a footfall ('+step.toFixed(1)+' dB) is not lost');
   // The carillon from 150 metres, its first four notes, against a heavy rain.
   const context=createOfflineContext(4),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
   const carillon=createCarillon({tower:{x:0,z:0},makeContext:engine.unlock,output:()=>engine.outdoors});

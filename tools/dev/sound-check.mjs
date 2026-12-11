@@ -47,7 +47,7 @@ await page.evaluate(async()=>{
     for(let i=0;i<bytes.length;i+=32768)text+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
     return btoa(text);
   });
-  const water=buildWaterQuery(geo),places=buildSoundPlaces(geo,{shoreAt:water.shoreAt,deckAt:water.deckAt});
+  const water=buildWaterQuery(geo),places=buildSoundPlaces(geo,{shoreAt:water.shoreAt});
   // One voice through the engine's master gain. A bed is played twice round, to show the join.
   // `through` is 'input' for the master gain or 'outdoors' for the open-air path; shelter is null, 'indoors' or 'underwater'.
   window.renderOne=async(kind,seed,through='input',shelter=null)=>{
@@ -108,24 +108,22 @@ await page.evaluate(async()=>{
     const scape=createSoundscape({engine,places,random:seeded(seed),clock:()=>start+context.currentTime*1000,season:{name:season,early},
       onSound:(kind,when)=>sounds.push([kind,Math.round(when*10)/10])});
     scape.setTime(phase,{hour,weather:weather?{kind:weather}:null});
-    const length=Math.hypot(to[0]-from[0],to[1]-from[1]),yaw=Math.atan2(to[0]-from[0],to[1]-from[1]),step=1/30,surfaces={};
+    const length=Math.hypot(to[0]-from[0],to[1]-from[1]),yaw=Math.atan2(to[0]-from[0],to[1]-from[1]),step=1/30;
     let walked=0,most=0,mostDrops=0;
     const frame=t=>{
       const moving=t>=pause&&walked<length;
       if(moving)walked=Math.min(length,walked+speed*step);
       const x=from[0]+(to[0]-from[0])*walked/(length||1),z=from[1]+(to[1]-from[1])*walked/(length||1);
-      if(indoors&&t>0){if(moving)scape.walkIndoors(speed);}
-      else scape.hear({x,z,yaw,speed:moving?speed:0,move:under?'swim':'ground',underwater:Boolean(under&&t>=under[0]&&t<under[1]),active:true});
+      if(!indoors||t===0)scape.hear({x,z,yaw,move:under?'swim':'ground',underwater:Boolean(under&&t>=under[0]&&t<under[1]),active:true});
       if(indoors&&t===0)scape.setIndoors(true);
       scape.update(step);
       most=Math.max(most,scape.sounding);mostDrops=Math.max(mostDrops,scape.drops);
-      if(moving){const s=places.surface(x,z);surfaces[s]=(surfaces[s]||0)+1;}
     };
     for(let k=1;k<seconds*30;k++)context.suspend(k*step).then(()=>{frame(k*step);context.resume();});
     frame(0);
     const rendered=await context.startRendering(),plan=JSON.parse(JSON.stringify(scape.plan)),place=places.at(to[0],to[1]);
     scape.dispose();
-    return {channels:packed(rendered),plan,place,most,mostDrops,surfaces,sounds};
+    return {channels:packed(rendered),plan,place,most,mostDrops,sounds};
   };
   // A point on dry land within `metres` of the shore, searching outward from a start.
   window.shorePoint=(x,z,metres)=>{
@@ -184,11 +182,11 @@ const shore=await page.evaluate(()=>window.shorePoint(-209,180,3));
 if(!shore)throw new Error('No dry point within 3 m of the Lake Waban shore was found');
 const scenes=[
   // A Wednesday in May, starting fifteen seconds before the 12:57 inbound train calls at Wellesley Square.
-  {name:'noon-quad-may',seed:5,start:Date.UTC(2027,4,12,16,56,45),phase:'day',hour:12.95,weather:null,season:'spring',early:false,from:[-200,-287],to:[-165,-280],speed:1.9,pause:10,expect:['horn','step-path']},
-  {name:'dusk-lake-april',seed:8,start:Date.UTC(2027,3,14,23,25),phase:'dusk',hour:19.4,weather:null,season:'spring',early:false,from:shore,to:[shore[0]+3,shore[1]],speed:1.2,pause:26,expect:['step-grass']},
-  {name:'rainy-night-july',seed:13,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-20,60],speed:1.9,pause:8,expect:['step-path','drop']},
-  // The same rainy night from inside a building near the tower, standing and then walking the floor.
-  {name:'indoors-rainy-night',seed:21,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-20,60],speed:2.1,pause:8,indoors:true,expect:['step-indoors'],never:['step-path','step-grass','owl','bullfrog']},
+  {name:'noon-quad-may',seed:5,start:Date.UTC(2027,4,12,16,56,45),phase:'day',hour:12.95,weather:null,season:'spring',early:false,from:[-200,-287],to:[-165,-280],speed:1.9,pause:10,expect:['horn']},
+  {name:'dusk-lake-april',seed:8,start:Date.UTC(2027,3,14,23,25),phase:'dusk',hour:19.4,weather:null,season:'spring',early:false,from:shore,to:[shore[0]+3,shore[1]],speed:1.2,pause:26,expect:[]},
+  {name:'rainy-night-july',seed:13,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-20,60],speed:1.9,pause:8,expect:['drop']},
+  // The same rainy night from inside a building near the tower.
+  {name:'indoors-rainy-night',seed:21,start:Date.UTC(2027,6,15,2,5),phase:'night',hour:22.1,weather:'rain',season:'summer',early:false,from:[-37.75,32.74],to:[-37.75,32.74],speed:0,pause:0,indoors:true,expect:['drop'],never:['owl','bullfrog']},
   // Swimming off the shore at dusk in April: under the surface from the eighth second to the twenty-second.
   {name:'underwater-dusk-april',seed:8,start:Date.UTC(2027,3,14,23,25),phase:'dusk',hour:19.4,weather:null,season:'spring',early:false,from:shore,to:shore,speed:0,pause:0,under:[8,22],expect:[]}
 ];
@@ -196,14 +194,13 @@ for(const scene of scenes){
   const result=await page.evaluate(s=>window.renderScene({seconds:30,...s}),scene),channels=result.channels.map(unpack),drops={drop:0,drip:0,plink:0};
   const top=Math.max(...channels.map(peak)),level=rms(channels[0]),wrong=[];
   if(top>=.98)wrong.push('clips');
-  // Indoors on a wet night is the quietest of the scenes: rain on the roof and the visitor's own steps.
-  if(!(level>.0015))wrong.push('is all but silent');
+  // Indoors on a wet night is the quietest of the scenes: only the rain on the roof and the road come through the walls.
+  if(!(level>.001))wrong.push('is all but silent');
   if(result.most>12)wrong.push('more than twelve voices sounded at once');
   if(result.mostDrops>maxDrops)wrong.push(`more than ${maxDrops} drops waited or sounded at once`);
-  // Raindrops are counted apart from the calls and the footsteps.
+  // Raindrops are counted apart from the calls.
   const fallen=result.sounds.filter(([kind])=>kind in drops).length;
   result.sounds=result.sounds.filter(([kind])=>!(kind in drops)||(drops[kind]++,false));
-  const calls=result.sounds.filter(([kind])=>!kind.startsWith('step-')),steps=result.sounds.length-calls.length;
   for(const kind of scene.expect)if(!(kind in drops?drops[kind]:result.sounds.some(([k])=>k===kind)))wrong.push('no '+kind+' was heard');
   for(const kind of scene.never??[])if(result.sounds.some(([k])=>k===kind))wrong.push('a '+kind+' was heard');
   // Under water nothing new calls, and the sound is duller than at the surface.
@@ -217,8 +214,8 @@ for(const scene of scenes){
   await writeFile(join(out,`scene-${scene.name}-loud.wav`),wav(channels.map(c=>c.map(v=>v*.9/top)),48000));
   failed+=wrong.length;
   const round=object=>Object.fromEntries(Object.entries(object).map(([k,v])=>[k,typeof v==='number'?Math.round(v*100)/100:v]));
-  console.log(JSON.stringify({scene:scene.name,ok:!wrong.length,peak:Math.round(top*1000)/1000,rms:Math.round(level*10000)/10000,mostVoices:result.most,footsteps:steps,drops:fallen,mostDrops:result.mostDrops,calls:calls.map(([kind,when])=>kind+'@'+when).join(' '),
-    beds:round(result.plan.beds),callsPerMinute:round(result.plan.calls),place:round(result.place),walkedOn:result.surfaces,...(wrong.length?{wrong}:{})}));
+  console.log(JSON.stringify({scene:scene.name,ok:!wrong.length,peak:Math.round(top*1000)/1000,rms:Math.round(level*10000)/10000,mostVoices:result.most,drops:fallen,mostDrops:result.mostDrops,calls:result.sounds.map(([kind,when])=>kind+'@'+when).join(' '),
+    beds:round(result.plan.beds),callsPerMinute:round(result.plan.calls),place:round(result.place),...(wrong.length?{wrong}:{})}));
 }
 await browser.close();
 if(errors.length){console.log('Page errors: '+errors.join(' | '));failed++;}

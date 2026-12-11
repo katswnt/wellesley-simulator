@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {soundPlan,footing,stepsPerSecond,seasonOf,campusDate,serviceOn,trainsBetween,rainStrength,beds,callers} from '../dist/sound-plan.js';
+import {soundPlan,seasonOf,campusDate,serviceOn,trainsBetween,rainStrength,beds,callers} from '../dist/sound-plan.js';
 import * as planModule from '../dist/sound-plan.js';
 import * as weatherModule from '../dist/sound-weather.js';
 import {voices} from '../dist/sound-voices.js';
@@ -184,23 +184,6 @@ test('a fixed light stands for the hour its clock label shows',()=>{
   const fixed=plan({phase:'dusk',hour:undefined,place:shoreOf(15)});
   assert.ok(fixed.beds.peepers>.8,'the dusk setting is an evening, not a dawn');
   assert.deepEqual(plan({phase:'day',hour:undefined}).calls,plan({phase:'day',hour:15.5}).calls);
-});
-
-test('footsteps follow what is underfoot, the snow and the pace',()=>{
-  assert.equal(footing({surface:'path'}),'path');
-  assert.equal(footing({surface:'grass'}),'grass');
-  assert.equal(footing({surface:'boards'}),'boards');
-  assert.equal(footing({surface:'path',weather:'snow'}),'snow');
-  assert.equal(footing({surface:'grass',weather:'snow'}),'snow');
-  assert.equal(footing({surface:'grass',weather:'after-snow'}),'snow');
-  assert.equal(footing({surface:'path',weather:'after-snow'}),'path');
-  assert.equal(footing({surface:'boards',weather:'snow'}),'boards','a dock still sounds like a dock');
-  assert.equal(footing({surface:'grass',weather:'rain'}),'grass');
-  assert.equal(footing({surface:'grass',weather:'snow',indoors:true}),'indoors');
-  assert.ok(Math.abs(stepsPerSecond(3.8)-2*3.8/2.2)<1e-9,'two steps to each 2.2-metre walking stride');
-  assert.ok(Math.abs(stepsPerSecond(7.2)-2*7.2/3.2)<1e-9,'a running stride is 3.2 metres');
-  assert.ok(stepsPerSecond(7.2)>stepsPerSecond(3.8));
-  assert.equal(stepsPerSecond(0),0);
 });
 
 test('the season comes from the date in Wellesley',()=>{

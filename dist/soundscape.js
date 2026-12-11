@@ -4,7 +4,7 @@
 // walker moves; calls (birds, owl, bullfrog, the train) come at random from places around
 // them; and the rain, drop by drop, is made by sound-weather.js.
 import {voices,renderVoice} from './sound-voices.js';
-import {soundPlan,footing,stepsPerSecond,seasonOf,trainsBetween,rainStrength,beds as bedKinds,birdCalls,callers} from './sound-plan.js';
+import {soundPlan,seasonOf,trainsBetween,rainStrength,beds as bedKinds,birdCalls,callers} from './sound-plan.js';
 import {createRain} from './sound-weather.js';
 import {trainStation} from './train-times.js';
 
@@ -12,30 +12,29 @@ const TAU=Math.PI*2,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 // How loud each voice plays into the master gain with the volume slider at its middle. The rain
 // here is only the far wash under the drops; the drops' level is in sound-weather.js.
 export const bedLevel={rain:.007,water:.07,traffic:.06,peepers:.05,crickets:.03,deep:.08};
-export const callLevel={robin:.1,chickadee:.09,cardinal:.1,dove:.1,goose:.14,hawk:.1,owl:.12,bullfrog:.14,peeper:.06,horn:.16,
-  'step-path':.05,'step-grass':.035,'step-boards':.06,'step-snow':.05,'step-indoors':.05};
+export const callLevel={robin:.1,chickadee:.09,cardinal:.1,dove:.1,goose:.14,hawk:.1,owl:.12,bullfrog:.14,peeper:.06,horn:.16};
 // No more than this many voices sound at once, beds included. The rain's drops keep to a limit of their own.
 export const maxVoices=12;
 // Roughly how long each call lasts, so a bird does not sing over itself, and how far off it is.
 const callSeconds={robin:3,chickadee:1,cardinal:2.2,dove:3.7,goose:1.8,hawk:2.4,owl:2.8,bullfrog:4};
 const callMetres={robin:[12,70],chickadee:[8,50],cardinal:[12,70],dove:[10,60],goose:[20,120],hawk:[60,220],owl:[40,160],bullfrog:[6,40]};
 // How many different renderings of a voice are kept. No two drops should sound alike.
-export const variants=kind=>voices[kind].loop?1:kind.startsWith('step-')?4:kind==='horn'?1:kind==='drop'?8:kind==='drip'||kind==='plink'?5:3;
+export const variants=kind=>voices[kind].loop?1:kind==='horn'?1:kind==='drop'?8:kind==='drip'||kind==='plink'?5:3;
 
 // engine is the shared sound engine. places is from buildSoundPlaces. random and clock can be
 // replaced so a scene can be rendered the same way twice; clock gives the present in milliseconds.
 // onSound, if given, is told each call as it is played: its kind and when, in the context's seconds.
 export function createSoundscape({engine,places,random=Math.random,clock=()=>Date.now(),season=null,onSound=null}){
-  const listener={x:0,z:0,yaw:0,speed:0,move:'ground',known:false,under:false};
-  const sky={phase:'day',hour:undefined,weather:null,ground:null,rainfall:0};
+  const listener={x:0,z:0,yaw:0,move:'ground',known:false,under:false};
+  const sky={phase:'day',hour:undefined,weather:null,rainfall:0};
   const place={},plan={beds:{},calls:{}},made=new Map(),running=new Map(),due={},ends=new Float64Array(maxVoices);
   let year=season??seasonOf(new Date(clock())),fixedSeason=Boolean(season),indoors=false;
-  let stride=.6,leftFoot=false,sinceTick=1,trainsCheckedAt=clock(),seasonCheckedAt=clock(),lastUpdate=0,watch=0,indoorStepAt=0;
+  let sinceTick=1,trainsCheckedAt=clock(),seasonCheckedAt=clock(),lastUpdate=0,watch=0;
   let rain=null;
-  // A footfall and the water around a diver's head are close by. Everything else is a sound of
-  // the open air, which the engine muffles for someone indoors or under water.
+  // The water around a diver's head is close by. Everything else is a sound of the open air,
+  // which the engine muffles for someone indoors or under water.
   function output(kind){
-    if(kind==='deep'||kind.startsWith('step-'))return engine.input;
+    if(kind==='deep')return engine.input;
     return birdCalls.includes(kind)?engine.birdOutput:engine.outdoors;
   }
   const shelter=()=>engine.setShelter(listener.under?'underwater':indoors?'indoors':null);
@@ -157,55 +156,38 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
       trainsCheckedAt=present;
     }
   }
-  function step(context,landing=false){
-    const kind='step-'+footing({surface:places.surface(listener.x,listener.z),weather:sky.ground,indoors});
-    leftFoot=!leftFoot;
-    play(kind,{gain:callLevel[kind]*(landing?1.5:listener.speed>5?1.25:1)*(.85+.3*random()),pan:leftFoot?-.12:.12,when:context.currentTime+.01,speed:.94+.12*random()});
-  }
   // Called every frame with the seconds since the last one. It only counts; sounds are
-  // chosen four times a second and footfalls when a stride comes round.
+  // chosen four times a second.
   function update(dt){
     const context=engine.context;
     if(!ready()||!listener.known){if(running.size||rain)rest();return;}
     lastUpdate=performance.now();
-    // Indoors the pace is reported only while the visitor moves, so a report that is not renewed lapses.
-    if(indoors&&listener.speed&&context.currentTime-indoorStepAt>.25)listener.speed=0;
     // If the frames stop coming (the walk was left, or a building entered), the beds fade.
     if(!watch){watch=setInterval(()=>{if(performance.now()-lastUpdate>700)rest();},500);watch.unref?.();}
-    if(listener.move==='ground'&&listener.speed>.5){
-      stride+=dt*stepsPerSecond(listener.speed);
-      if(stride>=1){stride-=Math.floor(stride);step(context);}
-    }else stride=.6;
     sinceTick+=dt;
     if(sinceTick>=.25){sinceTick=0;tick(context);}
   }
   // Called whenever the game reports where the walker is and how they are moving.
   function hear(state){
     const move=state.active===false?'still':state.move??(state.riding?'ride':'ground');
-    if(listener.known&&listener.move==='air'&&move==='ground'&&ready())step(engine.context,true);
-    listener.x=state.x;listener.z=state.z;listener.yaw=state.yaw??0;listener.speed=state.speed??0;listener.move=move;listener.known=true;
+    listener.x=state.x;listener.z=state.z;listener.yaw=state.yaw??0;listener.move=move;listener.known=true;
     const under=Boolean(state.underwater);
     if(under!==listener.under){listener.under=under;if(ready())shelter();}
   }
   // Inside a building the walker's place on the map stays at the door, the open air is muffled
-  // and nothing calls. Footfalls come from walkIndoors.
+  // and nothing calls.
   function setIndoors(value){
     if(indoors===Boolean(value))return;
-    indoors=Boolean(value);listener.speed=0;listener.under=false;stride=.6;
+    indoors=Boolean(value);listener.under=false;
     if(indoors&&listener.known)listener.move='ground';
     if(ready()){shelter();sinceTick=1;}
   }
-  // Called by the building's own loop with the visitor's pace, in metres a second, on each frame they move.
-  function walkIndoors(speed){
-    if(!indoors)return;
-    listener.speed=speed;listener.move='ground';indoorStepAt=engine.context?.currentTime??0;
-  }
   return {update,hear,voice,rest,
     // weather is what the campus clock shows: its kind and the words of the report.
-    setTime(phase,{weather=null,hour}={}){sky.phase=phase;sky.hour=hour;sky.weather=weather?.kind??null;sky.ground=weather?.ground??sky.weather;sky.rainfall=rainStrength(weather);},
+    setTime(phase,{weather=null,hour}={}){sky.phase=phase;sky.hour=hour;sky.weather=weather?.kind??null;sky.rainfall=rainStrength(weather);},
     // The season by name, and whether it is the season's first six weeks. Null goes back to today's date.
     setSeason(name,early=true){fixedSeason=name!=null;year=fixedSeason?{name,early}:seasonOf(new Date(clock()));},
-    setIndoors,walkIndoors,
+    setIndoors,
     get plan(){return plan},get sounding(){const now=engine.context?.currentTime??0;let n=running.size;for(const end of ends)if(end>now)n++;return n;},
     // Raindrops waiting or sounding now.
     get drops(){return rain?.live(engine.context.currentTime)??0;},
