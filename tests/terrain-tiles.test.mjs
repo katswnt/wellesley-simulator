@@ -30,6 +30,19 @@ test('Cheever House approach follows the adjacent lawn and driveway grade',()=>{
   }
 });
 
+test('the lawn meets the east wall of Severance\'s north block, where the survey dips in one 2 m cell',()=>{
+  // The survey drops to 46.35 m at the wall foot (x -212, z 90) in lawn at 47.7 to 47.9 m. On the 2 m grid that
+  // drew a V-shaped notch under the ledge there; the four nodes are filled level with the lawn around them.
+  assert.ok(sampleGrid(geo.dem,-212,90)<46.5);
+  for(const [x,z] of [[-211.8,89],[-211.8,90],[-211.8,91],[-211.8,92],[-210,90.5],[-209,91.5]]){
+    const y=terrain.groundHeight(x,z);
+    assert.ok(y>47.65&&y<47.95,`lawn at ${x}, ${z} stands at ${y.toFixed(2)} m`);
+  }
+  // Beyond the filled nodes the survey is left as it was.
+  for(const [x,z] of [[-208,90],[-212,88],[-212,94]])
+    assert.ok(Math.abs(terrain.groundHeight(x,z)-sampleGrid(geo.dem,x,z))<1e-4,`survey at ${x}, ${z}`);
+});
+
 test('Tower Court keeps the surveyed bank and two walkable treads above the water',()=>{
   for(const [x,z] of [[-310,148],[-340,140],[-316,138]]){
     assert.ok(Math.abs(terrain.groundHeight(x,z)-sampleGrid(geo.dem,x,z))<.015,`dry bank at ${x}, ${z}`);

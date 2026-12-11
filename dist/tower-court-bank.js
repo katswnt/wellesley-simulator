@@ -60,3 +60,18 @@ export function gradeTowerBankTrails(grid,paths){
   }
   for(const [i,level] of changes)heights[i]=level;
 }
+
+// Against Severance's north block, on its east wall (x −211.9, z 89 to 92), four survey nodes drop to
+// 46.4–47.1 m in lawn that otherwise lies at 47.7–47.9 m: a pit about 1.3 m deep and one 2 m cell across.
+// Drawn on the 2 m grid it was a V-shaped notch in the grass at the wall foot, which read as broken ground;
+// what is really there (an areaway, perhaps) is not in any photograph found. The four nodes are filled
+// level with the lawn around them, so the grass meets the wall.
+export const severanceHollow={west:-212,east:-210,north:90,south:92,level:z=>47.72+.065*(z-90)};
+export function fillSeveranceHollow(grid){
+  const {x,z,step,cols,rows,heights}=grid,{west,east,north,south,level}=severanceHollow;
+  for(let row=Math.max(0,Math.ceil((north-z)/step));row<rows&&z+row*step<=south;row++)
+    for(let col=Math.max(0,Math.ceil((west-x)/step));col<cols&&x+col*step<=east;col++){
+      const i=row*cols+col;
+      heights[i]=Math.max(heights[i],level(z+row*step));
+    }
+}

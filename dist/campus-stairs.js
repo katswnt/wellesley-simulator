@@ -99,12 +99,35 @@ export const foundersTerraceTurn=flight('Founders Terrace upper turn',-1.55,84,1
 ],{cut:true,surface:'#aaa9a1'});
 // The landing runs on 0.85 m past the flight's old end to Founders' south face, on the class-6
 // line (footprint 49, edge 50), so its eastern corner meets the wall and no gap opens under the door.
+// The flight runs up beside the building's south-east face (edge 49): its treads reach that wall, as a
+// flight built against a wall does, where a 2.1 m flight left a trench of bare ground 1.1 to 1.5 m wide
+// between the two. Its east side stays where it was, so the door keeps its place on the landing.
 const doorRun=Math.hypot(3.5,8.5),doorLanding=.85;
-export const foundersTerraceDoorStair=flight('Founders Terrace green door',0,84,3.5,-8.5,2.1,[
+export const foundersTerraceDoorStair=flight('Founders Terrace green door',-.6935,83.7144,3.5,-8.5,3.6,[
   [-.3,42.29,0],[doorRun-1.1,43.95,9],[doorRun+doorLanding,43.95,0]
 ],{cut:true,surface:'#aaa8a0'});
 export const foundersTerraceEntrance={door:[3.5,74.8],arrival:[3.5,75.35],floor:43.95};
-campusStairs.push(foundersTerraceTurn,foundersTerraceDoorStair);
+// The door flight is listed first: its foot and lowest tread overlap the turn's north edge, and there the
+// tread a walker stands on is the flight's.
+campusStairs.push(foundersTerraceDoorStair,foundersTerraceTurn);
+// The flight's open east side is a laid stone cheek with a coping 0.3 m over the line of its nosings,
+// level along the landing, and an iron rail like the south stair's on it. The bank falls away
+// beside it, and by the landing the cheek is the west end wall of the sunken strip 4.8 m below
+// (dist/yard-walls.js draws it). It runs from the flight's foot into the face.
+export const foundersDoorCheek={thick:.45,rise:.3,rail:.95,from:-.3,to:doorRun+doorLanding+.2};
+export function foundersDoorPitch(s){
+  // The line through the treads' front edges, which stand at the middle of each rise.
+  const [[s0,y0],[s1,y1,n]]=foundersTerraceDoorStair.rows;
+  return Math.min(y1,y0+(y1-y0)*((s-s0)/(s1-s0)+.5/n));
+}
+// A point on the cheek: s along the flight, d out from the flight's east edge (0 inner face, thick outer).
+export const foundersDoorCheekAt=(s,d)=>point(foundersTerraceDoorStair,s,foundersTerraceDoorStair.width/2+d);
+function foundersDoorRailTop(x,z){
+  const p=foundersTerraceDoorStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,d=-a*p.dz+b*p.dx-p.width/2;
+  const {thick,rail,from,to}=foundersDoorCheek;
+  if(s<from-.05||s>to||d< -.02||d>thick+.05)return -Infinity;
+  return foundersDoorPitch(s)+rail;
+}
 // Bluestone bands follow the south facade and its west lawn, preserving the
 // uphill grade visible in the 1998 plan and the class-2 terrace returns.
 const terraceStations=[[-1.55,84,42.29],[-4,86,42.33],[-15,80,43.60],[-23,77,43.63],[-39,71,43.62],[-50,67,43.60]];
@@ -277,6 +300,7 @@ export function stairGuardTop(ground,x,z){
   if(x>-6&&x<1&&z>19&&z<27)return greenQuadGuardTop(x,z);
   if(x>50&&x<60&&z>183&&z<188)return chapelWestRailTop(x,z);
   if(x>-16.4&&x<-2.4&&z>81&&z<89.2&&onFoundersTerraceWall(x,z,.2))return foundersTerraceWall.top+.05;
+  if(x>-1&&x<6.5&&z>73&&z<86){const top=foundersDoorRailTop(x,z);if(top>-Infinity)return top;}
   if(x>-4&&x<1&&z>86&&z<102)return foundersRailTopAt(ground,x,z);
   if(x>-269&&x<-259&&z>126&&z<139)return towerLakeRailTopAt(x,z);
   return jewettStairGuardTop(x,z);
@@ -433,6 +457,8 @@ export function addCampusStairs(batch,ground) {
             const outerFar=[outerFarX,ground(outerFarX,outerFarZ)+.025,outerFarZ];
             if(side<0)batch.quad(top,far,outerFar,outerTop,'#918d83');
             else batch.quad(outerTop,outerFar,far,top,'#918d83');
+            // Where a tread meets the one below, the skirt's two slopes leave a triangle open at the riser.
+            if(steps&&j)batch.tri(vertex(s,side*half,(j-.5)/n),top,outerTop,'#918d83');
             continue;
           }else if(foundersTerraceWalks.includes(p)&&side===-1){
             const low=[top[0],ground(top[0],top[2])-.10,top[2]];
@@ -445,6 +471,9 @@ export function addCampusStairs(batch,ground) {
             const outA=point(p,s,-half-.19),outB=point(p,end,-half-.19);
             batch.quad(capA,capB,[outB[0],capB[1],outB[1]],
               [outA[0],capA[1],outA[1]],'#b9b4a6');
+          }else if(p===foundersTerraceDoorStair&&side===1){
+            // The east cheek is laid stone, drawn with the strip's wall (dist/yard-walls.js).
+            continue;
           }else{
             const low=[top[0],ground(top[0],top[2])-.10,top[2]];
             const lowEnd=[far[0],ground(far[0],far[2])-.10,far[2]];
@@ -523,21 +552,7 @@ export function addCampusStairs(batch,ground) {
     box(x,z,.29,.29,43.39,44.66,'#3e4544');
     box(x,z,.40,.40,44.66,44.76,'#555a58');
   }
-  {
-    // Founders terrace wall: both faces follow the ground down in four lengths under one level cap.
-    const {line:[[ax,az],[bx,bz]],top,half}=foundersTerraceWall,length=Math.hypot(bx-ax,bz-az);
-    const ux=(bx-ax)/length,uz=(bz-az)/length,n=4,cap=top-.1;
-    const at=(s,v)=>[ax+ux*s-uz*v,az+uz*s+ux*v],foot=(s,v)=>{const [x,z]=at(s,v);return [x,ground(x,z)-.12,z];};
-    const high=(s,v,y=top)=>{const [x,z]=at(s,v);return [x,y,z];};
-    const courses=['#8a8378','#9a9387','#857e73','#948d81'];
-    for(let i=0;i<n;i++){
-      const s=length*i/n,e=length*(i+1)/n;
-      for(const v of [-half,half])batch.quad(foot(s,v),foot(e,v),high(e,v,cap),high(s,v,cap),courses[i]);
-    }
-    for(const v of [-half-.04,half+.04])batch.quad(high(0,v,cap),high(length,v,cap),high(length,v),high(0,v),'#a29c90');
-    batch.quad(high(0,-half-.04),high(length,-half-.04),high(length,half+.04),high(0,half+.04),'#b1ab9f');
-    for(const s of [0,length])batch.quad(foot(s,-half),foot(s,half),high(s,half+.04),high(s,-half-.04),'#8a8378');
-  }
+  // The Founders terrace wall is laid stone, drawn with the other retaining walls (dist/yard-walls.js).
   const lawn=foundersTerraceLawn;
   // Two strips leave a clear panel of turf rather than paving the whole
   // retained court. The paved path occupies its south edge.

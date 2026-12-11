@@ -8,14 +8,14 @@ import {campusCollision} from '../dist/world.js';
 import {createCampusHouseExteriors} from '../dist/campus-house-exteriors.js';
 import {createGame} from '../dist/game.js';
 import {createMapGame} from '../dist/walk-map.js';
-import {createSlaterEntry,slaterEntry,slaterPoint,slaterPaving,slaterColumns,slaterRails} from '../dist/slater-entry-site.js';
+import {createSlaterEntry,slaterEntry,slaterPoint,slaterPaving,slaterPatioEnd,slaterColumns,slaterRails} from '../dist/slater-entry-site.js';
 
 // The owner rode a bicycle through the edge of Slater's platform, saw the slab hang over the
 // lawn and the walk run under it. tests/slater-entry.test.mjs walks the middle of the rebuilt
 // stair. This comes at the timber deck from every side, on foot and on the bicycle, and looks at
 // every edge: the walker is on top of what is drawn or stopped by it, and no edge is open.
 const scene=new T.Scene(),ground=buildTerrain(scene,geo).groundHeight,walk=campusCollision(ground),porch=createSlaterEntry(ground);
-const {center,deckNorth,stairSouth,deckSouth,deckFront,walkFront,pathHalfWidth,landingBack,foot,approachEnd}=slaterEntry;
+const {center,deckNorth,stairSouth,deckSouth,deckFront,walkFront,pathHalfWidth,landingBack,foot}=slaterEntry;
 const parts=Object.fromEntries(['bricks','trim','roofs'].map(key=>[key,new Batch()]));
 createCampusHouseExteriors(geo,ground,parts)(geo.buildings[63]);
 const drawn=new T.Scene();
@@ -34,7 +34,7 @@ test('nothing level is drawn over a spot a walker can stand on, and the walker s
     const [x,z]=slaterPoint(s,d),feet=walk.hAt(x,z);
     if(!walk.canTraverse(x,z,feet))continue;
     assert.equal(floorOver(x,z,feet),null,`a floor is drawn over the walker at ${s.toFixed(1)}, ${d.toFixed(1)}`);
-    if(!slaterPaving(x,z)||d>approachEnd-.06)continue;
+    if(!slaterPaving(x,z)||d>slaterPatioEnd(s)-.06)continue;
     stood++;
     ray.set(new T.Vector3(x,feet+.3,z),new T.Vector3(0,-1,0));ray.far=.6;
     const under=ray.intersectObjects(drawn.children)[0];
@@ -64,7 +64,7 @@ test('every edge of the deck, the steps and the patio is closed down to the lawn
   edge(stairSouth,walkFront,deckSouth,walkFront,0,1,'the front of the south walk');
   edge(deckSouth,landingBack,deckSouth,walkFront,1,0,'the south end of the walk');
   edge(walkLeft,foot,deckNorth,foot,0,-1,'the patio north of the lowest riser');edge(stairSouth,foot,walkRight,foot,0,-1,'the patio south of the lowest riser');
-  edge(walkLeft,foot,walkLeft,approachEnd,-1,0,'the north edge of the patio');edge(walkRight,foot,walkRight,approachEnd,1,0,'the south edge of the patio');
+  edge(walkLeft,foot,walkLeft,slaterPatioEnd(walkLeft),-1,0,'the north edge of the patio');edge(walkRight,foot,walkRight,slaterPatioEnd(walkRight),1,0,'the south edge of the patio');
   assert.ok(raised>250,raised+' raised edge samples');
   // The patio meets the lowest riser at its toe, and every riser is a step.
   assert.ok(Math.abs(walk.hAt(...slaterPoint(center,foot+.01))-porch.toe)<.01);

@@ -5,12 +5,13 @@ import {addHayAmphitheater} from './hay-amphitheater.js';
 import {iceMargin,iceCoverageShader} from './lake-ice.js';
 import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
-import {gradeTowerBankTrails} from './tower-court-bank.js';
+import {gradeTowerBankTrails,fillSeveranceHollow} from './tower-court-bank.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
 import { Batch,triangles } from './landscape-kit.js';
 import {gradeBanks} from './graded-banks.js';
+import {gradeSlaterForecourt} from './slater-entry-site.js';
 import {gradeYardWalls,yardWallBounds,yardWallTerrainCut,addYardWalls,alumnaeTerraceGrass,yardWallLawns} from './yard-walls.js';
 import {buildWaterQuery,sampleGrid as gridSample,waterShoreline} from './swimming.js';
 import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
@@ -407,6 +408,7 @@ export function buildTerrain(scene,geo) {
   grid=carved.grid;
   smoothAlumnaeValley(grid,geo.paths);
   gradeTowerBankTrails(grid,geo.paths);
+  fillSeveranceHollow(grid);
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
@@ -414,6 +416,7 @@ export function buildTerrain(scene,geo) {
   gradeQuadForecourts(grid);
   gradeYardWalls(grid);
   gradeBanks(grid);
+  gradeSlaterForecourt(grid,groundHeight);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
@@ -514,9 +517,32 @@ export function buildTerrain(scene,geo) {
     for(let z=0;z<h-1;z++)for(let x=0;x<w-1;x++){
       const i=z*w+x;index.push(i,i+w,i+w+1,i,i+w+1,i+1);
     }
+    // A skirt 0.3 m deep hangs from the patch's edge, so where a coarser tile of the grid meets it a
+    // little lower no crack of sky opens along the seam.
+    const rim=[];
+    for(let x=0;x<w-1;x++)rim.push([x,x+1],[(h-1)*w+x+1,(h-1)*w+x]);
+    for(let z=0;z<h-1;z++)rim.push([z*w+w-1,(z+1)*w+w-1],[(z+1)*w,z*w]);
+    // Its own vertices, both ways round, so it neither bends the edge's shading nor shows only one side;
+    // it is lit as the grass above it is, so a sliver of it seen along the seam reads as grass.
+    const sources=[];
+    for(const [a,b] of rim)for(const [p,q] of [[a,b],[b,a]]){
+      const base=position.length/3,top=[...position.slice(p*3,p*3+3),...position.slice(q*3,q*3+3)];
+      position.push(...top,...top);
+      position[base*3+7]-=.3;position[base*3+10]-=.3;
+      index.push(base,base+1,base+3,base,base+3,base+2);
+      sources.push(p,q,p,q);
+    }
     const geometry=new T.BufferGeometry();
     geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));
     geometry.setIndex(index);geometry.computeVertexNormals();
+    const normal=geometry.attributes.normal,first=w*h;
+    // The ground's own slope across each node, reaching past the edge, so the patch is shaded as the
+    // grid beside it is and no line of lighter grass shows where they meet.
+    for(let z=north,i=0;z<=south;z++)for(let x=west;x<=east;x++,i++){
+      const nx=groundHeight(x-1,z)-groundHeight(x+1,z),nz=groundHeight(x,z-1)-groundHeight(x,z+1),l=Math.hypot(nx,2,nz);
+      normal.setXYZ(i,nx/l,2/l,nz/l);
+    }
+    sources.forEach((source,i)=>normal.setXYZ(first+i,normal.getX(source),normal.getY(source),normal.getZ(source)));
     const patch=new T.Mesh(geometry,localLawn);
     patch.name='Founders measured south bank';patch.receiveShadow=true;scene.add(patch);
   }
