@@ -63,7 +63,7 @@ function drawCampus(geo) {
 }
 
 // onTrailEnd hears when a marked walk or directions end: 'arrived', or 'ended' by the visitor or a jump elsewhere.
-export function createMinimap(container,geo,{game,world,onWalkRequest,onRouteRequest,onTrailEnd,nameAt}={}) {
+export function createMinimap(container,geo,{game,world,onWalkRequest,onRouteRequest,onTrailEnd,onFindPlace,nameAt}={}) {
   const width=184,height=128,radius=142,[west,north]=geo.bounds,dpi=Math.min(window.devicePixelRatio||1,2);
   const outline=document.createElement('aside'),canvas=document.createElement('canvas'),button=document.createElement('button');
   outline.className='walking-minimap';outline.setAttribute('aria-label','Nearby campus map');
@@ -75,7 +75,7 @@ export function createMinimap(container,geo,{game,world,onWalkRequest,onRouteReq
   let trail=null,directions=null;
   let state=null,marker=null,northUp=true,lastX=NaN,lastZ=NaN,lastYaw=NaN;
   try{northUp=localStorage.getItem('wellesley.minimap.north')!=='false';}catch{}
-  const full=createCampusMap({container,geo,image,game,world,onWalkRequest,onRouteRequest,nameAt,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
+  const full=createCampusMap({container,geo,image,game,world,onWalkRequest,onRouteRequest,onFindPlace,nameAt,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
     setMarker(value){marker=value;lastX=NaN;update(game?.state||state);}
   });
   function setTrail(value){

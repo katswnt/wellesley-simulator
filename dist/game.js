@@ -135,6 +135,8 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     avatar.show(!hide && cameraMode !== 'first-person', !hide);
     touch.sync();
   }
+  // Whether the run key (Shift) or the touch pad's sprint was held on the last frame.
+  let holdingRun = false;
   function currentState() {
     return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, pitch, riding:avatar.riding, active:screen === 'play',
       swimming:waterState.swimming,wading:waterState.wading,waterName:waterState.water?.body.name||undefined,
@@ -142,7 +144,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
       underwater:headIsUnder(),diveDepth:waterState.under,waterDepth:waterState.water?.depth,
       move:waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
       touchInput:touch.detected, airborne, traversal:parkour.mode, speed:avatar.riding ? avatar.speed : Math.hypot(velocity.x,velocity.z),
-      vy:jumpVelocity, outfit:avatar.outfit, cameraMode, pace:paces[pace].id};
+      vy:jumpVelocity, outfit:avatar.outfit, cameraMode, pace:paces[pace].id, holdingRun};
   }
   function notify() {
     if (lastRiding !== avatar.riding) {
@@ -375,6 +377,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     if (parkour.mode==='ledge' && touchForward<-.65) dropLedge();
     const padSprint = touchRun;
     const sprint = padSprint || pressed('run');
+    holdingRun = sprint;
     const turn = Number(pressed('lookLeft')) - Number(pressed('lookRight'));
     if (turn) {yaw += turn * dt * 1.65; manualOrbit = 1.8;}
     manualOrbit = Math.max(0,manualOrbit-dt);

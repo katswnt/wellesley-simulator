@@ -43,6 +43,12 @@ export function seasonOf(date=new Date()){
 // A season chosen from the menu is shown on the day it looks most itself:
 // blossom and half-open leaves, high summer, peak colour, and deep winter.
 const showcase=Object.freeze({spring:dayOf(4,28),summer:dayOf(7,16),autumn:dayOf(10,16),winter:dayOf(1,24)});
+// The day the campus shows: today, or the day a season chosen from the menu is shown on, this year.
+export function seasonDay(choice='today',date=new Date()){
+  const name=seasonChoice(choice);
+  if(name==='today')return date;
+  return new Date(Date.UTC(easternDate(date).year,0,showcase[name],17));
+}
 export function seasonLook(choice='today',date=new Date()){
   const name=seasonChoice(choice);
   if(name==='today')return {season:seasonOf(date),progress:yearProgress(date)};

@@ -1,7 +1,7 @@
 // The sun and the moon over the Wellesley map origin, for the live clock. The
 // steps are the textbook ones: declination, equation of time, hour angle, then
 // altitude and azimuth. All angles below are in degrees unless a name says otherwise.
-import {seasonLook,seasonChoice as chosenSeason} from './season.js';
+import {seasonLook,seasonDay,seasonChoice as chosenSeason} from './season.js';
 const DEG=Math.PI/180;
 const sin=a=>Math.sin(a*DEG),cos=a=>Math.cos(a*DEG);
 const site={latitude:42.2932,longitude:-71.3055};
@@ -151,7 +151,9 @@ const snowy=kind=>weatherKinds[kind]?.snow>0;
 // The weather shown is the visitor's choice: clear, rain, snow, settled snow, or the latest observation near Wellesley.
 // The season is the visitor's choice too: today's, or one of the four by name.
 const fixedHour={day:15.5,dusk:18.75,night:22};
-export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherChoice,seasonChoice,initialWeather,active}){
+// The date on the clock, as the visitor's own language writes it.
+const shownDate=new Intl.DateTimeFormat(undefined,{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric'});
+export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,weatherChoice,seasonChoice,initialWeather,active}){
   let choice='clear',pending=false,nextRefresh=0,nextTick=0,observation=null;
   try{
     const saved=localStorage.getItem('wellesley.weather');
@@ -183,13 +185,14 @@ export function createCampusClock({world,mode,clockLabel,weatherLabel,weatherCho
     const local=campusTime(date),live=mode.value==='local',phase=live?local.phase:mode.value;
     clockLabel.textContent=live?local.label:({day:'3:30 PM',dusk:'6:45 PM',night:'10:00 PM'}[phase]||local.label);
     clockLabel.title=live?'Time in Wellesley, Massachusetts':'Simulated time';
+    if(dateLabel)dateLabel.textContent=shownDate.format(seasonDay(seasonChoice?.value,date));
     const wx=enabled?observation:weatherKinds[choice]??null;
     // A fixed time has no hour of its own, so the world uses the one its label shows,
     // and the moon is where it stands at that hour tonight.
     const sky=nightSky(live?date:wellesleyInstant(date,fixedHour[phase]??fixedHour.day));
     world()?.setTime(phase,{direction:live&&phase!=='night'?local.direction:null,weather:wx,hour:live?local.hour:undefined,
       ...season(date),moon:sky.moon,sun:live?sky.sun:null});
-    weatherLabel.textContent=enabled?(wx?.label|| (pending?'Updating weather…':'Weather unavailable')):wx?.label??'';
+    weatherLabel.textContent=enabled?(wx?.label|| (pending?'Updating weather…':'Weather unavailable')):wx?.label??'Clear';
     weatherLabel.title=enabled?'National Weather Service observation at nearby Norwood Memorial Airport':'';
   }
   async function refreshWeather(){

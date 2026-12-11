@@ -87,7 +87,7 @@ import {moonSunDirection} from './night-sky.js';
 import {skyBrightnessAt,starShare} from './night-sky.js';
 import {addWildlife} from './wildlife.js';
 import {addCommuterTrain} from './commuter-train.js';
-import {addLakeRowing} from './lake-rowing.js';
+import {addLakeRowing,boatKinds} from './lake-rowing.js';
 import {addWindowLights} from './window-lights.js';
 import {roomBuildings} from './room-buildings.js';
 import {plantYardBlocks} from './physical-plant-site.js';
@@ -494,5 +494,15 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,setWalkingTrail:routeMarks.set,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>Math.max(westRailTop(x,z),stairGuardTop(terrain.groundHeight,x,z)),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
+  // The boat out on the lake nearest a point, within reach of sight, for the note that greets a crew.
+  function crewNear(x,z,within=140){
+    let near=null,best=within;
+    for(const b of lakeRowing.boats){
+      if(!b.showing||!['out','laps','home','rest'].includes(b.state.stage))continue;
+      const d=Math.hypot(b.state.x-x,b.state.z-z);
+      if(d<best){best=d;near=b;}
+    }
+    return near&&{id:near.boat.id,crew:near.boat.crew,kind:boatKinds[near.boat.kind].name};
+  }
+  return {scene,camera,renderer,geo:walkingGeo,crewNear,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,setWalkingTrail:routeMarks.set,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>Math.max(westRailTop(x,z),stairGuardTop(terrain.groundHeight,x,z)),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

@@ -127,3 +127,16 @@ test('snow chosen in winter does not carry into a summer chosen after it',()=>{
   assert.equal(snowFits('autumn'),false);assert.equal(snowFits('spring'),false);
   delete globalThis.localStorage;
 });
+
+test('the clock shows the date the campus shows: today, or a chosen season’s day',()=>{
+  const store=new Map();
+  globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))};
+  const date={},season={value:'summer'};
+  const clock=createCampusClock({world:()=>({setTime(){}}),mode:{value:'day'},clockLabel:{},dateLabel:date,weatherLabel:{},weatherChoice:{value:''},seasonChoice:season,active:()=>true});
+  clock.tick(true);
+  assert.match(date.textContent,/Jul/);assert.match(date.textContent,/\b16\b/);
+  season.value='today';season.onchange();
+  const today=new Intl.DateTimeFormat(undefined,{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric'}).format(new Date());
+  assert.equal(date.textContent,today);
+  delete globalThis.localStorage;
+});

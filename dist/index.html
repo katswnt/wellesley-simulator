@@ -50,32 +50,19 @@
       <span id="currentPlace" role="status"></span>
       <span id="waterDepth" hidden></span>
       <div id="mapSlot"></div>
-      <div class="campus-weather"><time id="campusClock" aria-label="Wellesley local time"></time><span id="weatherLine"></span></div>
+      <button id="timeButton" class="campus-weather" type="button" aria-haspopup="dialog"><i data-i="clock"></i><span class="campus-when"><time id="campusClock"></time><span id="campusDate"></span></span><span id="weatherLine"></span><i data-i="down" class="campus-more"></i><span class="visually-hidden">, change time, season and weather</span></button>
       <p id="hudVisitors" class="visitors"></p>
     </aside>
     </div>
     <details id="hudOptions">
       <summary aria-label="Game menu" title="Game menu"><i data-i="menu"></i><span>Menu</span></summary>
       <div class="hud-options-list">
-        <button id="hoopMenu" type="button">Hoop rolling</button>
-        <button id="carillonMenu" type="button" aria-haspopup="dialog">Play the carillon…</button>
-        <button id="soundWindow" type="button" aria-haspopup="dialog">Sound…</button>
-        <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
-        <span id="nameRow" class="name-row" hidden>
-          <label for="visitorName">Your name on campus</label>
-          <span class="name-field"><input id="visitorName" name="nickname" type="text" autocomplete="nickname" spellcheck="false" autocapitalize="words" maxlength="16" enterkeyhint="done" placeholder="Optional, e.g. Kat…" aria-describedby="visitorNameNote"><button id="visitorNameSave" type="button">Save</button></span>
-          <span id="visitorNameNote" class="name-note" aria-live="polite">Others nearby see it over your explorer. This browser remembers it; the room forgets it when you leave.</span>
-        </span>
-        <button id="namesMenu" type="button" aria-pressed="true" hidden>Show names <span id="namesStatus" aria-hidden="true">On</span></button>
-        <button id="settings" type="button">Explorer settings</button>
-        <label for="pace">Pace<select id="pace" aria-describedby="paceKeys"></select></label>
-        <span id="paceKeys" class="visually-hidden">Number keys 1 to 5 choose a pace too.</span>
-        <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
-        <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
-        <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="after-snow">After snow</option><option value="live">As it is in Wellesley</option></select></label>
-        <button id="findPlace" type="button" aria-haspopup="dialog">Find a place…</button>
         <button id="fullMap" type="button">Campus map</button>
         <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
+        <button id="carillonMenu" type="button" aria-haspopup="dialog">Play the carillon…</button>
+        <button id="hoopMenu" type="button">Hoop rolling</button>
+        <button id="settings" type="button">Your explorer…</button>
+        <button id="settingsMenu" type="button" aria-haspopup="dialog">Settings…</button>
         <button id="reportBug" type="button">Report a bug</button>
         <button id="leave" type="button">Leave to atlas</button>
         <button id="menuHome" type="button">Main menu</button>
@@ -87,6 +74,8 @@
   <button id="towerConsole" type="button" aria-haspopup="dialog" hidden>Climb to the carillon console</button>
   <p id="interiorsSoon" role="status" hidden>Interiors coming soon</p>
   <p id="carillonNote" role="status" hidden>The carillon in Galen Stone Tower plays “America the Beautiful”, words by Katharine Lee Bates, class of 1880.</p>
+  <p id="paceHint" role="status" hidden>Faster still: press 4 to run, or 5 to sprint.</p>
+  <p id="crewNote" role="status" hidden></p>
   <p id="lakeWarning" role="status" hidden>Careful: Lake Waban is full of lead, snapping turtles and first-years’ pennies.</p>
   <div class="actions" aria-label="Movement actions">
     <button id="bike" class="hud-action" type="button"><i data-i="bike"></i><span>Bicycle</span></button>
@@ -112,7 +101,29 @@
     <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
   </form>
 </dialog>
-<dialog id="soundMixer" aria-labelledby="soundHeading">
+<dialog id="settingsWindow" class="game-window" aria-labelledby="settingsHeading">
+  <form method="dialog" class="room-dialog-heading"><h2 id="settingsHeading">Settings</h2><button id="closeSettings" aria-label="Close settings">×</button></form>
+  <div class="window-links"><button id="soundWindow" type="button" aria-haspopup="dialog">Sound…</button><button id="controlsWindow" type="button">Keys and controls…</button></div>
+  <h3>Moving</h3>
+  <label for="pace">Pace<select id="pace" aria-describedby="paceKeys"></select></label>
+  <p id="paceKeys" class="window-note">Number keys 1 to 5 choose a pace too, and holding Shift goes one faster.</p>
+  <h3 class="visitors-heading">Other visitors</h3>
+  <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
+  <span id="nameRow" class="name-row" hidden>
+    <label for="visitorName">Your name on campus</label>
+    <span class="name-field"><input id="visitorName" name="nickname" type="text" autocomplete="nickname" spellcheck="false" autocapitalize="words" maxlength="16" enterkeyhint="done" placeholder="Optional, e.g. Kat…" aria-describedby="visitorNameNote"><button id="visitorNameSave" type="button">Save</button></span>
+    <span id="visitorNameNote" class="name-note" aria-live="polite">Others nearby see it over your explorer. This browser remembers it; the room forgets it when you leave.</span>
+  </span>
+  <button id="namesMenu" type="button" aria-pressed="true" hidden>Show names <span id="namesStatus" aria-hidden="true">On</span></button>
+</dialog>
+<dialog id="timeWindow" class="game-window" aria-labelledby="timeHeading">
+  <form method="dialog" class="room-dialog-heading"><h2 id="timeHeading">Time and weather</h2><button id="closeTime" aria-label="Close time and weather">×</button></form>
+  <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+  <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
+  <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="after-snow">After snow</option><option value="live">As it is in Wellesley</option></select></label>
+  <p id="weatherNote" class="window-note">Snow falls from November to April, and in winter.</p>
+</dialog>
+<dialog id="soundMixer" class="game-window" aria-labelledby="soundHeading">
   <form method="dialog" class="room-dialog-heading"><h2 id="soundHeading">Sound</h2><button id="closeSound" aria-label="Close sound">×</button></form>
   <div class="sound-switches">
     <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="soundStatus" aria-hidden="true">On</span></button>

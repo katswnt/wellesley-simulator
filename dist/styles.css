@@ -99,7 +99,7 @@ body[data-screen] noscript a{color:inherit}
 #play{position:fixed;inset:0;background:#dfe6dc;font-family:var(--sans)}
 #playHud{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--ink)}
 #playHud>*{pointer-events:auto}
-#hudOptions summary,.hud-options-list,.hud-action,#mapCard,#arcadeDoor,#nearbyDoor,#towerConsole,#interiorsSoon,#lakeWarning,#carillonNote,#leaveBuilding,#play #houseHistory,#play .walk-directions{
+#hudOptions summary,.hud-options-list,.hud-action,#mapCard,#arcadeDoor,#nearbyDoor,#towerConsole,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#crewNote,#leaveBuilding,#play #houseHistory,#play .walk-directions{
   background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;box-shadow:0 2px 7px #17305c29;
 }
 #play summary:focus-visible{outline:3px solid #c47838;outline-offset:3px}
@@ -114,13 +114,10 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list{width:min(264px,calc(100vw - 28px));margin-top:6px;padding:5px 0}
 .hud-options-list>*{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:5px 14px;font:500 14px/1.25 var(--sans);text-align:left;letter-spacing:0;text-transform:none}
 .hud-options-list>*+*{border-top:1px solid #e3dfcf}
-.hud-options-list :is(#visitorsMenu,#namesMenu){min-height:44px}
 /* The Menu scrolls inside itself when it is taller than the screen. */
 .hud-options-list{max-height:calc(100dvh - 76px - var(--pad-t) - var(--pad-b));overflow-y:auto;overscroll-behavior:contain}
 #visitorsStatus{margin-left:10px;text-align:right;font-size:13px;color:#4d5a4d}
 /* The name a visitor may show over their explorer. */
-.hud-options-list>.name-row[hidden]{display:none}
-.hud-options-list>.name-row{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:6px;padding:10px 14px}
 .name-row label{font:500 14px/1.25 var(--sans);letter-spacing:0;text-transform:none}
 .name-field{display:flex;gap:6px}
 .name-field input{flex:1;width:0;min-width:0;min-height:44px;padding:6px 10px;border:1px solid #b8bdab;border-radius:4px;background:#fcf9ef;color:var(--ink);font:500 16px var(--sans);touch-action:manipulation}
@@ -136,11 +133,6 @@ body[data-screen] noscript a{color:inherit}
 .hud-options-list button:hover{background:#ecebd9}
 .hud-options-list>a{color:inherit;text-decoration:underline;text-underline-offset:3px}.hud-options-list>a:hover{background:#ecebd9}
 /* Every select in the Menu shares this rule. A long choice is cut short before it can push the row wider than the list. */
-.hud-options-list select{min-width:0;min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans);text-overflow:ellipsis;touch-action:manipulation}
-.hud-options-list label:has(input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) 59%;gap:8px;min-height:44px}
-.hud-options-list input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
-.hud-options-list input[type=range]:focus-visible{outline:3px solid #c47838;outline-offset:2px}
-@media(any-pointer:coarse){.hud-options-list input[type=range]{height:44px}}
 
 
 /* The lower right corner holds the map card and, on a touch screen, the action keys. On a tall screen each is
@@ -153,9 +145,20 @@ body[data-screen] noscript a{color:inherit}
 .walking-minimap button{position:absolute;inset:0;width:100%;height:100%;padding:0;font-size:0}
 /* The map clips what leaves its frame, so its button's ring is drawn inside. */
 .walking-minimap button:focus-visible{outline-offset:-3px}
-.campus-weather{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 3px 1px;font:500 12px var(--sans)}
+/* The clock, date and weather are one button: it opens Time and weather. Its edge and the chevron say it can be pressed. */
+.campus-weather{box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:7px;width:100%;min-height:42px;padding:4px 7px;border:1px solid #b8bdab;border-radius:4px;background:#fcf9ef;color:var(--ink);font:500 12px/1.3 var(--sans);text-align:left;cursor:pointer;touch-action:manipulation}
+.campus-weather:hover{background:#ecebd9;border-color:var(--ink)}
+.campus-weather:active{background:#dedfce}
+.campus-weather:focus-visible{outline:3px solid #c47838;outline-offset:2px}
+.campus-weather>i{grid-column:1;grid-row:1 / span 2;display:flex}
+.campus-weather>.campus-more{grid-column:3}
+.campus-weather>i svg{width:17px;height:17px}
+.campus-when{grid-column:2;grid-row:1;display:flex;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
 #campusClock{font-weight:700;font-variant-numeric:tabular-nums}
-#weatherLine{color:#445145;text-align:right}
+#campusDate{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#weatherLine{grid-column:2;grid-row:2;min-width:0;color:#445145;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#weatherLine:empty{display:none}
+@media(any-pointer:coarse){.campus-weather{min-height:44px}}
 
 #play .actions{position:absolute;z-index:4;left:50%;bottom:calc(16px + var(--pad-b));transform:translateX(-50%);display:flex;gap:8px}
 .hud-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;font:600 13px var(--sans);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -163,9 +166,9 @@ body[data-screen] noscript a{color:inherit}
 .hud-action:active{background:#cfd0bd}
 .hud-action[aria-pressed="true"]{background:var(--ink);color:#fff9e7;border-color:var(--ink)}
 .actions #jump{display:none}
-#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote{position:absolute;z-index:5;left:50%;bottom:calc(74px + var(--pad-b));transform:translateX(-50%);min-height:44px;max-width:60vw;padding:0 16px;font:600 13px var(--sans)}
-#interiorsSoon,#lakeWarning,#carillonNote{display:grid;place-items:center;margin:0;pointer-events:none;font:italic 400 16px var(--serif)}
-#lakeWarning,#carillonNote{padding:9px 16px;line-height:1.3;text-align:center;max-width:min(82vw,440px);width:max-content}
+#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#crewNote{position:absolute;z-index:5;left:50%;bottom:calc(74px + var(--pad-b));transform:translateX(-50%);min-height:44px;max-width:60vw;padding:0 16px;font:600 13px var(--sans)}
+#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#crewNote{display:grid;place-items:center;margin:0;pointer-events:none;font:italic 400 16px var(--serif)}
+#lakeWarning,#carillonNote,#paceHint,#crewNote{padding:9px 16px;line-height:1.3;text-align:center;max-width:min(82vw,440px);width:max-content}
 #play #houseHistory{position:absolute;z-index:4;top:calc(14px + var(--pad-t));right:calc(14px + var(--pad-r));max-width:calc(100% - 150px);min-height:44px;padding:7px 12px;font:600 13px/1.26 var(--sans);cursor:pointer}
 #play .walk-directions{
   position:absolute;z-index:4;top:calc(14px + var(--pad-t));left:50%;transform:translateX(-50%);box-sizing:border-box;
@@ -185,16 +188,17 @@ body[data-screen="play"] #osmCredit{margin:0;font:500 10px/1.2 var(--sans);point
   #play .actions #jump{display:inline-flex}
   #play .walk-directions{top:calc(28px + var(--pad-t))}
   body[data-screen="play"] #atlasFooter{left:50%;top:calc(5px + var(--pad-t));bottom:auto;transform:translateX(-50%)}
-  .hud-options-list select{min-height:44px;font-size:16px}
 }
 @media(max-width:700px){
   /* The card is as wide as a 390 px phone allows beside the Run key, and narrower on a narrower phone so the two never meet. */
   #mapCard{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b));width:clamp(120px,calc(100vw - 232px - var(--pad-l) - var(--pad-r)),158px);padding:5px;gap:4px}
   #currentPlace{font-size:15px}
   .campus-weather{font-size:11px}
+  /* On a narrow card the date takes its own line rather than being cut short. */
+  .campus-when{flex-wrap:wrap;row-gap:1px}
   #hudVisitors{gap:6px;padding:4px 6px;font-size:11px}
   #hudOptions{top:calc(10px + var(--pad-t));left:calc(10px + var(--pad-l))}
-  :is(#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote){bottom:calc(216px + var(--pad-b));width:max-content;max-width:min(82vw,320px)}
+  :is(#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#crewNote){bottom:calc(216px + var(--pad-b));width:max-content;max-width:min(82vw,320px)}
   #play .walk-directions{top:calc(64px + var(--pad-t));left:calc(10px + var(--pad-l));right:calc(10px + var(--pad-r));transform:none;width:auto}
 }
 @media(max-height:460px){
@@ -205,7 +209,7 @@ body[data-screen="play"] #osmCredit{margin:0;font:500 10px/1.2 var(--sans);point
   #hudCorner>*{position:static;transform:none;pointer-events:auto}
   #hudCorner .touch-actions{flex-direction:row-reverse}
   /* Door prompts and notes keep to the strip between the Run key and a full row of action keys. */
-  :is(#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote){left:calc(224px + var(--pad-l));right:calc(240px + var(--pad-r));bottom:calc(74px + var(--pad-b));transform:none;width:fit-content;max-width:440px;margin-inline:auto;padding-block:6px}
+  :is(#arcadeDoor,#nearbyDoor,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#crewNote){left:calc(224px + var(--pad-l));right:calc(240px + var(--pad-r));bottom:calc(74px + var(--pad-b));transform:none;width:fit-content;max-width:440px;margin-inline:auto;padding-block:6px}
 }
 @media(max-height:460px) and (max-width:700px){#hudCorner{right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b))}}
 
@@ -233,26 +237,38 @@ body[data-screen="interior"] #atlasFooter{display:none}
 #roomForm .room-options button{flex:1;padding:8px 14px}
 #roomForm #visitRoom,#roomForm #visitDoor:only-child,#roomForm #visitRoom[hidden]+#visitDoor{background:var(--ink);color:#fff9e7;border-color:var(--ink)}
 #roomForm :disabled{opacity:.5}
-/* Sound: the switches, and a slider for each kind of sound. The walk goes on behind it, so each change is heard at once. */
-#soundMixer{box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:22px 24px;font:400 15px/1.45 var(--sans)}
-#soundMixer form{margin:0}
-#soundMixer h2{margin:0;font:30px/1.15 var(--serif);letter-spacing:-.8px}
-#soundMixer h3{margin:16px 0 0;font:600 15px/1.3 var(--sans);letter-spacing:0;text-transform:none}
-#soundMixer label{display:grid;grid-template-columns:minmax(0,1fr) 55%;align-items:center;gap:10px;min-height:44px;font:500 14px/1.25 var(--sans);letter-spacing:0;text-transform:none}
-#soundMixer input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
-@media(any-pointer:coarse){#soundMixer input[type=range]{height:44px}}
-#soundMixer :is(input,button,a):focus-visible{outline:3px solid #c47838;outline-offset:2px}
-#soundMixer button{min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:4px;background:#fcf9ef;color:var(--ink);font:600 14px var(--sans);touch-action:manipulation;cursor:pointer}
-#soundMixer button:hover{background:#dedfce}
-#closeSound{min-width:44px;font:400 22px/1 var(--sans)!important}
+/* The game's windows (Settings, Time and weather, Sound) share one look. The walk goes on behind them, so each change is seen or heard at once. */
+.game-window{box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:22px 24px;font:400 15px/1.45 var(--sans)}
+.game-window form{margin:0}
+/* A light veil, so the change made in the window is seen on the campus behind it. */
+.game-window::backdrop{background:rgb(5 10 21 / .12)}
+.game-window h2{margin:0;font:30px/1.15 var(--serif);letter-spacing:-.8px}
+.game-window h3{margin:16px 0 0;font:600 15px/1.3 var(--sans);letter-spacing:0;text-transform:none}
+.game-window label{display:grid;grid-template-columns:minmax(0,1fr) 55%;align-items:center;gap:10px;min-height:44px;font:500 14px/1.25 var(--sans);letter-spacing:0;text-transform:none}
+.game-window input[type=range]{width:100%;min-width:0;height:34px;margin:0;accent-color:var(--ink);touch-action:manipulation;cursor:pointer}
+@media(any-pointer:coarse){.game-window input[type=range]{height:44px}}
+.game-window select{width:100%;min-width:0;min-height:40px;padding:4px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 14px var(--sans);text-overflow:ellipsis;touch-action:manipulation;cursor:pointer}
+@media(any-pointer:coarse){.game-window select{min-height:44px;font-size:16px}}
+.game-window select option:disabled{color:#8b9187}
+.game-window :is(input,button,a,select):focus-visible{outline:3px solid #c47838;outline-offset:2px}
+.game-window button{min-height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:4px;background:#fcf9ef;color:var(--ink);font:600 14px var(--sans);touch-action:manipulation;cursor:pointer}
+.game-window button:hover{background:#dedfce}
+.game-window .room-dialog-heading button{min-width:44px;font:400 22px/1 var(--sans)}
+.window-note,.game-window .radio-note{margin:4px 0 0;font:400 12.5px/1.35 var(--sans);color:#4d5a4d}
+.window-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
+.window-links button{text-align:left}
 .sound-switches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}
-#soundMixer :is(#soundMenu,#othersBellsMenu,#radioMenu){display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
-#soundMixer :is(#othersBellsMenu,#radioMenu){width:100%;margin-top:6px}
-#soundMixer button>span{font:500 13px var(--sans);color:#4d5a4d}
-#soundMixer .radio-note{margin:4px 0 0;font:400 12.5px/1.35 var(--sans);color:#4d5a4d}
+.game-window :is(#soundMenu,#othersBellsMenu,#radioMenu,#visitorsMenu,#namesMenu){display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}
+.game-window :is(#othersBellsMenu,#radioMenu,#visitorsMenu,#namesMenu){width:100%;margin-top:6px}
+.game-window button>span{font:500 13px var(--sans);color:#4d5a4d}
+/* Other visitors is offered only where the room is; its heading goes with it. */
+.visitors-heading:has(+#visitorsMenu[hidden]){display:none}
+.game-window .name-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px}
+.game-window .name-row label{display:block;min-height:0}
+.game-window .name-row[hidden]{display:none}
 .sound-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .sound-foot a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font:500 14px var(--sans);text-underline-offset:3px}
-@media(max-width:600px){#soundMixer{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:calc(12px + var(--pad-t)) calc(16px + var(--pad-r)) calc(12px + var(--pad-b)) calc(16px + var(--pad-l))}}
+@media(max-width:600px){.game-window{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:calc(12px + var(--pad-t)) calc(16px + var(--pad-r)) calc(12px + var(--pad-b)) calc(16px + var(--pad-l))}}
 /* Find a place: a search box over a list of every building and landmark directions can lead to. */
 #placeFinder{box-sizing:border-box;width:min(460px,calc(100vw - 28px));height:min(640px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);flex-direction:column;gap:6px;padding:22px 24px;overflow:hidden;overscroll-behavior:contain;font:400 15px/1.45 var(--sans)}
 #placeFinder[open]{display:flex}

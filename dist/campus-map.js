@@ -3,11 +3,11 @@ import {drawWalkingTrail} from './walking-trail.js';
 import {inventoryTrees,nearestTree,drawTreeLayer} from './tree-map.js';
 
 // The full map and minimap share a single prepainted campus texture.
-export function createCampusMap({container,geo,image,game,world,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,onRouteRequest,nameAt,trail,clearTrail}) {
+export function createCampusMap({container,geo,image,game,world,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,onRouteRequest,onFindPlace,nameAt,trail,clearTrail}) {
   const dialog=document.createElement('dialog');
   dialog.className='full-campus-map';
   dialog.setAttribute('aria-labelledby','full-map-title');
-  dialog.innerHTML=`<div class="full-map-heading"><h2 id="full-map-title">Campus map</h2><button data-close aria-label="Close campus map">×</button></div>
+  dialog.innerHTML=`<div class="full-map-heading"><h2 id="full-map-title">Campus map</h2><button type="button" data-find aria-haspopup="dialog" hidden>Find a place…</button><button data-close aria-label="Close campus map">×</button></div>
     <div class="full-map-frame"><canvas tabindex="0" aria-label="Campus map. Arrow keys pan, plus and minus zoom, and Space pins the center."></canvas>
       <button class="tree-toggle" type="button" aria-pressed="false" aria-controls="full-map-trees">Trees</button>
       <div class="full-map-zoom"><button data-zoom="1.5" aria-label="Zoom in">+</button><button data-zoom="0.666667" aria-label="Zoom out">−</button><button data-fit>Fit</button></div>
@@ -26,7 +26,8 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     .full-campus-map .full-map-heading{justify-content:space-between;padding:0 0 12px}
     dialog.full-campus-map h2{margin:0;color:inherit;font:500 22px var(--sans,system-ui);letter-spacing:0}
     .full-campus-map button,.full-campus-map select{min-height:36px;border-radius:8px;border:1px solid #fff5;background:#2a3238;color:#fff;padding:5px 10px;font:inherit}
-    .full-campus-map .full-map-heading button{font-size:21px;line-height:1}
+    .full-campus-map .full-map-heading [data-close]{min-width:44px;min-height:44px;font-size:21px;line-height:1}
+    .full-campus-map .full-map-heading [data-find]{min-height:44px;margin-left:auto}
     .full-campus-map button:disabled{opacity:.47}
     .full-campus-map .full-map-frame{position:relative;background:#c8d2ae;border-radius:9px;overflow:hidden}
     .full-map-frame canvas{display:block;width:100%;height:auto;aspect-ratio:185 / 171;min-height:165px;touch-action:none;cursor:crosshair}
@@ -212,6 +213,9 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   }
   function close(){if(dialog.open)dialog.close();}
   dialog.addEventListener('close',()=>{pointers.clear();if(resume){resume=false;game?.resume();}});
+  // Find a place searches every building and landmark by name, and marks the way there; it opens in place of the map.
+  const find=dialog.querySelector('[data-find]');
+  find.hidden=!onFindPlace;find.onclick=()=>{close();onFindPlace?.();};
   dialog.querySelector('[data-close]').onclick=close;dialog.querySelector('[data-fit]').onclick=reset;
   dialog.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoomAt(width/2,height/2,Number(b.dataset.zoom)));
   const orientation=dialog.querySelector('.map-orientation input');

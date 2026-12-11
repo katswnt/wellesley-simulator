@@ -135,7 +135,7 @@ function soundSeason([,conditions]){
   ambience?.setSeason(conditions.season,(day-seasonStart[conditions.season]+365)%365<45);
 }
 const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
-const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),initialWeather:launchParams.get('weather'),seasonChoice:$('season'),active:()=>inGame});
+const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),dateLabel:$('campusDate'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),initialWeather:launchParams.get('weather'),seasonChoice:$('season'),active:()=>inGame});
 // One line, on the title and in the map card, says how many are here: the room's count while
 // Other visitors is connected, the heartbeat's otherwise.
 const countLine=createCountLine({labels:[$('titleVisitors'),$('hudVisitors')],live:$('visitorsLive')});
@@ -216,13 +216,37 @@ function paint(){
   world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
 }
+// Holding Shift for a few seconds at a stroll, walk or jog: once a visit, say that the number keys go faster still.
+let shiftSince=0,paceHintShown=false,paceHintTimer=0;
+function showPaceHint(state){
+  if(paceHintShown)return;
+  if(!state.holdingRun||state.touchInput||state.speed<.5||paceIndex(state.pace)>=3){shiftSince=0;return;}
+  const now=performance.now();
+  shiftSince||=now;
+  if(now-shiftSince<4000)return;
+  paceHintShown=true;$('paceHint').hidden=false;
+  paceHintTimer=setTimeout(()=>{$('paceHint').hidden=true},9000);
+}
+// A crew coming into sight on Lake Waban is named, whenever one is out: each boat once an outing,
+// and no more than one note a minute.
+const greetedCrews=new Set();
+let lastCrewNote=-Infinity,crewTimer=0;
+function greetCrew(state){
+  const crew=world?.crewNear?.(state.x,state.z);
+  if(!crew){if(!world?.crewNear?.(state.x,state.z,400))greetedCrews.clear();return;}
+  const now=performance.now();
+  if(greetedCrews.has(crew.id)||now-lastCrewNote<60000)return;
+  greetedCrews.add(crew.id);lastCrewNote=now;
+  $('crewNote').textContent=crew.crew==='team'?'Wellesley crew, out on Lake Waban in a '+crew.kind.toLowerCase()+'.':'A rowing class, out on Lake Waban in a barge.';
+  $('crewNote').hidden=false;clearTimeout(crewTimer);crewTimer=setTimeout(()=>{$('crewNote').hidden=true},8000);
+}
 function showControls(){
   const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','One pace faster'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
     [['W A S D / ↑ ↓ ← →','Move'],['Shift','One pace faster'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
-  showPanel('Controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place in the Menu shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  showPanel('Controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place, on the campus map, shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -290,6 +314,8 @@ function stateUpdate(state){
   const inLake=Boolean(waterAction&&state.waterName==='Lake Waban');
   if(inLake&&!wasInLake){$('lakeWarning').hidden=false;clearTimeout(lakeTimer);lakeTimer=setTimeout(()=>{$('lakeWarning').hidden=true},8000);}
   wasInLake=inLake;
+  showPaceHint(state);
+  greetCrew(state);
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
@@ -363,7 +389,7 @@ async function enter(resume=false,building=null,view=null){
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,
-        onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
+        onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),onFindPlace:()=>navigation?.open(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
     }
     if(!navigation){
       const {createNavigation}=await import('./navigation.js');
@@ -634,8 +660,14 @@ const soundLevels=[
   })];
 $('resetMix').onclick=()=>{for(const [move,value] of soundLevels)move(value);};
 // The walk goes on while the Sound window is open, so every change is heard as it is made.
-$('soundWindow').onclick=()=>{if(!document.querySelector('dialog[open]'))$('soundMixer').showModal();};
-$('soundMixer').addEventListener('close',()=>{if(inGame)$('viewport').focus({preventScroll:true});});
+// The game's windows open over the walk without pausing it. Settings leads to Sound, which opens over it
+// and goes back to it when closed; once the last window closes, the walk has the keys again.
+const openWindow=id=>{if(!document.querySelector('dialog[open]:not(.game-window)'))$(id).showModal();};
+$('settingsMenu').onclick=()=>openWindow('settingsWindow');
+$('timeButton').onclick=()=>openWindow('timeWindow');
+$('soundWindow').onclick=()=>openWindow('soundMixer');
+$('controlsWindow').onclick=()=>{$('settingsWindow').close();showControls();};
+for(const id of ['settingsWindow','timeWindow','soundMixer'])$(id).addEventListener('close',()=>{if(inGame&&!document.querySelector('dialog[open]'))$('viewport').focus({preventScroll:true});});
 showSound();
 sizeArt();
 
@@ -811,7 +843,6 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
-$('findPlace').onclick=()=>navigation?.open();
 for(const p of paces)$('pace').add(new Option(p.name,p.id));
 $('pace').onchange=()=>game?.setPace?.(paceIndex($('pace').value));
 // The address names the place directions lead to, so the way there can be shared, and forgets it when they end.
@@ -820,7 +851,7 @@ function routeAddress(place){
   if(place?.id)url.searchParams.set('to',place.id);else url.searchParams.delete('to');
   if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
