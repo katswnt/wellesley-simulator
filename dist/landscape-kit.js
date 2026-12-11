@@ -93,10 +93,23 @@ export class Grid {
 const triangleUV = [[0,0],[0,1],[1,1]];
 const quadUV = [[0,0],[1,0],[1,1],[0,1]];
 
+// The weather a face is given, by its index in a batch's weatherSurface attribute.
+export const weatherSurfaces=['exposed','pavement','sheltered'];
+
 export class Batch {
   constructor() {
     this.pos=[]; this.col=[]; this.uv=[];
     this.palette=new Map();
+    // Each marked face as its first vertex and its weatherSurfaces index.
+    this.parts=new Map(); this.weather=[];
+  }
+  // Faces that weather treats apart from the rest of the batch: 'pavement' is
+  // ploughed or swept after snow, 'sheltered' stays dry under a roof. A part is
+  // this batch in all but its surface: it draws here, marking each face (weather.js).
+  part(surface) {
+    const code=weatherSurfaces.indexOf(surface);
+    if(!this.parts.has(surface))this.parts.set(surface,new Proxy(this,{get:(batch,key)=>key==='surface'?code:batch[key]}));
+    return this.parts.get(surface);
   }
   tint(color) {
     if(color?.isColor)return color;
@@ -115,6 +128,7 @@ export class Batch {
     this.pos.push(ax,ay,az,bx,by,bz,cx,cy,cz);
     this.col.push(r,g,b,r,g,b,r,g,b);
     this.uv.push(u0,v0,u1,v1,u2,v2);
+    if(this.surface)this.weather.push(this.pos.length/3-3,this.surface);
   }
   tri(a,b,c,color,uv=triangleUV) {
     this.appendTriangle(a,b,c,this.tint(color),uv[0],uv[1],uv[2]);
@@ -129,11 +143,17 @@ export class Batch {
     geom.setAttribute('position',new T.Float32BufferAttribute(this.pos,3));
     geom.setAttribute('color',new T.Float32BufferAttribute(this.col,3));
     geom.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2)); geom.computeVertexNormals();
+    if(this.weather.length){
+      const surface=new Float32Array(this.pos.length/3);
+      for(let i=0;i<this.weather.length;i+=2)surface.fill(this.weather[i+1],this.weather[i],this.weather[i]+3);
+      geom.setAttribute('weatherSurface',new T.BufferAttribute(surface,1));
+    }
     return geom;
   }
   mesh(scene,map=null) {
     if(!this.pos.length) return;
     const geom=this.geometry(),mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map});
+    if(geom.attributes.weatherSurface)mat.userData.weatherSurface='by-face';
     geom.userData.campusBatch=true;
     const mesh=new T.Mesh(geom,mat); mesh.receiveShadow=true; scene.add(mesh);
     return mesh;

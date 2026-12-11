@@ -259,7 +259,7 @@ function furnishSteps(batch,steps,ground){
   }
   const railPoints=[],base=([x,,z])=>[x,ground(x,z)-.10,z];
   steps.forEach(([a,b,c,d],i)=>{
-    batch.quad(a,b,c,d,color);
+    batch.part('pavement').quad(a,b,c,d,color);
     batch.quad(a,d,base(d),base(a),riser);
     batch.quad(c,b,base(b),base(c),riser);
     if(i<steps.length-1){
@@ -289,7 +289,7 @@ export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,
     furnishBridge(trim,keohaneBridges[0],[edge(outside,16),edge(court,10)],ground);
     furnishBridge(trim,keohaneBridges[1],[edge(outside,10),edge(court,16)],ground);
     const {paving,steps,height}=createKeohaneFloor(ground,court);
-    for(const [a,b,c] of paving)trim.tri(a,b,c,'#aba398');
+    for(const [a,b,c] of paving)trim.part('pavement').tri(a,b,c,'#aba398');
     furnishSteps(trim,steps,ground);
     addKeohaneDoor({bricks,trim,roofs,doors},(x,z)=>height(x,z)??ground(x,z));
     // The stair tower, the old hall's high windows and the round-windowed gable, inside the outline.

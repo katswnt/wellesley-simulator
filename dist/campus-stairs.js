@@ -374,12 +374,18 @@ const cutBounds=cutRoutes.map(p=>{
     Math.max(...pts.map(v=>v[0])),Math.max(...pts.map(v=>v[1]))];
 });
 export const terrainNeedsStairCut=(x0,z0,x1,z1)=>cutBounds.some(([l,n,r,s])=>l<=x1&&r>=x0&&n<=z1&&s>=z0);
+const cutHalfWidth=p=>p===foundersTerraceStair?p.width/2-.10:p.width/2;
 export const stairTerrainCut=cutRoutes.map(p=>{
   const f=n=>n.toFixed(7);
   return `{vec2 d=p-vec2(${f(p.x)},${f(p.z)});vec2 a=vec2(${f(p.dx)},${f(p.dz)});
     float s=dot(d,a);if(s>=${f(p.rows[0][0])}&&s<=${f(p.rows.at(-1)[0])}
-    &&abs(dot(d,vec2(-a.y,a.x)))<=${f(p===foundersTerraceStair?p.width/2-.10:p.width/2)})discard;}`;
+    &&abs(dot(d,vec2(-a.y,a.x)))<=${f(cutHalfWidth(p))})discard;}`;
 }).join('\n');
+// The same openings, for checks made without a GPU.
+export const inStairTerrainCut=(x,z)=>cutRoutes.some(p=>{
+  const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz;
+  return s>=p.rows[0][0]&&s<=p.rows.at(-1)[0]&&Math.abs(-a*p.dz+b*p.dx)<=cutHalfWidth(p);
+});
 
 export function addCampusStairs(batch,ground) {
   addGreenQuadEntry(batch,ground);

@@ -118,7 +118,7 @@ function sideSteps(parts,v,ground){
   let previous=level(s.start)-.166;
   for(let i=0;i<=s.count;i++){
     const a=s.start+i*s.tread,b=i===s.count?s.end:a+s.tread,h=level(a+.001);
-    parts.trim.quad(v(a,h,s.inner),v(b,h,s.inner),v(b,h,s.outer),v(a,h,s.outer),stone);
+    parts.trim.part('pavement').quad(v(a,h,s.inner),v(b,h,s.inner),v(b,h,s.outer),v(a,h,s.outer),stone);
     parts.trim.quad(v(a,previous,s.outer),v(a,h,s.outer),v(a,h,s.inner),v(a,previous,s.inner),shade);
     const base=ground(...eastRange.point(b,s.outer))-.12,highLeft=previous+.54,highRight=h+.54;
     parts.bricks.quad(v(a,base,s.outer),v(b,base,s.outer),v(b,highRight,s.outer),v(a,highLeft,s.outer),parts.wallColor,[[a/3.5,0],[b/3.5,0],[b/3.5,(highRight-base)/3.5],[a/3.5,(highLeft-base)/3.5]]);

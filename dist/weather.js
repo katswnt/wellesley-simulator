@@ -37,20 +37,19 @@ function coverMaterial(material,uniforms) {
   if(material.userData.weatherCover||!material.isMeshLambertMaterial||material.transparent)return;
   material.userData.weatherCover=true;
   const surface=material.userData.weatherSurface;
-  const before=material.onBeforeCompile,key=material.customProgramCacheKey;
+  // three.js names a program by the source of onBeforeCompile unless told otherwise. Replacing
+  // that function would give every covered material one name, and so one shader: the terrain's
+  // stair cuts went missing in snow, and the walker sank into the lawn under Jewett.
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey===T.Material.prototype.customProgramCacheKey?
+    ()=>before.toString():material.customProgramCacheKey;
   material.onBeforeCompile=function(shader,renderer) {
     before?.call(this,shader,renderer);
     if(!shader.fragmentShader.includes('#include <normal_fragment_maps>'))return;
     shader.uniforms.weatherSnow=uniforms.snow;shader.uniforms.weatherWet=uniforms.wet;
-    let snowCover='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),weatherSnow*weatherUp*.92);';
-    if(surface==='pavement'){
-      // World metres keep residual snow and patches of refrozen meltwater
-      // continuous across path joints, stair treads and culling tiles.
-      shader.vertexShader='varying vec3 vWeatherSite;\n'+shader.vertexShader.replace('#include <project_vertex>',
-        '#include <project_vertex>\n vWeatherSite=(modelMatrix*vec4(transformed,1.)).xyz;');
-      shader.fragmentShader='varying vec3 vWeatherSite; uniform float weatherIce;\n'+shader.fragmentShader;
-      shader.uniforms.weatherIce=uniforms.ice;
-      snowCover=`
+    const exposed='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),weatherSnow*weatherUp*.92);';
+    // World metres keep residual snow and patches of refrozen meltwater
+    // continuous across path joints, stair treads and culling tiles.
+    const ploughed=`
         if(weatherUp>0.&&(weatherSnow>0.001||weatherIce>0.001)){
           vec2 p=vWeatherSite.xz;
           float drift=.48*sin(dot(p,vec2(.58,.25))+1.7*sin(p.y*.34))+
@@ -63,6 +62,22 @@ function coverMaterial(material,uniforms) {
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.34,.38),weatherUp*glaze*(.19+.47*grazing*grazing));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.93,.95),weatherUp*residue*.89);
         }`;
+    let snowCover=exposed,shelter='';
+    if(surface==='pavement'||surface==='by-face'){
+      shader.vertexShader='varying vec3 vWeatherSite;\n'+shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n vWeatherSite=(modelMatrix*vec4(transformed,1.)).xyz;');
+      shader.fragmentShader='varying vec3 vWeatherSite; uniform float weatherIce;\n'+shader.fragmentShader;
+      shader.uniforms.weatherIce=uniforms.ice;
+      snowCover=ploughed;
+    }
+    if(surface==='by-face'){
+      // A batch marks some of its faces as paving or as sheltered (landscape-kit.js); the
+      // mark is the same at all three corners, so it reaches each fragment unblended.
+      shader.vertexShader='attribute float weatherSurface;varying float vWeatherSurface;\n'+shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n vWeatherSurface=weatherSurface;');
+      shader.fragmentShader='varying float vWeatherSurface;\n'+shader.fragmentShader;
+      shelter='weatherUp*=step(vWeatherSurface,1.5);';
+      snowCover=`if(vWeatherSurface>.5){${ploughed}}else{${exposed}}`;
     }else if(surface==='canopy'){
       // The upper sprays carry a dusting; the needles and bare forks still read.
       snowCover='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.93,.95),weatherSnow*weatherUp*weatherUp*.52);';
@@ -70,6 +85,7 @@ function coverMaterial(material,uniforms) {
     shader.fragmentShader='uniform float weatherSnow,weatherWet;\n'+shader.fragmentShader
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   float weatherUp=smoothstep(.3,.8,inverseTransformDirection(normal,viewMatrix).y);
+  ${shelter}
   diffuseColor.rgb*=1.-.3*weatherWet*weatherUp;
   ${snowCover}`);
   };

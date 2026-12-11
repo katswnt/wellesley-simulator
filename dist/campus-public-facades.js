@@ -676,7 +676,7 @@ function garagePocket(trim,ground){
       const next=Math.min(.45,d+1),n=Math.ceil((r-l)/1.4);
       for(let i=0;i<n;i++){
         const a=l+(r-l)*i/n,b=l+(r-l)*(i+1)/n;
-        trim.quad(floor(a,d),floor(b,d),floor(b,next),floor(a,next),'#777974');
+        trim.part('sheltered').quad(floor(a,d),floor(b,d),floor(b,next),floor(a,next),'#777974');
       }
     }
     trim.quad(p(l,.0,lintel-.05),p(r,.0,lintel-.05),p(r,-depth,lintel-.05),p(l,-depth,lintel-.05),'#343b3c');
@@ -693,7 +693,7 @@ function garagePocket(trim,ground){
     const n=Math.ceil((r-l)/1.4);
     for(let i=0;i<n;i++){
       const u=i/n,v=(i+1)/n;
-      trim.quad(floor(l+(r-l)*u,d),floor(l+(r-l)*v,d),
+      trim.part('pavement').quad(floor(l+(r-l)*u,d),floor(l+(r-l)*v,d),
         floor(nl+(nr-nl)*v,next),floor(nl+(nr-nl)*u,next),'#777974');
     }
   }

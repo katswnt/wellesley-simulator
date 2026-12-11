@@ -18,13 +18,13 @@ function makeFace(a,b,orientation,trim,hAt){
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),u=dx/len,v=dz/len;
   const p=(x,y,d=0)=>[a[0]+x*u+v*orientation*d,y,a[1]+x*v-u*orientation*d];
   const quad=(q,tone,batch=trim)=>batch.quad(...q.map(pt=>p(...pt)),tone);
-  const rect=(l,r,lo,hi,d,tone)=>quad([[l,lo,d],[r,lo,d],[r,hi,d],[l,hi,d]],tone);
+  const rect=(l,r,lo,hi,d,tone,batch=trim)=>quad([[l,lo,d],[r,lo,d],[r,hi,d],[l,hi,d]],tone,batch);
   const tri=(l,r,t,tone)=>trim.tri(p(...l),p(...r),p(...t),tone);
-  const box=(l,r,lo,hi,back,front,tone)=>{
-    rect(l,r,lo,hi,front,tone);
-    for(const x of [l,r])quad([[x,lo,back],[x,lo,front],[x,hi,front],[x,hi,back]],tone);
-    quad([[l,hi,back],[l,hi,front],[r,hi,front],[r,hi,back]],tone);
-    quad([[l,lo,back],[l,lo,front],[r,lo,front],[r,lo,back]],tone);
+  const box=(l,r,lo,hi,back,front,tone,batch=trim)=>{
+    rect(l,r,lo,hi,front,tone,batch);
+    for(const x of [l,r])quad([[x,lo,back],[x,lo,front],[x,hi,front],[x,hi,back]],tone,batch);
+    quad([[l,hi,back],[l,hi,front],[r,hi,front],[r,hi,back]],tone,batch);
+    quad([[l,lo,back],[l,lo,front],[r,lo,front],[r,lo,back]],tone,batch);
   };
   const bar=(a,b,w,d,tone)=>{
     const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),ox=-dy*w/(length*2),oy=dx*w/(length*2);
@@ -156,7 +156,8 @@ function slater(f,i,y,top,entry,bricks){
   // The timber deck: white skirting boards down to the lawn under grey
   // decking laid along the front, one board to each 0.14 m. A shadow line
   // under each skirting board lets the skirt read as boards, not a plinth.
-  const skirt='#e2e2dc',seam='#c4c5bd',decking=['#939693','#a2a5a2'],riser='#e8e8e2';
+  // The decking, walk and treads are swept after snow; the white boards are not walked on.
+  const skirt='#e2e2dc',seam='#c4c5bd',decking=['#939693','#a2a5a2'],riser='#e8e8e2',swept=f.trim.part('pavement');
   const footing=(l,r,n,m)=>Math.min(...[l,r].flatMap(s=>[n,m].map(d=>f.ground(s,d))))-.12;
   function deck(l,r,n,m){
     const base=footing(l,r,n,m);
@@ -164,7 +165,7 @@ function slater(f,i,y,top,entry,bricks){
     for(let h=floor-.03-board;h>base;h-=board)f.box(l-.004,r+.004,h-.014,h,n,m+.004,seam);
     for(let d=n,k=0;d<m-.001;d+=board,k++){
       const e=Math.min(m,d+board);
-      f.box(l,r,floor-.03,floor,d,e,decking[k%2]);
+      f.box(l,r,floor-.03,floor,d,e,decking[k%2],swept);
     }
   }
   deck(deckNorth,stairSouth,landingBack,deckFront);
@@ -179,7 +180,7 @@ function slater(f,i,y,top,entry,bricks){
     const a=entry.ramp[j-1],b=entry.ramp[j];
     for(let d=landingBack,k=0;d<walkFront-.001;d+=board,k++){
       const e=Math.min(walkFront,d+board);
-      f.quad([[a.s,a.top,d],[a.s,a.top,e],[b.s,b.top,e],[b.s,b.top,d]],decking[k%2]);
+      f.quad([[a.s,a.top,d],[a.s,a.top,e],[b.s,b.top,e],[b.s,b.top,d]],decking[k%2],swept);
     }
     const front=[[a.s,a.top,walkFront],[b.s,b.top,walkFront]];
     const [fa,fb]=skirtDown(front[0],front[1]);f.quad([front[0],fa,fb,front[1]],skirt);
@@ -194,8 +195,8 @@ function slater(f,i,y,top,entry,bricks){
   // Four white risers with grey treads, each tread two boards.
   for(const {back,front,top} of treads){
     f.box(deckNorth,stairSouth,footing(deckNorth,stairSouth,back,foot),top-.03,back,front,riser);
-    f.box(deckNorth,stairSouth,top-.03,top,back,(back+front)/2,decking[0]);
-    f.box(deckNorth,stairSouth,top-.03,top,(back+front)/2,front,decking[1]);
+    f.box(deckNorth,stairSouth,top-.03,top,back,(back+front)/2,decking[0],swept);
+    f.box(deckNorth,stairSouth,top-.03,top,(back+front)/2,front,decking[1],swept);
   }
 
   // The brick patio, laid in courses along the front, falls gently from the

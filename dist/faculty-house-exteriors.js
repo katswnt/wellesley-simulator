@@ -314,8 +314,9 @@ function cheever(f,i,y,top){
   entranceDoor(f,t,floor,1.45,2.27,.13,white,'#53574b',true);
   // The deck and its three steps stand where cheever-porch-site.js gives the walker footing.
   const {slabTop,slabDepth,stepHalf,steps}=cheeverPorch;
-  f.box(t-w/2,t+w/2,floor-.18,y+slabTop,.05,slabDepth,'#b3b1a1');
-  for(const [front,lift] of steps)f.box(t-stepHalf,t+stepHalf,floor-.31,y+lift,.05,front,'#aaad9e');
+  // Both are swept after snow.
+  f.box(t-w/2,t+w/2,floor-.18,y+slabTop,.05,slabDepth,'#b3b1a1',f.trim.part('pavement'));
+  for(const [front,lift] of steps)f.box(t-stepHalf,t+stepHalf,floor-.31,y+lift,.05,front,'#aaad9e',f.trim.part('pavement'));
   // The low rail flanks the public drive as seen in the 2013 photograph.
   for(const k of [-1,1]){
     const l=t+k*6.80-2.49,r=l+4.98;

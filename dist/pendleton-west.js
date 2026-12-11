@@ -180,18 +180,20 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   const paving=['#c3c0b3','#c6c3b7','#c0bdb0','#c7c4b9'];
   const [west,deckNorth,east,sEdge]=pendletonDeckBounds,nEdge=-103.74;
   // Joints are actual narrow gaps over a continuous mortar-colored podium.
-  horizontal(trim,west,deckNorth,east,sEdge,deck-.018,'#92958c');
+  // The terrace and its steps are cleared after snow.
+  const paved=trim.part('pavement');
+  horizontal(paved,west,deckNorth,east,sEdge,deck-.018,'#92958c');
   for(let ix=0;ix<16;ix++)for(let iz=0;iz<9;iz++){
     const x0=west+ix*1.305,x1=Math.min(east,x0+1.295);
     const z0=deckNorth+iz*.86,z1=Math.min(sEdge,z0+.852);
-    horizontal(trim,x0,z0,x1,z1,deck+.01,paving[(ix*3+iz*7)%4]);
+    horizontal(paved,x0,z0,x1,z1,deck+.01,paving[(ix*3+iz*7)%4]);
   }
   // Northern approach steps descend towards the existing service drive.
   const treads=24;
   for(let i=0;i<treads;i++){
     const x=west+(east-west)*i/treads,xx=west+(east-west)*(i+1)/treads;
     const h=height((x+xx)/2,-102.25)+.035;
-    horizontal(trim,x,nEdge,xx,deckNorth,h,paving[i%4]);
+    horizontal(paved,x,nEdge,xx,deckNorth,h,paving[i%4]);
     faceX(xx,nEdge,deckNorth,h-.29,h,'#a49f90');
     const g=ground(x,nEdge),gg=ground(xx,nEdge),hh=height(xx,nEdge+.07);
     if(xx> -55.8)continue;
