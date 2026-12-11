@@ -29,8 +29,8 @@ import {addButlerDocks} from './butler-docks.js';
 import {schneiderEntryWalks,schneiderEntryPlanting,schneiderEntryTrees} from './schneider-entry-site.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
 import {addQuadForecourts,quadForecourtHeight,shaferBayPlanting} from './quad-forecourts.js';
-import {quadResidenceWalks,shaferQuadWalk} from './quad-plan.js';
-import {artsApproaches} from './arts-campus-walk.js';
+import {shaferQuadWalk} from './quad-plan.js';
+import {campusWays} from './campus-ways.js';
 import {addDavisAccessWalk,davisAccessPaving} from './davis-access-walk.js';
 import {davisIslandTrees,davisPlazaPaving} from './davis-plaza-site.js';
 import {addDavisReturnClimber} from './davis-plaza-planting.js';
@@ -47,7 +47,6 @@ import {createPavementSurface,kerb,roadLift,walkLift} from './path-surface.js';
 import {endJoins,joinTaper} from './path-joins.js';
 import {boardwalkPlanks,clearHalfWidth,driveColor,pathFactsFor,pathLook,postInWalk,roadKinds as roads,softVerge,surfaceLooks} from './path-look.js';
 import {parkingAt,parkingColor,parkingEdge,parkingFaces} from './parking.js';
-import {stopRibbonAtYard} from './service-courts.js';
 import {addCampusLamps,beebeRoadLamp} from './campus-lamps.js';
 import {lanternSites} from './lantern-sites.js';
 import {roomBuildings} from './room-buildings.js';
@@ -97,7 +96,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const inTheWay=(x,z)=>hasPaving(x,z)||onGreenQuadEntry(x,z)||isSolid(x,z,0);
   // Every way's width first: two ways that meet end to end share one edge at their node.
   // A service line into a drawn yard stops at the yard's edge (dist/service-courts.js).
-  const ways=[...geo.paths.map(stopRibbonAtYard),...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].filter(p=>p.points.length>1).map(p=>{
+  const ways=campusWays(geo).map(p=>{
     const look=pathLook(p,facts.get(p)),{points}=p,last=points.length-1,bankTrail=towerBankTrail(p);
     // A lamp post already standing where the wider pavement would reach keeps the walk as mapped.
     const lampInWalk=look.width>look.mapped&&postInWalk(points,look.width,lanternSites);

@@ -94,6 +94,7 @@ import {classroomObstacles} from './garden-classroom-plan.js';
 import {addGardenClassroom,addWoodlandLabyrinth} from './garden-classroom.js';
 import {campusStairOrForecourtHeight,stairBarrier,stairGuardTop} from './campus-stairs.js';
 import {walkingClearance} from './walk-geometry.js';
+import {createRouteMarks} from './route-marks.js';
 import {wangNorthHeight,wangNorthApronHeight,wangNorthGuard,wangNorthPassage,wangNorthPaving} from './wang-north-entry.js';
 import {jewettPassage,jewettPaving,wangApproachHeight,wangApproachPassage,wangWalkingFootprint,wangBlocks,wangUndercroft,jewettColonnade,porchPassage,porchHeight} from './campus-passages.js';
 
@@ -269,6 +270,7 @@ export function createWorld(container, context) {
   const windowLights=addWindowLights(scene,geo.buildings.filter((_,i)=>hallLots.has(i)).map(b=>b.poly),geo.buildings.filter((_,i)=>!hallLots.has(i)).map(b=>b.poly));
   // What a visitor stands on: the pavement where there is one, the ground elsewhere.
   const groundHeight=(x,z)=>Math.max(hAt(x,z),grounds.surface.groundAt(x,z)??-Infinity);
+  const routeMarks=createRouteMarks(scene,groundHeight);
   addGardenClassroom(scene,groundHeight);
   let labyrinthMesh;
   function setHistoricalLabyrinth(show){
@@ -459,6 +461,7 @@ export function createWorld(container, context) {
     wildlife.update(dt,t||0,camera,walker,nearLeaves<200?'low':quality);
     commuterTrain.update(dt,t||0);
     lakeRowing.update();
+    routeMarks.update(t||0,walker);
   }
   const cullBatches=createCampusBatchCulling(scene);
   const precipitation=createWeather(scene);
@@ -490,5 +493,5 @@ export function createWorld(container, context) {
     renderer.dispose();if(!existingCanvas)renderer.domElement.remove();
   }
   setTime('day');resize();titleView(0);
-  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>Math.max(westRailTop(x,z),stairGuardTop(terrain.groundHeight,x,z)),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {scene,camera,renderer,geo:walkingGeo,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,setWalkingTrail:routeMarks.set,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,stairGuardTop:(x,z)=>Math.max(westRailTop(x,z),stairGuardTop(terrain.groundHeight,x,z)),passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

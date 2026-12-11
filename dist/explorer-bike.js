@@ -89,8 +89,8 @@ export function createCycle({ground=()=>0,spotFree=()=>true}={}){
     stand.visible=parked;
   }
   // Rolls the bicycle for one frame, moving pos in place.
-  function roll(dt,pos,{forward=false,back:brake=false,steer=0,sprint=false}={}){
-    const top=sprint?10.6:6.9;
+  // top, if given, is the pace's top speed; otherwise sprint chooses between the two old gears.
+  function roll(dt,pos,{forward=false,back:brake=false,steer=0,sprint=false,top=sprint?10.6:6.9}={}){
     if(brake)speed=speed>.05?Math.max(0,speed-11*dt):Math.max(-1.7,speed-2.6*dt);
     else if(forward)speed=speed<top?Math.min(top,speed+5.4*dt):Math.max(top,speed-3.5*dt);
     else{

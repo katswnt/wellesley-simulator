@@ -72,9 +72,12 @@
         </span>
         <button id="namesMenu" type="button" aria-pressed="true" hidden>Show names <span id="namesStatus" aria-hidden="true">On</span></button>
         <button id="settings" type="button">Explorer settings</button>
+        <label for="pace">Pace<select id="pace" aria-describedby="paceKeys"></select></label>
+        <span id="paceKeys" class="visually-hidden">Number keys 1 to 5 choose a pace too.</span>
         <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
         <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="after-snow">After snow</option><option value="live">As it is in Wellesley</option></select></label>
+        <button id="findPlace" type="button" aria-haspopup="dialog">Find a place…</button>
         <button id="fullMap" type="button">Campus map</button>
         <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
         <button id="reportBug" type="button">Report a bug</button>
@@ -112,6 +115,14 @@
     <a id="roomSource" target="_blank" rel="noopener">Room reference ↗</a>
     <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
   </form>
+</dialog>
+<dialog id="placeFinder" aria-labelledby="placeFinderHeading">
+  <form method="dialog" class="room-dialog-heading"><h2 id="placeFinderHeading">Find a place</h2><button id="closePlaceFinder" aria-label="Close place finder">×</button></form>
+  <p class="place-intro">Choose a building or landmark, and the way there is marked on the path ahead and on the maps.</p>
+  <label for="placeSearch">Building or landmark</label>
+  <input id="placeSearch" name="place" type="search" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" placeholder="Clapp, chapel, Lulu…">
+  <p id="placeCount" role="status" aria-live="polite"></p>
+  <ul id="placeResults" aria-label="Places"></ul>
 </dialog>
 <dialog id="bugReport" aria-labelledby="bugHeading">
   <form id="bugForm" novalidate>

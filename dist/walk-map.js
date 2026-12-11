@@ -79,6 +79,7 @@ import {makeTowerPassages,towerPassageLines,towerBasin} from './tower-court-pass
 import {loadMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createTouchInput} from './touch-input.js';
 import {bikeControls} from './bike-input.js';
+import {bikeTop,fastStroke,footSpeed,loadPace,nextPace,paceForKey,paces,savePace} from './pace.js';
 import {lanternSites} from './lantern-sites.js';
 import {entranceInlay} from './entrance-inlay.js';
 import {campusSculptures} from './sculpture-sites.js';
@@ -143,7 +144,7 @@ function contourPath(dem) {
 export function createMapGame(container, geo, {onState,onBikeChange,onPause,keysHost} = {}) {
   const canvas=document.createElement('canvas');
   const {bindings}=loadMovementSettings();
-  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
+  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, 1 to 5 to choose a pace, ${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
   mapLabel('topographic');
   canvas.tabIndex=0;
   canvas.style.cssText='display:block;width:100%;height:100%;outline-offset:-4px;touch-action:none';
@@ -293,13 +294,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   let rightPad=0, forwardPad=0, bikeSpeed=0;
   let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
   let progress=seasonLook('summer').progress,palette=walkingSeason(palettes.day,progress,null);
-  let hoopOverlay=null;
+  let hoopOverlay=null,pace=loadPace();
   let entrance=null,entryShapes=[],walkingTrail=null;
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
   const touch=createTouchInput({
     canvas,signal,keysHost,active:()=>screen==='play',
     move(right,forward){rightPad=right;forwardPad=forward;},
     sprint(on){touchRun=on;},look:rotate,
+    pace:{label:()=>paces[pace].name,next(){setPace(nextPace(pace));}},
     zoom(factor){zoomFactor=clamp(zoomFactor/factor,.55,2.4);dirty=true;},
     // The same two keys as the 3D walk, so the page's own Bicycle button gives way to them here too.
     actions:[
@@ -307,11 +309,15 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       {id:'bike',label:()=>riding?'Dismount':'Bicycle',disabled:()=>Boolean(waterHere),up(){toggleBike();}}
     ]
   });
+  function setPace(next){
+    if(!paces[next]||next===pace)return Boolean(paces[next]);
+    pace=next;savePace(pace);touch.sync();notify();return true;
+  }
   function resetInput(){held.clear();touch.reset();rightPad=forwardPad=0;touchRun=false;dragId=null;}
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
     const move=swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
-    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play'};
+    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play',pace:paces[pace].id};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
@@ -388,7 +394,10 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const pressed=action=>held.has(bindings[action])||(bindings[action]==='ShiftLeft'&&held.has('ShiftRight'))||held.has(arrows[action]);
   window.addEventListener('keydown',e=>{
     const code=e.code==='ShiftRight'?'ShiftLeft':e.code;
-    if(screen!=='play'||!accepted.has(code)||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+    if(screen!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+    const chosen=paceForKey(code,bindings);
+    if(chosen!==null){e.preventDefault();if(!e.repeat)setPace(chosen);return;}
+    if(!accepted.has(code))return;
     if(e.code==='Space'&&e.target?.closest?.('button,a')&&e.target.matches(':focus-visible'))return;
     e.preventDefault();held.add(e.code);if(e.repeat)return;
     if(e.code==='Escape'){setScreen('pause');onPause?.();}
@@ -414,7 +423,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     const sprint=touchRun||pressed('run');
     if(riding){
       const input=bikeControls(right,forward,sprint);
-      if(input.forward) bikeSpeed=Math.min(sprint?13:9.5,bikeSpeed+(sprint?3.8:2.8)*dt);
+      // The map's bicycle has always gone a little faster than the 3D one; Run's pace is its old sprint.
+      const fast=fastStroke(pace,sprint),top=Math.min(13,bikeTop(pace,sprint)*9.5/6.9);
+      if(input.forward) bikeSpeed=Math.min(top,bikeSpeed+(fast?3.8:2.8)*dt);
       else if(input.back) bikeSpeed=Math.max(-1.3,bikeSpeed-(bikeSpeed>0?6.5:1.6)*dt);
       else bikeSpeed-=Math.sign(bikeSpeed)*Math.min(Math.abs(bikeSpeed),(.12+.004*bikeSpeed*bikeSpeed)*dt);
       const speed=Math.abs(bikeSpeed);
@@ -425,8 +436,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       if(dryAt(nx,nz)&&(Math.abs(stride)<=.45||dryAt((x+nx)/2,(z+nz)/2))){x=nx;z=nz;}else bikeSpeed=0;
       if(speed>.01)dirty=true;
     }else if(forward||right){
-      const pace=waterHere?waterSpeed({water:waterHere,swimming:waterHere.deep},sprint):(sprint?7.2:3.8);
-      const stride=pace*dt/Math.max(1,Math.hypot(forward,right));
+      const rate=waterHere?waterSpeed({water:waterHere,swimming:waterHere.deep},fastStroke(pace,sprint)):footSpeed(pace,sprint);
+      const stride=rate*dt/Math.max(1,Math.hypot(forward,right));
       const dx=(forward*Math.sin(yaw)-right*Math.cos(yaw))*stride;
       const dz=(forward*Math.cos(yaw)+right*Math.sin(yaw))*stride;
       if(openAt(x+dx,z,feet))x+=dx;if(openAt(x,z+dz,feet))z+=dz;
@@ -886,7 +897,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     },
     pause(){setScreen('pause');},resume(){setScreen('play');},title(){setScreen('title');},
     setTouchMove(right,forward){rightPad=clamp(right,-1,1);forwardPad=clamp(forward,-1,1);},
-    setRun(run){touchRun=Boolean(run);},get state(){return state();},dispose
+    setRun(run){touchRun=Boolean(run);},get pace(){return pace;},setPace,get state(){return state();},dispose
   };
   const world={resize,render,update(){},dispose,
     get historicalWhitinHouse(){return historicalWhitinHouse;},

@@ -3,7 +3,7 @@ import {drawWalkingTrail} from './walking-trail.js';
 import {inventoryTrees,nearestTree,drawTreeLayer} from './tree-map.js';
 
 // The full map and minimap share a single prepainted campus texture.
-export function createCampusMap({container,geo,image,game,world,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,trail,clearTrail}) {
+export function createCampusMap({container,geo,image,game,world,state,marker,setMarker,getNorthUp,setNorthUp,onWalkRequest,onRouteRequest,nameAt,trail,clearTrail}) {
   const dialog=document.createElement('dialog');
   dialog.className='full-campus-map';
   dialog.setAttribute('aria-labelledby','full-map-title');
@@ -12,7 +12,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
       <button class="tree-toggle" type="button" aria-pressed="false" aria-controls="full-map-trees">Trees</button>
       <div class="full-map-zoom"><button data-zoom="1.5" aria-label="Zoom in">+</button><button data-zoom="0.666667" aria-label="Zoom out">−</button><button data-fit>Fit</button></div>
     </div>
-    <div class="full-map-controls"><label>Landmark <select><option value="">Choose a landmark</option></select></label><label class="map-orientation"><input type="checkbox"> North-up minimap</label><p role="status"></p><button data-go>Teleport</button></div>
+    <div class="full-map-controls"><label>Landmark <select><option value="">Choose a landmark</option></select></label><label class="map-orientation"><input type="checkbox"> North-up minimap</label><p role="status"></p><button type="button" data-route>Show the way</button><button data-go>Teleport</button></div>
     <div class="full-map-walk"><a href="?visit=${davisWalkId}">Walk from Davis courtyard to Lulu</a><button type="button" data-fit-walk hidden>Fit marked walk</button><button type="button" data-end-walk hidden>End walk</button></div>
     <div id="full-map-trees" hidden>
       <div class="tree-picker"><select aria-label="Find an inventory tree"><option value="">Find a tree</option></select><button type="button" data-nearest>Nearest to me</button></div>
@@ -53,7 +53,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   `;
   dialog.prepend(style);container.append(dialog);
   const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d');
-  const select=dialog.querySelector('select'),status=dialog.querySelector('[role=status]'),go=dialog.querySelector('[data-go]');
+  const select=dialog.querySelector('select'),status=dialog.querySelector('[role=status]'),go=dialog.querySelector('[data-go]'),routeButton=dialog.querySelector('[data-route]');
   const travel=dialog.querySelector('.full-map-controls'),treePanel=dialog.querySelector('#full-map-trees');
   const treeToggle=dialog.querySelector('.tree-toggle'),treeSelect=treePanel.querySelector('select');
   const treeNote=treePanel.querySelector('.tree-note'),travelHint=canvas.getAttribute('aria-label');
@@ -107,7 +107,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     if(walk&&!treeMode){
       const [u,v]=screen(...walk.points.at(-1));
       if(u>=0&&u<=width&&v>=0&&v<=height){
-        const name='Lulu entrance',labelWidth=ctx.measureText(name).width;
+        const name=walk.title==='Davis to Lulu'?'Lulu entrance':walk.title,labelWidth=ctx.measureText(name).width;
         const lx=clamp(u+9,3,width-labelWidth-8),ly=clamp(v,13,height-11);
         ctx.fillStyle='#22454a';ctx.fillRect(lx-3,ly-9,labelWidth+7,18);
         ctx.fillStyle='#f8faf0';ctx.fillText(name,lx,ly);
@@ -123,7 +123,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
       const [u,v]=screen(pin.x,pin.z);ctx.fillStyle='#183e56';ctx.strokeStyle='#fff';ctx.lineWidth=1.7;
       ctx.beginPath();ctx.moveTo(u,v);ctx.bezierCurveTo(u-2,v-5,u-7,v-7,u-7,v-12);ctx.arc(u,v-12,7,Math.PI,0);ctx.bezierCurveTo(u+7,v-7,u+2,v-5,u,v);ctx.closePath();ctx.fill();ctx.stroke();
     }
-    go.disabled=!pin;
+    go.disabled=routeButton.disabled=!pin;
     status.textContent=pin?pin.name||'Pinned location':'Tap the map to place a pin.';
   }
   function reset(){centerX=midX;centerZ=midZ;zoom=1;draw();}
@@ -189,7 +189,8 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
       return;
     }
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<Math.min(18,8/scale));
-    setMarker(near?{x:near.x,z:near.z,name:near.name}:{x,z});
+    // A tap on a building names it, so the pin can be walked to as that building.
+    setMarker(near?{x:near.x,z:near.z,name:near.name}:{x,z,name:nameAt?.(x,z)??undefined});
     select.value=near?.id||'';draw();
   }
   function teleport(){
@@ -217,6 +218,12 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   orientation.onchange=()=>setNorthUp(orientation.checked);
   select.onchange=()=>{const mark=geo.landmarks.find(l=>l.id===select.value);if(!mark)return;setMarker({x:mark.x,z:mark.z,name:mark.name});centerX=mark.x;centerZ=mark.z;draw();};
   go.onclick=teleport;
+  routeButton.hidden=!onRouteRequest;
+  routeButton.onclick=()=>{
+    const pin=marker();if(!pin||treeMode||!onRouteRequest)return;
+    if(onRouteRequest(pin)===false){status.textContent='No walk reaches that spot. Choose one nearer a campus path.';return;}
+    setMarker(null);close();
+  };
   const local=e=>{const box=canvas.getBoundingClientRect();return [e.clientX-box.left,e.clientY-box.top];};
   const pair=()=>{const [a,b]=pointers.values();return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])];};
   canvas.onpointerdown=e=>{if(e.button!==0)return;const p=local(e);canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);tap=pointers.size===1?p:null;};

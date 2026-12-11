@@ -204,8 +204,8 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 - [ ] Photo mode for taking pictures around campus.
 - [ ] Class colour. A visitor picks a way to show their class year's colour: purple, yellow, green or red.
 - [ ] More hair styles (also in the walker's next pass, above).
-- [ ] More speed options than there are now.
-- [ ] A navigation display: where a chosen place is and how to walk there.
+- [x] More speed options than there are now. Five paces: stroll, walk (as before), jog, run (as Shift before) and sprint, from the 1 to 5 keys, the Menu or the touch pace key. Remembered on this device; Shift still runs, and on the bicycle the pace sets the top speed (`dist/pace.js`).
+- [x] A navigation display: where a chosen place is and how to walk there. "Find a place…" in the Menu, or "Show the way" from a pin on the campus map, finds a walk along the mapped paths and steps to the building's door. Lantern marks lie on the next 60 m of it, the minimap and campus map draw all of it, and a card gives the next turn, the metres left and the minutes on foot. It finds a new way if the visitor wanders off. `?to=` in the address shares a route. No autopilot: the visitor walks (`dist/wayfinding.js`, `dist/navigation.js`).
 - [ ] Place labels while walking. A small building's name appears only when the explorer is almost touching it. Rework when a name shows, so it depends on what is in view and how near, not on one fixed distance. In the preview, the location card names the building whose walls are nearest, on foot or on the bicycle (`dist/place-name.js`).
 
 ### People and animals
