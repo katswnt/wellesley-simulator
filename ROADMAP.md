@@ -316,6 +316,7 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] The paces are spread out: jog 6.5, run 10 and sprint 14 m/s on foot (bicycle 7 to 16), the view widens a little with speed (not under reduced motion), a sprint has its own lean, and movement is checked every 0.35 m so nothing is passed through. Hoop rolling counts Jog, or Walk with Shift, as a run.
 - [ ] Holding Shift for four seconds at a stroll, walk or jog says once a visit that 4 and 5 go faster still. A crew coming into sight on Lake Waban is named whenever one is out.
 - [ ] Snow: under Jewett the stair cut was lost in snow, because the snow shader made every covered material share one compiled program; each keeps its own now, and the walker stands on the stairs. Tower Court's drive is ploughed and the floor under the porte cochère stays dry, and about thirty other paved yards, aprons, decks and treads are ploughed too, with a test that new paving cannot forget it. Roofs do take snow; only faces steeper than about 60° stay dark.
+- [ ] Green Hall's north wing, on the Academic Quad, has its stone oriel under the tall gable, from the owner's photograph of 11 December 2026: three-sided, two storeys of traceried lights, a shield on the parapet and a flat top, a lancet over it, gabled buttress caps and a coped gable; the walker is kept outside it (`dist/green-oriel-site.js`, `tests/green-oriel.test.mjs`).
 
 ### From the owner's walk, 11 December 2026
 
@@ -326,7 +327,7 @@ To fix:
 - [x] The road in front of Tower Court, under the bridge, looks snowed over.
 - [x] Pendleton: the door marked Chemistry is the walled-up former door (College photograph, November 2021) and is now drawn as coursed ashlar under its carved arch, so it no longer reads as a doorway missing its leaf; the shrubs before it stay, as the 1998 plan's band. Every modelled door, Pendleton's three Quad doors among them, is now kept clear of planting. The middle portal's red lines down the jambs and the brick at its crown are gone. The raised green door stays up its steps, as the 2017 panorama shows; its treads now reach the wall.
 - [x] Pendleton East's labelled doorway stands at the Quad lawn's level on a graded landing, and the walker reaches it from the footway (`tests/pendleton-east-door.test.mjs`).
-- [ ] Green Hall's left side is missing its small projecting bay. Nothing in the repo places one (EXTERIOR-NOTES, 11 December): a photograph of it, or where it stands, is needed before it is drawn.
+- [x] Green Hall's left side is missing its small projecting bay. The owner's photograph places it: the stone oriel under the north wing's gable on the Academic Quad, now drawn. In the preview.
 - [ ] The explorer still looks chopped (Explorer settings).
 - [ ] Lake sounds sound odd.
 - [ ] A lot is not yet made for phones.

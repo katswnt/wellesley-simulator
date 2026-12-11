@@ -22,6 +22,7 @@ import {campusCollision} from '../dist/world.js';
 import {sampleGrid} from '../dist/swimming.js';
 import {openings} from './support/campus-openings.mjs';
 import {stoneDavisOriel,stoneDavisOrielPoint,stoneDavisOrielBlock} from '../dist/stone-davis-oriel-site.js';
+import {greenOriel,greenOrielPoint,greenOrielBlock} from '../dist/green-oriel-site.js';
 import {cheeverPorch,cheeverPorchPoint,cheeverPorchColumns} from '../dist/cheever-porch-site.js';
 import {presidentPortico,presidentPorticoPoint,presidentPorticoColumns} from '../dist/presidents-portico-site.js';
 import {wabanPorchBlocks,wabanColumns} from '../dist/waban-site.js';
@@ -395,7 +396,7 @@ test('the walking map separates seasonal ice, winter canopy and the current grou
 });
 
 // The 2D map walker and the 3D walker read the same site modules for the Stone–Davis
-// oriel, the Cheever porch columns, the West Lodge bay, the Davis service landing,
+// oriel, Green Hall's north-wing oriel, the Cheever porch columns, the West Lodge bay, the Davis service landing,
 // the Waban porch columns and railing, the President's House drive portico and the TZE shed.
 // Around each, every point clear of an outline's edge must be open or shut in both.
 test('the map walker and the 3D walker agree around the oriel, porch columns, bay and service landing',t=>{
@@ -405,6 +406,7 @@ test('the map walker and the 3D walker agree around the oriel, porch columns, ba
   const near=(p,x,z)=>edgeDistance(p,x,z)<.7;
   const sites=[
     [stoneDavisOrielPoint((stoneDavisOriel.from+stoneDavisOriel.to)/2,stoneDavisOriel.depth/2),[stoneDavisOrielBlock.poly]],
+    [greenOrielPoint(greenOriel.center,greenOriel.depth/2),[greenOrielBlock.poly]],
     [cheeverPorchPoint(cheeverPorch.center,cheeverPorch.front),cheeverPorchColumns.map(c=>c.poly)],
     [westLodgePoint(westLodgeBay.at,westLodgeBay.depth/2),[westLodgeBayBlock.poly]],
     [davisServicePoint(L.from,L.depth/2),[...davisServiceMap,...rails]],
@@ -416,14 +418,14 @@ test('the map walker and the 3D walker agree around the oriel, porch columns, ba
   for(const [[cx,cz],outlines] of sites)for(let dx=-4;dx<=4;dx+=.25)for(let dz=-4;dz<=4;dz+=.25){
     const x=cx+dx,z=cz+dz;
     // Within reach of any outline the two walkers' clearances may differ; compare beyond it.
-    if(outlines.some(p=>near(p,x,z))||[66,16,295,46,15,282,59].some(i=>near(geo.buildings[i].poly,x,z)))continue;
+    if(outlines.some(p=>near(p,x,z))||[66,16,295,46,15,282,59,49].some(i=>near(geo.buildings[i].poly,x,z)))continue;
     const three=walk.canTraverse(x,z,walk.hAt(x,z)),two=world.canWalk(x,z);
     assert.equal(two,three,`map and 3D walkers disagree at ${x.toFixed(2)}, ${z.toFixed(2)}`);
     compared++;if(!two)shut++;
   }
   assert.ok(compared>1500&&shut>100,'the sweep compares open and shut ground at every site');
   // Each block is shut to both, and the landing is open to both.
-  for(const [x,z] of [davisServicePoint(7.4,L.depth-.06),davisServicePoint(L.to-.06,.75),stoneDavisOrielPoint(7.6,.6),cheeverPorchPoint(cheeverPorch.center+cheeverPorch.columns[1],cheeverPorch.front),westLodgePoint(westLodgeBay.at,.5),wabanColumns[1],presidentPorticoPoint(presidentPortico.center+presidentPortico.wide,presidentPortico.depth),tzePoint((tzeShed.x0+tzeShed.x1)/2,(tzeShed.z0+tzeShed.z1)/2)])
+  for(const [x,z] of [davisServicePoint(7.4,L.depth-.06),davisServicePoint(L.to-.06,.75),stoneDavisOrielPoint(7.6,.6),greenOrielPoint(greenOriel.center,.4),cheeverPorchPoint(cheeverPorch.center+cheeverPorch.columns[1],cheeverPorch.front),westLodgePoint(westLodgeBay.at,.5),wabanColumns[1],presidentPorticoPoint(presidentPortico.center+presidentPortico.wide,presidentPortico.depth),tzePoint((tzeShed.x0+tzeShed.x1)/2,(tzeShed.z0+tzeShed.z1)/2)])
     assert.equal(world.canWalk(x,z)||walk.canTraverse(x,z,walk.hAt(x,z)),false);
   const [lx,lz]=davisServicePoint((L.door[0]+L.door[1])/2,L.depth/2);
   assert.ok(world.canWalk(lx,lz)&&walk.canTraverse(lx,lz,walk.hAt(lx,lz)),'the service landing is open to both');
