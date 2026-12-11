@@ -39,15 +39,18 @@ const calls={
   robin:[6,4,.8,.2],chickadee:[3,1.5,1.2,1.8],cardinal:[3.5,2,.6,1],dove:[2,2,.6,.2],
   hawk:[.12,.12,.12,.1],owl:[.5,.3,.6,.8]
 };
+// How many laps a minute strike the bank where the walker stands at the water's edge, on a calm day.
+export const lapsPerMinute=24;
 const near=(metres,reach)=>1/(1+(Math.max(0,metres)/reach)**2);
 
-// place is {shore, water, lake, road, woods, loud} from sound-places.js; phase is the campus
+// place is {shore, water, lake, road, woods, loud, over} from sound-places.js; phase is the campus
 // light ('day', 'dusk' or 'night'); hour is the clock in Wellesley, when it is known;
 // weather is 'rain', 'snow' or nothing; rainfall is rainStrength of that weather; season is one
 // of `seasons`. indoors is inside a building, afloat is wading or swimming, and underwater is
 // with the head below the surface.
 // Fills and returns `out`: `beds`, each bed's strength from 0 to 1; `calls`, each caller's calls
-// a minute; `rain`, how much of the rain is heard, and `rainfall`, how hard it falls.
+// a minute; `laps`, single laps of the lake a minute; `rain`, how much of the rain is heard, and
+// `rainfall`, how hard it falls.
 export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStrength({kind:weather}),season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
   const clock=Number.isFinite(hour)?hour:hourOfPhase[phase]??hourOfPhase.day,index=Math.max(0,seasons.indexOf(season));
   const night=phase==='night',dusk=phase==='dusk',morning=clock<12,evening=dusk&&!morning;
@@ -61,9 +64,15 @@ export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStre
   out.rainfall=rain?clamp(rainfall,0,1):0;
   out.rain=out.rainfall>0?(indoors?.5:1):0;
   b.rain=out.rain*out.rainfall**.8;
-  // Under the surface the lapping gives way to the water's own low rumble.
-  b.water=underwater?0:outside*(afloat?1:clamp((10-place.shore)/7,0,1));
+  // Under the surface the lapping gives way to the water's own low rumble. On a dock, a bridge or
+  // in the water itself the lake is all round; from the bank it fades over the first 30 metres,
+  // half as strong ten metres back and an eighth twenty metres back. It once stopped dead at ten
+  // and was silent on the end of a dock (owner, 11 December 2026).
+  const onWater=afloat||place.over>0;
+  b.water=underwater?0:outside*(onWater?1:clamp(1-(Math.max(0,place.shore)-1)/29,0,1)**2);
   b.deep=underwater?1:0;
+  // Single laps over the wash, a minute: most often right at the edge, fewer as the bank recedes.
+  out.laps=b.water>0?lapsPerMinute*Math.sqrt(b.water):0;
   const measured=place.loud===null||place.loud===undefined?0:place.loud;
   b.traffic=(indoors?.25:1)*clamp(.75*near(place.road,110)+.45*measured*measured,0,1)*(night?.45:dusk?.9:1)*(snow?.6:1);
   // Peepers sing from the first warm evenings of spring, loudest in the rain.
