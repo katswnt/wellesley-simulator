@@ -8,6 +8,7 @@ import {geo} from '../dist/map-data.js';
 import {references as landmarkReferences} from './landmark-references.mjs';
 import {drawings,collegeReport} from './college-floor-drawings.mjs';
 import {designByFootprint,designForBuilding} from './design-sources.mjs';
+import {recordings,recordingCredits,recordingLicences} from '../dist/sound-recordings.js';
 import {buildingHistory,inventoryRecord,inventoryCopy} from './building-history.mjs';
 import {buildings, roomsIn, roomEntrance} from '../dist/room-directory.js';
 import {interiorsOpen} from '../dist/release.js';
@@ -68,7 +69,6 @@ function historyNote(fact) {
   const sentences=['The Massachusetts Historical Commission inventory lists this building as “'+fact.name+'”, number '+fact.mhc+(fact.year?', built in '+fact.year:'')+'.'];
   if(fact.styles.length)sentences.push('Style recorded: '+all(fact.styles)+'.');
   if(fact.makers.length)sentences.push('Architects and makers recorded: '+all(fact.makers)+(/\.$/.test(fact.makers.at(-1))?'':'.'));
-  sentences.push('The inventory gives one year for a building and lists designers, builders and artists together. MassGIS received this copy in July 2020.');
   return '<p>'+escape(sentences.join(' '))+'</p><p>'+link(inventoryRecord(fact.mhc),'MHC inventory record '+fact.mhc)+' · '+link(inventoryCopy(fact.mhc),'MassGIS copy of the record')+'</p>';
 }
 const historyFor=new Map(buildingHistory.map(fact=>[fact.building,fact]));
@@ -163,7 +163,7 @@ const satellite = `<details id="satellite" class="satellite-reference"><summary>
 
 const roofComparison = `<section id="roof-survey"><h2>Tower Court in the laser survey</h2>
 <figure class="guide-photo"><a href="../assets/tower-court-roof-survey.webp" aria-label="Enlarge the Tower Court roof comparison"><img loading="lazy" decoding="async" width="1000" height="531" src="../assets/tower-court-roof-survey.webp" alt="Two north-up views show Tower Court’s roof elevations. Both show a high central tower, sloped wings around the lawn and a lower eastern wing enclosing a small courtyard."></a>
-<figcaption>Each dot on the left is a building return from the 2021 USGS laser survey. The right shows the roof triangles used in the simulator. Both views use the same coordinates and elevation scale. Footprints include © OpenStreetMap contributors.</figcaption></figure>
+<figcaption>Each dot on the left is a building return from the 2021 USGS laser survey. The right shows the same roofs in the simulator. Both views use the same coordinates and elevation scale. Footprints include © OpenStreetMap contributors.</figcaption></figure>
 <p>${link('../?visit=tower-court&light=day','Walk into the courtyard')} · ${link('https://www.fisheries.noaa.gov/inport/item/69417','Survey record and downloads')} · ${link('https://www.openstreetmap.org/copyright','Map attribution')}</p></section>`;
 
 const featuredInteriors=[
@@ -180,8 +180,7 @@ const walks = `<section id="campus-walks"><h2>Walk the campus passages</h2>
 <p>${link('../?visit=tower-court-drive&light=day','Visit the Tower Court drive-through')}. Look for the upper windows above the carriage drive and the two-faced figure in the stone basin. ${link('../?visit=princess-suite','Visit the Princess Suite')} · ${link('https://theswellesleyreport.com/artsentertainment/wellesley-outdoor-art-gallery/','Photographs of the figure')}</p>
 <p>${link('../?visit=green-hall-drive&light=day','Walk the drive behind Green Hall')}, ${link('../?visit=harris-courtyard-arch&light=day','approach Harris Courtyard through the eastern arch')}, or ${link('../?visit=harris-courtyard&light=day','start inside the garden')}.</p>
 <p>${link('../?visit=founders-terrace&light=day','Climb the south stair at Founders Hall')}. From the lower path, follow the stone steps to the landing. Turn right and climb the last steps to the green second-floor door. The terrace extends to your left.</p>
-<p>${link('../?outside=keohane-sports-center&light=day','Start outside Keohane Sports Center')}. Walk east through the courtyard beneath two elevated corridors. The architect’s published photographs show how the route connects to the Alumnae parking side. ${link('https://www.usmodernist.org/AR/AR-1987-08.pdf#page=46','Architectural Record, August 1987')}</p>
-<details><summary>How the passages were checked</summary><p>The December 2026 audit compared 258 mapped ways with campus building outlines. Eight ways carried a covered or building-passage tag. Published photographs, College directions and the 2025 aerial imagery helped distinguish through routes from paths that end at a building. Both walking modes were tested across the eight tagged ways and the documented stairs at Davis and Jewett. ${link('https://www.openstreetmap.org/copyright','OpenStreetMap contributors')} · ${link('https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery','MassGIS imagery')}</p></details></section>`;
+<p>${link('../?outside=keohane-sports-center&light=day','Start outside Keohane Sports Center')}. Walk east through the courtyard beneath two elevated corridors. The architect’s published photographs show how the route connects to the Alumnae parking side. ${link('https://www.usmodernist.org/AR/AR-1987-08.pdf#page=46','Architectural Record, August 1987')}</p></section>`;
 
 const societyHouse = `<section id="tze"><h2>Inside Tau Zeta Epsilon</h2>
 <p>An alum’s photographs document the timber-trussed parlor and the iron gallery above the curtained stage.</p>
@@ -234,13 +233,24 @@ for (const [category, slug] of Object.entries(guideSlugs)) {
   const selected = buildings.filter(building => building.category === category);
   const count = selected.reduce((total, building) => total + roomsIn(building.id).length, 0);
   const jumps = selected.map(building => `<li>${link('#'+building.id,building.name)}</li>`).join('');
-  const content = `<h1>${title}</h1>${comingSoon}<p>${category === 'society' ? 'Select a visitor room to open it in the simulator.' : count+' '+subject+' across '+selected.length+' building entries in the simulator. Select a room to open it in the simulator.'}</p>
+  const content = `<h1>${title}</h1>${comingSoon}${category === 'society' ? '' : '<p>'+count+' '+subject+' in '+selected.length+' buildings.</p>'}
 <p>${intro} ${source}.</p>
 
 ${category==='campus'?makeChecklist([...collegeBuildingIndex,...simpsonBuildings]):''}
 <nav id="buildings" class="guide-jump" aria-label="Jump to a building"><h2>Buildings</h2><ul>${jumps}</ul></nav>
 ${selected.map(buildingSection).join('\n')}`;
   guides.set(slug, page({title:title+' · Wellesley Simulator', description:'Browse '+subject+' by building and select a room in the independent Wellesley campus simulator.', route:'/field-guide/'+slug+'/', fromRoot:'../../', content, roomGuide:true}));
+}
+
+// The recordings the soundscape plays, with their recordists and licences. The Menu links here.
+{
+  const used=recordingCredits.filter(c=>Object.values(recordings).flat().some(piece=>piece.source===c.id));
+  const items=used.map(c=>`<li><b>${escape(c.voice)}.</b> <a href="${escape(c.page)}">${escape(c.title)}</a>, by ${escape(c.credit)}. <a href="${recordingLicences[c.licence]}">${escape(c.licence)}</a>.</li>`).join('\n');
+  guides.set('sounds', page({title:'Sound credits · Wellesley Simulator', description:'The recordings of birds, frogs, insects, water, rain and traffic heard in the Wellesley Simulator, with their recordists and licences.', route:'/field-guide/sounds/', fromRoot:'../../', roomGuide:true, content:`<h1>Sound credits</h1>
+<p>The birds, frogs and other sounds of the open air on campus are short pieces of these recordings. The carillon, the train’s horn and the falling drops of rain are not recordings. Pieces cut from a recording under CC BY-SA are shared under the same licence.</p>
+<ul class="sound-credits">
+${items}
+</ul>`}));
 }
 
 for (const [slug, text] of guides) {

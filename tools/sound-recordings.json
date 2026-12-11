@@ -1,0 +1,449 @@
+[
+ {
+  "id": "robin-xc570791",
+  "kind": "robin",
+  "title": "American robin song, Goulds, Newfoundland, 8 May 2010",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Turdus_migratorius_-_American_Robin_XC570791.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Turdus_migratorius_-_American_Robin_XC570791.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Doug Hynes, xeno-canto XC570791",
+  "cuts": [
+   [
+    14.43,
+    16.8
+   ],
+   [
+    18.57,
+    21.0
+   ],
+   [
+    11.0,
+    12.6
+   ]
+  ],
+  "highpass": 1000
+ },
+ {
+  "id": "robin-mdf-003",
+  "kind": "robin",
+  "title": "American robin song, Sandbanks Provincial Park, Ontario, May 2007",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Turdus-migratorius-003.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Turdus-migratorius-003.ogg",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Mdf",
+  "cuts": [
+   [
+    62.0,
+    64.9
+   ],
+   [
+    66.0,
+    68.6
+   ],
+   [
+    70.0,
+    73.2
+   ]
+  ],
+  "highpass": 1000
+ },
+ {
+  "id": "chickadee-mdf-004",
+  "kind": "chickadee",
+  "title": "Black-capped chickadee “fee-bee” songs, Sandbanks Provincial Park, Ontario, May 2007",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Poecile-atricapilla-004.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Poecile-atricapilla-004.ogg",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Mdf",
+  "cuts": [
+   [
+    10.1,
+    11.6
+   ],
+   [
+    27.55,
+    28.9
+   ],
+   [
+    59.2,
+    60.45
+   ],
+   [
+    66.5,
+    67.8
+   ]
+  ],
+  "highpass": 1500
+ },
+ {
+  "id": "cardinal-xc75501",
+  "kind": "cardinal",
+  "title": "Northern cardinal song, Wood Lake, Richfield, Minnesota, 9 April 2011",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Cardinalis_cardinalis_-_Northern_Cardinal_XC75501.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Cardinalis_cardinalis_-_Northern_Cardinal_XC75501.mp3",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Jonathon Jongsma, xeno-canto XC75501",
+  "cuts": [
+   [
+    0.25,
+    3.8
+   ],
+   [
+    8.5,
+    11.7
+   ],
+   [
+    15.35,
+    19.25
+   ],
+   [
+    23.85,
+    26.75
+   ]
+  ],
+  "highpass": 1000
+ },
+ {
+  "id": "dove-xc128006",
+  "kind": "dove",
+  "title": "Mourning dove coos, Minnesota Valley National Wildlife Refuge, 31 March 2013",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Zenaida_macroura_-_Mourning_Dove_XC128006.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Zenaida_macroura_-_Mourning_Dove_XC128006.ogg",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Jonathon Jongsma, xeno-canto XC128006",
+  "cuts": [
+   [
+    2.3,
+    7.0
+   ],
+   [
+    22.6,
+    26.6
+   ]
+  ],
+  "highpass": 250,
+  "lowpass": 1100
+ },
+ {
+  "id": "goose-flyover-cc0",
+  "kind": "goose",
+  "title": "Low flyover by five Canada geese, Okanagan, British Columbia",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Low_flyover_by_five_Canadian_Geese.flac",
+  "page": "https://commons.wikimedia.org/wiki/File:Low_flyover_by_five_Canadian_Geese.flac",
+  "licence": "CC0 1.0",
+  "credit": "Extemporalist",
+  "cuts": [
+   [
+    13.2,
+    17.5
+   ],
+   [
+    21.0,
+    22.2
+   ]
+  ],
+  "highpass": 200
+ },
+ {
+  "id": "goose-xc178135",
+  "kind": "goose",
+  "title": "Canada geese landing on a lagoon, Wild River State Park, Minnesota",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/64/Branta_canadensis_-_Canada_Goose_XC178135.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Branta_canadensis_-_Canada_Goose_XC178135.mp3",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Jonathon Jongsma, xeno-canto XC178135",
+  "cuts": [
+   [
+    58.6,
+    60.6
+   ],
+   [
+    64.8,
+    66.9
+   ],
+   [
+    125.1,
+    126.7
+   ]
+  ],
+  "highpass": 200
+ },
+ {
+  "id": "hawk-xc71575",
+  "kind": "hawk",
+  "title": "Red-tailed hawk scream, Sioux County, Iowa",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Buteo_jamaicensis_-_Red-tailed_Hawk_XC71575.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Buteo_jamaicensis_-_Red-tailed_Hawk_XC71575.mp3",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Jonathon Jongsma, xeno-canto XC71575",
+  "cuts": [
+   [
+    0.3,
+    2.05
+   ]
+  ],
+  "highpass": 900
+ },
+ {
+  "id": "owl-xc375201",
+  "kind": "owl",
+  "title": "Barred owl hoots, near Saint George, Vermont, 18 May 2017",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Strix_varia_-_Northern_Barred_Owl_XC375201.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Strix_varia_-_Northern_Barred_Owl_XC375201.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Matthias Sirch, xeno-canto XC375201",
+  "cuts": [
+   [
+    1.75,
+    5.5
+   ],
+   [
+    17.65,
+    21.4
+   ],
+   [
+    33.45,
+    37.2
+   ],
+   [
+    51.95,
+    55.3
+   ]
+  ],
+  "highpass": 150
+ },
+ {
+  "id": "owl-xc450919",
+  "kind": "owl",
+  "title": "Great horned owl hoots, near Cincinnati, Ohio",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Bubo_virginianus_-_Great_Horned_Owl_XC450919.mp3",
+  "page": "https://commons.wikimedia.org/wiki/File:Bubo_virginianus_-_Great_Horned_Owl_XC450919.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Michael and Katie LaTour, xeno-canto XC450919",
+  "cuts": [
+   [
+    2.15,
+    5.05
+   ],
+   [
+    10.15,
+    13.05
+   ]
+  ],
+  "highpass": 120
+ },
+ {
+  "id": "bullfrog-usgs",
+  "kind": "bullfrog",
+  "title": "American bullfrog calling, from the USGS amphibian call library",
+  "url": "https://umesc.usgs.gov/terrestrial/amphibians/armi/frog_calls/bullfrog.mp3",
+  "page": "https://umesc.usgs.gov/terrestrial/amphibians/armi/frog_calls.html",
+  "licence": "Public domain",
+  "credit": "U.S. Geological Survey, Upper Midwest Environmental Sciences Center",
+  "cuts": [
+   [
+    0.0,
+    4.0
+   ],
+   [
+    4.0,
+    7.5
+   ],
+   [
+    7.5,
+    10.2
+   ]
+  ],
+  "highpass": 60
+ },
+ {
+  "id": "peeper-becker-cc0",
+  "kind": "peeper",
+  "title": "A spring peeper calling, 30 April 2016",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Spring_Peeper_%28Pseudacris_crucifer%29.ogg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spring_Peeper_(Pseudacris_crucifer).ogg",
+  "licence": "CC0 1.0",
+  "credit": "Don Becker",
+  "cuts": [
+   [
+    0.08,
+    0.5
+   ],
+   [
+    3.3,
+    3.66
+   ],
+   [
+    5.08,
+    5.62
+   ],
+   [
+    8.58,
+    8.96
+   ],
+   [
+    10.14,
+    10.5
+   ]
+  ],
+  "highpass": 1500
+ },
+ {
+  "id": "peepers-mdf-003",
+  "kind": "peepers",
+  "title": "A pond of spring peepers and wood frogs an hour after sunset, Presqu’ile Provincial Park, Ontario, 16 April 2006",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Pseudacris-crucifer-003.ogg",
+  "licence": "CC BY-SA 3.0",
+  "credit": "Mdf",
+  "cuts": [
+   [
+    20,
+    32
+   ],
+   [
+    88,
+    100
+   ]
+  ],
+  "highpass": 400,
+  "page": "https://commons.wikimedia.org/wiki/File:Pseudacris-crucifer-003.ogg"
+ },
+ {
+  "id": "peepers-dziak-cc0",
+  "kind": "peepers",
+  "title": "Spring peepers singing at night, Pittston, Pennsylvania, 21 April 2019",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/Spring_Peeper_Frogs_%28Pseudacris_crucifer%29_singing_on_night_of_April_21_of_2019_in_North_Pittston_PA.ogg",
+  "licence": "CC0 1.0",
+  "credit": "JohnDziak",
+  "cuts": [
+   [
+    10,
+    22
+   ]
+  ],
+  "highpass": 400,
+  "page": "https://commons.wikimedia.org/wiki/File:Spring_Peeper_Frogs_(Pseudacris_crucifer)_singing_on_night_of_April_21_of_2019_in_North_Pittston_PA.ogg"
+ },
+ {
+  "id": "crickets-hodnett",
+  "kind": "crickets",
+  "title": "Katydids and crickets calling, Wyckoff, New Jersey, 15 August 2024",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Orthoptera_Calls_-_Wyckoff%2C_New_Jersey_2024-08-15.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Ryan Hodnett",
+  "cuts": [
+   [
+    4,
+    16
+   ],
+   [
+    18,
+    30
+   ]
+  ],
+  "highpass": 800,
+  "page": "https://commons.wikimedia.org/wiki/File:Orthoptera_Calls_-_Wyckoff,_New_Jersey_2024-08-15.mp3"
+ },
+ {
+  "id": "water-waves-dsw4",
+  "kind": "water",
+  "title": "Small waves on the shore of Lake Ontario, Webster, New York, autumn 2008",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Waves.ogg",
+  "licence": "Public domain",
+  "credit": "Dsw4",
+  "cuts": [
+   [
+    140,
+    152
+   ],
+   [
+    244,
+    256
+   ]
+  ],
+  "highpass": 80,
+  "page": "https://commons.wikimedia.org/wiki/File:Waves.ogg"
+ },
+ {
+  "id": "water-rocks-dsw4",
+  "kind": "water",
+  "title": "Water on rocks at the shore of Lake Ontario, Webster, New York, 2008",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Water_on_Rocks.ogg",
+  "licence": "CC BY 3.0",
+  "credit": "Dsw4",
+  "cuts": [
+   [
+    40,
+    52
+   ]
+  ],
+  "highpass": 80,
+  "page": "https://commons.wikimedia.org/wiki/File:Water_on_Rocks.ogg"
+ },
+ {
+  "id": "rain-hodnett",
+  "kind": "rain",
+  "title": "Rain in the Réserve faunique La Vérendrye, Quebec, 29 August 2026",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Rain_-_R%C3%A9serve_faunique_La_V%C3%A9rendrye%2C_Quebec_2026-08-29.mp3",
+  "licence": "CC BY-SA 4.0",
+  "credit": "Ryan Hodnett",
+  "cuts": [
+   [
+    1,
+    11
+   ],
+   [
+    14,
+    24
+   ]
+  ],
+  "highpass": 150,
+  "page": "https://commons.wikimedia.org/wiki/File:Rain_-_R%C3%A9serve_faunique_La_V%C3%A9rendrye,_Quebec_2026-08-29.mp3"
+ },
+ {
+  "id": "traffic-highway-pd",
+  "kind": "traffic",
+  "title": "Highway traffic heard from a bridge, 26 April 2007",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Highway_from_bridge_center.ogg",
+  "licence": "Public domain",
+  "credit": "stephan",
+  "cuts": [
+   [
+    10,
+    22
+   ],
+   [
+    30,
+    42
+   ],
+   [
+    60,
+    72
+   ],
+   [
+    84,
+    96
+   ],
+   [
+    110,
+    122
+   ],
+   [
+    140,
+    152
+   ],
+   [
+    154,
+    166
+   ],
+   [
+    176,
+    188
+   ]
+  ],
+  "layered": true,
+  "highpass": 50,
+  "lowpass": 500,
+  "page": "https://commons.wikimedia.org/wiki/File:Highway_from_bridge_center.ogg"
+ }
+]

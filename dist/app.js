@@ -13,8 +13,10 @@ import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createSoundEngine,soundscape} from './sound-engine.js';
+import {createRadio} from './wzly-radio.js';
 import {visitorsAddress} from './visitors-config.js';
 import {clearSpot} from './visitors-spot.js';
+import {paces,paceIndex} from './pace.js';
 
 const $ = id => document.getElementById(id);
 // The room for Other visitors. The deployed room lets in only this site's own https pages, so a page
@@ -91,12 +93,15 @@ art.onlostpointercapture=()=>drag=null;
 art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
 window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
 let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
+// Directions to a chosen place. ?to= names the place, so a link can share the way there.
+let navigation=null,pendingRoute=launchParams.get('to');
 let resumeOnClose=false;
 let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
-let carillon=null,carillonTimer=0;
+const TOWER_REACH=34;
+let carillon=null,carillonBells=null,carillonLoading=null,carillonConsole=null,carillonTimer=0;
 // One engine carries the carillon and the campus soundscape. Sound is on, at the middle of its
 // volume, unless the visitor has turned it off or muted it. A browser lets it start only from a
 // click, tap or key press: the one that enters the campus starts it, and if the browser still
@@ -206,22 +211,18 @@ function paint(){
   hoop?.update(dt);
   visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
-  if(carillon){
-    carillon.hear(game.state.x,game.state.z);
-    const label=carillon.playing?'Stop the carillon':'Ring the carillon';
-    if($('carillonMenu').textContent!==label)$('carillonMenu').textContent=label;
-  }
+  if(carillon)carillon.hear(game.state.x,game.state.z);else if(sound.running)loadCarillon().catch(()=>{});
   if(!inGame)return;
   world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
 }
 function showControls(){
-  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
+  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
+    [['W A S D / ↑ ↓ ← →','Move'],['Shift','Run'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
-  showPanel('Default explorer controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap Run beside it to switch running on or off. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  showPanel('Controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place in the Menu shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -249,7 +250,7 @@ function campusMap(){
   minimap?.clearTrail();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
   screen('atlas');
   loadAtlasPhoto();
-  $('footerMode').textContent='Exploration mode';sizeArt();
+  sizeArt();
   select.focus({preventScroll:true});
 }
 $('exploreTab').onclick=campusMap;$('leave').onclick=campusMap;
@@ -278,7 +279,9 @@ function stateUpdate(state){
   visitors?.report(state);
   stepAside(state);
   updateEntrance(state);
+  showTowerConsole(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
+  if(state.pace&&$('pace').value!==state.pace)$('pace').value=state.pace;
   const jumpLabel=state.climbOut?'Climb out':'Jump';
   if($('jump').textContent!==jumpLabel)$('jump').textContent=jumpLabel;
   const waterAction=state.underwater?'Diving':state.swimming?'Swimming':state.wading?'Wading':'';
@@ -359,7 +362,13 @@ async function enter(resume=false,building=null,view=null){
     }
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
-      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk});
+      minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,
+        onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
+    }
+    if(!navigation){
+      const {createNavigation}=await import('./navigation.js');
+      navigation=createNavigation({geo,game,world,minimap,dialog:$('placeFinder'),onChange:routeAddress,
+        afterClose(){if(inGame&&!document.querySelector('dialog[open]'))game.resume();if(inGame)$('viewport').focus({preventScroll:true});}});
     }
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
@@ -399,13 +408,13 @@ async function enter(resume=false,building=null,view=null){
     // Camera changes report the old position. Name this view once the walker has arrived.
     if(!resume)comparisonStation=view?.comparison?view:null;
     hasExplored=true;$('osmCredit').hidden=false;
-    $('footerMode').textContent=fallback?'2D walking map':'Campus exploration';
     $('play').setAttribute('aria-label',fallback?'Campus walking map':'3D campus');
     cancelAnimationFrame(frame);last=performance.now();paint();
     $('settings').hidden=fallback;
     startVisitors();
     arrivalCheck=performance.now()+3000;
     stateUpdate(game.state);
+    if(pendingRoute){const id=pendingRoute;pendingRoute=null;if(!navigation.startById(id))routeAddress(null);}
     if(!roomDirectory)loadRoomDirectory().then(()=>{if(inGame)updateEntrance(game.state)}).catch(()=>{});
     // The control is hidden by now, so its focus moves to the view. With no control, focusing the view
     // would draw a ring round the whole screen for a visitor who has pressed nothing.
@@ -601,7 +610,11 @@ function toggleSound(){
   showSound();
 }
 $('sound').onclick=$('soundMenu').onclick=toggleSound;
-$('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();};
+$('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();radio.refresh();};
+// WZLY, the College's radio station: off until the visitor turns it on, every visit.
+const radioWords={off:'Off',tuning:'Tuning…',playing:'On',silent:'No signal'};
+const radio=createRadio({engine:sound,onChange:state=>{$('radioStatus').textContent=radioWords[state];}});
+$('radioMenu').onclick=()=>{radio.setOn(!radio.on);$('radioMenu').setAttribute('aria-pressed',String(radio.on));};
 function soundSlider(id,initial,set,describe){
   const input=$(id);
   input.value=String(Math.round(initial*100));
@@ -609,7 +622,7 @@ function soundSlider(id,initial,set,describe){
   input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
   describeValue();
 }
-soundSlider('volume',sound.volume,sound.setVolume,value=>value+'%');
+soundSlider('volume',sound.volume,value=>{sound.setVolume(value);radio.refresh();},value=>value+'%');
 soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
 showSound();
 sizeArt();
@@ -759,6 +772,15 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
+$('findPlace').onclick=()=>navigation?.open();
+for(const p of paces)$('pace').add(new Option(p.name,p.id));
+$('pace').onchange=()=>game?.setPace?.(paceIndex($('pace').value));
+// The address names the place directions lead to, so the way there can be shared, and forgets it when they end.
+function routeAddress(place){
+  const url=new URL(location.href);
+  if(place?.id)url.searchParams.set('to',place.id);else url.searchParams.delete('to');
+  if(url.href!==location.href)history.replaceState(history.state,'',url);
+}
 $('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
@@ -778,19 +800,60 @@ $('reportBug').onclick=async()=>{
     showPanel('Report a bug','<p>The bug reporter could not load. Check your connection and try again.</p>');
   }
 };
-// The bells are synthesised, and heard louder the nearer the explorer stands to the tower.
-$('carillonMenu').onclick=async()=>{
+// The bells are synthesised, and heard louder the nearer the explorer stands to the tower. The
+// module loads once campus sounds are running, so the tower can strike the hour, or when the
+// console is first opened.
+function loadCarillon(){
+  carillonLoading??=import('./carillon.js').then(module=>{
+    carillonBells=module;
+    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
+    return carillon;
+  }).catch(e=>{carillonLoading=null;throw e;});
+  return carillonLoading;
+}
+// The console opens from the Menu, or from the button at the foot of the tower. While it is
+// open the walk is paused and the bells are heard as the player in the cabin hears them.
+async function openCarillonConsole(){
   $('hudOptions').open=false;
+  if(!geo)return;
   try{
-    if(!carillon){
-      const {createCarillon}=await import('./carillon.js');
-      carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
-    }
-    if(carillon.playing){carillon.stop();$('carillonNote').hidden=true;return;}
-    if(!carillon.play())return;
-    $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
+    await loadCarillon();
+    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound:showSound,onClose(){
+      carillon.seat(false);
+      if(inGame)game.resume();
+      if(carillon.playing){
+        $('carillonNote').textContent='The carillon in Galen Stone Tower plays “'+carillonConsole.tune.title+'”.';
+        $('carillonNote').hidden=false;clearTimeout(carillonTimer);carillonTimer=setTimeout(()=>{$('carillonNote').hidden=true},9000);
+      }
+      $('viewport').focus({preventScroll:true});
+    }});
+    if(inGame)game.pause();
+    $('carillonNote').hidden=true;
+    carillon.seat(true);
+    carillonConsole.open();
   }catch(e){console.warn('Carillon unavailable',e)}
-};
+}
+$('carillonMenu').onclick=openCarillonConsole;
+$('towerConsole').onclick=openCarillonConsole;
+// Standing at the foot of the tower offers its console.
+function showTowerConsole(state){
+  const tower=geo.landmarks.find(l=>l.id==='galen-stone-tower');
+  const hidden=!(tower&&state.active&&state.move==='ground'&&Math.hypot(state.x-tower.x,state.z-tower.z)<TOWER_REACH);
+  if($('towerConsole').hidden!==hidden)$('towerConsole').hidden=hidden;
+}
+// The hour, struck at the real hour in Wellesley whatever time of day the sky shows. A strike that
+// falls during a tune waits for the tune to end, for up to two minutes.
+let hourChecked=Date.now(),hourWaiting=null;
+setInterval(()=>{
+  const now=Date.now(),last=hourChecked;hourChecked=now;
+  if(!carillonBells)return;
+  const due=carillonBells.hourStrike(last,now);
+  if(due)hourWaiting={count:due.count,until:now+120000};
+  if(!hourWaiting)return;
+  if(now>hourWaiting.until||!sound.running||!['play','interior'].includes(visibleScreen())){hourWaiting=null;return;}
+  if(carillon.playing)return;
+  carillon.strikeHour(hourWaiting.count);hourWaiting=null;
+},1000);
 async function startHoop(){
   if(loading)return;
   await enter(true);
@@ -892,7 +955,7 @@ else if(exteriorView){openExteriorView(viewId);
     $('artCredit').textContent=work.artist+' · '+work.year+' · '+work.material+' · '+work.location;
     $('walkFromArt').onclick=()=>dialog.close();
   });
-}else if(visit)enter();
+}else if(visit||pendingRoute)enter();
 else if(places.some(place=>place.id===launchParams.get('place')))campusMap();
 else{
   screen('title');

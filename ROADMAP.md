@@ -48,13 +48,13 @@ The published campus-simulator checklist, worked through in December 2026. Done:
 Still open:
 
 - [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. The pilot supplies 96 camera positions across 15 sites. Some point indoors, at another building or behind dense foliage. Use an exterior view with a visible facade before recording a correction.
-- [ ] Frame rate on the 2 m terrain. Before the terrain, the Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro measured a median frame interval of 16.7 ms, p95 16.8 ms over two 240-frame samples (`DESIGN.md`). The terrain raised draw calls by about 60 % and triangles by 10 to 25 % (`SURVEY-REBUILD.md`). Re-measure on a real desktop and a real phone.
+- [x] Frame rate on the 2 m terrain. Before the terrain, the Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro measured a median frame interval of 16.7 ms, p95 16.8 ms over two 240-frame samples (`DESIGN.md`). The terrain raised draw calls by about 60 % and triangles by 10 to 25 % (`SURVEY-REBUILD.md`). The owner played it on a real desktop and a real phone on 11 December 2026 and found the frame rate fine on both.
 - [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
 - [ ] Triangle and draw-call counts per view. The table in `DESIGN.md` is from December 2 and predates the 2 m terrain; the before-and-after figures are in `SURVEY-REBUILD.md`. Run `npm run bench` and update the table. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
 - [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
-- [ ] Hoop rolling is playable on the 2D map and in 3D (#54). It still needs a human difficulty check. Robes and the lake celebration are under [On the lake](#on-the-lake).
+- [x] Hoop rolling is playable on the 2D map and in 3D (#54). The owner checked the difficulty on 11 December 2026 and found it right. Robes and the lake celebration are under [On the lake](#on-the-lake).
 
 ### Exterior preview priorities
 
@@ -151,7 +151,7 @@ In order:
 ### Grounds
 
 - [x] Finer terrain. The 2 m grid from the ground returns of the 2021 LiDAR survey replaced the 15 m grid (#81), drawn as level-of-detail tiles (`dist/terrain.js`). `tools/audit-feature-heights.mjs` checked every hand-set height against it: 42 flagged, 17 fixed, 25 left with reasons in `survey/feature-height-allowances.json`. The roofs were not refit; how to handle the 1 to 2 m outline offset is still open ([SURVEY-REBUILD.md](SURVEY-REBUILD.md)).
-- [ ] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances.
+- [x] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances. About 1,200 plants at 25 doors, the Academic Quad, the Tower Court courtyard and Harris Courtyard, with ivy on Founders Hall’s east end (`dist/campus-beds.js`, `dist/campus-planting.js`). Each place follows a dated photograph or the 1998 Landscape Master Plan; OpenStreetMap maps none. Bulbs, annuals, chrysanthemums, perennials and the ivy follow the season. A test keeps every plant on the ground and off walks, paving, steps and doorways.
 - [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
 - [ ] The Hunnewell estate's topiary garden across Lake Waban.
 
@@ -169,7 +169,7 @@ In order:
 
 - [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with rain made of separate drops. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
-- [ ] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck.
+- [x] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck. The console opens from the Menu or from a button at the foot of Galen Stone Tower. Its 32 batons follow the real bells, G below middle C up to E with the two missing bass semitones, and each can be rung by mouse, touch or the key printed on it. Five public-domain tunes, Wellesley’s first: “America the Beautiful” and Queen’s Change, which ends every Guild concert. The hour is struck on the bourdon at the real Wellesley hour, from 8 AM to 9 PM; the real tower strikes no hours, so this is the simulator’s own addition (`DATA-SOURCES.md`, The carillon). Not yet: the alma mater, for want of a score, and the melodies have not been checked by ear.
 
 ## Phase 2: Interiors, high fidelity
 
@@ -196,7 +196,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 - [ ] Hoop rolling victory celebration. The current lake toss looks like a black tube. Show the winning explorer in their chosen outfit being tossed into Lake Waban, then have them surface and swim.
 
-- [ ] Crew shells rowing on Lake Waban.
+- [x] Crew shells rowing on Lake Waban. A blue eight and two coxed fours, with plain faceless rowers and coxes, go out from Butler's docks at dawn and on weekday afternoons in spring and fall, round their own loops and home again, oars and bodies in time and a light wake behind. None at night, in summer or winter, or on the ice; still on the water for reduced motion. The owner's choice: the team has rowed on the Charles since 1998, and the lake now has Class Crew barges, which are built and switched off ([DATA-SOURCES.md](DATA-SOURCES.md#rowing-on-lake-waban)).
 - [ ] Rowing as something the visitor does: a crew rowing mechanic.
 
 ### The explorer and getting around
@@ -204,8 +204,8 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 - [ ] Photo mode for taking pictures around campus.
 - [ ] Class colour. A visitor picks a way to show their class year's colour: purple, yellow, green or red.
 - [ ] More hair styles (also in the walker's next pass, above).
-- [ ] More speed options than there are now.
-- [ ] A navigation display: where a chosen place is and how to walk there.
+- [x] More speed options than there are now. Five paces: stroll, walk (as before), jog, run (as Shift before) and sprint, from the 1 to 5 keys, the Menu or the touch pace key. Remembered on this device; Shift still runs, and on the bicycle the pace sets the top speed (`dist/pace.js`).
+- [x] A navigation display: where a chosen place is and how to walk there. "Find a place…" in the Menu, or "Show the way" from a pin on the campus map, finds a walk along the mapped paths and steps to the building's door. Lantern marks lie on the next 60 m of it, the minimap and campus map draw all of it, and a card gives the next turn, the metres left and the minutes on foot. It finds a new way if the visitor wanders off. `?to=` in the address shares a route. No autopilot: the visitor walks (`dist/wayfinding.js`, `dist/navigation.js`).
 - [ ] Place labels while walking. A small building's name appears only when the explorer is almost touching it. Rework when a name shows, so it depends on what is in view and how near, not on one fixed distance. In the preview, the location card names the building whose walls are nearest, on foot or on the bicycle (`dist/place-name.js`).
 
 ### People and animals
@@ -292,6 +292,11 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] New audits, each with a test: drawn floors (`tools/audit-drawn-floors.mjs`), raised edges (`tools/audit-raised-edges.mjs`), place names (`tools/audit-place-names.mjs`) and path joins (`tools/check-path-joins.mjs`).
 - [ ] The moon's phase follows the date in every light setting; seasonal flowers; Menu and phone layout fixes.
 
+### In the preview (pull request 83)
+
+- [ ] Real recordings for the birds, frogs, insects, water, rain and distant traffic, cut, filtered and levelled by `tools/build-sounds.mjs`, with a sound credits page linked from the Menu (`dist/sound-recordings.js`, `dist/field-guide/sounds/`). The owner chose them on 11 December 2026. Not yet heard in the game by the owner.
+- [ ] A “WZLY radio” switch in the Menu plays the College's student station live from its public stream (`dist/wzly-radio.js`). The owner asked for a Menu switch only on 11 December 2026. Not yet heard by the owner.
+
 ## Known open faults
 
 Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
@@ -311,6 +316,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 ## Decisions
 
 - **Off-campus buildings:** town buildings become plain massing; College-owned ones are built properly.
+- **Sounds:** birds, frogs, insects, water, rain and traffic are real recordings under open licences; the carillon, the train’s horn and the raindrops stay synthesised (owner, 11 December 2026).
 - **Hunnewell:** both gardens are wanted. The topiary garden across the lake is the one meant by "the Hunnewell garden".
 
 ## Open questions

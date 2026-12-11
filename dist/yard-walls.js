@@ -46,7 +46,8 @@
 // 330) shows it: a stone retaining wall along the bank, its top falling with the grass, and steps
 // at the strip's east end down to the lawn's path. The strip's west end is the green-door flight's
 // stone cheek (dist/campus-stairs.js), which this module draws with the strip's wall.
-import {contains,jewettPoint} from './campus-passages.js';
+import {contains,jewettPoint,wangGroundStorey} from './campus-passages.js';
+import {jewettPassagePlanter,planterBounds,planterFacePoint,planterFrame} from './jewett-planter-site.js';
 import {foundersTerraceWall,foundersTerraceDoorStair,foundersDoorCheek,foundersDoorCheekAt,foundersDoorPitch} from './campus-stairs.js';
 import {geo} from './map-data.js';
 import {sampleGrid} from './swimming.js';
@@ -165,6 +166,57 @@ const onFoundersStrip=(x,z,margin=0)=>{
   const [s,o]=foundersSouthLocal(x,z);
   return o>=-margin&&o<=foundersStrip.wallOut+margin&&s>=foundersCheekS(o)-margin&&s<=foundersStrip.east+margin;
 };
+// A level that runs straight between the listed [x, level] points and holds its end values beyond
+// them, in JavaScript and as the terrain shader's GLSL (p.x is plan x there).
+const alongX=table=>x=>{
+  if(x<=table[0][0])return table[0][1];
+  for(let i=1;i<table.length;i++)if(x<=table[i][0]){const [x0,y0]=table[i-1],[x1,y1]=table[i];return y0+(y1-y0)*(x-x0)/(x1-x0);}
+  return table[table.length-1][1];
+};
+const alongXShader=table=>'('+table[0][1].toFixed(4)+table.slice(1).map(([x1,y1],i)=>{const [x0,y0]=table[i];
+  return `+${((y1-y0)/(x1-x0)).toFixed(5)}*clamp(p.x-(${x0.toFixed(2)}),0.,${(x1-x0).toFixed(2)})`;}).join('')+')';
+
+// Wang Campus Center's south-east patio. The September 2012 panorama from the lawn below the east
+// bridge (42.2943339,-71.308332, heading 290) and the July 2017 one from the bridge (42.2944444,
+// -71.3083444, heading 255) show a paved walk falling west along the south face under the cantilever,
+// held from the lawn by a concrete cheek that stands higher over it as it sinks, to a lower door in the
+// notch under the south-west prow, with a concrete parapet at the west end where the ground outside
+// drops away. The 2021 class-2 returns read the walk at about 39.3 m at x -250, 39.12 m at x -255 and
+// 38.9 m in the notch, the lawn beside it 39.35-39.7 m, and 37.4-38.2 m outside the parapet; the walk
+// starts from the lawn's 39.6 m at the building's south-east corner.
+const wangPatioLevels=[[-268,38.85],[-264,38.9],[-260,39.0],[-255,39.12],[-251,39.28],[-247,39.6]];
+export const wangPatioLevel=alongX(wangPatioLevels);
+// The open notch between the south face and the prow (footprint 43, edges 10 to 13), out to its
+// ground-storey walls, 1.27 m in from the roof outline.
+export const wangNotch=[[-267.95,-130.9],[-253.2,-130.9],[-256.1,-135.62],[-267.95,-135.62]];
+// The cheek stands where the returns step down from the lawn to the walk: 0.35 m out from the roof outline
+// of edge 9 at its east end, a metre out where the outline turns into the notch at x -255 (the lawn reads
+// 39.35 m at z -130, the walk 39.12 m at z -131.5), then along the notch's open side to the prow's
+// ground-storey wall. The building's south-east corner stands down to the ground at x -247.25, so the
+// walk's mouth, past the first pier, is the first 4.2 m of the line, open to the lawn; the cheek begins west
+// of it, a few centimetres over the lawn, and stands higher over the walk as it falls.
+export const wangCheek=[[-246.3,-129.65],[-250.5,-130.15],[-255.0,-130.35],[-258.0,-130.25],[-260.5,-130.0],[-263.46,-129.8]];
+
+// Pendleton West's two dry fieldstone walls along College Road, below Jewett and west of Pendleton West. The
+// March 2025 panorama from the road (Google places it about 65 m off; the camera stood near x -114, z -117.5,
+// looking south-south-east) shows a lower wall along the lawn by the road and an upper one under the bank, the walk running on a
+// grass terrace between them, the bank rising behind to the building. The 2021 class-2 returns hold the
+// two steps: each is a wall's line here, read where the ground jumps between neighbouring 0.5 m returns.
+// The lawn in front of the lower wall: a plane fitted to the survey's 37 grid points 1.9-6 m north of it
+// (within 0.044 m), the road's edge included.
+const pendletonLawnLevel=(x,z)=>38.3698-.0163*(x+120)+.028*(z+112);
+const pendletonLawnShader='(38.3698-.0163*(p.x+120.)+.028*(p.y+112.))';
+// The terrace between the walls, as the returns read it in 3 m bins along it.
+const pendletonWestTerraceLevels=[[-142,39.90],[-135,39.98],[-129,39.85],[-120,39.40],[-104,38.55],[-100,38.42]];
+export const pendletonWestTerraceLevel=alongX(pendletonWestTerraceLevels);
+// The bank just behind the upper wall, from the same returns, at each of its vertices. East of x -105.5 the
+// upper wall turns south-east, its step falling from 0.9 m at x -103 to half a metre at x -100, where it ends.
+const pendletonUpperLine=[[-100.2,-112.0],[-101.5,-111.6],[-103.5,-110.9],[-105.5,-110.25],[-107.5,-109.75],[-110.5,-109.4],[-112.5,-108.4],[-115.5,-107.75],[-118.5,-107.25],
+  [-122.5,-105.6],[-126.5,-104.75],[-130.5,-104.0],[-133.5,-103.5],[-136.5,-102.5],[-139.5,-100.6],[-142.5,-99.3]];
+const pendletonBank=[39.05,39.3,39.5,39.74,40.02,40.23,40.5,40.58,40.72,40.87,40.91,41.0,40.95,40.9,40.8,40.6];
+export const pendletonLowerLine=[[-104.5,-115.2],[-111.5,-113.3],[-118.5,-111.3],[-121.5,-110.3],[-129.5,-107.9],[-134.5,-106.5],[-138.2,-105.3],[-141.0,-103.4]];
+export const pendletonWalls={lower:pendletonLowerLine,upper:pendletonUpperLine};
+
 const sites=[
   {name:'davis',level:davisLevel,shader:shaderLevel.davis,yard:davisNorthYard,
     line:[[-124.5,-87.0],[-120.0,-86.0],[-117.0,-84.3],[-114.6,-83.0],jewett(-3.8,-80.9),jewett(-1.9,-80.9)],
@@ -207,10 +259,26 @@ const sites=[
   {name:'foundersSouth',level:foundersStripLevel,shader:foundersShader,yard:null,
     line:[foundersStrip.east,7,5,foundersStrip.west-.1].map(s=>foundersSouthAt(s,foundersStrip.wallOut)),
     tops:[foundersStrip.east,7,5,foundersStrip.west-.1].map(s=>foundersBankLevel(s)+.15),
-    kind:'stone',coping:true,thick:foundersStrip.thick,rail:0,extra:[]}
-].map(site=>site.tops?{...site,runs:[{from:0,rise:site.line.map((q,i)=>site.tops[i]-site.level(...q))}]}:site);
+    kind:'stone',coping:true,thick:foundersStrip.thick,rail:0,extra:[]},
+  // Wang's patio: the cheek's top just over the lawn at the east end, standing higher as the walk
+  // falls, to the parapet over the drop at the west end. The walk is paved under the cantilever and
+  // across the notch (drawn below, not as a bed).
+  {name:'wangSouth',level:(x,z)=>wangPatioLevel(x),shader:alongXShader(wangPatioLevels),yard:null,
+    line:wangCheek,wallFrom:1,tops:[39.5,39.55,39.7,39.95,39.95],kind:'concrete',thick:.3,rail:0,extra:[wangNotch],grade:true},
+  // Pendleton West: the lower wall holds the terrace over the lawn by the road, its top just over the
+  // terrace; the upper holds the bank over the terrace, its top just over the bank's grass. Each has a
+  // lawn strip behind it. Their bands are drawn in grass (yardWallLawns).
+  {name:'pendletonLower',level:pendletonLawnLevel,shader:pendletonLawnShader,yard:null,
+    line:pendletonLowerLine,tops:pendletonLowerLine.map(([x])=>pendletonWestTerraceLevel(x)+.05),
+    kind:'stone',thick:.45,rail:0,extra:[],lawn:2.4,lawnLevel:x=>pendletonWestTerraceLevel(x),coping:'#a59f91',grade:true,grass:true},
+  {name:'pendletonUpper',level:(x,z)=>pendletonWestTerraceLevel(x),shader:alongXShader(pendletonWestTerraceLevels),yard:null,
+    // In front of its two easternmost lengths the ground falls toward the road under the walk, 1.4 m out,
+    // so the ground taken as the terrace stops short of it there.
+    line:pendletonUpperLine,tops:pendletonBank.map(y=>y+.05),reach:[1.4,1.4],
+    kind:'stone',thick:.45,rail:0,extra:[],lawn:2.4,coping:'#a59f91',grade:true,grass:true}
+].map(site=>site.tops?{...site,runs:[{from:site.wallFrom??0,rise:site.line.slice(site.wallFrom??0).map((q,i)=>site.tops[i]-site.level(...q))}]}:site);
 // How far in front of a wall the survey's ramp can reach: a grid triangle with a
-// corner behind the wall spans at most 2.83 m.
+// corner behind the wall spans at most 2.83 m. A site may hold some lengths' bands nearer (site.reach).
 const reach=3,behind=.12;
 const unit=(x,z)=>{const l=Math.hypot(x,z);return [x/l,z/l];};
 for(const site of sites){
@@ -223,14 +291,26 @@ for(const site of sites){
     return [mx/k,mz/k];
   });
   site.bands=site.normals.map((_,i)=>{
-    const at=(j,d)=>[p[j][0]+site.miters[j][0]*d,p[j][1]+site.miters[j][1]*d];
-    return [at(i,-behind),at(i+1,-behind),at(i+1,reach),at(i,reach)];
+    const at=(j,d)=>[p[j][0]+site.miters[j][0]*d,p[j][1]+site.miters[j][1]*d],out=site.reach?.[i]??reach;
+    return [at(i,-behind),at(i+1,-behind),at(i+1,out),at(i,out)];
   }).concat(site.extra);
   const xs=site.bands.flat().map(q=>q[0]),zs=site.bands.flat().map(q=>q[1]);
   site.box=[Math.min(...xs)-.5,Math.min(...zs)-.5,Math.max(...xs)+.5,Math.max(...zs)+.5];
   for(const run of site.runs)run.to=run.from+run.rise.length-1;
 }
 const inBox=([w,n,e,s],x,z)=>x>=w&&x<=e&&z>=n&&z<=s;
+// How far a point stands in front of a wall's line (its low side, to the left of travel), measured to
+// the nearest segment it lies alongside; null beside neither end.
+function frontOf(line,x,z){
+  let best=null;
+  for(let i=0;i<line.length-1;i++){
+    const [ax,az]=line[i],[bx,bz]=line[i+1],dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz),t=((x-ax)*dx+(z-az)*dz)/l;
+    if(t< -.5||t>l+.5)continue;
+    const d=((x-ax)*-dz+(z-az)*dx)/l;
+    if(best===null||Math.abs(d)<Math.abs(best))best=d;
+  }
+  return best;
+}
 
 // Stone-Davis's walls hold lawn behind them, and the grid can only ramp across a wall's line: behind
 // each one the lawn dipped from the coping to the nearest grid row, leaving the wall's raw back
@@ -247,8 +327,10 @@ const lawnPoint=(site,i,t,w)=>{
 // The far edge meets the graded grid (gradeYardWalls keeps it once the terrain is built), so the strip
 // and the drawn ground beyond it are one surface; before that it meets the survey held under the cap.
 let lawnGround=(x,z)=>Math.min(sampleGrid(geo.dem,x,z),stoneDavisFrontCap(x,z));
+// A strip whose far edge meets a known level (Pendleton West's terrace, between two walls, where the grid
+// still ramps up to the upper wall) runs to that level rather than to the grid.
 function lawnHeight(site,i,t,w){
-  const top=wallTop(site,site.runs[0],i,t)-lawnDrop,far=lawnGround(...lawnPoint(site,i,t,site.lawn))+.01;
+  const end=lawnPoint(site,i,t,site.lawn),top=wallTop(site,site.runs[0],i,t)-lawnDrop,far=(site.lawnLevel?site.lawnLevel(...end):lawnGround(...end))+.01;
   return top+(far-top)*Math.min(1,Math.max(0,w/site.lawn));
 }
 // The segment, place along it and distance behind the wall's back of a point on a lawn strip. The
@@ -270,17 +352,49 @@ for(const site of sites)if(site.lawn){
   const xs=corners.map(q=>q[0]),zs=corners.map(q=>q[1]);
   site.lawnBox=[Math.min(...xs)-1,Math.min(...zs)-1,Math.max(...xs)+1,Math.max(...zs)+1];
 }
-// The walker stands on the strip, a few centimetres over the grid beneath it.
+// A plan quad laid in cells no longer than size, each corner at y(x,z); keep(x,z) may drop a cell by its middle.
+function gridQuad(batch,[a,b,c,d],size,y,color,keep=()=>true){
+  const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+  const n=Math.max(1,Math.ceil(Math.max(Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(c[0]-d[0],c[1]-d[1]))/size));
+  const m=Math.max(1,Math.ceil(Math.max(Math.hypot(d[0]-a[0],d[1]-a[1]),Math.hypot(c[0]-b[0],c[1]-b[1]))/size));
+  const at=(i,j)=>{const p=mix(mix(a,b,i/n),mix(d,c,i/n),j/m);return [p[0],y(...p),p[1]];};
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+    const mid=mix(mix(a,b,(i+.5)/n),mix(d,c,(i+.5)/n),(j+.5)/m);
+    if(keep(...mid))batch.quad(at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1),color);
+  }
+}
+// Where the ground beyond a band's open end stands over the level drawn in the band, the step between
+// them is closed from the band's level (plus lift) up to that ground, so no gap shows under its edge.
+function closeBandEnds(batch,site,ground,lift,color){
+  const last=site.line.length-2,mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],steps=8;
+  // A segment no wall stands on (Wang's mouth) is open to the ground behind its line, too.
+  const open=site.normals.map((_,i)=>i).filter(i=>!site.runs.some(run=>i>=run.from&&i<run.to)).map(i=>[site.bands[i][1],site.bands[i][0]]);
+  for(const [A,B] of [[site.bands[0][0],site.bands[0][3]],[site.bands[last][1],site.bands[last][2]],...open])for(let m=0;m<steps;m++){
+    const p0=mix(A,B,m/steps),p1=mix(A,B,(m+1)/steps),l0=site.level(...p0)+lift,l1=site.level(...p1)+lift;
+    const g0=Math.max(l0,ground(...p0)),g1=Math.max(l1,ground(...p1));
+    if(g0>l0+.01||g1>l1+.01)batch.quad([p0[0],l0,p0[1]],[p1[0],l1,p1[1]],[p1[0],g1+.02,p1[1]],[p0[0],g0+.02,p0[1]],color);
+  }
+}
+// The walker stands on the strip, a few centimetres over the grid beneath it. On Pendleton West's walls,
+// whose strips carry a walk alongside, the wall itself reads as the strip's near edge, so a walk's verge
+// laid over the coping stays with the terrace rather than dropping to the grid under the wall.
 export function yardWallLawnHeight(x,z){
   for(const site of sites){
     const p=onLawn(site,x,z);
     if(p&&p.w>=0)return lawnHeight(site,p.i,p.t,p.w);
+    if(p&&site.grass)return wallTop(site,site.runs[0],p.i,p.t)-lawnDrop;
   }
   return null;
 }
 // The strips take the lawn's own shading (dist/terrain.js), with a short skirt of grass across their
 // open ends, where the grid beside them may lie lower; their far edge lies on the grid.
 export function yardWallLawns(batch,color='#7d8a55'){
+  // Pendleton West's walls stand in grass on both sides: the ground in front of each, where the grid's
+  // ramp is not drawn, is laid at its level in the lawn's own shading.
+  for(const site of sites)if(site.grass){
+    for(const band of site.bands)gridQuad(batch,band,1.2,(x,z)=>site.level(x,z)+.015,color);
+    closeBandEnds(batch,site,lawnGround,.015,color);
+  }
   for(const site of sites)if(site.lawn){
     const across=4,n=site.line.length-1,last=Math.max(...Array.from({length:n},(_,i)=>i).filter(i=>!site.lawnSkip?.includes(i)));
     for(let i=0;i<n;i++){
@@ -291,9 +405,13 @@ export function yardWallLawns(batch,color='#7d8a55'){
         const t0=k/along,t1=(k+1)/along,w0=site.lawn*m/across,w1=site.lawn*(m+1)/across;
         batch.quad(v(t0,w0),v(t0,w1),v(t1,w1),v(t1,w0),color);
       }
-      const skirt=(p,q)=>batch.quad(p(0),q(0),q(-.35),p(-.35),color);
-      for(const [end,t] of [[0,0],[last,1]])if(i===end)for(let m=0;m<across;m++)
-        skirt(dy=>v(t,site.lawn*m/across,dy),dy=>v(t,site.lawn*(m+1)/across,dy));
+      // The skirt reaches 0.35 m down, or to the ground beside the strip where that lies lower.
+      const depth=(t,w)=>Math.max(.35,lawnHeight(site,i,t,w)-lawnGround(...lawnPoint(site,i,t,w))+.05);
+      const skirt=(p,q)=>batch.quad(p(0),q(0),q(-1),p(-1),color);
+      for(const [end,t] of [[0,0],[last,1]])if(i===end)for(let m=0;m<across;m++){
+        const w0=site.lawn*m/across,w1=site.lawn*(m+1)/across;
+        skirt(k=>v(t,w0,k*depth(t,w0)),k=>v(t,w1,k*depth(t,w1)));
+      }
     }
   }
 }
@@ -364,6 +482,16 @@ export function gradeYardWalls(grid){
   for(const site of sites)if(site.grade)forEachNode(grid,site.box,(x,z,i)=>{
     if(site.cuts.some(planes=>inQuad(planes,x,z)))heights[i]=Math.min(heights[i],site.level(x,z));
   });
+  // Pendleton West's terrace, from the back of the lower wall's band to the upper wall, is set to its
+  // level: the survey's 2 m points there carry both steps' ramps. East of the lower wall's end the walk
+  // runs off the terrace in front of the upper wall's last three lengths, where the ground falls a little
+  // toward the road; the band there is set to the terrace's level too, so the walk crosses it level.
+  const upperSite=sites.find(site=>site.name==='pendletonUpper');
+  forEachNode(grid,[-141,-116,-99.5,-99],(x,z,i)=>{
+    const lower=frontOf(pendletonLowerLine,x,z),upper=frontOf(pendletonUpperLine,x,z);
+    if(lower!==null&&upper!==null&&lower< -behind-.05&&upper>0)heights[i]=pendletonWestTerraceLevel(x);
+    else if(x> -104.6&&upperSite.cuts.slice(0,3).some(planes=>inQuad(planes,x,z)))heights[i]=pendletonWestTerraceLevel(x);
+  });
   // The grid under the walls' lawn strips, and under the walls themselves, is held below them. The
   // strips' far edge follows the grid, which lowering a node under a strip can move, so this is
   // repeated until it settles (three passes move it under a millimetre).
@@ -412,36 +540,30 @@ export function yardWallHeight(x,z){
   }
   return yardWallLawnHeight(x,z);
 }
-// Trees, grass and props keep off the flight and the dock.
-// The raised planter along Jewett's west wall in the passage south of the Davis yard: the
-// July 2017 panorama from the Davis plaza (42.2936017,-71.3070099, heading 15) shows a
-// plain concrete kerb wall about 0.45 m high, a metre out from the brick, holding a mulched
-// bed from the gallery link to the plaza. Wall corner, face corner, face corner, wall corner.
-// Its kerb stops a walker below its top; one who climbs it stands on the mulch.
-export const jewettPassagePlanter={poly:[[-115.89,-61.18],[-116.84,-61.5],[-122.48,-44.72],[-121.53,-44.4]],height:.45,thick:.15,mulch:.39};
-const planterFrame=(x,z)=>{
-  const [w0,f0,f1]=jewettPassagePlanter.poly,ax=f1[0]-f0[0],az=f1[1]-f0[1],len=Math.hypot(ax,az);
-  return [((x-f0[0])*ax+(z-f0[1])*az)/len,((x-f0[0])*(w0[0]-f0[0])+(z-f0[1])*(w0[1]-f0[1]))/Math.hypot(w0[0]-f0[0],w0[1]-f0[1]),len];
-};
+// The raised planter along Jewett's west wall in the passage south of the Davis yard
+// (dist/jewett-planter-site.js). Its kerb stops a walker below its top; one who climbs it
+// stands on the mulch.
 const inPlanter=(x,z,grow=0)=>{
-  if(x< -123.2||x> -115||z< -62.2||z> -43.7)return false;
+  const [x0,z0,x1,z1]=planterBounds;
+  if(x<x0||x>x1||z<z0||z>z1)return false;
   const [t,o,len]=planterFrame(x,z);
   // A few centimetres past the back line, so no sliver of open ground is left against the brick.
   return t>-grow&&t<len+grow&&o>-grow&&o<1.05+grow;
 };
 // One level along the planter, the survey's at the kerb's face (the passage is not graded).
-const planterGround=(x,z)=>{
-  const [t,,len]=planterFrame(x,z),[,f0,f1]=jewettPassagePlanter.poly,k=Math.min(1,Math.max(0,t/len));
-  return sampleGrid(geo.dem,f0[0]+(f1[0]-f0[0])*k,f0[1]+(f1[1]-f0[1])*k);
-};
+const planterGround=(x,z)=>sampleGrid(geo.dem,...planterFacePoint(x,z));
 // On the kerb or the open ends: within reach of the planter's outline but not well inside it.
 const onPlanterKerb=(x,z)=>{
   if(!inPlanter(x,z,.21))return false;
   const [t,o,len]=planterFrame(x,z);
   return o<.21||t<.21||t>len-.21;
 };
+const wangSite=sites.find(site=>site.name==='wangSouth');
+const onWangPatio=(x,z)=>inBox(wangSite.box,x,z)&&wangSite.cuts.some(planes=>inQuad(planes,x,z));
+// Trees, grass and props keep off the flight and the dock.
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
+  if(onWangPatio(x,z))return true;
   if(onFoundersStrip(x,z,.05))return true;
   if(inPlanter(x,z,.05))return true;
   // Alumnae's terrace and the bed under its wall, where the drawn ground is not the grid's.
@@ -737,6 +859,11 @@ export function addYardWalls(batch,ground){
       }
     }
   }
+  // Wang's patio walk: concrete under the cantilever and across the notch, running in under the ground
+  // storey's walls (cells well inside them are left out); 3 cm over the walked level, clear of the grid
+  // the cut leaves under it.
+  for(const band of wangSite.bands)gridQuad(batch,band,.75,x=>wangPatioLevel(x)+.03,'#a9a69c',(x,z)=>![[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([dx,dz])=>contains(wangGroundStorey,x+dx,z+dz)));
+  closeBandEnds(batch,wangSite,ground,.03,'#9b988e');
   // Jewett's loading dock and the flight up to it at its north end.
   const {west,east,north,south,risers,rise,run}=jewettDockStair,dock=jewettDock;
   const j=(u,v)=>jewett(u,v),yard=(u,v)=>davisLevel(...jewett(u,v))-.25;

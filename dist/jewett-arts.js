@@ -212,18 +212,14 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
   facade(bricks,recess.u,recess.n,westU(recess.n),recess.n,bottom,slab,red,true);
   quad(trim,[[-.84,slab-.004,recess.n],[recess.u,slab-.004,recess.n],[recess.u,slab-.004,recess.s],[-.84,slab-.004,recess.s]],shadow);
   {
-    // The passage planter's mulch runs back under the slab to the set-back wall,
-    // and a kerb returns along its north end (campus-passages.js keeps the walk).
-    const bed=jewettRecessBed,mulch='#4f3b2c',face='#aba79c',cap='#bcb8ad',from=bed.from-.05,back=recess.u;
-    const steps=8,level=v=>jewettRecessBedGround(v);
+    // The passage planter's mulch runs back under the slab to the set-back wall, from
+    // the loading dock to the recess's south end (campus-passages.js keeps the walk).
+    const bed=jewettRecessBed,mulch='#4f3b2c',from=bed.from-.05,back=recess.u;
+    const steps=12,level=v=>jewettRecessBedGround(v);
     for(let i=0;i<steps;i++){
       const v0=bed.n+(recess.s-bed.n)*i/steps,v1=bed.n+(recess.s-bed.n)*(i+1)/steps;
       quad(trim,[[from,level(v0)+bed.mulch,v0],[back,level(v0)+bed.mulch,v0],[back,level(v1)+bed.mulch,v1],[from,level(v1)+bed.mulch,v1]],mulch);
     }
-    const y=level(bed.n),n=bed.n,k=bed.n+bed.thick;
-    quad(trim,[[back,y-.2,n],[from,y-.2,n],[from,y+bed.height,n],[back,y+bed.height,n]],face);
-    quad(trim,[[from,y+bed.height,n],[from,y+bed.height,k],[back,y+bed.height,k],[back,y+bed.height,n]],cap);
-    quad(trim,[[from,y+bed.mulch,k],[back,y+bed.mulch,k],[back,y+bed.height,k],[from,y+bed.height,k]],face);
   }
   for(const v of jewettRecess.columns){
     const cu=jewettRecess.columnU,r=jewettRecess.radius,[x,,z]=point(cu,0,v),foot=raw(x,z)-.1;

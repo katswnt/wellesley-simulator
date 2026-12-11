@@ -249,8 +249,13 @@ test('the count is on the title card and the map card, and is not read out every
   assert.match(app,/createVisitorCount\(\{onCount:n=>\{\n  countLine\.beat\(n\);/,'the heartbeat feeds the same single line');
   assert.match(css,/\.visitors\{[^}]*font-variant-numeric:tabular-nums/);
   assert.match(css,/\.visitors:empty\{visibility:hidden\}/,'no empty badge when there is no count, and its line keeps its space');
-  assert.match(css,/#titleVisitors\{position:absolute;[^}]*bottom:calc\(100% \+ 8px\)/,'the title tab is out of the card\'s flow, so the buttons do not move when the count arrives');
-  assert.match(css,/@media\(max-height:640px\) and \(min-width:701px\)\{\.reel-card>#titleVisitors\.visitors\{grid-column:auto;left:calc\(100% \+ 10px\);top:-1px;bottom:auto\}\}/,'on a short screen the tab stands beside the card, still out of its flow');
+  // On the title card the count is a plain line of the card, below the buttons. An empty line keeps
+  // its height, so nothing in the card moves when the count arrives or goes.
+  assert.match(css,/\.visitors:empty::after\{content:"\\a0"\}/);
+  assert.doesNotMatch(css.match(/#titleVisitors\{[^}]*\}/)[0],/position:absolute/,'a line of the card, not a tab on its edge');
+  const card=html.match(/<section id="title"[\s\S]*?<\/section>/)[0];
+  assert.ok(card.indexOf('id="titleVisitors"')>card.indexOf('id="titleCustomize"'),'below the buttons, so it cannot push them');
+  assert.doesNotMatch(css,/\.visitors::before/,'no status dot');
   const policy=JSON.parse(await readFile(here+'/../vercel.json','utf8')).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;
   assert.match(policy,/connect-src 'self'/,'the heartbeat goes to this site only');
 });

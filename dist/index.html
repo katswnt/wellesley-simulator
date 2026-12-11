@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov wss://campus-visitors.katswint.workers.dev; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.weather.gov wss://campus-visitors.katswint.workers.dev; media-src 'self' https://*.radiomast.io; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f8f5e9"><title>Wellesley College Simulator · Explore the Campus in 3D</title>
 <meta name="description" content="Explore Wellesley College in 3D, on foot or by bicycle from Galen Stone Tower to Lake Waban. Building interiors are coming soon.">
 <link rel="canonical" href="https://wellesleysimulator.katswint.com/">
 <meta property="og:site_name" content="Wellesley Simulator">
@@ -14,7 +14,7 @@
 <div id="trouble" role="alert" hidden><p id="troubleText"></p><button id="troubleReload" type="button">Reload</button></div>
 <section id="title" class="reel" aria-labelledby="sim-name">
   <img id="titleStill" class="reel-still" src="./assets/title-campus.webp" fetchpriority="high" alt="" width="1680" height="945">
-  <p class="reel-caption"><span>On the walk</span><b id="titlePlace">Academic Quad, toward Galen Stone Tower</b></p>
+  <p class="reel-caption"><b id="titlePlace">Academic Quad, toward Galen Stone Tower</b></p>
   <div class="reel-card">
     <h1 id="sim-name" class="brand"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></h1>
     <p class="reel-lede">Wellesley College at walking pace, from the Academic Quad to the Lake Waban shore.</p>
@@ -37,7 +37,7 @@
 <header id="atlasHeader"><button id="atlasHome" class="brand" type="button" aria-label="Return to main menu"><img src="assets/crest.svg" alt=""><span>Wellesley <i>Simulator</i></span></button><nav aria-label="Campus navigation"><button id="exploreTab" class="tab active"><i data-i="compass"></i>Explore</button><a href="./field-guide/" id="guideTab" class="tab"><i data-i="book"></i>Field guide</a></nav><div class="utility"><button id="sound" class="round" type="button" aria-label="Campus sounds" aria-pressed="true" title="Turn campus sounds off"><i data-i="audio"></i></button><button id="help" class="round" aria-label="Show controls" title="Controls"><i data-i="keys"></i></button></div></header>
 <main id="atlas" aria-label="Campus map" hidden><div class="art-layer" id="artLayer"><canvas id="mapArt" role="img" aria-label="Drawn map of Wellesley College and Lake Waban"></canvas><div id="pins"></div></div>
 <div class="edge-frame"></div>
-<section class="intro"><div class="eyebrow"><span class="tiny-rule"></span> Campus explorer</div><h2>Wellesley<br><em>College</em></h2><p class="location"><i data-i="pin"></i> Wellesley, Massachusetts</p><div class="rule"></div><p class="intro-copy">Choose a landmark on the map to explore it on foot.</p><label for="destination">Starting location</label><div class="select-wrap"><i data-i="pin"></i><select id="destination"></select><i data-i="down"></i></div><button id="enter" class="primary"><i data-i="walk"></i>Enter campus</button><div class="atlas-sources"><a id="photoCompare" target="_blank" rel="noopener">Field guide</a><a id="earthCompare" target="_blank" rel="noopener noreferrer">Google Earth</a></div><p id="loadStatus" role="status" hidden></p></section>
+<section class="intro"><h2>Wellesley<br><em>College</em></h2><p class="location"><i data-i="pin"></i> Wellesley, Massachusetts</p><div class="rule"></div><p class="intro-copy">Choose a landmark on the map to explore it on foot.</p><label for="destination">Starting location</label><div class="select-wrap"><i data-i="pin"></i><select id="destination"></select><i data-i="down"></i></div><button id="enter" class="primary"><i data-i="walk"></i>Enter campus</button><div class="atlas-sources"><a id="photoCompare" target="_blank" rel="noopener">Field guide</a><a id="earthCompare" target="_blank" rel="noopener noreferrer">Google Earth</a></div><p id="loadStatus" role="status" hidden></p></section>
 <div class="rose" aria-hidden="true"><b>N</b><svg viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="40" cy="40" r="24"/><circle cx="40" cy="40" r="20"/><path d="m16 16 48 48m0-48L16 64"/></g><g stroke="currentColor" stroke-width="1.3"><path d="M40 2l6 32 32 6-32 6-6 32-6-32-32-6 32-6Z" fill="#f6efd7"/><path d="m40 2 0 38 6-6zm38 38H40l6 6zM40 78V40l-6 6zM2 40h38l-6-6z" fill="currentColor"/></g><circle cx="40" cy="40" r="3" fill="#f4ecd5" stroke="currentColor"/></svg></div>
 <div class="atlas-caption"><i data-i="map"></i> Drawn from the campus survey · 5 m contours</div><div class="zoom"><button id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-i="plus"></i></button><button id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-i="minus"></i></button><button id="resetMap" title="Reset map view" aria-label="Reset map view"><i data-i="target"></i></button></div>
 </main>
@@ -58,10 +58,13 @@
       <summary aria-label="Game menu" title="Game menu"><i data-i="menu"></i><span>Menu</span></summary>
       <div class="hud-options-list">
         <button id="hoopMenu" type="button">Hoop rolling</button>
-        <button id="carillonMenu" type="button">Ring the carillon</button>
+        <button id="carillonMenu" type="button" aria-haspopup="dialog">Play the carillon…</button>
         <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="soundStatus" aria-hidden="true">On</span></button>
         <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
         <label for="birdActivity">Bird activity<input id="birdActivity" type="range" min="0" max="100" step="5" value="30"></label>
+        <a id="soundCredits" href="./field-guide/sounds/" target="_blank" rel="noopener">Sound credits<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+        <button id="radioMenu" type="button" aria-pressed="false" aria-describedby="radioNote">WZLY radio <span id="radioStatus" aria-live="polite">Off</span></button>
+        <span id="radioNote" class="name-note radio-note">Wellesley’s student station, live from Billings Hall. About 60&nbsp;MB an hour.</span>
         <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
         <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
         <span id="nameRow" class="name-row" hidden>
@@ -71,9 +74,12 @@
         </span>
         <button id="namesMenu" type="button" aria-pressed="true" hidden>Show names <span id="namesStatus" aria-hidden="true">On</span></button>
         <button id="settings" type="button">Explorer settings</button>
+        <label for="pace">Pace<select id="pace" aria-describedby="paceKeys"></select></label>
+        <span id="paceKeys" class="visually-hidden">Number keys 1 to 5 choose a pace too.</span>
         <label for="light">Time of day<select id="light"><option value="local">Wellesley time</option><option value="day">Daylight</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
         <label for="season">Season<select id="season"><option value="today">Today</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option></select></label>
         <label for="weather">Weather<select id="weather"><option value="clear">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="after-snow">After snow</option><option value="live">As it is in Wellesley</option></select></label>
+        <button id="findPlace" type="button" aria-haspopup="dialog">Find a place…</button>
         <button id="fullMap" type="button">Campus map</button>
         <button id="browseBuildings" type="button">Buildings &amp; rooms</button>
         <button id="reportBug" type="button">Report a bug</button>
@@ -84,6 +90,7 @@
   </div>
   <button id="nearbyDoor" type="button" hidden></button>
   <button id="arcadeDoor" type="button" hidden></button>
+  <button id="towerConsole" type="button" aria-haspopup="dialog" hidden>Climb to the carillon console</button>
   <p id="interiorsSoon" role="status" hidden>Interiors coming soon</p>
   <p id="carillonNote" role="status" hidden>The carillon in Galen Stone Tower plays “America the Beautiful”, words by Katharine Lee Bates, class of 1880.</p>
   <p id="lakeWarning" role="status" hidden>Careful: Lake Waban is full of lead, snapping turtles and first-years’ pennies.</p>
@@ -111,6 +118,14 @@
     <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
   </form>
 </dialog>
+<dialog id="placeFinder" aria-labelledby="placeFinderHeading">
+  <form method="dialog" class="room-dialog-heading"><h2 id="placeFinderHeading">Find a place</h2><button id="closePlaceFinder" aria-label="Close place finder">×</button></form>
+  <p class="place-intro">Choose a building or landmark, and the way there is marked on the path ahead and on the maps.</p>
+  <label for="placeSearch">Building or landmark</label>
+  <input id="placeSearch" name="place" type="search" autocomplete="off" spellcheck="false" autocapitalize="off" enterkeyhint="go" placeholder="Clapp, chapel, Lulu…">
+  <p id="placeCount" role="status" aria-live="polite"></p>
+  <ul id="placeResults" aria-label="Places"></ul>
+</dialog>
 <dialog id="bugReport" aria-labelledby="bugHeading">
   <form id="bugForm" novalidate>
     <div class="room-dialog-heading"><h2 id="bugHeading">Report a bug</h2><button type="button" id="bugClose" aria-label="Close bug report">×</button></div>
@@ -121,7 +136,7 @@
       <p id="bugCount" class="bug-note"></p>
       <label for="bugShot">Screenshot (optional)</label>
       <input id="bugShot" type="file" accept="image/png,image/jpeg,image/webp,image/gif" aria-describedby="bugShotHelp bugShotStatus">
-      <p id="bugShotHelp" class="bug-note">PNG, JPEG, WebP or GIF. It is shrunk in your browser, stored privately, and seen only by the maintainer. Do not include anything personal.</p>
+      <p id="bugShotHelp" class="bug-note">PNG, JPEG, WebP or GIF. It is stored privately and seen only by the maintainer. Do not include anything personal.</p>
       <p id="bugShotStatus" class="bug-note" role="status"></p>
       <button type="button" id="bugShotRemove" hidden>Remove screenshot</button>
       <p id="bugError" role="alert"></p>
@@ -135,7 +150,7 @@
     </div>
   </form>
 </dialog>
-<footer id="atlasFooter"><span class="status"><i></i><span id="footerMode">Exploration mode</span></span><div class="coordinates">42.2932° N <b>·</b> 71.3055° W</div><a class="osm-credit" id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><button id="about"><i data-i="info"></i> About the map</button></footer>
+<footer id="atlasFooter"><a class="osm-credit" id="osmCredit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" hidden>© OpenStreetMap contributors</a><button id="about"><i data-i="info"></i> About the map</button></footer>
 <dialog id="panel" aria-labelledby="panelHeading"><button id="close" class="round" aria-label="Close dialog"><i data-i="x"></i></button><div id="dialogBody"></div></dialog>
 <noscript><p>Turn on JavaScript to play the simulator, or <a href="./field-guide/">read the campus field guide</a>.</p></noscript>
 <script type="module" src="./app.js"></script></body></html>

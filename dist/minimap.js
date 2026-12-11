@@ -62,7 +62,8 @@ function drawCampus(geo) {
   return map;
 }
 
-export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
+// onTrailEnd hears when a marked walk or directions end: 'arrived', or 'ended' by the visitor or a jump elsewhere.
+export function createMinimap(container,geo,{game,world,onWalkRequest,onRouteRequest,onTrailEnd,nameAt}={}) {
   const width=184,height=128,radius=142,[west,north]=geo.bounds,dpi=Math.min(window.devicePixelRatio||1,2);
   const outline=document.createElement('aside'),canvas=document.createElement('canvas'),button=document.createElement('button');
   outline.className='walking-minimap';outline.setAttribute('aria-label','Nearby campus map');
@@ -74,7 +75,7 @@ export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
   let trail=null,directions=null;
   let state=null,marker=null,northUp=true,lastX=NaN,lastZ=NaN,lastYaw=NaN;
   try{northUp=localStorage.getItem('wellesley.minimap.north')!=='false';}catch{}
-  const full=createCampusMap({container,geo,image,game,world,onWalkRequest,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
+  const full=createCampusMap({container,geo,image,game,world,onWalkRequest,onRouteRequest,nameAt,trail:()=>trail,clearTrail,getNorthUp:()=>northUp,setNorthUp,state:()=>game?.state||state,marker:()=>marker,
     setMarker(value){marker=value;lastX=NaN;update(game?.state||state);}
   });
   function setTrail(value){
@@ -82,11 +83,14 @@ export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
     world?.setWalkingTrail?.(value?.points??null);
   }
   function clearTrail(){
+    const had=Boolean(trail);
     setTrail(null);directions?.hide();update(game?.state??state);full.draw();
+    if(had)onTrailEnd?.('ended');
   }
   function startWalk(value){
     directions??=createWalkDirections(container,clearTrail);
-    directions.hide();setTrail(value);update(game?.state??state);full.draw();
+    if(trail&&trail!==value)onTrailEnd?.('replaced');
+    directions.hide();directions.describe(value);setTrail(value);update(game?.state??state);full.draw();
   }
   function update(next) {
     state=next;
@@ -94,8 +98,10 @@ export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
     const {x,z}=state,yaw=state.yaw||0;
     if(trail&&state.active){
       const step=trail.next(state);
+      // Directions found afresh from where the visitor strayed: draw the new way.
+      if(step.rerouted)setTrail(trail);
       directions.show(step);
-      if(step.arrived)setTrail(null);
+      if(step.arrived){setTrail(null);onTrailEnd?.('arrived');}
     }
     if(marker&&state.active&&!full.isOpen&&Math.hypot(marker.x-x,marker.z-z)<15){marker=null;lastX=NaN;}
     if(Math.abs(lastX-x)<.3&&Math.abs(lastZ-z)<.3&&Math.abs(lastYaw-yaw)<.009)return;
@@ -152,7 +158,7 @@ export function createMinimap(container,geo,{game,world,onWalkRequest}={}) {
     e.preventDefault();e.stopImmediatePropagation();
   }
   window.addEventListener('keydown',shortcuts,true);button.onclick=full.open;
-  return {open:full.open,close:full.close,update,setNorthUp,startWalk,clearTrail,get northUp(){return northUp;},get isOpen(){return full.isOpen;},
+  return {open:full.open,close:full.close,update,setNorthUp,startWalk,clearTrail,get trail(){return trail;},get northUp(){return northUp;},get isOpen(){return full.isOpen;},
     dispose(){window.removeEventListener('keydown',shortcuts,true);directions?.dispose();full.dispose();outline.remove();image.width=image.height=1;}
   };
 }

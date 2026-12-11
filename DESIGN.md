@@ -111,6 +111,7 @@ The campus should look like Wellesley, measured and not invented.
 - After dusk the residence halls light their windows: six rooms in ten at half past eight in the evening, one in twenty at three in the morning. One room in five switches on and off as you watch. Only the residence halls do this. It adds one draw call for each window texture the halls use and one for their flat glass, five in all at present, after dusk and none by day ([dist/window-lights.js](dist/window-lights.js)).
 - There is no post-processing pass.
 - The interface is cream paper panels with the Baskervville wordmark and blue shield, DM Sans labels and blue ink. The first screen is a walking reel: the camera moves at walking pace along six campus walks behind a paper card. In play there is a Menu button at top left, a map card with the place name and clock at bottom right, and actions along the bottom.
+- Directions are drawn on the ground, not floated in the air: a row of lantern-amber chevrons with a dark rim on the next 60 m of the walk, glowing a little brighter in a slow wave toward the destination (still for visitors who ask for less motion). The full route is a teal line on the minimap and campus map. The visitor always does the walking.
 - The explorer is a rounded figure with a simple face and a backpack, who rides an upright bicycle with a basket. The visitor chooses a feminine or masculine build, cold-weather clothes (coat, scarf, bobble hat) or warm (T-shirt and shorts), a hair style, and any colour for skin, hair and each piece of clothing.
 
 ## Signature mechanic
@@ -126,15 +127,17 @@ It is drawn in the 3D campus only. The 2D map shown without WebGL has no hoop ro
 
 ## Performance
 
-Counted by `npm run bench` on 2 December 2026 from the meshes inside the camera's view, High graphics. These counts predate the 2 m terrain, which raised draw calls and triangles in every view; the before-and-after figures are in [SURVEY-REBUILD.md](SURVEY-REBUILD.md), and this table needs a fresh run:
+Counted by `npm run bench` on 11 December 2026 from the meshes inside the camera's view, High graphics, on the 2 m terrain. The 2 December counts before the terrain rebuild, and the change it made, are in [SURVEY-REBUILD.md](SURVEY-REBUILD.md):
 
 | View | Draw calls | Triangles |
 | --- | --- | --- |
-| Galen Stone Tower (where a visitor starts) | 94 | 391,853 |
-| Tower Court | 77 | 237,067 |
-| Lake Waban | 64 | 158,084 |
-| Davis Museum | 76 | 239,894 |
-| Science Center | 81 | 249,874 |
+| Galen Stone Tower (where a visitor starts) | 164 | 512,901 |
+| Tower Court | 136 | 336,707 |
+| Lake Waban | 138 | 202,844 |
+| Davis Museum | 128 | 335,203 |
+| Science Center | 140 | 336,748 |
+
+The campus beds and ivy ([dist/campus-planting.js](dist/campus-planting.js)) are one mesh for each 160-metre square that has planting, 23 in all with 9,378 triangles, drawn only within the planting distance. They add at most two draw calls and 2,400 triangles to any view above (none at the Science Center, two and 2,368 at Galen Stone Tower).
 
 The whole site is 3.2 MB to download with Brotli (the build's own figure for the complete distribution, December 3 preview). Script bundles, images and fonts have content-hashed addresses and are cached for a year. At the Galen Stone Tower start on High, a 1024 × 720 CSS viewport at DPR 2 drew a 2048 × 1440 buffer on an Apple M1 Pro. Both 240-frame stationary samples measured 16.7 ms median and 16.8 ms at the 95th percentile between animation frames. The check used Chromium 141 with a Metal renderer on 2 December 2026. These results cover this desktop and view. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 253,171 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
 
@@ -150,4 +153,4 @@ The whole site is 3.2 MB to download with Brotli (the build's own figure for the
 
 ## Host
 
-A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no account. Two Functions are the only server-side pieces: bug reports, written to a private Blob store ([Bug reports](BUG-REPORTS.md)), and the live visitor count, kept in a small Redis database ([Live visitor count](DEPLOYMENT.md#live-visitor-count)). The only request to another origin is the optional weather observation from `api.weather.gov`. [Deployment and rollback](DEPLOYMENT.md)
+A static site on Vercel, built from the `main` branch into `build/` and served at the custom domain `wellesleysimulator.katswint.com`. There is no account. Two Functions are the only server-side pieces: bug reports, written to a private Blob store ([Bug reports](BUG-REPORTS.md)), and the live visitor count, kept in a small Redis database ([Live visitor count](DEPLOYMENT.md#live-visitor-count)). Every request to another origin is optional: the weather observation from `api.weather.gov`, the other visitors' room, and WZLY's live stream from `radiomast.io`, which is asked for only while a visitor has the Menu's radio switched on. [Deployment and rollback](DEPLOYMENT.md)

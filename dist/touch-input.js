@@ -1,4 +1,4 @@
-// Touch controls. A fixed movement pad and a Run toggle sit at bottom left, the
+// Touch controls. A fixed movement pad and a Run toggle (or, given pace, a pace key) sit at bottom left, the
 // action keys stack on the right edge, and the canvas itself takes the look drag
 // (one finger) and the zoom drag (two fingers moved up or down together).
 // keysHost, if given, is an element of the page's own that takes the action keys as
@@ -8,7 +8,8 @@ const isFinger=e=>e.pointerType==='touch'||e.pointerType==='pen';
 const keyboardClick=e=>e.detail===0&&!e.pointerType;
 const DEAD=.14,REACH=.62,ZOOM_PER_PX=.005;
 
-export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,actions=[],keysHost}) {
+// pace, if given, is {label(), next()}: the key beside the pad then names the pace and each tap goes one faster.
+export function createTouchInput({canvas,move,sprint,pace,look,zoom,active,signal,actions=[],keysHost}) {
   const host=canvas.parentElement??document.body;
   const own=new AbortController(),on={signal:own.signal};
   const coarse=globalThis.window?.matchMedia?.('(any-pointer:coarse)');
@@ -21,7 +22,9 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   const pad=make('div','touch-pad','Movement pad'),knob=make('i','touch-knob');
   const runKey=make('button','touch-run','Run');
   const stack=make('div','touch-actions');
-  runKey.type='button';runKey.textContent='Run';runKey.setAttribute('aria-pressed','false');
+  runKey.type='button';
+  if(pace)runKey.className='touch-run touch-pace';
+  else{runKey.textContent='Run';runKey.setAttribute('aria-pressed','false');}
   pad.append(knob);layer.append(pad,runKey);layer.hidden=stack.hidden=true;host.append(layer);
   if(keysHost)keysHost.prepend(stack);else layer.append(stack);
 
@@ -52,8 +55,9 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   function setRun(next) {
     running=next;runKey.setAttribute('aria-pressed',String(running));sprint?.(running);
   }
-  runKey.addEventListener('pointerdown',e=>{if(!enabled())return;e.preventDefault();setRun(!running);},on);
-  runKey.addEventListener('click',e=>{if(keyboardClick(e)&&enabled())setRun(!running);},on);
+  function nextPace(){pace.next();relabel();}
+  runKey.addEventListener('pointerdown',e=>{if(!enabled())return;e.preventDefault();pace?nextPace():setRun(!running);},on);
+  runKey.addEventListener('click',e=>{if(keyboardClick(e)&&enabled())pace?nextPace():setRun(!running);},on);
 
   // Action keys. A key reports the press, then either the release (with how long
   // it was held, in milliseconds) or a cancellation, so a caller can time a hold.
@@ -82,6 +86,10 @@ export function createTouchInput({canvas,move,sprint,look,zoom,active,signal,act
   });
   const live=keys.some(k=>typeof k.spec.label==='function'||k.spec.disabled);
   function relabel() {
+    if(pace){
+      const name=pace.label();
+      if(runKey.textContent!==name){runKey.textContent=name;runKey.setAttribute('aria-label','Pace: '+name+'. Tap for the next pace');}
+    }
     for(const key of keys) {
       const {spec,el}=key;
       const text=typeof spec.label==='function'?spec.label():spec.label??spec.id;

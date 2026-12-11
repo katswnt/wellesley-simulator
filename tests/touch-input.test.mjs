@@ -206,7 +206,7 @@ test('controls stay hidden for a mouse and appear at the first touch; leaving pl
   controls.dispose();
 });
 
-test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and Bicycle act',()=>{
+test('3D game: the pad walks, the pace key steps through the paces, a drag looks, and Jump and Bicycle act',()=>{
   let hoopOffer=null,hoopsTaken=0;
   const {host,canvas,point,tap,parts}=phone(),game=createGame(scene(canvas),{hoopKey:{label:()=>hoopOffer,press:()=>hoopsTaken++}});
   game.start({x:600,z:-70,yaw:0});
@@ -216,15 +216,19 @@ test('3D game: the pad walks, Run changes the pace, a drag looks, and Jump and B
   assert.equal(dive.disabled,true,'the Dive key is offered only to a swimmer');
   point(pad,'pointerdown',1,centre[0],centre[1]-reach);tick(game,60);
   const walked=game.state.z+70;assert.ok(walked>3&&walked<4,'a full push walks at 3.8 m/s');
-  tap(run,2);tick(game,60);assert.ok(game.state.speed>7);
+  assert.equal(run.textContent,'Walk');assert.equal(run.getAttribute('aria-label'),'Pace: Walk. Tap for the next pace');
+  assert.equal(run.getAttribute('aria-pressed')??null,null,'the pace key names a pace rather than switching one on');
+  tap(run,2);tick(game,60);assert.equal(run.textContent,'Jog');assert.ok(game.state.speed>5.3&&game.state.speed<5.6,'Jog goes at 5.5 m/s');
   // The hoop key takes its label from the hoop-rolling prompt and presses it.
   tap(hoop,20);assert.equal(hoopsTaken,0);hoopOffer='Take hoop';
   game.pause();assert.equal(layer.hidden,true);game.resume();assert.equal(layer.hidden,false);
   assert.equal(hoop.textContent,'Take hoop');assert.equal(hoop.disabled,false);
   tap(hoop,21);assert.equal(hoopsTaken,1);
   point(pad,'pointerdown',3,centre[0],centre[1]-reach);tick(game,60);
-  assert.ok(game.state.speed>7,'Run is still on after a pause');
-  tap(run,4);tick(game,60);assert.ok(game.state.speed>3.5&&game.state.speed<4);
+  assert.ok(game.state.speed>5.3&&game.state.speed<5.6,'the pace is kept through a pause');
+  tap(run,4);tap(run,7);tick(game,60);assert.equal(run.textContent,'Sprint');assert.ok(game.state.speed>9.3);
+  tap(run,8);tick(game,60);assert.equal(run.textContent,'Stroll');assert.ok(game.state.speed>1.4&&game.state.speed<1.6,'after Sprint comes Stroll');
+  game.setPace(1);tick(game,60);assert.equal(run.textContent,'Walk');assert.ok(game.state.speed>3.5&&game.state.speed<4);
   point(canvas,'pointerdown',5,250,300);point(canvas,'pointermove',5,290,300);point(canvas,'pointerup',5,290,300);
   assert.ok(Math.abs(game.state.yaw+.2)<1e-9);
   point(pad,'pointerup',3,centre[0],centre[1]-reach);tick(game,40);assert.ok(game.state.speed<.1);
@@ -393,3 +397,34 @@ for(const input of ['keyboard','touch']){
     race.dispose();game.dispose();
   });
 }
+
+test('number keys choose a pace in 3D and on the map; Shift still runs; the bicycle follows the pace',()=>{
+  const key=(type,code)=>window.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{code}));
+  const {host,canvas,point,parts}=phone({coarse:false}),game=createGame(scene(canvas),{});
+  game.start({x:600,z:-70,yaw:0});
+  const pace=()=>game.state.pace;
+  const walkFor=frames=>{key('keydown','KeyW');tick(game,frames);const speed=game.state.speed;key('keyup','KeyW');tick(game,30);return speed;};
+  assert.equal(pace(),'walk');assert.ok(Math.abs(walkFor(60)-3.8)<.1,'Walk is the pace the campus has always had');
+  key('keydown','Digit1');key('keyup','Digit1');assert.equal(pace(),'stroll');assert.ok(Math.abs(walkFor(60)-1.5)<.1);
+  key('keydown','ShiftLeft');assert.ok(Math.abs(walkFor(60)-7.2)<.1,'Shift runs from a stroll');key('keyup','ShiftLeft');
+  key('keydown','Digit5');key('keyup','Digit5');assert.equal(pace(),'sprint');assert.ok(Math.abs(walkFor(60)-9.5)<.1);
+  key('keydown','Digit3');key('keyup','Digit3');assert.equal(pace(),'jog');assert.ok(Math.abs(walkFor(60)-5.5)<.1);
+  key('keydown','Digit9');key('keyup','Digit9');assert.equal(pace(),'jog','only 1 to 5 are paces');
+  // A number key the visitor has given to an action does that action instead.
+  assert.ok(game.setBinding('wave','Digit2'));
+  key('keydown','Digit2');key('keyup','Digit2');assert.equal(pace(),'jog');assert.ok(game.waving);
+  game.resetMovementSettings();
+  // On the bicycle the pace sets the top speed.
+  game.toggleBike();
+  const ride=frames=>{key('keydown','KeyW');tick(game,frames);const speed=game.state.speed;key('keyup','KeyW');key('keydown','KeyS');tick(game,120);key('keyup','KeyS');return speed;};
+  key('keydown','Digit1');key('keyup','Digit1');const easy=ride(300);
+  key('keydown','Digit5');key('keyup','Digit5');const fast=ride(300);
+  assert.ok(Math.abs(easy-4.2)<.15&&Math.abs(fast-12)<.15,'a stroll rolls at 4.2 m/s and a sprint at 12: '+easy.toFixed(2)+', '+fast.toFixed(2));
+  game.toggleBike();game.setPace(1);game.dispose();
+  // The map's explorer takes the same keys.
+  const mapHost=phone({coarse:false}).host,{game:map}=createMapGame(mapHost,emptyMap);
+  map.start({x:0,z:0,yaw:0});
+  key('keydown','Digit4');key('keyup','Digit4');assert.equal(map.state.pace,'run');
+  key('keydown','KeyW');tick(map,60);assert.ok(Math.abs(map.state.speed-7.2)<.2);key('keyup','KeyW');
+  map.setPace(1);map.dispose();
+});

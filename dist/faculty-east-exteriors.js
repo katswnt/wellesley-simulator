@@ -60,28 +60,27 @@ export function shepardSurvey(survey){
 // first-floor windows and a wide ground window, the middle two hung dark
 // with a wide attic window, two small dormers between the outer and middle
 // gables, and three rows of windows under the eave. The College's class-6
-// (building) laser returns put all four gable crests at 55.3 to 55.5 m, the
-// gutter between them at about 51.2 m, and the crests 2.0, 10.6, 18.1 and
-// 27.0 m from the south-east end. The mesh, pinned by probing, spaces them
-// the same way, symmetric about the central chimney. The south-east gable is
-// kept clear of the corner, its peak 0.4 m north-west of the laser's. The
-// returns stop about 1.6 m short of the outline's north-west end, where only
-// the end bay's lower roof (50.4 m) stands, set back; there the wall drops to
-// that eave. Trees hide the ground under the middle gables; the old single
-// row of windows is kept there.
+// (building) laser returns put all four gable crests at 55.3 to 55.5 m and
+// the gutter between them at about 51.2 m. Like most of the survey, they sit
+// off the mapped outline (here 2.4 m east and 0.4 m south: SURVEY-REBUILD.md,
+// the outline offset), which shows on every side of the house at once. Slid
+// back onto the outline, the main roof spans this wall from end to end and
+// the crests stand 3.8, 12.4, 19.9 and 28.8 m from the south-east end,
+// symmetric about the middle as the mesh shows them. The white gables are as
+// wide as the mesh draws them, their outer feet about 0.9 m in from the ends.
+// Trees hide the ground under the middle gables; the old single row of windows
+// is kept there.
 // [centre along the edge from its south-east end, half width, dark, crest]
-export const shepardGardenGables=[[2.4,2.4,false,55.4],[10.4,2.3,true,55.3],[18.0,2.3,true,55.5],[27.0,2.6,false,55.4]];
-export const shepardGardenEave={main:51.2,end:50.4,endFrom:30.6};
+export const shepardGardenGables=[[3.8,2.9,false,55.4],[12.4,2.3,true,55.3],[19.9,2.3,true,55.5],[28.8,2.9,false,55.4]];
+export const shepardGardenEave=51.2;
 // A small flat-topped dormer clings to the outer foot of each white gable,
 // just above the eave and tight against the rake.
 export const shepardGardenEar={lo:.25,hi:1.10,w:.40};
 function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
-  const l=f.len,{main:eave,end,endFrom}=shepardGardenEave,light='#d6dad2';
-  for(const [a,b,top] of [[0,endFrom,eave],[endFrom,l,end]]){
-    f.rect(a,b,base,top,pale);
-    for(let y=sill+.12;y<top-.12;y+=.22)f.rect(a,b,y,y+.014,'#d3d6cc',.10);
-    f.rect(a-.08,b+.08,top-.08,top+.05,fascia,.14);
-  }
+  const l=f.len,eave=shepardGardenEave,light='#d6dad2';
+  f.rect(0,l,base,eave,pale);
+  for(let y=sill+.12;y<eave-.12;y+=.22)f.rect(0,l,y,y+.014,'#d3d6cc',.10);
+  f.rect(-.08,l+.08,eave-.08,eave+.05,fascia,.14);
   const white=shepardGardenGables.filter(g=>!g[2]);
   for(const [x,half,dark,crest] of shepardGardenGables){
     trim.tri(f.p(x-half,eave-.06,.12),f.p(x+half,eave-.06,.12),f.p(x,crest,.12),dark?'#4d4b45':pale);
@@ -114,7 +113,8 @@ function shepardGardenSide(f,trim,base,sill,{pale,fascia,slate}){
     f.board(x-w-.06,x+w+.06,back,face+.08,hi,slate);
   }
   // The small dormers sit midway between the outer and middle gables.
-  for(const x of [6.7,22.35]){
+  const [outerSE,middleSE,middleNW,outerNW]=shepardGardenGables.map(g=>g[0]);
+  for(const x of [(outerSE+middleSE)/2,(middleNW+outerNW)/2]){
     const lo=eave-.10,hi=eave+1.15,face=.22,back=-1.10,w=.62,peak=hi+.62;
     f.rect(x-w,x+w,lo,hi,pale,face);
     for(const s of [x-w,x+w])f.side(s,back,face,lo,hi,pale);
@@ -327,6 +327,12 @@ function hippedDormer(f,trim,s,half,near,far,lo,hi,lights,wall,frame){
 // three-storey bay on the north-east side near the north-west corner: its
 // front about 2.8 to 4.6 m along edge 5, a metre proud of the wall.
 export const ridgewayNorthBay={at:3.7,half:1.3,front:.8,out:.75,dormer:{at:2.5,lo:57.2}};
+// Edge 1, the notch wall between the south-west wing's street corner and the
+// gallery, read from two July 2022 panoramas on the drive (headings 170 and
+// 185). Stations run from the street corner. The ground storey has a pair of
+// sashes and a single; the storey above a wider window and a single over the
+// one below. The birch hides the top storey, which keeps the one centred window.
+export const ridgewayNotchWindows={48.1:[[1.6,.86],[3.65,.78,2]],51.3:[[1.4,.72],[3.12,1.2]]};
 
 function ridgeway(building,ground,trim,roofs) {
   const roof=building.roofSurvey,r=building.poly,eaves=surveyEaves(roof);
@@ -358,6 +364,11 @@ function ridgeway(building,ground,trim,roofs) {
       f.rect(0,l,streetFloor-.045,streetFloor+.07,'#b4a991',.124);
       f.rect(0,l,50.20,50.33,cream,.108);
       for(const y of [48.1,51.3,53.96]){
+        if(i===1&&ridgewayNotchWindows[y]){
+          for(const [x,w,sashes=1] of ridgewayNotchWindows[y])
+            for(let k=0;k<sashes;k++)window(f,x+(k-(sashes-1)/2)*(w+.08),y,w,1.46,cream,.13);
+          continue;
+        }
         const centers=l>9?[l*.24,l*.73]:[l/2];
         for(const x of centers){
           const top=f.top(x);

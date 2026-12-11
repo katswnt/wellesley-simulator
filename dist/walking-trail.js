@@ -1,7 +1,8 @@
 // All distances and projections use the outdoor world's local metre coordinates.
 const distance=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 
-export function createWalkingTrail(points,instructions){
+// title names the walk on its card; arrival is said at the end; ending labels the card's close button.
+export function createWalkingTrail(points,instructions,{title='Davis to Lulu',arrival='You’ve reached Lulu Chow Wang Campus Center.',ending='End marked walk',minutes=null}={}){
   if(points.length<2)throw Error('A marked walk needs two points');
   const lengths=[0];
   for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+distance(points[i-1],points[i]));
@@ -31,10 +32,10 @@ export function createWalkingTrail(points,instructions){
     const stage=stages.find(s=>s.end>near.along+1.3)??stages.at(-1);
     const [tx,tz]=off?[near.x,near.z]:at(Math.min(total,near.along+7));
     return {arrived,off,arrow:(state.yaw||0)-Math.atan2(tx-x,tz-z),
-      text:arrived?'You’ve reached Lulu Chow Wang Campus Center.':off?'Return to the marked path.':stage.text,
+      text:arrived?arrival:off?'Return to the marked path.':stage.text,
       distance:off?near.offset:Math.max(0,stage.end-near.along),remaining:remaining+near.offset};
   }
-  return {points,next,total};
+  return {points,next,total,title,ending,minutes};
 }
 
 // The pale casing stays visible over both night photography and the paper map.
@@ -56,24 +57,35 @@ export function drawWalkingTrail(ctx,points,project,width=3){
 
 export function createWalkDirections(container,onEnd){
   const panel=document.createElement('section');
-  panel.className='walk-directions';panel.hidden=true;panel.setAttribute('aria-label','Directions to Lulu');
+  panel.className='walk-directions';panel.hidden=true;
   const arrow=document.createElement('span'),body=document.createElement('div'),title=document.createElement('small');
-  const instruction=document.createElement('span'),meters=document.createElement('span'),end=document.createElement('button');
+  const name=document.createElement('span'),meters=document.createElement('span');
+  const instruction=document.createElement('span'),end=document.createElement('button');
   arrow.className='trail-heading';arrow.setAttribute('aria-hidden','true');
-  title.textContent='Davis to Lulu';meters.className='trail-meters';title.append(meters);
+  meters.className='trail-meters';title.append(name,meters);
   instruction.setAttribute('role','status');instruction.setAttribute('aria-live','polite');
   body.append(title,instruction);
-  end.type='button';end.textContent='×';end.setAttribute('aria-label','End marked walk');end.onclick=onEnd;
+  end.type='button';end.textContent='×';end.onclick=onEnd;
   panel.append(arrow,body,end);container.append(panel);
-  let timer;
+  let timer,minutes=null;
+  // The walk the card describes: its name, and what its close button is called.
+  function describe(trail){
+    name.textContent=trail?.title??'Davis to Lulu';minutes=trail?.minutes??null;
+    panel.setAttribute('aria-label','Directions: '+name.textContent);
+    end.setAttribute('aria-label',trail?.ending??'End marked walk');
+  }
+  describe(null);
   function hide(){clearTimeout(timer);panel.hidden=true;}
   function show(step){
     if(panel.hidden){clearTimeout(timer);panel.hidden=false;}
-    if(instruction.textContent!==step.text)instruction.textContent=step.text;
+    const text=step.arrived||step.off||step.distance<3?step.text:step.text+' · '+Math.round(step.distance)+' m';
+    if(instruction.textContent!==text)instruction.textContent=text;
     arrow.style.transform='rotate('+step.arrow+'rad)';arrow.hidden=end.hidden=step.arrived;
-    const label=step.arrived?'':' · '+Math.round(step.distance)+' m';
+    // The header keeps the whole walk in view: how far is left, and about how long it takes on foot.
+    const left=Math.round(step.remaining/10)*10;
+    const label=step.arrived?'':' · '+left+' m'+(minutes?' · '+minutes(step.remaining)+' min':'');
     if(meters.textContent!==label)meters.textContent=label;
     if(step.arrived){clearTimeout(timer);timer=setTimeout(hide,4200);}
   }
-  return {show,hide,dispose(){hide();panel.remove();}};
+  return {show,hide,describe,dispose(){hide();panel.remove();}};
 }

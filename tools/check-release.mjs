@@ -19,7 +19,7 @@ const directories = {
   '/field-guide/societies/':'society',
   '/field-guide/structures/':'campus'
 };
-const routes = ['/', '/field-guide/', ...Object.keys(directories)];
+const routes = ['/', '/field-guide/', '/field-guide/sounds/', ...Object.keys(directories)];
 const sitemapLinks = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.deepEqual(sitemapLinks.sort(), routes.map(path => host+path).sort());
 

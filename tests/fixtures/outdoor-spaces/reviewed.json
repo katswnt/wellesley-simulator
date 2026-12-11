@@ -179,6 +179,18 @@
    "note": "The east 3.5 m of Beebe's wing. The quad plan (dist/quad-plan.js; DATA-SOURCES.md) sets the hall from the LiDAR turret centres, east of both mapped outlines. The MassGIS spring 2025 aerial shows the east roof slope and its dormers over the strip."
   },
   {
+   "key": "physical-plant",
+   "footprint": 45,
+   "kind": "left-out",
+   "area": 120.8,
+   "at": [
+    -191.8,
+    -81.8
+   ],
+   "verdict": "documented",
+   "note": "The mapped outline's jog east of the tall block is lawn and trees in both the 2021 and the 2010 FEMA surveys, which see one flat roof at 41.7 m ending on a straight east wall. The model ends there; see EXTERIOR-NOTES.md, Physical Plant, the east end (December 11)."
+  },
+  {
    "key": "bates-hall+freeman-hall+mcafee-hall",
    "footprint": 72,
    "kind": "filled",

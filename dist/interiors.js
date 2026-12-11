@@ -12,7 +12,7 @@ const clamp=T.MathUtils.clamp;
 const style=`
 .room-world{position:absolute;inset:0;overflow:hidden;background:#aaa598;color:#faf6f3;font:300 14px/1.35 var(--sans,Arial,sans-serif)}
 .room-world .room-picker{position:absolute;left:max(15px,env(safe-area-inset-left));top:70px;display:grid;gap:4px;padding:9px 12px;max-width:min(290px,calc(100% - 36px));border:1px solid #fff4;border-radius:10px;background:#101820bb;backdrop-filter:blur(12px)}
-.room-world .room-picker label{color:#fbf8f1;font:300 11px var(--sans,Arial,sans-serif);letter-spacing:.15em;text-transform:uppercase}
+.room-world .room-picker label{color:#fbf8f1;font:500 13px var(--sans,Arial,sans-serif)}
 .room-world select{min-width:0;max-width:100%;font:400 14px var(--sans,Arial,sans-serif);color:white;background:#293238;border:1px solid #fff4;border-radius:6px;padding:5px}
 .room-world .room-note{font:300 12px/1.3 var(--sans,Arial,sans-serif);color:#e3e1da}
 .room-world .room-facts{max-height:32vh;overflow:auto;font:300 13px/1.4 var(--sans,Arial,sans-serif);color:#f4f0e8}

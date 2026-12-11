@@ -1,0 +1,106 @@
+// Where the campus beds, borders, bulb drifts and wall ivy are, in map metres.
+// No planting is mapped in OpenStreetMap here: a December 2026 Overpass check found no
+// flowerbed, shrubbery, hedge or garden feature on the campus. Each place below comes from
+// a dated photograph already recorded for the building (the flora note of its exterior
+// review in tools/*-exterior-review.mjs), the College's 1998 Landscape Master Plan, or a
+// College or local report. Positions follow the doors and outlines; the plants in each bed,
+// their species and spacing are illustrative.
+
+// The look of the planting at a door, from the building's photographed flora note.
+//   hedge       a clipped hedge along the front, either side of the door
+//   shrubs      rounded foundation shrubs with a low edge of groundcover and bulbs
+//   setback     the same shrubs, set back from a broad flight of steps
+//   flowering   flowering shrubs with a seasonal bed in front
+//   beds        low beds of perennials, grasses and bulbs
+//   groundcover a mat of groundcover with bulbs and hostas
+export const entranceStyles=Object.freeze({
+  'pomeroy-hall':'shrubs','shafer-hall':'shrubs','claflin-hall':'beds','stone-davis-hall':'hedge','casa-cervantes':'shrubs',
+  'french-house':'shrubs','dower-orchard':'shrubs',
+  'founders-hall':'groundcover','pendleton-east':'shrubs','pendleton-west':'beds',
+  'whitin-observatory':'beds','shakespeare-house':'shrubs','acorns-house':'flowering','billings-hall':'beds',
+  'college-club':'flowering','health-services':'beds','slater-international-center':'setback','stone-center':'shrubs',
+  'weaver-house':'hedge','presidents-house':'hedge','cheever-house':'shrubs','horton-house':'hedge',
+  'shepard-house':'hedge','hallowell-house':'beds','west-lodge':'shrubs'
+});
+
+// The plants of each kind of bed, as atlas tiles (campus-planting-atlas.js), and how many
+// plants a square metre holds. A layered spot carries a bulb, a summer annual and a
+// chrysanthemum together; only one of them is up at a time.
+export const bedMixes=Object.freeze({
+  foundation:{tiles:[8,8,8,10,11],density:.9},
+  hedge:{tiles:[8],density:2.6,clipped:true},
+  flowering:{tiles:[10,11,10,8],density:.9},
+  rhododendron:{tiles:[10,10,10,8],density:.75},
+  edging:{tiles:[9,9,9,5],density:4,layered:true},
+  bedding:{tiles:[14,5,9],density:3.2,layered:true},
+  perennial:{tiles:[4,5,6,14,15,9,4,6],density:2.4,layered:true},
+  groundcover:{tiles:[9,9,9,9,5],density:4.2,layered:true}
+});
+
+// The beds at one door: a back row against the wall and a front row beside the walk, mirrored
+// either side of the door. u runs along the wall, v out from it, both from the door. A door in a
+// porch or recess is not on the wall line: the planting finds the wall beside it (wallAt).
+const doorRows={
+  hedge:[['hedge',4.1,.7,2.4,.42]],
+  shrubs:[['foundation',3.3,.9,1.55,.58],['edging',3.0,1.95,1.15,.42]],
+  setback:[['foundation',6.2,1.0,1.6,.6]],
+  flowering:[['flowering',3.2,.95,1.45,.62],['bedding',3.0,2.05,1.15,.48]],
+  beds:[['perennial',3.4,1.05,1.65,.78]],
+  groundcover:[['groundcover',3.1,1.05,1.45,.82]]
+};
+export function doorBeds(id,door,arrival,style){
+  const dx=arrival[0]-door[0],dz=arrival[1]-door[1],length=Math.hypot(dx,dz)||1;
+  const n=[dx/length,dz/length],t=[-n[1],n[0]],angle=Math.atan2(t[1],t[0])*180/Math.PI;
+  return doorRows[style].flatMap(([mix,u,v,rx,rz])=>[-1,1].map(side=>{
+    const x=door[0]+t[0]*u*side+n[0]*v,z=door[1]+t[1]*u*side+n[1]*v;
+    return {place:id,mix,x,z,rx,rz,angle,v,out:n};
+  }));
+}
+
+// How far out from the door's line the wall stands beside it, at the middle of a bed: the
+// outermost point within 3 m either side of the line where the building is solid.
+export function wallAt(solid,{x,z,out:[nx,nz]},v){
+  for(let d=5;d>=-3;d-=.2)if(solid(x+nx*(d-v),z+nz*(d-v),.25))return d+.2;
+  return 0;
+}
+
+// A strip bed along a wall, from a to b on the outline, standing out from it on its outside.
+// The side is the direction the wall faces, as on a compass: 0 north (−z), 90 east (+x).
+function wallBand(place,mix,[ax,az],[bx,bz],faces,{out=.95,depth=.62,trim=.6}={}){
+  const a=faces*Math.PI/180,nx=Math.sin(a),nz=-Math.cos(a),length=Math.hypot(bx-ax,bz-az);
+  return {place,mix,x:(ax+bx)/2+nx*out,z:(az+bz)/2+nz*out,rx:length/2-trim,rz:depth,angle:Math.atan2(bz-az,bx-ax)*180/Math.PI};
+}
+
+// Beds that are not at a door. source names the record each comes from.
+export const placeBeds=[
+  // 1998 Landscape Master Plan, Working Paper 4, p. 12: a nearly continuous band of rhododendron
+  // and shrubs at the base of the academic buildings round the Academic Quad, except Jewett.
+  {source:'plan-1998-wp4-p12',...wallBand('Academic Quad','rhododendron',[-50.6,-76.3],[-11.7,-76.5],180)},
+  {source:'plan-1998-wp4-p12',...wallBand('Academic Quad','rhododendron',[-11.7,-76.5],[20.1,-58.8],209)},
+  {source:'plan-1998-wp4-p12',...wallBand('Academic Quad','rhododendron',[20.7,-13.8],[4.3,16.4],299)},
+  {source:'plan-1998-wp4-p12',...wallBand('Academic Quad','rhododendron',[19.5,-35.6],[12.6,-22.9],299)},
+  // Tower Court, October 2017 College photograph: clipped foundation shrubs at the foot of the
+  // wings round the courtyard lawn, the middle of the lawn open.
+  {source:'tower-court-2017',...wallBand('Tower Court courtyard','foundation',[-276.6,56.1],[-277.4,85.7],92,{out:1})},
+  {source:'tower-court-2017',...wallBand('Tower Court courtyard','foundation',[-247.7,87.4],[-246.8,57.6],272,{out:1})},
+  // Harris Courtyard, made a garden in spring 2000: a perennial border on the lawn side of the
+  // planted east and south edges the aerial shows (harris-courtyard.js). Species are illustrative.
+  {source:'harris-courtyard-2000',place:'Harris Courtyard',mix:'perennial',x:54.5,z:18.7,rx:11.2,rz:.62,angle:115.8},
+  {source:'harris-courtyard-2000',place:'Harris Courtyard',mix:'perennial',x:49.7,z:-1.8,rx:4.2,rz:.6,angle:28.8}
+];
+
+// Climbing ivy. Founders Hall's east end, beside College Road: the 2012 panorama from the
+// north-east shows a dark masonry base pierced by slit windows under heavy ivy
+// (EXTERIOR-NOTES.md, Founders Hall). Height is how far up the wall the growth reaches; from
+// keeps it off the first metres of the wall, where an arched porch stands at the corner.
+export const ivyWalls=[
+  {source:'founders-east-2012',place:'Founders Hall east end',a:[40.8,50.6],b:[45.1,42.7],faces:119,height:3.1,from:2.2}
+];
+
+// The places a bed's source names, for DATA-SOURCES.md and the tests.
+export const bedSources=Object.freeze({
+  'plan-1998-wp4-p12':'https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=12',
+  'tower-court-2017':'tools/residence-exterior-review.mjs',
+  'harris-courtyard-2000':'https://www.wellesley.edu/news/the-caretakers-of-the-canopy',
+  'founders-east-2012':'EXTERIOR-NOTES.md'
+});

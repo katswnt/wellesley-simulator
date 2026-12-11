@@ -8,8 +8,8 @@ import {addGolfPorch} from './golf-porch.js';
 // Original exterior studies. Source photographs and remaining uncertainties
 // appear alongside each building in tools/campus-exterior-review-a.mjs.
 // Measured eaves are used wherever a reference does not resolve the roof.
-import {addPlantYard,plantServiceWall} from './physical-plant-exterior.js';
-import {physicalPlantFootprint} from './physical-plant-site.js';
+import {addPlantYard,plantServiceWall,plantBlockEndWall} from './physical-plant-exterior.js';
+import {physicalPlantFootprint,plantBlockEnd} from './physical-plant-site.js';
 import {addFrenchCarriageHouse} from './french-carriage-exterior.js';
 import {addAlumnaeClimbers} from './facade-climbers.js';
 import {addAlumnaeNorthPortico,alumnaeNorth,alumnaeNorthFloor} from './alumnae-north-portico.js';
@@ -17,7 +17,7 @@ import {addSurveyRoof,surveyEaves} from './survey-roof.js';
 import {billingsRoof,fiskeRoofSurvey,schneiderRoof,schneiderRoofSurvey} from './reference-roofs.js';
 import {addSchneiderEntry} from './schneider-entry-exterior.js';
 import {garageEntry,garageEntryPoint,garageFloorHeight} from './davis-garage-entry.js';
-import {garageStair,garageStairPoint} from './davis-garage-stair.js';
+import {garageStair,garageStairPoint,garageStairFaces} from './davis-garage-stair.js';
 import {continuingEducationFront} from './continuing-education-exterior.js';
 import {addAcornsLakeside} from './acorns-lakeside.js';
 import {hayFaceStations} from './hay-amphitheater-site.js';
@@ -305,8 +305,10 @@ function schneiderSouthBlock(f,bricks,trim,roofs,ground,slate){
 // on the low range, each over one tall arched window, a pair of windows and a single between them, and at the south
 // block a broad gable with four small upper lights over a white flat porch. The 2021 survey places the gables' crests
 // near 4.7, 11.3 and 18.0 m and the broad gable's at 28.5 m, about 49 m high, with the porch roof near 41 m.
+// The same view shows two small square roof lights in the slope just above the eave, one between each pair of
+// gables, over the pair and the single window: about 0.85 m across, framed dark, near 14.1 and 7.8 m.
 export const schneiderEast={gables:[4.7,11.3,18.0],half:1.8,rise:3.6,pair:14.65,single:8.0,kept:[2.07,22.7,26.9,31.0],
-  south:{center:28.5,half:3.5},porch:{from:21.0,to:32.0,depth:1.6,height:41.1}};
+  south:{center:28.5,half:3.5},porch:{from:21.0,to:32.0,depth:1.6,height:41.1},roofLights:{at:[14.1,7.8],size:.85,up:.6}};
 function schneiderEastWall(f,bricks,trim,roofs,ground){
   const {eave,ridge,halfWidth,block}=schneiderRoof,slate='#73777a',E=schneiderEast;
   for(const c of E.gables){
@@ -322,6 +324,14 @@ function schneiderEastWall(f,bricks,trim,roofs,ground){
   for(const x of [E.pair-.62,E.pair+.62,E.single,...E.kept]){
     const q=f.p(x,0),y=ground(q[0],q[2])+.75,h=1.67,sill=seatedSill(ground,y,y+h,f.p(x-.48,y),f.p(x+.48,y));
     if(sill!==null)sash(f,x,sill,.95,y+h-sill,'#b28a74',.09,2,2);
+  }
+  // Each roof light lies in the slope, a frame with its glass a little proud of the slates.
+  const pitch=(ridge-eave)/halfWidth,run=1/Math.hypot(1,pitch),{size,up}=E.roofLights;
+  const slope=(u,along,lift)=>f.p(u,eave+(along*run)*pitch+lift,-along*run);
+  for(const c of E.roofLights.at){
+    const box=(half,a0,a1,lift,tone)=>roofs.quad(slope(c-half,a0,lift),slope(c+half,a0,lift),slope(c+half,a1,lift),slope(c-half,a1,lift),tone);
+    box(size/2,up,up+size,.07,'#3f4544');
+    box(size/2-.09,up+.09,up+size-.09,.1,'#8a9ea2');
   }
   const {from,to,depth,height}=E.porch;
   trim.quad(f.p(from,height,0),f.p(to,height,0),f.p(to,height,depth),f.p(from,height,depth),'#eceae2');
@@ -586,24 +596,52 @@ function garage(f,trim,ground,top,entry=false,screen=null){
   for(let j=0;j<slats;j++)rect(0,f.len,top-.35*(j+1),top-.35*j-.08,
     entry?(j%2?'#63483f':'#705149'):screen?screen.slats[j%2]:(j%2?'#786a5c':'#706458'),.30);
 }
-// The glazed stair tower on the garage's west wall (davis-garage-stair.js): dark glass between slim
-// frames, a band at each deck, under a flat concrete roof. The mesh is too coarse to count its panes.
+// The stair tower on the garage's west wall (davis-garage-stair.js): weathering steel round recessed glass,
+// in panes about 0.9 m high, under a flat roof; a shallow glazed bay beside it holds the door.
 function garageStairTower(trim,ground){
-  const {from,to,depth,roof}=garageStair;
-  const at=(t,d,y)=>{const [x,z]=garageStairPoint(t,d);return [x,y,z];},floor=(t,d)=>ground(...garageStairPoint(t,d))-.15;
-  const sides=[[from,0,from,depth],[from,depth,to,depth],[to,depth,to,0]];
-  const decks=Math.max(1,Math.round((roof-.5-floor((from+to)/2,depth))/3.05));
-  for(const [t0,d0,t1,d1] of sides){
-    const len=Math.hypot(t1-t0,d1-d0),pt=(u,y,o=0)=>at(t0+(t1-t0)*u/len-(d1-d0)*o/len,d0+(d1-d0)*u/len+(t1-t0)*o/len,y);
-    const lo0=floor(t0,d0),lo1=floor(t1,d1),top=roof-.45;
-    trim.quad(pt(0,lo0),pt(len,lo1),pt(len,top),pt(0,top),'#36403f');
-    // Mullions about every 1.3 m, and a frame band at each deck the stair serves.
-    const n=Math.max(1,Math.round(len/1.3));
-    for(let k=0;k<=n;k++){const u=Math.min(len-.04,Math.max(.04,k*len/n));trim.quad(pt(u-.04,Math.min(lo0,lo1),.03),pt(u+.04,Math.min(lo0,lo1),.03),pt(u+.04,top,.03),pt(u-.04,top,.03),'#8c8f8a');}
-    for(let j=1;j<=decks;j++){const y=top-(top-Math.max(lo0,lo1))*j/(decks+1);trim.quad(pt(0,y-.08,.03),pt(len,y-.08,.03),pt(len,y+.08,.03),pt(0,y+.08,.03),'#8c8f8a');}
-    trim.quad(pt(0,top,.12),pt(len,top,.12),pt(len,roof,.12),pt(0,roof,.12),'#a8a49a');
+  const {from,to,depth,roof,bay,frame,bayFrame,pane,door}=garageStair;
+  const rust='#4f3327',reveal='#36231b',glassTone='#2f3a3c',bar='#242624';
+  const glazed=(f,l,r,lo,hi,d,mullions)=>{
+    f.rect(l,r,lo,hi,glassTone,d);
+    for(let y=hi-pane;y>lo+.25;y-=pane)f.rect(l,r,y-.035,y+.035,bar,d+.015);
+    const n=mullions?Math.max(1,Math.round((r-l)/1.3)):1;
+    for(let k=1;k<n;k++){const x=l+k*(r-l)/n;f.rect(x-.03,x+.03,lo,hi,bar,d+.015);}
+  };
+  for(const {kind,run:[t0,d0,t1,d1]} of garageStairFaces){
+    const A=garageStairPoint(t0,d0),B=garageStairPoint(t1,d1);
+    const C=kind.startsWith('bay')?garageStairPoint((bay.from+from)/2,bay.depth/2-.1):garageStairPoint((from+to)/2,depth/2);
+    // Draw each face outward, away from the part of the tower it closes.
+    let f=facade(A,B,1,trim);
+    const out=f.p(f.len/2,0,1);
+    if(Math.hypot(out[0]-C[0],out[2]-C[1])<Math.hypot((A[0]+B[0])/2-C[0],(A[1]+B[1])/2-C[1]))f=facade(A,B,-1,trim);
+    const len=f.len,lo=Math.min(ground(...A),ground(...B))-.15;
+    if(kind==='west'){
+      // A deep steel frame round one tall opening, its glass set back 0.4 m.
+      const {side,head}=frame,sill=lo+.3,top=roof-head,rec=.4;
+      f.rect(0,side,lo,roof,rust,0);f.rect(len-side,len,lo,roof,rust,0);
+      f.rect(side,len-side,top,roof,rust,0);f.rect(side,len-side,lo,sill,rust,0);
+      for(const x of [side,len-side])trim.quad(f.p(x,sill,0),f.p(x,sill,-rec),f.p(x,top,-rec),f.p(x,top,0),reveal);
+      for(const y of [sill,top])trim.quad(f.p(side,y,0),f.p(len-side,y,0),f.p(len-side,y,-rec),f.p(side,y,-rec),reveal);
+      glazed(f,side,len-side,sill,top,-rec,false);
+    }else if(kind==='south'||kind==='north'){
+      // Glass along the side, with the frame's steel return at the west corner and a slim post at the back.
+      const corner=kind==='south'?[len-frame.corner,len]:[0,frame.corner],back=kind==='south'?[0,.15]:[len-.15,len];
+      const [l,r]=kind==='south'?[back[1],corner[0]]:[corner[1],back[0]];
+      for(const [x0,x1] of [corner,back])f.rect(x0,x1,lo,roof,rust,0);
+      f.rect(l,r,roof-frame.head,roof,rust,0);f.rect(l,r,lo,lo+.3,rust,0);
+      glazed(f,l,r,lo+.3,roof-frame.head,0,true);
+    }else if(kind==='bay'){
+      // A slimmer frame, glass in the same panes, and the door at its foot.
+      const {side,head}=bayFrame,mid=len/2;
+      f.rect(0,side,lo,roof,rust,0);f.rect(len-side,len,lo,roof,rust,0);f.rect(side,len-side,roof-head,roof,rust,0);
+      glazed(f,side,len-side,lo+.15,roof-head,0,false);
+      f.rect(mid-door.width/2-.07,mid+door.width/2+.07,lo,lo+.15+door.height+.07,'#77736b',.03);
+      f.rect(mid-door.width/2,mid+door.width/2,lo+.15,lo+.15+door.height,'#1d2324',.045);
+      f.rect(mid+door.width/2-.16,mid+door.width/2-.12,lo+1.05,lo+1.35,'#a7a59d',.06);
+    }else f.rect(0,len,lo,roof,rust,0);
   }
-  trim.quad(at(from-.12,-.05,roof),at(from-.12,depth+.12,roof),at(to+.12,depth+.12,roof),at(to+.12,-.05,roof),'#9c988e');
+  const top=(t0,t1,d)=>{const p=[[t0,-.1],[t1,-.1],[t1,d],[t0,d]].map(([t,dd])=>{const [x,z]=garageStairPoint(t,dd);return [x,roof,z];});trim.quad(...p,'#8f8b82');};
+  top(from,to,depth);top(bay.from,from,bay.depth);
 }
 // July 2017 panorama from the south lot: the Campus Police front carries the same smoked reddish
 // glass bands as the garage entry beside it, with the sign over a dark door recess near its west
@@ -1096,7 +1134,11 @@ export function createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},scene
       addChildrensCenterPorch(trim,ground);
       addChildrensEastDeck(trim,ground);
     }
-    if(kind==='plant')addPlantYard(bricks,trim,ground);
+    if(kind==='plant'){
+      addPlantYard(bricks,trim,ground);
+      const end=plantBlockEnd(building);
+      plantBlockEndWall(facade(end.from,end.to,-1,trim),end,sash);
+    }
     if(kind==='garage'){garagePocket(trim,ground);garageStairTower(trim,ground);}
     if(kind==='alumnae')alumnae(faces[3],trim,ground,bricks,roofs,color);
     if(kind==='music'){

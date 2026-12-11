@@ -1,4 +1,4 @@
-import {plantYardParts,plantPartTop,plantEquipmentPad} from './physical-plant-site.js';
+import {plantYardParts,plantPartTop,plantEquipmentPad,plantFaces,plantBlockWindows} from './physical-plant-site.js';
 
 export function addPlantYard(bricks,trim,ground){
   trim.quad(...plantEquipmentPad.map(([x,z])=>[x,ground(x,z)+.18,z]),'#a49e8e');
@@ -32,9 +32,10 @@ function glazing(f,l,r,bottom,top,n){
   f.rect(l,r,bottom+(top-bottom)*.62,bottom+(top-bottom)*.62+.075,'#504f47',.145);
 }
 export function plantServiceWall(f,i,ground,eaves,trim){
-  if(i!==1&&i!==3&&i!==12)return false;
+  const {service,south,yard}=plantFaces;
+  if(i!==service&&i!==south&&i!==yard)return false;
   const x=f.len/2,q=f.p(x,0),base=ground(q[0],q[2]),roof=eaves(q[0],q[2],base+6);
-  if(i===12){
+  if(i===yard){
     for(const u of [.18,.5,.82]){
       const s=f.len*u;
       f.rect(s-.30,s+.30,roof-.72,roof-.48,'#504a43',.105);
@@ -42,7 +43,7 @@ export function plantServiceWall(f,i,ground,eaves,trim){
     }
     return true;
   }
-  if(i===3){
+  if(i===south){
     // July 2017 Street View from the road to the south (and the west approach) shows this
     // wall as brick with one full-height glazed bay from about 5.7 m to 26.4 m, a louvred
     // band at its head, and blank brick on either side: no punched windows.
@@ -65,4 +66,12 @@ export function plantServiceWall(f,i,ground,eaves,trim){
   hood(f,trim,s,3.04,floor+2.58,floor+3.19,.71);
   glazing(f,s-1.33,s+1.33,floor+3.85,Math.min(roof-.25,floor+5.12),3);
   return true;
+}
+
+// The tall block's end wall where it rises over the east end's low roof: a pale coping and one row of
+// four mullioned windows (Google Earth, 2014 mesh, from the east-south-east). `sash` draws a window.
+export function plantBlockEndWall(f,end,sash){
+  const {count,width,height,head}=plantBlockWindows;
+  f.rect(0,f.len,end.top-.32,end.top+.04,'#c9c1ad',.1);
+  for(let k=0;k<count;k++)sash(f,(k+.5)*f.len/count,end.top-head-height,width,height,'#766a5e',.09,2,2);
 }

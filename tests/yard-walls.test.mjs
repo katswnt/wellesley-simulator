@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop,foundersSouthAt,foundersStrip,foundersBankLevel,foundersSteps,foundersCheekS} from '../dist/yard-walls.js';
+import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop,foundersSouthAt,foundersStrip,foundersBankLevel,foundersSteps,foundersCheekS,yardWallPaving,wangPatioLevel,wangCheek,pendletonWalls,pendletonWestTerraceLevel} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -23,7 +23,8 @@ test('the walls are drawn with the terrain, in one mesh',()=>{
   const walls=scene.children.filter(o=>o.name==='Yard retaining walls');
   assert.equal(walls.length,1);
   const triangles=walls.reduce((n,o)=>n+o.geometry.attributes.position.count/3,0);
-  assert.ok(triangles>300&&triangles<5000,triangles+' wall triangles');
+  // Pendleton West's two laid fieldstone walls and Wang's patio paving brought it past 6,600.
+  assert.ok(triangles>300&&triangles<8000,triangles+' wall triangles');
   assert.match(yardWallTerrainCut,/discard/);
 });
 
@@ -187,6 +188,69 @@ test("Founders' south face stands in its sunken strip, held by a stone wall unde
   for(const o of [2.6,3.5,4.9])assert.ok(Math.abs(hAt(...P(foundersCheekS(o)+.05,o))-foundersBankLevel(foundersCheekS(o)))<.05,`bank at the cheek, o ${o}`);
 });
 
+// A point t of the way along segment i of a wall's line, d out in front of its face (negative: behind it).
+const off=(line,i,t,d)=>{const [ax,az]=line[i],[bx,bz]=line[i+1],l=Math.hypot(bx-ax,bz-az),nx=-(bz-az)/l,nz=(bx-ax)/l;
+  return [ax+(bx-ax)*t+nx*d,az+(bz-az)*t+nz*d];};
+
+test('Wang’s south-east patio walk falls west under the cantilever to the notch, behind its concrete cheek',()=>{
+  // 2021 class-2 returns: about 39.3 m at x -250, 39.12 m at x -255 (z -131.5 to -132), 38.9 m in the notch.
+  for(const [x,z,y] of [[-250,-131.0,39.33],[-255,-131.6,39.12],[-258,-133,39.05],[-264,-133.5,38.9],[-266,-134.5,38.87]]){
+    const h=hAt(x,z);
+    assert.ok(Math.abs(h-y)<.06,`walk ${h.toFixed(2)} at ${x}, ${z}`);
+    assert.ok(Math.abs(h-wangPatioLevel(x))<1e-9&&yardWallGroundCut(x,z)&&yardWallPaving(x,z),`paved at ${x}, ${z}`);
+    // Away from the cheek, where no grid triangle reaches the lawn behind it, the grid lies under the paving.
+    if(z< -132.9)assert.ok(ground(x,z)<=h+.03,`the grid stays under the paving at ${x}, ${z}`);
+  }
+  // It is walked from its mouth by the building's south-east corner, past the piers and round the
+  // fin at x -255, into the notch, each step down a small one.
+  let last=hAt(-248,-128.8);
+  for(const [x,z] of [[-248,-128.8],[-248.4,-129.6],[-248.6,-130.3],[-249.5,-130.7],[-251,-130.8],[-253,-131.1],[-254,-131.0],[-255,-130.8],[-256,-131.2],[-258,-132],[-260,-132.8],[-262,-133.4],[-264,-133.6]]){
+    const h=hAt(x,z);
+    assert.ok(walk(x,z),`open at ${x}, ${z}`);
+    assert.ok(Math.abs(h-last)<.2,`step ${(h-last).toFixed(2)} at ${x}, ${z}`);
+    last=h;
+  }
+  // The cheek begins over the lawn and stands higher over the walk as it falls, to the parapet over
+  // the drop; it stops a walker from either side.
+  const height=i=>[39.5,39.55,39.7,39.95,39.95][i-1]-wangPatioLevel(wangCheek[i][0]);
+  assert.ok(height(1)<.3&&height(2)>.4&&height(4)>.9&&height(5)>1);
+  for(const [i,t] of [[1,.5],[2,.5],[3,.5],[4,.5]]){
+    const front=off(wangCheek,i,t,.6),back=off(wangCheek,i,t,-.9),on=off(wangCheek,i,t,-.15);
+    assert.equal(walk(...on,hAt(...back)),false,`cheek from the lawn, segment ${i}`);
+    assert.equal(walk(...on,hAt(...front)),false,`cheek from the walk, segment ${i}`);
+  }
+  // Outside the parapet the ground drops to under 38.5 m.
+  assert.ok(hAt(-263,-128.5)<38.5&&hAt(-260,-128.8)<39.0);
+});
+
+test('Pendleton West’s two fieldstone walls hold a grass terrace between College Road’s lawn and the bank',()=>{
+  const {lower,upper}=pendletonWalls;
+  for(let i=0;i<lower.length-1;i++){
+    const [x]=off(lower,i,.5,0),lawn=hAt(...off(lower,i,.5,1.2)),terrace=hAt(...off(lower,i,.5,-1));
+    // The lawn in front reads the plane fitted to the survey there; the terrace its level, 0.6-1.3 m over it.
+    assert.ok(Math.abs(lawn-(38.3698-.0163*(off(lower,i,.5,1.2)[0]+120)+.028*(off(lower,i,.5,1.2)[1]+112)))<.01,`lawn ${lawn.toFixed(2)} by segment ${i}`);
+    assert.ok(Math.abs(terrace-pendletonWestTerraceLevel(x))<.06,`terrace ${terrace.toFixed(2)} at x ${x.toFixed(1)}`);
+    assert.ok(terrace-lawn>.5&&terrace-lawn<1.4,`step ${(terrace-lawn).toFixed(2)} at x ${x.toFixed(1)}`);
+    assert.ok(yardWallGroundCut(...off(lower,i,.5,1)),`ramp not drawn in front of the lower wall, segment ${i}`);
+    assert.ok(ground(...off(lower,i,.5,-1.5))<=terrace+.02,`the grid stays under the terrace, segment ${i}`);
+    // The wall stops a walker on the lawn, and one on the terrace from stepping off its edge.
+    assert.equal(walk(...off(lower,i,.5,-.2),lawn),false,`lower wall from the lawn, segment ${i}`);
+    assert.equal(walk(...off(lower,i,.5,-.2),terrace),false,`lower wall from the terrace, segment ${i}`);
+  }
+  for(let i=0;i<upper.length-1;i++){
+    const [x]=off(upper,i,.5,1),terrace=hAt(...off(upper,i,.5,1)),bank=hAt(...off(upper,i,.5,-1.2));
+    assert.ok(Math.abs(terrace-pendletonWestTerraceLevel(x))<.01,`terrace ${terrace.toFixed(2)} under the upper wall at x ${x.toFixed(1)}`);
+    assert.ok(bank-terrace>.6&&bank-terrace<1.8,`bank ${(bank-terrace).toFixed(2)} over the terrace at x ${x.toFixed(1)}`);
+    assert.ok(yardWallGroundCut(...off(upper,i,.5,1)),`ramp not drawn in front of the upper wall, segment ${i}`);
+    assert.equal(walk(...off(upper,i,.5,-.2),terrace),false,`upper wall from the terrace, segment ${i}`);
+  }
+  // The walk between them (footway 196) runs on the terrace, level with it and open.
+  for(const [x,z] of [[-116.2,-109.5],[-125.3,-107.1],[-133.7,-104.7],[-110,-111]]){
+    assert.ok(Math.abs(hAt(x,z)-pendletonWestTerraceLevel(x))<.08,`walk ${hAt(x,z).toFixed(2)} at ${x}, ${z}`);
+    assert.ok(walk(x,z),`walk open at ${x}, ${z}`);
+  }
+});
+
 test('a sample exactly on the upper landing’s north line reads the landing, not the yard',()=>{
   const {north,west,east}=jewettUpperStair;
   for(const u of [west+.05,(west+east)/2,east-.05])for(const v of [north,north+1e-9,north-1e-9]){
@@ -197,7 +261,7 @@ test('a sample exactly on the upper landing’s north line reads the landing, no
 
 test('the passage south of the Davis yard is paved wall to wall, with Jewett’s planter standing on it',async()=>{
   const {parkingAt}=await import('../dist/parking.js');
-  const {jewettPassagePlanter}=await import('../dist/yard-walls.js');
+  const {jewettPassagePlanter}=await import('../dist/jewett-planter-site.js');
   const {davisAccessPaving}=await import('../dist/davis-access-walk.js');
   // Across the passage at three stations: the museum's raised walk, then paving to the planter.
   for(const z of [-58,-53,-48]){
