@@ -6073,9 +6073,9 @@
       "groundMax":44.5,
       "rise":0.49,
       "wallTop":53.7,
-      "panes":20,
-      "windowRows":2,
-      "rowSills":[45.37,48.84],
+      "panes":41,
+      "windowRows":3,
+      "rowSills":[45.37,48.84,53.6],
       "buriedSills":0
      },
      {
@@ -6307,9 +6307,9 @@
       "groundMax":42.75,
       "rise":0.22,
       "wallTop":56.1,
-      "panes":28,
-      "windowRows":3,
-      "rowSills":[43.64,47.1,50.57],
+      "panes":54,
+      "windowRows":4,
+      "rowSills":[43.64,47.1,50.57,55.5],
       "buriedSills":0
      },
      {"ring":0,"edge":20,"length":1.39,"groundMin":42.77,"groundMax":42.82,"rise":0.06,"wallTop":57.05},
@@ -6332,6 +6332,7 @@
     "drawnBy":[
      "campus-buildings",
      "pendleton-middle-door",
+     "pendleton-north-attic",
      "pendleton-quad-entries",
      "pendleton-quad-front",
      "pendleton-west",
@@ -6343,7 +6344,7 @@
     "windowRows":5,
     "lowestSill":43.38,
     "sillNearestGround":{"level":44.53,"aboveGround":0.04},
-    "panes":366,
+    "panes":413,
     "buriedSills":0,
     "headsAboveWall":0
    },
