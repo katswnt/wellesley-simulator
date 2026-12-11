@@ -297,14 +297,42 @@ Built in the December 3 work and not listed above when it was planned.
 - [x] Real recordings for the birds, frogs, insects, water, rain and distant traffic, cut, filtered and levelled by `tools/build-sounds.mjs`, with a sound credits page linked from the Menu (`dist/sound-recordings.js`, `dist/field-guide/sounds/`). The owner chose them on 11 December 2026. Not yet heard in the game by the owner.
 - [x] A “WZLY radio” switch in the Menu plays the College's student station live from its public stream (`dist/wzly-radio.js`). The owner asked for a Menu switch only on 11 December 2026. Not yet heard by the owner.
 
+### Released 11 December 2026 (pull request 84)
+
+- [x] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare was redeployed with it on 11 December 2026 (version 917f07f2), and still serves the live site's older pages.
+- [x] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
+- [x] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
+- [x] The birds are about 4 dB quieter.
+- [x] Where two paths overlap, one surface is cut out from under the other (`joinPaving()`, now at every junction, not only the Clapp forecourt and Schneider), so ribbons no longer cut through each other in jagged wedges, as they did on the walk overlooking Green Hall (`tests/path-overlaps.test.mjs`).
+- [x] WZLY's stream is tagged `referer=wellesley-simulator`, so the station's listener statistics can tell the simulator's listeners apart. Every connection already counts as a listener.
+
 ### In the preview
 
-- [ ] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare was redeployed with it on 11 December 2026 (version 917f07f2), and still serves the live site's older pages.
-- [ ] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
-- [ ] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
-- [ ] The birds are about 4 dB quieter.
-- [ ] Where two paths overlap, one surface is cut out from under the other (`joinPaving()`, now at every junction, not only the Clapp forecourt and Schneider), so ribbons no longer cut through each other in jagged wedges, as they did on the walk overlooking Green Hall (`tests/path-overlaps.test.mjs`).
-- [ ] WZLY's stream is tagged `referer=wellesley-simulator`, so the station's listener statistics can tell the simulator's listeners apart. Every connection already counts as a listener.
+- [ ] "Sound…" in the Menu opens a Sound window: campus sounds on or off, Mute all, the volume, a slider each for birds, how often birds call, frogs and insects, water and rain, roads and trains, the carillon and WZLY, "Others at the carillon", the WZLY switch, Reset levels and the credits. The walk goes on behind it, so each change is heard as it is made. Each slider is a gain in the shared engine (`setMix`, `channel` in `dist/sound-engine.js`), remembered between visits. The Menu goes from 25 rows to 18.
+- [ ] The rain is the recorded rain with soft drops over it. It had sounded like pebbles (owner, 11 December 2026): the recording played 14 to 20 dB under drops that began in 0.4 ms, so only clicks were heard. Now the recording sits about 6 dB over the drops, which swell in over 3.5 ms and splat as broad noise (`tests/sound-weather.test.mjs`, "a raindrop lands softly").
+
+### From the owner's walk, 11 December 2026
+
+To fix:
+- [ ] Jog, run and sprint feel no faster than before. Run is the old Shift speed (7.2 m/s), sprint is only 1.32 times run and uses the same pose, the view never widens with speed, and Shift on Walk gives 5.5 m/s where it gave 7.2 this morning.
+- [ ] Gaps in the paths, still, in several places.
+- [ ] Under Jewett the explorer is buried in snow and then climbs the stairs.
+- [ ] The road in front of Tower Court, under the bridge, looks snowed over.
+- [ ] Pendleton: the door marked Chemistry has plants in front of it and no green door; the second green door looks wrong; the third green door has a stair up.
+- [ ] Pendleton East's labelled doorway has a hill in front of it, so it cannot be reached.
+- [ ] Green Hall's left side is missing its small projecting bay.
+- [ ] The explorer still looks chopped (Explorer settings).
+- [ ] Lake sounds sound odd.
+- [ ] A lot is not yet made for phones.
+
+To build or decide:
+- [ ] Geese on the path across Severance Green between Severance, the art library and Clapp, where there were always geese (an Easter egg).
+- [ ] A clock and calendar on screen for the time, date and season, apart from the Menu.
+- [ ] "Find a place" belongs with the map, not in the Menu. Hoop rolling may move too.
+- [ ] Tell someone who holds Shift a while that faster paces are on the number keys.
+- [ ] A note when rowers pass someone standing at the lake?
+- [ ] Snow on roofs: does it settle, and should it?
+- [ ] Should warm and cold weather follow the season, and should it snow outside winter?
 
 ## Known open faults
 

@@ -12,9 +12,12 @@ import {createRain} from './sound-weather.js';
 import {trainStation} from './train-times.js';
 
 const TAU=Math.PI*2,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// Which of the Sound window's sliders each voice answers to. The birds have theirs, through engine.birdOutput.
+const wildlifeVoices=['bullfrog','peeper','peepers','crickets'],roadVoices=['traffic','horn'];
+export const channelOf=kind=>birdCalls.includes(kind)?'birds':wildlifeVoices.includes(kind)?'wildlife':roadVoices.includes(kind)?'roads':'water';
 // How loud each voice plays into the master gain with the volume slider at its middle. The rain
-// here is only the far wash under the drops; the drops' level is in sound-weather.js.
-export const bedLevel={rain:.007,water:.07,traffic:.06,peepers:.05,crickets:.03,deep:.08};
+// here is the recorded rain, about 6 dB over the drops; the drops' level is in sound-weather.js.
+export const bedLevel={rain:.035,water:.07,traffic:.06,peepers:.05,crickets:.03,deep:.08};
 // The birds sit about 4 dB under the frogs and the horn: they are company, not the main event (owner, 11 December 2026).
 export const callLevel={robin:.06,chickadee:.055,cardinal:.06,dove:.06,goose:.1,hawk:.07,owl:.08,bullfrog:.14,peeper:.06,horn:.16};
 // No more than this many voices sound at once, beds included. The rain's drops keep to a limit of their own.
@@ -52,10 +55,11 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
   let sinceTick=1,trainsCheckedAt=clock(),seasonCheckedAt=clock(),lastUpdate=0,watch=0;
   let rain=null;
   // The water around a diver's head is close by. Everything else is a sound of the open air,
-  // which the engine muffles for someone indoors or under water.
+  // which the engine muffles for someone indoors or under water. Each plays through the Sound
+  // window's channel for its kind.
   function output(kind){
-    if(kind==='deep')return engine.input;
-    return birdCalls.includes(kind)?engine.birdOutput:engine.outdoors;
+    if(kind==='deep')return engine.channel('water',{near:true});
+    return birdCalls.includes(kind)?engine.birdOutput:engine.channel(channelOf(kind));
   }
   const shelter=()=>engine.setShelter(listener.under?'underwater':indoors?'indoors':null);
 
@@ -155,7 +159,7 @@ export function createSoundscape({engine,places,random=Math.random,clock=()=>Dat
   }
   // The drops fall while it rains, a sound of the open air, and each quarter second throws the next of them.
   function weather(context,now){
-    if(plan.rain>0)(rain??=createRain({context,out:engine.outdoors,buffer:kind=>bufferFor(context,kind),random,onDrop:onSound})).steer(now,plan.rainfall,plan.rain,plan.drops);
+    if(plan.rain>0)(rain??=createRain({context,out:engine.channel('water'),buffer:kind=>bufferFor(context,kind),random,onDrop:onSound})).steer(now,plan.rainfall,plan.rain,plan.drops);
     else if(rain){rain.rest(now);rain=null;}
   }
   // Fades every bed and the weather away. Used when sound is turned off and when the walk is left.

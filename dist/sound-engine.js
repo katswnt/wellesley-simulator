@@ -7,7 +7,12 @@
 // Sound is on, at the middle of the volume slider, unless the visitor has chosen otherwise: a
 // stored choice to turn it off, to mute it or to move the slider is kept from visit to visit.
 
-const keys={volume:'wellesley.volume',muted:'wellesley.muted',on:'wellesley.sound',birdActivity:'wellesley.birdActivity'};
+const keys={volume:'wellesley.volume',muted:'wellesley.muted',on:'wellesley.sound',birdActivity:'wellesley.birdActivity',mix:'wellesley.mix'};
+// The Sound window's sliders, one for each kind of sound. Each works like the volume slider:
+// at its middle a sound plays at the level it was balanced at. The radio's goes with the
+// radio's own volume (wzly-radio.js); the others are gains in the audio graph.
+export const mixChannels=['birds','wildlife','water','roads','carillon','radio'];
+export const defaultMix=.5;
 // The share of bird calls heard, from 0 (none) to 1 (every one the season brings).
 export const defaultBirdActivity=.30;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -28,20 +33,26 @@ export function readSoundSettings(store=pageStore()){
     return Number.isFinite(n)?clamp(n,0,1):fallback;
   };
   let volume=defaultVolume,muted=false,on=true,birdActivity=defaultBirdActivity;
+  const mix=Object.fromEntries(mixChannels.map(name=>[name,defaultMix]));
   try{
     volume=fraction(keys.volume,volume);
     muted=store?.getItem(keys.muted)==='1';
     on=store?.getItem(keys.on)!=='0';
     birdActivity=fraction(keys.birdActivity,birdActivity);
+    const saved=JSON.parse(store?.getItem(keys.mix)??'{}');
+    for(const name of mixChannels){const n=Number(saved?.[name]);if(saved?.[name]!=null&&Number.isFinite(n))mix[name]=clamp(n,0,1);}
   }catch{}
-  return {volume,muted,on,birdActivity};
+  return {volume,muted,on,birdActivity,mix};
 }
 
 // makeContext is called once, on the first click, tap or key press after sound is wanted,
 // because a browser only starts audio from one. store keeps the choices between visits.
 export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext??globalThis.webkitAudioContext)(),store=pageStore(),page=globalThis.document}={}){
   let context=null,master=null,outdoors=null,birdBus=null,veil=null,awake=false,woken=false,pausing=null,heldForHiddenPage=false,shelter=null;
-  let {volume,muted,on:enabled,birdActivity}=readSoundSettings(store);
+  let {volume,muted,on:enabled,birdActivity,mix}=readSoundSettings(store);
+  // The gains of the Sound window's channels, made when first asked for. A channel heard close
+  // by (the water round a diver's head) skips the shelter's muffling and has a gain of its own.
+  const channels=new Map();
   const birdGain=()=>enabled&&birdActivity>0?1:0;
   const level=()=>muted?0:gainFor(volume);
   const remember=(key,value)=>{try{store?.setItem(key,value)}catch{}};
@@ -115,6 +126,22 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
     volume=clamp(Number(value)||0,0,1);remember(keys.volume,String(volume));
     master?.gain.setTargetAtTime(level(),context.currentTime,.02);
   }
+  // One of the Sound window's sliders, from 0 to 1. The middle leaves that sound as it was balanced.
+  function setMix(name,value){
+    if(!mixChannels.includes(name))return;
+    mix[name]=clamp(Number(value)||0,0,1);
+    remember(keys.mix,JSON.stringify(mix));
+    for(const [key,node] of channels)if(key.split(':')[0]===name)node.gain.setTargetAtTime(gainFor(mix[name]),context.currentTime,.02);
+  }
+  function channel(name,{near=false}={}){
+    if(!context||!mixChannels.includes(name))return null;
+    const key=near?name+':near':name;
+    if(!channels.has(key)){
+      const node=context.createGain();node.gain.value=gainFor(mix[name]);node.connect(near?master:outdoors);
+      channels.set(key,node);
+    }
+    return channels.get(key);
+  }
   function setMuted(value){
     muted=Boolean(value);remember(keys.muted,muted?'1':'0');
     master?.gain.setTargetAtTime(level(),context.currentTime,.02);
@@ -126,12 +153,15 @@ export function createSoundEngine({makeContext=()=>new (globalThis.AudioContext?
     else if(heldForHiddenPage){heldForHiddenPage=false;context.resume?.();}
   }
   page?.addEventListener?.('visibilitychange',pageChanged);
-  return {unlock,prepare,wake,setEnabled,setVolume,setBirdActivity,setMuted,setShelter,
+  return {unlock,prepare,wake,setEnabled,setVolume,setBirdActivity,setMuted,setShelter,setMix,channel,
     get birdActivity(){return birdActivity;},
-    // Bird calls pass through a gain of their own, so the bird slider at zero stops them at once.
+    // The Sound window's levels, a copy: setMix changes them.
+    get mix(){return {...mix};},
+    // Bird calls pass through a gain of their own, so the bird slider at zero stops them at once,
+    // and then through the birds' channel.
     get birdOutput(){
       if(context&&!birdBus){
-        birdBus=context.createGain();birdBus.gain.value=birdGain();birdBus.connect(outdoors);
+        birdBus=context.createGain();birdBus.gain.value=birdGain();birdBus.connect(channel('birds'));
       }
       return birdBus;
     },

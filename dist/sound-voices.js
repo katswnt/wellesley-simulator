@@ -288,12 +288,14 @@ export const voices={
   }},
   // One raindrop on a path or on wet ground: a short splat over a faint thud. A big drop is
   // lower and lasts longer than a small one. Nothing in it is brighter than twice its own pitch.
+  // It swells in over 3.5 ms and its splat is broad noise: a sharper start or a narrower,
+  // ringing splat is a click, and a shower of clicks sounds like pebbles (owner, 11 December 2026).
   drop:{rate:32000,facts:{seconds:[.008,.1],centre:[500,4200],above:[6000,.05]},make(random){
     const rate=this.rate,out=new Float32Array(Math.round(rate*.09)),hertz=700*5**random(),fade=between(random,.006,.014)*(1500/hertz)**.4;
-    const splat=filter(filter(hiss(rate,.09,random),rate,'band',hertz,between(random,1.5,3.5)),rate,'low',hertz*2),low=between(random,170,380);
+    const splat=filter(filter(hiss(rate,.09,random),rate,'band',hertz,between(random,.7,1.6)),rate,'low',hertz*2),low=between(random,170,380);
     for(let i=0;i<out.length;i++){
       const t=i/rate;
-      out[i]=Math.min(1,t/.0004)*Math.exp(-t/fade)*splat[i]+.012*Math.exp(-t/.007)*Math.sin(TAU*low*t*(1-3*t));
+      out[i]=Math.min(1,t/.0035)*Math.exp(-t/fade)*splat[i]+.012*Math.exp(-t/.007)*Math.sin(TAU*low*t*(1-3*t));
     }
     return one(out);
   }},

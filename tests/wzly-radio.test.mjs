@@ -71,10 +71,14 @@ test('a stream that fails or never starts says so, and stops trying',async()=>{
   assert.equal(broken.radio.state,'silent');
 });
 
-test('the radio follows the Menu volume and Mute all',()=>{
+test('the radio follows the volume, its own slider and Mute all',()=>{
   const {radio,made,engine}=setup();
   radio.setOn(true);
   assert.equal(made[0].volume,.5*gainFor(.5));
+  engine.mix={radio:.25};radio.refresh();
+  assert.ok(Math.abs(made[0].volume-.5*gainFor(.5)*gainFor(.25))<1e-12,'the Radio slider turns it down');
+  engine.mix={radio:0};radio.refresh();assert.equal(made[0].volume,0);
+  engine.mix={radio:.5};
   engine.volume=1;radio.refresh();
   assert.equal(made[0].volume,1,'never above full');
   engine.muted=true;radio.refresh();

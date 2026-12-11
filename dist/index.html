@@ -59,14 +59,7 @@
       <div class="hud-options-list">
         <button id="hoopMenu" type="button">Hoop rolling</button>
         <button id="carillonMenu" type="button" aria-haspopup="dialog">Play the carillon…</button>
-        <button id="othersBellsMenu" type="button" aria-pressed="true" hidden>Others at the carillon <span id="othersBellsStatus" aria-hidden="true">On</span></button>
-        <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="soundStatus" aria-hidden="true">On</span></button>
-        <label for="volume">Volume<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
-        <label for="birdActivity">Bird activity<input id="birdActivity" type="range" min="0" max="100" step="5" value="30"></label>
-        <a id="soundCredits" href="./field-guide/sounds/" target="_blank" rel="noopener">Sound credits<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-        <button id="radioMenu" type="button" aria-pressed="false" aria-describedby="radioNote">WZLY radio <span id="radioStatus" aria-live="polite">Off</span></button>
-        <span id="radioNote" class="name-note radio-note">Wellesley’s student station, live from Billings Hall. About 60&nbsp;MB an hour.</span>
-        <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
+        <button id="soundWindow" type="button" aria-haspopup="dialog">Sound…</button>
         <button id="visitorsMenu" type="button" aria-pressed="true" aria-describedby="visitorsStatus" hidden>Other visitors <span id="visitorsStatus">On</span></button>
         <span id="nameRow" class="name-row" hidden>
           <label for="visitorName">Your name on campus</label>
@@ -118,6 +111,27 @@
     <a id="roomSource" target="_blank" rel="noopener">Room reference ↗</a>
     <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
   </form>
+</dialog>
+<dialog id="soundMixer" aria-labelledby="soundHeading">
+  <form method="dialog" class="room-dialog-heading"><h2 id="soundHeading">Sound</h2><button id="closeSound" aria-label="Close sound">×</button></form>
+  <div class="sound-switches">
+    <button id="soundMenu" type="button" aria-pressed="true">Campus sounds <span id="soundStatus" aria-hidden="true">On</span></button>
+    <button id="muteMenu" type="button" aria-pressed="false">Mute all sound</button>
+  </div>
+  <label for="volume">All sound<input id="volume" type="range" min="0" max="100" step="5" value="50"></label>
+  <h3>Around campus</h3>
+  <label for="mixBirds">Birds<input id="mixBirds" data-mix="birds" type="range" min="0" max="100" step="5" value="50"></label>
+  <label for="birdActivity">How often birds call<input id="birdActivity" type="range" min="0" max="100" step="5" value="30"></label>
+  <label for="mixWildlife">Frogs and insects<input id="mixWildlife" data-mix="wildlife" type="range" min="0" max="100" step="5" value="50"></label>
+  <label for="mixWater">Water and rain<input id="mixWater" data-mix="water" type="range" min="0" max="100" step="5" value="50"></label>
+  <label for="mixRoads">Roads and trains<input id="mixRoads" data-mix="roads" type="range" min="0" max="100" step="5" value="50"></label>
+  <h3>Bells and radio</h3>
+  <label for="mixCarillon">Carillon<input id="mixCarillon" data-mix="carillon" type="range" min="0" max="100" step="5" value="50"></label>
+  <button id="othersBellsMenu" type="button" aria-pressed="true" hidden>Others at the carillon <span id="othersBellsStatus" aria-hidden="true">On</span></button>
+  <button id="radioMenu" type="button" aria-pressed="false" aria-describedby="radioNote">WZLY radio <span id="radioStatus" aria-live="polite">Off</span></button>
+  <p id="radioNote" class="radio-note">Wellesley’s student station, live from Billings Hall. About 60&nbsp;MB an hour.</p>
+  <label for="mixRadio">Radio<input id="mixRadio" data-mix="radio" type="range" min="0" max="100" step="5" value="50"></label>
+  <p class="sound-foot"><button id="resetMix" type="button">Reset levels</button><a id="soundCredits" href="./field-guide/sounds/" target="_blank" rel="noopener">Sound credits<span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
 </dialog>
 <dialog id="placeFinder" aria-labelledby="placeFinderHeading">
   <form method="dialog" class="room-dialog-heading"><h2 id="placeFinderHeading">Find a place</h2><button id="closePlaceFinder" aria-label="Close place finder">×</button></form>

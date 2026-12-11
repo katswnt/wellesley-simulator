@@ -314,6 +314,8 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   window.addEventListener('keydown', e => {
     if (screen !== 'play' || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable=true]')) return;
+    // A window left open over a running walk (Sound) keeps its own keys: Escape closes it.
+    if (e.target?.closest?.('dialog')) return;
     if (e.code === 'Space' && e.target?.closest?.('button,a') && e.target.matches(':focus-visible')) return;
     const code=normalKey(e.code), b=settings.bindings;
     const chosen=paceForKey(code,b);

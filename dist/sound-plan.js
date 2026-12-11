@@ -60,11 +60,10 @@ export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStre
   const b=out.beds,c=out.calls;
   // How much of the rain is heard: all of it in the open, and half through a roof, which also
   // takes the brightness out of every drop, so that less would not be heard at all. The bed is
-  // only the far wash under the drops, and it grows faster than the rain does: in a light rain
-  // it is all but absent, so that single drops are heard.
+  // the recorded rain, the body of the sound in any rain, with the nearest drops heard over it.
   out.rainfall=rain?clamp(rainfall,0,1):0;
   out.rain=out.rainfall>0?(indoors?.5:1):0;
-  b.rain=out.rain*out.rainfall**1.5;
+  b.rain=out.rain*out.rainfall**.8;
   // Where the rain lands: on water for someone in the lake or at its edge, on leaves under trees
   // in leaf, and otherwise on the ground. Through a roof it is all one patter.
   const drops=out.drops??={};

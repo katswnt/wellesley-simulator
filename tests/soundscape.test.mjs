@@ -22,17 +22,21 @@ function fakeContext(){
 }
 // The chain a source plays through, as far as the engine: its own gain, a far-off filter and
 // a pan, then either the master gain or the gain that leads the open air through the shelter filter.
+// Follows a sound from its source towards the master gain: its own level (the first gain),
+// filter and place, and whether it passes through the engine's shelter on the way.
+const engines=[];
 function chain(source,master){
-  const found={sheltered:false};
+  const found={sheltered:false},outdoors=engines.find(e=>e.input===master)?.outdoors;
   for(let n=source.to[0];n&&n!==master;n=n.to[0]){
-    if(n.kind==='gain'&&found.gain){found.sheltered=true;break;}
-    found[n.kind]=n;
+    if(n===outdoors){found.sheltered=true;break;}
+    found[n.kind]??=n;
   }
   return found;
 }
 const lawn={shore:400,water:400,lake:400,road:600,woods:.2,loud:null};
 function scene({place=lawn,seed=7,birdActivity=1,start=Date.UTC(2026,11,9,8)}={}){
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
+  engines.push(engine);
   engine.setBirdActivity(birdActivity);
   const heard=[],world={place,now:start};
   const scape=createSoundscape({engine,onSound:kind=>heard.push(kind),random:seeded(seed),clock:()=>world.now,season:{name:'spring',early:false},
@@ -108,7 +112,7 @@ test('beds fade in where the plan calls for them and stop when it no longer does
   assert.ok(isRain(rain));
   assert.equal(gain.gain.set.at(-1),bedLevel.rain*s.scape.plan.beds.rain);
   assert.equal(s.scape.plan.rain,1);
-  assert.ok(s.scape.plan.beds.rain>.4&&s.scape.plan.beds.rain<.7,'the wash under a steady rain is well short of a downpour’s');
+  assert.ok(s.scape.plan.beds.rain>.6&&s.scape.plan.beds.rain<.9,'the wash under a steady rain is short of a downpour’s');
   const loops=s.played().filter(source=>source.loop).length;
   s.run(3);
   assert.equal(s.played().filter(source=>source.loop).length,loops,'a bed already playing is not started again');
@@ -366,7 +370,8 @@ test('rain falls as separate drops, each with its own pitch, level and side',()=
   assert.ok(levels.filter(v=>v===dropLevels[0]).length>levels.filter(v=>v===dropLevels.at(-1)).length*2,'most drops are far off and faint');
   const send=drops[0].to[0].to[0].to[0];
   assert.equal(send.gain.set.at(-1),rainLevel);
-  assert.equal(send.to[0],heavy.engine.outdoors,'the drops are out in the air, and a roof muffles them');
+  assert.equal(send.to[0],heavy.engine.channel('water'),'through the water and rain slider');
+  assert.equal(send.to[0].to[0],heavy.engine.outdoors,'the drops are out in the air, and a roof muffles them');
   const times=drops.map(d=>d.at),gaps=times.slice(1).map((t,i)=>t-times[i]);
   assert.ok(times.every((t,i)=>i===0||t>=times[i-1]),'in order');
   assert.ok(Math.max(...gaps)>8*gaps.reduce((a,b)=>a+b,0)/gaps.length,'and at random, not on a beat');

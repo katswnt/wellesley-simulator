@@ -124,9 +124,9 @@ test('rain sounds when it rains and sends the birds to cover',()=>{
   for(const kind of songbirds)assert.ok(wet.calls[kind]<=dry.calls[kind]/3,kind);
 });
 
-test('the wash under the drops is all but absent in a light rain and full only in a downpour',()=>{
+test('the recorded rain is heard in any rain, and full only in a downpour',()=>{
   const wash=rainfall=>plan({weather:'rain',rainfall}).beds.rain;
-  assert.ok(wash(.3)<.2,'single drops are heard in a light rain: '+wash(.3));
+  assert.ok(wash(.3)>.25&&wash(.3)<.5,'a light rain is a soft wash: '+wash(.3));
   assert.ok(wash(.3)<wash(.7)&&wash(.7)<wash(1));
   assert.equal(wash(1),1);
 });

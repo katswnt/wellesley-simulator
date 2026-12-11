@@ -5,7 +5,7 @@
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 // How loud the rain's drops play into the open air.
-export const rainLevel=.07;
+export const rainLevel=.035;
 // No more than this many drops are waiting or sounding at once. Each is one node playing a shared buffer.
 export const maxDrops=48;
 // Every drop plays through one of these levels and one of these places from left to right, so

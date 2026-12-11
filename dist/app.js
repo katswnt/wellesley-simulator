@@ -12,7 +12,7 @@ import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
-import {createSoundEngine,soundscape} from './sound-engine.js';
+import {createSoundEngine,soundscape,defaultBirdActivity,defaultMix,defaultVolume} from './sound-engine.js';
 import {createRadio} from './wzly-radio.js';
 import {visitorsAddress} from './visitors-config.js';
 import {clearSpot} from './visitors-spot.js';
@@ -615,15 +615,27 @@ $('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();radio.refres
 const radioWords={off:'Off',tuning:'Tuning…',playing:'On',silent:'No signal'};
 const radio=createRadio({engine:sound,onChange:state=>{$('radioStatus').textContent=radioWords[state];}});
 $('radioMenu').onclick=()=>{radio.setOn(!radio.on);$('radioMenu').setAttribute('aria-pressed',String(radio.on));};
+// Each slider answers with what it sets; the returned function moves it, as Reset levels does.
 function soundSlider(id,initial,set,describe){
   const input=$(id);
-  input.value=String(Math.round(initial*100));
   const describeValue=()=>input.setAttribute('aria-valuetext',describe(input.valueAsNumber));
+  const show=value=>{input.value=String(Math.round(value*100));describeValue();};
   input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
-  describeValue();
+  show(initial);
+  return value=>{set(value);show(value);};
 }
-soundSlider('volume',sound.volume,value=>{sound.setVolume(value);radio.refresh();},value=>value+'%');
-soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
+const percent=value=>value===0?'Off':value+'%';
+const soundLevels=[
+  [soundSlider('volume',sound.volume,value=>{sound.setVolume(value);radio.refresh();},value=>value+'%'),defaultVolume],
+  [soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls'),defaultBirdActivity],
+  ...[...$('soundMixer').querySelectorAll('[data-mix]')].map(input=>{
+    const name=input.dataset.mix;
+    return [soundSlider(input.id,sound.mix[name],value=>{sound.setMix(name,value);if(name==='radio')radio.refresh();},percent),defaultMix];
+  })];
+$('resetMix').onclick=()=>{for(const [move,value] of soundLevels)move(value);};
+// The walk goes on while the Sound window is open, so every change is heard as it is made.
+$('soundWindow').onclick=()=>{if(!document.querySelector('dialog[open]'))$('soundMixer').showModal();};
+$('soundMixer').addEventListener('close',()=>{if(inGame)$('viewport').focus({preventScroll:true});});
 showSound();
 sizeArt();
 
@@ -808,7 +820,7 @@ function routeAddress(place){
   if(place?.id)url.searchParams.set('to',place.id);else url.searchParams.delete('to');
   if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
@@ -833,7 +845,7 @@ $('reportBug').onclick=async()=>{
 function loadCarillon(){
   carillonLoading??=import('./carillon.js').then(module=>{
     carillonBells=module;
-    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
+    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.channel('carillon')});
     return carillon;
   }).catch(e=>{carillonLoading=null;throw e;});
   return carillonLoading;

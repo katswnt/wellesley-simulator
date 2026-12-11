@@ -186,10 +186,10 @@ export function weatherMeasures(samples,rate){
 // What the tests and tools/dev/sound-check.mjs hold twenty seconds of rain to, so that it
 // cannot go back to being a hiss. Each entry is [least, most] for a measure above.
 export const weatherLimits={
-  // Drops: far peakier than a hiss (whose crest is about 13 dB), and not bright.
-  rain:{flatness:[0,.2],centre:[500,3200],above6k:[0,.06],crestDb:[17,60]},
-  // In a light rain most of the time is the silence between single drops; in a heavy one they run together.
-  lightRain:{gaps:[.5,1],crestDb:[24,60]},
+  // Rain is the recorded wash with drops heard over it: peakier than a hiss (whose crest is
+  // about 13 dB), and not bright. In a light rain the single drops stand out the most.
+  rain:{flatness:[0,.2],centre:[400,3200],above6k:[0,.06],crestDb:[14,60]},
+  lightRain:{crestDb:[18,60]},
   heavyRain:{gaps:[0,.1]}
 };
 // Twenty seconds of each of these is rendered and held to the limits named. weather is what

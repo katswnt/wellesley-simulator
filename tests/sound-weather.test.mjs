@@ -98,7 +98,7 @@ test('the measures tell a hiss from rain: the old hissing rain fails them',()=>{
   const oldRain=weatherMeasures(rain,rate);
   const failed=(measures,limits)=>outside(measures,limits).map(line=>line.split(' ')[0]);
   const rainFails=failed(oldRain,{...weatherLimits.rain,...weatherLimits.lightRain});
-  for(const name of ['centre','above6k','crestDb','gaps'])assert.ok(rainFails.includes(name),'a hiss fails on '+name+': '+JSON.stringify(oldRain));
+  for(const name of ['centre','above6k','crestDb'])assert.ok(rainFails.includes(name),'a hiss fails on '+name+': '+JSON.stringify(oldRain));
   assert.ok(oldRain.crestDb<15&&oldRain.gaps===0&&oldRain.depthDb<1);
   // A pure hiss is flat; nothing here is.
   const hiss=Float32Array.from({length:rate*5},()=>random()*2-1);
@@ -120,19 +120,34 @@ test('the same seed renders the same weather, and both ears hear it differently'
   assert.ok(Math.abs(db(Math.sqrt(l/r)))<3,'and leans to neither side');
 });
 
-test('rain is made of drops: a few a second when light, running together when heavy, over a wash far quieter than they are',()=>{
+test('rain is a wash with drops over it: a few a second when light, running together when heavy',()=>{
   const light=sound('rain-light'),steady=sound('rain-steady'),heavy=sound('rain-heavy');
   assert.ok(light.drops.length/20<15&&heavy.drops.length/20>100);
   assert.ok(heavy.mostDrops<=maxDrops);
-  assert.ok(light.measures.gaps>steady.measures.gaps&&steady.measures.gaps>heavy.measures.gaps);
-  assert.ok(light.measures.crestDb>heavy.measures.crestDb+4,'single drops stand far above the average');
+  assert.ok(light.measures.crestDb>heavy.measures.crestDb+3,'single drops stand out most in a light rain');
   assert.ok(light.measures.rmsDb<steady.measures.rmsDb-4&&steady.measures.rmsDb<heavy.measures.rmsDb-1,'and a harder rain is louder');
+  let gapsBefore=1;
   for(const name of ['rain-light','rain-steady','rain-heavy']){
     const sample=weatherSamples.find(s=>s.name===name);
     const drops=renderWeather(sample,{seconds:10,only:'drops'}).channels[0],wash=renderWeather(sample,{seconds:10,only:'wash'}).channels[0];
-    assert.ok(db(rms(wash))<db(rms(drops))-10,`${name}: the wash is ${(db(rms(drops))-db(rms(wash))).toFixed(1)} dB under the drops`);
-    const dark=weatherMeasures(wash,48000);
+    // The wash is the body of the rain. Without it the drops alone were a shower of clicks, like
+    // pebbles (owner, 11 December 2026); far over them, it would be a hiss.
+    const over=db(rms(wash))-db(rms(drops));
+    assert.ok(over>3&&over<14,`${name}: the wash is ${over.toFixed(1)} dB over the drops`);
+    const dark=weatherMeasures(wash,48000),alone=weatherMeasures(drops,48000);
     assert.ok(dark.centre<800&&dark.above2k<.06,'and it is dark: centred at '+dark.centre);
+    assert.ok(alone.gaps<gapsBefore,'the drops come closer together as it rains harder');gapsBefore=alone.gaps;
+    if(name==='rain-light')assert.ok(alone.gaps>.5,'in a light rain they fall one by one');
+  }
+});
+
+test('a raindrop lands softly: it swells in over milliseconds, not in a click',()=>{
+  for(let seed=1;seed<=8;seed++){
+    // The energy of its first millisecond against its loudest millisecond.
+    const drop=renderVoice('drop',seeded(seed))[0],ms=Math.round(voices.drop.rate*.001);
+    const level=at=>rms(drop.subarray(at,at+ms));
+    let most=0;for(let at=0;at+ms<=drop.length;at+=ms>>2)most=Math.max(most,level(at));
+    assert.ok(level(0)<.5*most,`drop ${seed}: its first millisecond is ${(level(0)/most).toFixed(2)} of its loudest`);
   }
 });
 
@@ -141,7 +156,8 @@ test('rain sounds different on the lake and under trees in leaf',()=>{
   const kinds=made=>{const n={};for(const [kind] of made.drops)n[kind]=(n[kind]||0)+1;return n;};
   assert.ok(kinds(lake).plink>kinds(lake).drop&&!kinds(lake).drip);
   assert.ok(kinds(trees).drip>kinds(trees).drop&&!kinds(trees).plink);
-  assert.ok(trees.measures.centre<open.centre-300,'drops on leaves are duller: '+trees.measures.centre+' against '+open.centre);
+  const dropCentre=name=>weatherMeasures(renderWeather(weatherSamples.find(s=>s.name===name),{seconds:10,only:'drops'}).channels[0],48000).centre;
+  assert.ok(dropCentre('rain-under-trees')<dropCentre('rain-steady')-300,'drops on leaves are duller');
   // A drop on water rings at a pitch; a drop on the ground is a splat with none.
   const ringing=kind=>{let most=0;for(const seed of [1,2,3,4]){const made=renderVoice(kind,seeded(seed))[0];most+=notes(made,voices[kind].rate,{least:.008}).reduce((a,n)=>a+n.end-n.start,0);}return most/4;};
   assert.ok(ringing('plink')>ringing('drop'),'the ring of a bubble outlasts a splat');
