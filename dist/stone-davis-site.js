@@ -67,9 +67,12 @@ export function stoneDavisEntryPaving(x,z){
 export const stoneDavisSteps={halfWidth,landing,run,rise,steps,front,apronEnd,setts,lowWall,apronHalf};
 
 // The forecourt's level: a plane fitted to the survey's 43 points in the pocket from
-// the setts' back to the drive (all within 0.04 m). The beds rise from the setts' back
-// 0.16 m a metre to the low walls, as the survey's beds do.
-export const stoneDavisForecourtLevel=(x,z)=>41.729-.0111*(x-205)+.0596*(z-204);
+// the setts' back to the drive (all within 0.04 m). East of x 216, where the pocket opens
+// onto the drive by the east wall's end, it falls 0.1 m a metre with the drive (the plane
+// stood 0.2 m over the survey's drive at x 218), to meet the drive's level at the wall's
+// corner (dist/yard-walls.js). The beds rise from the setts' back 0.16 m a metre to the
+// low walls, as the survey's beds do.
+export const stoneDavisForecourtLevel=(x,z)=>41.729-.0111*(x-205)+.0596*(z-204)-.1*Math.max(0,x-216);
 export function stoneDavisEntryFrame(x,z){
   const dx=x-portal[0],dz=z-portal[1];
   return [dx*ux+dz*uz,dx*uz-dz*ux];
@@ -78,7 +81,7 @@ export function stoneDavisBedLevel(x,z){
   const d=stoneDavisEntryFrame(x,z)[1];
   return stoneDavisForecourtLevel(x,z)+.16*Math.max(0,setts-d);
 }
-export const stoneDavisBedShader=`41.729-.0111*(p.x-205.)+.0596*(p.y-204.)+.16*max(0.,${setts.toFixed(1)}-dot(p-vec2(${portal.join(',')}),vec2(${uz.toFixed(9)},${(-ux).toFixed(9)})))`;
+export const stoneDavisBedShader=`41.729-.0111*(p.x-205.)+.0596*(p.y-204.)-.1*max(0.,p.x-216.)+.16*max(0.,${setts.toFixed(1)}-dot(p-vec2(${portal.join(',')}),vec2(${uz.toFixed(9)},${(-ux).toFixed(9)})))`;
 // The faces of the two fieldstone walls across the frame: the west one stands at u -9.8
 // along the beds and leans out to u -10.2 by the kerb; the east one runs from u 10.5 at
 // the low wall to 11.46 at the setts' back. The setts stop at u 9.5 on the east, where
@@ -101,6 +104,38 @@ export function stoneDavisForecourtPart(x,z){
   return null;
 }
 
+
+// The ground along the north front. The survey holds the foot of the west wing's face at about
+// 43.6 m, then puts a bank of 44.6-45.2 m two to four metres out from it, and between the entrance
+// and the dining pavilions it climbs to 44.8 m against the face. Those banks stand over the
+// ground-floor sills (44.86 m on the road edges, 44.56 m on the others: dist/residence-exteriors.js)
+// and hide them from College Road. The ground is held under a cap: a metre under the nearest edge's
+// sill within 4 m of the face, a level strip along the building under the low walls' copings beside
+// the flight, rising 0.12 m a metre beyond, so that it meets the survey again five to nine metres
+// out. The grid's nodes just inside the face are held to the face's level too, or the ground rises
+// toward the survey's 45 m inside the footprint before the wall meets it. Round the dining pavilions
+// it is held 0.14 m under the glazing's foot within a metre of the piers, rising 0.2 m a metre.
+// Footprint edges 0-5, east to west.
+const northFront=[[227.3,225.9],[218.4,221.0],[209.0,217.3],[197.8,216.0],[184.5,216.7],[174.9,218.7],[167.6,222.6]];
+const frontSills=[44.56,44.86,44.56,44.86,44.86,44.86];
+export function stoneDavisFrontCap(x,z){
+  if(x<158||x>252||z<194||z>232)return Infinity;
+  let cap=Infinity;
+  for(let i=0;i<frontSills.length;i++){
+    const [ax,az]=northFront[i],[bx,bz]=northFront[i+1],dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz);
+    // Out from the face is to the right of travel, toward College Road.
+    const t=((x-ax)*dx+(z-az)*dz)/length,o=(-(x-ax)*dz+(z-az)*dx)/length;
+    if(o<=-2.5)continue;
+    if(o<=0){if(t>=0&&t<=length)cap=Math.min(cap,frontSills[i]-1);continue;}
+    const k=Math.min(length,Math.max(0,t)),distance=Math.hypot(x-ax-dx*k/length,z-az-dz*k/length);
+    if(distance<12)cap=Math.min(cap,frontSills[i]-1+.12*Math.max(0,distance-4));
+  }
+  for(const {x:cx,z:cz,radius,base} of diningRotundas){
+    const out=Math.hypot(x-cx,z-cz)-radius;
+    if(out>0&&out<8)cap=Math.min(cap,base+.28-.14+.2*Math.max(0,out-1));
+  }
+  return cap;
+}
 
 // The map surfaces use the same entry frame and stair dimensions as the 3D approach.
 const cross=(d,w)=>[stoneDavisEntryPoint(-w,d),stoneDavisEntryPoint(w,d)];

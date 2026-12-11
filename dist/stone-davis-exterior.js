@@ -1,5 +1,6 @@
 import {createPavementSurface} from './path-surface.js';
 import {Batch,triangles,lowestGround} from './landscape-kit.js';
+import {fieldstone,layFieldstone,seeded,yardWallLawnHeight} from './yard-walls.js';
 import {diningLink,diningRotundas,stoneDavisBedLevel,stoneDavisEntryFrame,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtParts,stoneDavisSteps,stoneDavisThreshold} from './stone-davis-site.js';
 
 // The concrete apron runs from the lowest tread to the forecourt's kerb between the setts.
@@ -46,6 +47,16 @@ export function addStoneDavisForecourt(batch,ground){
       batch.quad(...q.map(([uu,dd])=>p(uu,dd,level(uu,dd)+.1)),tones[(i+k)%3]);
     }
   }
+  // The setts' back stands a few centimetres over the bed's foot, and their front and the apron's
+  // meet the asphalt along a granite kerb; both edges are closed down to the cut ground.
+  const kerb='#a9a69d',edge=(u0,u1,d,lo,hi,color)=>batch.quad(p(u0,d,level(u0,d)+lo),p(u1,d,level(u1,d)+lo),p(u1,d,level(u1,d)+hi),p(u0,d,level(u0,d)+hi),color);
+  for(const [lo,hi] of stoneDavisForecourtParts.setts)edge(lo(setts),hi(setts),setts,-.1,.1,tones[0]);
+  const west=stoneDavisForecourtParts.setts[0][0](apronEnd),east=stoneDavisForecourtParts.setts[1][1](apronEnd);
+  edge(west,east,apronEnd,-.15,.112,kerb);
+  for(let k=0;k<8;k++){
+    const u0=west+(east-west)*k/8,u1=west+(east-west)*(k+1)/8,d0=apronEnd-.15;
+    batch.quad(p(u0,d0,level(u0,d0)+.112),p(u1,d0,level(u1,d0)+.112),p(u1,apronEnd,level(u1,apronEnd)+.112),p(u0,apronEnd,level(u0,apronEnd)+.112),kerb);
+  }
   for(const [lo,hi] of stoneDavisForecourtParts.beds){
     const n=6,m=10;
     for(let i=0;i<n;i++)for(let k=0;k<m;k++){
@@ -56,9 +67,13 @@ export function addStoneDavisForecourt(batch,ground){
     }
   }
   // The apron's sides from the lowest tread to the setts: a low stone cheek a little over the
-  // higher of the apron and the bed beside it.
-  const {rows}=createStoneDavisApron(ground),stone='#8f897c',cap='#a49e90';
+  // higher of the apron and the bed beside it, laid in the low walls' fieldstone on its face to the apron.
+  const {rows}=createStoneDavisApron(ground),stone=fieldstone.face,cap='#a49e90',random=seeded(3301);
+  const [ex,ez]=stoneDavisEntryPoint(1,0),[ox,oz]=stoneDavisEntryPoint(0,0);
   for(const [side,j] of [[-1,0],[1,rows[0].length-1]]){
+    const u=side*apronHalf,first=rows[0][j],last=rows.find(row=>stoneDavisEntryFrame(row[j][0],row[j][2])[1]>=setts-1e-6)[j];
+    const top=row=>Math.max(row[1],bed(u,stoneDavisEntryFrame(row[0],row[2])[1]))+.15;
+    layFieldstone(batch,[first[0],first[2]],[last[0],last[2]],[-side*(ex-ox),-side*(ez-oz)],first[1],last[1],top(first),top(last),random);
     for(let i=0;i<rows.length-1;i++){
       const a=rows[i][j],b=rows[i+1][j];
       const da=stoneDavisEntryFrame(a[0],a[2])[1],db=stoneDavisEntryFrame(b[0],b[2])[1];
@@ -144,10 +159,12 @@ export function addStoneDavisSteps(trim,ground){
   const slab=(a,b,y,color='#b3afa1')=>trim.quad(point(-w,a,y),point(w,a,y),point(w,b,y),point(-w,b,y),color);
   const face=(l,r,d,lo,hi,color)=>trim.quad(point(l,d,lo),point(r,d,lo),point(r,d,hi),point(l,d,hi),color);
   // Each side stands to the higher of the tread and the lawn or bed beside the flight, which
-  // the panorama shows held level with the landing by stone cheeks.
+  // the panorama shows held level with the landing by stone cheeks. Beside the landing the lawn
+  // is the strip drawn behind the low walls (dist/yard-walls.js), over the ground.
+  const beside=(u,d)=>{const p=stoneDavisEntryPoint(u,d);return yardWallLawnHeight(...p)??ground(...p);};
   const cheek=(u,a,b,y)=>{
     const bottom=d=>Math.min(y,ground(...stoneDavisEntryPoint(u,d))-.12);
-    const top=d=>Math.max(y,ground(...stoneDavisEntryPoint(u+Math.sign(u)*.3,d))+.1);
+    const top=d=>Math.max(y,beside(u+Math.sign(u)*.3,d)+.1);
     trim.quad(point(u,a,bottom(a)),point(u,b,bottom(b)),point(u,b,top(b)),point(u,a,top(a)),'#a3a094');
   };
   slab(-.02,landing,stoneDavisThreshold);

@@ -36,7 +36,7 @@ import {slaterPavingPlan} from '../dist/slater-entry-site.js';
 import {lakeHousePaving} from '../dist/lake-house-entry-site.js';
 import {harrisStairPaving} from '../dist/harris-stair.js';
 import {hayGroundCutContains} from '../dist/hay-amphitheater-site.js';
-import {yardWallGroundCut} from '../dist/yard-walls.js';
+import {yardWallGroundCut,yardWallLawnHeight} from '../dist/yard-walls.js';
 import {stoneDavisEntryPaving} from '../dist/stone-davis-site.js';
 
 export const limits={under:.25,over:.6,differs:.03,lattice:1,reach:.6,rim:.05};
@@ -66,8 +66,10 @@ const raisedKind=/landing|stair row|row after|stair head|\btop\b|deck|bridge|ram
 const groundKind=/foot|lower landing|bottom landing|lowest|walk$|^walk|plaza|path|approach|grass|lawn/i;
 // A flight marked cut is laid in a trench: the drawn ground is removed over it, as it is in
 // front of the yard walls (dist/yard-walls.js), where the survey's ramp stands above the yard.
+// Behind Stone-Davis's forecourt walls the lawn is drawn as a strip over the grid, which is held
+// under it, so the survey's ramp across the wall's line is not the ground there either.
 const cuts=campusStairs.filter(p=>p.cut);
-const inCut=(x,z)=>hayGroundCutContains(x,z)||yardWallGroundCut(x,z)||harrisStairPaving(x,z)||lakeHousePaving(x,z)||stoneDavisEntryPaving(x,z)||cuts.some(p=>{
+const inCut=(x,z)=>hayGroundCutContains(x,z)||yardWallGroundCut(x,z)||yardWallLawnHeight(x,z)!==null||harrisStairPaving(x,z)||lakeHousePaving(x,z)||stoneDavisEntryPaving(x,z)||cuts.some(p=>{
   const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
   return s>=p.rows[0][0]-.5&&s<=p.rows.at(-1)[0]+.5&&Math.abs(v)<=p.width/2+.5;
 });

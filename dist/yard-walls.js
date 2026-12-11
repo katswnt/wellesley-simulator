@@ -51,7 +51,7 @@ import {foundersTerraceWall,foundersTerraceDoorStair,foundersDoorCheek,foundersD
 import {geo} from './map-data.js';
 import {sampleGrid} from './swimming.js';
 import {davisNorthYard,shaferEastCourt,stoneDavisForecourtLot} from './service-courts.js';
-import {stoneDavisBedLevel,stoneDavisBedShader,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtPart} from './stone-davis-site.js';
+import {stoneDavisBedLevel,stoneDavisBedShader,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtPart,stoneDavisFrontCap} from './stone-davis-site.js';
 
 // Planes fitted by least squares to the survey's 2 m points inside each yard:
 // 91 Davis points (all within 0.21 m) and 73 Shafer court points (within 0.13 m).
@@ -61,11 +61,17 @@ const davisLevel=(x,z)=>41.595+.0214*(x+120)+.0155*(z+75);
 const shaferLevel=(x,z)=>45.019-.0267*(x+125)+.0041*(z+225)+.095*Math.max(0,-231-z);
 // 15 survey points of the bed in front of Alumnae's west terrace wall (within 0.03 m).
 const alumnaeBedLevel=(x,z)=>37.018+.0294*(x+405)-.0585*(z+170);
+// 117 survey points along College Road's drive past Stone-Davis's dining pavilions, from x 218 to
+// 236, on its centre line and up to 2 m north of it (within 0.11 m, the step aside).
+const stoneDavisDriveLevel=(x,z)=>40.3965-.0858*(x-225)+.075*(z-198);
+// Stone-Davis's east wall stands on the forecourt and its beds west of x 219, on the drive east of it.
+const stoneDavisEastLevel=(x,z)=>x<219?stoneDavisBedLevel(x,z):stoneDavisDriveLevel(x,z);
 export const alumnaeTerraceTop=38.22;
 const shaderLevel={
   alumnae:'37.018+.0294*(p.x+405.)-.0585*(p.y+170.)',
   davis:'41.595+.0214*(p.x+120.)+.0155*(p.y+75.)',
-  shafer:'45.019-.0267*(p.x+125.)+.0041*(p.y+225.)+.095*max(0.,-231.-p.y)'
+  shafer:'45.019-.0267*(p.x+125.)+.0041*(p.y+225.)+.095*max(0.,-231.-p.y)',
+  stoneDavisEast:`(p.x<219.?${stoneDavisBedShader}:40.3965-.0858*(p.x-225.)+.075*(p.y-198.))`
 };
 
 // Jewett's axes (dist/campus-passages.js): u east, out of the west wall at u -0.7; v south along it.
@@ -182,12 +188,19 @@ const sites=[
   // fieldstone wall north along the beds and the pocket to where the lawn meets the asphalt.
   {name:'stoneDavisWest',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
     line:[stoneDavisEntryPoint(-3.62,3),stoneDavisEntryPoint(-9.8,3),stoneDavisEntryPoint(-9.8,8),[195.0,203.0],[195.2,200.6]],
-    tops:[43.55,43.9,43.1,42.42,41.8],kind:'stone',thick:.45,rail:0,extra:[]},
+    tops:[43.55,43.9,43.1,42.42,41.8],kind:'stone',thick:.45,rail:0,extra:[],lawn:2.4,coping:'#a59f91'},
   // East: the fieldstone wall from the pocket's north-east corner south along the pocket and
   // the east bed, then the low wall west along the bed's back to the flight's east side.
-  {name:'stoneDavisEast',level:stoneDavisBedLevel,shader:stoneDavisBedShader,yard:null,
-    line:[[219.0,202.0],[217.0,204.6],stoneDavisEntryPoint(11.46,8),stoneDavisEntryPoint(10.5,3),stoneDavisEntryPoint(3.62,3)],
-    tops:[42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[]},
+  // It begins on the drive: the survey's step runs on from the pocket's corner along the drive's
+  // south edge past the dining pavilions, 1.3 m over the asphalt at first and over 2 m by x 234,
+  // and the drive's ribbon climbed it. The wall is carried along the drive's edge from x 234.5,
+  // its coping falling with the drive to 1.35 m over it (the height photographed at the pocket),
+  // with the lawn rising behind it to the pavilions' terrace; the ground in front of it is graded
+  // to the drive, as the pocket's is to its plane.
+  {name:'stoneDavisEast',level:stoneDavisEastLevel,shader:shaderLevel.stoneDavisEast,yard:null,
+    line:[[234.54,194.91],[229.44,196.94],[224.42,198.95],[220.6,199.9],
+      [219.0,202.0],[217.0,204.6],stoneDavisEntryPoint(11.46,8),stoneDavisEntryPoint(10.5,3),stoneDavisEntryPoint(3.62,3)],
+    tops:[40.70,41.29,41.87,42.27,42.85,43.02,43.34,43.85,43.55],kind:'stone',thick:.45,rail:0,extra:[],lawn:2.4,coping:'#a59f91',grade:true},
   // Founders' strip: the bank's wall from the steps at the east end west to the flight's cheek, its
   // top 0.15 m over the grass all the way, level where the bank is level. It runs 0.1 m into the cheek,
   // which closes the strip's west end. The strip's paving and steps are drawn below, not as a bed.
@@ -218,6 +231,72 @@ for(const site of sites){
   for(const run of site.runs)run.to=run.from+run.rise.length-1;
 }
 const inBox=([w,n,e,s],x,z)=>x>=w&&x<=e&&z>=n&&z<=s;
+
+// Stone-Davis's walls hold lawn behind them, and the grid can only ramp across a wall's line: behind
+// each one the lawn dipped from the coping to the nearest grid row, leaving the wall's raw back
+// standing up to half a metre out of the grass in places and the coping at odd heights against it.
+// Behind those walls a strip of lawn (site.lawn metres wide) is drawn from the wall's back, falling
+// or rising evenly from just under the coping to the surveyed ground at its far edge, and the grid
+// under it is held below it. i is the wall's segment, t runs along it (0-1), w out from its back.
+const lawnDrop=.07,lawnUnder=.05;
+const lawnPoint=(site,i,t,w)=>{
+  const {line,miters,thick}=site,at=j=>[line[j][0]-miters[j][0]*(thick+w),line[j][1]-miters[j][1]*(thick+w)];
+  const a=at(i),b=at(i+1);
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+};
+// The far edge meets the graded grid (gradeYardWalls keeps it once the terrain is built), so the strip
+// and the drawn ground beyond it are one surface; before that it meets the survey held under the cap.
+let lawnGround=(x,z)=>Math.min(sampleGrid(geo.dem,x,z),stoneDavisFrontCap(x,z));
+function lawnHeight(site,i,t,w){
+  const top=wallTop(site,site.runs[0],i,t)-lawnDrop,far=lawnGround(...lawnPoint(site,i,t,site.lawn))+.01;
+  return top+(far-top)*Math.min(1,Math.max(0,w/site.lawn));
+}
+// The segment, place along it and distance behind the wall's back of a point on a lawn strip. The
+// strip's ends are mitered, so t is measured along the strip's own line at that distance.
+function onLawn(site,x,z,margin=0){
+  if(!site.lawn||!inBox(site.lawnBox,x,z))return null;
+  for(let i=0;i<site.line.length-1;i++){
+    if(site.lawnSkip?.includes(i))continue;
+    const a=site.line[i],[nx,nz]=site.normals[i],w=-((x-a[0])*nx+(z-a[1])*nz)-site.thick;
+    if(w<-site.thick-margin||w>site.lawn+margin)continue;
+    const p=lawnPoint(site,i,0,w),q=lawnPoint(site,i,1,w),dx=q[0]-p[0],dz=q[1]-p[1],length=Math.hypot(dx,dz);
+    const t=((x-p[0])*dx+(z-p[1])*dz)/length**2;
+    if(t>=-margin/length&&t<=1+margin/length)return {i,t:Math.min(1,Math.max(0,t)),w};
+  }
+  return null;
+}
+for(const site of sites)if(site.lawn){
+  const corners=site.line.flatMap((_,i)=>i<site.line.length-1&&!site.lawnSkip?.includes(i)?[0,1].flatMap(t=>[lawnPoint(site,i,t,0),lawnPoint(site,i,t,site.lawn)]):[]);
+  const xs=corners.map(q=>q[0]),zs=corners.map(q=>q[1]);
+  site.lawnBox=[Math.min(...xs)-1,Math.min(...zs)-1,Math.max(...xs)+1,Math.max(...zs)+1];
+}
+// The walker stands on the strip, a few centimetres over the grid beneath it.
+export function yardWallLawnHeight(x,z){
+  for(const site of sites){
+    const p=onLawn(site,x,z);
+    if(p&&p.w>=0)return lawnHeight(site,p.i,p.t,p.w);
+  }
+  return null;
+}
+// The strips take the lawn's own shading (dist/terrain.js), with a short skirt of grass across their
+// open ends, where the grid beside them may lie lower; their far edge lies on the grid.
+export function yardWallLawns(batch,color='#7d8a55'){
+  for(const site of sites)if(site.lawn){
+    const across=4,n=site.line.length-1,last=Math.max(...Array.from({length:n},(_,i)=>i).filter(i=>!site.lawnSkip?.includes(i)));
+    for(let i=0;i<n;i++){
+      if(site.lawnSkip?.includes(i))continue;
+      const [a,b]=[site.line[i],site.line[i+1]],along=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.6));
+      const v=(t,w,dy=0)=>{const [x,z]=lawnPoint(site,i,t,w);return [x,lawnHeight(site,i,t,w)+dy,z];};
+      for(let k=0;k<along;k++)for(let m=0;m<across;m++){
+        const t0=k/along,t1=(k+1)/along,w0=site.lawn*m/across,w1=site.lawn*(m+1)/across;
+        batch.quad(v(t0,w0),v(t0,w1),v(t1,w1),v(t1,w0),color);
+      }
+      const skirt=(p,q)=>batch.quad(p(0),q(0),q(-.35),p(-.35),color);
+      for(const [end,t] of [[0,0],[last,1]])if(i===end)for(let m=0;m<across;m++)
+        skirt(dy=>v(t,site.lawn*m/across,dy),dy=>v(t,site.lawn*(m+1)/across,dy));
+    }
+  }
+}
 
 // A convex quad as four half-planes, the same in JavaScript and in the terrain shader.
 function halfPlanes(quad){
@@ -279,6 +358,20 @@ export function gradeYardWalls(grid){
     if(part==='bed')heights[i]=stoneDavisBedLevel(x,z);
     else if(part||contains(stoneDavisForecourtLot,x,z))heights[i]=Math.min(heights[i],stoneDavisForecourtLevel(x,z));
   });
+  // And the lawns along its north front are held under its ground-floor sills.
+  forEachNode(grid,[158,194,252,232],(x,z,i)=>{heights[i]=Math.min(heights[i],stoneDavisFrontCap(x,z));});
+  // The ground in front of Stone-Davis's east wall is the forecourt's and the drive's.
+  for(const site of sites)if(site.grade)forEachNode(grid,site.box,(x,z,i)=>{
+    if(site.cuts.some(planes=>inQuad(planes,x,z)))heights[i]=Math.min(heights[i],site.level(x,z));
+  });
+  // The grid under the walls' lawn strips, and under the walls themselves, is held below them. The
+  // strips' far edge follows the grid, which lowering a node under a strip can move, so this is
+  // repeated until it settles (three passes move it under a millimetre).
+  lawnGround=(x,z)=>sampleGrid(grid,x,z);
+  for(let pass=0;pass<4;pass++)for(const site of sites)if(site.lawn)forEachNode(grid,site.lawnBox,(x,z,i)=>{
+    const p=onLawn(site,x,z,.3);
+    if(p)heights[i]=Math.min(heights[i],p.w<0?wallTop(site,site.runs[0],p.i,p.t)-lawnUnder:lawnHeight(site,p.i,p.t,p.w)-lawnUnder);
+  });
   // Founders' strip is cut down to its level. The bank behind its wall stands at the grass the
   // returns read out to 5 m, and no higher out to 8 m, so that every grid triangle under the drawn
   // bank lies under it: the ramp across the wall dips beneath it, and none stands through it.
@@ -317,7 +410,7 @@ export function yardWallHeight(x,z){
     if(site.name==='foundersSouth'){const [s,o]=foundersSouthLocal(x,z);if(s<foundersCheekS(o))continue;}
     return site.level(x,z);
   }
-  return null;
+  return yardWallLawnHeight(x,z);
 }
 // Trees, grass and props keep off the flight and the dock.
 // The raised planter along Jewett's west wall in the passage south of the Davis yard: the
@@ -399,7 +492,25 @@ export function yardWallBarrier(x,z,feet=-Infinity){
 }
 
 // A small fixed sequence, so the stones fall the same way on every load.
-function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+export function seeded(seed){return ()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+export const fieldstone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};
+// Laid fieldstone: rough courses of rounded stones in grey and brown, on the face from a to b
+// (plan points) whose outward normal is n, from its foot to its top at either end.
+export function layFieldstone(batch,a,b,n,footA,footB,ta,tb,random){
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const along=(t,d=0)=>[a[0]+(b[0]-a[0])*t/length+n[0]*d,a[1]+(b[1]-a[1])*t/length+n[1]*d];
+  const height=t=>lerp(ta,tb,t/length),foot=t=>lerp(footA,footB,t/length);
+  const upright=(p,q,lo,hi,color,lo2,hi2)=>batch.quad([p[0],lo,p[1]],[q[0],lo2,q[1]],[q[0],hi2,q[1]],[p[0],hi,p[1]],color);
+  for(let y0=0;;){
+    const h=.2+random()*.1;
+    for(let t=random()*.3;t<length-.08;){
+      const w=Math.min(length-t,.3+random()*.32),lo=foot(t)+y0+.02,hi=Math.min(height(t+w/2)-.05,foot(t)+y0+h-.02);
+      if(hi-lo>.06)upright(along(t+.025,.015),along(t+w-.025,.015),lo,hi,fieldstone.stones[Math.floor(random()*fieldstone.stones.length)],lo+(random()-.5)*.04,hi+(random()-.5)*.04);
+      t+=w;
+    }
+    y0+=h;if(foot(0)+y0>Math.max(ta,tb)-.08)break;
+  }
+}
 
 function addJewettPassagePlanter(batch,ground){
   const {poly:[w0,f0,f1,w1],height,thick,mulch:bed}=jewettPassagePlanter,face='#aba79c',cap='#bcb8ad',mulch='#4f3b2c';
@@ -429,7 +540,6 @@ function addJewettPassagePlanter(batch,ground){
 // head, which had been four plain grey lengths, and the green-door flight's east cheek, which had been a
 // plain side over the bank; each under a pale coping that overhangs its faces. The cheek carries an iron
 // rail like the south stair's. The strip is paved in slabs, with its five steps down to the lawn at the east end.
-const fieldstone=['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c'];
 const copingStone='#aca699',copingEdge='#958f83',mortar='#6f6a60',iron='#363d3a';
 function addFoundersSouth(batch,ground){
   const random=seeded(7741),v3=([x,z],y)=>[x,y,z];
@@ -449,7 +559,7 @@ function addFoundersSouth(batch,ground){
       const h=.2+random()*.1;
       for(let t=random()*.3;t<length-.08;){
         const w=Math.min(length-t,.3+random()*.32),lo=foot(t)+y0+.02,hi=Math.min(top(t)-.04,top(t+w)-.04,foot(t)+y0+h-.02);
-        if(hi-lo>.06)upright(along(t+.025,.015),along(t+w-.025,.015),lo,hi,fieldstone[Math.floor(random()*fieldstone.length)],lo+(random()-.5)*.04,hi+(random()-.5)*.04);
+        if(hi-lo>.06)upright(along(t+.025,.015),along(t+w-.025,.015),lo,hi,fieldstone.stones[Math.floor(random()*fieldstone.stones.length)],lo+(random()-.5)*.04,hi+(random()-.5)*.04);
         t+=w;
       }
       y0+=h;
@@ -539,11 +649,12 @@ export function addYardWalls(batch,ground){
   addFoundersSouth(batch,ground);
   const concrete={face:'#a8a59b',stain:'#918e85',back:'#9b988e',cap:'#b9b6ab'};
   const brick={face:'#8b4c3c',back:'#7f493b',cap:'#7d6250',base:'#a59d8c'};
-  const stone={face:'#6f6a60',back:'#7a756a',cap:'#8b867a',stones:['#9a9488','#857f73','#a9a396','#7c766b','#b2ab9d','#918a7c']};
+  const stone=fieldstone;
   const pipe='#8c928d';
   const v3=([x,z],y)=>[x,y,z];
   const upright=(a,b,lo,hi,color,lo2=lo,hi2=hi)=>batch.quad(v3(a,lo),v3(b,lo2),v3(b,hi2),v3(a,hi),color);
-  const random=seeded(4519);
+  const random=seeded(4519),endStones=seeded(7193);
+  const coursed=(...face)=>layFieldstone(batch,...face);
   // A pipe between two points: a thin vertical strip and a thin flat one, seen from any side.
   const bar=(a,ya,b,yb,color=pipe)=>{
     batch.quad(v3(a,ya-.024),v3(b,yb-.024),v3(b,yb+.024),v3(a,ya+.024),color);
@@ -564,8 +675,10 @@ export function addYardWalls(batch,ground){
         const la=site.level(...a)-.25,lb=site.level(...b)-.25;
         upright(a,b,la,ta,tone.face,lb,tb);
         upright(A,B,Math.min(ground(...A),ta)-.4,ta,tone.back,Math.min(ground(...B),tb)-.4,tb);
-        batch.quad(v3(a,ta),v3(b,tb),v3(B,tb),v3(A,ta),tone.cap);
-        if(site.coping){
+        // A site's coping is either a colour for the cap itself (Stone-Davis's paler stone), or true
+        // for a separate coping laid over the cap (Founders').
+        batch.quad(v3(a,ta),v3(b,tb),v3(B,tb),v3(A,ta),typeof site.coping==='string'?site.coping:tone.cap);
+        if(site.coping===true){
           // A pale coping 0.1 m deep over the cap, overhanging both faces by 5 cm.
           const [nx,nz]=normals[i],o=d=>p=>[p[0]+nx*d,p[1]+nz*d],f=o(.05),k=o(-.05);
           batch.quad(v3(f(a),ta+.06),v3(f(b),tb+.06),v3(k(B),tb+.06),v3(k(A),ta+.06),copingStone);
@@ -583,18 +696,7 @@ export function addYardWalls(batch,ground){
         }else if(site.kind==='concrete'){
           // Weathering runs a darker band up from the yard.
           upright(along(0,.008),along(length,.008),foot(0)-.1,foot(0)+.32,tone.stain,foot(length)-.1,foot(length)+.32);
-        }else{
-          // Laid fieldstone: rough courses of rounded stones in grey and brown.
-          for(let y0=0;;){
-            const h=.2+random()*.1;
-            for(let t=random()*.3;t<length-.08;){
-              const w=Math.min(length-t,.3+random()*.32),lo=foot(t)+y0+.02,hi=Math.min(height(t+w/2)-.05,foot(t)+y0+h-.02);
-              if(hi-lo>.06)upright(along(t+.025,.015),along(t+w-.025,.015),lo,hi,tone.stones[Math.floor(random()*tone.stones.length)],lo+(random()-.5)*.04,hi+(random()-.5)*.04);
-              t+=w;
-            }
-            y0+=h;if(foot(0)+y0>Math.max(ta,tb)-.08)break;
-          }
-        }
+        }else coursed(a,b,n,foot(0),foot(length),ta,tb,random);
         // The pipe rail stands on the cap: posts about every 1.9 m, a top rail and a middle one.
         if(site.rail){
           const posts=Math.max(1,Math.ceil(length/1.9));
@@ -627,6 +729,11 @@ export function addYardWalls(batch,ground){
       for(const [i,j] of [[run.from,run.from],[run.to,run.to]]){
         const P=line[i],Q=backAt(j),y=top(i);
         upright(P,Q,site.level(...P)-.25,y,tone.face,Math.min(ground(...Q),y)-.4,y);
+        // A free end of Stone-Davis's fieldstone is laid in the same stone as its face.
+        if(site.lawn){
+          const k=i===run.from?i+1:i-1,[ox,oz]=unit(line[i][0]-line[k][0],line[i][1]-line[k][1]),foot=site.level(...P);
+          coursed(P,Q,[ox,oz],foot,foot,y,y,endStones);
+        }
       }
     }
   }
