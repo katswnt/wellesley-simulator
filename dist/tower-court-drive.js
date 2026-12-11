@@ -18,12 +18,16 @@ export function addTowerCourtDrive({ashlar,trim,roofs,face,ground,hAt,box,quad})
     const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz);
     return [[x+dz/len*2.27,z-dx/len*2.27],[x-dz/len*2.27,z+dx/len*2.27]];
   });
-  // It is ploughed with the campus roads; the floor under the shelter stays dry.
-  const surf=(x,z)=>[x,hAt(x,z)+.172,z],drivePaving=trim.part('pavement'),shelterFloor=trim.part('sheltered');
+  // It is ploughed with the campus roads; the floor under the shelter stays dry. It is cut across
+  // as well as along: laid edge to edge in one piece, it stood up to 0.38 m over the hollow in its
+  // middle, above the walk the visitor stands on beneath it.
+  const surf=(x,z)=>[x,hAt(x,z)+.172,z],across=4,drivePaving=trim.part('pavement'),shelterFloor=trim.part('sheltered');
   for(let i=1;i<drive.length;i++){
     const last=sections[i-1],next=sections[i],steps=Math.ceil(Math.hypot(drive[i][0]-drive[i-1][0],drive[i][1]-drive[i-1][1])/1.1);
-    const station=(side,t)=>surf(last[side][0]+(next[side][0]-last[side][0])*t,last[side][1]+(next[side][1]-last[side][1])*t);
-    for(let j=0;j<steps;j++)drivePaving.quad(station(0,j/steps),station(1,j/steps),station(1,(j+1)/steps),station(0,(j+1)/steps),'#747573');
+    const station=(side,t)=>[last[side][0]+(next[side][0]-last[side][0])*t,last[side][1]+(next[side][1]-last[side][1])*t];
+    const at=(f,t)=>{const a=station(0,t),b=station(1,t);return surf(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);};
+    for(let j=0;j<steps;j++)for(let k=0;k<across;k++)
+      drivePaving.quad(at(k/across,j/steps),at((k+1)/across,j/steps),at((k+1)/across,(j+1)/steps),at(k/across,(j+1)/steps),'#747573');
   }
   // The pavement widens inside the shelter beneath the ceiling.
   const floorPoint=(u,v)=>[u,ground(u,v)+.188,v];

@@ -108,20 +108,24 @@ export function joinPaving(faces,ground,emit){
         }
         return vertices.get(key);
       }).filter((q,i,all)=>q!==all[(i+1)%all.length]);
-      if(points.length>=3)visible.push({item,points});
+      if(points.length>=3)visible.push({item,points,nearby});
     }
   }
   // A long triangle edge can meet several shorter fragments. Give both sides
   // every vertex along that edge, including where the footing changes slope.
-  for(const {item,points} of visible){
+  for(const {item,points,nearby} of visible){
     const boundary=[];
     for(let i=0;i<points.length;i++){
       const a=points[i],b=points[(i+1)%points.length];
       boundary.push(a,...pointsOnEdge(a,b,pointsByCell));
     }
-    if(boundary.length===3){emit(item,...boundary);continue;}
-    const center=[0,0,0];
-    for(const p of points)for(let d=0;d<3;d++)center[d]+=p[d]/points.length;
+    // A piece no other piece touches mid-edge is convex: a fan from its first corner.
+    if(boundary.length===points.length){for(let i=1;i+1<points.length;i++)emit(item,points[0],points[i],points[i+1]);continue;}
+    const middle=[0,0,0];
+    for(const p of points)for(let d=0;d<3;d++)middle[d]+=p[d]/points.length;
+    // The fan's centre stands on the ground as its corners do. Their mean height sags under a
+    // crowned road, and the ground shows through the middle of the piece.
+    const center=junctionVertex(middle,nearby,ground);
     for(let i=0;i<boundary.length;i++)emit(item,center,boundary[i],boundary[(i+1)%boundary.length]);
   }
 }
