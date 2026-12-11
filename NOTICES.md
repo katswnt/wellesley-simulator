@@ -30,12 +30,13 @@ You are welcome to build on this project. What you may do depends on which part 
 | The recorded positions of beaver-cut trees, bird houses and garden benches, [wildlife-sites.js](dist/wildlife-sites.js) | Not MIT: it is drawn from three Wellesley College field layers whose metadata states no licence for reuse. Only a position, a kind and a bench’s own name are kept; no collector’s name, note or photograph. The layers retain their own terms. [Wildlife](DATA-SOURCES.md#wildlife) |
 | Three.js, obscenity and the two typefaces | Their own licences, linked at the top of this file |
 
-Four things are not ours to license, or are kept back:
+Six things are not ours to license, or are kept back:
 
 - Wellesley College’s name, its buildings’ names and its marks belong to the College. Nothing here grants a right to them.
 - The botanical names and record identifiers matched from the College’s and the Town’s tree inventories remain under those inventories’ terms. [Tree survey](DATA-SOURCES.md#tree-survey)
 - The published depth map of Lake Waban is the College’s picture. It is not in this repository, and neither is any image made from it.
 - The path widths and surface classes in [path-facts.js](dist/path-facts.js) are facts measured against the Town of Wellesley’s path and sidewalk layers and the College’s garden trail map, which keep their own terms. No geometry from either is included. [Path widths and surfaces](DATA-SOURCES.md#path-widths-and-surfaces)
+- Window counts, groupings and storeys read from Google Street View panoramas and Google Earth’s 3D views are facts only. No image or geometry from either is in this repository, and both keep Google’s terms. [Facts read from Google Street View and Google Earth](DATA-SOURCES.md#facts-read-from-google-street-view-and-google-earth)
 - The W shield, [crest.svg](dist/assets/crest.svg), is this project’s own mark. A project built from this one should draw its own.
 
 ## Thanks
