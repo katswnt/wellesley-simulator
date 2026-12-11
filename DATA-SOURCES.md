@@ -557,7 +557,7 @@ These kinds were added on 11 December 2026 so that the whole campus, not only th
 | Eastern chipmunk | Day, spring to autumn | Alone, at the foot of a building near trees or at the edge of the woods, each with a hole it runs to and stays in until the walker has gone |
 | Canada geese in flight | Day and dusk, all year | A skein of nine in a V crossing high over the walker's part of the campus every one to three minutes, 72 to 96 m up, above every roof. It is drawn with the goose model |
 
-The squirrels now live by most climbable trees, one every 17 m or so, a few in pairs; a third of them stay in the drey in winter. There are more robins, cottontails, geese and mallards than before, in the same places. Birds that are put up fly only along a line with no roof or wall on it, and land on open grass.
+The squirrels now live by most climbable trees, one every 17 m or so, a few in pairs; a third of them stay in the drey in winter. Along the footpaths of the central campus, about every 20 m, a squirrel by a trunk or a few of the lawn birds feed 3 to 9 m off the path, since what a visitor notices is mostly close to the walk. There are more robins, cottontails, geese and mallards than before, in the same places. Birds that are put up fly only along a line with no roof or wall on it, and land on open grass.
 
 In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies, frogs, chipmunks, beavers or muskrats. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts, and no skein crosses the sky.
 
