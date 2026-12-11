@@ -48,13 +48,13 @@ The published campus-simulator checklist, worked through in December 2026. Done:
 Still open:
 
 - [ ] Each signature landmark compared side by side with photographs from the same viewpoint, and the three biggest differences fixed. The pilot supplies 96 camera positions across 15 sites. Some point indoors, at another building or behind dense foliage. Use an exterior view with a visible facade before recording a correction.
-- [ ] Frame rate on the 2 m terrain. Before the terrain, the Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro measured a median frame interval of 16.7 ms, p95 16.8 ms over two 240-frame samples (`DESIGN.md`). The terrain raised draw calls by about 60 % and triangles by 10 to 25 % (`SURVEY-REBUILD.md`). Re-measure on a real desktop and a real phone.
+- [x] Frame rate on the 2 m terrain. Before the terrain, the Galen Stone Tower starting view on High, DPR 2, Apple M1 Pro measured a median frame interval of 16.7 ms, p95 16.8 ms over two 240-frame samples (`DESIGN.md`). The terrain raised draw calls by about 60 % and triangles by 10 to 25 % (`SURVEY-REBUILD.md`). The owner played it on a real desktop and a real phone on 11 December 2026 and found the frame rate fine on both.
 - [x] Images and fonts ship in a content-hashed folder with year-long cache headers, as the script bundles do. The stylesheet (one small file) is still revalidated on each visit.
 - [ ] Triangle and draw-call counts per view. The table in `DESIGN.md` is from December 2 and predates the 2 m terrain; the before-and-after figures are in `SURVEY-REBUILD.md`. Run `npm run bench` and update the table. Buildings are drawn in campus-wide batches, so there is no count per landmark.
 - [ ] The live site played after each deploy on a real desktop and a real phone.
 - [x] Compared the same Galen Stone Tower view at 8:15 a.m., noon, 3:48 p.m. and 10 p.m. Wellesley time on December 2. The path stays visible after dark and the lamps come on. Residence hall windows now light at dusk and night (#40).
 - [x] Warmer WebGL day, dusk and night palette merged in #46 after independent visual comparisons.
-- [ ] Hoop rolling is playable on the 2D map and in 3D (#54). It still needs a human difficulty check. Robes and the lake celebration are under [On the lake](#on-the-lake).
+- [x] Hoop rolling is playable on the 2D map and in 3D (#54). The owner checked the difficulty on 11 December 2026 and found it right. Robes and the lake celebration are under [On the lake](#on-the-lake).
 
 ### Exterior preview priorities
 
