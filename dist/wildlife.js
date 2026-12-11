@@ -62,10 +62,10 @@ export function addWildlife(scene,env){
     g.animals=g.members.map((m,i)=>{
       const a={kind:g.kind,group:g,ox:m.x,oz:m.z,hx:m.x,hz:m.z,x:m.x,z:m.z,y:0,turn:m.turn??0,heading:0,state:'idle',timer:random()*5,
         neck:0,flap:0,gait:0,spread:0,wake:0,pitch:0,roll:0,speed:0,travelled:0,beat:random()*TAU,moving:false,tx:m.x,tz:m.z,
-        variant:m.variant??0,size:(.93+random()*.14)*(g.kind==='hawk'?1.3:1),luck:random(),sentinel:i===0,height:0,side:0,perch:0};
+        variant:m.variant??0,upright:Boolean(m.upright),size:(.93+random()*.14)*(g.kind==='hawk'?1.3:1),luck:random(),sentinel:i===0,height:0,side:0,perch:0};
       animals.push(a);return a;
     });
-    g.quiet=99;g.near=Infinity;g.last=0;g.call=4+random()*20;g.flush=0;g.active=false;
+    g.quiet=99;g.near=Infinity;g.last=0;g.honked=-99;g.call=4+random()*20;g.flush=0;g.active=false;
     cells.add(g,[g.x-1,g.z-1,g.x+1,g.z+1]);
     for(const a of g.animals)settle(a);
   }
@@ -77,8 +77,8 @@ export function addWildlife(scene,env){
     if(a.kind==='hawk'){a.y=g.height;a.spread=1;a.flap=.16;return;}
     const level=surfaceAt(a.x,a.z);
     a.y=level===null?ground(a.x,a.z):a.kind==='heron'?Math.max(ground(a.x,a.z),level-.38):level-(draught[a.kind]??0);
-    // Most of a flock has its head down; one bird keeps watch.
-    const feeding=!a.sentinel&&(a.kind==='goose'||a.kind==='turkey');
+    // Most of a flock has its head down; one bird keeps watch, and a goose on the paving stands tall.
+    const feeding=!a.sentinel&&!a.upright&&(a.kind==='goose'||a.kind==='turkey');
     a.neck=feeding?a.kind==='goose'?2.05:1.75:0;a.pitch=feeding&&a.kind==='goose'?.2:0;
   }
 
@@ -115,7 +115,7 @@ export function addWildlife(scene,env){
 
   // ---- how they move ----
   let now=0,calm=false;
-  const walker={x:Infinity,z:Infinity,speed:0};
+  const walker={x:Infinity,z:Infinity,speed:0,vx:0,vz:0};
   const passable=(x,z)=>habitat.inBounds(x,z)&&!env.blocked(x,z,.4);
   const dry=(x,z)=>passable(x,z)&&!water.waterBody(x,z);
   function turnTo(a,target,rate,dt){
@@ -173,6 +173,22 @@ export function addWildlife(scene,env){
     return true;
   }
   const afloatSpot=(a,[x,z])=>[x+(a.hx-a.group.x)*.7,z+(a.hz-a.group.z)*.7];
+  const paving=(x,z)=>habitat.nearPath(x,z,-.3)&&dry(x,z);
+  // A goose with no water to run to steps off the walker's line of travel, on the side it
+  // already stands, to about 5.5 m from it; square to the walker if they are standing still.
+  function stepAside(a){
+    let hx=walker.vx,hz=walker.vz,h=Math.hypot(hx,hz);
+    if(h<.3){hx=a.x-walker.x;hz=a.z-walker.z;h=Math.hypot(hx,hz)||1;}
+    hx/=h;hz/=h;
+    const across=(a.x-walker.x)*hz-(a.z-walker.z)*hx,side=Math.sign(across)||(a.luck<.5?-1:1),off=Math.abs(across);
+    for(const [s,reach] of [[side,Math.max(1.5,5.5-off)],[side,Math.max(1,3.5-off)],[-side,5.5+off]]){
+      const x=a.x+hz*s*reach+hx*.6,z=a.z-hx*s*reach+hz*.6;
+      if(dry(x,z)&&dry((a.x+x)/2,(a.z+z)/2)){a.tx=x;a.tz=z;a.state='aside';return;}
+    }
+    a.state='wary';
+  }
+  // Back to grazing, and back to where it stood.
+  function goHome(a){a.state='idle';a.timer=random()*3;a.moving=true;a.tx=a.hx;a.tz=a.hz;}
 
   const behave={
     goose(a,g,dt,d){
@@ -181,16 +197,35 @@ export function addWildlife(scene,env){
         if(calm)return;
         if(g.near<rule.alarm){
           a.state='alert';a.moving=false;a.gait=0;
-          if(a.sentinel&&g.call>3){voice('goose',a.x,a.z);g.call=8+random()*20;}
+          // The green's sentinel honks at every approach, not only when the lake birds' call is due.
+          if(a.sentinel&&(g.landlocked?now-g.honked>8:g.call>3)){voice('goose',a.x,a.z);g.call=8+random()*20;g.honked=now;}
           return;
         }
-        roam(a,dt,.34,[3,10],6);
-        ease(a,'neck',a.moving?.5:a.sentinel?0:2.05+Math.sin(now*2.6+a.beat)*.07,dt,4);
-        ease(a,'pitch',a.moving||a.sentinel?0:.2,dt,4);
+        // A goose on the paving keeps to it.
+        if(a.upright)roam(a,dt,.34,[3,10],2,paving);else roam(a,dt,.34,[3,10],6);
+        const watching=a.sentinel||a.upright;
+        ease(a,'neck',a.moving?.5:watching?0:2.05+Math.sin(now*2.6+a.beat)*.07,dt,4);
+        ease(a,'pitch',a.moving||watching?0:.2,dt,4);
       }else if(a.state==='alert'){
         ease(a,'neck',0,dt,8);ease(a,'pitch',0,dt,8);
-        if(g.near>rule.alarm+5){a.state='idle';a.timer=random()*3;}
+        if(g.near>rule.alarm+5){if(g.landlocked)goHome(a);else{a.state='idle';a.timer=random()*3;}}
+        // Someone running at them gets barely a moment's stand.
+        else if(g.landlocked){if(d<rule.flee){a.state='hold';a.timer=walker.speed>3?.25:.8+a.luck*1.2;}}
         else if(d<rule.flee||g.near<rule.flee-4)a.state='walk';
+      }else if(a.state==='hold'){
+        // Stand its ground a moment, facing the walker, then waddle aside.
+        turnTo(a,away(a)+Math.PI,4,dt);ease(a,'neck',0,dt,8);ease(a,'pitch',0,dt,8);a.speed=0;a.gait=0;
+        if(d>rule.flee+4)a.state='alert';
+        else if((a.timer-=dt)<=0)stepAside(a);
+      }else if(a.state==='aside'){
+        const dx=a.tx-a.x,dz=a.tz-a.z,left=Math.hypot(dx,dz);
+        turnTo(a,Math.atan2(dx,dz),5,dt);ease(a,'neck',.3,dt,6);
+        if(left<.25||!tread(a,d<5?1.6:1.2,dt)){a.state='wary';a.speed=0;a.gait=0;}
+      }else if(a.state==='wary'){
+        // Aside, it watches the walker by; only a step closer moves it again.
+        turnTo(a,away(a)+Math.PI,3,dt);ease(a,'neck',0,dt,6);a.speed=0;
+        if(g.near>rule.alarm+5)goHome(a);
+        else if(d<4){a.state='hold';a.timer=.3;}
       }else if(a.state==='walk'){
         // Away from the walker, bending towards the water.
         const lake=Math.atan2(g.shore[0]-a.x,g.shore[1]-a.z),flee=away(a);
@@ -422,7 +457,9 @@ export function addWildlife(scene,env){
     if(next!==level){level=next;stale=true;}
     if(dt>0){
       const moved=Math.hypot(at.x-walker.x,at.z-walker.z);
-      walker.speed=moved<20?walker.speed*.8+moved/dt*.2:0;walker.x=at.x;walker.z=at.z;
+      walker.speed=moved<20?walker.speed*.8+moved/dt*.2:0;
+      walker.vx=moved<20?walker.vx*.8+(at.x-walker.x)/dt*.2:0;walker.vz=moved<20?walker.vz*.8+(at.z-walker.z)/dt*.2:0;
+      walker.x=at.x;walker.z=at.z;
     }else if(walker.x===Infinity){walker.x=at.x;walker.z=at.z;}
     now=t;
     // Reduced motion: every animal goes back to its place and stays, with no flocking, fleeing or darting.

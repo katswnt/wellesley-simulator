@@ -5,6 +5,12 @@ import {valleyMeadows} from './alumnae-valley.js';
 // from the map by habit (geese on open lawn by the lake, a heron on a shore
 // with no path near it) and are the same on every visit.
 
+// The one placement that is remembered rather than chosen by habit: geese always stood on
+// the footway across Severance Green, between Severance Hall, the Jewett Arts Center (the
+// art library) and Clapp Library (the owner, 11 December 2026). The two points are vertices
+// of that mapped footway; the gaggle stands a little past the middle, with a pair on the paving.
+export const severanceGreenGeese=Object.freeze({name:'Severance Green',path:Object.freeze([[-166.1,23.4],[-133.1,37.9]]),along:.55,count:7,radius:9});
+
 // Every mapped way as loose segments, for tests and tools without the built grounds.
 export function pathSegments(geo){
   return geo.paths.flatMap(p=>p.points.slice(1).map((b,i)=>({a:p.points[i],b,width:p.width||2.3})));
@@ -258,10 +264,23 @@ export function placeWildlife(env){
     const shade=habitat.cover(x,z,14);
     if(shade>=3&&shade<=9)glow(x,z,.8);
   }
+  // The Severance Green gaggle, on its own sequence so the rest of the placement is unchanged.
+  // There is no water near, so these geese step aside on the grass instead of making for the lake.
+  {
+    const site=severanceGreenGeese,greenRandom=seeded((env.seed??7919)^0x67656573);
+    const [[ax,az],[bx,bz]]=site.path,length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
+    const x=ax+(bx-ax)*site.along,z=az+(bz-az)*site.along,along=Math.atan2(ux,uz);
+    const pair=[[-.9,along+.5],[.9,along+Math.PI-.3]].map(([s,turn])=>({x:x+ux*s,z:z+uz*s,turn,upright:true}))
+      .filter(p=>habitat.nearPath(p.x,p.z,-.3)&&habitat.onCampus(p.x,p.z)&&!blocked(p.x,p.z,.4));
+    const grazers=scatter(x,z,site.count-pair.length,site.radius,(u,v)=>habitat.lawn(u,v,1)&&pair.every(p=>Math.hypot(p.x-u,p.z-v)>1.4),1.4,greenRandom);
+    if(pair.length===2&&grazers.length>=3)group('goose',x,z,[...pair,...grazers],{site:site.name,landlocked:true});
+  }
   const share=new Map();
-  for(const g of groups)share.set(g.kind,(share.get(g.kind)??0)+1);
+  // A remembered site is shown at every graphics level and does not count against its kind's share.
+  for(const g of groups)if(!g.site)share.set(g.kind,(share.get(g.kind)??0)+1);
   const seen=new Map();
   for(const g of groups){
+    if(g.site){g.rank=0;continue;}
     // The first of each kind are shown at every graphics level; later ones only at higher levels.
     const n=seen.get(g.kind)??0;seen.set(g.kind,n+1);g.rank=n/share.get(g.kind);
   }
