@@ -14,7 +14,14 @@ const mapVersion=createHash('sha256').update(mapSource).digest('hex').slice(0,12
 // for a year: any change to one of them gives the folder a new name. A folder, not a name per
 // file, because some image names are put together at run time.
 const assetHash=createHash('sha256');
-for(const name of (await readdir(path.join(src,'assets'))).sort())assetHash.update(name).update(await readFile(path.join(src,'assets',name)));
+// Folders inside (the recorded sounds) are walked too; a file's name is its path within assets/.
+async function hashAssets(dir,within=''){
+  for(const entry of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){
+    if(entry.isDirectory())await hashAssets(path.join(dir,entry.name),within+entry.name+'/');
+    else assetHash.update(within+entry.name).update(await readFile(path.join(dir,entry.name)));
+  }
+}
+await hashAssets(path.join(src,'assets'));
 const assetDir='assets-'+assetHash.digest('hex').slice(0,10);
 // Rewrites local references only: a quote, bracket or equals sign, then an optional ./ or ../
 const stamp=text=>text.replace(/(['"`(=]\s*(?:\.\.?\/)*)assets\//g,'$1'+assetDir+'/');

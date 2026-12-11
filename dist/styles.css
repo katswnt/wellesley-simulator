@@ -138,6 +138,7 @@ body[data-screen] noscript a{color:inherit}
 /* The wave button is tapped, never held, so it keeps the browser's quick tap. */
 #play #wave{touch-action:manipulation}
 .hud-options-list button:hover{background:#ecebd9}
+.hud-options-list>a{color:inherit;text-decoration:underline;text-underline-offset:3px}.hud-options-list>a:hover{background:#ecebd9}
 /* Every select in the Menu shares this rule. A long choice is cut short before it can push the row wider than the list. */
 .hud-options-list select{min-width:0;min-height:32px;margin-left:8px;padding:3px 8px;background-color:#fcf9ef;color:var(--ink);border:1px solid #b8bdab;border-radius:4px;font:500 13px var(--sans);text-overflow:ellipsis;touch-action:manipulation}
 .hud-options-list label:has(input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) 59%;gap:8px;min-height:44px}

@@ -366,7 +366,7 @@ Wellesley’s 2017 Environmental Science 300 field study describes a paved stude
 
 ## Campus sound levels
 
-Every sound in the simulator is synthesised in the browser. No recording or sample ships. Where each sound plays is decided from the campus database (shores, woods, tree crowns, main roads and paths), the hour, the weather and the season, and from one outside measurement: a loud-and-quiet map.
+The birds, frogs, insects, water, rain and traffic are recordings (see [Recorded sounds](#recorded-sounds)); the carillon, the train’s horn, the falling drops and the underwater sound are synthesised in the browser. Where each sound plays is decided from the campus database (shores, woods, tree crowns, main roads and paths), the hour, the weather and the season, and from one outside measurement: a loud-and-quiet map.
 
 A Wellesley College class walked the campus between February and April 2026 with sound-level meters and recorded each reading, with its position, in a public ArcGIS survey layer. The layer is kept in Web Mercator, so positions were requested in WGS84. The builder asks the layer only for the sound reading, the position and the indoors-or-outdoors answer. It does not request the surveyor’s initials, the account that entered a row, or any date. Some surveyors typed a remark into the indoors-or-outdoors field; that field is read only to drop indoor readings.
 
@@ -375,6 +375,14 @@ Of 196 sound readings, 10 taken indoors and 5 below 25 dB were left out. A hand-
 The grid is a rough guide. Readings were taken at different hours and in different weather, a square can rest on a single reading, and a passing truck or leaf blower can set a square’s level. The simulator uses it only to raise or lower a background hum. The layer states no licence or terms of use. [Survey layer](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/Form/FeatureServer/0) · [Shipped grid](dist/sound-map.js) · [Builder](tools/build-sound-map.mjs)
 
 To rebuild the grid, run `node tools/build-sound-map.mjs --cache <folder outside the repository>`. The synthesised voices are measured, not listened to: `npm test` checks each one’s pitch, length and rhythm, and `tools/dev/sound-check.mjs` repeats the measurements in a browser. Rain is held to other measures, which a steady hiss fails: it must be made of separate drops. With the live observation chosen, the rain is as hard as the words of the report (“Light Rain”, “Heavy Rain”) say. There is no wind sound; the owner removed it on 3 December 2026. [Voices](dist/sound-voices.js) · [Rain](dist/sound-weather.js) · [What plays where](dist/sound-plan.js) · [Sound check](tools/dev/README.md)
+
+## Recorded sounds
+
+The soundscape’s birds, frogs, insects, water, rain and distant traffic are short pieces cut from openly licensed field recordings: public domain, CC0, CC BY or CC BY-SA, nothing under a non-commercial or no-derivatives licence. Most come through Wikimedia Commons, where many are copies of xeno-canto recordings released under CC BY-SA; the bullfrog is the U.S. Geological Survey’s public-domain call library. Each recording, its recordist and its licence is listed in [NOTICES.md](NOTICES.md#recorded-sounds) and on the field guide’s [sound credits](dist/field-guide/sounds/index.html) page, which the game’s Menu links to.
+
+`tools/build-sounds.mjs` reads the list in `tools/sound-recordings.json`: each recording’s address, page, licence, credit and the seconds to cut. It keeps the downloaded originals outside the repository, then for each cut filters out what lies below or above the voice (wind, traffic, handling), joins a background’s end to its start with a two-second crossfade so it repeats without a seam, sets each piece to the loudness of the synthesised voice it replaces (EBU R128), keeps a little headroom and writes a small mono MP3 into `dist/assets/sounds/`. Species were chosen for Wellesley: American robin, black-capped chickadee, northern cardinal, mourning dove, Canada goose, red-tailed hawk, barred and great horned owls, bullfrog and spring peeper. The recordings themselves were made elsewhere in North America.
+
+If a recording cannot be fetched or decoded, that voice falls back to its synthesised version, so the campus is never silent.
 
 ## Commuter rail timetable
 

@@ -1,7 +1,8 @@
 // One audio context for everything the simulator plays. The carillon and the campus soundscape
 // (rain, water, birds, the train's horn) all feed one master gain, so one volume and one mute
-// govern them, and the page falls silent while it is hidden. Nothing here is a recording: every
-// sound is worked out in code.
+// govern them, and the page falls silent while it is hidden. The birds, frogs, insects, water,
+// rain and traffic are recordings (sound-recordings.js); the bells, the horn and the drops of
+// rain are worked out in code.
 //
 // Sound is on, at the middle of the volume slider, unless the visitor has chosen otherwise: a
 // stored choice to turn it off, to mute it or to move the slider is kept from visit to visit.

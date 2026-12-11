@@ -292,6 +292,10 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] New audits, each with a test: drawn floors (`tools/audit-drawn-floors.mjs`), raised edges (`tools/audit-raised-edges.mjs`), place names (`tools/audit-place-names.mjs`) and path joins (`tools/check-path-joins.mjs`).
 - [ ] The moon's phase follows the date in every light setting; seasonal flowers; Menu and phone layout fixes.
 
+### In the preview (pull request 83)
+
+- [ ] Real recordings for the birds, frogs, insects, water, rain and distant traffic, cut, filtered and levelled by `tools/build-sounds.mjs`, with a sound credits page linked from the Menu (`dist/sound-recordings.js`, `dist/field-guide/sounds/`). The owner chose them on 11 December 2026. Not yet heard in the game by the owner.
+
 ## Known open faults
 
 Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
@@ -311,6 +315,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 ## Decisions
 
 - **Off-campus buildings:** town buildings become plain massing; College-owned ones are built properly.
+- **Sounds:** birds, frogs, insects, water, rain and traffic are real recordings under open licences; the carillon, the train’s horn and the raindrops stay synthesised (owner, 11 December 2026).
 - **Hunnewell:** both gardens are wanted. The topiary garden across the lake is the one meant by "the Hunnewell garden".
 
 ## Open questions

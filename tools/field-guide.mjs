@@ -8,6 +8,7 @@ import {geo} from '../dist/map-data.js';
 import {references as landmarkReferences} from './landmark-references.mjs';
 import {drawings,collegeReport} from './college-floor-drawings.mjs';
 import {designByFootprint,designForBuilding} from './design-sources.mjs';
+import {recordings,recordingCredits,recordingLicences} from '../dist/sound-recordings.js';
 import {buildingHistory,inventoryRecord,inventoryCopy} from './building-history.mjs';
 import {buildings, roomsIn, roomEntrance} from '../dist/room-directory.js';
 import {interiorsOpen} from '../dist/release.js';
@@ -241,6 +242,17 @@ ${category==='campus'?makeChecklist([...collegeBuildingIndex,...simpsonBuildings
 <nav id="buildings" class="guide-jump" aria-label="Jump to a building"><h2>Buildings</h2><ul>${jumps}</ul></nav>
 ${selected.map(buildingSection).join('\n')}`;
   guides.set(slug, page({title:title+' · Wellesley Simulator', description:'Browse '+subject+' by building and select a room in the independent Wellesley campus simulator.', route:'/field-guide/'+slug+'/', fromRoot:'../../', content, roomGuide:true}));
+}
+
+// The recordings the soundscape plays, with their recordists and licences. The Menu links here.
+{
+  const used=recordingCredits.filter(c=>Object.values(recordings).flat().some(piece=>piece.source===c.id));
+  const items=used.map(c=>`<li><b>${escape(c.voice)}.</b> <a href="${escape(c.page)}">${escape(c.title)}</a>, by ${escape(c.credit)}. <a href="${recordingLicences[c.licence]}">${escape(c.licence)}</a>.</li>`).join('\n');
+  guides.set('sounds', page({title:'Sound credits · Wellesley Simulator', description:'The recordings of birds, frogs, insects, water, rain and traffic heard in the Wellesley Simulator, with their recordists and licences.', route:'/field-guide/sounds/', fromRoot:'../../', roomGuide:true, content:`<h1>Sound credits</h1>
+<p>The birds, frogs and other sounds of the open air on campus are short pieces cut from these recordings, filtered, looped and set to a common loudness. The carillon, the train’s horn, the falling drops of rain and the water heard underwater are made in code, and so is any sound below whose recordings do not load. Pieces cut from a recording under CC BY-SA are shared under the same licence.</p>
+<ul class="sound-credits">
+${items}
+</ul>`}));
 }
 
 for (const [slug, text] of guides) {
