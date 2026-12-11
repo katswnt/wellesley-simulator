@@ -467,7 +467,7 @@ The inventory gives one year for a building and lists designers, builders, lands
 
 ## Campus beds, borders and ivy
 
-Beds and shrubs stand beside 35 building doors, along the foot of the Academic Quad buildings and the Tower Court courtyard wings, in a border in Harris Courtyard, and beside the walks that run under close trees. Ivy climbs the base of Founders Hall’s east end. About 2,000 plants are drawn. The daffodils on Weaver Hill are drawn by the lakeside planting and are left as they were.
+Beds and shrubs stand beside 35 building doors, along the foot of the Academic Quad buildings and the Tower Court courtyard wings, in a border in Harris Courtyard, and beside the walks that run under close trees. Ivy climbs the base of Founders Hall’s east end. About 2,100 plants are drawn. The daffodils on Weaver Hill are drawn by the lakeside planting and are left as they were.
 
 OpenStreetMap has no planting here. A December 11, 2026 query of an Overpass server for `landuse=flowerbed`, `natural=shrubbery`, `natural=shrub`, `natural=scrub`, `barrier=hedge` and `leisure=garden` inside the campus box returned nothing. The places come instead from these records:
 
