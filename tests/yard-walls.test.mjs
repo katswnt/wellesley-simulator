@@ -7,7 +7,7 @@ import {campusCollision} from '../dist/world.js';
 import {jewettPoint} from '../dist/campus-passages.js';
 import {parkingAt} from '../dist/parking.js';
 import {sillClearance} from '../dist/landscape-kit.js';
-import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop} from '../dist/yard-walls.js';
+import {yardWallHeight,jewettDockStair,jewettDock,jewettDockTop,jewettUpperStair,jewettUpperLanding,shaferDock,shaferDockStair,yardWallGroundCut,yardWallTerrainCut,shaferBedTop,alumnaeTerraceTop,foundersSouthAt,foundersStrip,foundersBankLevel} from '../dist/yard-walls.js';
 
 // The retaining walls at the Davis/Jewett yard and Shafer's east court (dist/yard-walls.js).
 // The 2 m survey ramps up from each yard across its wall's line; the yard is graded to its
@@ -147,6 +147,29 @@ test("Alumnae's west terrace is held by its brick wall over the bed, as photogra
     assert.ok(walk(...P(s,4.2)),`bed open at s ${s}`);
     assert.equal(walk(...P(s,3.2),bed),false,`wall from the bed at s ${s}`);
   }
+});
+
+test("Founders' south face stands in its sunken strip, held by a stone wall under the bank",()=>{
+  // Stations along the face (Green Hall footprint 49, edge 50): s east from its west corner, o out.
+  // 2021 class-2 returns: 39.1 m from the wall out about 2 m, grass from 2.5 m out at 42.0 m by the
+  // flight falling east, nothing between; the lower lawn path at 38.3 m past the oriel bays.
+  const P=(s,o)=>foundersSouthAt(s,o),{wallOut,east,cheekTop}=foundersStrip;
+  for(const s of [5,7,9,11]){
+    for(const o of [.3,1,1.8])assert.ok(Math.abs(hAt(...P(s,o))-39.1)<.05,`strip ${hAt(...P(s,o)).toFixed(2)} at s ${s}, o ${o}`);
+    assert.ok(yardWallGroundCut(...P(s,1.8)),`ramp not drawn at s ${s}`);
+    const bank=hAt(...P(s,3.5));
+    assert.ok(Math.abs(bank-foundersBankLevel(s))<.05&&Math.abs(bank-(42.0-.385*(s-5)))<.2,`bank ${bank.toFixed(2)} at s ${s}`);
+    assert.ok(ground(...P(s,3.5))<=bank+.02,`the grid stays under the drawn bank at s ${s}`);
+    // The wall stops a walker in the strip, and one on the bank from stepping off its edge.
+    assert.ok(walk(...P(s,1.2)),`strip open at s ${s}`);
+    assert.equal(walk(...P(s,wallOut+.2),39.1),false,`wall from the strip at s ${s}`);
+  }
+  assert.ok(Math.abs(hAt(...P(east-.1,1))-38.33)<.05,'the strip comes down to the lawn path at its east end');
+  // The oriel bays' lowest lights (sill 40.8 m, dist/green-hall.js) stand clear over the strip.
+  for(const t of [10.15,11.85,13.55,15.25])assert.ok(ground(...P(t,.1))+sillClearance<=40.8,`oriel jamb at ${t}`);
+  // The flight's cheek at the strip's west end stays under the landing, so the landing is walked.
+  assert.ok(cheekTop<43.95&&cheekTop>43.7);
+  assert.ok(Math.abs(hAt(3.5,74.95)-43.95)<.03,'the landing reaches the green door');
 });
 
 test('a sample exactly on the upper landing’s north line reads the landing, not the yard',()=>{

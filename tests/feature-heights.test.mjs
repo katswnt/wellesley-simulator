@@ -24,9 +24,9 @@ test('the list of heights left as they are only shrinks, and each says why',()=>
     assert.ok(['set','footing','door','sills'].includes(a.source),a.building);
     assert.ok(a.reason.length>40,a.building+' needs its reason');
   }
-  // The tenth, the raised grass at Founders' south face, was decided in the ground pass's fourth
-  // round, once the face's lowest row had moved up to the photographed lights.
-  assert.ok(allowances.length<=10,'a new exception needs a decision, not a line in the list');
+  // The raised grass at Founders' south face came off in the quad pass's tenth round: the face's
+  // foot is the surveyed strip at 39.1 m behind its retaining wall (dist/yard-walls.js).
+  assert.ok(allowances.length<=9,'a new exception needs a decision, not a line in the list');
   assert.equal(allowanceFor({source:'door',building:'Beebe Hall',x:-212.5,z:-211.3},allowances),undefined);
 });
 

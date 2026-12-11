@@ -22,7 +22,7 @@ const left=[
   [6.5,-65.5,2,2,'Pendleton East: the head of the side stair stands 2.35 m over the lawn at its outer corner. The patrol already asks for a close photograph of this stair.'],
   [413.5,108,2,2,'Bates courtyard: under 2 m of the deck’s north edge the ray just over the grass meets nothing, though the one at mid-height does.'],
   [-209,-283,2,1,'Cazenove: one cell of raised floor by the arcade stands 0.5 m over the lawn to its east. Not looked at closely.'],
-  [1.5,79,5,2,'Founders Terrace green door: the flight’s landing reaches a cell of Green Hall’s court behind the door, 3.7 m over it.'],
+  [1.5,79,5,1,'Founders Terrace green door: one cell of the flight’s lower treads, 0.5 m over the upper turn’s landing beside them. The landing now runs on to the moved south face, so the cell behind the door is closed.'],
   [552,-260.5,5,2,'Child Study Center: the front stair modelled on 3 December has cheeks beside its treads but none beside its landing, 0.6 and 0.8 m over the lawn. Two quads would close it; the scenery triangle ceiling in campus-public-facades.test.mjs had two triangles left.'],
 ];
 
