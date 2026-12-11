@@ -17,7 +17,7 @@ export const stoneDavisDiningBlocks=[...diningRotundas.map(({x,z,radius,roofY})=
 // shows seven shallow treads, a deep top landing and a rail on either side.
 const portal=[203.87,216.704],length=Math.hypot(11.2,1.3);
 const ux=11.2/length,uz=1.3/length;
-const halfWidth=3.56,landing=1.24,run=.40,rise=.144,steps=7,front=landing+run*steps;
+const halfWidth=3.56,landing=1.24,run=.40,rise=.157,steps=7,front=landing+run*steps;
 // The forecourt at the foot of the flight, from College Road (July 2017 panorama
 // 42.2914762,-71.3030235, headings 135, 180, 183 and 225): the drive's asphalt runs
 // into a pocket between two dry fieldstone walls, west and east, that hold the
@@ -39,8 +39,12 @@ function local(x,z){
   const dx=x-portal[0],dz=z-portal[1];
   return [dx*ux+dz*uz,dx*uz-dz*ux];
 }
-// Seven risers above the surveyed ground at the foot of the flight (43.15 m).
-export const stoneDavisThreshold=44.16;
+// The landing is level with the surveyed ground against the face (43.15-43.18 m out to the
+// flight's head). The College Road panorama (July 2017) shows seven risers falling about 1.1 m
+// to the apron, whose foot it puts near 42.1 m, a little over the forecourt at the setts; the
+// stair light over the door, drawn at its surveyed height, then stands about 3.1 m over the sill
+// as photographed.
+export const stoneDavisThreshold=43.18;
 const tread=d=>stoneDavisThreshold-rise*Math.min(steps,Math.max(0,Math.ceil((d-landing)/run-1e-9)));
 export function stoneDavisEntryHeight(x,z){
   const p=local(x,z);if(!p)return null;
