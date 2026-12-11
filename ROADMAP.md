@@ -311,11 +311,15 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] "Sound…" in the Menu opens a Sound window: campus sounds on or off, Mute all, the volume, a slider each for birds, how often birds call, frogs and insects, water and rain, roads and trains, the carillon and WZLY, "Others at the carillon", the WZLY switch, Reset levels and the credits. The walk goes on behind it, so each change is heard as it is made. Each slider is a gain in the shared engine (`setMix`, `channel` in `dist/sound-engine.js`), remembered between visits. The Menu goes from 25 rows to 18.
 - [ ] The rain is now the recorded rain alone, by the owner’s decision on 11 December 2026: the drops made in code over it sounded like pebbles, even softened. `dist/sound-weather.js` and the drop voices are gone. The recording is about 1 dB louder than it was under the drops, so a steady rain is as loud as before; it grows with the rainfall, is half as loud and muffled indoors, and stops with the rain, with sound turned off or when the walk ends (`tests/soundscape.test.mjs`, `tests/sound-weather.test.mjs`).
 - [ ] Geese on the path across Severance Green, between Severance, Clapp and the art library, where there always were (owner's Easter egg, 11 December 2026). Seven Canada geese by day and dusk in every season, two of them standing on the footway; at 11 m each stands its ground a moment, then waddles aside off the walker's line, and they walk back once the walker has passed (`severanceGreenGeese` in `dist/wildlife-habitat.js`, `tests/wildlife.test.mjs`).
+- [ ] The Menu is split (owner, 11 December 2026): it is down to nine rows. The clock on the map card is a button showing the time, the date the campus shows and the weather; it opens Time and weather (time of day, season, weather). Settings is its own window (pace, keys and controls, Sound, other visitors). Find a place opens from the campus map.
+- [ ] Snow chosen in winter no longer carries into a summer chosen after it: snow is offered in winter, or from November to April when the season follows the date.
+- [ ] The paces are spread out: jog 6.5, run 10 and sprint 14 m/s on foot (bicycle 7 to 16), the view widens a little with speed (not under reduced motion), a sprint has its own lean, and movement is checked every 0.35 m so nothing is passed through. Hoop rolling counts Jog, or Walk with Shift, as a run.
+- [ ] Holding Shift for four seconds at a stroll, walk or jog says once a visit that 4 and 5 go faster still. A crew coming into sight on Lake Waban is named whenever one is out.
 
 ### From the owner's walk, 11 December 2026
 
 To fix:
-- [ ] Jog, run and sprint feel no faster than before. Run is the old Shift speed (7.2 m/s), sprint is only 1.32 times run and uses the same pose, the view never widens with speed, and Shift on Walk gives 5.5 m/s where it gave 7.2 this morning.
+- [x] Jog, run and sprint feel no faster than before. Run is the old Shift speed (7.2 m/s), sprint is only 1.32 times run and uses the same pose, the view never widens with speed, and Shift on Walk gives 5.5 m/s where it gave 7.2 this morning.
 - [ ] Gaps in the paths, still, in several places.
 - [ ] Under Jewett the explorer is buried in snow and then climbs the stairs.
 - [ ] The road in front of Tower Court, under the bridge, looks snowed over.
@@ -328,12 +332,12 @@ To fix:
 
 To build or decide:
 - [x] Geese on the path across Severance Green between Severance, the art library and Clapp, where there were always geese (an Easter egg). In the preview.
-- [ ] A clock and calendar on screen for the time, date and season, apart from the Menu.
-- [ ] "Find a place" belongs with the map, not in the Menu. Hoop rolling may move too.
-- [ ] Tell someone who holds Shift a while that faster paces are on the number keys.
-- [ ] A note when rowers pass someone standing at the lake?
+- [x] A clock and calendar on screen for the time, date and season, apart from the Menu.
+- [x] "Find a place" belongs with the map, not in the Menu. Hoop rolling may move too.
+- [x] Tell someone who holds Shift a while that faster paces are on the number keys.
+- [x] A note when rowers pass: yes, whenever they are out (owner).
 - [ ] Snow on roofs: does it settle, and should it?
-- [ ] Should warm and cold weather follow the season, and should it snow outside winter?
+- [x] Should it snow outside winter? No: snow is offered in winter, or November to April when the season follows the date.
 
 ## Known open faults
 
