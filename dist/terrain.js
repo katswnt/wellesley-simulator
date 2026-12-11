@@ -136,6 +136,18 @@ export function paintGround(geo,size=2048) {
     g.globalAlpha=1;
   };
   const {fields,lawns}=groundPaintKinds(geo);
+  // Only a few lawns are mapped, but the College mows the ground around every building and
+  // beside every walk: without this the grass at a building's foot bleaches to straw each
+  // winter like an unmown field. It goes down first, so a mapped wood keeps its own floor.
+  const mown=tone(1.03,1.09,.88);
+  g.strokeStyle=mown;g.lineCap='round';
+  for(const [alpha,around,beside] of [[.25,70,26],[.35,58,20],[.5,46,14],[.8,34,8]]){
+    g.globalAlpha=alpha;g.fillStyle=mown;
+    g.lineWidth=around;for(const b of geo.buildings??[]){outline(b);g.fill();g.stroke();}
+    g.lineWidth=beside;
+    for(const p of geo.paths??[]){g.beginPath();p.points.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();}
+  }
+  g.globalAlpha=1;
   lay(geo.woods,tone(.78,.83,.74,.8),12);
   lay(lawns,tone(1.03,1.09,.88,.8),5);
   lay(valleyMeadows,tone(1.14,1.02,.79,.82),1.5);
