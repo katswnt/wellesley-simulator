@@ -616,6 +616,20 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     // On Claflin's west range the small dormers sit between the wall dormers.
     for(const t of u===-48.53?[8.44,17.74,27.04]:[4.5,13.5,23])roofDormer(f,t,e,2.75);
   }
+  // A stone slab standing out from a wall, `top` its upper face, `out` its depth, `length` its run along the
+  // wall centred on t, carried on a tapered corbel 0.2 m wide under each end, so it is open underneath.
+  function ledge(f,t,length,top,out){
+    const lo=top-.15,half=length/2;
+    f.panel(trim,t-half,t+half,lo,top,stone,out);
+    quad(trim,[f.at(t-half,top,.01),f.at(t+half,top,.01),f.at(t+half,top,out),f.at(t-half,top,out)],stone);
+    quad(trim,[f.at(t-half,lo,.01),f.at(t+half,lo,.01),f.at(t+half,lo,out),f.at(t-half,lo,out)],shadow);
+    for(const side of [-1,1]){
+      quad(trim,[f.at(t+side*half,lo,.01),f.at(t+side*half,lo,out),f.at(t+side*half,top,out),f.at(t+side*half,top,.01)],stone);
+      const m=t+side*(half-.2);
+      for(const s of [m-.1,m+.1])tri(trim,[f.at(s,lo,.01),f.at(s,lo-.42,.01),f.at(s,lo,out-.12)],stone);
+      quad(trim,[f.at(m-.1,lo-.42,.01),f.at(m+.1,lo-.42,.01),f.at(m+.1,lo,out-.12),f.at(m-.1,lo,out-.12)],shadow);
+    }
+  }
   {
     // Severance's east block (z 95–110), from the 2021 class-6 returns: eave lip 53.8 m, as fitted, with the
     // wall about 0.4 m behind it (x −215.0 to −215.5), where Google Earth's 3D mesh also puts it. Two gabled
@@ -625,16 +639,16 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
     // z 102.5, its front about 0.4 m up the slope. Under each wall dormer a flat return at 49.0 m, 1.05 m
     // over the grass (47.95), 2.2 m long and 0.4 m out from the wall, is a stone slab: too high for a seat,
     // and open underneath, since under the south one the survey has ground returns 0.27 m in from the wall
-    // line (x −215.17, z 108.3–108.7) beside slab returns further out. It is drawn 0.15 m thick on a stone
-    // block at each end; Earth's mesh shows a pale mass at the wall foot there but cannot show its supports.
+    // line (x −215.17, z 108.3–108.7) beside slab returns further out. Earth's mesh shows a pale mass at the
+    // wall foot there but cannot show what carries it. It was drawn on a stone post at each end down to the
+    // grass, which from the lawn read as an empty frame stuck to the wall; it is now drawn as a deep sill on
+    // two corbels (ledge, below), which keeps it open underneath and clear of the uneven grass.
     const f=face(56.59,52.2,-.0061,1,1,.0061),e=53.8;
     roofDormer(f,23,e,2.75);
     for(const t of [2.69,13.0]){
       roofDormer(f,t,e,3.0,.98,54.85,1.4,'pair',58.2,56.5);
       f.panel(bricks,t-1.5,t+1.5,53.6,53.75,masonry,.09); // the gable's brick runs through the eave course
-      const [u,,v]=f.at(t,0,.1);
-      box(u,v,.4,2.2,48.85,49.0,stone);
-      for(const end of [-1,1])box(u,v+end*.95,.4,.3,ground(u,v+end*.95)-.3,48.85,stone);
+      ledge(f,t,2.2,49.0,.3);
     }
     // The small dormer is a shed dormer: across its 3 m width (z 101–104) the returns stand level, 1.2 to
     // 1.5 m over the slope at its front (x −215.6) and falling to nothing by x −217.5, so its roof runs
@@ -652,12 +666,12 @@ export function addTowerCourt(scene,building,hAt,{bricks,stone:ashlar,trim,roofs
   for(const [f,t,e] of claflinWest.dormers)roofDormer(f,t,e,4.15,0,e-1.3,1.75,'four');
   {
     // In front of Severance's north block, on its east wall (x −211.9), ten level returns at 49.1 m run from
-    // z 88.7 to 92.3, over ground that dips to 46.4 m: the same stone slab as under the east block's wall
-    // dormers, here 3.6 m long. It is drawn the same way, 0.15 m thick, its end supports kept to 0.15 m against
-    // the wall so they stay out of the walk along it.
-    const toLocal=(x,z)=>[(x+270)*cs+(z-41)*sn,-(x+270)*sn+(z-41)*cs],[u,v]=toLocal(-211.74,90.5);
-    box(u,v,.32,3.6,48.95,49.1,stone);
-    for(const end of [-1,1])box(u-.085,v+end*1.65,.15,.3,ground(u-.085,v+end*1.65)-.3,48.95,stone);
+    // z 88.7 to 92.3, over a dip to 46.4 m in the survey that is filled level with the lawn (fillSeveranceHollow
+    // in tower-court-bank.js), so about 1.3 m over the grass: the same stone slab as under the east block's wall
+    // dormers, here 3.6 m long and 0.3 m out. It is drawn the same way, on two corbels, so nothing stands in
+    // the dip or in the walk along the wall.
+    const toLocal=(x,z)=>[(x+270)*cs+(z-41)*sn,-(x+270)*sn+(z-41)*cs],[u,v]=toLocal(-211.9,90.5);
+    ledge(face(u,v,0,1,1,0),0,3.6,49.1,.3);
   }
   // Severance's east side north of the light court (Google Earth 3D mesh, July 2014, from the east;
   // counted, not measured): two narrow gabled wall dormers with paired lights over the middle block,

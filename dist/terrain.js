@@ -5,7 +5,7 @@ import {addHayAmphitheater} from './hay-amphitheater.js';
 import {iceMargin,iceCoverageShader} from './lake-ice.js';
 import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
-import {gradeTowerBankTrails} from './tower-court-bank.js';
+import {gradeTowerBankTrails,fillSeveranceHollow} from './tower-court-bank.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import * as T from './vendor/three.module.min.js';
@@ -407,6 +407,7 @@ export function buildTerrain(scene,geo) {
   grid=carved.grid;
   smoothAlumnaeValley(grid,geo.paths);
   gradeTowerBankTrails(grid,geo.paths);
+  fillSeveranceHollow(grid);
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
