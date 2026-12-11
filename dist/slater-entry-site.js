@@ -1,4 +1,5 @@
 import {geo} from './map-data.js';
+import {walkLift} from './pavement-dimensions.js';
 
 // Slater's west front. The portico's columns and door are shown in the
 // Historical Commission's Agora House profile. The Street View frames from the
@@ -18,11 +19,21 @@ const local=(x,z)=>[(x-a[0])*ux+(z-a[1])*uz,-(x-a[0])*uz+(z-a[1])*ux];
 // spans deckNorth to stairSouth out to deckFront; the walk south of it runs
 // out to walkFront and ends at deckSouth, where the game's lawn reaches the
 // deck. The steps fill deckNorth to stairSouth from deckFront to foot; the
-// brick patio is pathHalfWidth either side of the door out to approachEnd.
+// brick patio is pathHalfWidth either side of the door, from the foot out to
+// the lakeside walk.
 export const slaterEntry={center:5.72,deckNorth:1.9,stairSouth:6.55,deckSouth:9.95,
-  landingBack:-.025,deckFront:3.62,walkFront:2.4,foot:4.52,pathHalfWidth:4.4,approachEnd:9.55,
+  landingBack:-.025,deckFront:3.62,walkFront:2.4,foot:4.52,pathHalfWidth:4.4,
   board:.14,doorDepth:.132};
-const {center,deckNorth,stairSouth,deckSouth,landingBack,deckFront,walkFront,foot,pathHalfWidth,approachEnd}=slaterEntry;
+const {center,deckNorth,stairSouth,deckSouth,landingBack,deckFront,walkFront,foot,pathHalfWidth}=slaterEntry;
+const patioLeft=center-pathHalfWidth,patioRight=center+pathHalfWidth;
+// The mapped lakeside walk passes the front a few metres out, running a little
+// away from the wall towards the south. The patio runs out to the walk's near
+// edge, so the walk and the patio meet instead of the patio cutting across it.
+const lakeWalk=geo.paths.find(p=>p.points.some(([x,z])=>x===-135.6&&z===278.2));
+const [walkA,walkB]=[[-135.6,278.2],[-135.2,298.2]].map(([x,z])=>local(x,z));
+const walkSlope=(walkB[1]-walkA[1])/(walkB[0]-walkA[0]);
+const walkMiddle=s=>walkA[1]+(s-walkA[0])*walkSlope;
+export const slaterPatioEnd=s=>walkMiddle(s)-lakeWalk.width/2*Math.hypot(1,walkSlope);
 const treadDepth=(foot-deckFront)/3;
 const nosings=[deckFront,deckFront+treadDepth,deckFront+2*treadDepth,foot];
 // The north rail runs from the wall out along the deck's end and down the
@@ -36,7 +47,7 @@ export const slaterArrival=slaterPoint(center,3.2);
 const panel=(left,right,near,far)=>[slaterPoint(left,near),slaterPoint(right,near),
   slaterPoint(right,far),slaterPoint(left,far)];
 export const slaterPavingPlan=[panel(deckNorth,stairSouth,landingBack,foot),panel(stairSouth,deckSouth,landingBack,walkFront),
-  panel(center-pathHalfWidth,center+pathHalfWidth,foot,approachEnd)];
+  [slaterPoint(patioLeft,foot),slaterPoint(patioRight,foot),slaterPoint(patioRight,slaterPatioEnd(patioRight)),slaterPoint(patioLeft,slaterPatioEnd(patioLeft))]];
 // Four supports carry the pediment along the landing's front, as the College's
 // campus-map photograph shows them: a round Ionic column either side of the
 // door and a square anta at each outer corner. A square one is held as the
@@ -52,41 +63,67 @@ const railAt=(s,d)=>slaterRails.some(r=>d>=r.from-.10&&d<=r.to+.10&&Math.abs(s-r
 const columnAt=(s,d)=>slaterColumns.some(c=>Math.hypot(s-c.s,d-c.d)<c.radius+.10);
 const onDeck=(s,d)=>d>=landingBack&&(s>=deckNorth&&s<=stairSouth&&d<deckFront||s>stairSouth&&s<=deckSouth&&d<=walkFront);
 const onStairs=(s,d)=>s>=deckNorth&&s<=stairSouth&&d>=deckFront&&d<foot-1e-6;
-const onPatio=(s,d)=>d>=foot-1e-6&&d<=approachEnd&&Math.abs(s-center)<=pathHalfWidth;
+const onPatio=(s,d)=>d>=foot-1e-6&&Math.abs(s-center)<=pathHalfWidth&&d<=slaterPatioEnd(s);
 export function slaterPaving(x,z){
   if(!nearby(x,z))return false;
   const [s,d]=local(x,z);
   return onDeck(s,d)||onStairs(s,d)||onPatio(s,d);
 }
 
+// The patio is drawn as a grid of triangles, columns across the front and rows
+// from the lowest riser out to the walk, and the walker stands on the same
+// triangles.
+const patioColumns=8,patioRows=6;
+const patioWidth=patioRight-patioLeft;
+
 export function createSlaterEntry(ground){
   const grade=(s,d)=>ground(...slaterPoint(s,d));
   const across=d=>[deckNorth,center,stairSouth].map(s=>grade(s,d));
   const floor=Math.max(grade(length/2,0)+.24,Math.max(...across(landingBack))+.02);
-  // Four risers of no more than 0.185 m; the patio is raised to meet the lowest.
-  const toe=Math.max(floor-.74,Math.min(floor-.4,Math.max(...across(foot))+.08));
+  // Four risers of 0.185 m. The lawn in front is graded up to the lowest one
+  // (gradeSlaterForecourt below), so the patio need not stand over it.
+  const toe=floor-.74;
   const rise=(floor-toe)/4;
   const treads=nosings.slice(1).map((front,i)=>({back:nosings[i],front,top:floor-(i+1)*rise}));
-  const depths=[foot,5.12,5.85,6.55,7.25,8,8.65,9.06,approachEnd];
-  const approach=depths.map(d=>{
-    const blend=Math.min(1,(d-foot)/2.53),lift=d===approachEnd?.006:.105;
-    const top=s=>toe+(grade(s,d)+lift-toe)*blend;
-    return {d,left:top(center-pathHalfWidth),right:top(center+pathHalfWidth)};
-  });
+  // The patio falls gently from the toe to the walk's own surface at its edge.
+  const [farLeft,farRight]=[patioLeft,patioRight].map(s=>grade(s,walkMiddle(s))+walkLift);
+  const far=s=>farLeft+(farRight-farLeft)*(s-patioLeft)/patioWidth;
+  // Its height at any point along the front and out from the wall, held level
+  // beyond its sides and behind the toe.
+  function patioTop(s,d){
+    const sc=Math.max(patioLeft,Math.min(patioRight,s)),end=slaterPatioEnd(sc);
+    const t=Math.max(0,Math.min(1,(d-foot)/(end-foot)));
+    return toe+(far(sc)-toe)*t;
+  }
+  const patio=[];
+  for(let i=0;i<=patioColumns;i++){
+    const s=patioLeft+patioWidth*i/patioColumns,end=slaterPatioEnd(s);
+    patio.push(Array.from({length:patioRows+1},(_,j)=>{
+      const d=foot+(end-foot)*j/patioRows;
+      return [s,toe+(far(s)-toe)*j/patioRows,d];
+    }));
+  }
   const railTop=d=>floor+.84-(floor-toe)*(Math.max(deckFront,d)-deckFront)/(foot-deckFront);
 
+  // Lines of equal row run straight from column to column, so the cell is
+  // found from the row fraction and split along its drawn diagonal.
+  function patioHeight(s,d){
+    const i=Math.max(0,Math.min(patioColumns-1,Math.floor((s-patioLeft)/patioWidth*patioColumns)));
+    const t=(d-foot)/(slaterPatioEnd(s)-foot);
+    const j=Math.max(0,Math.min(patioRows-1,Math.floor(t*patioRows)));
+    const p=patio[i][j],q=patio[i+1][j],r=patio[i+1][j+1],w=patio[i][j+1];
+    const side=(m,n,o)=>(n[0]-m[0])*(o[2]-m[2])-(n[2]-m[2])*(o[0]-m[0]);
+    const here=[s,0,d],[k,l,m]=side(p,r,here)*side(p,r,q)>=0?[p,q,r]:[p,r,w];
+    const area=side(k,l,m),u=side(here,l,m)/area,v=side(k,here,m)/area;
+    return k[1]*u+l[1]*v+m[1]*(1-u-v);
+  }
   function height(x,z){
     if(!nearby(x,z))return null;
     const [s,d]=local(x,z);
     if(onDeck(s,d))return floor;
     if(onStairs(s,d))return treads[Math.min(treads.length-1,Math.floor((d-deckFront)/treadDepth))].top;
     if(!onPatio(s,d))return null;
-    const index=Math.max(1,approach.findIndex(row=>d<=row.d));
-    const prev=approach[index-1],next=approach[index];
-    const u=(s-center+pathHalfWidth)/(2*pathHalfWidth),v=(d-prev.d)/(next.d-prev.d);
-    // Use the same diagonal as the drawn path's quad.
-    return u>v?prev.left*(1-u)+prev.right*(u-v)+next.right*v
-      :prev.left*(1-v)+next.left*(v-u)+next.right*u;
+    return patioHeight(s,d);
   }
   function barrier(x,z,feet=-Infinity){
     if(!nearby(x,z))return false;
@@ -94,7 +131,35 @@ export function createSlaterEntry(ground){
     // The columns stood in the walk with nothing to stop a walker or a bicycle passing through them.
     return railAt(s,d)&&feet<railTop(d)||columnAt(s,d)&&feet<floor+5;
   }
-  return {floor,toe,treads,approach,railTop,height,barrier};
+  return {floor,toe,treads,patio,patioTop,railTop,height,barrier};
+}
+
+// The shore's carving holds the lawn in front of Slater at the lake's level,
+// about 1.1 m under the deck, though four risers come down only 0.74 m. The
+// lawn under the patio is raised to sit just under it and falls back to the
+// carved grade in an even bank beyond its sides. Toward the walk the raise
+// fades out, so the walk keeps its ground and the patio meets it at the
+// walk's own height. Only existing grid nodes change, so the drawn lawn and
+// the walker's footing agree.
+const lip=.03,flat=2.9,bank=.3,fade=2.5;
+const smooth=t=>{const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n);};
+export function gradeSlaterForecourt(grid,ground){
+  const {patioTop}=createSlaterEntry(ground);
+  const reach=flat+1.5/bank,corners=[[patioLeft-reach,0],[patioRight+reach,0],
+    [patioRight+reach,slaterPatioEnd(patioRight+reach)],[patioLeft-reach,slaterPatioEnd(patioLeft-reach)]].map(c=>slaterPoint(...c));
+  const xs=corners.map(c=>c[0]),zs=corners.map(c=>c[1]);
+  const {x,z,step,cols,rows,heights}=grid;
+  const raised=[];
+  for(let row=Math.max(0,Math.ceil((Math.min(...zs)-z)/step));row<rows&&z+row*step<=Math.max(...zs);row++)
+    for(let col=Math.max(0,Math.ceil((Math.min(...xs)-x)/step));col<cols&&x+col*step<=Math.max(...xs);col++){
+      const [s,d]=local(x+col*step,z+row*step),end=slaterPatioEnd(s);
+      if(d<0||d>end)continue;
+      const outside=Math.hypot(s-Math.max(patioLeft,Math.min(patioRight,s)),Math.max(0,foot-d));
+      const level=patioTop(s,d)-lip-bank*Math.max(0,outside-flat);
+      const i=row*cols+col;
+      raised.push([i,heights[i]+Math.max(0,level-heights[i])*smooth((end-d)/fade)]);
+    }
+  for(const [i,h] of raised)heights[i]=h;
 }
 
 export function onSlaterRail(x,z){
