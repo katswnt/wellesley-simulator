@@ -12,10 +12,10 @@ export const hoopRadius=.45;
 // Wobble runs from 0 to `limit`, where the hoop falls. `turn` is wobble per radian
 // of turning at a run, `down` is wobble per metre descended beyond `free` m/s,
 // `air` is wobble per second off the ground and `ease` is what a steady roll
-// sheds each second. `rush` is wobble per second at a flat-out run, fading to none at
+// sheds each second. `rush` is wobble per second at a flat-out run (`runPace`, Jog or Walk with Shift), fading to none at
 // `steady` m/s, so a sprint has to be broken up. For `grace` seconds after a pick-up
 // the hoop cannot wobble, so turning back down the lane does not drop it again. A fallen hoop takes `pickup` seconds within `reach` metres.
-export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
+export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,ease:.3,runPace:6.5,
   pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5,grace:2,slack:.6});
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
