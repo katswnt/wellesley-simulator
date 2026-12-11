@@ -22,10 +22,11 @@ import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
 import {contains} from '../dist/landscape-kit.js';
 import {campusExteriorReviewA} from '../tools/campus-exterior-review-a.mjs';
 import {buildings} from '../dist/room-directory.js';
-import {physicalPlantFootprint,plantYardParts} from '../dist/physical-plant-site.js';
+import {physicalPlantFootprint,plantYardParts,plantEast,plantBlockWindows} from '../dist/physical-plant-site.js';
 import {parkingAt} from '../dist/parking.js';
 import {campusCollision} from '../dist/world.js';
 import {garageEntryPoint,garageEntryPocket,garageEntryBarrier} from '../dist/davis-garage-entry.js';
+import {garageStair,garageStairPoint,garageStairDoor} from '../dist/davis-garage-stair.js';
 
 const ground=(x,z)=>sampleGrid(geo.dem,x,z);
 test('Davis garage admits an approach into its two entry bays without opening a cross-building route',()=>{
@@ -145,7 +146,8 @@ test('reference roof revisions retain plan coordinates and resolve the flagged r
   assert.equal(m.edges.length,3,'the two higher ranges meet a separate low link');
   for(let i=0;i<m.t.length;i+=3){
     const heights=m.t.slice(i,i+3).map(id=>m.v[3*id+1]);
-    if(heights.includes(409))assert.ok(heights.every(y=>y===409),'no slate slope descends onto the flat connector');
+    // The link stands at its surveyed 41.2 m.
+    if(heights.includes(412))assert.ok(heights.every(y=>y===412),'no slate slope descends onto the flat connector');
   }
   const l=lakesideRoofSurvey(lake.roofSurvey).v;
   assert.equal(l.filter((v,i)=>v!==lake.roofSurvey.v[i]).length,4);
@@ -346,6 +348,54 @@ test('the service courts connect to their entries and the north plant yard has o
   }
 });
 
+test('the Physical Plant ends east at its surveyed wall, over a low roof below the tall block and its four windows',()=>{
+  const plant=geo.buildings[45],model=physicalPlantFootprint(plant),walk=campusCollision(ground);
+  const r=Math.PI/180,U=[Math.sin(118*r),-Math.cos(118*r)],V=[Math.sin(28*r),-Math.cos(28*r)];
+  const at=(u,v)=>[-200+u*U[0]+v*V[0],-80+u*U[1]+v*V[1]],eu=(x,z)=>(x+200)*U[0]+(z+80)*U[1],ev=(x,z)=>(x+200)*V[0]+(z+80)*V[1];
+  // The outline's jog past the east wall is lawn in both surveys; the low roof's footprint stays solid.
+  for(const p of [at(6,5),at(8,12)]){
+    assert.ok(contains(plant.poly,...p)&&!contains(model.poly,...p));
+    assert.ok(walk.canTraverse(...p,walk.hAt(...p)),'the lawn past the east wall is open');
+  }
+  for(const p of [at(-1,0),at(1,-10),at(1,12)])assert.equal(walk.canTraverse(...p,walk.hAt(...p)),false);
+  const {v,t,edges}=model.roofSurvey,E=eu(...plant.poly[6]),used=[...new Set(t)].map(k=>[v[k*3]/10,v[k*3+1]/10,v[k*3+2]/10]);
+  for(const [x,y,z] of used){
+    assert.ok(eu(x,z)<=E+.01,'no roof past the east wall');
+    if(eu(x,z)>plantEast.blockEnd+.05&&ev(x,z)<plantEast.northRange-.05)assert.equal(y,plantEast.roof,'the low roof is flat');
+    if(eu(x,z)>plantEast.blockEnd+.05&&ev(x,z)>plantEast.northRange+.05)assert.ok(y>43.5,'the north range keeps its roof');
+  }
+  const rim=edges[0].map(k=>[v[k*3]/10,v[k*3+1]/10,v[k*3+2]/10]).filter(([x,,z])=>Math.abs(eu(x,z)-E)<.01);
+  assert.ok(rim.some(([,y])=>y===plantEast.roof)&&rim.some(([,y])=>y>43.5),'the east wall tops out at both roofs');
+  // The block rises over the low roof by more than a parapet, so its end is drawn as a wall with one row of windows.
+  assert.ok(model.blockTop-plantEast.roof>4);
+  const bricks=new Batch(),trim=new Batch(),roofs=new Batch();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},new THREE.Scene())(plant);
+  const glass=trim.tint('#74898c'),panes=[];
+  for(let i=0;i<trim.pos.length;i+=9){
+    if(trim.col[i]!==glass.r||trim.col[i+1]!==glass.g||trim.col[i+2]!==glass.b)continue;
+    const x=(trim.pos[i]+trim.pos[i+3]+trim.pos[i+6])/3,y=(trim.pos[i+1]+trim.pos[i+4]+trim.pos[i+7])/3,z=(trim.pos[i+2]+trim.pos[i+5]+trim.pos[i+8])/3;
+    if(Math.abs(eu(x,z)-plantEast.blockEnd)<.3&&y>plantEast.roof)panes.push([ev(x,z),y]);
+  }
+  assert.equal(panes.length,2*plantBlockWindows.count);
+  for(const [s,y] of panes)assert.ok(s>plantEast.block[0]&&s<plantEast.block[1]&&y<model.blockTop-plantBlockWindows.head);
+});
+test('the Davis garage stair tower stands in its surveyed two parts, with its door in the bay the path reaches',()=>{
+  const {from,to,depth,roof,bay}=garageStair,walk=campusCollision(ground),free=(t,d)=>{const p=garageStairPoint(t,d);return walk.canTraverse(...p,walk.hAt(...p));};
+  // The box stands out 4.8 m; the bay south of it only 0.4 m, so the lawn in front of the bay is open up to its door.
+  assert.equal(free((from+to)/2,depth/2),false);
+  assert.equal(free((bay.from+from)/2,bay.depth+3),true);
+  assert.equal(free((bay.from+from)/2,depth-1),true,'the lawn beside the box, in front of the bay, is open');
+  assert.ok(to-from>3.5&&to-from<4.5&&from-bay.from>1.5,'a 4 m box and a 2 m bay');
+  const garage=geo.buildings[38],trim=new Batch(),bricks=new Batch(),roofs=new Batch();
+  createCampusPublicExteriors(geo,ground,{bricks,trim,roofs},new THREE.Scene())(garage);
+  const frame=trim.tint('#77736b'),[dx,dz]=garageStairDoor,[wx,wz]=garageStairPoint((from+to)/2,depth);let door=0,top=-Infinity;
+  for(let i=0;i<trim.pos.length;i+=3){
+    if(trim.pos[i+1]>top&&Math.hypot(trim.pos[i]-wx,trim.pos[i+2]-wz)<2.2)top=trim.pos[i+1];
+    if(i%9===0&&trim.col[i]===frame.r&&trim.col[i+1]===frame.g&&trim.col[i+2]===frame.b&&Math.hypot(trim.pos[i]-dx,trim.pos[i+2]-dz)<1)door++;
+  }
+  assert.ok(door>=2,'the door frame is drawn on the bay');
+  assert.equal(+top.toFixed(2),roof,'the tower tops out at its surveyed roof');
+});
 test('the lakeside Schneider walks lead to the rendered glass door through clear planting',()=>{
   const building=geo.buildings[64],ground=(x,z)=>sampleGrid(geo.dem,x,z);
   const batches=Object.fromEntries(['trim','bricks','roofs'].map(k=>[k,new Batch()]));
