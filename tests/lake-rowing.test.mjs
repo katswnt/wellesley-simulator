@@ -11,7 +11,8 @@ import {addLakeRowing,boatAt,boatFootprint,boatKinds,boatLapping,boatResting,lap
 
 const lake=geo.water.find(body=>body.name==='Lake Waban'),shore=waterShoreline(lake);
 const fleets=Object.entries(rowingFleets);
-const sessionSeconds=crew=>(rowingCrews[crew].hours[1]-rowingCrews[crew].hours[0])*3600;
+// The length of each of a crew's sessions in seconds.
+const sessions=crew=>rowingCrews[crew].hours.map(([start,end])=>(end-start)*3600);
 // Metres of open water round a point: to the shore, or to the nearest dock, whichever is less.
 // Negative on land or on the boards.
 function room(x,z){
@@ -26,8 +27,7 @@ function poseOf(plan,state){
 }
 // Every second of a session, and every half second round one lap of the loop.
 function* moments(plan){
-  const length=sessionSeconds(plan.boat.crew);
-  for(let s=0;s<=length;s+=1){const state=boatAt(plan,s,length);if(state.stage!=='gone')yield {s,state};}
+  for(const length of sessions(plan.boat.crew))for(let s=0;s<=length;s+=1){const state=boatAt(plan,s,length);if(state.stage!=='gone')yield {s,state};}
   for(let s=0;s<=plan.lap.seconds;s+=.5)yield {s:-1,state:boatLapping(plan,s)};
   yield {s:-2,state:boatResting(plan)};
 }
@@ -41,6 +41,10 @@ test('the crews row in their seasons and hours, never on ice or in the dark',()=
   assert.equal(rowingSession('class',{day:autumn,weekday:2,hour:9}),null,'afternoons only');
   for(const day of [summer,spring,winter])assert.equal(rowingSession('class',{day,weekday:2,hour:15.5}),null,'fall term only');
   assert.deepEqual(rowingSession('team',{day:spring,weekday:6,hour:6.5}),{start:6,end:8});
+  assert.deepEqual(rowingSession('team',{day:autumn,weekday:3,hour:15.5}),{start:15,end:17.5},'weekday afternoons');
+  assert.equal(rowingSession('team',{day:autumn,weekday:6,hour:15.5}),null,'Saturday is a morning row only');
+  assert.equal(rowingSession('team',{day:autumn,weekday:0,hour:6.5}),null,'not on Sunday');
+  assert.equal(rowingSession('team',{day:autumn,weekday:3,hour:6.5,phase:'night'}),null,'not before first light');
   assert.equal(rowingSession('team',{day:winter,weekday:2,hour:6.5}),null);
   assert.equal(rowingSession('team',{day:summer,weekday:2,hour:6.5}),null);
 });
@@ -58,8 +62,8 @@ test('the boats are the size of real ones',()=>{
 
 for(const [name,fleet] of fleets)test(`the ${name} never touch the shore or the docks, from the dock round the lake and home`,()=>{
   for(const boat of fleet){
-    const plan=planBoat(boat),length=sessionSeconds(boat.crew);
-    assert.ok(lapsIn(plan,length)>=1,`${boat.id} rows at least a lap`);
+    const plan=planBoat(boat);
+    for(const length of sessions(boat.crew))assert.ok(lapsIn(plan,length)>=1,`${boat.id} rows at least a lap`);
     let worst=Infinity,where=null,stages=new Set();
     for(const {s,state} of moments(plan)){
       stages.add(state.stage);
@@ -74,9 +78,9 @@ for(const [name,fleet] of fleets)test(`the ${name} never touch the shore or the 
 });
 
 for(const [name,fleet] of fleets)test(`the ${name} keep apart from one another all session`,()=>{
-  const plans=fleet.map(planBoat),length=sessionSeconds(fleet[0].crew);
+  const plans=fleet.map(planBoat);
   let closest=Infinity,when=null;
-  for(let s=0;s<=length;s+=1){
+  for(const length of sessions(fleet[0].crew))for(let s=0;s<=length;s+=1){
     const here=plans.map(plan=>{const state=boatAt(plan,s,length);return state.stage==='gone'?null:{plan,state};}).filter(Boolean);
     for(let i=0;i<here.length;i++)for(let j=i+1;j<here.length;j++){
       const a=here[i],b=here[j];
@@ -115,7 +119,7 @@ function scene(options={},time='day',season=dayOf(10,14)){
   return {scene:s,rowing};
 }
 
-test('in the fall term the barges are out on a weekday afternoon, and draw in two calls within budget',()=>{
+test('in the fall the eight and the fours are out on a weekday afternoon, and draw in two calls within budget',()=>{
   const {rowing}=scene();
   assert.equal(rowing.boats.length,3);
   assert.ok(rowing.boats.every(b=>b.showing&&b.state.stage==='laps'));
@@ -129,8 +133,35 @@ test('in the fall term the barges are out on a weekday afternoon, and draw in tw
     let most=0;for(let i=b.wakeRange.start;i<b.wakeRange.end;i++)most=Math.max(most,alpha[i*4+3]);
     assert.ok(most>.3&&most<.7,`${b.boat.id} wake ${most}`);
   }
+  // The barges, kept for the class, go out on the same afternoons.
+  assert.ok(scene({fleet:'barges'}).rowing.boats.every(b=>b.showing&&b.boat.kind==='barge'));
   const live=scene({live:true}).rowing;
   assert.ok(live.boats.every(b=>b.state.stage==='laps'),'half an hour into the class all are round their loops');
+});
+
+test('each seat has a plain rower who moves with the oar, and each boat a cox',()=>{
+  const {rowing}=scene();
+  for(const b of rowing.boats){
+    const kind=b.plan.kind,figures=b.ranges.filter(r=>r.bone>=kind.seats);
+    assert.equal(figures.length,kind.seats+1,`${b.boat.id}: ${kind.seats} rowers and a cox`);
+    // Every figure stays inside its hull's width, over the boat, a little above the water.
+    const position=rowing.mesh.geometry.attributes.position.array,{x,z,fx,fz}=b.state;
+    for(const {start,end} of figures)for(let i=start;i<end;i++){
+      const dx=position[i*3]-x,dz=position[i*3+2]-z,across=Math.abs(-fz*dx+fx*dz),along=fx*dx+fz*dz;
+      assert.ok(across<.3&&Math.abs(along)<kind.length/2,`${b.boat.id} figure at ${across.toFixed(2)} m across`);
+      const up=position[i*3+1]-32.9;
+      assert.ok(up>-.05&&up<1.1,`${b.boat.id} figure ${up.toFixed(2)} m over the water`);
+    }
+  }
+  // Without rowers the boats carry only their oars.
+  const empty=scene({rowers:false}).rowing;
+  assert.ok(empty.boats.every(b=>b.ranges.every(r=>r.bone<b.plan.kind.seats)));
+  // Half a second later the stroke rower has moved along the slide with the oar.
+  const at=ms=>{const s=new T.Scene(),r=addLakeRowing(s,{clock:()=>ms,reducedMotion:false});r.setTime('day',{yearProgress:(dayOf(10,14)-.5)/365});r.update();
+    const eight=r.boats.find(b=>b.boat.kind==='eight'),{start}=eight.ranges.find(x=>x.bone===eight.plan.kind.seats),p=r.mesh.geometry.attributes.position.array;
+    const dx=p[start*3]-eight.state.x,dz=p[start*3+2]-eight.state.z;return eight.state.fx*dx+eight.state.fz*dz;};
+  const t=Date.parse('2026-10-14T15:30:00-04:00');
+  assert.ok(Math.abs(at(t)-at(t+500))>.05,'the rower slides');
 });
 
 test('no boats at night, in winter, in summer, or on the ice',()=>{

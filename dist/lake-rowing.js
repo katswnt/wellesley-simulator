@@ -1,11 +1,11 @@
 // Rowing on Lake Waban, out of Butler Boathouse.
 //
-// What rows on the lake now is Class Crew and Dorm Crew, in colourful barges, each fall term,
-// ending in an intramural race (Wellesley magazine, spring 2023; Butler Boathouse page; see
-// DATA-SOURCES.md, "Rowing on Lake Waban"). The varsity team keeps its eights and fours on the
-// Charles River and rows there at dawn, so the racing shells here are a second fleet that is
-// off unless asked for. The hours of a class on the water are not published: the afternoon
-// block below is a believable one, not a timetable.
+// The lake shows the team's racing eight and two coxed fours, with plain faceless crews. That is
+// the owner's choice, not a claim about today: the varsity team has kept its eights and fours on
+// the Charles River since 1998, and what rows on Lake Waban now is Class Crew and Dorm Crew, in
+// colourful barges, each fall term (Wellesley magazine, spring 2023; Butler Boathouse page; see
+// DATA-SOURCES.md, "Rowing on Lake Waban"). The barges are here too, as a second fleet, off.
+// Practice hours are the team's dawn rows as the magazine tells them, and an afternoon one.
 //
 // A boat comes out of nowhere at its dock a few minutes before it pushes off, rows out to its
 // own loop of open water, goes round it, comes back and lies at the dock again before it is
@@ -76,12 +76,13 @@ const ways={
     back:[[-422,430],[-426,395],[-452,350],[-474,290],[-482,210],[-478,145],[-460,112],[-440,88],[-430,74]]}
 };
 // Which crews row, and when. A season is the days of the year it runs (1 January is day 1);
-// days are the weekdays, 0 for Sunday; hours are on the Wellesley clock. The class rows on
-// fall afternoons until the term's race; the team's dawn practice, six mornings a week in
-// spring and fall, is the magazine's account of it, here only if the lake is given the shells.
+// days are the weekdays, 0 for Sunday; hours are sessions on the Wellesley clock. The team's
+// dawn practice, six mornings a week in spring and fall, is the magazine's account of it; the
+// weekday afternoon session is the owner's brief, not a record. The class rows on fall
+// afternoons until the term's race.
 export const rowingCrews=Object.freeze({
-  class:{season:[[dayOf(9,8),dayOf(11,20)]],days:[1,2,3,4,5],hours:[15,16.75]},
-  team:{season:[[dayOf(3,9),dayOf(5,31)],[dayOf(9,8),dayOf(11,8)]],days:[1,2,3,4,5,6],hours:[6,8]}
+  team:{season:[[dayOf(3,9),dayOf(5,31)],[dayOf(9,8),dayOf(11,8)]],days:[1,2,3,4,5,6],hours:[[6,8],[15,17.5]],afternoons:[1,2,3,4,5]},
+  class:{season:[[dayOf(9,8),dayOf(11,20)]],days:[1,2,3,4,5],hours:[[15,16.75]]}
 });
 // The boats. offset is seconds after the start of the session that a boat pushes off; the
 // colours of the barges are the four class colours, which is a choice made here, not a record.
@@ -104,8 +105,11 @@ export function rowingSession(crew,{day,weekday,hour,phase='day',iced=false}){
   const rule=rowingCrews[crew];
   if(!rule||iced||phase==='night')return null;
   if(!rule.season.some(([a,b])=>day>=a&&day<=b)||!rule.days.includes(weekday))return null;
-  const [start,end]=rule.hours;
-  return hour>=start&&hour<end?{start,end}:null;
+  for(const [start,end] of rule.hours){
+    if(start>=12&&rule.afternoons&&!rule.afternoons.includes(weekday))continue;
+    if(hour>=start&&hour<end)return {start,end};
+  }
+  return null;
 }
 
 // ---- courses ----
@@ -374,7 +378,7 @@ function bar(parts,a,b,r,color){
 }
 // The hull in the boat's own frame, with its deck, its open cockpit and, on a shell, the riggers.
 function hull(parts,kind,colors){
-  const n=16,L=kind.length,f=kind.freeboard,under=-kind.draught,cockpit=kind.rigger?[-L/2+kind.stroke-1.1,-L/2+kind.stroke+(kind.seats-1)*kind.pitch+1]:[-L/2+1.2,L/2-1.5];
+  const n=16,L=kind.length,f=kind.freeboard,under=-kind.draught,cockpit=kind.rigger?[-L/2+kind.stroke-(kind.cox==='stern'?2:1.1),-L/2+kind.stroke+(kind.seats-1)*kind.pitch+1]:[-L/2+1.2,L/2-1.5];
   const xs=[];for(let i=0;i<=n;i++)xs.push(-L/2+L*(.5-.5*Math.cos(Math.PI*i/n)));
   for(let i=0;i<n;i++){
     const a=xs[i],b=xs[i+1],ha=hullHalf(kind,a),hb=hullHalf(kind,b);
@@ -393,7 +397,7 @@ function hull(parts,kind,colors){
   }
   // Thwarts or seats, and on a barge the broad gunwale the oarlocks stand on.
   for(const pin of seatPins(kind)){
-    const sx=pin.x+.75,h=kind.rigger?f*.75:f*.75,w=kind.rigger?.14:hullHalf(kind,sx)*.9;
+    const sx=pin.x-.25,h=kind.rigger?f*.75:f*.75,w=kind.rigger?.14:hullHalf(kind,sx)*.9;
     parts.quad([sx-.15,h,-w],[sx+.15,h,-w],[sx+.15,h,w],[sx-.15,h,w],colors.seat);
     if(kind.rigger){
       const g=hullHalf(kind,pin.x);
@@ -424,6 +428,7 @@ function oar(parts,kind,colors){
   }
 }
 // A plain seated figure, no face: a torso and a head, in the frame of its seat.
+const heads=['#c99f80','#8a5a3c','#e2c2a4','#5f3b27','#b07d58','#d7b190'];
 function figure(parts,color,skin){
   const box=(x0,x1,y0,y1,z0,z1,c)=>{
     const p=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
@@ -454,14 +459,14 @@ function wake(parts,kind){
 }
 
 // ---- the scene ----
-// surface is the lake's level. clock gives the present in milliseconds. fleet is 'barges',
-// 'shells' or 'both'; rowers draws the plain figures in the boats. reducedMotion is true, false
+// surface is the lake's level. clock gives the present in milliseconds. fleet is 'shells',
+// 'barges' or 'both'; rowers draws the plain figures in the boats. reducedMotion is true, false
 // or a function; left out, it is the visitor's own setting.
 const fixedHour={day:15.5,dusk:18.75,night:22};
-export function addLakeRowing(scene,{surface=32.9,clock=()=>Date.now(),reducedMotion,fleet='barges',rowers=false}={}){
+export function addLakeRowing(scene,{surface=32.9,clock=()=>Date.now(),reducedMotion,fleet='shells',rowers=true}={}){
   const motionQuery=reducedMotion===undefined?globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'):null;
   const stillness=()=>typeof reducedMotion==='function'?reducedMotion():reducedMotion??Boolean(motionQuery?.matches);
-  const chosen=fleet==='both'?[...rowingFleets.barges,...rowingFleets.shells.filter(b=>b.kind!=='eight')]:rowingFleets[fleet]??rowingFleets.barges;
+  const chosen=fleet==='both'?[...rowingFleets.barges,...rowingFleets.shells.filter(b=>b.kind!=='eight')]:rowingFleets[fleet]??rowingFleets.shells;
   const boats=chosen.map(boat=>({boat,plan:planBoat(boat),state:{stage:'gone',x:0,z:0,fx:1,fz:0,speed:0,rate:0,strokes:0},
     pose:{},showing:false,ranges:[],wakeRange:null}));
   let phase='day',live=false,progress=null,mesh=null,wakeMesh=null,rest=null,restNormal=null,wakeRest=null,wakeAlpha=null;
@@ -477,7 +482,8 @@ export function addLakeRowing(scene,{surface=32.9,clock=()=>Date.now(),reducedMo
       let done=mark(-1);hull(parts,kind,colors);done();
       for(let k=0;k<kind.seats;k++){done=mark(k);oar(parts,kind,colors);done();}
       if(rowers){
-        for(let k=0;k<=kind.seats;k++){done=mark(kind.seats+k);figure(parts,k===kind.seats?'#53606b':'#3f4d5c','#c9b9a6');done();}
+        // Matching navy kit and a grey jacket for the cox; heads in a range of plain tones.
+        for(let k=0;k<=kind.seats;k++){done=mark(kind.seats+k);figure(parts,k===kind.seats?'#66717b':'#33558f',heads[(k*3+b.boat.id.length)%heads.length]);done();}
       }
       const start=trail.count;wake(trail,kind);b.wakeRange={start,end:trail.count};
     }
@@ -516,7 +522,7 @@ export function addLakeRowing(scene,{surface=32.9,clock=()=>Date.now(),reducedMo
     const fx=s.fx,fz=s.fz,rx=-fz,rz=fx,ox=s.x,oy=surface,oz=s.z;
     const moving=s.stage==='out'||s.stage==='laps'||s.stage==='home';
     const oars=moving?stroke(s.strokes,s.rate,kind,b.pose):oarsAtRest(kind,b.pose);
-    const pins=seatPins(kind),phaseNow=((s.strokes%1)+1)%1,drive=moving&&oars.drive;
+    const pins=seatPins(kind);
     for(const {bone,start,end} of b.ranges){
       // The part's frame in the boat's: columns a (its x), u (its y), c (its z) and its origin p.
       let ax=1,ay=0,az=0,ux=0,uy=1,uz=0,cx=0,cy=0,cz=1,px=0,py=0,pz=0;
@@ -525,14 +531,18 @@ export function addLakeRowing(scene,{surface=32.9,clock=()=>Date.now(),reducedMo
         [ax,ay,az,ux,uy,uz,cx,cy,cz,px,py,pz]=frame;
       }else if(bone>=kind.seats){
         const k=bone-kind.seats;
-        // The cox faces the bow: at the stern of an eight, lying in the bow of a four.
-        if(k===kind.seats){px=kind.cox==='stern'?-kind.length/2+1.1:kind.length/2-1.6;py=kind.freeboard*.6;}
-        else{
-          // A rower sits bow-side of the pin, facing the stern, and slides toward it for the catch,
-          // leaning in toward the stern there and back past upright at the finish.
-          const slide=moving?(drive?1-ease(phaseNow/.38):ease((phaseNow-.38)/.62)):.4;
-          px=pins[k].x+.55+.55*(1-slide);py=kind.freeboard*.75;pz=kind.rigger?0:-pins[k].side*.25;
-          const lean=moving?.35*slide-.25*(1-slide):0,cl=Math.cos(lean),sl=Math.sin(lean);
+        if(k===kind.seats){
+          // The cox faces the bow: sitting up just astern of the stroke seat in an eight, lying
+          // back in the bow of a four with only head and shoulders above the deck.
+          const lying=kind.cox==='bow',lean=lying?-1.25:0,cl=Math.cos(lean),sl=Math.sin(lean);
+          px=lying?kind.length/2-2.2:pins[0].x-1.5;py=lying?kind.freeboard*.6:kind.freeboard*.55;
+          ax=cl;ay=-sl;ux=sl;uy=cl;
+        }else{
+          // A rower faces the stern and follows the oar: forward up the slide past the pin and
+          // leaning in toward the stern at the catch, back at the finish with the handle at the chest.
+          const slide=clamp((oars.sweep-finishAngle)/(catchAngle-finishAngle),0,1);
+          px=pins[k].x+.1-.65*slide;py=kind.freeboard*.75;pz=kind.rigger?0:-pins[k].side*.25;
+          const lean=moving?.38*slide-.28*(1-slide):0,cl=Math.cos(lean),sl=Math.sin(lean);
           ax=-cl;ay=-sl;ux=-sl;uy=cl;cz=-1;
         }
       }

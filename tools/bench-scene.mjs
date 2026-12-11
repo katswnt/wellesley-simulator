@@ -44,7 +44,7 @@ const wildDone=performance.now(),beforeRailway=new Set(scene.children);
 const railway=addCommuterTrain(scene,{ground:terrain.groundHeight,deck:terrain.bridgeHeight,bounds:geo.bounds,clock:()=>Date.parse('2026-12-09T06:50:40-05:00'),reducedMotion:false});
 railway.update(0,0);
 const rail=new Set(scene.children.filter(o=>!beforeRailway.has(o)));
-// The barges on Lake Waban at the most they ever draw: all three out on a fall afternoon.
+// The rowing on Lake Waban at the most it ever draws: the eight and both fours, crews aboard, out on a fall afternoon.
 const beforeRowing=new Set(scene.children);
 const rowing=addLakeRowing(scene,{surface:terrain.waterHeights.get(geo.water.find(b=>b.name==='Lake Waban')),clock:()=>Date.parse('2026-10-14T15:45:00-04:00'),reducedMotion:false});
 rowing.setTime('day',{hour:15.75,yearProgress:286/365});rowing.update();
