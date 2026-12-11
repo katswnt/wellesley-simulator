@@ -56,7 +56,8 @@ test('surveyed Jewett landings and Wang mid-level entry share their local walkin
   assert.equal(stairBarrier(raw,...edge,surface(...edge)),true);
   assert.equal(stairBarrier(raw,...edge,surface(...edge)+1.0),false);
   const batch=new Batch();addCampusStairs(batch,ground);
-  // The Children’s Center adds an estimated six-step porch flight; the Founders terrace wall 26 triangles;
+  // The Children’s Center adds an estimated six-step porch flight; the Founders terrace wall is drawn with the
+  // retaining walls now (dist/yard-walls.js), and the south stair's skirt closes each riser with a triangle;
   // Houghton's north terrace and its eight-riser flight to Tupelo Lane about 90.
   assert.ok(batch.pos.length/9<4475 && batch.pos.every(Number.isFinite));
 });
@@ -235,6 +236,26 @@ test('Children’s Center pavement reaches the full stair width and the player c
       assert.equal(stairBarrier(ground,x,z,top+.01),false);
     }
   }
+});
+
+test('the green-door flight runs up against the building, with a stone cheek and rail on its open side',async()=>{
+  const {foundersTerraceDoorStair:p,foundersDoorCheek,foundersDoorPitch,foundersDoorCheekAt,stairGuardTop}=await import('../dist/campus-stairs.js');
+  const green=geo.buildings.find(b=>b.name==='Green Hall and Founders Hall');
+  // Its west side reaches the south-east face (edge 49) all the way up: no trench of ground between.
+  const [a,b]=[green.poly[49],green.poly[50]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const gap=([x,z])=>((x-a[0])*(b[1]-a[1])-(z-a[1])*(b[0]-a[0]))/l;
+  for(const s of [0,4,8,10])assert.ok(Math.abs(gap(at(p,s,-p.width/2)))<.45,`flight ${gap(at(p,s,-p.width/2)).toFixed(2)} m from the wall at ${s}`);
+  // The door keeps its place on the landing, which still meets the south face.
+  assert.ok(Math.abs(surface(...foundersTerraceEntrance.arrival)-43.95-.025)<.01);
+  // The cheek's coping stands 0.3 m over the nosings and the rail 0.95 m, from either side.
+  for(const s of [1,4,7,9.5]){
+    const top=foundersDoorPitch(s)+foundersDoorCheek.rail;
+    assert.ok(Math.abs(stairGuardTop(ground,...foundersDoorCheekAt(s,foundersDoorCheek.thick/2))-top)<1e-9,`rail at ${s}`);
+    assert.ok(top-surface(...at(p,s,0))>.75&&top-surface(...at(p,s,0))<1.1,`rail height at ${s}`);
+    assert.equal(stairBarrier(ground,...foundersDoorCheekAt(s,.2),surface(...at(p,s,p.width/2-.3))),true,`cheek from the treads at ${s}`);
+    assert.equal(stairBarrier(ground,...foundersDoorCheekAt(s,.3),ground(...foundersDoorCheekAt(s,.6))),true,`cheek from the bank at ${s}`);
+  }
+  assert.equal(stairGuardTop(ground,...at(p,4,0)),-Infinity,'the treads themselves are open');
 });
 
 test('the Founders terrace wall stands about 1.3 m over the bank by the stair head and stops a walker',async()=>{
