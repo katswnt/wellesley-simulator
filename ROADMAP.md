@@ -303,6 +303,7 @@ Built in the December 3 work and not listed above when it was planned.
 - [ ] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
 - [ ] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
 - [ ] The birds are about 4 dB quieter.
+- [ ] Where two paths overlap, one surface is cut out from under the other (`joinPaving()`, now at every junction, not only the Clapp forecourt and Schneider), so ribbons no longer cut through each other in jagged wedges, as they did on the walk overlooking Green Hall (`tests/path-overlaps.test.mjs`).
 - [ ] WZLY's stream is tagged `referer=wellesley-simulator`, so the station's listener statistics can tell the simulator's listeners apart. Every connection already counts as a listener.
 
 ## Known open faults
@@ -312,7 +313,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
 - [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
-- [ ] Where two path surfaces overlap, which one is drawn on top can flip, near (−35, 29) and (556, −293).
+- [ ] Where two path surfaces overlap, which one is drawn on top can flip near (556, −293), and where the green drive's apron meets a road (it sits 1.3 cm above it). Fixed near (−35, 29) in the preview.
 - [ ] Clouds still drift under reduced motion.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.

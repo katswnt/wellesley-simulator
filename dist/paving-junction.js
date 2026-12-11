@@ -87,16 +87,18 @@ function pointsOnEdge(a,b,pointsByCell){
 export function joinPaving(faces,ground,emit){
   const masks=faces.map(item=>({...item,...maskFor(item.face)})).sort((a,b)=>b.priority-a.priority);
   const overlaps=(a,b,pad)=>a.minX<=b.maxX+pad&&a.maxX>=b.minX-pad&&a.minZ<=b.maxZ+pad&&a.maxZ>=b.minZ-pad;
-  const pointsByCell=new Grid(4),vertices=new Map(),visible=[];
+  const pointsByCell=new Grid(4),vertices=new Map(),visible=[],byCell=new Grid(8);
+  masks.forEach((m,index)=>{m.index=index;byCell.add(m,[m.minX-1,m.minZ-1,m.maxX+1,m.maxZ+1]);});
+  const near=item=>{const found=new Set();for(let x=Math.floor((item.minX-1)/8);x<=Math.floor((item.maxX+1)/8);x++)for(let z=Math.floor((item.minZ-1)/8);z<=Math.floor((item.maxZ+1)/8);z++)for(const m of byCell.at(x*8,z*8))found.add(m);return [...found].sort((a,b)=>a.index-b.index);};
   for(const [index,item] of masks.entries()){
     if(!item.batch)continue; // The library draws its own apron.
-    const {face}=item;
+    const {face}=item,around=near(item);
     let pieces=[[face[0],face[1],face[2]],[face[0],face[2],face[3]]];
-    for(let i=0;i<index&&pieces.length;i++){
-      const m=masks[i];
+    for(const m of around){
+      if(m.index>=index||!pieces.length)break;
       if(m.way!==item.way&&overlaps(m,item,0))pieces=pieces.flatMap(piece=>outsidePaving(piece,m.ring));
     }
-    const nearby=masks.filter(m=>m.priority>0&&overlaps(m,item,1));
+    const nearby=around.filter(m=>m.priority>0&&overlaps(m,item,1));
     for(const piece of pieces){
       const points=piece.map(p=>{
         const key=p[0].toFixed(7)+','+p[2].toFixed(7);

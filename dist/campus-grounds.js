@@ -118,6 +118,14 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     return way;
   });
   const joins=endJoins(ways);
+  // Where two ways' ribbons overlap, at a node or along a shared stretch. Drawn separately on the
+  // terrain at almost one height, they cut through each other in jagged slivers.
+  const ribbons=new Grid(8);
+  for(const way of ways){const {points}=way.p,half=way.width/2+kerb;
+    for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];
+      ribbons.add({a,b,half,way},[Math.min(a[0],b[0])-half-12,Math.min(a[1],b[1])-half-12,Math.max(a[0],b[0])+half+12,Math.max(a[1],b[1])+half+12]);}}
+  const nearJunction=(way,x,z,reach)=>ribbons.at(x,z).some(s=>{
+    if(s.way===way)return false;const q=foot(x,z,s.a,s.b);return Math.hypot(q[0]-x,q[1]-z)<reach+s.half;});
   for(const [index,way] of ways.entries()) {
     const {p,look,width,clear,kind}=way,[from,to]=joins[index],last=p.points.length-1;
     const {road,carriage,collegeRoad,gardenWalk,boardwalk,spoonholder,color,soft}=look,harrisSteps=harrisStairRibbon(p);
@@ -192,12 +200,13 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
         const atSimpson=road&&midX+reach>322&&midX-reach<329&&midZ+reach>49&&midZ-reach<54;
         const atClapp=!p.bridge&&midX>-80&&midX<5&&midZ>137&&midZ<183;
         const atSchneider=(schneiderWalk||road&&midX> -20&&midX< -6)&&midZ>224&&midZ<253;
+        const atJunction=!p.bridge&&kind!=null&&!chapelJunction&&!atLakeHouse&&!atSimpson&&!westSteps&&nearJunction(way,midX,midZ,reach);
         // Use one surface where the library forecourt or Schneider walk meets the road.
         const dy=(road?roadLift:walkLift)+(atClapp?0:look.lift);
         const ribbon=(obj,l,r,left,right,c,edge=false,l2=l,r2=r)=>{
           const a=cross(t,l,left),b=cross(t,r,right),c1=cross(u,r2,right),d=cross(u,l2,left);
-          if((atClapp||atSchneider)&&obj!==paint){
-            const priority=edge?0:road?2:1;
+          if((atClapp||atSchneider||atJunction)&&obj!==paint){
+            const priority=edge?0:road?2:1+look.lift;
             forecourt.push({face:[a,b,c1,d],priority,way:p,batch:obj,color:c});
           }else if(chapelJunction||atLakeHouse||atSimpson||westSteps){
             let pieces=[[a,b,c1],[a,c1,d]];
