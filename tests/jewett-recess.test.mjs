@@ -28,35 +28,35 @@ test('each round column under the Jewett slab stops the walker',()=>{
   for(const v of jewettRecess.columns){
     assert.equal(free(jewettRecess.columnU,v),false,`column at v ${v}`);
     assert.equal(free(jewettRecess.columnU,v+.3),false,`beside column at v ${v}`);
-    // Clear on the side away from the planted bed's north kerb.
-    const side=v<jewettRecessBed.n?-1.2:1.2;
-    assert.ok(free(jewettRecess.columnU,v+side),`clear of column at v ${v}`);
+    // Clear on the mulch beside it.
+    assert.ok(free(jewettRecess.columnU,v+1.2),`clear of column at v ${v}`);
   }
 });
 
-// The passage planter's mulch runs back under the slab to the set-back wall (July 2017
-// view from the Davis plaza); a kerb returns along its north end. The kerb stops a walker
-// on the ground, one who climbs it stands on the mulch, and the bed is level with the
-// planter's own mulch where they meet.
-test('the planter’s bed runs under Jewett’s slab, behind a kerb a walker can climb',()=>{
+// The passage planter's mulch runs back under the slab to the set-back wall, from the
+// loading dock to the recess's south end, with both round columns standing in it (July
+// 2017 view from the Davis plaza). The planter's kerb face, on the line in
+// dist/jewett-planter-site.js, stops a walker on the drive; one who climbs it stands on
+// the mulch, and the bed is level with the planter's own mulch where they meet.
+test('the planter’s bed runs under Jewett’s slab from the dock, round both columns, behind a kerb a walker can climb',()=>{
   const bed=jewettRecessBed,at=(u,v)=>{const [x,,z]=jewettPoint(u,0,v);return [x,z];};
-  const top=jewettRecessBedGround(bed.n)+bed.height;
-  for(const u of [-.5,0,.5]){
-    const [x,z]=at(u,bed.n);
-    assert.equal(canTraverse(x,z,top-.3),false,`kerb holds a walker on the ground at u ${u}`);
-    assert.ok(canTraverse(x,z,top),`a walker on the kerb's top passes at u ${u}`);
-  }
-  for(const v of [-60,-57,-54]){
+  assert.ok(Math.abs(bed.n-jewettRecess.n)<.05,'the bed starts where the recess does, at the dock');
+  for(const v of [-66,-63.5,-60,-57,-54]){
     const [x,z]=at(.6,v),mulch=jewettRecessBedGround(v)+bed.mulch;
     assert.ok(Math.abs(hAt(x,z)-mulch)<.01,`mulch level at v ${v}`);
     assert.ok(canTraverse(x,z,hAt(x,z)),`the bed is walkable at v ${v}`);
     // Where the planter meets the bed the two mulch levels agree.
     const [px,pz]=at(-1.0,v),[bx,bz]=at(-.6,v);
     assert.ok(Math.abs(yardWallHeight(px,pz)-hAt(bx,bz))<.03,`planter and bed meet level at v ${v}`);
+    // The kerb face holds a walker on the drive below its top.
+    const [kx,kz]=at(-1.62,v),top=jewettRecessBedGround(v)+bed.height;
+    assert.equal(canTraverse(kx,kz,top-.3),false,`kerb holds a walker on the drive at v ${v}`);
   }
-  // North of the bed the recess floor is the ground.
-  const [x,z]=at(0,-64);
-  assert.ok(hAt(x,z)<jewettRecessBedGround(bed.n)+.2,'open ground north of the bed');
+  // Both columns stand in the bed.
+  for(const v of jewettRecess.columns){
+    const [x,z]=at(jewettRecess.columnU,v+.6);
+    assert.ok(Math.abs(hAt(x,z)-jewettRecessBedGround(v+.6)-bed.mulch)<.01,`mulch round the column at v ${v}`);
+  }
 });
 
 // North of the recess the lower west wall is drawn at u -0.78 + (v + 41.42) * 0.05 / -39.78

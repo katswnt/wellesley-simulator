@@ -6073,9 +6073,9 @@
       "groundMax":44.5,
       "rise":0.49,
       "wallTop":53.7,
-      "panes":20,
-      "windowRows":2,
-      "rowSills":[45.37,48.84],
+      "panes":41,
+      "windowRows":3,
+      "rowSills":[45.37,48.84,53.6],
       "buriedSills":0
      },
      {
@@ -6307,9 +6307,9 @@
       "groundMax":42.75,
       "rise":0.22,
       "wallTop":56.1,
-      "panes":28,
-      "windowRows":3,
-      "rowSills":[43.64,47.1,50.57],
+      "panes":54,
+      "windowRows":4,
+      "rowSills":[43.64,47.1,50.57,55.5],
       "buriedSills":0
      },
      {"ring":0,"edge":20,"length":1.39,"groundMin":42.77,"groundMax":42.82,"rise":0.06,"wallTop":57.05},
@@ -6332,6 +6332,7 @@
     "drawnBy":[
      "campus-buildings",
      "pendleton-middle-door",
+     "pendleton-north-attic",
      "pendleton-quad-entries",
      "pendleton-quad-front",
      "pendleton-west",
@@ -6343,7 +6344,7 @@
     "windowRows":5,
     "lowestSill":43.38,
     "sillNearestGround":{"level":44.53,"aboveGround":0.04},
-    "panes":366,
+    "panes":413,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -7446,7 +7447,7 @@
       "groundMax":47.03,
       "rise":0.08,
       "wallTop":57,
-      "panes":3,
+      "panes":6,
       "windowRows":3,
       "rowSills":[48.1,51.3,53.96],
       "buriedSills":0
@@ -7539,7 +7540,7 @@
     "windowRows":5,
     "lowestSill":46.44,
     "sillNearestGround":{"level":46.47,"aboveGround":0.16},
-    "panes":132,
+    "panes":135,
     "buriedSills":0,
     "headsAboveWall":0
    },
@@ -7557,6 +7558,11 @@
       "url":"https://www.google.com/maps/@?api=1&map_action=pano&pano=_AjaY2TXWoqZfhEt3YdYvA&heading=140&pitch=0",
       "label":"July 2022 Street View",
       "at":"EXTERIOR-NOTES.md:824"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2934849,-71.2964891,3a,60y,185h,108t",
+      "label":"Drive panorama, heading 185",
+      "at":"EXTERIOR-NOTES.md:1145"
      }
     ]
    },
@@ -8214,6 +8220,11 @@
       "url":"https://www.google.com/maps/@42.2936862,-71.3069435,3a,70y,59h,98t",
       "label":"drive under the link",
       "at":"EXTERIOR-NOTES.md:982"
+     },
+     {
+      "url":"https://www.google.com/maps/@42.2936017,-71.3070099,3a,75y,15h,90t",
+      "label":"Davis plaza panorama",
+      "at":"EXTERIOR-NOTES.md:1141"
      }
     ]
    },
@@ -8455,7 +8466,19 @@
       "rowSills":[47.07,52.12],
       "buriedSills":0
      },
-     {"ring":0,"edge":4,"length":33.85,"groundMin":46.2,"groundMax":49.01,"rise":2.8,"wallTop":63.72},
+     {
+      "ring":0,
+      "edge":4,
+      "length":33.85,
+      "groundMin":46.2,
+      "groundMax":49.01,
+      "rise":2.8,
+      "wallTop":63.72,
+      "panes":5,
+      "windowRows":1,
+      "rowSills":[57],
+      "buriedSills":0
+     },
      {"ring":0,"edge":5,"length":1.7,"groundMin":48.35,"groundMax":48.49,"rise":0.15,"wallTop":57.92},
      {"ring":0,"edge":6,"length":3.2,"groundMin":47.85,"groundMax":48.52,"rise":0.66,"wallTop":57.4},
      {"ring":0,"edge":7,"length":1.6,"groundMin":47.8,"groundMax":47.86,"rise":0.06,"wallTop":57.86},
@@ -8571,13 +8594,57 @@
      {"ring":0,"edge":21,"length":92.12,"groundMin":47.32,"groundMax":47.92,"rise":0.6,"wallTop":56.6},
      {"ring":0,"edge":22,"length":22.01,"groundMin":45.94,"groundMax":47.32,"rise":1.38,"wallTop":50.7},
      {"ring":1,"edge":0,"length":0.3,"groundMin":48.39,"groundMax":48.42,"rise":0.03},
-     {"ring":1,"edge":1,"length":0.41,"groundMin":48.35,"groundMax":48.39,"rise":0.03},
+     {
+      "ring":1,
+      "edge":1,
+      "length":0.41,
+      "groundMin":48.35,
+      "groundMax":48.39,
+      "rise":0.03,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[53.6,57],
+      "buriedSills":0
+     },
      {"ring":1,"edge":2,"length":0.45,"groundMin":48.35,"groundMax":48.36,"rise":0},
      {"ring":1,"edge":3,"length":0.32,"groundMin":48.36,"groundMax":48.38,"rise":0.02},
-     {"ring":1,"edge":4,"length":0.36,"groundMin":48.38,"groundMax":48.42,"rise":0.04},
+     {
+      "ring":1,
+      "edge":4,
+      "length":0.36,
+      "groundMin":48.38,
+      "groundMax":48.42,
+      "rise":0.04,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[53.6,57],
+      "buriedSills":0
+     },
      {"ring":1,"edge":5,"length":0.42,"groundMin":48.42,"groundMax":48.47,"rise":0.05},
-     {"ring":1,"edge":6,"length":0.36,"groundMin":48.47,"groundMax":48.5,"rise":0.03},
-     {"ring":1,"edge":7,"length":0.36,"groundMin":48.5,"groundMax":48.5,"rise":0},
+     {
+      "ring":1,
+      "edge":6,
+      "length":0.36,
+      "groundMin":48.47,
+      "groundMax":48.5,
+      "rise":0.03,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[53.6,57],
+      "buriedSills":0
+     },
+     {
+      "ring":1,
+      "edge":7,
+      "length":0.36,
+      "groundMin":48.5,
+      "groundMax":48.5,
+      "rise":0,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[53.6,57],
+      "buriedSills":0
+     },
      {"ring":1,"edge":8,"length":0.45,"groundMin":48.5,"groundMax":48.5,"rise":0},
      {"ring":1,"edge":9,"length":0.36,"groundMin":48.5,"groundMax":48.5,"rise":0},
      {
@@ -8587,7 +8654,7 @@
       "groundMin":48.42,
       "groundMax":48.5,
       "rise":0.08,
-      "wallTop":58.99,
+      "wallTop":57.17,
       "panes":15,
       "windowRows":2,
       "rowSills":[49.95,52.21],
@@ -8638,7 +8705,19 @@
       "rowSills":[49.07,54.2],
       "buriedSills":0
      },
-     {"ring":1,"edge":20,"length":1.6,"groundMin":48.28,"groundMax":48.37,"rise":0.09,"wallTop":57.54},
+     {
+      "ring":1,
+      "edge":20,
+      "length":1.6,
+      "groundMin":48.28,
+      "groundMax":48.37,
+      "rise":0.09,
+      "wallTop":57.54,
+      "panes":2,
+      "windowRows":1,
+      "rowSills":[57],
+      "buriedSills":0
+     },
      {
       "ring":1,
       "edge":21,
@@ -8646,7 +8725,7 @@
       "groundMin":48.31,
       "groundMax":48.38,
       "rise":0.07,
-      "wallTop":57.5,
+      "wallTop":57.48,
       "panes":1,
       "windowRows":1,
       "rowSills":[49.95],
@@ -8656,19 +8735,41 @@
      {"ring":1,"edge":23,"length":0.45,"groundMin":48.32,"groundMax":48.33,"rise":0.01},
      {"ring":1,"edge":24,"length":0.32,"groundMin":48.33,"groundMax":48.34,"rise":0.01},
      {"ring":1,"edge":25,"length":0.4,"groundMin":48.34,"groundMax":48.36,"rise":0.01},
-     {"ring":1,"edge":26,"length":0.41,"groundMin":48.36,"groundMax":48.38,"rise":0.03},
-     {"ring":1,"edge":27,"length":0.41,"groundMin":48.38,"groundMax":48.42,"rise":0.03}
+     {
+      "ring":1,
+      "edge":26,
+      "length":0.41,
+      "groundMin":48.36,
+      "groundMax":48.38,
+      "rise":0.03,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[53.6,57],
+      "buriedSills":0
+     },
+     {
+      "ring":1,
+      "edge":27,
+      "length":0.41,
+      "groundMin":48.38,
+      "groundMax":48.42,
+      "rise":0.03,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[53.6,57],
+      "buriedSills":0
+     }
     ]
    },
    "modelled":{
-    "drawnBy":["campus-buildings","keohane-court","keohane-door","survey-roof"],
+    "drawnBy":["campus-buildings","keohane-court","keohane-door","keohane-inner","survey-roof"],
     "path":"generic walls in dist/campus-buildings.js",
     "wallTop":{"median":57.6,"aboveGround":10.22,"low":56.3,"high":62.56,"coverage":1},
     "eave":{"from":"surveyed roof rim","level":57.65},
     "windowRows":2,
     "lowestSill":46.76,
     "sillNearestGround":{"level":48.14,"aboveGround":-0.03},
-    "panes":164,
+    "panes":183,
     "buriedSills":0,
     "headsAboveWall":0
    },

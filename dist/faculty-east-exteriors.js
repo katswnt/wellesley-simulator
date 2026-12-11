@@ -327,6 +327,12 @@ function hippedDormer(f,trim,s,half,near,far,lo,hi,lights,wall,frame){
 // three-storey bay on the north-east side near the north-west corner: its
 // front about 2.8 to 4.6 m along edge 5, a metre proud of the wall.
 export const ridgewayNorthBay={at:3.7,half:1.3,front:.8,out:.75,dormer:{at:2.5,lo:57.2}};
+// Edge 1, the notch wall between the south-west wing's street corner and the
+// gallery, read from two July 2022 panoramas on the drive (headings 170 and
+// 185). Stations run from the street corner. The ground storey has a pair of
+// sashes and a single; the storey above a wider window and a single over the
+// one below. The birch hides the top storey, which keeps the one centred window.
+export const ridgewayNotchWindows={48.1:[[1.6,.86],[3.65,.78,2]],51.3:[[1.4,.72],[3.12,1.2]]};
 
 function ridgeway(building,ground,trim,roofs) {
   const roof=building.roofSurvey,r=building.poly,eaves=surveyEaves(roof);
@@ -358,6 +364,11 @@ function ridgeway(building,ground,trim,roofs) {
       f.rect(0,l,streetFloor-.045,streetFloor+.07,'#b4a991',.124);
       f.rect(0,l,50.20,50.33,cream,.108);
       for(const y of [48.1,51.3,53.96]){
+        if(i===1&&ridgewayNotchWindows[y]){
+          for(const [x,w,sashes=1] of ridgewayNotchWindows[y])
+            for(let k=0;k<sashes;k++)window(f,x+(k-(sashes-1)/2)*(w+.08),y,w,1.46,cream,.13);
+          continue;
+        }
         const centers=l>9?[l*.24,l*.73]:[l/2];
         for(const x of centers){
           const top=f.top(x);

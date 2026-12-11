@@ -47,6 +47,7 @@
 // at the strip's east end down to the lawn's path. The strip's west end is the green-door flight's
 // stone cheek (dist/campus-stairs.js), which this module draws with the strip's wall.
 import {contains,jewettPoint,wangGroundStorey} from './campus-passages.js';
+import {jewettPassagePlanter,planterBounds,planterFacePoint,planterFrame} from './jewett-planter-site.js';
 import {foundersTerraceWall,foundersTerraceDoorStair,foundersDoorCheek,foundersDoorCheekAt,foundersDoorPitch} from './campus-stairs.js';
 import {geo} from './map-data.js';
 import {sampleGrid} from './swimming.js';
@@ -539,28 +540,18 @@ export function yardWallHeight(x,z){
   }
   return yardWallLawnHeight(x,z);
 }
-// Trees, grass and props keep off the flight and the dock.
-// The raised planter along Jewett's west wall in the passage south of the Davis yard: the
-// July 2017 panorama from the Davis plaza (42.2936017,-71.3070099, heading 15) shows a
-// plain concrete kerb wall about 0.45 m high, a metre out from the brick, holding a mulched
-// bed from the gallery link to the plaza. Wall corner, face corner, face corner, wall corner.
-// Its kerb stops a walker below its top; one who climbs it stands on the mulch.
-export const jewettPassagePlanter={poly:[[-115.89,-61.18],[-116.84,-61.5],[-122.48,-44.72],[-121.53,-44.4]],height:.45,thick:.15,mulch:.39};
-const planterFrame=(x,z)=>{
-  const [w0,f0,f1]=jewettPassagePlanter.poly,ax=f1[0]-f0[0],az=f1[1]-f0[1],len=Math.hypot(ax,az);
-  return [((x-f0[0])*ax+(z-f0[1])*az)/len,((x-f0[0])*(w0[0]-f0[0])+(z-f0[1])*(w0[1]-f0[1]))/Math.hypot(w0[0]-f0[0],w0[1]-f0[1]),len];
-};
+// The raised planter along Jewett's west wall in the passage south of the Davis yard
+// (dist/jewett-planter-site.js). Its kerb stops a walker below its top; one who climbs it
+// stands on the mulch.
 const inPlanter=(x,z,grow=0)=>{
-  if(x< -123.2||x> -115||z< -62.2||z> -43.7)return false;
+  const [x0,z0,x1,z1]=planterBounds;
+  if(x<x0||x>x1||z<z0||z>z1)return false;
   const [t,o,len]=planterFrame(x,z);
   // A few centimetres past the back line, so no sliver of open ground is left against the brick.
   return t>-grow&&t<len+grow&&o>-grow&&o<1.05+grow;
 };
 // One level along the planter, the survey's at the kerb's face (the passage is not graded).
-const planterGround=(x,z)=>{
-  const [t,,len]=planterFrame(x,z),[,f0,f1]=jewettPassagePlanter.poly,k=Math.min(1,Math.max(0,t/len));
-  return sampleGrid(geo.dem,f0[0]+(f1[0]-f0[0])*k,f0[1]+(f1[1]-f0[1])*k);
-};
+const planterGround=(x,z)=>sampleGrid(geo.dem,...planterFacePoint(x,z));
 // On the kerb or the open ends: within reach of the planter's outline but not well inside it.
 const onPlanterKerb=(x,z)=>{
   if(!inPlanter(x,z,.21))return false;
@@ -569,6 +560,7 @@ const onPlanterKerb=(x,z)=>{
 };
 const wangSite=sites.find(site=>site.name==='wangSouth');
 const onWangPatio=(x,z)=>inBox(wangSite.box,x,z)&&wangSite.cuts.some(planes=>inQuad(planes,x,z));
+// Trees, grass and props keep off the flight and the dock.
 export function yardWallPaving(x,z){
   if(onShaferDock(x,z,-.05))return true;
   if(onWangPatio(x,z))return true;
