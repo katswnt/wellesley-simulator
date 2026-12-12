@@ -51,6 +51,8 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     .full-campus-map [data-go]{background:#eee9df;color:#18242b}
     @media(max-width:600px){dialog.full-campus-map{padding:10px}.full-campus-map label{font-size:0}.full-campus-map select{font-size:14px;max-width:176px}.full-campus-map .full-map-controls p{font-size:13px;flex-basis:100%;order:3}.full-campus-map [data-go]{margin-left:auto}}
     @media(max-height:490px){dialog.full-campus-map{width:min(720px,calc(100vw - 24px))}.full-map-frame canvas{height:47dvh;min-height:115px}.full-campus-map .full-map-heading{padding-bottom:5px}.full-campus-map .full-map-controls{padding-top:5px}}
+    /* On a touch screen every control is a 44 px target, and the landmark list takes 16 px text so iOS does not zoom into it. */
+    @media(any-pointer:coarse){.full-campus-map :is(button,select),.full-campus-map label.map-orientation{min-height:44px}.full-map-zoom button{min-width:44px}.full-campus-map select{font-size:16px}}
   `;
   dialog.prepend(style);container.append(dialog);
   const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d');

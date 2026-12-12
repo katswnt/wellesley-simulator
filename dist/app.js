@@ -246,7 +246,10 @@ function showControls(){
   rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
   if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
-  showPanel('Controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place, on the campus map, shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  const keys=rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('');
+  const touch='<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place, on the campus map, shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>';
+  // On a phone the touch controls come first; the keys follow for a keyboard plugged in.
+  showPanel('Controls',document.documentElement.classList.contains('touch-controls')?touch+keys:keys+touch);
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -400,7 +403,7 @@ async function enter(resume=false,building=null,view=null){
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
     if(!hoop){
       const {createHoopRolling}=fallback?await import('./hoop-map.js'):await import('./hoop-rolling.js');
-      hoop=createHoopRolling({container:$('play'),geo,game,world});
+      hoop=createHoopRolling({container:$('play'),promptHost:$('playNotes'),geo,game,world});
     }
     $('hoopMenu').hidden=!hoop;
     const l=geo.landmarks.find(l=>l.id===selected.id);

@@ -157,7 +157,8 @@ const el=(tag,name,text)=>{
   if(text)node.textContent=text;
   return node;
 };
-export function createHoopActivity({container,course,run,game,visuals,readState=()=>game.state}) {
+// promptHost, if given, takes the Take-a-hoop prompt and the lake caption, so the page can stack them with its other notes.
+export function createHoopActivity({container,promptHost=container,course,run,game,visuals,readState=()=>game.state}) {
   const prompt=el('button','hoop-prompt'),promptText=el('span',''),promptKey=el('kbd','','Enter');
   prompt.type='button';prompt.hidden=true;prompt.append(promptText,promptKey);
   const card=el('div','hoop-card'),clock=el('b','hoop-time','0:00.0'),meter=el('div','hoop-meter'),fill=el('i',''),note=el('p','hoop-note');
@@ -170,7 +171,7 @@ export function createHoopActivity({container,course,run,game,visuals,readState=
   result.hidden=true;result.setAttribute('role','dialog');result.setAttribute('aria-label','Hoop rolling result');
   again.type=onward.type='button';
   result.append(el('h2','','Down Tupelo Lane'),resultTime,resultBest,el('p','hoop-lore','By tradition, the winner goes into Lake Waban.'),again,onward);
-  container.append(prompt,card,caption,result);
+  promptHost.append(prompt,caption);container.append(card,result);
 
   let cutAt=-1,shown='',wide=-1,noteText='',label=null;
   const write=(node,text)=>{if(node.textContent!==text)node.textContent=text;};
