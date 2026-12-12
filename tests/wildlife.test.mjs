@@ -341,20 +341,110 @@ const sampleSpots={
 // Animals drawn by day at the eight spots on the automatic graphics level, after a visitor has stood
 // three seconds. Before the campus-wide animals (11 December 2026) the totals were 37, 37, 37 and 30.
 const censusFloor={spring:100,summer:100,autumn:100,winter:70};
-test('by day there are animals in view at most places in every season',()=>{
+// Of those, the ones within 20 m of the walker, where an animal is more than a speck. Before the
+// animals that keep near the visitor (11 December 2026) it was two or more at only 2 of the 8 spots.
+test('by day there are animals in view at most places in every season, some of them close',()=>{
+  const where=new T.Matrix4(),p=new T.Vector3();
   for(const season of seasons){
     const {scene,wild}=wildlife({sites:false,season});wild.setTime('day',{hour:12});
-    let total=0,lively=0,t=0;
+    let total=0,lively=0,companionable=0,t=0;
     for(const [name,s] of Object.entries(sampleSpots)){
       const y=hAt(s.x,s.z)+1.6;
       camera.position.set(s.x,y,s.z);camera.lookAt(s.x+Math.sin(s.yaw),y-.05,s.z+Math.cos(s.yaw));camera.updateMatrixWorld(true);
       for(let i=0;i<180;i++){t+=1/60;wild.update(1/60,t,camera,{x:s.x,z:s.z},'auto');}
-      const seen=scene.children.reduce((n,o)=>n+(o.isInstancedMesh&&o.visible?o.count:0),0);
-      total+=seen;if(seen>=3)lively++;
+      let seen=0,close=0;
+      for(const o of scene.children)if(o.isInstancedMesh&&o.visible)for(let i=0;i<o.count;i++){
+        seen++;o.getMatrixAt(i,where);p.setFromMatrixPosition(where);
+        if(Math.hypot(p.x-s.x,p.z-s.z)<20)close++;
+      }
+      total+=seen;if(seen>=3)lively++;if(close>=2)companionable++;
     }
     assert.ok(total>=censusFloor[season],`${season}: ${total} animals in view at the eight spots`);
     assert.ok(lively>=6,`${season}: ${lively} of 8 spots show three or more`);
+    assert.ok(companionable>=6,`${season}: ${companionable} of 8 spots show two or more within 20 m`);
   }
+});
+
+// Walk a route with the camera behind and above the walker, as the game has it.
+function walkRoute(wild,route,{speed=1.4,each=()=>{}}={}){
+  const view=new T.PerspectiveCamera(60,16/9,.18,3200),clock={t:0};
+  for(let leg=1;leg<route.length;leg++){
+    const [ax,az]=route[leg-1],[bx,bz]=route[leg],length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
+    for(let s=0;s<length;s+=speed/60){
+      const x=ax+ux*s,z=az+uz*s,y=hAt(x,z);
+      view.position.set(x-ux*4.5,y+2.4,z-uz*4.5);view.lookAt(x+ux*10,y+1,z+uz*10);view.updateMatrixWorld(true);
+      clock.t+=1/60;wild.update(1/60,clock.t,view,{x,z},'auto');
+      each({x,z},view,clock);
+    }
+  }
+}
+test('a few animals keep near the walker, coming on only from out of sight and never onto a path',()=>{
+  for(const season of ['summer','winter']){
+    const {wild}=wildlife({sites:false,season});wild.setTime('day',{hour:12});
+    const frustum=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),.3),was=new Map(),placedAt=new Map();
+    let samples=0,close=0,frames=0;
+    walkRoute(wild,[[-60,-40],[9,-45],[58,9],[-38,33],[-121,44]],{each:(walker,view)=>{
+      frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse));
+      const inView=a=>!a.hidden&&frustum.intersectsSphere(ball.set(ball.center.set(a.x,a.y+.2,a.z),.3));
+      for(const g of wild.company){
+        if(g.placed&&!placedAt.get(g)){
+          // A new place: on open grass the walker can see, 6 to 19 m off, not on a path or under a roof.
+          const d=far(g,walker);
+          assert.ok(d>=5.9&&d<=19.1,`${g.kind} placed ${d.toFixed(1)} m off`);
+          assert.ok(!onPath(g.x,g.z)&&!inBuilding(g.x,g.z),`${g.kind} placed on a path or indoors`);
+        }
+        placedAt.set(g,g.placed);
+        for(const a of g.animals){
+          const now={x:a.x,z:a.z,shown:g.placed&&inView(a),hidden:a.hidden||!g.placed},then=was.get(a);
+          // Nothing appears in plain view: whatever comes into the picture walks, runs or flies into it.
+          if(then&&now.shown&&!then.shown)assert.ok(!then.hidden&&far(then,now)<2,`${a.kind} appeared in view (${season})`);
+          was.set(a,now);
+          if(g.placed&&!a.hidden&&a.state!=='climb'&&a.state!=='cling'&&a.state!=='descend')assert.equal(placed.habitat.underRoof(a.x,a.z)&&a.y<hAt(a.x,a.z)+30,false,`${a.kind} indoors (${a.state}, ${season})`);
+        }
+      }
+      if(++frames%30)return;
+      samples++;
+      for(const g of [...wild.groups,...wild.company])if(g.active&&(!g.company||g.placed))for(const a of g.animals)if(inView(a)&&far(a,walker)<20)close++;
+    }});
+    assert.ok(close/samples>=1.5,`${season}: ${(close/samples).toFixed(2)} animals within 20 m on average along the walk`);
+  }
+});
+
+test('with reduced motion the animals near the walker are simply there, out of view, and keep still',()=>{
+  const {wild}=wildlife({sites:false,reducedMotion:true});wild.setTime('day',{hour:12});
+  const spot=new Map();let placements=0;
+  walkRoute(wild,[[-60,-40],[9,-45],[58,9]],{each:()=>{
+    for(const g of wild.company)for(const a of g.animals){
+      if(!g.placed){spot.delete(a);continue;}
+      assert.ok(a.state!=='fly'&&a.state!=='arrive',`${a.kind} ${a.state}`);
+      // Placed again somewhere else is a new place; in one place it does not stir.
+      const was=spot.get(a),now={home:g.x+','+g.z,x:a.x,z:a.z};
+      if(was&&was.home===now.home)assert.deepEqual(was,now,`${a.kind} moved`);else{spot.set(a,now);placements++;}
+    }
+  }});
+  assert.ok(placements>=4,`${placements} placed`);
+});
+
+test('a squirrel left alone scampers up its trunk now and then, and a sparrow flits to another patch of grass',()=>{
+  const {wild}=wildlife({sites:false});wild.setTime('day');
+  const squirrel=wild.groups.find(g=>g.kind==='squirrel'&&!g.seasons).animals[0],states=new Set();
+  const clock={t:0};
+  for(let i=0;i<240&&!(states.has('cling')&&states.has('descend')&&squirrel.state==='idle');i++){stand(wild,{x:squirrel.ox+60,z:squirrel.oz},.25,clock);states.add(squirrel.state);}
+  assert.ok(states.has('climb')&&states.has('cling')&&squirrel.state==='idle',`up and down again (${[...states]})`);
+  const sparrow=wild.groups.find(g=>g.kind==='sparrow').animals[0],home={x:sparrow.hx,z:sparrow.hz};
+  let flew=false;
+  for(let i=0;i<240&&!flew;i++){stand(wild,{x:home.x+40,z:home.z},.25,clock);flew=sparrow.state==='fly';}
+  assert.ok(flew,'took a short flight');
+  stand(wild,{x:home.x+40,z:home.z},4,clock);
+  assert.ok(sparrow.state!=='fly'&&far(sparrow,home)<12&&placed.habitat.lawn(sparrow.x,sparrow.z,.5),'and came down on the lawn near home');
+});
+
+test('a warm edge on each animal is brighter at dusk, so dark ones stand off the grass',()=>{
+  const {scene,wild}=wildlife({sites:false});
+  const material=scene.children.find(o=>o.isInstancedMesh).material;
+  wild.setTime('day');const day=material.userData.rim.value.r;
+  wild.setTime('dusk');const dusk=material.userData.rim.value.r;
+  assert.ok(dusk>day&&dusk<.3,`${day} by day, ${dusk} at dusk`);
 });
 
 test('a chipmunk dashes for its hole and comes out again when the walker has gone',()=>{
@@ -424,8 +514,8 @@ test('birds put up by the walker never fly through a building, and nothing waits
     const [ax,az]=route[leg-1],[bx,bz]=route[leg],length=Math.hypot(bx-ax,bz-az);
     for(let s=0;s<length;s+=1.4/4){
       stand(wild,{x:ax+(bx-ax)*s/length,z:az+(bz-az)*s/length},.25,clock);
-      for(const g of wild.groups){
-        if(!g.active||g.kind==='skein'||g.site)continue;
+      for(const g of [...wild.groups,...wild.company]){
+        if(!g.active||g.kind==='skein'||g.site||g.company&&!g.placed)continue;
         for(const a of g.animals){
           if(a.state==='fly')flew.add(a.kind);
           if(a.hidden||a.state==='climb'||a.state==='cling'||a.state==='descend')continue;

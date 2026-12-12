@@ -288,10 +288,13 @@ export const modeledKinds=Object.keys(builders);
 export function wildlifeGeometry(kind){return builders[kind]();}
 
 // Kinds drawn with another kind's model: [model, colouring, size].
-const drawnAs={junco:['sparrow',1,1.05],jay:['crow',1,.64],chipmunk:['squirrel',1,.66],muskrat:['beaver',1,.55],skein:['goose',0,1]};
+const drawnAs={junco:['sparrow',1,1.05],jay:['crow',1,.55],chipmunk:['squirrel',1,.66],muskrat:['beaver',1,.55],skein:['goose',0,1]};
 export const wildlifeModel=kind=>drawnAs[kind]?.[0]??kind;
 export const wildlifeColouring=kind=>drawnAs[kind]?.[1]??0;
-export const wildlifeSize=kind=>drawnAs[kind]?.[2]??(kind==='hawk'?1.3:1);
+// Life size, except the hawk, a third over so that it reads at its height. A grey squirrel is
+// about 45 cm nose to tail tip, a robin 25 cm, a crow 45 cm.
+const scaled={hawk:1.3,squirrel:1.08,crow:.86};
+export const wildlifeSize=kind=>drawnAs[kind]?.[2]??scaled[kind]??1;
 
 // Lambert shading with the parts turned in the vertex shader. Flat shading
 // takes its normals from the moved surface, so no normal needs turning.
@@ -299,10 +302,14 @@ export function wildlifeMaterial(){
   const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide});
   // A little of each animal's own colour shows whatever the light, so a swan in shade is still white.
   const lift=material.userData.lift={value:.2};
+  // And a faint warm edge where the body turns away from the eye, so a dark crow or squirrel
+  // still stands off the grass in the low light of evening.
+  const rim=material.userData.rim={value:new T.Color(.1,.1,.09)};
   material.onBeforeCompile=shader=>{
-    shader.uniforms.lift=lift;
-    shader.fragmentShader='uniform float lift;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      totalEmissiveRadiance+=vColor.rgb*lift;`);
+    shader.uniforms.lift=lift;shader.uniforms.rim=rim;
+    shader.fragmentShader='uniform float lift;uniform vec3 rim;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      float edge=1.-abs(dot(normalize(vViewPosition),normal));
+      totalEmissiveRadiance+=vColor.rgb*lift+rim*edge*edge*edge;`);
     shader.vertexShader=`attribute vec4 joint;attribute vec4 joint2;attribute vec3 alt;attribute vec4 pose;attribute vec2 aux;
       vec3 turnX(vec3 d,float a){float c=cos(a),s=sin(a);return vec3(d.x,c*d.y-s*d.z,s*d.y+c*d.z);}
       `+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>

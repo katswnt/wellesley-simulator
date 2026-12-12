@@ -559,6 +559,8 @@ These kinds were added on 11 December 2026 so that the whole campus, not only th
 
 The squirrels now live by most climbable trees, one every 17 m or so, a few in pairs; a third of them stay in the drey in winter. Along the footpaths of the central campus, about every 20 m, a squirrel by a trunk or a few of the lawn birds feed 3 to 9 m off the path, since what a visitor notices is mostly close to the walk. There are more robins, cottontails, geese and mallards than before, in the same places. Birds that are put up fly only along a line with no roof or wall on it, and land on open grass.
 
+A few animals are not placed on the map at all but keep near the visitor: a squirrel or two by a trunk, robins or sparrows (juncos in winter), a crow, and a chipmunk in the warm months, on open grass 6 to 18 m off in the direction the camera faces. They come on from out of the picture, a bird over the camera and a squirrel or chipmunk from beyond its edge, and one left behind out of sight is placed again further on. They are there to show the animals at the size a visitor sees them close to, not as a count of anything. Sizes are life size: a grey squirrel about 45 cm from nose to tail tip, a robin 27 cm, a crow 48 cm, a blue jay 31 cm, a chipmunk 28 cm, and a sparrow or junco 19 to 20 cm, a little over a real one's 14 to 16 cm, measured from the models.
+
 In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies, frogs, chipmunks, beavers or muskrats. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts, and no skein crosses the sky.
 
 ### Field layers
