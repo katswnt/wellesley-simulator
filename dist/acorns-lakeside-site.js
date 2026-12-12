@@ -10,6 +10,10 @@ const nx=uz,nz=-ux;
 export const acornsTerrace={length,front:2.55,screenEnd:4.35,stairLeft:4.72,stairRight:6.75,stairEnd:4.25,rise:.56};
 export const acornsPoint=(s,d)=>[a[0]+s*ux+d*nx,a[1]+s*uz+d*nz];
 export const acornsLocal=(x,z)=>{const dx=x-a[0],dz=z-a[1];return [dx*ux+dz*uz,dx*nx+dz*nz];};
+export const acornsStairPoint=d=>acornsPoint((acornsTerrace.stairLeft+acornsTerrace.stairRight)/2,d);
+// The turn facing the stair and its tie-in on the lakeside path. Keep
+// the last few metres of this lawn crossing clear of the porch beds.
+export const acornsLawnApproach=[acornsStairPoint(acornsTerrace.stairEnd+1.1),[-166.1,212.7]];
 export const acornsFloor=ground=>ground(...acornsPoint(length/2,0))+acornsTerrace.rise;
 
 const smooth=(min,max,value)=>{
@@ -24,7 +28,11 @@ export function gradeAcornsApproach(grid,ground){
   // Leave the lowest tread's stone face a little above the lawn.
   const base=acornsFloor(ground)-rise-.022;
   const inner=2,outer=stairEnd+9.5,left=stairLeft-4.5,right=stairRight+4.5;
-  const bounds=panel(left,right,inner,outer);
+  // Let the added fill run out towards the north bend of the lake path.
+  // The old 3 m lateral blend left a much steeper bank than the hillside.
+  // At 1 in 5 the taper meets the survey before reaching the path.
+  const taperStart=stairRight+.75;
+  const bounds=panel(left,taperStart+16,inner,outer);
   const xs=bounds.map(([x])=>x),zs=bounds.map(([,z])=>z);
   const {x,z,step,cols,rows,heights}=grid;
   const firstCol=Math.max(0,Math.ceil((Math.min(...xs)-x)/step));
@@ -36,7 +44,10 @@ export function gradeAcornsApproach(grid,ground){
     const lateral=smooth(left,stairLeft-1.5,s)*(1-smooth(stairRight+1.5,right,s));
     const depth=smooth(inner,3,d)*(1-smooth(stairEnd+1.5,outer,d));
     const i=row*cols+col;
-    heights[i]+=Math.max(0,base-heights[i])*lateral*depth;
+    const lawn=Math.max(0,base-heights[i])*lateral*depth;
+    const slope=base-Math.max(0,s-taperStart)/5;
+    const side=s<stairRight?0:smooth(inner,3,d)*(1-smooth(stairEnd+1.5,stairEnd+7.5,d));
+    heights[i]+=Math.max(lawn,(slope-heights[i])*side);
   }
 }
 
@@ -48,7 +59,7 @@ function stairRise(d){
 }
 export function acornsTerraceHeight(x,z,ground){
   const [s,d]=acornsLocal(x,z),c=acornsTerrace;
-  if(s>=.05&&s<=c.length-.05&&d>=.08&&d<c.front)return acornsFloor(ground);
+  if(s>=.02&&s<=c.length-.02&&d>=.03&&d<c.front)return acornsFloor(ground);
   if(s>=c.stairLeft&&s<=c.stairRight){const r=stairRise(d);if(r!==null)return acornsFloor(ground)-c.rise+r;}
   return null;
 }

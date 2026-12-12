@@ -1,10 +1,13 @@
 import * as T from './vendor/three.module.min.js';
 import {davisPassageOffset,davisPassagePoint,davisSoffit,davisStair} from './arts-campus-walk.js';
 import {Batch,seatedSill,seeded,triangles} from './landscape-kit.js';
+import {geo} from './map-data.js';
+import {paveSurvey} from './paving-clip.js';
+import {pieces} from './surface-fit.js';
 import {outsidePaving} from './paving-junction.js';
 import {davisDoorStation} from './davis-entry-site.js';
 import {davisServiceLanding,davisServiceBase} from './davis-service-landing-site.js';
-import {davisPavingLift,davisPavingPoint,davisPavingRows,davisPlantingIsland,davisReturnGlass} from './davis-plaza-site.js';
+import {collinsBed,davisCafe,davisPavingOutline,davisPavingLift,davisPavingPoint,davisPavingRows,davisPlantingIsland,davisReturnGlass} from './davis-plaza-site.js';
 
 // Moneo's Davis Museum, opened 1993. The staff's courtyard photograph shows
 // the blind brick gallery, projecting oriel, inscribed limestone and glass.
@@ -446,39 +449,46 @@ export function addDavisMuseum(scene,building,ground,{bricks,trim,roofs}){
   }
   // The staff photograph looks across this light aggregate forecourt toward
   // the low glazing. It ends before Jewett's raised gallery and stairs.
-  const aggregate=new Batch(),random=seeded(1993);
-  const paved=([x,z],rise=0)=>[x,ground(x,z)+davisPavingLift+rise,z];
+  const aggregate=new Batch();
   const pave=(i,j)=>davisPavingPoint(i/7,davisPavingRows[j]);
-  for(let i=0;i<7;i++)for(let j=0;j<davisPavingRows.length-1;j++){
-    const face=[pave(i,j),pave(i+1,j),pave(i+1,j+1),pave(i,j+1)].map(p=>paved(p));
-    for(const part of outsidePaving(face,davisPlantingIsland)){
-      for(let k=1;k<part.length-1;k++)aggregate.tri(part[0],part[k],part[k+1],'#c8c2b3',
-        [part[0],part[k],part[k+1]].map(([x,,z])=>[x/1.84,z/1.84]));
-    }
-    for(const [a,b] of [[face[0],face[1]],[face[0],face[3]]]){
-      const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz),w=.012;
-      const band=[[a[0]+dz/l*w,a[1]+.003,a[2]-dx/l*w],[b[0]+dz/l*w,b[1]+.003,b[2]-dx/l*w],
-        [b[0]-dz/l*w,b[1]+.003,b[2]+dx/l*w],[a[0]-dz/l*w,a[1]+.003,a[2]+dx/l*w]];
-      for(const part of outsidePaving(band,davisPlantingIsland)){
-        for(let k=1;k<part.length-1;k++)trim.tri(part[0],part[k],part[k+1],'#a8a397');
+  // The fine joints follow the same surveyed planes as the stone on each
+  // side. Trim both against the actual circular bed, drawn by Collins.
+  function panel(face){
+    const fill=(ring,rise,emit)=>{
+      for(const tri of paveSurvey(ring,geo.dem,ground,davisPavingLift+rise)){
+        for(const part of outsidePaving(tri,davisPlantingIsland))
+          for(let k=1;k+1<part.length;k++)emit(part[0],part[k],part[k+1]);
       }
+    };
+    fill(face,0,(a,b,c)=>aggregate.tri(a,b,c,'#c8c2b3',[a,b,c].map(([x,,z])=>[x/1.84,z/1.84])));
+    for(const [a,b] of [[face[0],face[1]],[face[0],face[3]]]){
+      const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),w=.012;
+      const at=(p,t)=>[p[0]+t*dz*w/l,p[1]-t*dx*w/l];
+      fill([at(a,1),at(b,1),at(b,-1),at(a,-1)],.003,(a,b,c)=>trim.tri(a,b,c,'#a8a397'));
     }
   }
-  const cx=davisPlantingIsland.reduce((sum,p)=>sum+p[0],0)/davisPlantingIsland.length;
-  const cz=davisPlantingIsland.reduce((sum,p)=>sum+p[1],0)/davisPlantingIsland.length;
-  const bed=([x,z])=>[x,ground(x,z)+.103,z];
-  for(let j=0;j<davisPlantingIsland.length;j++){
-    const a=davisPlantingIsland[j],b=davisPlantingIsland[(j+1)%davisPlantingIsland.length];
-    trim.tri(bed([cx,cz]),bed(a),bed(b),j%3===0?'#777c51':'#777850');
-    trim.quad(bed(a),bed(b),paved(b),paved(a),'#a69c85');
+  for(let i=0;i<7;i++)for(let j=0;j<davisPavingRows.length-1;j++)
+    panel([pave(i,j),pave(i+1,j),pave(i+1,j+1),pave(i,j+1)]);
+  panel(davisCafe);
+  // Return the raised edge into the lawn. The survey also varies along
+  // these long edges, so a single straight fascia would miss the corners.
+  for(const [i,u] of davisPavingOutline.entries()){
+    const v=davisPavingOutline[(i+1)%davisPavingOutline.length];
+    const row=pieces(u,v,ground),at=([x,z],h)=>[x,ground(x,z)+h,z];
+    for(let j=1;j<row.length;j++){
+      const a=row[j-1],b=row[j];
+      trim.quad(at(a,davisPavingLift),at(b,davisPavingLift),at(b,-.16),at(a,-.16),'#aaa596');
+    }
   }
-  // Small, low groundcover sits inside the planting island's paving edge.
-  for(let j=0;j<225;j++){
-    const r=Math.sqrt(random())*.93,phi=random()*Math.PI*2;
-    const edge=davisPlantingIsland[Math.floor(phi/(Math.PI/10))];
-    const x=cx+(edge[0]-cx)*r,z=cz+(edge[1]-cz)*r,y=ground(x,z)+.104;
-    const width=.035+random()*.16,height=.075+random()*.105;
-    trim.tri([x-width,y,z],[x+.12,y+height,z+.04],[x+width,y,z+.05],j%3===0?'#566c40':'#76824d');
+  // The soil cap is slightly proud of the aggregate. Close its cut face
+  // too, so the low view across the café has no lawn-coloured slit.
+  for(const [i,u] of davisPlantingIsland.entries()){
+    const v=davisPlantingIsland[(i+1)%davisPlantingIsland.length];
+    const at=([x,z],h)=>[x,ground(x,z)+h,z];
+    trim.quad(at(u,collinsBed.lift),at(v,collinsBed.lift),at(v,-.08),at(u,-.08),'#72674e');
+    const inner=([x,z])=>[x+.09*(collinsBed.x-x)/collinsBed.r,z+.09*(collinsBed.z-z)/collinsBed.r];
+    for(const face of paveSurvey([u,v,inner(v),inner(u)],geo.dem,ground,collinsBed.lift+.004))
+      trim.tri(...face,'#72674e');
   }
   const aggregateMap=new T.CanvasTexture(aggregateSurface());
   aggregateMap.colorSpace=T.SRGBColorSpace;

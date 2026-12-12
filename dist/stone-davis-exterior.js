@@ -1,34 +1,8 @@
-import {createPavementSurface} from './path-surface.js';
 import {Batch,triangles,lowestGround} from './landscape-kit.js';
 import {fieldstone,layFieldstone,seeded,yardWallLawnHeight} from './yard-walls.js';
-import {diningLink,diningRotundas,stoneDavisBedLevel,stoneDavisEntryFrame,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtParts,stoneDavisSteps,stoneDavisThreshold} from './stone-davis-site.js';
+import {createStoneDavisApron,diningLink,diningRotundas,stoneDavisBedLevel,stoneDavisEntryFrame,stoneDavisEntryPoint,stoneDavisForecourtLevel,stoneDavisForecourtParts,stoneDavisSteps,stoneDavisThreshold} from './stone-davis-site.js';
 
-// The concrete apron runs from the lowest tread to the forecourt's kerb between the setts.
-// From the tread it runs evenly to the forecourt's level at the setts' back and on with the
-// forecourt to the kerb; the College Road panorama shows it all but level.
-// Both render and walking use these quads.
-const aprons=new WeakMap();
-export function createStoneDavisApron(ground){
-  if(aprons.has(ground))return aprons.get(ground);
-  const {front,apronEnd,setts,apronHalf,rise,steps:treads}=stoneDavisSteps,foot=stoneDavisThreshold-rise*treads;
-  const surface=createPavementSurface(),across=10;
-  const ds=[];for(let d=front;d<setts-1e-6;d+=(setts-front)/8)ds.push(d);for(let d=setts;d<=apronEnd+1e-6;d+=(apronEnd-setts)/3)ds.push(d);
-  const lift=.1,level=(x,z)=>stoneDavisForecourtLevel(x,z)+lift;
-  const rows=ds.map(d=>Array.from({length:across+1},(_,j)=>{
-    const [x,z]=stoneDavisEntryPoint(apronHalf*(2*j/across-1),d);
-    const [sx,sz]=stoneDavisEntryPoint(apronHalf*(2*j/across-1),setts),t=Math.min(1,(d-front)/(setts-front));
-    return [x,d<setts?foot+(level(sx,sz)-foot)*t:level(x,z),z];
-  }));
-  const faces=[];
-  for(let i=0;i<rows.length-1;i++)for(let j=0;j<across;j++){
-    const face=[rows[i][j],rows[i][j+1],rows[i+1][j+1],rows[i+1][j]];
-    faces.push(face);surface.quad(...face);
-  }
-  const height=(x,z)=>x>196&&x<213&&z>201&&z<218?surface.groundAt(x,z):null;
-  const apron={height,faces,rows};
-  aprons.set(ground,apron);
-  return apron;
-}
+export {createStoneDavisApron};
 
 // The setts either side of the apron, the planted beds behind them, the low stone cheeks
 // along the apron's sides where it and the beds part, and the bike-rack rail at the setts' back.

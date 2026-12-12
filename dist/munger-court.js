@@ -26,6 +26,11 @@ const turnTop=a=>a<=hub?level:mid+(level-mid)*Math.min(turns,Math.floor((inner-a
 // the gap. The court floor is carried level over that ramp and eases onto the measured court.
 const courtFloor=(s,ground)=>{const back=Math.min(1,Math.max(0,(s-fade[0])/(fade[1]-fade[0])));return level*(1-back)+ground*back;};
 
+// Two paths approaching from the north end on the level rear strip.
+export const mungerRearWalk=[[wingWest,rear],[wingWest,fade[1]],[wingEast,fade[1]],[wingEast,rear]].map(([u,s])=>plan(u,s));
+// The south walk meets a 1.9 m strip that bends towards the green door.
+// The cut includes its kerbs so neither projects through the apron.
+export const mungerDoorWalk=[[.7,apron],[3.5,apron],[3.5,apron+1],[.7,apron+1]].map(([u,s])=>plan(u,s));
 // The stair, the court floor, the pavilions and the walk to the door: no lawn, planting or mapped path is drawn through them.
 export function mungerCourtPaving(x,z){
   if(!inside(x,z))return false;

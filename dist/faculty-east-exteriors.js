@@ -1,10 +1,10 @@
 // The College's Faculty Housing apartment photographs identify the front
 // elevations at 668 Washington Street and 2 Norfolk Terrace. The Town's
 // address points place them in measured roofprints 206 and 159 respectively.
-import {shepardBay} from './shepard-house-site.js';
+import {shepardBay,shepardHedge} from './shepard-house-site.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {seatedSill,seeded,sillClears} from './landscape-kit.js';
-import {createRidgewayEntry,ridgewayEntry,ridgewayPiers} from './ridgeway-entry-site.js';
+import {createRidgewayEntry,ridgewayEntry,ridgewayPiers,ridgewayWall} from './ridgeway-entry-site.js';
 
 function face(a,b,batch,ground,eaves) {
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
@@ -29,11 +29,16 @@ function window(f,s,y,w,h,trim,n=.12,split=false) {
   f.rect(l-.15,r+.15,y-.16,y-.09,trim,n+.04);
 }
 
-function shrub(f,s,n,w,h,trim,shade) {
+function shrub(f,s,n,w,h,trim,shade,hedge=false) {
   const y=f.grade(s,n),colors=shade==='gold'?['#7d8251','#8d8d59','#777c49']:['#627348','#73824f','#566a42'];
   const point=(i,r,t)=>f.p(s+Math.cos(i*Math.PI/4)*r*w,y+h*t,n+Math.sin(i*Math.PI/4)*r*w*.80);
+  const foot=i=>{
+    const p=point(i,.66,.05);
+    if(hedge)p[1]=f.ground(p[0],p[2])-.03;
+    return p;
+  };
   for(let i=0;i<8;i++){
-    trim.quad(point(i,.66,.05),point(i+1,.66,.05),point(i+1,1,.62),point(i,1,.62),colors[i%3]);
+    trim.quad(foot(i),foot(i+1),point(i+1,1,.62),point(i,1,.62),colors[i%3]);
     trim.quad(point(i,1,.62),point(i+1,1,.62),point(i+1,.66,.93),point(i,.66,.93),colors[(i+1)%3]);
     trim.tri(point(i,.66,.93),point(i+1,.66,.93),f.p(s,y+h,n),colors[(i+2)%3]);
   }
@@ -190,7 +195,7 @@ function shepard(building,ground,trim,roofs) {
   // The photograph shows a clipped hedge between the street and windows.
   // Register its ends to the two outer gables; leave the path at each end clear.
   const line=face(r[15],r[8],trim,ground,eaves);
-  for(let s=3.2;s<line.len-3.2;s+=.97)shrub(line,s,4.42,.96,1.49+.12*Math.sin(s*.41),trim,'gold');
+  for(const {s,n,width,height} of shepardHedge)shrub(line,s,n,width,height,trim,'gold',true);
   // Three warm masonry stacks: between the middle gables, between the
   // north-west pair, and beside the south-east gable.
   for(const [at,y,width] of [[.48,55.13,.64],[.24,54.6,.46],[.84,54.6,.46]]){
@@ -450,10 +455,10 @@ function ridgeway(building,ground,trim,roofs) {
     front.p(mx+1.14,hi+.46,far+.28),front.p(mx-1.14,hi+.46,far+.28),'#77746a');
   // A low stone retaining wall, also photographed below the first row of
   // windows, follows the terrace and leaves both side approaches open.
-  const l=front.len*.08,h=front.len*.91,n=3.0;
+  const {from:l,to:h,depth:n}=ridgewayWall;
   for(let s=l;s<h;s+=.60){
     const t=Math.min(h,s+.60),low=Math.min(front.grade(s,n),front.grade(t,n))-.1;
-    const top=47.93;
+    const top=ridgewayWall.top-.13;
     front.rect(s,t,low,top,foundation,n);
     front.rect(s,t,top,top+.13,'#a59b81',n+.085);
     for(let y=low+.16;y<top-.10;y+=.23)front.rect(s+.015,t-.015,y,y+.14,'#928b77',n+.015);

@@ -28,7 +28,7 @@ function add(x,z,yaw,pathId){
 // Billings and the west side of Houghton Chapel are identifiable in the
 // College's lamp photograph. The camera provides context but no survey point.
 add(-248.9,-181.6,-.88,-1);
-add(43,182.4,-1.31,-2);
+add(43,182.5,-1.31,-2);
 // The town's Zeta Alpha photograph places a lantern on the verge beyond
 // the right-hand wing, leaving the approach to the portico open.
 add(-50.2,280.4,2.05,-3);
@@ -44,7 +44,7 @@ add(...kaoVerge,Math.atan2(kaoRail[1]-kaoVerge[1],kaoVerge[0]-kaoRail[0]),-4);
 // position relative to the steps; the 2025 state aerial locates the stair.
 // Keep the shaft just outside the modeled walking surface, aiming over it.
 // https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG
-add(51.5,196.2,Math.PI-.26,-5);
+add(51.4,196.1,Math.PI-.26,-5);
 const pathLength=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 const [xmin,zmin,xmax,zmax]=geo.bounds;
 function clear(x,z,own){

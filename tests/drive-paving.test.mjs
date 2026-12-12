@@ -169,3 +169,27 @@ test('the Stone-Davis parking edge never runs down the middle of the lane',()=>{
     assert.deepEqual([...new Set(cover.map(h=>h.color))],['868b98'],'parking seam at '+x);
   }
 });
+
+test('paths cover the sloping approaches and meet the clipped edges of the stairs',()=>{
+  // Probe the shared walking surface on the sloping shoulders and down the middle.
+  for(const [x,z] of [[-74.858,-77.154],[344.008,217.303],[-235.923,94.493],
+    [54.849,2.031],[-44.642,-259.712],[-73.826,-22.006],[20.92,80.872],[-149.807,-213.425],
+    [-885.969,197.926],[-344.008,130.006],[296.074,63.644],[-212.877,-126.712]]){
+    const y=surface.groundAt(x,z);
+    assert.ok(y!==null&&y>ground(x,z)+.01,'exposed lawn at '+[x,z]);
+  }
+});
+
+test('the walk meets the landings at Founders, Munger and Tower Court without a curb',()=>{
+  for(const [[x,z],[u,v]] of [[[-4,104.37],[-.86,105.55]],[[-42.5,-277],[-43.9,-273]],
+    [[-252,141.9],[-249,142.8]],[[-267.5,115],[-267.5,118]]]){
+    const n=Math.ceil(Math.hypot(u-x,v-z)/.1);
+    let previous;
+    for(let i=0;i<=n;i++){
+      const a=x+(u-x)*i/n,b=z+(v-z)*i/n;
+      const y=Math.max(lowerAt(a,b),surface.groundAt(a,b)??-Infinity);
+      if(i)assert.ok(Math.abs(y-previous)<.065,'abrupt change at '+[a,b]);
+      previous=y;
+    }
+  }
+});

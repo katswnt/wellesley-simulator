@@ -137,7 +137,7 @@ function collisionRays(i,rules,tris){
   const blocks=rules.walkingGeo.buildings.slice(count).filter(q=>q.hall?q.hall===mapped.name:q.poly.some(p=>contains(mapped.poly,...p)||edgeDistance(mapped.poly,...p)<4));
   const inside=(x,z)=>(contains(own.poly,x,z)&&!(own.holes||[]).some(h=>contains(h,x,z)))||blocks.some(q=>contains(q.poly,x,z));
   const blocked=(x,z)=>rules.solid(x,z,0,rules.hAt(x,z));
-  const out={rays:0,invisible:0,through:0,passage:0,enclosed:0,worstInvisible:0,worstThrough:0,at:[]};
+  const out={rays:0,invisible:0,through:0,passage:0,enclosed:0,worstInvisible:0,worstThrough:0,at:[],lowWalls:[],blockedHits:[]};
   for(const ring of [own.poly,...own.holes||[],...blocks.map(q=>q.poly)])for(let k=0;k<ring.length;k++){
     const a=ring[k],b=ring[(k+1)%ring.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(len<.3)continue;
@@ -156,17 +156,30 @@ function collisionRays(i,rules,tris){
       // than the clearance on a wall behind is then never mistaken for a wall
       // in front of the outline.
       if(reach<limits.standoff)reach-=walkingClearance;
-      const y=rules.hAt(x+nx*.4,z+nz*.4)+limits.eye,cast=side=>tris.cast(x+nx*reach+nz*side*walkingClearance,y,z+nz*reach-nx*side*walkingClearance,-nx,-nz,reach+2);
+      const ground=rules.hAt(x+nx*.4,z+nz*.4);
+      const cast=(side,height=limits.eye)=>tris.cast(x+nx*reach+nz*side*walkingClearance,ground+height,z+nz*reach-nx*side*walkingClearance,-nx,-nz,reach+2);
       let wall=cast(0);
       // The walker is as wide as its clearance. When nothing stands on the centre
       // line where the walk stops, a post or rail thinner than the walker, drawn
       // within the gap at either side of its body, is what stopped it.
-      if(!wall||reach-wall.distance<-limits.gap)wall=[-1,1].map(cast).find(w=>w&&Math.abs(reach-w.distance)<=limits.gap)||wall;
+      if(!wall||reach-wall.distance<-limits.gap)wall=[-1,1].map(side=>cast(side)).find(w=>w&&Math.abs(reach-w.distance)<=limits.gap)||wall;
       const lead=wall?reach-wall.distance:-2;
       out.rays++;
       if(lead<-limits.gap){out.invisible++;out.worstInvisible=Math.max(out.worstInvisible,-lead);}
       else if(lead>limits.gap){out.through++;out.worstThrough=Math.max(out.worstThrough,lead);}
       else continue;
+      // Diagnostics only. Retain every raw miss and every early hit above.
+      // At a rising bank, two lower rays can identify a solid low wall.
+      // At a re-entrant corner, the first triangle can already lie inside
+      // the player's clearance even several metres ahead of this edge.
+      if(lead<0){
+        const shin=cast(0,.30),hip=cast(0,.90);
+        if([shin,hip].every(w=>w&&Math.abs(reach-w.distance)<=limits.gap)&&Math.abs(shin.distance-hip.distance)<.1)
+          out.lowWalls.push([+x.toFixed(2),+z.toFixed(2),shin.source.name,hip.source.name]);
+      }else{
+        const wx=x+nx*lead,wz=z+nz*lead;
+        if(!rules.canTraverse(wx,wz,rules.hAt(wx,wz)))out.blockedHits.push([+wx.toFixed(3),+wz.toFixed(3)]);
+      }
       out.at.push([+x.toFixed(1),+z.toFixed(1),+lead.toFixed(2),wall?.source.name||'nothing drawn']);
     }
   }
@@ -272,6 +285,7 @@ export function exteriorChecks(){
     const row={key:ids.join('+'),footprint:i,ids,name:b.name||ids[0],audited:ids.some(id=>audited.has(id)),drawnBy:[...built.drawnBy.get(i)||[]].sort(),
       spikes:wallSpikes(b.roofSurvey),steepRoof:steepRoof(b.roofSurvey),
       rays:rays.rays,invisible:rays.invisible,through:rays.through,worstInvisible:+rays.worstInvisible.toFixed(2),worstThrough:+rays.worstThrough.toFixed(2),passageRays:rays.passage,enclosedRays:rays.enclosed,rayNotes:rays.at,
+      lowWalls:rays.lowWalls,blockedHits:rays.blockedHits,
       windows:w.windows,windowKinds:w.kinds,headsAbove:w.headsAbove,sillsBelow:w.sillsBelow,bareHeads:w.bare,...entrances(i)};
     row.score=row.spikes+Math.round(row.steepRoof||0)+row.invisible+row.through+row.headsAbove+row.sillsBelow+Math.round(Math.max(0,(row.doorGap||0)-1));
     return row;
@@ -288,10 +302,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     if(file)writeFileSync(file,text);else console.log(text);
   }else{
     const cols=[['building',r=>r.key.slice(0,44),45],['fp',r=>r.footprint,4],['seen',r=>r.audited?'yes':'NEW',5],['spikes',r=>r.spikes,7],['steep%',r=>r.steepRoof??'-',7],
-      ['rays',r=>r.rays,6],['invis',r=>r.invisible,6],['thru',r=>r.through,6],
+      ['rays',r=>r.rays,6],['invis',r=>r.invisible,6],['low',r=>r.lowWalls.length,5],['thru',r=>r.through,6],['blocked',r=>r.blockedHits.length,8],
       ['wins',r=>r.windows||'-',6],['above',r=>r.windows?r.headsAbove:'-',6],['inGrnd',r=>r.windows?r.sillsBelow:'-',7],['doors',r=>r.doors??'?',6],['doorGap',r=>r.doorGap??'?',8]];
     console.log(cols.map(([name,,w])=>name.padEnd(w)).join(''));
     for(const r of rows)console.log(cols.map(([,get,w])=>String(get(r)).padEnd(w)).join(''));
+    console.log('low: invis rays that meet a face at both 0.30 m and 0.90 m. blocked: thru hits that reject a standing walker. Both remain in the raw counts.');
     console.log('For named gardens, terraces and their approaches, see EXTERIOR-NOTES.md#named-outdoor-spaces.');
     console.log(`${rows.length} College footprints in ${Math.round(performance.now()-started)} ms. seen: looked at by the earlier visual audit. invis/thru: rays stopped more than ${limits.gap} m before, or reaching, a drawn wall. wins -: no window can be told from the geometry. doors ?: this exterior draws its doors where they cannot be told apart.`);
   }

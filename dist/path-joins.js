@@ -47,6 +47,14 @@ export function joinTaper(join,own,s,run){
   return s>=reach?own:join.half+(own-join.half)*s/reach;
 }
 
+// On a short island the two flares can overlap. Divide the length in
+// proportion to the widening at each end and sample the full width there.
+export function joinPeak(from,to,own,run){
+  if(!from||!to||from.half>=own||to.half>=own)return null;
+  const start=own-from.half,end=own-to.half;
+  return joinFlare*(start+end)>=run?run*start/(start+end):null;
+}
+
 // The check. ends: [{kind,at,inner,edge:[left,right]}], one for each drawn end of a
 // ribbon: its node, the next point along it, and the two corners it was drawn to.
 // Wherever exactly two ends of a kind meet, their end edges must be one edge.

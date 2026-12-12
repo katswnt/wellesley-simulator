@@ -20,6 +20,11 @@ export const outer=x=>-279.6+(x+185.7)*-.019;
 export const flat=2.12*Math.cos(Math.PI/8),cant=2.12*Math.sin(Math.PI/8);
 const shafer=pavilions['Shafer Hall'];
 const courtFaceX=({centers,front})=>centers[front>0?1:0][0]+front*1.74;
+const beebe=pavilions['Beebe Hall'],beebeLeaf=+(courtFaceX(beebe)-.005).toFixed(3);
+export const beebeQuadEntrance={
+  door:[beebeLeaf,beebe.door],
+  arrival:[+(beebeLeaf+3.2).toFixed(3),beebe.door]
+};
 export const shaferWall=courtFaceX(shafer);
 export const shaferQuadEntrance={
   door:[shaferWall+shaferDoorDepth*shafer.front,shafer.door],
