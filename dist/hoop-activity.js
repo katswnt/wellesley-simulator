@@ -205,9 +205,12 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
     visuals.draw(state);
     const next=keyLabel();
     if(next!==label) {
-      label=next;prompt.hidden=!next;
+      label=next;
       if(next)write(promptText,next==='Take hoop'?'Take a hoop and stick':'Put the hoop back');
     }
+    // On a touch screen the key beside the pad says the same, so it is not shown twice.
+    const hidePrompt=!next||Boolean(state?.touchInput);
+    if(prompt.hidden!==hidePrompt)prompt.hidden=hidePrompt;
     const showCard=cutAt<0&&(phase==='ready'||phase==='rolling'||phase==='down');
     if(card.hidden===showCard)card.hidden=!showCard;
     if(!showCard)return;

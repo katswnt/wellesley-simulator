@@ -25,7 +25,10 @@ export function createCarillonConsole({carillon,sound,onSound,onClose,onRing,onT
   }).join('');
   dialog.innerHTML='<button type="button" class="round carillon-close" aria-label="Close the carillon console"><span aria-hidden="true">×</span></button>'
     +'<h2 id="carillonHeading">The carillon</h2>'
-    +'<p id="carillonHow">Galen Stone Tower’s '+BELL_COUNT+' bells, the heaviest on the left. Press a baton, or the key printed on it: the bottom two rows of letters ring the lower bells, the top two the upper bells.</p>'
+    // A phone has no letter keys to press, so it is told to tap; the row of batons scrolls there.
+    +'<p id="carillonHow">Galen Stone Tower’s '+BELL_COUNT+' bells, the heaviest on the left. '+(globalThis.matchMedia?.('(hover:none) and (pointer:coarse)').matches
+      ?'Tap a baton to ring its bell, and slide the row sideways to reach the upper bells.'
+      :'Press a baton, or the key printed on it: the bottom two rows of letters ring the lower bells, the top two the upper bells.')+'</p>'
     +'<p class="carillon-heard" hidden>Other visitors on campus hear you play.</p>'
     +'<p class="carillon-sound" role="status" hidden><span></span> <button type="button" class="small-button"></button></p>'
     +'<div class="clavier-scroll"><div class="clavier" role="group" aria-label="Batons, from the bourdon on the left to the smallest bell on the right" style="grid-template-columns:repeat('+2*(natural+1)+',minmax(14px,1fr))">'+batons+'</div></div>'
