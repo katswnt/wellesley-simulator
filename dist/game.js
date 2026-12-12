@@ -1,3 +1,4 @@
+import {createCharacterPreview} from './character-preview.js';
 import {createGreenDrive} from './green-drive.js';
 import {followCameraHeight} from './camera-height.js';
 import * as THREE from './vendor/three.module.min.js';
@@ -503,6 +504,9 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     getMovementSettings, setBinding, setAbility, resetMovementSettings,
     get cameraMode() {return cameraMode;},
     get appearance() {return avatar.outfit;},
+    // Opening Settings must work even if the host has replaced the build
+    // since this walk began. Keep the renderer with the active 3D session.
+    previewAppearance(stage) {return createCharacterPreview(stage,avatar.outfit);},
     start(spawn) {if (spawn) teleport(spawn.x,spawn.z,spawn.yaw,spawn.pitch,spawn.facing); else if (screen==='title') teleport(0,0); setScreen('play');},
     pause() {setScreen('pause');}, resume() {setScreen('play');}, title() {setScreen('title');},
     setTouchMove(right,forward) {touchRight=clamp(right,-1,1); touchForward=clamp(forward,-1,1);},

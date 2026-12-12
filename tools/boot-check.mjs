@@ -89,6 +89,7 @@ async function boot(browser,base,{name,webgl=true,...device}){
       await page.route(scripts,route=>route.abort('failed'));
       try{
         await openSettings();
+        await page.locator('#outfitPreview canvas').waitFor({state:'visible',timeout:15000});
         const hair=page.getByLabel(/^Hair style/);
         await hair.selectOption('bun',{timeout:5000});
         const hairSummary=page.locator('#preferences summary').filter({hasText:/^Hair colour$/});

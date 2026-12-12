@@ -853,9 +853,7 @@ $('settings').onclick=()=>{
   const form=$('preferences'),stage=$('outfitPreview');
   let preview;
   dialog.addEventListener('close',()=>preview?.dispose(),{once:true});
-  import('./character-preview.js').then(async({createCharacterPreview})=>{
-    if(!stage.isConnected||!dialog.open)return;
-    const made=await createCharacterPreview(stage,game.appearance);
+  game.previewAppearance(stage).then(made=>{
     if(!stage.isConnected||!dialog.open){made.dispose();return;}
     preview=made;
     preview.setOutfit(game.appearance);
