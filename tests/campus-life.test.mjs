@@ -41,7 +41,7 @@ test('campus walkers and bicycles follow real dry ways and turn back without a j
   assert.deepEqual(campusRoutines(geo,()=>false,hAt),[],'no fallback across an obstruction');
 });
 
-test('a wave gets a reply, a reader gives up a real seat, a local has a sprint line, and classes have the right colours',()=>{
+test('a wave gets a reply, a reader shares a real seat, a local has a sprint line, and classes have the right colours',()=>{
   const world=scene(),life=createMapLife(world,geo);
   life.setLevel('lively');life.update(.04,1,quad);
   const cast=life.people;
@@ -59,7 +59,9 @@ test('a wave gets a reply, a reader gives up a real seat, a local has a sprint l
   for(let i=0;i<50;i++)life.update(.04,1.08+i*.04,{...quad,waving:true});
   assert.ok(!life.people.some(p=>p.waving),'a held wave does not restart a reply');
   life.update(.04,4,{...seat,seated:true,bench:seat});
-  assert.ok(!life.people.some(p=>p.bench===seat));
+  const companion=life.people.find(p=>p.bench===seat);
+  assert.ok(companion&&Math.hypot(companion.x-seat.x,companion.z-seat.z)>.6);
+  assert.equal(companion.opacity,1);
   life.setLevel('off');assert.equal(life.people.length,0);
   life.dispose();
 });
@@ -106,4 +108,24 @@ test('the scene reuses one articulated mesh per actor plus one contact-shadow dr
   }
   life.setLevel('off');assert.ok(group.children.every(m=>m.count===0));
   life.dispose();assert.equal(group.parent,null);
+});
+
+test('approaching a character never fades them or removes their mesh, even at contact',()=>{
+  for(const create of [createCampusLife,createMapLife]){
+    const life=create(scene(),geo);
+    life.setLevel('lively');life.update(.04,1,quad);
+    const people=life.people.slice();
+    for(const activity of ['walk','talk','read','ride']){
+      const person=people.find(p=>p.activity===activity);
+      assert.ok(person,activity);
+      const {x,z}=person;
+      for(const distance of [4,2.5,1,.55,.15,0]){
+        life.update(.04,1.1,{active:true,x:x+distance,z,reducedMotion:true});
+        assert.ok(life.people.includes(person),person.name+' stays nearby');
+        assert.equal(person.opacity,1);
+      }
+      if(activity!=='read')assert.ok(Math.hypot(person.x-x,person.z-z)>.4);
+    }
+    life.dispose();
+  }
 });

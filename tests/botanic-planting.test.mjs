@@ -10,7 +10,7 @@ import {geo} from '../dist/map-data.js';
 import {contains,edgeDistance,Grid,extent} from '../dist/landscape-kit.js';
 import {sampleGrid} from '../dist/swimming.js';
 
-test('understory, flowering drifts and dwarf conifers occupy six outdoor collections and keep path centres clear',async t=>{
+test('understory, flowering drifts and dwarf conifers occupy eight outdoor collections and keep path centres clear',async t=>{
   const urls=[],saved=globalThis.Image;
   globalThis.Image=class{set src(url){urls.push(url);}};
   t.after(()=>{if(saved)globalThis.Image=saved;else delete globalThis.Image;});
@@ -28,7 +28,7 @@ test('understory, flowering drifts and dwarf conifers occupy six outdoor collect
   const solid=(x,z,m)=>buildings.at(x,z).some(b=>contains(b.poly,x,z)||edgeDistance(b.poly,x,z)<m);
   const update=addBotanicPlanting(scene,geo,(x,z)=>sampleGrid(geo.dem,x,z),solid,wet,onPath);
   const plants=scene.children.filter(m=>m.userData.plantCount);
-  assert.equal(plants.filter(p=>p.name.startsWith('Garden planting')).length,6);
+  assert.equal(plants.filter(p=>p.name.startsWith('Garden planting')).length,8);
   for(const name of ['Founders Dell','Continuing Education','Houghton Chapel']){
     const approach=scene.getObjectByName('Approach planting · '+name);
     assert.ok(approach?.userData.plantCount>10,name);

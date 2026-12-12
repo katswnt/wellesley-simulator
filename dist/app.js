@@ -1,3 +1,4 @@
+import {createLandscapeGuide} from './landscape-guide.js';
 import {nearbyArcadeDoor,arcadeDoorDestination} from './quad-plan.js';
 import {campusSculptures} from './sculpture-sites.js';
 import {crossesThreshold} from './walk-in.js';
@@ -11,6 +12,8 @@ import {createVisitorCount,createCountLine} from './visitor-count.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {classPicker} from './class-colours.js';
+import {pendletonChemistryArch} from './pendleton-site.js';
+import {landscapeVisit} from './landscape-sites.js';
 import {campusLevel,exploreCampus,createLifeController} from './explore-campus.js';
 import {classTrees} from './class-trees.js';
 import {classTreeGuide} from './class-tree-guide.js';
@@ -358,6 +361,7 @@ function stateUpdate(state){
   updateEntrance(state);
   showTowerConsole(state);
   const classTree=showClassTree?.(state);
+  const landscape=showLandscape?.(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
   if(state.pace&&$('pace').value!==state.pace)$('pace').value=state.pace;
   const jumpLabel=state.climbOut?'Climb out':'Jump';
@@ -374,8 +378,10 @@ function stateUpdate(state){
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
   // An entrance shown from outside only (no rooms yet) is named by its approach.
-  const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:null;
-  const place=(waterAction&&state.waterName)||approachName||classTree?.name||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name,
+  const formerDoor=Math.hypot(state.x-pendletonChemistryArch[0],state.z-pendletonChemistryArch[1])<10;
+  const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:formerDoor?'Pendleton · Former Chemistry entrance':null;
+  $('chemistryWay').hidden=!formerDoor||!!nearPortal||!state.active||!!minimap?.trail;
+  const place=(waterAction&&state.waterName)||approachName||classTree?.name||landscape?.name||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name,
     approach:roomDirectory?.exteriorApproachAt?.(state.x,state.z)?.name})||'Wellesley College';
   const locationText=state.seated?(state.bench.kind==='path'?place:state.bench.name)+' · Seated':waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
@@ -386,7 +392,7 @@ function pauseMenu(){
   $('pauseHome').onclick=()=>{resumeOnClose=false;dialog.close();home()};
   $('resumeGame').onclick=()=>dialog.close();$('backAtlas').onclick=()=>{resumeOnClose=false;dialog.close();campusMap()};
 }
-let nearbyGarden,showClassTree;
+let nearbyGarden,showClassTree,showLandscape;
 const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
 // The room takes a wave every two seconds; alone, or with the room off, the explorer still waves.
 callbacks.onWave=()=>link?link.wave():true;
@@ -455,7 +461,8 @@ async function enter(resume=false,building=null,view=null){
       navigation=createNavigation({geo,game,world,minimap,dialog:$('placeFinder'),onChange:routeAddress,
         afterClose(){if(inGame&&!document.querySelector('dialog[open]'))game.resume();if(inGame)$('viewport').focus({preventScroll:true});}});
     }
-    showClassTree??=classTreeGuide({geo,menu:$('classTreesMenu'),prompt:$('classTree'),showPanel,dialog,
+    showLandscape??=createLandscapeGuide({world,prompt:$('landscapeInfo'),showPanel,dialog,route:site=>navigation.start(site)});
+    showClassTree??=classTreeGuide({geo,prompt:$('classTree'),showPanel,dialog,
       route:tree=>navigation.start({id:null,name:tree.name,target:tree.target,approach:tree.approach})});
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
@@ -975,11 +982,30 @@ function visitFromMenu(view,after){
   resumeOnClose=false;dialog.close();minimap?.clearTrail();
   enter(false,null,view).then(()=>{if(inGame){$('viewport').focus({preventScroll:true});after?.();}});
 }
+async function topiaryView(){
+  if(!inGame)return;
+  try{
+    const {openTopiaryView}=await import('./landscape-guide.js');
+    if(inGame)openTopiaryView(world,showPanel,dialog);
+  }catch{showPanel('Hunnewell topiary','<p>This view could not load. You can still look across the lake from Tupelo Point.</p>');}
+}
+async function clappVisit(){
+  const catalog=await loadRoomDirectory();
+  const library=catalog.buildings.find(b=>b.id==='clapp-library');
+  if(!library||!dialog.open)return;
+  resumeOnClose=false;dialog.close();
+  await enterAtRoomDoor(library,'clapp-library-special-collections');
+  if(inGame)$('viewport').focus({preventScroll:true});
+}
 function showExplore(){
   $('hudOptions').open=false;
   const choices=[
     ['Academic Quad','Watch campus life between classes.',()=>visitFromMenu(gathering)],
-    ['Class trees','Choose a class year and walk to its tree.',()=>$('classTreesMenu').click()]
+    ['Tupelo Point','Follow the woodland trail to Lake Waban.',()=>visitFromMenu(landscapeVisit('tupelo-point'))],
+    ['H. H. Hunnewell Arboretum','Visit the Kettle and look for the spring pool.',()=>visitFromMenu(landscapeVisit('hunnewell-arboretum'))],
+    ['Hunnewell topiary','See the private Italian garden from across the lake.',()=>visitFromMenu(landscapeVisit('hunnewell-topiary'),topiaryView)],
+    ...(interiorsOpen?[['Clapp Library','Start at the entrance for Special Collections.',clappVisit]]:[]),
+    ['Class trees','Choose a class year and walk to its tree.',()=>showClassTree.open()]
   ];
   exploreCampus({showPanel,dialog,level:population,choices,fallback,
     setLevel(value){population=value;life?.setLevel(value);showVisitors();}});
@@ -989,6 +1015,10 @@ function showExplore(){
   }
 }
 $('exploreMenu').onclick=showExplore;
+$('chemistryWay').onclick=()=>{
+  if(!navigation.startById('pendleton-west'))navigation.open();
+  else $('viewport').focus({preventScroll:true});
+};
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
@@ -1102,6 +1132,9 @@ if(reportedSpot){
   const {x,z,yaw,facing,pitch}=reportedSpot;
   enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
 }else if(classVisit)enter(false,null,{arrival:classVisit.arrival,target:classVisit.marker,pitch:.46,comparison:true,name:classVisit.name});
+else if(landscapeVisit(viewId)){
+  enter(false,null,landscapeVisit(viewId)).then(()=>{if(viewId==='hunnewell-topiary')topiaryView();});
+}
 else if(viewId==='academic-quad')enter(false,null,gathering);
 else if(viewId==='hoop-rolling')startHoop();
 else if(viewId===davisWalkId)startDavisWalk();

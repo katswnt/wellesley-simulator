@@ -194,6 +194,29 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
   });
   for(const [mode,walker,open] of [['3D',game,walkable],['Canvas',map.game,map.world.canWalk]]){
     const height=mode==='3D'?footing.routeHeight:map.world.routeHeight;
+    await t.test(mode+' reaches Tupelo and all three arboretum viewpoints on dry paths',async()=>{
+      const {landscapeStops,arboretumWalks,nearLandscape}=await import('../dist/landscape-sites.js');
+      const directions=(from,to,bike)=>findRoute(network,from,to,{walkable:open,height,bike});
+      for(const privateSpot of [[-93.5,748.5],[-59.9,839.8],[-64,755]])assert.equal(open(...privateSpot),false);
+      for(const {id,arrival} of landscapeStops){
+        assert.deepEqual(target(id),arrival);
+        assert.ok(open(...arrival));
+        const from=visit(tower);
+        for(const bike of [false,true]){
+          const r=directions(from,arrival,bike);
+          assert.ok(r&&!r.steep,id);
+          if(bike){assert.ok(!r.legs.some(l=>l.steps));continue;}
+          const reached=follow(walker,r.points.slice(-15),30,2);
+          assert.ok(nearLandscape(reached),id);
+        }
+      }
+      const hub=target('hunnewell-arboretum');
+      for(const {name,target:to} of arboretumWalks)for(const bike of [false,true]){
+        const r=directions(hub,to,bike);
+        assert.ok(r&&!r.legs.some(l=>l.steps),name);
+        if(!bike)assert.ok(nearLandscape(follow(walker,r.points,30,2)),name);
+      }
+    });
     await t.test(mode+' reaches each class stone and skirts the Severance bank',async()=>{
       const {classTrees,nearbyClassTree}=await import('../dist/class-trees.js');
       const {createNavigation}=await import('../dist/navigation.js');

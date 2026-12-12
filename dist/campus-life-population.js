@@ -29,7 +29,11 @@ function roster(world,geo){
   for(const [name,x,z,greeting,faculty] of readers){
     const bench=world.benches?.find(b=>sq(x-b.x,z-b.z)<.6**2);
     if(!bench)continue;
-    const [px,pz]=seatedPoint(bench);
+    // Read at one end. The middle remains open for a visitor to sit alongside.
+    const [cx,cz]=seatedPoint(bench);
+    const side=[.66,-.66].find(d=>free(cx+d*Math.cos(bench.angle),cz-d*Math.sin(bench.angle)));
+    if(!side)continue;
+    const px=cx+side*Math.cos(bench.angle),pz=cz-side*Math.sin(bench.angle);
     if(!free(px,pz))continue;
     all.push({id:'reader-'+name,activity:'read',name,x:px,y:bench.y,z:pz,bench,facing:bench.angle,greeting,faculty});
   }
@@ -51,8 +55,43 @@ function roster(world,geo){
     p.speed=0;p.opacity=0;p.waving=false;p.waveLeft=0;
     if(p.path)followWay(p,0,false);
     p.heading=p.facing;
+    p.homeX=p.x;p.homeZ=p.z;p.homeY=p.y;
+    p.avoidX=0;p.avoidZ=0;p.passSide=0;
   }
   return all;
+}
+
+// Keep a separate displacement from the path sample. Do not reroute a
+// rider or move a group's meeting place when someone walks through it.
+function stepAside(person,player,dt,world){
+  const p=person,walking=!!p.path;
+  if(!walking){p.x=p.homeX;p.z=p.homeZ;p.y=p.homeY;}
+  const dx=p.x-player.x,dz=p.z-player.z,d=Math.hypot(dx,dz);
+  if(d>2.6){p.passSide=p.avoidX=p.avoidZ=0;return;}
+  let x=0,z=0;
+  const radius=p.activity==='ride'||player.riding?1.08:.8;
+  if(walking){
+    const a=Math.cos(p.facing),b=-Math.sin(p.facing),side=a*dx+b*dz;
+    // Pick one side for the entire pass, even if the player crosses the centreline.
+    if(!p.passSide&&d<radius+1)p.passSide=side<0?-1:1;
+    const amount=Math.max(0,radius-Math.abs(side))*clamp((radius+1-d)/.97);
+    x=p.passSide*a*amount;z=p.passSide*b*amount;
+  }else if(d<radius){
+    const amount=radius-d;
+    x=amount*(d>.025?dx/d:-Math.sin(p.facing));
+    z=amount*(d>.025?dz/d:-Math.cos(p.facing));
+  }
+  const t=dt===0?1:1-Math.exp(-17*dt);
+  let ox=p.avoidX+(x-p.avoidX)*t,oz=p.avoidZ+(z-p.avoidZ)*t;
+  // A wall or abrupt drop always takes priority over giving way.
+  while(Math.hypot(ox,oz)>.005){
+    const px=p.x+ox,pz=p.z+oz,y=world.groundHeight?.(px,pz)??p.y;
+    if(Math.abs(y-p.y)<.28&&world.canWalk?.(px,pz)!==false){
+      p.x=px;p.z=pz;p.y=y;p.avoidX=ox;p.avoidZ=oz;return;
+    }
+    ox*=.5;oz*=.5;
+  }
+  p.avoidX=p.avoidZ=0;
 }
 
 export function createPopulation(world,geo){
@@ -93,15 +132,14 @@ export function createPopulation(world,geo){
         const yielding=ahead>0&&ahead<(bike?3.2:1.85)&&Math.abs(dx*Math.cos(p.facing)-dz*Math.sin(p.facing))<.85;
         followWay(p,calm?0:dt,yielding||p.waving);
       }
+      if(!reading)stepAside(p,player,calm?0:dt,world);
       const distance=Math.hypot(p.x-player.x,p.z-player.z);
-      // Vacate a bench before the visitor can sit. Never put a reader on
-      // the player's lap, even if the camera turns away for a while.
-      if(distance>90||distance<(reading?2.58:.61)||player.bench===p.bench&&reading)continue;
+      if(distance>90)continue;
       p.distanceToPlayer=distance;
       // Keep a distant passerby in view until another is appreciably
       // closer, to avoid swapping them back and forth at the draw limit.
       p.priority=distance-(distance>20&&people.includes(p)?4:0);
-      p.opacity=calm?1:Math.min(clamp((distance-(reading?2.58:.61))/(reading?1.7:.47)),clamp((90-distance)/16));
+      p.opacity=calm?1:clamp((90-distance)/16);
       p.cold=cold;
       close.push(p);
     }
@@ -109,7 +147,7 @@ export function createPopulation(world,geo){
     const selected=[];
     for(const p of close){
       if(selected.length>=cap)break;
-      if(selected.some(other=>sq(other.x-p.x,other.z-p.z)<.9**2))continue;
+      if(p.distanceToPlayer>5&&selected.some(other=>sq(other.x-p.x,other.z-p.z)<.9**2))continue;
       selected.push(p);
     }
     people=selected;

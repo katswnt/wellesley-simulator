@@ -172,11 +172,12 @@ export async function createInteriorSession(container,{place,rooms,initialRoomId
       let shellObstacles;
       if(model){
         u.solids=Array.isArray(model)?model:model.solids;u.heightAt=model.heightAt;u.contains=model.contains;u.customRoom=true;
+        u.door=model.door;
       }else{
         const shell=buildShell(group,u.p,u.room,b);shellObstacles=shell.solids;u.door=shell.door;
-        if(states.has(u.room.id))u.door.setOpen(states.get(u.room.id));
         u.solids=shell.furniture??(['bedroom','lounge','kitchen'].includes(u.p.kind)?furnishResidence(b,u.p,u.room):furnishAcademic(b,u.p,u.room));
       }
+      if(u.door&&states.has(u.room.id))u.door.setOpen(states.get(u.room.id));
       b.finish();
       if(shellObstacles){groundFurniture(group,u.solids);u.solids.push(...shellObstacles);}
     }

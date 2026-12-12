@@ -1,3 +1,4 @@
+import {clippedCrown} from './landscape-grounds.js';
 import {acornsLawnApproach,acornsStairPoint,acornsTerrace} from './acorns-lakeside-site.js';
 import {casaPorch,casaReturn} from './residence-projections-site.js';
 import {addEntranceAprons} from './entrance-aprons.js';
@@ -603,6 +604,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
     const observation=geo.treeInventory[index];
     const gardenOak=observation?.[0]==='garden'&&observation[1]===classroomOak.inventoryId;
     const tree=gardenOak?classroomOakRow(treeRows[index]):treeRows[index],[x,z]=tree;
+    if(clippedCrown(x,z))continue;
     // A mapped public stem takes precedence over an approximate road width.
     // An inferred peak can overhang a path. In that case the measured crown
     // centroid is a second plausible stem anchor that preserves the canopy.

@@ -1,3 +1,4 @@
+import {landscapeStops} from './landscape-sites.js';
 import {aliases} from './destination-aliases.js';
 import {hoopCourse} from './hoop-activity.js';
 import {roomBuildings} from './room-buildings.js';
@@ -49,6 +50,8 @@ export function campusDestinations(geo,{activities=false}={}){
     list.push({id:l.id,name:l.name,kind:place?.category??'Landmark',target:l.arrival??[l.x,l.z],door:null,
       center:[l.x,l.z],footprint:null,aliases:aliases[l.id]??[]});
   }
+  for(const l of landscapeStops)list.push({id:l.id,name:l.name,kind:l.kind,target:l.arrival,
+    center:l.arrival,footprint:null,door:null,aliases:l.aliases});
   const race=activities&&hoopCourse(geo);
   if(race){
     const {x,z}=race.start;

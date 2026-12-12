@@ -1,3 +1,4 @@
+import {tupeloTrail} from './landscape-sites.js';
 // How a mapped path is drawn: its width, its tone and its edge.
 // The width and surface of a walk are measured facts where a survey gives them
 // (path-facts.js); the walks modelled from their own evidence keep their own look.
@@ -58,6 +59,11 @@ export function pathLook(p,fact){
   // A pavement correction cannot promote a service drive to a main street.
   const carriage=road&&p.width>4.5;
   const base={width,profile,mapped:spoonholder?width:mapped,road,carriage,collegeRoad,quadWalk,gardenWalk,boardwalk,spoonholder,soft:false,lift:0};
+  // The College's garden map marks the path west of the Ephemeral
+  // Pool as a mown trail. Keep the same narrow wear as its north loop.
+  if(p.kind==='path'&&p.points[0][0]===360.8&&p.points[0][1]===-205.4&&p.points.at(-1)[0]===348)
+    return {...base,...surfaceLooks.grass,surface:'grass'};
+  if(p===tupeloTrail)return {...base,...surfaceLooks.unpaved,surface:'unpaved'};
   if(quadWalk)return {...base,color:'#898782',edge:'#908f87'};
   if(gardenWalk)return {...base,color:'#c3bdb0',edge:'#aaa395'};
   if(p.greenDrive&&road)return {...base,color:driveColor,edge:'#a7a197'};

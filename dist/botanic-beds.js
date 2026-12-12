@@ -13,7 +13,9 @@ export const botanicCollections=[
   {id:'mirror',name:'Mirror Pond shrub collections',x:191,z:-274},
   {id:'molly',name:'Molly’s Garden',x:45,z:-215},
   {id:'azalea',name:'Rhododendron Dell',x:345,z:-210},
-  {id:'bog',name:'Bog Garden',x:75,z:-179}
+  {id:'bog',name:'Bog Garden',x:75,z:-179},
+  {id:'pool',name:'Ephemeral Pool',x:361,z:-174},
+  {id:'hill',name:'Azalea Hill',x:390,z:-209}
 ];
 
 // WCBG’s public 2022 outdoor inventory, feature 753, records a 23-inch
@@ -79,6 +81,23 @@ function plantingBeds(groups){
 }
 
 export const botanicBeds=plantingBeds(beds);
+
+// Leave the open grass on the west side of the walk. Wetland plants
+// follow the contour at the edge of the seasonal depression.
+export const arboretumBeds=plantingBeds({
+  pool:[
+    ['wetland',361.3,-185.4,2.7,1.23,-14],['wetland',365.5,-181.6,3.7,1.25,63],
+    ['wetland',366.7,-176.7,3.25,1.4,103],['strappyLeaves',359,-180,2.55,.84,98],
+    ['wetland',355.1,-171.7,2.35,.91,105],['wetland',357.4,-165.4,3.42,1.1,-25],
+    ['wetland',364.1,-166.9,2.84,.94,114],['native',371.6,-173.1,3.6,2.5,118],
+    ['native',370.4,-186.3,3.46,2.38,52]
+  ],
+  hill:[
+    ['azalea',366.5,-196,2.46,1.6,-47],['azalea',370.7,-200.3,3.65,2.3,-34],
+    ['azalea',376,-204.5,3.8,2.37,-42],['azalea',383.5,-206.6,5.6,3.27,-38],
+    ['rhododendron',395.5,-213.9,4.8,3.31,-25],['azalea',401,-217.1,4.2,2.72,-50]
+  ]
+});
 
 // Beds follow the visible masses in the approach photographs. Their individual
 // stems and the spread behind the photographed bank are approximate.
@@ -174,5 +193,11 @@ export const approachBeds=plantingBeds({
     ['strappyLeaves',15.0,109.55,.83,1.85,-36],
     ['leafyShrub',20.1,106.45,1.65,1.76,10],
     ['strappyLeaves',19.21,110.26,1.05,1.72,21]
+  ],
+  'Tupelo Point':[
+    ['native',-49,406.4,4.8,2.3,42],['strappyLeaves',-37.8,418,3.9,1.45,48],
+    ['native',-31,415.4,3.1,1.94,50],['native',-20.15,425.9,2.91,1.1,41],
+    ['wetland',-28.2,436.4,3.8,1.1,34],['strappyLeaves',-26,432,2.7,1.1,59],
+    ['wetland',-13,438.2,3.04,1.1,92],['wetland',-15,443.4,1.45,.56,-35]
   ],
 });

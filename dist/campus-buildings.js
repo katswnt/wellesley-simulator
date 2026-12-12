@@ -1,3 +1,4 @@
+import {gardenPavilion} from './landscape-grounds.js';
 import {pendletonAtticSurvey,addPendletonNorthAttics} from './pendleton-north-attic.js';
 import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable,addPendletonWestEnd,clearPendletonWestEnd} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
@@ -182,6 +183,7 @@ export function buildCampus(scene,geo,hAt) {
     if(scienceHill.has(b))continue;
     const poly=b.poly.filter((p,i)=>!i||p[0]!==b.poly[0][0]||p[1]!==b.poly[0][1]);
     if(poly.length<3)continue;
+    if(gardenPavilion(b,trim))continue;
     if(addServicesAndHousing(b,hAt,{trim,roofs}))continue;
     const [x0,z0,x1,z1]=extent(poly);
     const name=b.name||'', small=(x1-x0)*(z1-z0)<140;

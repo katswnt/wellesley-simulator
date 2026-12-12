@@ -1,3 +1,4 @@
+import {publicShoreWays,tupeloTrail} from './landscape-sites.js';
 import {stoneDavisTreadLines} from './stone-davis-site.js';
 import {slaterTreadLines} from './slater-entry-site.js';
 import {acornsLawnApproach,acornsTerraceTreads} from './acorns-lakeside-site.js';
@@ -14,7 +15,7 @@ import {schneiderEntryWalks} from './schneider-entry-site.js';
 // Every way drawn on the ground: the mapped ways, less the yards drawn as paving of their own,
 // and the short walks seen in the aerial survey. The grounds pave these, and directions follow them.
 export function campusWays(geo){
-  return [...geo.paths.map(stopRibbonAtYard),...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks]
+  return [...geo.paths.map(stopRibbonAtYard),...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks,tupeloTrail]
     .filter(p=>p.points.length>1);
 }
 
@@ -27,7 +28,7 @@ export function routingWays(ways){
   const landing=jewettStairPoint(-2,0);
   const lane=(a,b)=>(towerLakeRails[a][0][0]+towerLakeRails[b][0][0])/2;
   const east=lane(0,1),west=lane(1,2);
-  return ways.flatMap(way=>{
+  return ways.flatMap(publicShoreWays).flatMap(way=>{
     const p=way.points;
     // Directions across open ground only. Leave the shoreline path at
     // its north bend, follow the contour, then face the Acorns stair.

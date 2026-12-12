@@ -10,9 +10,9 @@ import {createCampusClock} from '../dist/campus-time.js';
 
 const report={submissionId:'offline-test',mode:'3d',description:'Footing near this door'};
 
-test('all 73 current destinations allow a report with a working restore link',()=>{
+test('all 76 current destinations allow a report with a working restore link',()=>{
   const places=campusDestinations(geo).filter(place=>place.id!=='whitin-house');
-  assert.equal(places.length,73);
+  assert.equal(places.length,76);
   for(const {id,target:[x,z]} of places){
     const position={x,z,yaw:.123,facing:.456,pitch:.17};
     const draft=buildReport({...report,position});

@@ -38,6 +38,19 @@ function building(buildingId, buildingName, records) {
 }
 
 building("clapp-library", "Clapp Library", [
+  ["special-collections", "Special Collections · Rare Books", "photo-interior",
+    ["Rare books and manuscripts", "Browning door and brass letter slot", "Moveable study tables", "Wood bookcases", "Blue chairs"],
+    "https://library.wellesley.edu/special-collections/", "photo", {
+      preferredEntry:true,dimensions:{width:10.6,depth:10.8,height:3.38},entryPose:{x:0,z:4.22,yaw:0,pitch:-.15},
+      views:{manuscript:{x:-.69,z:1.16,yaw:Math.PI/2,pitch:-.75},botanical:{x:.69,z:.62,yaw:-Math.PI/2,pitch:-.75},
+        blake:{x:-.69,z:-1.31,yaw:Math.PI/2,pitch:-.75},letters:{x:0,z:-3.41,yaw:0,pitch:-.28}},
+      description:"Special Collections occupies the fourth floor of Clapp Library. Look down at three open books, then follow the aisle to the door from 50 Wimpole Street in London. Robert Browning’s letters to Elizabeth Barrett passed through its brass slot. In-person research and classes are by appointment.",
+      geometryBasis:"Fourth floor · Illustrative room and route",
+      basis:"A College class photograph guides the bookcases, woodwork and blue chairs. Wellesley’s renovation account describes a larger, flexible space. This visit brings the door display inside. The room size, route, displays and object positions are illustrative. The pages are original studies inspired by works in the collection.",
+      sourceLabel:"Special Collections and holdings",photoPage:"https://www.wellesley.edu/about-us/offices-departments/library-technology-services",
+      sources:["https://magazine.wellesley.edu/issues/summer-2026/reimagined","https://lts.wellesley.edu/2025/08/26/clapp-library/",
+        "https://blogs.wellesley.edu/rare/2013/02/14/happy-valentines-day-from-special-collections/"]
+    }],
   ["131", "Library Computing Classroom", "classroom", ["Projection screen"], lts + "/lib131", "lts"],
   ["148", "Clapp Library 148 Classroom/Seminar Room", "seminar", ["Projection screen"], lts + "/lib148", "lts", {capacity:16}],
   ["209", "Clapp Library 209 LTS Conference Room", "seminar", ["Projection screen"], lts + "/LIB209", "lts", {capacity:15}],

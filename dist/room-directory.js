@@ -32,6 +32,7 @@ export function exteriorApproachAt(x,z){
 // When the visitor actually walks across a threshold, start in a documented
 // shared room where one is available. The room chooser retains its own order.
 const entryRooms={
+  'clapp-library':'clapp-library-special-collections',
   'founders-hall':'founders-hall-entry-window',
   'campus-center':'campus-center-main-stair','science-center':'science-center-focus',
   'tower-court':'tower-court-great-hall','freeman-hall':'freeman-hall-lounge',

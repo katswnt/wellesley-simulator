@@ -91,6 +91,11 @@ export const places = [
 
 // Short links open the featured room immediately and keep the usual way back outside.
 export const featuredRooms={
+  'rare-books':['clapp-library','clapp-library-special-collections'],
+  'rare-books-manuscript':['clapp-library','clapp-library-special-collections','manuscript'],
+  'rare-books-botanical':['clapp-library','clapp-library-special-collections','botanical'],
+  'rare-books-blake':['clapp-library','clapp-library-special-collections','blake'],
+  'rare-books-letters':['clapp-library','clapp-library-special-collections','letters'],
   'butler-wet-bay':['butler-boathouse', 'butler-boathouse-shell-bay'],
   'beebe-double':['beebe-hall', 'beebe-hall-string-light-double'],
   'beebe-double-prints':['beebe-hall', 'beebe-hall-string-light-double', 'prints'],

@@ -1,3 +1,4 @@
+import {privateShore} from './landscape-sites.js';
 import {campusWays,stairIntervals} from './campus-ways.js';
 import {createRouteNetwork,findRoute,routeInstructions} from './wayfinding.js';
 import {campusDestinations,destinationAt,searchDestinations} from './destinations.js';
@@ -110,6 +111,7 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
   function startById(id){return start(places.find(d=>d.id===id));}
   // A pin on the campus map: the building under it, or the spot itself.
   function startAt(pin){
+    if(privateShore(pin.x,pin.z))return false;
     // Several landmarks share a building outline. A named pin already tells us which one.
     if(pin.id)return startById(pin.id);
     const place=destinationAt(places,pin.x,pin.z,12);

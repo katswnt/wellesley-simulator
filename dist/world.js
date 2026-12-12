@@ -1,3 +1,5 @@
+import {addLandscapes} from './landscape-grounds.js';
+import {privateShore} from './landscape-sites.js';
 import {childrensCenterPorchPiers,childrensCenterTreeClearance} from './childrens-center-porch-site.js';
 import {modularEntryBlocks,modularEntryHeight} from './modulars-entry-site.js';
 import {studySouthPorchPosts} from './child-study-entry-exterior.js';
@@ -219,7 +221,9 @@ export function campusCollision(ground,houseStanding=()=>false) {
     if(passageAt(x,z,feet))return false;
     return buildings.at(x,z).some(b=>((b!==arcadeDeck&&b!==arcadeGateHeader)||(feet??-Infinity)+1.6>b.soffit)&&(contains(b.poly,x,z)||margin>0&&edgeDistance(b.poly,x,z)<margin)&&!(b.holes||[]).some(h=>contains(h,x,z)));
   }
+  const lake=geo.water.find(w=>w.name==='Lake Waban');
   function canTraverse(x,z,feet) {
+    if(privateShore(x,z)&&!contains(lake.poly,x,z))return false;
     // This low planter is a curb, so a jump can clear its rim.
     if(x> -466&&x< -460&&z> -248&&z< -243&&contains(keohanePlanter,x,z)&&(feet??-Infinity)<hAt(x,z)+keohanePlanterHeight)return false;
     return x>bounds[0]+4&&x<bounds[2]-4&&z>bounds[1]+4&&z<bounds[3]-4&&!solid(x,z,walkingClearance,feet)&&!stairBarrier(ground,x,z,feet);
@@ -312,6 +316,7 @@ export function createWorld(container, context) {
   }
   addCampusSculptures(scene,terrain.groundHeight);
   addClassTreeStones(scene,geo,terrain.groundHeight);
+  const landscapeSeason=addLandscapes(scene,terrain.groundHeight,geo.water.find(w=>w.name==='Lake Waban'));
   addBatesPersephone(scene,terrain.groundHeight);
   addBatesCourtyard(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
@@ -364,6 +369,7 @@ export function createWorld(container, context) {
     if(conditions.season)season={season:conditions.season,progress:conditions.yearProgress??seasonLook(conditions.season).progress};
     scene.userData.season=season;
     grounds.setSeason(season.progress);
+    landscapeSeason(season.season);
     wildlife.setSeason(season.season);
     terrain.setSeason(groundSeason(season.progress));
     grounds.setLampTime(time);

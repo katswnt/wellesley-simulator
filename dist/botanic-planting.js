@@ -1,6 +1,6 @@
 import {chapelDellMulch,chapelDellPlanting} from './chapel-dell-site.js';
 import * as T from './vendor/three.module.min.js';
-import {approachBeds,botanicBeds,mirrorPondCherry} from './botanic-beds.js';
+import {approachBeds,arboretumBeds,botanicBeds,mirrorPondCherry} from './botanic-beds.js';
 import {makeMirrorPondCherry} from './mirror-pond-cherry.js';
 import {Batch,contains,seeded} from './landscape-kit.js';
 import {plantingSeason} from './season.js';
@@ -91,7 +91,19 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
   }
   const safe=(x,z,r)=>!isSolid(x,z,r)&&!isWet(x,z)&&!nearPath(x,z,r);
   const ground=(x,z,dy)=>[x,hAt(x,z)+dy,z];
-  for(const bed of [...botanicBeds,...approachBeds]){
+  const blossoms=new Batch(),petal=seeded(6201);
+  // Small trusses sit on the outer sprays. Keep their seed separate
+  // so spring and summer use the very same shrubs and ground cover.
+  function azaleaFlowers(x,y,z,w,h,angle){
+    const hue=['#e59195','#ec7a61','#ffe5d3','#da6a89','#e9a2b6'][Math.floor(petal()*5)];
+    for(let i=0;i<9;i++){
+      const a=angle+2.4*i,r=w*(.12+petal()*.23),u=x+Math.cos(a)*r,v=z+Math.sin(a)*r;
+      const top=y+h*(.56+.36*petal()),s=.06+.058*petal();
+      const c=[u,top+s*.6,v],p=[u-s,top,v],q=[u,top,v-s],m=[u+s,top,v],n=[u,top,v+s];
+      blossoms.tri(c,p,q,hue);blossoms.tri(c,q,m,hue);blossoms.tri(c,m,n,hue);blossoms.tri(c,n,p,hue);
+    }
+  }
+  for(const bed of [...botanicBeds,...approachBeds,...arboretumBeds]){
     const {collection,kind,poly,rx,rz}=bed,area=Math.PI*rx*rz;
     if(!groups.has(collection))groups.set(collection,{pos:[],uv:[],col:[],herb:[],summerFlowers:[],plants:0,soil:new Batch(),stones:new Batch()});
     const batch=groups.get(collection),{soil,stones}=batch,species=palettes[kind];
@@ -124,6 +136,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
         spray(visible?batch:null,x-dz*off,base-.018,z+dx*off,w*(.88+.22*rng()),h*(.84+.18*rng()),angle,tile,.84+.31*rng(),kind==='westNeedles');
       }
       if(visible)batch.plants++;
+      if(visible&&kind==='azalea'&&tile===0)azaleaFlowers(x,base,z,w,h,turn);
       if(visible&&kind==='floweringShrub'&&tile===2)batch.summerFlowers.push([firstVertex,batch.pos.length/3]);
     }
     // Scatter low, warm soil between stems only. A tessellated patch cannot
@@ -182,6 +195,11 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
     for(const part of cover){part.visible=false;part.geometry.userData.campusBatch=false;}
     tiles.push({cover,ball:geom.boundingSphere,uv:geom.getAttribute('uv'),summerFlowers:b.summerFlowers});
   }
+  const azaleas=blossoms.mesh(scene);
+  if(azaleas){
+    azaleas.name='Azalea Hill · spring bloom';azaleas.visible=false;
+    azaleas.geometry.userData.campusBatch=false;
+  }
   let cherry,season=null,flowersVisible=true;
   const update=(x,z,range=125)=>{
     const showCherry=Math.hypot(x-mirrorPondCherry.x,z-mirrorPondCherry.z)<range+mirrorPondCherry.radius;
@@ -190,6 +208,7 @@ export function addBotanicPlanting(scene,geo,hAt,isSolid,isWet,nearPath){
       if(season!==null)cherry.userData.setSeason(season);
     }
     if(cherry)cherry.visible=showCherry;
+    if(azaleas)azaleas.visible=season>=.29&&season<.45&&Math.hypot(x-384,z+215)<range+32;
     for(const tile of tiles){
       const {cover,ball}=tile;
       const shown=(x-ball.center.x)**2+(z-ball.center.z)**2<(ball.radius+range)**2;

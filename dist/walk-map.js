@@ -1,3 +1,4 @@
+import {publicShoreWays,privateShore,tupeloTrail,landscapeStops} from './landscape-sites.js';
 import {roadOutline} from './road-widths.js';
 import {gradeCampusDrives} from './drive-grades.js';
 import {childrensCenterPierBarrier,childrensWalkPlan} from './childrens-center-porch-site.js';
@@ -165,7 +166,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,greenOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(way=>{
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,greenOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths.flatMap(publicShoreWays),tupeloTrail,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(way=>{
     const poly=roadOutline(way);
     return feature(poly?{...way,poly,profiled:true}:way);
   });
@@ -393,6 +394,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
   let classTint;
   function setScreen(next){if(next==='play')classTint=currentClass()?.hex;if(next==='title')stand();screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz,feet=-Infinity,approach=feet){
+    if(privateShore(px,pz)&&!waterAt(px,pz))return false;
     if(feet<shepardTop(px,pz,walkingClearance)||feet<keohaneRail.guardTop(px,pz))return false;
     if(feet<presidentGarden.guardTop(px,pz,walkingClearance)||casaBarrier(px,pz,approach,terrain)||jewettLowWallAt(px,pz,walkingClearance)||collinsFurniture(px,pz,walkingClearance)||floraFurniture(px,pz,walkingClearance)||kaoFurniture(px,pz,walkingClearance))return false;
     if(childrensCenterPierBarrier(px,pz,.3)||feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||onSlaterColumn(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet)||lakeHouseEastGuard(px,pz,feet)||instead.guard(px,pz,feet)||simpson.guard(px,pz,feet)||beebeRoad.guard(px,pz,feet)||whitinWest.guard(px,pz,feet))return false;
@@ -941,14 +943,17 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
     lifeOverlay?.(ctx,project,angle);
     drawBenchSymbols(ctx,benches,project,historicalWhitinHouse,width,height);
     const [sx,sz]=project(x,z);
-    const boxes=[];
+    // Reserve the walker and each label before placing the nearby garden
+    // or class tree callout. These can share almost the same position.
+    const boxes=[[sx-19,sz-23-elevation*9,sx+19,sz+20-elevation*9]];
+    const crowded=box=>boxes.some(b=>b[0]<box[2]+4&&b[2]>box[0]-4&&b[1]<box[3]+3&&b[3]>box[1]-3);
     ctx.font='600 14px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    const sorted=geo.landmarks.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
+    const sorted=[...geo.landmarks,...landscapeStops.slice(0,2)].sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
     for(const lm of sorted){
       const [lx,lz]=project(lm.x,lm.z);const span=ctx.measureText(lm.name).width+12;
-      const y=lz-16,box=[lx-span/2,y-10,lx+span/2,y+10];
+      const y=lz-(Math.hypot(lx-sx,lz-sz)<30?39:16),box=[lx-span/2,y-10,lx+span/2,y+10];
       if(box[0]<4||box[2]>width-4||box[1]<54||box[3]>height-10)continue;
-      if(boxes.some(b=>b[0]<box[2]+4&&b[2]>box[0]-4&&b[1]<box[3]+3&&b[3]>box[1]-3))continue;
+      if(crowded(box))continue;
       boxes.push(box);ctx.fillStyle=p.paper;ctx.globalAlpha=.9;ctx.fillRect(box[0],box[1],span,20);ctx.globalAlpha=1;
       ctx.fillStyle=p.text;ctx.fillText(lm.name,lx,y);ctx.beginPath();ctx.arc(lx,lz,2.7,0,TAU);ctx.fill();
     }
@@ -1009,7 +1014,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
       const [px,pz]=project(feature.x,feature.z),label=feature.name;
       ctx.save();ctx.font='600 12px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
       const labelWidth=ctx.measureText(label).width,xx=clamp(px,labelWidth/2+5,width-labelWidth/2-5);
-      const yy=clamp(pz-38,26,height-28);
+      const yy=[-38,-64,-90,34,60].map(offset=>clamp(pz+offset,60,height-28))
+        .find(y=>!crowded([xx-labelWidth/2-5,y-9,xx+labelWidth/2+5,y+9]));
+      if(yy===undefined){ctx.restore();return;}
       ctx.fillStyle='rgba(30,56,41,.86)';ctx.fillRect(xx-labelWidth/2-5,yy-9,labelWidth+10,18);
       ctx.fillStyle='#fff9dc';ctx.fillText(label,xx,yy);ctx.restore();
     }

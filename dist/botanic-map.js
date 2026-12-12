@@ -1,5 +1,6 @@
+import {poolRim} from './landscape-sites.js';
 import {classroomStones,gardenClassroom,oldLabyrinth} from './garden-classroom-plan.js';
-import {botanicBeds,botanicCollections,mirrorPondCherry} from './botanic-beds.js';
+import {arboretumBeds,botanicBeds,botanicCollections,mirrorPondCherry} from './botanic-beds.js';
 
 // North-up, metre-registered transparent garden layer shared by the walking
 // map and the navigation map. Paths are removed from this layer before use.
@@ -14,7 +15,9 @@ export function createBotanicMap(geo){
   const cv=document.createElement('canvas');cv.width=Math.ceil(width*scale);cv.height=Math.ceil(height*scale);
   const ctx=cv.getContext('2d');ctx.scale(scale,scale);ctx.translate(-left,-top);
   const trace=(points,close)=>{ctx.beginPath();ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);if(close)ctx.closePath();};
-  for(const [i,b] of botanicBeds.entries()){
+  trace(poolRim,true);ctx.fillStyle='#8ba9a1';ctx.fill();
+  ctx.lineWidth=.3;ctx.strokeStyle='#5d7a6b';ctx.stroke();
+  for(const [i,b] of [...botanicBeds,...arboretumBeds].entries()){
     trace(b.poly,true);ctx.fillStyle='#426749';ctx.fill();ctx.strokeStyle='#c1ba88';ctx.lineWidth=.29;ctx.stroke();ctx.save();ctx.clip();
     const paint=colours[b.kind]||['#879c65','#758953','#657b4c'];
     const count=Math.ceil(b.rx*b.rz*1.95);

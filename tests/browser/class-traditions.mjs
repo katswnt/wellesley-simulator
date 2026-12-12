@@ -10,8 +10,9 @@ try{
     const year=page.getByLabel('Class year',{exact:true});
     const menu=async item=>{await click('#hudOptions summary');await click(item);};
     await page.goto(base+'/');
+    await page.waitForFunction(()=>typeof window.session==='function',null,{timeout:90000});
     await click('#titleCustomize');
-    await year.selectOption('2030');
+    await year.selectOption('2030',{timeout:90000});
     assert.equal((await saved()).coat,'#522398');
     await click('.od-done');
     await page.goto(base+'/?classTree=2000&light=day&season=summer');
@@ -30,7 +31,8 @@ try{
     assert.equal((await saved()).shoes,'#4a3327');
     await year.selectOption('1966');
     await click(canvas?'.od-done':'#close');
-    await menu('#classTreesMenu');
+    await menu('#exploreMenu');
+    await page.locator('.explore-choices button').filter({hasText:'Class trees'}).click();
     await page.locator('.tree-guide select').selectOption('1966');
     assert.match(await page.locator('.tree-guide article').innerText(),/Your year/);
     await click('.tree-guide .primary');

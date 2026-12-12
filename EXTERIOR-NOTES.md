@@ -967,19 +967,16 @@ Reference shots in `~/Documents/wellesley-refs/_details/platform-nine-three-quar
 
 ### Tupelo Point
 
-Not a building, recorded here because it is missing from the model's furniture
-rather than its geometry. The tip of the wooded peninsula running SSE into Lake
-Waban at the end of Tupelo Lane, about **123 m from the TZE house on a bearing
-of 142°**, at `x = −13, z = 445`. The simulator already has the landform: the
-Lake Waban polygon tapers from about 60 m wide at `z=380` to a single 10 m
-finger at `z=440`, ending at that vertex, with six trees mapped within 70 m. It
-has no name, no landmark entry, and **no path reaches it** — the nearest mapped
-way is 128 m off. A path certainly exists in reality: the Library of Congress
-holds Detroit Publishing Company negatives titled *Path to Tupelo Point* c.1908
-(<https://www.loc.gov/item/2016814680>) and *Tupelo Point*
-(<https://www.loc.gov/item/2016795945>), both public domain, both showing a
-broad path through woodland ending at the water. OSM maps neither the point nor
-Tupelo Lane, which is why OSM-derived path data will never produce it.
+The tip of the wooded peninsula south of Tupelo Lane is about 123 m from
+Tau Zeta Epsilon, at x = −13, z = 445. The original lake polygon tapers
+from about 60 m wide at z = 380 to a finger about 10 m across at z = 440.
+The nearest original mapped path stopped more than 100 m from the point.
+The Library of Congress has two Detroit Publishing Company negatives,
+[Path to Tupelo Point](https://www.loc.gov/item/2016814680/) and
+[Tupelo Point](https://www.loc.gov/item/2016795945/), documenting a wooded
+approach to the water. The simulator now adds an earth trail, shore planting,
+stones and two dry viewpoints. See [the landscape sources](DATA-SOURCES.md#tupelo-point-and-the-hunnewell-gardens)
+for the modern alignment, the view across Lake Waban and the limits of access.
 
 ## December 6 window counts: academic buildings
 

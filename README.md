@@ -32,7 +32,7 @@ WASD or arrow keys move, Shift runs, 1 to 5 choose a pace from a stroll to a spr
 
 In Menu → Explore campus, choose Quiet, Lively or Off for the simulated campus population. Visit the Academic Quad during a clear day and wave to a group. These characters are separate from live visitors.
 
-In the preview, choose a class year in explorer settings to wear its colour. Find a class stone under Class trees in the Menu. Near a bench, choose Sit or press V. Move to stand. Finish the hoop race to see your explorer at Lake Waban. Reduced motion and the 2D map go straight to the result.
+In the preview, choose a class year in explorer settings to wear its colour. Find a class stone under Menu → Explore campus → Class trees. Near a bench, choose Sit or press V. Move to stand. Finish the hoop race to see your explorer at Lake Waban. Reduced motion and the 2D map go straight to the result.
 
 The campus map drops a pin and travels to any walkable point. Its tree mode identifies 115 surveyed specimens by botanical name, finds the one nearest you and shows its inventory record. Each field-guide landmark links to a daytime walking view, the campus map and its sources. [Campus checklist](https://wellesleysimulator.katswint.com/field-guide/structures/#checklist) · [Campus walks](https://wellesleysimulator.katswint.com/field-guide/#campus-walks)
 

@@ -152,8 +152,8 @@ In order:
 
 - [x] Finer terrain. The 2 m grid from the ground returns of the 2021 LiDAR survey replaced the 15 m grid (#81), drawn as level-of-detail tiles (`dist/terrain.js`). `tools/audit-feature-heights.mjs` checked every hand-set height against it: 42 flagged, 17 fixed, 25 left with reasons in `survey/feature-height-allowances.json`. The roofs were not refit; how to handle the 1 to 2 m outline offset is still open ([SURVEY-REBUILD.md](SURVEY-REBUILD.md)).
 - [x] Flowers and plants in many more spots across campus: beds, shrubs, groundcover and climbing ivy along paths, in courtyards and beside building entrances. About 1,200 plants at 25 doors, the Academic Quad, the Tower Court courtyard and Harris Courtyard, with ivy on Founders Hall’s east end (`dist/campus-beds.js`, `dist/campus-planting.js`). Each place follows a dated photograph or the 1998 Landscape Master Plan; OpenStreetMap maps none. Bulbs, annuals, chrysanthemums, perennials and the ivy follow the season. A test keeps every plant on the ground and off walks, paving, steps and doorways.
-- [ ] The botanical gardens, including the H. H. Hunnewell Arboretum on campus.
-- [ ] The Hunnewell estate's topiary garden across Lake Waban.
+- [x] Preview 7 adds the H. H. Hunnewell Arboretum, including a seasonal pool in the Kettle.
+- [x] Preview 7 has a telephoto view of the private Hunnewell topiary garden from across Lake Waban.
 
 ### The explorer
 
@@ -163,7 +163,7 @@ In order:
 ### Places
 
 - [x] The College access map confirms Tupelo Lane. Its name appears in the place banner and minimap. [Tupelo Lane sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
-- [ ] Tupelo Point as a destination of its own: a named place a visitor can travel to from the map, with the point modelled from references.
+- [x] Tupelo Point has a lakeshore trail, a viewpoint and directions in Preview 7.
 
 ### Campus systems
 

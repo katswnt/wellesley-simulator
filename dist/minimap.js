@@ -1,3 +1,4 @@
+import {publicShoreWays,tupeloTrail} from './landscape-sites.js';
 import {roadOutline} from './road-widths.js';
 import {plantYardParts} from './physical-plant-site.js';
 import {serviceCourts} from './service-courts.js';
@@ -48,7 +49,7 @@ function drawCampus(geo) {
   area(geo.water.map(b=>({...b,poly:waterShoreline(b)})),'#81a9ad','#779b95');
   area(serviceCourts,'#c8c3af');
   g.lineJoin=g.lineCap='round';
-  for(const p of [...geo.paths,...quadResidenceWalks]) {
+  for(const p of [...geo.paths.flatMap(publicShoreWays),tupeloTrail,...quadResidenceWalks]) {
     g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);
     const outline=roadOutline(p);
     g.beginPath();trace(outline??p.points,Boolean(outline));

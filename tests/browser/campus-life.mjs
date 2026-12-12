@@ -6,6 +6,7 @@ try{
     const {page,errors}=await localSession(browser,canvas);
     await page.goto(base+'/?visit=academic-quad&light=day&season=summer&life=lively');
     await page.waitForFunction(()=>window.session?.().life?.people.length>0,null,{timeout:80000});
+    if(!canvas)assert.equal(await page.evaluate(()=>window.session().game.cameraMode),'walk');
     const count=()=>page.evaluate(()=>window.session().life.people.length);
     const open=async()=>{
       await page.locator('#hudOptions summary').tap();
@@ -19,10 +20,12 @@ try{
     await page.waitForFunction(()=>window.session().life.people.length===0);
     assert.equal(await count(),0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('wellesley.campusLife')),'off');
+    if(!canvas)await page.evaluate(()=>window.session().game.setCamera('lawn'));
     await open();await select.selectOption('quiet');
     await page.locator('.explore-choices button').filter({hasText:'Academic Quad'}).tap();
     await page.waitForFunction(()=>window.session().game.state.active&&window.session().life.people.length>0);
     const after=await count();
+    if(!canvas)assert.equal(await page.evaluate(()=>window.session().game.cameraMode),'lawn');
     assert.ok(after<=before);
     await open();
     await page.locator('.explore-choices button').filter({hasText:'Class trees'}).tap();

@@ -373,6 +373,36 @@ The eastern 100 metres add Nehoiden House, home of the College Investment Office
 
 MassGIS supplies 95 additional roofprints. The College GIS identifies state structure 216934_892684 as Nehoiden House. The other 94 buildings provide neighborhood context. The 2021 USGS survey supplies 268 additional canopy crowns and measured roof surfaces for 51 buildings. The model uses measured eave heights where sufficient returns exist, including 6.4 metres at Nehoiden House. Its roof form and virtual doorway are illustrative. [State roofprints](https://www.mass.gov/info-details/massgis-data-building-structures-2-d) · [College GIS](https://www.arcgis.com/home/item.html?id=ad8e9ebc7f5c4344b897b40aeb47ef36) · [USGS lidar survey](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/MA_CentralEastern_1_2021/ept.json)
 
+## Tupelo Point and the Hunnewell gardens
+
+**Tupelo Point.** The [College’s access map](https://wellesley-college.files.svdcdn.com/production/campus-map/Access_Map_05_22_2026.pdf?dm=1779831584)
+and [description of the point](https://www.wellesley.edu/w100/lake-waban-and-tupelo-point)
+locate the wooded trail beyond Tau Zeta Epsilon. The [historical notes](EXTERIOR-NOTES.md#tupelo-point)
+record the early views. The simulator fits an earth trail to the existing shoreline, ground and tree crowns.
+The last section beneath the canopy, the width, the stones, the planting and the exact stopping points are approximate.
+
+**H. H. Hunnewell Arboretum.** The [College Botanic Gardens map](https://wellesley-college.files.svdcdn.com/production/2025-ODG-Map.pdf?dm=1787585647)
+distinguishes the Kettle, Ephemeral Pool and Azalea Hill (4, 5 and 6) and marks the walk beside the pool as mown.
+The [Gardens’ visitor guide](https://www.wellesley.edu/about-us/offices-departments/wellesley-college-botanic-gardens/visit/visitor-faqs)
+describes the naturalistic slopes, spring flowers and vernal pool. The simulator uses the low area in the elevation survey
+to place the water and nearby trails for the three stops. The spring water level, extent, bloom dates and individual plants
+are illustrative. The map tint denotes the seasonal basin year-round.
+
+**Italian garden across Lake Waban.** The [town’s open space plan](https://wellesleyma.gov/DocumentCenter/View/1028/2015-Open-Space-and-Recreation-Plan-PDF#page=16)
+and [SAH Archipedia](https://sah-archipedia.org/buildings/MA-01-WL12.1) document seven terraces of clipped evergreens.
+[Bacon Free Library’s estate history](https://baconfreelibrary.org/wp-content/uploads/2017/03/Brief-History-of-_Wellesley_.pdf)
+records the granite stair, balustrade, walls and pavilion. [Patrice Todisco’s photographs](https://landscapenotes.com/2016/07/25/the-hunnewell-estatewellesley/)
+inform the silhouettes and roof colour. The [2025 MassGIS aerial](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery),
+campus terrain, seven existing laser crown peaks and pavilion footprint inform the placement. Individual cuts, smaller plants,
+contours between levels, stonework and columns are reconstructed. The daytime guide image in
+`dist/assets/hunnewell-garden.webp` is a render of these original game models in spring, from a virtual camera above the lake.
+No reference imagery ships with the model.
+
+**Access.** Follow [Wellesley’s current visitor guidance](https://www.wellesley.edu/visiting-campus).
+Older descriptions of a continuous lake walk are obsolete. The southeast shore path is private and closed.
+In the game, visitors stop at Tupelo Point and can open a virtual close-up. Walking and cycling directions exclude the
+private segment and drive. The exclusion area is a gameplay boundary, not a cadastral survey.
+
 ## Tupelo Lane and Hooprolling
 
 The College's August 2026 access map labels Tupelo Lane beside Zeta Alpha (23) and Tau Zeta Epsilon (22) in grid E4–E5. The simulator matches that road to OpenStreetMap way 9335489 and uses the College's name for the location banner and minimap. [College access map](https://wellesley-college.files.svdcdn.com/production/campus-map/Access_Map_08_2026.pdf?dm=1787930266) · [OpenStreetMap way](https://www.openstreetmap.org/way/9335489)

@@ -1,3 +1,4 @@
+import {privateShore,landscapeStops,landscapeVisit} from './landscape-sites.js';
 import {davisWalkId} from './exterior-views.js';
 import {drawWalkingTrail} from './walking-trail.js';
 import {inventoryTrees,nearestTree,drawTreeLayer} from './tree-map.js';
@@ -103,10 +104,11 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   treeToggle.hidden=!trees.length;
   const treeTitle=tree=>tree.classYear?'Class of '+tree.classYear+' · '+tree.species:tree.name;
   for(const [i,tree] of trees.entries())treeSelect.add(new Option(treeTitle(tree)+' · '+tree.sourceName+' #'+tree.id,String(i)));
-  for(const mark of geo.landmarks)select.add(new Option(mark.name,mark.id));
+  const landmarks=[...geo.landmarks,...landscapeStops];
+  for(const mark of landmarks)select.add(new Option(mark.name,mark.id));
   // At fit scale the northern landmarks compete for the same row.
   const northern=['hazard-quadrangle','whitin-observatory'];
-  const labelOrder=[...geo.landmarks].sort((a,b)=>Number(northern.includes(b.id))-Number(northern.includes(a.id)));
+  const labelOrder=[...landmarks].sort((a,b)=>Number(northern.includes(b.id))-Number(northern.includes(a.id)));
   const [west,north,east,south]=geo.bounds;
   canvas.style.aspectRatio=(east-west)+'/'+(south-north);
   const midX=(west+east)/2,midZ=(north+south)/2;
@@ -250,18 +252,26 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
       if(!tree)treeNote.textContent='No inventory tree here. Tap a green dot or choose Nearest to me.';
       return;
     }
-    const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<Math.min(18,8/scale));
+    if(privateShore(x,z)){
+      setMarker(null);select.value='';draw();
+      status.textContent='This shore is private. Choose Hunnewell topiary overlook to see the garden from Tupelo Point.';
+      return;
+    }
+    const near=landmarks.filter(l=>Math.hypot(x-l.x,z-l.z)<Math.min(18,8/scale))
+      .sort((a,b)=>Math.hypot(x-a.x,z-a.z)-Math.hypot(x-b.x,z-b.z))[0];
     // A tap on a building names it, so the pin can be walked to as that building.
     setMarker(near?landmarkPin(near):{x,z,name:nameAt?.(x,z)??undefined});
     select.value=near?.id||'';draw();
   }
   function teleport(){
     const pin=marker();if(!dialog.open||treeMode||!pin||!world||!game)return false;
+    if(privateShore(pin.x,pin.z))return false;
     const safe=world.findSpawn(pin.x,pin.z);
     if(!safe||!Number.isFinite(safe.x)||!Number.isFinite(safe.z)||!world.canWalk(safe.x,safe.z)){
       status.textContent='Choose a spot closer to a campus path.';return false;
     }
-    const dx=pin.x-safe.x,dz=pin.z-safe.z;
+    const [tx,tz]=landscapeVisit(pin.id)?.target??[pin.x,pin.z];
+    const dx=tx-safe.x,dz=tz-safe.z;
     const yaw=Math.hypot(dx,dz)>2?Math.atan2(dx,dz):state()?.yaw;
     if(game.teleport(safe.x,safe.z,yaw)===false)return false;
     clearTrail?.();setMarker(null);close();return true;
@@ -282,7 +292,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   const orientation=dialog.querySelector('.map-orientation input');
   orientation.onchange=()=>setNorthUp(orientation.checked);
   select.onchange=()=>{
-    const mark=geo.landmarks.find(l=>l.id===select.value);
+    const mark=landmarks.find(l=>l.id===select.value);
     setMarker(mark?landmarkPin(mark):null);
     if(mark){centerX=mark.x;centerZ=mark.z;}
     draw();

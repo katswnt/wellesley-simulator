@@ -100,7 +100,7 @@ body[data-screen] noscript a{color:inherit}
 #play{position:fixed;inset:0;background:#dfe6dc;font-family:var(--sans)}
 #playHud{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--ink)}
 #playHud>*{pointer-events:auto}
-#hudOptions summary,.hud-options-list,.hud-action,#mapCard,#benchAction,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote,#leaveBuilding,#play #houseHistory,#play .walk-directions{
+#hudOptions summary,.hud-options-list,.hud-action,#mapCard,#benchAction,#landscapeInfo,#chemistryWay,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote,#leaveBuilding,#play #houseHistory,#play .walk-directions{
   background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;box-shadow:0 2px 7px #17305c29;
 }
 #play summary:focus-visible{outline:3px solid #c47838;outline-offset:3px}
@@ -171,7 +171,7 @@ body[data-screen] noscript a{color:inherit}
 #playNotes{position:absolute;z-index:5;left:50%;bottom:calc(74px + var(--pad-b));transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;width:max-content;max-width:min(82vw,440px);pointer-events:none}
 #playNotes>*{max-width:100%;margin:0}
 #playNotes>button{pointer-events:auto}
-#classTree,#arcadeDoor,#nearbyDoor,#towerConsole{min-height:44px;padding:0 16px;font:600 13px var(--sans)}
+#landscapeInfo,#chemistryWay,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole{min-height:44px;padding:0 16px;font:600 13px var(--sans)}
 #interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote{display:grid;place-items:center;min-height:44px;padding:0 16px;font:italic 400 16px var(--serif)}
 #lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote{padding:9px 16px;line-height:1.3;text-align:center}
 #play #houseHistory{position:absolute;z-index:4;top:calc(14px + var(--pad-t));right:calc(14px + var(--pad-r));max-width:calc(100% - 150px);min-height:44px;padding:7px 12px;font:600 13px/1.26 var(--sans);cursor:pointer}
@@ -648,6 +648,21 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .class-colours select{flex:1 1 110px}
 .class-colours button{cursor:pointer}
 @media(any-pointer:coarse){.class-colours select{font-size:16px;flex-basis:136px}}
+#panel:has(.topiary-view){max-width:min(740px,calc(100vw - 28px))}
+#panel:has(.topiary-view) h2{margin-bottom:8px}
+.topiary-view>p:first-child{margin-top:0}
+@media(min-width:640px) and (max-height:850px){
+  #panel .topiary-view :is(img,canvas){aspect-ratio:2;object-position:50% 40%}
+  .topiary-view button{width:100%;justify-content:center}
+}
+.topiary-view figure{margin:0}
+.topiary-view :is(img,canvas){display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;border-radius:4px}
+.topiary-view figcaption{margin:7px 0 13px;font:500 14px var(--sans)}
+.landscape-guide button{min-height:44px}
+.landscape-guide p:last-child{margin-bottom:0}
+.garden-walks{display:grid;gap:7px}
+.garden-walks button{justify-content:space-between}
+.garden-walks button::after{content:'→'}
 .tree-guide label{display:block;font:600 14px var(--sans)}
 .tree-guide select{display:block;min-height:44px;margin-top:6px;padding:5px;width:100%;min-width:0;color:var(--ink);background:var(--paper);border:1px solid #8b958d;border-radius:3px;font:400 16px var(--sans);text-overflow:ellipsis}
 .tree-guide article{margin-top:18px;padding:14px;background:#eeebda;border-left:3px solid var(--ink)}

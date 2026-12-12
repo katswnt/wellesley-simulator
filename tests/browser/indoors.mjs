@@ -111,12 +111,19 @@ async function run(name,mobile) {
     assert.ok(roomOptions.length>4,'Multiple pages of classroom interiors');
     await indoorSelect.selectOption(roomOptions.at(-1));
     assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Interior exploration view');
-    await indoorSelect.selectOption(roomOptions[0]);
+    // Rooms face each other in pairs. Start at the classroom doorway we
+    // searched for. The first entry can be El Table, whose camera faces
+    // diagonally across the café, away from the center of its doorway.
+    const index=roomOptions.indexOf(academic);
+    assert.ok(index>=0,'Founders 102 is in the room picker');
+    const opposite=roomOptions[index%2===0?index+1:index-1];
+    assert.ok(opposite,'Founders 102 has a room across the hall');
+    await indoorSelect.selectOption(academic);
     const renderer=await page.locator(indoors).evaluate(c=>c.getContext('webgl2')?'webgl':c.getContext('2d')?'canvas':null);
     assert.equal(renderer,mobile?'canvas':'webgl');
     await verifyRoomPixels(page);await capture(page,name+'-academic');
-    await throughHall(page,mobile,roomOptions[1]);
-    assert.equal(await indoorSelect.inputValue(),roomOptions[1],'Walked out of the first room and into its neighbor');
+    await throughHall(page,mobile,opposite);
+    assert.equal(await indoorSelect.inputValue(),opposite,'Walked out of Founders 102 and into its neighbor');
     await page.locator('#leaveBuilding').click();
     const nearby=page.locator('#nearbyDoor');
     await nearby.waitFor();
