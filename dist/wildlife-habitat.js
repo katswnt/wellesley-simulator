@@ -1,5 +1,6 @@
 import {Grid,contains,extent,foot,seeded} from './landscape-kit.js';
 import {valleyMeadows} from './alumnae-valley.js';
+import {wildlifeSites} from './wildlife-sites.js';
 
 // Where each animal lives. Nothing here is a sighting: the places are chosen
 // from the map by habit (geese on open lawn by the lake, a heron on a shore
@@ -73,7 +74,24 @@ export function wildlifeHabitat({geo,ground,water,blocked,paths=pathSegments(geo
   // Water deep and wide enough to float a bird, clear of the bank, docks and bridges.
   const afloat=(x,z,off=2.5)=>inBounds(x,z)&&Boolean(water.waterBody(x,z))&&water.shoreAt(x,z).distance>=off&&
     water.deckAt?.(x,z,1.5)==null&&!blocked(x,z,1);
-  return {inBounds,onCampus,nearPath,quiet,cover,nearestTrunk,wooded,lawn,afloat,stems,ground,water};
+  // Metres to the nearest building's bounding box, out to 40 m; further is Infinity.
+  const walls=new Grid(32);
+  for(const box of lots)walls.add(box,[box[0]-40,box[1]-40,box[2]+40,box[3]+40]);
+  function wallGap(x,z){
+    let best=Infinity;
+    for(const [l,t,r,b] of walls.at(x,z))best=Math.min(best,Math.hypot(Math.max(l-x,0,x-r),Math.max(t-z,0,z-b)));
+    return best;
+  }
+  // A line a bird can fly or an animal run along: no roof and no wall on it.
+  function clearLine(ax,az,bx,bz){
+    const steps=Math.ceil(Math.hypot(bx-ax,bz-az)/1.5);
+    for(let i=1;i<=steps;i++){
+      const x=ax+(bx-ax)*i/steps,z=az+(bz-az)*i/steps;
+      if(underRoof(x,z)||blocked(x,z,.3))return false;
+    }
+    return true;
+  }
+  return {inBounds,onCampus,nearPath,quiet,cover,nearestTrunk,wooded,lawn,afloat,wallGap,clearLine,underRoof,stems,ground,water};
 }
 
 // Points a few metres apart along a shoreline, each with the unit direction out over the water.
@@ -101,10 +119,13 @@ function shuffled(list,random){
 
 export function placeWildlife(env){
   const habitat=env.habitat??wildlifeHabitat(env),{geo,blocked}=env,{ground}=habitat;
-  const random=seeded(env.seed??7919),groups=[];
-  const far=(kind,x,z,gap)=>groups.every(g=>g.kind!==kind||(g.x-x)**2+(g.z-z)**2>gap*gap);
+  const random=seeded(env.seed??7919),groups=[],byKind=new Map();
+  const ofKind=kind=>byKind.get(kind)??[];
+  const far=(kind,x,z,gap)=>ofKind(kind).every(g=>(g.x-x)**2+(g.z-z)**2>gap*gap);
   function group(kind,x,z,members,extra={}){
-    const g={kind,x,z,members,...extra};groups.push(g);return g;
+    const g={kind,x,z,members,...extra};groups.push(g);
+    if(!byKind.has(kind))byKind.set(kind,[]);
+    byKind.get(kind).push(g);return g;
   }
   // Members stand around the middle of their group wherever the test allows.
   function scatter(x,z,count,radius,test,minimum=.8,roll=random){
@@ -136,10 +157,10 @@ export function placeWildlife(env){
 
   // Canada geese graze open lawn within a short walk of the lake.
   for(const p of campusShore){
-    if(groups.filter(g=>g.kind==='goose').length>=7)break;
+    if(ofKind('goose').length>=12)break;
     for(const back of [16,26,38]){
       const x=p.x-p.nx*back,z=p.z-p.nz*back;
-      if(!far('goose',x,z,110)||!habitat.lawn(x,z,2)||habitat.cover(x,z,10)>1)continue;
+      if(!far('goose',x,z,70)||!habitat.lawn(x,z,2)||habitat.cover(x,z,10)>1)continue;
       // The walk down to the water has to be open as well.
       if([.25,.5,.75].some(t=>blocked(x+(p.x-x)*t,z+(p.z-z)*t,1)))continue;
       const refuge=offshore(p,90),near=offshore(p,26);
@@ -151,7 +172,7 @@ export function placeWildlife(env){
   }
   // Mute swans keep to the lake, a stone's throw off the campus shore.
   for(const p of campusShore){
-    if(groups.filter(g=>g.kind==='swan').length>=3)break;
+    if(ofKind('swan').length>=3)break;
     const spot=offshore(p,34+random()*30,10);
     if(!spot||Math.hypot(spot.x-p.x,spot.z-p.z)<26||!far('swan',spot.x,spot.z,260)||!far('goose',p.x,p.z,60))continue;
     const members=scatter(spot.x,spot.z,2,5,(u,v)=>habitat.afloat(u,v,10),2.5);
@@ -160,12 +181,12 @@ export function placeWildlife(env){
   // Mallards dabble close under the bank of the lake and the larger ponds.
   for(const body of geo.water){
     const shore=body===lake?campusShore:shuffled(shoreline(body,habitat),random).filter(p=>habitat.onCampus(p.x-p.nx*8,p.z-p.nz*8));
-    const limit=body===lake?6:1;
+    const limit=body===lake?12:2;
     let placed=0;
     for(const p of shore){
       if(placed>=limit)break;
       const spot=offshore(p,9+random()*9,2.5);
-      if(!spot||!far('mallard',spot.x,spot.z,150)||!far('swan',spot.x,spot.z,45))continue;
+      if(!spot||!far('mallard',spot.x,spot.z,body===lake?80:40)||!far('swan',spot.x,spot.z,45))continue;
       const members=scatter(spot.x,spot.z,2+Math.floor(random()*4),3.5,(u,v)=>habitat.afloat(u,v,2),1);
       if(members.length<2)continue;
       members.forEach((m,i)=>{m.variant=i%2;});
@@ -185,12 +206,16 @@ export function placeWildlife(env){
 
   // Gray squirrels forage a few strides from a trunk big enough to climb.
   const climbable=shuffled(habitat.stems,random);
+  // Every lawn with trees has a few: one squirrel to a tree about every 17 m, a few of them in
+  // pairs. About a third keep to their drey in winter, so fewer are about then.
+  let squirrels=0;
   for(const tree of [...climbable.filter(t=>core(t.x,t.z)),...climbable.filter(t=>!core(t.x,t.z))]){
-    const count=groups.filter(g=>g.kind==='squirrel').length;
-    if(count>=130||(count>=100&&core(tree.x,tree.z)))continue;
-    if(tree.height<11||tree.base<2.6||!habitat.onCampus(tree.x,tree.z)||!far('squirrel',tree.x,tree.z,30))continue;
-    const spots=scatter(tree.x,tree.z,1,6.5,(u,v)=>Math.hypot(u-tree.x,v-tree.z)>2.2&&habitat.lawn(u,v,.8));
-    if(spots.length)group('squirrel',spots[0].x,spots[0].z,spots,{tree});
+    if(squirrels>=460||(squirrels>=380&&core(tree.x,tree.z)))continue;
+    if(tree.height<9||tree.base<2.2||!habitat.onCampus(tree.x,tree.z)||!far('squirrel',tree.x,tree.z,17))continue;
+    const spots=scatter(tree.x,tree.z,random()<.3?2:1,6.5,(u,v)=>Math.hypot(u-tree.x,v-tree.z)>2.2&&habitat.lawn(u,v,.8),1.5);
+    if(!spots.length)continue;
+    group('squirrel',spots[0].x,spots[0].z,spots,{tree,...(squirrels%3===2?{seasons:['spring','summer','autumn']}:{})});
+    squirrels++;
   }
   // Robins and cottontails use the lawns: robins the open middle, rabbits the edge by cover.
   const [west,north,east,south]=geo.bounds;
@@ -200,10 +225,11 @@ export function placeWildlife(env){
     const pick=random();
     if(!habitat.lawn(x,z,2.5)||habitat.wooded(x,z))continue;
     const shade=habitat.cover(x,z,14);
-    if(shade<=2&&far('robin',x,z,46)&&groups.filter(g=>g.kind==='robin').length<64){
+    if(shade<=3&&far('robin',x,z,24)&&ofKind('robin').length<220){
       const members=scatter(x,z,1+Math.floor(pick*3),4,(u,v)=>habitat.lawn(u,v,1),1.2);
       if(members.length)group('robin',x,z,members);
-    }else if(shade>=4&&shade<=10&&far('cottontail',x,z,75)&&!habitat.nearPath(x,z,5)&&groups.filter(g=>g.kind==='cottontail').length<22){
+    }
+    if(shade>=3&&shade<=12&&far('cottontail',x,z,40)&&!habitat.nearPath(x,z,5)&&ofKind('cottontail').length<48){
       const members=scatter(x,z,pick<.3?2:1,3,(u,v)=>habitat.lawn(u,v,1),1.5);
       const hide=habitat.nearestTrunk(x,z,16);
       if(members.length&&hide)group('cottontail',x,z,members,{cover:[hide.x,hide.z]});
@@ -275,6 +301,7 @@ export function placeWildlife(env){
     const grazers=scatter(x,z,site.count-pair.length,site.radius,(u,v)=>habitat.lawn(u,v,1)&&pair.every(p=>Math.hypot(p.x-u,p.z-v)>1.4),1.4,greenRandom);
     if(pair.length===2&&grazers.length>=3)group('goose',x,z,[...pair,...grazers],{site:site.name,landlocked:true});
   }
+  placeCampusLife({habitat,geo,group,ofKind,scatter,far,seed:env.seed??7919,lake,offshore});
   const share=new Map();
   // A remembered site is shown at every graphics level and does not count against its kind's share.
   for(const g of groups)if(!g.site)share.set(g.kind,(share.get(g.kind)??0)+1);
@@ -285,4 +312,114 @@ export function placeWildlife(env){
     const n=seen.get(g.kind)??0;seen.set(g.kind,n+1);g.rank=n/share.get(g.kind);
   }
   return {habitat,groups,fireflies};
+}
+
+// The lawn birds, chipmunks, deer, beavers and passing geese, on their own sequence so the
+// placing of the animals above is unchanged by them. Each is placed by habit, like the rest.
+function placeCampusLife({habitat,geo,group,ofKind,scatter,far,seed,lake,offshore}){
+  const random=seeded(seed^0x6c696665),count=kind=>ofKind(kind).length;
+  const [west,north,east,south]=geo.bounds;
+  // Song sparrows by shrubs and walls; crows on open grass; jays and juncos where the trees begin.
+  const caps={sparrow:130,junco:110,crow:55,jay:50},gaps={sparrow:26,junco:30,crow:55,jay:45};
+  for(let i=0;i<14000;i++){
+    const wide=i%4===3,x=wide?west+random()*(east-west):-680+random()*1360,z=wide?north+random()*(south-north):-400+random()*940;
+    const pick=random(),shade=habitat.cover(x,z,14),wall=habitat.wallGap(x,z);
+    // Juncos come to the foundation shrubs in winter too, so a few of those places are theirs.
+    const kind=wall<14&&shade<=6?(pick<.3?'junco':'sparrow'):shade<=3?'crow':shade<=10?(pick<.4?'jay':'junco'):null;
+    if(!kind||count(kind)>=caps[kind]||!far(kind,x,z,gaps[kind]))continue;
+    if(!habitat.lawn(x,z,1.2)||habitat.wooded(x,z))continue;
+    const size={sparrow:2+Math.floor(pick*4),junco:3+Math.floor(pick*4),crow:1+Math.floor(pick*3),jay:1+Math.floor(pick*2)}[kind];
+    const members=scatter(x,z,size,kind==='crow'?6:3.5,(u,v)=>habitat.lawn(u,v,.8),kind==='crow'?1.8:.9,random);
+    if(members.length)group(kind,x,z,members);
+  }
+  // Most of what a visitor notices is close to the walk, so along the footpaths of the central
+  // campus every 20 m or so a squirrel by a trunk, or a few birds, feeds on the grass 3 to 9 m off it.
+  const walks=geo.paths.filter(p=>p.kind==='footway'||p.kind==='path');
+  let beside=0;
+  for(const way of shuffled(walks,random)){
+    const width=way.width||2.3;
+    for(let i=1;i<way.points.length&&beside<320;i++){
+      const [ax,az]=way.points[i-1],[bx,bz]=way.points[i],length=Math.hypot(bx-ax,bz-az);
+      if(!length)continue;
+      const ux=(bx-ax)/length,uz=(bz-az)/length;
+      for(let d=random()*20;d<length;d+=20){
+        const side=random()<.5?1:-1,off=width/2+3+random()*6,x=ax+ux*d-uz*off*side,z=az+uz*d+ux*off*side;
+        if(x<-680||x>680||z<-400||z>540||!habitat.lawn(x,z,1))continue;
+        const pick=random(),tree=habitat.nearestTrunk(x,z,10),wall=habitat.wallGap(x,z),shade=habitat.cover(x,z,14);
+        if(tree&&tree.base>=2.2&&tree.height>=8&&pick<.5){
+          if(!far('squirrel',x,z,12))continue;
+          group('squirrel',x,z,[{x,z,turn:random()*Math.PI*2}],{tree,beside:true,...(beside%3===2?{seasons:['spring','summer','autumn']}:{})});
+        }else{
+          const kind=wall<14?(pick<.75?'sparrow':'junco'):shade<=3?(pick<.65?'robin':'crow'):(pick<.7?'junco':'jay');
+          if(!far(kind,x,z,14))continue;
+          const members=scatter(x,z,kind==='jay'||kind==='crow'?1:1+Math.floor(random()*3),2.5,(u,v)=>habitat.lawn(u,v,.8),.9,random);
+          if(!members.length)continue;
+          group(kind,x,z,members,{beside:true});
+        }
+        beside++;
+      }
+    }
+  }
+  // Chipmunks at the foot of the woods and of the buildings, each with a hole it dashes for.
+  const edges=[];
+  for(const w of geo.woods){
+    const poly=w.poly;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const [ax,az]=poly[j],[bx,bz]=poly[i],length=Math.hypot(bx-ax,bz-az);
+      for(let d=random()*20;d<length;d+=20){
+        const x=ax+(bx-ax)*d/length,z=az+(bz-az)*d/length;
+        let nx=-(bz-az)/length,nz=(bx-ax)/length;
+        if(habitat.wooded(x+nx*2,z+nz*2)){nx=-nx;nz=-nz;}
+        if(habitat.onCampus(x,z))edges.push({x,z,nx,nz});
+      }
+    }
+  }
+  for(const e of shuffled(edges,random)){
+    if(count('chipmunk')>=70)break;
+    const x=e.x+e.nx*2.5,z=e.z+e.nz*2.5;
+    if(!habitat.lawn(x,z,1)||!far('chipmunk',x,z,30))continue;
+    const members=scatter(x,z,1,2.5,(u,v)=>habitat.lawn(u,v,.8),1,random);
+    if(members.length)group('chipmunk',x,z,members,{hole:[e.x-e.nx*.6,e.z-e.nz*.6]});
+  }
+  for(let i=0;i<6000&&count('chipmunk')<110;i++){
+    const x=-680+random()*1360,z=-400+random()*940;
+    if(habitat.wallGap(x,z)>3||habitat.cover(x,z,10)<1||!far('chipmunk',x,z,32)||!habitat.lawn(x,z,1))continue;
+    const members=scatter(x,z,1,2,(u,v)=>habitat.lawn(u,v,.8),1,random);
+    if(members.length)group('chipmunk',x,z,members,{hole:[x,z]});
+  }
+  // White-tailed deer on quiet grass at the edge of the trees, a few at most, to slip back into them.
+  for(let i=0;i<12000&&count('deer')<6;i++){
+    const x=west+random()*(east-west),z=north+random()*(south-north);
+    if(!habitat.inBounds(x,z)||habitat.nearPath(x,z,8)||!far('deer',x,z,220)||habitat.wallGap(x,z)<30||!habitat.lawn(x,z,2.5))continue;
+    let cover=null;
+    for(let k=0;k<8&&!cover;k++){
+      const px=x+Math.sin(k*Math.PI/4)*24,pz=z+Math.cos(k*Math.PI/4)*24;
+      if(habitat.wooded(px,pz)||habitat.cover(px,pz,14)>=10)cover=[px,pz];
+    }
+    if(!cover||!habitat.clearLine(x,z,...cover))continue;
+    const members=scatter(x,z,1+Math.floor(random()*3),5,(u,v)=>habitat.lawn(u,v,1.5),2.2,random);
+    if(members.length)group('deer',x,z,members,{cover});
+  }
+  // A beaver swims off the north shore where the College's field layer records its gnawing,
+  // and a muskrat on each of the smaller ponds.
+  if(lake){
+    const gnawed=wildlifeSites.beaver;
+    const shore=shoreline(lake,habitat,9).filter(p=>gnawed.some(b=>Math.hypot(b.x-p.x,b.z-p.z)<35));
+    for(const p of shuffled(shore,random)){
+      if(count('beaver')>=2)break;
+      const spot=offshore(p,22+random()*14,8);
+      if(!spot||!far('beaver',spot.x,spot.z,150))continue;
+      const far2=offshore(p,60,10)??spot;
+      group('beaver',spot.x,spot.z,[{x:spot.x,z:spot.z,turn:Math.atan2(p.nz,p.nx)}],{beat:[[spot.x,spot.z],[far2.x,far2.z]]});
+    }
+  }
+  for(const body of geo.water){
+    if(body===lake||count('muskrat')>=4)continue;
+    const p=shuffled(shoreline(body,habitat,6),random).find(q=>habitat.onCampus(q.x-q.nx*6,q.z-q.nz*6)&&offshore(q,10,3));
+    if(!p)continue;
+    const spot=offshore(p,10,3),out=offshore(p,24,3)??spot;
+    group('muskrat',spot.x,spot.z,[{x:spot.x,z:spot.z,turn:0}],{beat:[[spot.x,spot.z],[out.x,out.z]]});
+  }
+  // A skein of nine geese, kept out of sight between its passes over whoever is walking.
+  group('skein',0,0,Array.from({length:9},(_,i)=>({x:0,z:0,turn:0,slot:i})),{roams:true});
 }

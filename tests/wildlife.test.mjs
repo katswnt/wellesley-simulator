@@ -137,7 +137,7 @@ test('swans and mallards float on open water at the level of its surface',()=>{
 });
 
 test('no animal on land starts inside a building, in the water or on a path',()=>{
-  for(const kind of ['squirrel','robin','cottontail','turkey'])for(const a of of(kind)){
+  for(const kind of ['squirrel','robin','cottontail','turkey','sparrow','junco','crow','jay','chipmunk','deer'])for(const a of of(kind)){
     assert.equal(inBuilding(a.x,a.z),false,kind);assert.equal(rooted(a.x,a.z,.4),false,kind);
     assert.ok(!terrain.waterAt(a.x,a.z),kind);assert.equal(onPath(a.x,a.z),false,kind);
   }
@@ -303,6 +303,232 @@ test('robins flit and cottontails bolt away from the walker',()=>{
   }
 });
 
+test('the lawn birds, chipmunks, deer, beavers and the passing skein keep their seasons and hours',()=>{
+  const all=['spring','summer','autumn','winter'],warm=['spring','summer','autumn'];
+  const expect={sparrow:[all,['day','dusk']],junco:[['winter'],['day','dusk']],crow:[all,['day']],jay:[all,['day']],
+    chipmunk:[warm,['day']],deer:[all,['dusk']],beaver:[warm,['dusk','night']],muskrat:[warm,['dusk']],skein:[all,['day','dusk']]};
+  for(const [kind,[when,hours]] of Object.entries(expect))for(const season of seasons)for(const phase of phases)
+    assert.equal(out(kind,season,phase),when.includes(season)&&hours.includes(phase),`${kind} in ${season} at ${phase}`);
+  // A third of the squirrels keep to the drey in winter.
+  const squirrels=placed.groups.filter(g=>g.kind==='squirrel'),denning=squirrels.filter(g=>g.seasons&&!g.seasons.includes('winter'));
+  assert.ok(denning.length>squirrels.length*.25&&denning.length<squirrels.length*.4,`${denning.length} of ${squirrels.length}`);
+});
+
+test('animals live all over the campus, not only by the lake',()=>{
+  const count=kind=>of(kind).length;
+  assert.ok(count('squirrel')>=400,`${count('squirrel')} squirrels`);
+  assert.ok(count('robin')>=200&&count('sparrow')>=300&&count('crow')>=80&&count('junco')>=80,'lawn birds');
+  assert.ok(count('chipmunk')>=40&&count('jay')>=10,'chipmunks and jays');
+  assert.ok(count('deer')>=2&&count('deer')<=12,'a few deer');
+  assert.ok(count('goose')>=50&&count('mallard')>=50,'more waterfowl along the shore');
+  for(const kind of ['beaver','muskrat'])for(const a of of(kind)){
+    const body=terrain.waterSample.waterBody(a.x,a.z);
+    assert.ok(body&&terrain.waterSample.shoreAt(a.x,a.z).distance>=2,`${kind} afloat clear of the bank`);
+  }
+  // The beaver swims off the shore where the College recorded its gnawing.
+  for(const a of of('beaver'))assert.ok(wildlifeSites.beaver.some(b=>far(a,b)<80),'by the beaver transect');
+  assert.ok(of('muskrat').every(a=>terrain.waterSample.waterBody(a.x,a.z).body.name!=='Lake Waban'),'muskrats on the ponds');
+  for(const g of placed.groups.filter(g=>g.kind==='deer'))assert.ok(g.cover&&placed.habitat.cover(...g.cover,14)>=10||placed.habitat.wooded(...g.cover),'deer by the trees');
+});
+
+// The sample walk: where a visitor stands and which way they look (map metres, yaw from +z).
+const look=(x,z,tx,tz)=>({x,z,yaw:Math.atan2(tx-x,tz-z)});
+const sampleSpots={
+  'Academic Quad':look(9,-45,-30,-40),'Severance Green':look(-121,44,-130,89),'Tower Court lawn':look(-262,104,-262,60),
+  'Galen Stone Tower start':look(-38,33,17,26),'Founders and Green Hall':look(58,9,20,2),'Science Center path':look(168,-99,215,-89),
+  'Paramecium Pond':look(17,-146,23,-190),'Lake path by the boathouse':look(-388,77,-420,120)
+};
+// Animals drawn by day at the eight spots on the automatic graphics level, after a visitor has stood
+// three seconds. Before the campus-wide animals (11 December 2026) the totals were 37, 37, 37 and 30.
+const censusFloor={spring:100,summer:100,autumn:100,winter:70};
+// Of those, the ones within 20 m of the walker, where an animal is more than a speck. Before the
+// animals that keep near the visitor (11 December 2026) it was two or more at only 2 of the 8 spots.
+test('by day there are animals in view at most places in every season, some of them close',()=>{
+  const where=new T.Matrix4(),p=new T.Vector3();
+  for(const season of seasons){
+    const {scene,wild}=wildlife({sites:false,season});wild.setTime('day',{hour:12});
+    let total=0,lively=0,companionable=0,t=0;
+    for(const [name,s] of Object.entries(sampleSpots)){
+      const y=hAt(s.x,s.z)+1.6;
+      camera.position.set(s.x,y,s.z);camera.lookAt(s.x+Math.sin(s.yaw),y-.05,s.z+Math.cos(s.yaw));camera.updateMatrixWorld(true);
+      for(let i=0;i<180;i++){t+=1/60;wild.update(1/60,t,camera,{x:s.x,z:s.z},'auto');}
+      let seen=0,close=0;
+      for(const o of scene.children)if(o.isInstancedMesh&&o.visible)for(let i=0;i<o.count;i++){
+        seen++;o.getMatrixAt(i,where);p.setFromMatrixPosition(where);
+        if(Math.hypot(p.x-s.x,p.z-s.z)<20)close++;
+      }
+      total+=seen;if(seen>=3)lively++;if(close>=2)companionable++;
+    }
+    assert.ok(total>=censusFloor[season],`${season}: ${total} animals in view at the eight spots`);
+    assert.ok(lively>=6,`${season}: ${lively} of 8 spots show three or more`);
+    assert.ok(companionable>=6,`${season}: ${companionable} of 8 spots show two or more within 20 m`);
+  }
+});
+
+// Walk a route with the camera behind and above the walker, as the game has it.
+function walkRoute(wild,route,{speed=1.4,each=()=>{}}={}){
+  const view=new T.PerspectiveCamera(60,16/9,.18,3200),clock={t:0};
+  for(let leg=1;leg<route.length;leg++){
+    const [ax,az]=route[leg-1],[bx,bz]=route[leg],length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
+    for(let s=0;s<length;s+=speed/60){
+      const x=ax+ux*s,z=az+uz*s,y=hAt(x,z);
+      view.position.set(x-ux*4.5,y+2.4,z-uz*4.5);view.lookAt(x+ux*10,y+1,z+uz*10);view.updateMatrixWorld(true);
+      clock.t+=1/60;wild.update(1/60,clock.t,view,{x,z},'auto');
+      each({x,z},view,clock);
+    }
+  }
+}
+test('a few animals keep near the walker, coming on only from out of sight and never onto a path',()=>{
+  for(const season of ['summer','winter']){
+    const {wild}=wildlife({sites:false,season});wild.setTime('day',{hour:12});
+    const frustum=new T.Frustum(),ball=new T.Sphere(new T.Vector3(),.3),was=new Map(),placedAt=new Map();
+    let samples=0,close=0,frames=0;
+    walkRoute(wild,[[-60,-40],[9,-45],[58,9],[-38,33],[-121,44]],{each:(walker,view)=>{
+      frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse));
+      const inView=a=>!a.hidden&&frustum.intersectsSphere(ball.set(ball.center.set(a.x,a.y+.2,a.z),.3));
+      for(const g of wild.company){
+        if(g.placed&&!placedAt.get(g)){
+          // A new place: on open grass the walker can see, 6 to 19 m off, not on a path or under a roof.
+          const d=far(g,walker);
+          assert.ok(d>=5.9&&d<=19.1,`${g.kind} placed ${d.toFixed(1)} m off`);
+          assert.ok(!onPath(g.x,g.z)&&!inBuilding(g.x,g.z),`${g.kind} placed on a path or indoors`);
+        }
+        placedAt.set(g,g.placed);
+        for(const a of g.animals){
+          const now={x:a.x,z:a.z,shown:g.placed&&inView(a),hidden:a.hidden||!g.placed},then=was.get(a);
+          // Nothing appears in plain view: whatever comes into the picture walks, runs or flies into it.
+          if(then&&now.shown&&!then.shown)assert.ok(!then.hidden&&far(then,now)<2,`${a.kind} appeared in view (${season})`);
+          was.set(a,now);
+          if(g.placed&&!a.hidden&&a.state!=='climb'&&a.state!=='cling'&&a.state!=='descend')assert.equal(placed.habitat.underRoof(a.x,a.z)&&a.y<hAt(a.x,a.z)+30,false,`${a.kind} indoors (${a.state}, ${season})`);
+        }
+      }
+      if(++frames%30)return;
+      samples++;
+      for(const g of [...wild.groups,...wild.company])if(g.active&&(!g.company||g.placed))for(const a of g.animals)if(inView(a)&&far(a,walker)<20)close++;
+    }});
+    assert.ok(close/samples>=1.5,`${season}: ${(close/samples).toFixed(2)} animals within 20 m on average along the walk`);
+  }
+});
+
+test('with reduced motion the animals near the walker are simply there, out of view, and keep still',()=>{
+  const {wild}=wildlife({sites:false,reducedMotion:true});wild.setTime('day',{hour:12});
+  const spot=new Map();let placements=0;
+  walkRoute(wild,[[-60,-40],[9,-45],[58,9]],{each:()=>{
+    for(const g of wild.company)for(const a of g.animals){
+      if(!g.placed){spot.delete(a);continue;}
+      assert.ok(a.state!=='fly'&&a.state!=='arrive',`${a.kind} ${a.state}`);
+      // Placed again somewhere else is a new place; in one place it does not stir.
+      const was=spot.get(a),now={home:g.x+','+g.z,x:a.x,z:a.z};
+      if(was&&was.home===now.home)assert.deepEqual(was,now,`${a.kind} moved`);else{spot.set(a,now);placements++;}
+    }
+  }});
+  assert.ok(placements>=4,`${placements} placed`);
+});
+
+test('a squirrel left alone scampers up its trunk now and then, and a sparrow flits to another patch of grass',()=>{
+  const {wild}=wildlife({sites:false});wild.setTime('day');
+  const squirrel=wild.groups.find(g=>g.kind==='squirrel'&&!g.seasons).animals[0],states=new Set();
+  const clock={t:0};
+  for(let i=0;i<240&&!(states.has('cling')&&states.has('descend')&&squirrel.state==='idle');i++){stand(wild,{x:squirrel.ox+60,z:squirrel.oz},.25,clock);states.add(squirrel.state);}
+  assert.ok(states.has('climb')&&states.has('cling')&&squirrel.state==='idle',`up and down again (${[...states]})`);
+  const sparrow=wild.groups.find(g=>g.kind==='sparrow').animals[0],home={x:sparrow.hx,z:sparrow.hz};
+  let flew=false;
+  for(let i=0;i<240&&!flew;i++){stand(wild,{x:home.x+40,z:home.z},.25,clock);flew=sparrow.state==='fly';}
+  assert.ok(flew,'took a short flight');
+  stand(wild,{x:home.x+40,z:home.z},4,clock);
+  assert.ok(sparrow.state!=='fly'&&far(sparrow,home)<12&&placed.habitat.lawn(sparrow.x,sparrow.z,.5),'and came down on the lawn near home');
+});
+
+test('a warm edge on each animal is brighter at dusk, so dark ones stand off the grass',()=>{
+  const {scene,wild}=wildlife({sites:false});
+  const material=scene.children.find(o=>o.isInstancedMesh).material;
+  wild.setTime('day');const day=material.userData.rim.value.r;
+  wild.setTime('dusk');const dusk=material.userData.rim.value.r;
+  assert.ok(dusk>day&&dusk<.3,`${day} by day, ${dusk} at dusk`);
+});
+
+test('a chipmunk dashes for its hole and comes out again when the walker has gone',()=>{
+  const {wild}=wildlife({sites:false});wild.setTime('day');
+  const group=wild.groups.find(g=>g.kind==='chipmunk'),chipmunk=group.animals[0];
+  const [hx,hz]=group.hole,from=Math.atan2(chipmunk.x-hx,chipmunk.z-hz);
+  const walker={x:chipmunk.x+Math.sin(from)*4,z:chipmunk.z+Math.cos(from)*4},clock={t:0};
+  for(let i=0;i<12&&!chipmunk.hidden;i++){stand(wild,walker,.25,clock);assert.equal(inBuilding(chipmunk.x,chipmunk.z),false);}
+  assert.ok(chipmunk.hidden&&chipmunk.state==='hide','gone to ground');
+  stand(wild,{x:walker.x+120,z:walker.z},40,clock);
+  assert.ok(!chipmunk.hidden&&chipmunk.state==='idle','out again');
+});
+
+test('deer at the edge of the trees look up, then bound off into them with the white tail raised',()=>{
+  const {wild}=wildlife({sites:false,season:'autumn'});wild.setTime('dusk');
+  const group=wild.groups.find(g=>g.kind==='deer'),doe=group.animals[0],rule=wildlifeKinds.deer;
+  const out=Math.atan2(doe.x-group.cover[0],doe.z-group.cover[1]);
+  const walker={x:doe.x+Math.sin(out)*(rule.alarm-6),z:doe.z+Math.cos(out)*(rule.alarm-6)},clock=stand(wild,walker,1);
+  assert.ok(group.animals.every(a=>a.state==='alert'),'heads up at forty metres');
+  let flagged=false;
+  for(let i=0;i<60&&!doe.hidden;i++){
+    walker.x-=Math.sin(out)*.7;walker.z-=Math.cos(out)*.7;stand(wild,walker,.25,clock);
+    flagged||=doe.flap>1;
+    assert.ok(far(doe,walker)>8,'never close to the walker');assert.equal(inBuilding(doe.x,doe.z),false);
+  }
+  assert.ok(flagged,'the flag went up');
+  assert.ok(doe.hidden,'gone into the trees');
+  stand(wild,{x:walker.x+400,z:walker.z},200,clock);
+  assert.ok(group.animals.every(a=>!a.hidden&&far(a,{x:a.ox,z:a.oz})<1),'back at the edge later');
+});
+
+test('a beaver swims its beat, and slaps and dives when someone comes close',()=>{
+  const {wild}=wildlife({sites:false});wild.setTime('dusk');
+  const group=wild.groups.find(g=>g.kind==='beaver'),beaver=group.animals[0];
+  const shore=terrain.waterSample.shoreAt(beaver.x,beaver.z),clock=stand(wild,{x:beaver.x+80,z:beaver.z+80},20);
+  assert.ok(far(beaver,{x:beaver.ox,z:beaver.oz})>2&&beaver.wake>.2,'swimming with a wake');
+  assert.ok(terrain.waterAt(beaver.x,beaver.z),'on the water');
+  stand(wild,{x:beaver.x+6,z:beaver.z},1,clock);
+  assert.ok(beaver.hidden&&beaver.state==='under','dived');
+  assert.ok(shore.distance>=0);
+});
+
+test('now and then a skein of geese crosses the sky, high over every roof',()=>{
+  const {scene,wild,voices}=wildlife({sites:false});wild.setTime('day');
+  const skein=wild.groups.find(g=>g.kind==='skein'),walker={x:0,z:20},clock={t:0};
+  let seen=0,lowest=Infinity;
+  for(let i=0;i<300;i++){
+    stand(wild,walker,1,clock);
+    if(skein.animals.some(a=>!a.hidden)){
+      seen++;
+      for(const a of skein.animals)if(!a.hidden)lowest=Math.min(lowest,a.y-hAt(Math.max(-1000,Math.min(900,a.x)),Math.max(-500,Math.min(1190,a.z))));
+    }
+  }
+  assert.ok(seen>40&&seen<240,`overhead for ${seen} of 300 seconds`);
+  assert.ok(lowest>60,`at least 60 m up (${lowest.toFixed(0)} m)`);
+  assert.ok(voices.some(v=>v.kind==='goose'),'they call as they pass');
+  // They are drawn in the goose mesh and add no draw call of their own.
+  assert.ok(!scene.children.some(o=>o.name==='Canada geese in flight'));
+});
+
+test('birds put up by the walker never fly through a building, and nothing waits on a path',()=>{
+  const {wild}=wildlife({sites:false,season:'winter'});wild.setTime('day');
+  const clock={t:0},onPaving=new Map(),flew=new Set();
+  // Walk the length of the Academic Quad and on past Founders and Green Hall.
+  const route=[[-60,-40],[9,-45],[58,9],[-38,33],[-121,44]];
+  for(let leg=1;leg<route.length;leg++){
+    const [ax,az]=route[leg-1],[bx,bz]=route[leg],length=Math.hypot(bx-ax,bz-az);
+    for(let s=0;s<length;s+=1.4/4){
+      stand(wild,{x:ax+(bx-ax)*s/length,z:az+(bz-az)*s/length},.25,clock);
+      for(const g of [...wild.groups,...wild.company]){
+        if(!g.active||g.kind==='skein'||g.site||g.company&&!g.placed)continue;
+        for(const a of g.animals){
+          if(a.state==='fly')flew.add(a.kind);
+          if(a.hidden||a.state==='climb'||a.state==='cling'||a.state==='descend')continue;
+          assert.equal(placed.habitat.underRoof(a.x,a.z)&&a.y<hAt(a.x,a.z)+30,false,`${a.kind} inside a building`);
+          if(onPath(a.x,a.z))onPaving.set(a,(onPaving.get(a)??0)+.25);else onPaving.delete(a);
+          assert.ok((onPaving.get(a)??0)<20,`${a.kind} stood on the path for twenty seconds`);
+        }
+      }
+    }
+  }
+  assert.ok(flew.has('sparrow')||flew.has('junco'),`small birds were put up (${[...flew]})`);
+});
+
 test('the heron lifts off for another shore and croaks as it goes',()=>{
   const {wild,voices}=wildlife({sites:false});wild.setTime('day');
   const group=wild.groups.find(g=>g.kind==='heron'),heron=group.animals[0],home=group.perches[0];
@@ -326,7 +552,7 @@ test('swans paddle away over the water and never climb the bank',()=>{
 test('reduced motion keeps every animal in its place however close the walker comes',()=>{
   let reduced=true;
   const {wild}=wildlife({sites:false,reducedMotion:()=>reduced});wild.setTime('day');
-  for(const kind of ['goose','squirrel','robin','turkey','heron']){
+  for(const kind of ['goose','squirrel','robin','turkey','heron','sparrow','crow','jay']){
     const animal=wild.groups.find(g=>g.kind===kind).animals[0],home={x:animal.x,y:animal.y,z:animal.z};
     stand(wild,{x:animal.x+2,z:animal.z+1},3);
     assert.equal(animal.state,'idle',kind);
@@ -336,6 +562,18 @@ test('reduced motion keeps every animal in its place however close the walker co
   const rabbit=wild.groups.find(g=>g.kind==='cottontail').animals[0],form={x:rabbit.x,z:rabbit.z};
   stand(wild,{x:rabbit.x+2,z:rabbit.z},3);
   assert.deepEqual({x:rabbit.x,z:rabbit.z},form);
+  for(const kind of ['deer','beaver']){
+    const animal=wild.groups.find(g=>g.kind===kind).animals[0],home={x:animal.x,z:animal.z};
+    stand(wild,{x:animal.x+3,z:animal.z+2},3);
+    assert.ok(animal.state==='idle'&&!animal.hidden,kind);assert.deepEqual({x:animal.x,z:animal.z},home,`${kind} stayed put`);
+  }
+  // No skein crosses the sky.
+  stand(wild,{x:0,z:0},200);
+  assert.ok(wild.groups.find(g=>g.kind==='skein').animals.every(a=>a.hidden));
+  wild.setTime('day');
+  const chipmunk=wild.groups.find(g=>g.kind==='chipmunk').animals[0],burrow={x:chipmunk.x,z:chipmunk.z};
+  stand(wild,{x:chipmunk.x+2,z:chipmunk.z},3);
+  assert.ok(chipmunk.state==='idle'&&!chipmunk.hidden);assert.deepEqual({x:chipmunk.x,z:chipmunk.z},burrow);
   // Turning the setting on while animals are fleeing sends them home at once.
   reduced=false;wild.setTime('day');
   const flock=wild.groups.find(g=>g.kind==='goose'),goose=flock.animals[0],walker={x:goose.x+4,z:goose.z+4};
@@ -387,7 +625,7 @@ test('a graphics level decides how many animals are shown and moved',()=>{
 });
 
 test('each animal is a small model made in code, no taller than the animal',()=>{
-  const tallest={goose:.95,swan:1,mallard:.4,heron:1.4,squirrel:.4,robin:.25,hawk:.3,cottontail:.3,turkey:1};
+  const tallest={goose:.95,swan:1,mallard:.4,heron:1.4,squirrel:.4,robin:.25,hawk:.3,cottontail:.3,turkey:1,sparrow:.18,crow:.4,deer:1.9,beaver:.25};
   for(const kind of modeledKinds){
     const geometry=wildlifeGeometry(kind),triangles=geometry.attributes.position.count/3;
     assert.ok(triangles>=40&&triangles<=220,`${kind}: ${triangles} triangles`);
@@ -434,10 +672,12 @@ test('recorded sites are modelled on free ground and add two meshes',()=>{
   }
 });
 
-test('wildlife adds at most 20,000 triangles and 8 draw calls to the tower start view',()=>{
-  const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower'),[x,z]=tower.arrival;
+for(const [name,place] of [['the tower start view',()=>{const t=geo.landmarks.find(p=>p.id==='galen-stone-tower');return {at:t.arrival,target:[t.x,14,t.z]};}],
+  ['the Academic Quad',()=>({at:[9,-45],target:[-30,0,-40]})]])
+test(`wildlife adds at most 20,000 triangles and 8 draw calls to ${name}`,()=>{
+  const {at:[x,z],target}=place();
   const view=new T.PerspectiveCamera(60,16/9,.18,3200),frustum=new T.Frustum();
-  view.position.set(x,terrain.groundHeight(x,z)+2.3,z);view.lookAt(tower.x,view.position.y+14,tower.z);view.updateMatrixWorld(true);
+  view.position.set(x,terrain.groundHeight(x,z)+2.3,z);view.lookAt(target[0],view.position.y+target[1],target[2]);view.updateMatrixWorld(true);
   frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse));
   let worst={calls:0,triangles:0};
   for(const season of seasons){
