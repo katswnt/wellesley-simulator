@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createSoundEngine,readSoundSettings,gainFor,defaultVolume,shelters,soundscape} from '../dist/sound-engine.js';
+import {createSoundEngine,readSoundSettings,gainFor,defaultVolume,shelters,soundscape,mixChannels} from '../dist/sound-engine.js';
+const evenMix=Object.fromEntries(mixChannels.map(name=>[name,.5]));
 import {createCarillon} from '../dist/carillon.js';
 
 // A stand-in audio context that records what was built and where it was connected.
@@ -106,10 +107,10 @@ test('the volume, the mute and turning sound off are remembered between visits',
   assert.equal(again.input.gain.value,0,'a remembered mute silences the first sound of the next visit');
   again.setMuted(false);
   assert.ok(Math.abs(again.input.gain.set.at(-1)-gainFor(.8))<1e-9);
-  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:true,birdActivity:.30});
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:true,birdActivity:.30,mix:evenMix});
   again.setEnabled(false);
   assert.equal(again.running,false);
-  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:false,birdActivity:.30});
+  assert.deepEqual(readSoundSettings(store),{volume:.8,muted:false,on:false,birdActivity:.30,mix:evenMix});
   let made=0;
   const third=createSoundEngine({makeContext:()=>{made++;return fakeContext();},store,page:fakePage()});
   assert.equal(third.enabled,false,'sound turned off stays off on the next visit');
@@ -121,7 +122,7 @@ test('the volume, the mute and turning sound off are remembered between visits',
 });
 
 test('a damaged or missing setting falls back to the default: on, at the middle, unmuted',()=>{
-  const fresh={volume:.5,muted:false,on:true,birdActivity:.30};
+  const fresh={volume:.5,muted:false,on:true,birdActivity:.30,mix:evenMix};
   assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'loud','wellesley.muted':'yes','wellesley.sound':'maybe'})),fresh);
   assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'7'})),{...fresh,volume:1});
   assert.deepEqual(readSoundSettings(fakeStore({'wellesley.volume':'0'})),{...fresh,volume:0},'a slider left at nothing is a choice');
@@ -208,7 +209,7 @@ test('bird activity is remembered independently of volume and mute',()=>{
   assert.equal(engine.context,null,'the slider works before audio is unlocked');
   const again=make();assert.equal(again.birdActivity,0);
   again.setEnabled(true);
-  assert.equal(again.birdOutput.gain.value,0);assert.deepEqual(again.birdOutput.to,[again.outdoors]);
+  assert.equal(again.birdOutput.gain.value,0);assert.deepEqual(again.birdOutput.to,[again.channel('birds')]);assert.deepEqual(again.channel('birds').to,[again.outdoors]);
   again.setMuted(true);again.setBirdActivity(.5);
   assert.equal(again.birdOutput.gain.value,1,'admitted calls keep their own level');
   assert.equal(again.input.gain.set.at(-1),0,'the master still mutes the bus');
@@ -248,4 +249,24 @@ test('a browser that holds the early audio suspended is simply resumed by the ge
   off.prepare();assert.equal(made,0,'a visitor who turned sound off gets no audio device opened');
   const refused=createSoundEngine({makeContext:()=>{throw new Error('no audio here');},store:fakeStore(),page:fakePage()});
   refused.prepare();assert.equal(refused.context,null,'and where there is no audio nothing breaks');
+});
+
+test('each slider in the Sound window turns its own kind of sound up or down, and is remembered',()=>{
+  const store=fakeStore({}),context=fakeContext();
+  const engine=createSoundEngine({makeContext:()=>context,store,page:fakePage()});
+  engine.wake();
+  const birds=engine.channel('birds'),deep=engine.channel('water',{near:true}),water=engine.channel('water');
+  assert.deepEqual(birds.to,[engine.outdoors],'a sound of the open air is still muffled by a wall or the lake');
+  assert.deepEqual(deep.to,[engine.input],'the water round a diver is not');
+  assert.equal(birds.gain.value,1,'at the middle a sound is as it was balanced');
+  assert.equal(engine.channel('nonsense'),null);
+  engine.setMix('water',.25);
+  assert.ok(Math.abs(water.gain.set.at(-1)-gainFor(.25))<1e-9);
+  assert.ok(Math.abs(deep.gain.set.at(-1)-gainFor(.25))<1e-9,'near and far water move together');
+  assert.equal(birds.gain.set.length,0,'and nothing else moves');
+  engine.setMix('roads',0);engine.setMix('carillon',3);engine.setMix('flutes',1);
+  assert.deepEqual(readSoundSettings(store).mix,{...evenMix,water:.25,roads:0,carillon:1});
+  assert.deepEqual(createSoundEngine({makeContext:fakeContext,store,page:fakePage()}).mix,{...evenMix,water:.25,roads:0,carillon:1});
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.mix':'{broken'})).mix,evenMix,'a damaged setting falls back to the middle');
+  assert.deepEqual(readSoundSettings(fakeStore({'wellesley.mix':'{"birds":"loud","water":0}'})).mix,{...evenMix,water:0});
 });

@@ -105,10 +105,16 @@ test('the outfitting desk redraws and stores each choice on canvas without WebGL
   assert.equal(pick('hairStyle','bun').attrs['aria-pressed'],'true');
   assert.equal(pick('coat','#7a2e2a').attrs['aria-pressed'],'true');
   assert.equal(pick('pack',false).attrs['aria-pressed'],'true');
-  elements.filter(n=>n.textContent==='Start over').at(-1).onclick();
+  const previous=saved(),reset=elements.filter(n=>n.textContent==='Start over').at(-1);
+  reset.onclick();
   assert.deepEqual(saved(),defaultOutfit);
   assert.equal(values.has('wellesley.society'),false);
   assert.deepEqual(nextAppearance,defaultOutfit);
+  assert.equal(reset.textContent,'Undo reset');
+  reset.onclick();
+  assert.deepEqual(saved(),previous);
+  assert.deepEqual(nextAppearance,previous);
+  assert.equal(values.get('wellesley.society'),'tze');
   next.dialog.dispatchEvent(new Event('cancel',{cancelable:true}));
   next.close();assert.equal(closed,1);assert.equal(document.body.children.length,0);
 });

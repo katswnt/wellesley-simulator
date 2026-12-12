@@ -1,7 +1,8 @@
 import {campusWays} from './campus-ways.js';
-import {createRouteNetwork,findRoute,routeInstructions,walkingMinutes} from './wayfinding.js';
+import {createRouteNetwork,findRoute,routeInstructions} from './wayfinding.js';
 import {campusDestinations,destinationAt,searchDestinations} from './destinations.js';
-import {createWalkingTrail} from './walking-trail.js';
+import {arrivalRadius,createWalkingTrail} from './walking-trail.js';
+import {bikeTop,defaultPace,footSpeed,paceIndex} from './pace.js';
 import {edgeDistance} from './walk-geometry.js';
 
 // Directions to a chosen place. The way is found along the campus's walks, drawn on the maps and
@@ -12,12 +13,12 @@ const stray=2.5,between=1.5;
 export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},afterClose=()=>{}}){
   const network=createRouteNetwork(campusWays(geo));
   // Whitin House stands only in the 2023 view, so directions never lead to it.
-  const places=campusDestinations(geo).filter(d=>d.id!=='whitin-house');
+  const places=campusDestinations(geo,{activities:true}).filter(d=>d.id!=='whitin-house');
   // The world's own test of where the explorer can stand; the walking map has a simpler one.
-  const walkable=world.canTraverse&&world.landHeight
-    ?(x,z)=>{const y=world.landHeight(x,z);return world.canTraverse(x,z,y)&&!world.waterSample?.(x,z,y);}
+  const height=world.routeHeight??world.landHeight??null;
+  const walkable=world.canTraverse&&height
+    ?(x,z)=>{const y=height(x,z);return world.canTraverse(x,z,y)&&!world.waterSample?.(x,z,y);}
     :world.canWalk??null;
-  const height=world.landHeight??null;
   const placeNear=(x,z)=>{
     let best=null,reach=18;
     for(const d of places){
@@ -30,28 +31,52 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
   let current=null;
 
   function plan(place,from,bike){
-    const route=findRoute(network,from,place.target,{walkable,bike});
+    const arrival='You’ve reached '+place.name+'.';
+    // The start and goal can coincide, including when recalculating a walk.
+    if(Math.hypot(from[0]-place.target[0],from[1]-place.target[1])<arrivalRadius){
+      return {arrived:true,title:place.name,text:arrival,remaining:0,arrow:0};
+    }
+    const options={walkable,height,bike};
+    let route=findRoute(network,from,place.target,options),dismount=false;
+    if(!route&&bike){
+      route=findRoute(network,from,place.target,{...options,bike:false});
+      dismount=true;
+    }
     if(!route)return null;
-    return createWalkingTrail(route.points,routeInstructions(route,{name:place.name,height,placeNear}),
-      {title:place.name,arrival:'You’ve reached '+place.name+'.',ending:'End directions to '+place.name,minutes:walkingMinutes});
+    const trail=createWalkingTrail(route.points,routeInstructions(route,{name:place.name,height,placeNear}),
+      {title:place.name,arrival,ending:'End directions to '+place.name});
+    return {...trail,bike:Boolean(bike),dismount,steep:route.steep};
   }
   // A trail that finds the way again after the visitor has been off it for a few seconds.
   function guide(place,first){
     let inner=first,offSince=null,lastTry=0;
     return {
-      place,title:inner.title,ending:inner.ending,minutes:inner.minutes,
+      place,title:inner.title,ending:inner.ending,
       get points(){return inner.points;},get total(){return inner.total;},
       next(state){
+        const now=performance.now()/1000,bike=Boolean(state.riding);
         let step=inner.next(state);
-        const now=performance.now()/1000;
-        if(!step.off){offSince=null;return step;}
-        offSince??=now;
-        if(now-offSince<stray||now-lastTry<between)return step;
-        lastTry=now;
-        const fresh=plan(place,[state.x,state.z],state.riding);
-        if(!fresh)return step;
-        inner=fresh;offSince=null;
-        return {...inner.next(state),rerouted:true};
+        if(step.arrived)return step;
+        if(step.off)offSince??=now;else offSince=null;
+        if(bike!==inner.bike||step.off&&now-offSince>=stray&&now-lastTry>=between){
+          lastTry=now;
+          const fresh=plan(place,[state.x,state.z],bike);
+          if(fresh?.arrived)return fresh;
+          if(fresh){
+            inner=fresh;offSince=null;
+            step={...inner.next(state),rerouted:true};
+          }else if(bike!==inner.bike){
+            // If a rider is already on a flight, keep the known walk until
+            // they dismount rather than recalculating on every animation frame.
+            inner={...inner,bike,dismount:bike};
+          }
+        }
+        if(inner.dismount)return {...step,text:'Dismount to follow this walking route.',distance:0};
+        const index=paceIndex(state.pace),pace=index<0?defaultPace:index;
+        const speed=state.travelSpeed??(bike?bikeTop:footSpeed)(pace,state.holdingRun);
+        step.seconds=step.remaining/speed;
+        if(inner.steep&&!step.off)step.text='Steep approach. '+step.text;
+        return step;
       }
     };
   }
@@ -61,6 +86,11 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
     if(!place||!state)return false;
     const first=plan(place,[state.x,state.z],state.riding);
     if(!first)return false;
+    if(first.arrived){
+      minimap.showArrival(first);
+      onChange(null);
+      return true;
+    }
     // The minimap ends any walk already shown before it takes this one, so this one is noted after.
     const next=guide(place,first);
     minimap.startWalk(next);
@@ -71,6 +101,8 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
   function startById(id){return start(places.find(d=>d.id===id));}
   // A pin on the campus map: the building under it, or the spot itself.
   function startAt(pin){
+    // Several landmarks share a building outline. A named pin already tells us which one.
+    if(pin.id)return startById(pin.id);
     const place=destinationAt(places,pin.x,pin.z,12);
     if(place)return start(place);
     const spot=world.findSpawn?.(pin.x,pin.z);
@@ -110,7 +142,10 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
   search.addEventListener('input',render);
   search.addEventListener('keydown',e=>{
     if(e.key==='ArrowDown'&&list.firstElementChild){e.preventDefault();list.querySelector('button').focus();}
-    else if(e.key==='Enter'&&!e.isComposing&&shown.length){e.preventDefault();choose(shown[0]);}
+    else if(e.key==='Enter'&&!e.isComposing){
+      e.preventDefault();
+      if(search.value.trim()&&shown.length)choose(shown[0]);
+    }
   });
   list.addEventListener('keydown',e=>{
     if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;

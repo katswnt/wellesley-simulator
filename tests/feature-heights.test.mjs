@@ -42,7 +42,10 @@ test('the audit sees every kind of height it claims to walk',()=>{
   for(const [name,x,z] of [['Beebe',-211.5,-212],['Shafer',-148.5,-214.5],['Houghton west',58,186.5],['Houghton east',99,201],['Houghton north',85.5,168.5],
     ['Founders Terrace',-1.5,94],['Jewett stair',-97,-21],['Tower Court lake stair',-263,141.5],['Zeta Alpha portico',-59.6,280]])
     assert.ok(footing.some(r=>Math.hypot(r.x-x,r.z-z)<6),name+' is not found as footing');
-  const harris=footing.find(r=>Math.hypot(r.x-41.5,r.z-44.9)<1);
+  // With both upper flights, the same cut now runs from the garden to
+  // the lower apron. Pin its surveyed low point as well as its new centre.
+  const harris=footing.find(r=>Math.hypot(r.x-43.1,r.z-41.3)<1);
+  assert.deepEqual(harris?.lowAt,[42,43]);
   assert.ok(harris?.low<-.25&&harris.open>=-.25&&!harris.allowed,
     'Harris’s measured footing difference is confined to the rendered stair cut');
   // A short flight is found by walking its rim, not by where the 1 m lattice happens to fall:

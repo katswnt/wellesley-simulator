@@ -1,6 +1,7 @@
 // The playing console of the carillon: the batons of the tower's clavier drawn as two rows,
 // naturals below and sharps above, rung with a mouse, a finger or the computer keys printed on
 // each baton. It also chooses and plays a tune. Loaded the first time it is opened.
+import {defaultVolume,defaultMix} from './sound-engine.js';
 import {bells,keyMap,keyLabel,bellForKey,tunes,QUIET_FROM,QUIET_UNTIL,BELL_COUNT} from './carillon.js';
 
 const clock=hour=>new Intl.DateTimeFormat(undefined,{hour:'numeric'}).format(new Date(2000,0,1,hour));
@@ -25,7 +26,10 @@ export function createCarillonConsole({carillon,sound,onSound,onClose,onRing,onT
   }).join('');
   dialog.innerHTML='<button type="button" class="round carillon-close" aria-label="Close the carillon console"><span aria-hidden="true">×</span></button>'
     +'<h2 id="carillonHeading">The carillon</h2>'
-    +'<p id="carillonHow">Galen Stone Tower’s '+BELL_COUNT+' bells, the heaviest on the left. Press a baton, or the key printed on it: the bottom two rows of letters ring the lower bells, the top two the upper bells.</p>'
+    // A phone has no letter keys to press, so it is told to tap; the row of batons scrolls there.
+    +'<p id="carillonHow">Galen Stone Tower’s '+BELL_COUNT+' bells, the heaviest on the left. '+(globalThis.matchMedia?.('(hover:none) and (pointer:coarse)').matches
+      ?'Tap a baton to ring its bell, and slide the row sideways to reach the upper bells.'
+      :'Press a baton, or the key printed on it: the bottom two rows of letters ring the lower bells, the top two the upper bells.')+'</p>'
     +'<p class="carillon-heard" hidden>Other visitors on campus hear you play.</p>'
     +'<p class="carillon-sound" role="status" hidden><span></span> <button type="button" class="small-button"></button></p>'
     +'<div class="clavier-scroll"><div class="clavier" role="group" aria-label="Batons, from the bourdon on the left to the smallest bell on the right" style="grid-template-columns:repeat('+2*(natural+1)+',minmax(14px,1fr))">'+batons+'</div></div>'
@@ -55,7 +59,9 @@ export function createCarillonConsole({carillon,sound,onSound,onClose,onRing,onT
   // Said plainly when nothing can be heard, with the one button that fixes it.
   function showSound() {
     const [text,label,fix]=!sound.enabled?['Campus sounds are off.','Turn sounds on',()=>sound.setEnabled(true)]
-      :sound.muted?['All sound is muted.','Unmute',()=>sound.setMuted(false)]:[];
+      :sound.muted?['All sound is muted.','Unmute',()=>sound.setMuted(false)]
+      :sound.volume===0?['Master volume is zero.','Restore volume',()=>sound.setVolume(defaultVolume)]
+      :sound.mix?.carillon===0?['Carillon volume is zero.','Restore carillon',()=>sound.setMix('carillon',defaultMix)]:[];
     status.hidden=!text;
     if(!text)return;
     status.firstElementChild.textContent=text;

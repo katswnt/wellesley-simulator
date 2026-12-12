@@ -32,37 +32,72 @@ void main(){
   gl_FragColor=vec4(tint,a);
 }`;
 
+// Smooth value noise in map metres. A small lattice hash avoids a sampled
+// texture, a fixed stripe direction and repetition at every path segment.
+const snowTexture=`
+float weatherHash(vec2 p){
+  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
+float weatherNoise(vec2 p){
+  vec2 base=floor(p),w=fract(p);
+  w=w*w*(3.-2.*w);
+  return mix(mix(weatherHash(base),weatherHash(base+vec2(1.,0.)),w.x),
+             mix(weatherHash(base+vec2(0.,1.)),weatherHash(base+vec2(1.,1.)),w.x),w.y);
+}
+`;
+
 // Adds the cover to one material's shader, after anything the material already does to it.
 function coverMaterial(material,uniforms) {
   if(material.userData.weatherCover||!material.isMeshLambertMaterial||material.transparent)return;
   material.userData.weatherCover=true;
   const surface=material.userData.weatherSurface;
-  const before=material.onBeforeCompile,key=material.customProgramCacheKey;
+  // three.js names a program by the source of onBeforeCompile unless told otherwise. Replacing
+  // that function would give every covered material one name, and so one shader: the terrain's
+  // stair cuts went missing in snow, and the walker sank into the lawn under Jewett.
+  const before=material.onBeforeCompile,key=material.customProgramCacheKey===T.Material.prototype.customProgramCacheKey?
+    ()=>before.toString():material.customProgramCacheKey;
   material.onBeforeCompile=function(shader,renderer) {
     before?.call(this,shader,renderer);
     if(!shader.fragmentShader.includes('#include <normal_fragment_maps>'))return;
     shader.uniforms.weatherSnow=uniforms.snow;shader.uniforms.weatherWet=uniforms.wet;
-    let snowCover='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),weatherSnow*weatherUp*.92);';
-    if(surface==='pavement'){
-      // World metres keep residual snow and patches of refrozen meltwater
-      // continuous across path joints, stair treads and culling tiles.
-      shader.vertexShader='varying vec3 vWeatherSite;\n'+shader.vertexShader.replace('#include <project_vertex>',
-        '#include <project_vertex>\n vWeatherSite=(modelMatrix*vec4(transformed,1.)).xyz;');
-      shader.fragmentShader='varying vec3 vWeatherSite; uniform float weatherIce;\n'+shader.fragmentShader;
-      shader.uniforms.weatherIce=uniforms.ice;
-      snowCover=`
+    const exposed='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.95,.98),weatherSnow*weatherUp*.92);';
+    // Thin melt streaks in the travelled part, thicker remnants on the actual
+    // kerb faces. World metres keep a patch continuous across adjoining facets.
+    const verge=surface==='by-face'?'step(2.5,vWeatherSurface)':'0.';
+    const ploughed=`
         if(weatherUp>0.&&(weatherSnow>0.001||weatherIce>0.001)){
           vec2 p=vWeatherSite.xz;
-          float drift=.48*sin(dot(p,vec2(.58,.25))+1.7*sin(p.y*.34))+
-                      .32*sin(dot(p,vec2(-1.1,.78)))+.20*sin(dot(p,vec2(2.6,1.8)));
-          float residue=smoothstep(.69,.85,drift)*weatherSnow;
-          float glaze=smoothstep(.13,.49,drift)*(1.-residue)*weatherIce;
+          float thaw=weatherNoise(.33*p);
+          float grit=weatherNoise(mat2(1.37,.59,-.59,1.37)*p+thaw);
+          float drift=.62*thaw+.38*grit;
+          float bank=${verge};
+          float residue=mix(.031*smoothstep(.48,.96,drift),
+                            .20+.49*smoothstep(.24,.86,drift),bank)*weatherSnow;
+          float glaze=smoothstep(.25,.79,drift)*(1.-residue)*weatherIce;
           float grazing=1.-clamp(normalize(cameraPosition-vWeatherSite).y,0.,1.);
           float pavingLight=dot(diffuseColor.rgb,vec3(.21,.72,.07));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(pavingLight)*vec3(.36,.40,.44),weatherUp*weatherSnow);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.34,.38),weatherUp*glaze*(.19+.47*grazing*grazing));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.28,.34,.38),weatherUp*glaze*(.068+.17*grazing*grazing));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.93,.95),weatherUp*residue*.89);
         }`;
+    let snowCover=exposed,shelter='';
+    if(surface==='pavement'||surface==='by-face'){
+      shader.vertexShader='varying vec3 vWeatherSite;\n'+shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n vWeatherSite=(modelMatrix*vec4(transformed,1.)).xyz;');
+      shader.fragmentShader='varying vec3 vWeatherSite; uniform float weatherIce;\n'+snowTexture+shader.fragmentShader;
+      shader.uniforms.weatherIce=uniforms.ice;
+      snowCover=ploughed;
+    }
+    if(surface==='by-face'){
+      // A batch marks some of its faces as paving or as sheltered (landscape-kit.js); the
+      // mark is the same at all three corners, so it reaches each fragment unblended.
+      shader.vertexShader='attribute float weatherSurface;varying float vWeatherSurface;\n'+shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\n vWeatherSurface=weatherSurface;');
+      shader.fragmentShader='varying float vWeatherSurface;\n'+shader.fragmentShader;
+      shelter='weatherUp*=step(.5,abs(vWeatherSurface-2.));';
+      snowCover=`if(vWeatherSurface>.5){${ploughed}}else{${exposed}}`;
     }else if(surface==='canopy'){
       // The upper sprays carry a dusting; the needles and bare forks still read.
       snowCover='diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.93,.95),weatherSnow*weatherUp*weatherUp*.52);';
@@ -70,6 +105,7 @@ function coverMaterial(material,uniforms) {
     shader.fragmentShader='uniform float weatherSnow,weatherWet;\n'+shader.fragmentShader
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
   float weatherUp=smoothstep(.3,.8,inverseTransformDirection(normal,viewMatrix).y);
+  ${shelter}
   diffuseColor.rgb*=1.-.3*weatherWet*weatherUp;
   ${snowCover}`);
   };

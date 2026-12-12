@@ -317,7 +317,17 @@ function at(x,z) {
   return null;
 }
 export const campusStairPaving=(x,z)=>mungerCourtPaving(x,z)||at(x,z)!==null;
+// Farther down the Jewett cut the high bank is also a wall when approached
+// from above. Sample the bank just outside the cut on both approaches.
+export function jewettSideBarrier(ground,x,z,feet=-Infinity){
+  if(x< -135||x> -79||z< -39||z> -10)return false;
+  const p=jewettStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
+  if(s<12||s>p.rows.at(-1)[0]-.25||Math.abs(Math.abs(v)-p.width/2)>.24)return false;
+  const edge=Math.sign(v)*p.width/2,bank=ground(...point(p,s,edge*1.05));
+  return feet<bank+.45&&bank-campusStairHeight(ground,...point(p,s,edge*.99))>.48;
+}
 export function stairBarrier(ground,x,z,feet=-Infinity) {
+  if(jewettSideBarrier(ground,x,z,feet))return true;
   if(feet<stairGuardTop(ground,x,z)||towerLakeLandingBarrier(x,z,feet))return true;
   for(const p of campusStairs){
     if(p===towerLakeLanding&&x>-270.4&&x<-267.6&&z>142.45)continue;
@@ -374,12 +384,18 @@ const cutBounds=cutRoutes.map(p=>{
     Math.max(...pts.map(v=>v[0])),Math.max(...pts.map(v=>v[1]))];
 });
 export const terrainNeedsStairCut=(x0,z0,x1,z1)=>cutBounds.some(([l,n,r,s])=>l<=x1&&r>=x0&&n<=z1&&s>=z0);
+const cutHalfWidth=p=>p===foundersTerraceStair?p.width/2-.10:p.width/2;
 export const stairTerrainCut=cutRoutes.map(p=>{
   const f=n=>n.toFixed(7);
   return `{vec2 d=p-vec2(${f(p.x)},${f(p.z)});vec2 a=vec2(${f(p.dx)},${f(p.dz)});
     float s=dot(d,a);if(s>=${f(p.rows[0][0])}&&s<=${f(p.rows.at(-1)[0])}
-    &&abs(dot(d,vec2(-a.y,a.x)))<=${f(p===foundersTerraceStair?p.width/2-.10:p.width/2)})discard;}`;
+    &&abs(dot(d,vec2(-a.y,a.x)))<=${f(cutHalfWidth(p))})discard;}`;
 }).join('\n');
+// The same openings, for checks made without a GPU.
+export const inStairTerrainCut=(x,z)=>cutRoutes.some(p=>{
+  const a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz;
+  return s>=p.rows[0][0]&&s<=p.rows.at(-1)[0]&&Math.abs(-a*p.dz+b*p.dx)<=cutHalfWidth(p);
+});
 
 export function addCampusStairs(batch,ground) {
   addGreenQuadEntry(batch,ground);

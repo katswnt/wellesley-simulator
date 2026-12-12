@@ -22,7 +22,7 @@ test('no voice clips, is silent or holds a sample that is not a number',()=>{
 });
 
 test('a voice rendered twice from one seed is identical, and differs from another seed',()=>{
-  for(const kind of ['robin','goose','rain','drop']){
+  for(const kind of ['robin','goose','rain','water']){
     assert.deepEqual(first(kind,5),first(kind,5),kind);
     const other=first(kind,6),same=first(kind,5);
     assert.ok(other.length!==same.length||other.some((v,i)=>v!==same[i]),kind+' varies from call to call');

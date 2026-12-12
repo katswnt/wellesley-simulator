@@ -85,10 +85,11 @@ export function newSubmissionId(){
 
 // The record sent to the server: what the person wrote, where the explorer was, and the optional picture.
 // Nothing here identifies the person or the device.
-export function buildReport({submissionId,description,mode,position,screenshot}){
-  const spot=cleanPosition(position);
-  if(!spot)return null;
+export function buildReport({submissionId,description,mode,position,screenshot,omitPosition=false}){
+  const spot=omitPosition?null:cleanPosition(position);
+  if(!spot&&!omitPosition)return null;
   const report={version:1,submissionId,description:description.replace(/\r\n?/g,'\n').trim(),mode,position:spot};
+  if(omitPosition)report.omitPosition=true;
   if(screenshot)report.screenshot={type:'image/jpeg',data:screenshot.data};
   return report;
 }

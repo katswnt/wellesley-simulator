@@ -1,7 +1,7 @@
 import {sampleGrid} from './swimming.js';
 import {hoopCourse,createHoopRun,createHoopActivity} from './hoop-activity.js';
 
-export function createHoopRolling({container,geo,game,world}) {
+export function createHoopRolling({container,promptHost,geo,game,world,onStart}) {
   const course=hoopCourse(geo);
   if(!course)return null;
   const run=createHoopRun(course);
@@ -46,7 +46,7 @@ export function createHoopRolling({container,geo,game,world}) {
     const state=game.state;
     return {...state,y:sampleGrid(geo.dem,state.x,state.z)+state.y};
   }
-  return createHoopActivity({container,course,run,game,readState,visuals:{
+  return createHoopActivity({container,promptHost,course,run,game,onStart,readState,visuals:{
     draw(){
       if(run.phase!==previousPhase){world.setHoopOverlay(paint);previousPhase=run.phase;}
     },

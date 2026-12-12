@@ -34,23 +34,23 @@ const hourOfPhase={day:15.5,dusk:18.75,night:22};
 export const birdCalls=['robin','chickadee','cardinal','dove','goose','hawk','owl'];
 export const callers=[...birdCalls,'bullfrog'];
 export const beds=['rain','water','traffic','peepers','crickets','deep'];
-// How much of the year's foliage is out to catch the rain: spring, summer, autumn, winter.
-const foliage=[.75,1,1,0];
 // Calls a minute on a fine day, by season: spring, summer, autumn, winter.
 const calls={
   robin:[6,4,.8,.2],chickadee:[3,1.5,1.2,1.8],cardinal:[3.5,2,.6,1],dove:[2,2,.6,.2],
   hawk:[.12,.12,.12,.1],owl:[.5,.3,.6,.8]
 };
+// How many laps a minute strike the bank where the walker stands at the water's edge, on a calm day.
+export const lapsPerMinute=24;
 const near=(metres,reach)=>1/(1+(Math.max(0,metres)/reach)**2);
 
-// place is {shore, water, lake, road, woods, loud} from sound-places.js; phase is the campus
+// place is {shore, water, lake, road, woods, loud, over} from sound-places.js; phase is the campus
 // light ('day', 'dusk' or 'night'); hour is the clock in Wellesley, when it is known;
 // weather is 'rain', 'snow' or nothing; rainfall is rainStrength of that weather; season is one
 // of `seasons`. indoors is inside a building, afloat is wading or swimming, and underwater is
 // with the head below the surface.
 // Fills and returns `out`: `beds`, each bed's strength from 0 to 1; `calls`, each caller's calls
-// a minute; `rain`, how much of the rain is heard, `rainfall`, how hard it falls, and `drops`,
-// the part of it that lands on `water` and on `leaves`, the rest landing on the ground.
+// a minute; `laps`, single laps of the lake a minute; `rain`, how much of the rain is heard, and
+// `rainfall`, how hard it falls.
 export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStrength({kind:weather}),season='summer',early=true,indoors=false,afloat=false,underwater=false},out={beds:{},calls:{}}){
   const clock=Number.isFinite(hour)?hour:hourOfPhase[phase]??hourOfPhase.day,index=Math.max(0,seasons.indexOf(season));
   const night=phase==='night',dusk=phase==='dusk',morning=clock<12,evening=dusk&&!morning;
@@ -59,20 +59,20 @@ export function soundPlan({place,phase='day',hour,weather=null,rainfall=rainStre
   const outside=indoors?0:1;
   const b=out.beds,c=out.calls;
   // How much of the rain is heard: all of it in the open, and half through a roof, which also
-  // takes the brightness out of every drop, so that less would not be heard at all. The bed is
-  // only the far wash under the drops, and it grows faster than the rain does: in a light rain
-  // it is all but absent, so that single drops are heard.
+  // takes the brightness out of it, so that less would not be heard at all. The rain is the
+  // recorded rain alone, its bed growing with how hard it falls (owner, 11 December 2026).
   out.rainfall=rain?clamp(rainfall,0,1):0;
   out.rain=out.rainfall>0?(indoors?.5:1):0;
-  b.rain=out.rain*out.rainfall**1.5;
-  // Where the rain lands: on water for someone in the lake or at its edge, on leaves under trees
-  // in leaf, and otherwise on the ground. Through a roof it is all one patter.
-  const drops=out.drops??={};
-  drops.water=outside*(afloat?.85:clamp((16-place.shore)/14,0,.7));
-  drops.leaves=outside*(1-drops.water)*.7*place.woods*foliage[index];
-  // Under the surface the lapping gives way to the water's own low rumble.
-  b.water=underwater?0:outside*(afloat?1:clamp((10-place.shore)/7,0,1));
+  b.rain=out.rain*out.rainfall**.8;
+  // Under the surface the lapping gives way to the water's own low rumble. On a dock, a bridge or
+  // in the water itself the lake is all round; from the bank it fades over the first 30 metres,
+  // half as strong ten metres back and an eighth twenty metres back. It once stopped dead at ten
+  // and was silent on the end of a dock (owner, 11 December 2026).
+  const onWater=afloat||place.over>0;
+  b.water=underwater?0:outside*(onWater?1:clamp(1-(Math.max(0,place.shore)-1)/29,0,1)**2);
   b.deep=underwater?1:0;
+  // Single laps over the wash, a minute: most often right at the edge, fewer as the bank recedes.
+  out.laps=b.water>0?lapsPerMinute*Math.sqrt(b.water):0;
   const measured=place.loud===null||place.loud===undefined?0:place.loud;
   b.traffic=(indoors?.25:1)*clamp(.75*near(place.road,110)+.45*measured*measured,0,1)*(night?.45:dusk?.9:1)*(snow?.6:1);
   // Peepers sing from the first warm evenings of spring, loudest in the rain.

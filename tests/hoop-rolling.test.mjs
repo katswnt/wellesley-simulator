@@ -9,7 +9,7 @@ import {rules,terrain} from './support/campus-walker.mjs';
 const course=hoopCourse(geo);
 const lake=geo.water.find(body=>body.name==='Lake Waban').poly;
 const wet=(x,z)=>geo.water.some(body=>contains(body.poly,x,z));
-const frame=1/60,walkPace=3.8,runPace=7.2,turnLimit=1.65;
+const frame=1/60,walkPace=3.8,runPace=10,turnLimit=1.65;
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 
 // A walker on the real ground who aims a few metres down the lane and turns no

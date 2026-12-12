@@ -3,10 +3,13 @@
 // On a desktop, a touch phone, and the same phone with WebGL refused, it opens the first
 // screen, then enters the campus through the public ?visit= link and takes a few steps.
 // A script error, console error, failed request or request to another origin fails it.
+// Then tools/phone-layout.mjs walks a touch phone through every screen and window at six phone
+// sizes; PHONE_SHOTS=<folder>/ keeps a screenshot of each.
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {extname,resolve,sep} from 'node:path';
+import {checkPhoneLayout} from './phone-layout.mjs';
 
 const root=resolve(import.meta.dirname,'..'),site=resolve(root,'build');
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.xml':'application/xml','.txt':'text/plain; charset=utf-8',
@@ -86,6 +89,7 @@ async function boot(browser,base,{name,webgl=true,...device}){
       await page.route(scripts,route=>route.abort('failed'));
       try{
         await openSettings();
+        await page.locator('#outfitPreview canvas').waitFor({state:'visible',timeout:15000});
         const hair=page.getByLabel(/^Hair style/);
         await hair.selectOption('bun',{timeout:5000});
         const hairSummary=page.locator('#preferences summary').filter({hasText:/^Hair colour$/});
@@ -122,7 +126,9 @@ async function boot(browser,base,{name,webgl=true,...device}){
       const graphics=page.getByLabel(/^Graphics/);
       await openSettings();
       if(await graphics.inputValue({timeout:5000})!=='auto')throw new Error('Graphics did not default to Automatic.');
-      await graphics.selectOption('high',{timeout:5000});
+      // Graphics is the last row of the explorer window, below the fold on a laptop screen.
+      await graphics.scrollIntoViewIfNeeded({timeout:15000});
+      await graphics.selectOption('high',{timeout:15000});
       await page.reload();
       await page.waitForFunction(()=>document.body.dataset.screen==='play');
       await openSettings();
@@ -144,9 +150,12 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||u
 const problems=[];
 try{
   for(const run of runs)problems.push(...await boot(browser,base,run));
+  const layout=await checkPhoneLayout(browser,base,{shots:process.env.PHONE_SHOTS||null});
+  console.log('phone layout: '+(layout.length?'FAILED':'no overlaps, sideways scrolling, small targets or hidden controls'));
+  problems.push(...layout);
 }finally{await browser.close();server?.close();}
 if(problems.length){
   console.error('Boot check failed at '+base+'\n'+[...new Set(problems)].map(p=>'  '+p).join('\n'));
   process.exit(1);
 }
-console.log('Boot check passed at '+base+': '+runs.length+' devices, no script errors, console errors or failed requests.');
+console.log('Boot check passed at '+base+': '+runs.length+' devices, no script errors, console errors or failed requests, and a clean phone layout.');

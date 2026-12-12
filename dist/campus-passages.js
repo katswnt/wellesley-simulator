@@ -52,6 +52,26 @@ export const wangDeck=wangRamp.map((p,i)=>{
   return [-1,1].map(side=>[p[0]-side*dz/len*wangRampHalfWidth,p[1],p[2]+side*dx/len*wangRampHalfWidth]);
 });
 
+// Match the glass sides and the thicker northern parapet of the upper ramp.
+// The slab hangs 23 cm below deck level. A walker can pass under with clear headroom.
+export function wangApproachGuardTop(x,z,feet){
+  if(x< -251||x> -212||z< -148||z> -123)return -Infinity;
+  let top=-Infinity;
+  for(let i=1;i<wangDeck.length;i++)for(let side=0;side<2;side++){
+    const a=wangDeck[i-1][side],b=wangDeck[i][side],dx=b[0]-a[0],dz=b[2]-a[2];
+    const t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[2])*dz)/(dx*dx+dz*dz)));
+    const y=a[1]+t*(b[1]-a[1]),parapet=side===1&&i>=3;
+    if(feet!==undefined&&feet+1.6<y-.23)continue;
+    const ex=x-a[0]-t*dx,ez=z-a[2]-t*dz;
+    const radius=parapet&&dx*ez-dz*ex>0 ? .31+.28 : .28;
+    if(ex*ex+ez*ez<radius*radius)top=Math.max(top,y+(parapet ? .94 : 1.04));
+  }
+  return top;
+}
+export function wangApproachGuard(x,z,feet){
+  return (feet??-Infinity)<wangApproachGuardTop(x,z,feet);
+}
+
 // Wang's ground storey stands back under the upper floors, whose soffit is at
 // 42.52 m, 2.7 m or more above the ground on every side. wang-campus-center.js
 // draws each edge's wall this far inside the roof outline and returns it to

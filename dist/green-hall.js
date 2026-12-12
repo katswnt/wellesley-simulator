@@ -1,5 +1,7 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
+import {sidePortal} from './green-side-steps.js';
 import {greenQuadThreshold,greenQuadPlinth} from './green-quad-entry.js';
+import {greenOriel} from './green-oriel-site.js';
 import * as T from './vendor/three.module.min.js';
 import {addFoundersClimbers} from './facade-climbers.js';
 import {foundersEntry} from './founders-entry.js';
@@ -148,7 +150,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     trim.tri(f.pt(t-.23,top-.43,.45),f.pt(t+.23,top-.43,.45),f.pt(t,top+.24,.43),limestone);
   }
   function portal(f,t,ground,grand){
-    const w=grand?4.38:3.34,h=grand?6.70:5.10,base=grand?greenQuadThreshold:ground+.34;
+    const w=grand?4.38:sidePortal.width,h=grand?6.70:5.10,base=grand?greenQuadThreshold:ground+.34;
     const wallWidth=w+1.85,cap=base+h+(grand?1.64:1.41);
     // The west entries project from the wall. The visible soffit narrows
     // back to the doors, with separate faces for the limestone mouldings.
@@ -226,7 +228,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
         trim.tri(f.pt(x-.19,y+.44,1.04),f.pt(x+.19,y+.44,1.04),f.pt(x,y+.84,1.04),limestone);
       }
     }
-    if(!grand)for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,2.29-i*.35,'#b4a690',1.75-i*.31);
+    if(!grand)for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,sidePortal.front-i*.35,'#b4a690',1.75-i*.31);
     for(const side of [-1,1]){
       if(grand){
         const {center,width,front,top}=greenQuadPlinth,x=t+side*center;
@@ -352,6 +354,73 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       trim.quad(f.pt(edge,eaves+.03,.11),f.pt(t,tip+.04,.11),f.pt(t,tip-.08,.11),f.pt(edge+sg*.015,eaves-.08,.11),'#ada596');
     }
   }
+  // The Academic Quad end of the north wing (face 29), from the owner's photograph of 11 December 2026.
+  // Under the tall north gable a three-sided limestone oriel rises from the ground through the wing's two
+  // window storeys: three lights across its face and one on each slanting side in each storey, a carved
+  // panel between the storeys, a cornice, a parapet carved with a shield and a flat stone top. A lancet in
+  // a stone surround stands over it; a buttress with a small gabled stone cap stands either side of it and
+  // at each corner of the gable, and the gable carries a limestone coping. Stations: green-oriel-site.js.
+  function northWingOriel(f){
+    const o=greenOriel,c=o.center,L=c-o.width/2,R=c+o.width/2,FL=c-o.front/2,FR=c+o.front/2;
+    const facet=(t0,d0,t1,d1)=>{
+      const p=f.pt(t0,0,d0),q=f.pt(t1,0,d1),len=Math.hypot(q[0]-p[0],q[2]-p[2]),vx=(q[0]-p[0])/len,vz=(q[2]-p[2])/len;
+      const pt=(t,y,d=0)=>[p[0]+vx*t-vz*d,y,p[2]+vz*t+vx*d];
+      return {index:-1,len,pt,rect:(batch,a,b,y0,y1,d,color,uv)=>batch.quad(pt(a,y0,d),pt(b,y0,d),pt(b,y1,d),pt(a,y1,d),color,uv)};
+    };
+    // Seated 0.3 m into the lowest surveyed ground under any corner, so no gap shows on the slope.
+    const seat=(...stations)=>Math.min(...stations.map(([t,d])=>{const [x,,z]=f.pt(t,0,d);return hAt(x,z);}))-.3;
+    const sides=[facet(L,0,FL,o.depth),facet(FL,o.depth,FR,o.depth),facet(FR,o.depth,R,0)],front=sides[1];
+    const ground=seat([L,0],[FL,o.depth],[FR,o.depth],[R,0]);
+    for(const s of sides){
+      s.rect(trim,0,s.len,ground,o.cap,0,limestone);
+      block(s,s.len/2,ground,s.len+.06,.8,.06,shade,.06);
+      block(s,s.len/2,o.cornice,s.len+.1,.2,.09,limestone,.09);
+      block(s,s.len/2,o.cap,s.len+.14,o.top-o.cap,.07,limestone,.07);
+      const narrow=s!==front,w=narrow?.44:1.5,lights=narrow?1:3;
+      for(const tier of [o.lower,o.upper])window(s,s.len/2,tier.sill,w,tier.head-tier.sill,lights,.02);
+      // The carved band between the storeys: a sunk panel under each light with a raised lozenge.
+      for(let k=0;k<lights;k++){
+        const u=s.len/2+(k-(lights-1)/2)*w/lights,y=(o.lower.head+o.upper.sill)/2+.04;
+        s.rect(trim,u-.17,u+.17,y-.2,y+.2,.025,shade);
+        trim.quad(s.pt(u-.1,y,.04),s.pt(u,y-.13,.04),s.pt(u+.1,y,.04),s.pt(u,y+.13,.04),limestone);
+      }
+    }
+    for(const t of [0,front.len])block(front,t,ground+.8,.15,o.cornice-ground-.8,.05,'#d4cbb9',.1);
+    trim.quad(f.pt(FL-.04,o.top,o.depth+.07),f.pt(FR+.04,o.top,o.depth+.07),f.pt(R+.08,o.top,0),f.pt(L-.08,o.top,0),limestone);
+    // The shield on the parapet, raised on a sunk panel.
+    const m=front.len/2,P=(u,y)=>front.pt(m+u,y,.055),base=o.cornice+.2;
+    front.rect(trim,m-.38,m+.38,base+.08,o.cap-.06,.018,shade);
+    const shield=[P(-.21,base+.62),P(.21,base+.62),P(.21,base+.33),P(0,base+.12),P(-.21,base+.33)];
+    for(let k=1;k<4;k++)trim.tri(shield[0],shield[k],shield[k+1],'#d4cbb9');
+    // The lancet over the oriel: an arched stone surround, a lighter reveal and one tall light.
+    const {sill,head,width}=o.lancet;
+    arch(f,c,sill-.1,width+.62,head-sill+.42,.035,limestone);
+    arch(f,c,sill-.03,width+.24,head-sill+.2,.05,'#d4cbb9');
+    window(f,c,sill,width,head-sill,1,.07);
+    // Buttresses: brick on a stone offset, with a small gabled stone cap.
+    function buttress(t,{width:w,depth:d,top}){
+      const l=t-w/2,r=t+w/2,low=seat([l,0],[r,0],[l,d],[r,d]),uv=(u,y)=>[u/3.5,(y-bottom)/3.5];
+      bricks.quad(f.pt(l,low,d),f.pt(r,low,d),f.pt(r,top,d),f.pt(l,top,d),brick,[uv(l,low),uv(r,low),uv(r,top),uv(l,top)]);
+      for(const e of [l,r])bricks.quad(f.pt(e,low,0),f.pt(e,low,d),f.pt(e,top,d),f.pt(e,top,0),brick,[uv(0,low),uv(d,low),uv(d,top),uv(0,top)]);
+      block(f,t,low,w+.06,.8,d+.03,shade,d+.03);
+      block(f,t,top,w+.08,.12,d+.05,limestone,d+.05);
+      const eave=top+.12,apex=eave+w*.6,e=d+.05;
+      trim.tri(f.pt(l-.04,eave,e),f.pt(r+.04,eave,e),f.pt(t,apex,e),limestone);
+      for(const [x,s] of [[l-.04,-1],[r+.04,1]])trim.quad(f.pt(x,eave,e),f.pt(t,apex,e),f.pt(t,apex,0),f.pt(x,eave,0),s<0?limestone:shade);
+      arch(f,t,top-.5,w*.62,.46,d+.008,'#7d7466');
+    }
+    for(const side of [-1,1]){
+      buttress(c+side*o.buttress.offset,o.buttress);
+      buttress(c+side*o.corner.offset,o.corner);
+    }
+    // The gable's limestone coping follows the surveyed rake between its feet.
+    const top=t=>{const [x,,z]=f.pt(t,0);return level(x,z,f.eave);};
+    for(let t=o.gable.from;t<o.gable.to-1e-6;t+=.25){
+      const u=Math.min(o.gable.to,t+.25),ya=top(t),yb=top(u);
+      trim.quad(f.pt(t,ya-.16,.07),f.pt(u,yb-.16,.07),f.pt(u,yb+.08,.07),f.pt(t,ya+.08,.07),limestone);
+      trim.quad(f.pt(t,ya+.08,.07),f.pt(u,yb+.08,.07),f.pt(u,yb+.08,-.25),f.pt(t,ya+.08,-.25),limestone);
+    }
+  }
   // Day & Klauder’s 1918 north elevation: three double-height bays to the
   // east of the central panel and four to its west, with four inset dormers.
   function foundersNorth(f){
@@ -409,7 +478,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     if(i===40){foundersNorth(f);continue;}
     addFoundersClimbers(f,trim);
     const quad=i===32||i===34,mainCourt=i===10,founders=i===46;
-    const portalT=i===34?f.len*.54:i===32?f.len*.16:null;
+    const portalT=i===34?f.len*.54:i===32?f.len*sidePortal.fraction:null;
     const floor=f.floor(f.len*.5),h=f.eave-floor;
     const stories=quad?2:Math.max(1,Math.min(4,Math.round((h+.80)/3.55)));
     const storey=quad?3.75:Math.max(3.05,Math.min(3.78,(h-.45)/stories));
@@ -423,6 +492,8 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
       for(let k=0;k<stories;k++){
         const y=f.eave-.57-storey*k-(quad?2.16:2.32),tall=quad?2.16:2.32;
         if(i===50||y<f.floor(t)+.24&&!lowRowSeen.has(i)||omitDoor&&y<floor+(i===34?7.2:5.8))continue;
+        // The photographed north gable of face 29 is plain brick round its oriel.
+        if(i===greenOriel.wall&&t>greenOriel.gable.from-1.2&&t<greenOriel.gable.to)continue;
         if(quad&&k===0&&centers.some(c=>Math.abs(t-f.len*c)<2.34))continue;
         window(f,t,y,quad?3.64:mainCourt?3.18:founders?3.44:2.75,tall,lights);
       }
@@ -444,6 +515,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     }
     if(portalT!==null)portal(f,portalT,f.floor(portalT),i===34);
     if(i===50){foundersSouthDoor(f);foundersSouthBlocks(f);}
+    if(i===greenOriel.wall)northWingOriel(f);
   }
   if(survey)addSurveyRoof(roofs,survey,slate);
   else roofMesh(poly,b.holes??[],Math.max(...eave)-3.6,1,roofs,slate);

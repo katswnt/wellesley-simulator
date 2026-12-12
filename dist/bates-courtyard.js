@@ -1,6 +1,6 @@
 import {Batch,triangles} from './landscape-kit.js';
 import {
-  batesApproachHeight,batesCourtyard,batesCourtyardApproach,batesCourtyardParapets,
+  batesApproachPoint,batesCourtyard,batesCourtyardParapets,
   batesCourtyardLevel,batesCourtyardPlanter,batesCourtyardTables,batesKitchenProjection,
   batesKitchenRoofLevel,batesTablePoint
 } from './bates-courtyard-site.js';
@@ -24,15 +24,8 @@ export function addBatesCourtyard(scene,ground) {
   raised(surfaces,batesCourtyard,(x,z)=>ground(x,z)-.18,batesCourtyardLevel,wall,'#b4b3ae');
   raised(surfaces,batesKitchenProjection,(x,z)=>ground(x,z)-.18,batesKitchenRoofLevel,wall,'#646761');
 
-  const [nw,ne,se,sw]=batesCourtyardApproach;
-  const approach=(u,v)=>{
-    const p=mix(mix(nw,ne,u),mix(sw,se,u),v);
-    return point(p,batesApproachHeight(...p,ground)+.018*u);
-  };
-  for(let row=0;row<24;row++)for(let col=0;col<14;col++){
-    const u=col/14,v=row/24,uu=(col+1)/14,vv=(row+1)/24;
-    surfaces.quad(approach(u,v),approach(u,vv),approach(uu,vv),approach(uu,v),'#a19f99');
-  }
+  // The approach top is joined with the driveway in campus-grounds.js.
+  const approach=(u,v)=>batesApproachPoint(u,v,ground);
 
   // The east apron has a raised edge above the north service slope.
   // Close both side faces into the original terrain, including at DEM seams.

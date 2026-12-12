@@ -211,9 +211,19 @@ An alum’s photograph supplies the deep green double leaves, narrow glazing, cr
 
 The outdoor map includes 464 clipped OpenStreetMap walking and roadway records. Eleven additional surfaced sections total approximately 451 metres. They trace the walk around the lawn between Wang Campus Center and Alumnae Hall, the west Houghton Chapel forecourt, two northern residential quadrangle walks, the Science Center north approach, and the curves between the Science Center and Global Flora. Their centrelines and widths are estimates read from the Commonwealth’s spring 2025 orthophotography. The College documents the north and east visitor approaches to the Science Center and greenhouses, and the landscape architect documents the Alumnae Valley project. The new sections join the existing network and allow continuous walking in both outdoor views. Their ends at buildings mark the limit of the visible pavement. [MassGIS 2025 imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) · [College garden walking directions](https://www.wellesley.edu/about-us/offices-departments/wellesley-college-botanic-gardens/visit/directions) · [Alumnae Valley landscape restoration](https://www.mvvainc.com/projects/alumnae-valley-landscape-restoration) · [Trace coordinates and reproducible OSM comparison](tools/build-campus-walks.py)
 
-Wellesley reported roughly 500 lamps in 2017. The simulation models 327 posts. An October 2025 survey locates five at Dower. Photographs identify five other verges near Beebe, between Houghton Chapel and Billings, beyond Zeta Alpha, beside the lower rail at the Kao Center, and at the foot of Houghton Chapel’s Peace Plaza steps. Another 84 positions follow roads and walks tagged as lit in OpenStreetMap. The remaining 233 use the 1998 campus study’s typical 100-foot spacing along additional walks and approaches. The 3D campus and the dusk and night walking map share these positions. [College account and chapel photograph](https://www.wellesley.edu/news/wellesleys-beloved-lamps-continue-to-light-the-way) · [Campus lighting study, pp. 44–45](https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=44) · [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright) · [Kao project photographs](https://bensonwood.com/portfolio/wellesley-health-center/) · [Houghton steps in 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) · [Reproduce the lantern placements](tools/build-lamp-sites.mjs)
+Wellesley reported roughly 500 lamps in 2017. The simulation models 326 posts. An October 2025 survey locates five at Dower. Photographs identify five other verges near Beebe, between Houghton Chapel and Billings, beyond Zeta Alpha, beside the lower rail at the Kao Center, and at the foot of Houghton Chapel’s Peace Plaza steps. Another 84 positions follow roads and walks tagged as lit in OpenStreetMap. The remaining 232 use the 1998 campus study’s typical 100-foot spacing along additional walks and approaches. None of these stands on Clapp’s hand-built ramp or forecourt, which the mapped walks do not include. The 3D campus and the dusk and night walking map share these positions. [College account and chapel photograph](https://www.wellesley.edu/news/wellesleys-beloved-lamps-continue-to-light-the-way) · [Campus lighting study, pp. 44–45](https://www1.wellesley.edu/sites/default/files/assets/departments/facilities/files/1998_landscape_master_planpt2.pdf#page=44) · [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright) · [Kao project photographs](https://bensonwood.com/portfolio/wellesley-health-center/) · [Houghton steps in 2011](https://commons.wikimedia.org/wiki/File:Houghton_Memorial_Chapel_-_Wellesley_College_-_DSC09615.JPG) · [Reproduce the lantern placements](tools/build-lamp-sites.mjs)
 
 VHB’s October 2025 instrument survey marks individual post centers at Dower. Offshoots’ landscape plan, revised February 12, 2026, identifies five to retain and proposes four additional College-standard fixtures. The model uses the five existing shafts. Matching the survey to painted parking stripes in the spring 2025 MassGIS aerial placed them within an estimated 1–2 metres. Thirteen stripe endpoints withheld from the fit had a median discrepancy of 0.10 m and a maximum of 1.49 m. The drawing leaves the heads and arm directions unspecified. At these locations the simulation illustrates both with its shared campus crook. The easternmost shaft stands beside the west edge of a bituminous walk northeast of Dower on SV001. That walk is missing from the simulator. Seven spacing-based estimates within the existing 15-metre separation distance were removed. [Survey sheet SV001, page 12](https://wellesleyma.gov/DocumentCenter/View/50561/2026-07-Wellesley-College-106-Central-St-Resi-Hall-Swing-Space-spa-sp-wspd-final#page=12) · [Landscape sheet L101, page 13](https://wellesleyma.gov/DocumentCenter/View/50561/2026-07-Wellesley-College-106-Central-St-Resi-Hall-Swing-Space-spa-sp-wspd-final#page=13) · [MassGIS spring 2025 aerial imagery](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery)
+
+### Furniture and planting clearances
+
+The December 11, 2026 review checked the rectangular footprints of the [seats](dist/path-benches.js) and [lamp plinths](dist/campus-lamps.js) against the [final pavement triangles](dist/path-surface.js), parking and separate entrance plans. These are simulation clearances. Generic bench locations and the 0.18 m limit on ground variation under a level seat are modelling choices. A candidate can move along its original segment or to the opposite verge. Where neither works the seat is omitted. The Harris stone seat keeps its separate photographic model.
+
+The [lamp builder](tools/build-lamp-sites.mjs) records 28 further corrections to inferred sites, including the Stone–Davis and Child Study parking edges. Each record identifies the original path and point. The camera replay at Global Flora showed that the older courtyard model duplicated the two aerial traces. Removing its extra strip leaves the existing lamp on the verge. The five Dower survey positions and five photographed verges remain unchanged. At Houghton the edges of two photographed plinths meet the kerb. The foot extends 0.25 m into the soil to cover the ground fall under the square base, keeping the mounting height at the centre.
+
+For [inferred trees](dist/survey-trees.js), an obstructed canopy peak can use its crown centre or a nearby clear point within 1.35 m of the peak. The crown stays in place. The renderer omits an inferred tree where it cannot seat the trunk. Publicly surveyed stems keep their positions. The [campus beds](dist/campus-planting.js) use separate random sequences for each bed so future changes beside one door leave distant planting alone. The low shrubs on the [Harris bank](dist/harris-courtyard.js) follow the local slope.
+
+In [winter weather](dist/weather.js), modelled kerbs receive more residual snow than cleared roads and walks. Green Hall’s three drive passages and the covered Harris stair use the mapped roof spans. The moisture and snow patterns are illustrative. [Clearance tests](tests/campus-planting.test.mjs) · [Snow and shelter tests](tests/snow-cover.test.mjs)
 
 ## Path widths and surfaces
 
@@ -241,6 +251,43 @@ Limits: the Town’s polygons were drawn for mapping at 1 inch to 40 feet and th
 ```sh
 python tools/build-path-facts.py --cache /tmp/wellesley-paths
 ```
+
+### Road edges at the campus approaches
+
+On December 11, 2026 we compared six road sections with the [Town of Wellesley road polygons](https://services6.arcgis.com/f6G5SbcwuEVmR1CW/ArcGIS/rest/services/Open_Data_Layers/FeatureServer/16) and the [MassDOT Road Inventory](https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/FeatureServer/0). The [state data dictionary](https://www.mass.gov/doc/road-inventory-data-dictionary/download#page=2) distinguishes the right of way from the travelled way and shoulders. For example, near the midpoint of Central Street the right of way is 60 ft (18.3 m). The travelled way is 24 ft with 8 ft and 6 ft shoulders. Drawing the whole right of way as pavement buried the sidewalk. College Road has zeroes for those state widths, so the Town polygons guide the estimate there.
+
+| Way in this map | Original width | Valid sections | Town median | New typical width |
+| --- | ---: | ---: | ---: | ---: |
+| Washington Street #65 | 18.3 m | 470 / 503 | 12.02 m | 12.0 m |
+| Central Street #66 | 18.3 m | 1,545 / 1,567 | 12.53 m | 12.5 m |
+| College Road #73 | 4.5 m | 1,192 / 1,196 | 6.67 m | 6.6 m |
+| Central Street #217, adjoining #66 | 18.3 m | 161 / 165 | 13.34 m | 13.3 m |
+| Service Drive #462, along the south end of walk #452 | 10.7 m | 71 / 83 | 7.03 m | 7.0 m |
+| Washington Street #463, adjoining #65 | 15.2 m | 86 / 86 | 9.59 m | 9.6 m |
+
+To repeat the measurement, request the envelope `-71.318,42.282,-71.294,42.299` with `inSR=4326` and `outSR=4269`. Project against the map origin and union the Town road polygons. The adjustment for paths above does not apply. Starting 5 m from the first node, take a perpendicular every metre until 5 m from the last node. Use the tangent between points 0.7 m either side and extend the perpendicular 16 m each way. Count only sections with a single continuous piece through the centre and both edges inside that reach.
+
+The [road profiles](dist/road-widths.js) interpolate separate left and right distances from the original centreline. These are estimates. Local medians help remove spikes where a driveway joins, with selected flares retained at the campus entrances. The long straight on eastern Central and the Washington bends give priority to the traced sidewalks where the two sources converge. The west edge of the map continues Central’s first offset. The profile near 164 m on College Road leaves room for a photographed lamp, and the surveyed Dower posts stay in place. The [lamp builder](tools/build-lamp-sites.mjs) moves 31 inferred lamps to clear the new road, keeping the existing candidate order and minimum spacing. No Town polygon geometry is bundled. The original map, road materials and sidewalk centrelines remain unchanged.
+
+Review the flare in the first 15 m of Service Drive and the narrowing at 70–90 m on Central #217 against any newer survey. The road polygons cannot separate all the joining turn lanes. These two extensions matter even though each starts beyond the original test road. Without them Service Drive still covered 37.5 m of walk #452 and the east end of Central covered 2.5 m of #122.
+
+The [road checks](tests/road-widths.test.mjs) sample the six parallel walks at intervals of at most 0.25 m, check inventoried tree centres and reserve space for lamp plinths. The [mesh test](tests/path-gaps.test.mjs) checks the top visible paving at the same spacing, allowing for the striped crossing, the College Road entrance and shared footway endpoints. Crossings and junction tapers still need visual review after any new map import.
+
+### Drive grades and the Harris Courtyard bank
+
+The [local profiles](dist/drive-grades.js) interpolate elevations from the simulator’s 2 m terrain grid along Green Hall, the adjoining path, Jewett and Tower Court. The roadbed width, shoulder transitions and cross slopes are modeling estimates. The Harris walk and drive are close enough to share terrain triangles despite a height difference of over three metres. A half-metre mesh interpolates the bank between them. At the west arch, a quarter-metre mesh follows the edge of the road to keep the lowered window well open. Both use the existing survey.
+
+At Beebe, the outside of the turn off College Road widens by 25–35 cm, tapering back before the railing. This small flare is an estimate based on bicycle turning clearance.
+
+The [paving checks](tests/drive-paving.test.mjs) sample the finished surface, including the pavement under the bicycle. They compare three tracks at 25 cm intervals and check the College Road paint against the triangles beneath it. The 5 cm chord deviation and 11.5% cross slope limits flag visual defects in these examples. They are not accessibility ratings.
+
+### Lake paths, turnarounds and rail crossing
+
+The [approach profiles](dist/approach-grades.js) use existing mapped vertices and the local elevation grid. Where a narrow tread shares a cell with a bank, the model interpolates along the tread and blends across the shoulder. The upper and lower Lake Waban trails retain separate grades, with no fill at wet grid points. Each [Spoonholder](dist/lakeside-sites.js) now meets the trail along the width of its first board. The worn strips on mown paths are illustrative.
+
+The two [upper Harris flights](dist/harris-upper.js) fit the drop between the garden and the existing stair. Their 15 risers, landing, coping and foundations are estimates. The [Bates apron](dist/bates-courtyard-site.js) and loop share a paved edge. The service turns use the original drive outlines and estimated shoulders. The Weaver porch steps now use the same west-to-east stationing for the drawn treads and the walk.
+
+The [Town’s 2024 Hazard Mitigation Plan, page 29](https://www.wellesleyma.gov/DocumentCenter/View/35379/Wellesley-Hazard-Mitigation-Plan_Approved-February-2024#page=29) identifies the Weston Road crossing above the railway. The existing elevation samples for OpenStreetMap ways 9335328 and 851927578 put the road deck at 48.0 m and footway deck at 48.1 m before surface finishes. The simulation blends each approach into its own deck over three metres, leaving the rail cut below. The approach slopes and transitions are estimates.
 
 ## Parking areas
 
@@ -391,7 +438,7 @@ Wellesley’s 2017 Environmental Science 300 field study describes a paved stude
 
 ## Campus sound levels
 
-The birds, frogs, insects, water, rain and traffic are recordings (see [Recorded sounds](#recorded-sounds)); the carillon, the train’s horn, the falling drops and the underwater sound are synthesised in the browser. Where each sound plays is decided from the campus database (shores, woods, tree crowns, main roads and paths), the hour, the weather and the season, and from one outside measurement: a loud-and-quiet map.
+The birds, frogs, insects, water, rain and traffic are recordings (see [Recorded sounds](#recorded-sounds)); the carillon, the train’s horn and the underwater sound are synthesised in the browser. The rain is the recording alone: drops made in code over it sounded like pebbles, and the owner removed them on 11 December 2026. Where each sound plays is decided from the campus database (shores, woods, tree crowns, main roads and paths), the hour, the weather and the season, and from one outside measurement: a loud-and-quiet map.
 
 A Wellesley College class walked the campus between February and April 2026 with sound-level meters and recorded each reading, with its position, in a public ArcGIS survey layer. The layer is kept in Web Mercator, so positions were requested in WGS84. The builder asks the layer only for the sound reading, the position and the indoors-or-outdoors answer. It does not request the surveyor’s initials, the account that entered a row, or any date. Some surveyors typed a remark into the indoors-or-outdoors field; that field is read only to drop indoor readings.
 
@@ -399,7 +446,7 @@ Of 196 sound readings, 10 taken indoors and 5 below 25 dB were left out. A hand-
 
 The grid is a rough guide. Readings were taken at different hours and in different weather, a square can rest on a single reading, and a passing truck or leaf blower can set a square’s level. The simulator uses it only to raise or lower a background hum. The layer states no licence or terms of use. [Survey layer](https://services1.arcgis.com/rYdMz5wrhDgWXPFk/arcgis/rest/services/Form/FeatureServer/0) · [Shipped grid](dist/sound-map.js) · [Builder](tools/build-sound-map.mjs)
 
-To rebuild the grid, run `node tools/build-sound-map.mjs --cache <folder outside the repository>`. The synthesised voices are measured, not listened to: `npm test` checks each one’s pitch, length and rhythm, and `tools/dev/sound-check.mjs` repeats the measurements in a browser. Rain is held to other measures, which a steady hiss fails: it must be made of separate drops. With the live observation chosen, the rain is as hard as the words of the report (“Light Rain”, “Heavy Rain”) say. There is no wind sound; the owner removed it on 3 December 2026. [Voices](dist/sound-voices.js) · [Rain](dist/sound-weather.js) · [What plays where](dist/sound-plan.js) · [Sound check](tools/dev/README.md)
+To rebuild the grid, run `node tools/build-sound-map.mjs --cache <folder outside the repository>`. The synthesised voices are measured, not listened to: `npm test` checks each one’s pitch, length and rhythm, and `tools/dev/sound-check.mjs` repeats the measurements in a browser. Rain is held to other measures, which a steady hiss fails: it must be a dark wash, louder the harder it rains and fainter indoors. With the live observation chosen, the rain is as hard as the words of the report (“Light Rain”, “Heavy Rain”) say. There is no wind sound; the owner removed it on 3 December 2026. [Voices](dist/sound-voices.js) · [What plays where](dist/sound-plan.js) · [Sound check](tools/dev/README.md)
 
 ## Recorded sounds
 
@@ -467,7 +514,7 @@ The inventory gives one year for a building and lists designers, builders, lands
 
 ## Campus beds, borders and ivy
 
-Beds and shrubs stand beside 25 building doors, along the foot of the Academic Quad buildings and the Tower Court courtyard wings, and in a border in Harris Courtyard. Ivy climbs the base of Founders Hall’s east end. About 1,200 plants are drawn. The daffodils on Weaver Hill are drawn by the lakeside planting and are left as they were.
+Beds and shrubs stand beside 35 building doors, along the foot of the Academic Quad buildings and the Tower Court courtyard wings, in a border in Harris Courtyard, and beside the walks that run under close trees. Ivy climbs the base of Founders Hall’s east end. About 2,100 plants are drawn. The daffodils on Weaver Hill are drawn by the lakeside planting and are left as they were.
 
 OpenStreetMap has no planting here. A December 11, 2026 query of an Overpass server for `landuse=flowerbed`, `natural=shrubbery`, `natural=shrub`, `natural=scrub`, `barrier=hedge` and `leisure=garden` inside the campus box returned nothing. The places come instead from these records:
 
@@ -475,9 +522,11 @@ OpenStreetMap has no planting here. A December 11, 2026 query of an Overpass ser
 - **Academic Quad.** The 1998 Landscape Master Plan (Working Paper 4, page 12) describes a nearly continuous band of rhododendron and shrubs at the base of the academic buildings round the quad, except Jewett. The band runs along Pendleton’s south faces and Green Hall’s west faces. This is the 1998 condition; the present extent is unverified.
 - **Tower Court courtyard.** The October 2017 College photograph shows clipped foundation shrubs at the foot of the wings and an open lawn between them.
 - **Harris Courtyard.** The College made the former parking court a garden in spring 2000. A perennial border lies between the courtyard walk and the shrub groups already traced from the aerial. Its plants are illustrative.
+- **Ten more doors (11 December 2026).** Green Hall, Beebe Hall, the Science Center, Global Flora, Harambee House, Continuing Education, the Child Study Center, the Distribution Center, Waban House and the Ridgeway Apartments: the same flora notes name shrubs, beds or planting at the front. Waban House’s note names a dense band of foundation shrubs and Ridgeway’s low shrubs along the building, so those two have a longer run of shrubs either side of the door. Five doors whose notes also name planting (Clapp Library, Munger, Bates, Cedar Lodge and the French carriage house) open onto paving or steps where nothing could be planted, and are left as they were.
+- **Woodland edges.** Shade planting (hostas, groundcover and sedge, no mulch) stands on both sides of a footpath on the central campus wherever at least four surveyed trees stand within 15 m of it, a bed every 9 m or so, kept 6 m from any building. The places follow the tree survey and the mapped paths; no record says what grows there, and the plants are illustrative.
 - **Founders Hall’s east end.** The 2012 panorama from the north-east shows heavy ivy over the dark masonry base (Exterior notes, Founders Hall). The ivy starts clear of the arched porch at the corner and reaches about three metres up.
 
-Every plant keeps off walls, building outlines (arcades included), water, walks, car parks, paved floors, stairs and landings, and a 2.6 m wide corridor running 4.5 m out from every door. Its foot sits at the lowest surveyed ground under its spread, and a spot where the ground falls more than 0.32 m across a plant is left as lawn. A test checks every plant against the walking heights, paving and walks the game itself uses.
+Every plant keeps off walls, building outlines (arcades included), water, walks, car parks, paved floors, stairs and landings, and a 2.6 m wide corridor running 4.5 m out from every door the game draws: each building's own door, every door modelled on a wall and every door an exterior view looks at. Its foot sits at the lowest surveyed ground under its spread, and a spot where the ground falls more than 0.32 m across a plant is left as lawn. A test checks every plant against the walking heights, paving and walks the game itself uses.
 
 The planting follows the year (`bedSeason` in `dist/season.js`): bulbs from late March and in flower through April, summer annuals from late May to late September, chrysanthemums for September and October, perennials in flower from late June and cut back to dry stubs over the winter, rhododendron in flower in late May and in leaf all year, hydrangea and Boston ivy dropping their leaves in November after turning amber and crimson. Dates are typical for eastern Massachusetts, chosen by hand.
 
@@ -521,13 +570,13 @@ node tools/build-sky-map.mjs --cache /tmp/wellesley-sky
 
 ## Wildlife
 
-The campus has animals and no simulated people. No animal in the simulator is a sighting. Each kind is placed by habit from the map, the same on every visit: geese on open lawn within a short walk of Lake Waban, a heron on a shore with no path near it, squirrels beside a surveyed trunk. The models are built in code from 70 to 170 triangles each. No photograph, recording or model file is used, and nothing is fetched while the simulator runs.
+The campus has animals and no simulated people. No animal in the simulator is a sighting. Each kind is placed by habit from the map, the same on every visit: geese on open lawn within a short walk of Lake Waban, a heron on a shore with no path near it, squirrels beside a surveyed trunk. The models are built in code from 80 to 190 triangles each. No photograph, recording or model file is used, and nothing is fetched while the simulator runs.
 
 The kinds come from the species most often reported on campus in public iNaturalist observations: 12,916 observations at the time of the count, with activity peaking in April and September. The count was made for this project and is not reproduced here. Hours and seasons are each animal’s ordinary habits in eastern Massachusetts. [iNaturalist](https://www.inaturalist.org/)
 
 | Animal | When it is out | Where it is placed |
 | --- | --- | --- |
-| Canada goose | Day and dusk, all year | Flocks of three to seven on open lawn within about 45 m of the lake shore, with clear ground down to the water |
+| Canada goose | Day and dusk, all year | Flocks of three to seven on open lawn within about 45 m of the lake shore, with clear ground down to the water. One gaggle of seven is placed from memory, not by habit: on the footway across Severance Green and the grass beside it, where the owner remembers geese always stood (11 December 2026). With no water near, these step aside on the grass instead of making for the lake |
 | Mute swan | Day and dusk, spring to autumn | Pairs on Lake Waban, at least 26 m off the campus shore |
 | Mallard | Day and dusk, spring to autumn | Small groups close under the bank of the lake and the larger ponds |
 | Great blue heron | Day and dusk, spring to autumn | One bird, at the lake’s edge where no path comes within about 40 m. It keeps three such shores and flies between them |
@@ -538,8 +587,28 @@ The kinds come from the species most often reported on campus in public iNatural
 | Wild turkey | Day and dusk, all year | Two small parties on quiet grass where the trees thin out, away from paths and buildings |
 | Fireflies | Dusk and night until 11:30 pm, summer, dry weather | Points of light over the meadows and the grass where trees begin. Fireflies are not on the reported list; they are an ordinary sight of a Massachusetts summer evening |
 | Spring peeper and bullfrog | Dusk and night, spring and summer | Not drawn. The still margins of the ponds are offered to a sound engine as places a frog may call |
+| White-tailed deer | Dusk (the low sun at either end of the day), all year | A few, one to three together, on quiet grass at least 8 m from a walk and 30 m from a building, with close trees within about 25 m to bound off into. Grey-brown coat in autumn and winter |
+| North American beaver | Dusk and night, spring to autumn | Swimming a slow beat 20 to 60 m off the north shore of Lake Waban, by the beaver-activity transect in the College's field layer below. Only the head, back and wake show |
+| Muskrat | Dusk, spring to autumn | One swimming a short beat on each of the smaller ponds |
 
-White-tailed deer, muskrat, beaver and wood frog are on the reported list and are not modelled. In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies or frogs. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts.
+White-tailed deer, muskrat and beaver are on the reported list; wood frog is on it and is not modelled.
+
+These kinds were added on 11 December 2026 so that the whole campus, not only the lake, has animals in it. The project keeps the size of the observation count, not its species list, so these are not checked against it; like the fireflies, they are the ordinary animals of a New England campus, placed by habit:
+
+| Animal | When it is out | Where it is placed |
+| --- | --- | --- |
+| Song sparrow | Day and dusk, all year | Two to five on grass within about 14 m of a building, where the trees are few |
+| Dark-eyed junco | Day and dusk, winter | Three to six where the trees begin, and some by the foundations |
+| American crow | Day, all year | One to three on open grass with few trees |
+| Blue jay | Day, all year | One or two on grass where the trees begin. Drawn with the crow's model in blue, at two thirds the size |
+| Eastern chipmunk | Day, spring to autumn | Alone, at the foot of a building near trees or at the edge of the woods, each with a hole it runs to and stays in until the walker has gone |
+| Canada geese in flight | Day and dusk, all year | A skein of nine in a V crossing high over the walker's part of the campus every one to three minutes, 72 to 96 m up, above every roof. It is drawn with the goose model |
+
+The squirrels now live by most climbable trees, one every 17 m or so, a few in pairs; a third of them stay in the drey in winter. Along the footpaths of the central campus, about every 20 m, a squirrel by a trunk or a few of the lawn birds feed 3 to 9 m off the path, since what a visitor notices is mostly close to the walk. There are more robins, cottontails, geese and mallards than before, in the same places. Birds that are put up fly only along a line with no roof or wall on it, and land on open grass.
+
+A few animals are not placed on the map at all but keep near the visitor: a squirrel or two by a trunk, robins or sparrows (juncos in winter), a crow, and a chipmunk in the warm months, on open grass 6 to 18 m off in the direction the camera faces. They come on from out of the picture, a bird over the camera and a squirrel or chipmunk from beyond its edge, and one left behind out of sight is placed again further on. They are there to show the animals at the size a visitor sees them close to, not as a count of anything. Sizes are life size: a grey squirrel about 45 cm from nose to tail tip, a robin 27 cm, a crow 48 cm, a blue jay 31 cm, a chipmunk 28 cm, and a sparrow or junco 19 to 20 cm, a little over a real one's 14 to 16 cm, measured from the models.
+
+In winter the lake carries no swans or mallards, and there are no robins, herons, fireflies, frogs, chipmunks, beavers or muskrats. A person who has asked their device to reduce motion sees the animals in their places; none of them flocks, flees or darts, and no skein crosses the sky.
 
 ### Field layers
 

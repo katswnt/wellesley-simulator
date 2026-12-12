@@ -136,7 +136,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Billings Hall, Schneider Center
 
-<a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `survey-roof`; bespoke.
+<a id="billings-hall--schneider-center"></a>Footprint 64 (“Billings Hall” on the map). Drawn by `campus-public-facades`, `schneider-entry-exterior`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 7.3 m. Surveyed roof up to 12.43 m, its rim at 4.43 m. Ground 35.8 to 37.63 m under the outline; the steepest wall (33.08 m) climbs 1.24 m.
 - **Modelled.** Walls top out at 6.63 m (4.23 to 9.26 m), over 100% of the outline. Eave: surveyed roof rim. 97 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.16 m over it; 0 buried, 0 heads over the wall.
@@ -252,7 +252,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Claflin Hall, Severance Hall, Tower Court
 
-<a id="claflin-hall--severance-hall--tower-court"></a>Footprint 51 (“Tower Court / Claflin Hall / Severance Hall” on the map). Drawn by `green-drive-arches`, `tower-court`, `tower-court-drive`, `tower-court-figure`; bespoke.
+<a id="claflin-hall--severance-hall--tower-court"></a>Footprint 51 (“Tower Court / Claflin Hall / Severance Hall” on the map). Drawn by `green-drive-arches`, `tower-court`, `tower-court-figure`; bespoke.
 
 - **Measured.** Eave 10.6 m. Surveyed roof up to 31.33 m, its rim at 9.73 m. Ground 41 to 49.3 m under the outline; the steepest wall (23.21 m) climbs 3.98 m.
 - **Modelled.** Walls top out at 11.13 m (5.59 to 16.87 m), over 100% of the outline. Eave: set inside the bespoke module. 511 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.
@@ -369,7 +369,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 <a id="founders-hall--green-hall"></a>Footprint 49 (“Green Hall and Founders Hall” on the map). Drawn by `facade-climbers`, `founders-entry`, `green-drive-arches`, `green-hall`, `survey-roof`; bespoke.
 
 - **Measured.** Eave 12.6 m. Surveyed roof up to 23.24 m, its rim at 12.64 m. Ground 38.14 to 48.18 m under the outline; the steepest wall (49.73 m) climbs 5.36 m.
-- **Modelled.** Walls top out at 12.67 m (8.77 to 17.15 m), over 100% of the outline. Eave: surveyed roof rim. 277 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
+- **Modelled.** Walls top out at 12.67 m (8.77 to 17.15 m), over 100% of the outline. Eave: surveyed roof rim. 282 panes in 4 rows on the fullest wall; the sill nearest the ground stands 0.09 m over it; 0 buried, 0 heads over the wall.
 - **Recorded.** Founders Hall: year 1919, makers Corning, Edward Company; Day and Klauder, style Neo Gothic Revival (MHC inventory WEL.439 (“Founders Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.439)). Founders Hall: storeys 4; 1 more stated reading in the register (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03) [record](https://mhc-macris.net/#!/details?mhcid=WEL.439)). Founders Hall: built 1918 by the inventory form (MHC Form B (Academic Quad area A/C, G. Schuler) (1989-03), p.3-5 [record](https://mhc-macris.net/#!/details?mhcid=WEL.439)). Green Hall: year 1931, makers Day and Klauder; Willcutt, Lyman D. and Sons, style Neo Gothic Revival (MHC inventory WEL.443 (“Green, Hetty H.R. Hall”), as MassGIS publishes it [record](https://mhc-macris.net/#!/details?mhcid=WEL.443)). Green Hall: built 1931 by the inventory form (MHC Form B (Academic Quad area A/C, form A-2, G. Schuler) (1989-03), p.3-6 [record](https://mhc-macris.net/#!/details?mhcid=WEL.443)).
 - **Assumed.**
   - Founders Hall: Façade relief, sill depths, individual carvings and glazing. Modelled at game scale from photographs. Source: Photographs; Society of Architectural Historians description. Code: `dist/green-hall.js`. [Stated](DATA-SOURCES.md#green-hall-founders-hall-and-galen-stone-tower).

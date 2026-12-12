@@ -167,7 +167,7 @@ In order:
 
 ### Campus systems
 
-- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, with rain made of separate drops. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
+- [x] Weather controls: the Menu switches between clear skies, rain, snow and the live observation. Snow whitens and rain darkens lawns, paths, trees and roofs. Still plain: no puddles or snow depth, and nothing changes on the 2D map. One volume and one mute govern the carillon and the campus soundscape. In the preview, sound is on by default at half volume, and the rain is the recorded rain alone. There is no wind sound: it was removed at the owner’s request on 3 December 2026, and the trees and grass still sway.
 - [x] The carillon in Galen Stone Tower rings from the Menu, with synthesised bells that are louder the nearer the explorer stands to the tower.
 - [x] A playing console at the tower: ring individual bells, choose from more tunes, and hear the hour struck. The console opens from the Menu or from a button at the foot of Galen Stone Tower. Its 32 batons follow the real bells, G below middle C up to E with the two missing bass semitones, and each can be rung by mouse, touch or the key printed on it. Five public-domain tunes, Wellesley’s first: “America the Beautiful” and Queen’s Change, which ends every Guild concert. The hour is struck on the bourdon at the real Wellesley hour, from 8 AM to 9 PM; the real tower strikes no hours, so this is the simulator’s own addition (`DATA-SOURCES.md`, The carillon). Not yet: the alma mater, for want of a score, and the melodies have not been checked by ear.
 
@@ -244,7 +244,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
 - [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. This trial covered only those checked junctions; other campus junctions still use the original mapped ribbons.
-- [ ] Review other overlapping paving junctions before extending the Clapp approach. In the preview, two paths that meet end to end are drawn as one ribbon (134 of 147 such joins were torn; `dist/path-joins.js`). Where two surfaces overlap, which one is drawn on top can still flip, near (−35, 29) and (556, −293).
+- [ ] Review other overlapping paving junctions before extending the Clapp approach. In the preview, two paths that meet end to end are drawn as one ribbon (134 of 147 such joins were torn; `dist/path-joins.js`). Check which surface wins where the paths overlap near (556, −293).
 - [x] The in-game Menu has sound controls on desktop and phones. It shares the campus sounds setting with the atlas, and one volume and one mute govern all sound. The preview turns sound on by default.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
@@ -284,7 +284,7 @@ Built in the December 3 work and not listed above when it was planned.
 
 ### In the preview (pull request 82)
 
-- [ ] Rain made of separate drops that differs on open ground, under trees and on the lake (`dist/sound-weather.js`). The wind sound that came with it was removed at the owner’s request on 3 December 2026.
+- [ ] Rain made of separate drops that differs on open ground, under trees and on the lake. The wind sound that came with it was removed at the owner’s request on 3 December 2026. The drops were later removed too: the rain is the recording alone (owner, 11 December 2026).
 - [ ] Court fences, nets and the soccer goal stop the walker, with a gate on each long fence side (`dist/sport-barriers.js`).
 - [ ] The location card names the building you stand at (`dist/place-name.js`), and path ends are joined (`dist/path-joins.js`).
 - [ ] The Munger court stair is rebuilt solid in its surveyed place; Slater's portico columns are solid.
@@ -297,14 +297,56 @@ Built in the December 3 work and not listed above when it was planned.
 - [x] Real recordings for the birds, frogs, insects, water, rain and distant traffic, cut, filtered and levelled by `tools/build-sounds.mjs`, with a sound credits page linked from the Menu (`dist/sound-recordings.js`, `dist/field-guide/sounds/`). The owner chose them on 11 December 2026. Not yet heard in the game by the owner.
 - [x] A “WZLY radio” switch in the Menu plays the College's student station live from its public stream (`dist/wzly-radio.js`). The owner asked for a Menu switch only on 11 December 2026. Not yet heard by the owner.
 
+### Released 11 December 2026 (pull request 84)
+
+- [x] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare was redeployed with it on 11 December 2026 (version 917f07f2), and still serves the live site's older pages.
+- [x] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
+- [x] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
+- [x] The birds are about 4 dB quieter.
+- [x] Where two paths overlap, one surface is cut out from under the other (`joinPaving()`, now at every junction, not only the Clapp forecourt and Schneider), so ribbons no longer cut through each other in jagged wedges, as they did on the walk overlooking Green Hall (`tests/path-overlaps.test.mjs`).
+- [x] WZLY's stream is tagged `referer=wellesley-simulator`, so the station's listener statistics can tell the simulator's listeners apart. Every connection already counts as a listener.
+
 ### In the preview
 
-- [ ] Other visitors playing the carillon are heard from Galen Stone Tower, louder the nearer it is, with a line saying who is playing and what. On by default; “Others at the carillon” in the Menu turns it off (owner, 11 December 2026). Played bells travel as phrases of up to 0.4 s, and a tune as its name, through the visitors' room (protocol 3, `dist/visitors-protocol.js`); pages and rooms from before it neither send nor receive bells (`tests/carillon-bells.test.mjs`). The room on Cloudflare was redeployed with it on 11 December 2026 (version 917f07f2), and still serves the live site's older pages.
-- [ ] A first year's off-key “Twinkle, Twinkle, Little Star” in the console's tunes, with its apology. The owner also asked for four recent songs; they are left out because their melodies are under copyright.
-- [ ] Shift goes one pace faster than the chosen pace, up to Sprint, instead of jumping to Run.
-- [ ] The birds are about 4 dB quieter.
-- [ ] Where two paths overlap, one surface is cut out from under the other (`joinPaving()`, now at every junction, not only the Clapp forecourt and Schneider), so ribbons no longer cut through each other in jagged wedges, as they did on the walk overlooking Green Hall (`tests/path-overlaps.test.mjs`).
-- [ ] WZLY's stream is tagged `referer=wellesley-simulator`, so the station's listener statistics can tell the simulator's listeners apart. Every connection already counts as a listener.
+- [x] Green Hall and Jewett have graded roadbeds. The aprons at Green and the sheltered drive at Tower Court share their edges with the surrounding paving. The College Road stripe follows the finished surface at Beebe.
+- [x] Six measured road sections give the parallel sidewalks room along Central Street, Washington Street and Service Drive. The entrance flare on Service Drive and east end of Central still need a visual check.
+- [x] The directions to Wang distinguish the deck from the ground below. The Davis route uses the Jewett landing and steps. The route tests cover both directions at walking and sprint speed.
+- [x] Map selections preserve the selected destination. Same-place links acknowledge arrival and starting a hoop race clears the old route. The phone checks include 320 × 568 and 568 × 320.
+
+- [ ] "Sound…" in the Menu opens a Sound window: campus sounds on or off, Mute all, the volume, a slider each for birds, how often birds call, frogs and insects, water and rain, roads and trains, the carillon and WZLY, "Others at the carillon", the WZLY switch, Reset levels and the credits. The walk goes on behind it, so each change is heard as it is made. Each slider is a gain in the shared engine (`setMix`, `channel` in `dist/sound-engine.js`), remembered between visits. The Menu goes from 25 rows to 18.
+- [ ] The rain is now the recorded rain alone, by the owner’s decision on 11 December 2026: the drops made in code over it sounded like pebbles, even softened. `dist/sound-weather.js` and the drop voices are gone. The recording is about 1 dB louder than it was under the drops, so a steady rain is as loud as before; it grows with the rainfall, is half as loud and muffled indoors, and stops with the rain, with sound turned off or when the walk ends (`tests/soundscape.test.mjs`, `tests/sound-weather.test.mjs`).
+- [ ] Geese on the path across Severance Green, between Severance, Clapp and the art library, where there always were (owner's Easter egg, 11 December 2026). Seven Canada geese by day and dusk in every season, two of them standing on the footway; at 11 m each stands its ground a moment, then waddles aside off the walker's line, and they walk back once the walker has passed (`severanceGreenGeese` in `dist/wildlife-habitat.js`, `tests/wildlife.test.mjs`).
+- [ ] The Menu is split (owner, 11 December 2026): it is down to nine rows. The clock on the map card is a button showing the time, the date the campus shows and the weather; it opens Time and weather (time of day, season, weather). Settings is its own window (pace, keys and controls, Sound, other visitors). Find a place opens from the campus map.
+- [ ] Snow chosen in winter no longer carries into a summer chosen after it: snow is offered in winter, or from November to April when the season follows the date.
+- [ ] The paces are spread out: jog 6.5, run 10 and sprint 14 m/s on foot (bicycle 7 to 16), the view widens a little with speed (not under reduced motion), a sprint has its own lean, and movement is checked every 0.35 m so nothing is passed through. Hoop rolling counts Jog, or Walk with Shift, as a run.
+- [ ] Holding Shift for four seconds at a stroll, walk or jog says once a visit that 4 and 5 go faster still. A crew coming into sight on Lake Waban is named whenever one is out.
+- [ ] The lake laps instead of looping (owner, 11 December 2026: “the lake sounds are weird”). The water was one 12-second mono piece of Lake Ontario surf played round and round: it came back every 12 s (self-match 0.998), sat in the middle of the head, was a steady roar (floor 0.75), stopped dead 10 m from the bank and was silent on the end of the rowing dock. Now two strands, left and right, lay random stretches of the recordings end to end with crossfades, a little fast, with the surf’s rumble and hiss filtered out, and single laps strike along the nearest shore at irregular gaps (self-match 0.02 over a minute, ear correlation 0.65, floor 0.50). It is full at the edge, on a dock or afloat, an eighth as strong 20 m back and gone by 30 m, about 12 dB under a bird’s call, and follows the Water and rain slider. The rumble under the surface is laid the same way and no longer repeats every 8 s (`textures`, `lap()` in `dist/soundscape.js`, `over` and `toShore` in `dist/sound-places.js`, `tests/lake-sound.test.mjs`, `tools/lake-render.mjs`, `tools/dev/lake-check.mjs`).
+- [ ] Snow: under Jewett the stair cut was lost in snow, because the snow shader made every covered material share one compiled program; each keeps its own now, and the walker stands on the stairs. Tower Court's drive is ploughed and the floor under the porte cochère stays dry, and about thirty other paved yards, aprons, decks and treads are ploughed too, with a test that new paving cannot forget it. Roofs do take snow; only faces steeper than about 60° stay dark.
+- [ ] Green Hall's north wing, on the Academic Quad, has its stone oriel under the tall gable, from the owner's photograph of 11 December 2026: three-sided, two storeys of traceried lights, a shield on the parapet and a flat top, a lancet over it, gabled buttress caps and a coped gable; the walker is kept outside it (`dist/green-oriel-site.js`, `tests/green-oriel.test.mjs`).
+- [ ] More life across the whole campus, not only by the lake (owner, 11 December 2026: "the campus just still feels really underpopulated"). Grey squirrels by most trees (about 650, a third of them indoors in winter) that run up the nearest trunk; robins (spring to autumn), song sparrows by the foundation shrubs, crows on the open grass and blue jays where the trees begin, all of which hop and peck and flit off over open grass, never across a roof, and some of which feed a few metres off the footpaths, where a visitor notices them; dark-eyed juncos in winter; chipmunks at the foot of the buildings and woods that dash into their holes (spring to autumn); twice as many geese and mallards along the shore; more cottontails at dusk; a few white-tailed deer on quiet grass at the edge of the trees at dawn and dusk that bound off into them; a beaver's wake off the north shore where the College recorded its gnawing, and a muskrat on each smaller pond, at dusk; and now and then a skein of geese high over the walk. A few animals also keep near the visitor wherever they walk: a squirrel or two, a pair of robins or a few sparrows (juncos in winter), a crow and, in the warm months, a chipmunk, 6 to 18 m off on open grass ahead, each with the same wariness as the rest. They never appear in plain view: a bird flies in over the camera and lands, a squirrel or chipmunk runs in from beyond the edge of the picture, and one left behind out of sight comes on again further along. Squirrels sometimes scamper up a trunk and down again, small birds flit from patch to patch of grass, and a faint warm edge keeps dark animals readable at dusk. Reduced motion keeps every animal in its place, places the ones near the walker only out of view, and no skein flies. By day, the animals in view at eight sample spots went from 37 to about 129 in summer and from 30 to about 97 in winter (`tests/wildlife.test.mjs`, "by day there are animals in view at most places in every season, some of them close"); the ones within 20 m of the walker went from 7 to 54 in summer (two or more at all 8 spots, from 2) and from 9 to 57 in winter (two or more at 7 of 8), and on a walk from the Quad to Severance Green there are about three within 20 m in view at any moment, from about one. Planting: shrubs and beds at ten more doors whose photograph shows planting at the front (Green Hall, Beebe, the Science Center, Global Flora, Harambee, Continuing Education, the Child Study Center, the Distribution Center, Waban House and Ridgeway), and shade planting beside the walks that run under close trees on the central campus. Doorway approaches and walks stay clear. Together they add 3 draw calls and about 4,000 triangles at the tower start view and 2 draw calls and about 3,200 triangles at the Quad, and at most 5 draw calls at any of the eight spots.
+
+### From the owner's walk, 11 December 2026
+
+To fix:
+- [x] Jog, run and sprint feel no faster than before. Run is the old Shift speed (7.2 m/s), sprint is only 1.32 times run and uses the same pose, the view never widens with speed, and Shift on Walk gives 5.5 m/s where it gave 7.2 this morning.
+- [ ] Gaps in the paths, still, in several places.
+- [x] Under Jewett the explorer is buried in snow and then climbs the stairs.
+- [x] The road in front of Tower Court, under the bridge, looks snowed over.
+- [x] Pendleton: the door marked Chemistry is the walled-up former door (College photograph, November 2021) and is now drawn as coursed ashlar under its carved arch, so it no longer reads as a doorway missing its leaf; the shrubs before it stay, as the 1998 plan's band. Every modelled door, Pendleton's three Quad doors among them, is now kept clear of planting. The middle portal's red lines down the jambs and the brick at its crown are gone. The raised green door stays up its steps, as the 2017 panorama shows; its treads now reach the wall.
+- [x] Pendleton East's labelled doorway stands at the Quad lawn's level on a graded landing, and the walker reaches it from the footway (`tests/pendleton-east-door.test.mjs`).
+- [x] Green Hall's left side is missing its small projecting bay. The owner's photograph places it: the stone oriel under the north wing's gable on the Academic Quad, now drawn. In the preview.
+- [ ] The explorer still looks chopped (Explorer settings).
+- [x] Lake sounds sound odd (“the lake sounds are weird”). In the preview: the lake no longer repeats every 12 s, is stereo, laps, and is heard on the docks and fading over 30 m of bank.
+- [ ] A lot is not yet made for phones.
+
+To build or decide:
+- [x] Geese on the path across Severance Green between Severance, the art library and Clapp, where there were always geese (an Easter egg). In the preview.
+- [x] A clock and calendar on screen for the time, date and season, apart from the Menu.
+- [x] "Find a place" belongs with the map, not in the Menu. Hoop rolling may move too.
+- [x] Tell someone who holds Shift a while that faster paces are on the number keys.
+- [x] A note when rowers pass: yes, whenever they are out (owner).
+- [ ] Snow on roofs: does it settle, and should it?
+- [x] Should it snow outside winter? No: snow is offered in winter, or November to April when the season follows the date.
 
 ## Known open faults
 
@@ -312,8 +354,8 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
-- [ ] The raised-edge audit lists 8 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the head of Pendleton East's side stair, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
-- [ ] Where two path surfaces overlap, which one is drawn on top can flip near (556, −293), and where the green drive's apron meets a road (it sits 1.3 cm above it). Fixed near (−35, 29) in the preview.
+- [ ] The raised-edge audit lists 7 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
+- [ ] Review overlapping path surfaces near (556, −293) and the steep turn at the Harris Courtyard stairs. The preview resolves the overlap near (−35, 29) and at Green Hall’s drive aprons.
 - [ ] Clouds still drift under reduced motion.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.
@@ -325,7 +367,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 ## Decisions
 
 - **Off-campus buildings:** town buildings become plain massing; College-owned ones are built properly.
-- **Sounds:** birds, frogs, insects, water, rain and traffic are real recordings under open licences; the carillon, the train’s horn and the raindrops stay synthesised (owner, 11 December 2026).
+- **Sounds:** birds, frogs, insects, water, rain and traffic are real recordings under open licences; the carillon and the train’s horn stay synthesised, and the rain is the recording alone, with no drops made in code (owner, 11 December 2026).
 - **Hunnewell:** both gardens are wanted. The topiary garden across the lake is the one meant by "the Hunnewell garden".
 
 ## Open questions

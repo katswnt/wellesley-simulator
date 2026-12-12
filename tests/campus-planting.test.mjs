@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain} from '../dist/terrain.js';
-import {makeGrounds} from '../dist/campus-grounds.js';
+import {makeGrounds,plantingDoorways} from '../dist/campus-grounds.js';
 import {campusCollision} from '../dist/world.js';
 import {onSportGround} from '../dist/sport-ground-site.js';
 import {roomBuildings} from '../dist/room-buildings.js';
 import {exteriorViews} from '../dist/exterior-views.js';
+import {modeledEntrances} from '../dist/modeled-entrances.js';
+import {middleEntrance,upperEntrance} from '../dist/pendleton-front-site.js';
+import {pendletonQuadDoor} from '../dist/pendleton-site.js';
 import {contains,foot} from '../dist/landscape-kit.js';
 import {bedSeason,bedKinds,dayOf} from '../dist/season.js';
-import {bedSources,entranceStyles,ivyWalls,placeBeds} from '../dist/campus-beds.js';
+import {bedSources,entranceStyles,ivyWalls,placeBeds,woodlandBeds} from '../dist/campus-beds.js';
 import {doorClearance,plantSlope,tileKind,walkClearance} from '../dist/campus-planting.js';
 import {drawPlantAtlas,plantTiles} from '../dist/campus-planting-atlas.js';
 import {academicExteriorReview} from '../tools/academic-exterior-review.mjs';
@@ -57,19 +60,23 @@ test('every planted spot has a recorded source',()=>{
     assert.ok(roomBuildings.some(b=>b.id===id),`${id} has a door`);
   }
   for(const bed of placeBeds)assert.ok(bedSources[bed.source],bed.place);
+  const woods=woodlandBeds(geo.trees,geo.paths,geo.buildings);
+  assert.ok(woods.length>30,`${woods.length} woodland beds`);
+  for(const bed of woods)assert.ok(bedSources[bed.source]&&bed.mix==='woodland',bed.place);
   for(const wall of ivyWalls)assert.ok(bedSources[wall.source],wall.place);
 });
 
 test('planting reaches the doors, courtyards, quads, and a wall, in few draw calls',()=>{
   const places=new Set(beds.plants.map(p=>p.place));
   assert.deepEqual(Object.keys(entranceStyles).filter(id=>!places.has(id)),[],'every listed door has planting');
-  for(const place of ['Academic Quad','Tower Court courtyard','Harris Courtyard'])assert.ok(places.has(place),place);
+  for(const place of ['Academic Quad','Tower Court courtyard','Harris Courtyard','Woodland edge'])assert.ok(places.has(place),place);
   assert.ok(beds.ivy.length>80,'ivy covers the Founders base');
-  assert.ok(beds.plants.length>1000);
+  assert.ok(beds.plants.length>1800);
   // One mesh, one draw call, for each 160 m square that has planting, culled with distance.
-  assert.ok(beds.meshes.length<=26,`${beds.meshes.length} meshes`);
+  // The shade planting along wooded walks (11 December 2026) took the squares from 23 to 42.
+  assert.ok(beds.meshes.length<=44,`${beds.meshes.length} meshes`);
   const triangles=beds.meshes.reduce((sum,m)=>sum+m.geometry.attributes.position.count/3,0);
-  assert.ok(triangles<15000,`${triangles} triangles`);
+  assert.ok(triangles<17000,`${triangles} triangles`);
   for(const mesh of beds.meshes)assert.equal(mesh.material,beds.meshes[0].material,'one material for every bed');
   beds(52,10,130);
   assert.ok(beds.meshes.filter(m=>m.visible).length<=4,'only nearby squares are drawn');
@@ -79,8 +86,7 @@ test('planting reaches the doors, courtyards, quads, and a wall, in few draw cal
 });
 
 test('every plant stands on the ground and clear of walls, water, walks, paving, steps and doorways',()=>{
-  const doors=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
-    ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
+  const doors=plantingDoorways;
   // The walks as the game draws them, some narrower than mapped.
   const walkEdge=(x,z)=>Math.min(...grounds.paths.map(s=>{const q=foot(x,z,s.a,s.b);return Math.hypot(x-q[0],z-q[1])-s.width/2;}));
   const problems=[];
@@ -119,4 +125,99 @@ test('the season reaches the shader and the atlas draws every tile',()=>{
   const context=new Proxy({},{get:(_,key)=>key==='clip'?()=>{clips++;}:()=>{},set:()=>true});
   drawPlantAtlas(context,256);
   assert.equal(clips,16);
+});
+
+test('the planting knows every door the game draws, and leaves each doorway and its approach open',()=>{
+  // Pendleton's three Quad doors were modelled on the wall, not listed with the buildings, and the
+  // Academic Quad's rhododendron band was laid across the middle portal's and the raised green door's
+  // approaches. Every modelled door, every building door and every exterior view's door is known.
+  const known=new Set(plantingDoorways.map(([door])=>door.join(',')));
+  for(const {door} of [...roomBuildings,...modeledEntrances])assert.ok(known.has(door.join(',')),'the planting misses the door at '+door);
+  for(const view of Object.values(exteriorViews).filter(v=>v.buildingId))assert.ok(known.has(view.target.join(',')),'the planting misses '+view.buildingId);
+  for(const {door} of [pendletonQuadDoor,middleEntrance,upperEntrance])assert.ok(known.has(door.join(',')));
+  // Nothing stands within the doorway's width out along its approach, measured from the door itself.
+  const blocked=[];
+  for(const [door,arrival] of plantingDoorways){
+    const dx=arrival[0]-door[0],dz=arrival[1]-door[1],l=Math.hypot(dx,dz)||1,end=[door[0]+dx/l*doorClearance.depth,door[1]+dz/l*doorClearance.depth];
+    for(const p of beds.plants){
+      if(Math.abs(p.x-door[0])>8||Math.abs(p.z-door[1])>8)continue;
+      const q=foot(p.x,p.z,door,end);
+      if(Math.hypot(p.x-q[0],p.z-q[1])<doorClearance.half)blocked.push(`${p.place} plant at ${p.x.toFixed(2)}, ${p.z.toFixed(2)} before the door at ${door.map(v=>v.toFixed(2))}`);
+    }
+  }
+  assert.deepEqual(blocked,[]);
+});
+
+
+test('each level bench and its four feet stay off finished paving, with two connected back supports',()=>{
+  const {benches,surface}=grounds;
+  assert.ok(benches.length>100);
+  const cube=scene.children.find(m=>m.isInstancedMesh&&m.geometry.type==='BoxGeometry'&&m.count>100);
+  const pos=new T.Vector3(),scale=new T.Vector3(),matrix=new T.Matrix4(),q=new T.Quaternion();
+  const feet=[],posts=[];
+  for(let i=0;i<cube.count;i++){
+    cube.getMatrixAt(i,matrix);matrix.decompose(pos,q,scale);
+    if(Math.abs(scale.x-.11)<.001&&Math.abs(scale.z-.11)<.001)feet.push([pos.x,pos.y,pos.z,scale.y]);
+    if(Math.abs(scale.x-.092)<.001)posts.push([pos.x,pos.y,pos.z,scale.y]);
+  }
+  assert.equal(feet.length,benches.length*4);
+  assert.equal(posts.length,benches.length*2);
+  for(const seat of benches){
+    const {x,z,y,angle}=seat;
+    assert.ok(!surface.overlapsFootprint(x,z,angle,1.15,.50),'paving under seat at '+[x,z]);
+    for(const dx of [-.68,.68])for(const dz of [-.18,.18]){
+      const u=x+Math.cos(angle)*dx+Math.sin(angle)*dz,v=z-Math.sin(angle)*dx+Math.cos(angle)*dz;
+      const leg=feet.find(([a,,b])=>Math.hypot(a-u,b-v)<.001);
+      assert.ok(leg,'missing bench leg at '+[u,v]);
+      const [,centre,,length]=leg;
+      assert.ok(length>.33&&length<.59,'unlevel site at '+[x,z]);
+      assert.ok(Math.abs(centre-length/2-land(u,v))<.012,'unsupported foot at '+[u,v]);
+      assert.ok(Math.abs(centre+length/2-(y+.45))<.001);
+      if(dz<0){
+        const upright=posts.find(([a,,b])=>Math.hypot(a-u,b-v)<.001);
+        assert.ok(upright&&upright[1]+upright[3]/2>y+.9&&upright[1]-upright[3]/2<y+.45);
+      }
+    }
+  }
+});
+
+test('every inferred lamp plinth clears the finished roads, lots, stair landings and greenhouse terrace',async()=>{
+  const {lanternSites}=await import('../dist/lantern-sites.js');
+  const {lampFootDepth}=await import('../dist/campus-lamps.js');
+  const {onFloraPaving}=await import('../dist/global-flora-site.js');
+  const {campusStairPaving}=await import('../dist/campus-stairs.js');
+  const {parkingAt}=await import('../dist/parking.js');
+  for(const [x,z,yaw,source] of lanternSites){
+    if(source<0)continue;
+    const where='way '+source+' at '+[x,z];
+    assert.ok(!grounds.surface.overlapsFootprint(x,z,yaw,.263,.263),where);
+    assert.ok(!onFloraPaving(x,z,.38),where);
+    for(const a of [-.263,0,.263])for(const b of [-.263,0,.263]){
+      const u=x+a*Math.cos(yaw)+b*Math.sin(yaw),v=z-a*Math.sin(yaw)+b*Math.cos(yaw);
+      assert.ok(!paving(u,v)&&!parkingAt(u,v)&&!campusStairPaving(u,v),where);
+      assert.ok(land(u,v)>=hAt(x,z)-lampFootDepth,'suspended plinth on '+where);
+    }
+  }
+  assert.ok(geo.paths.some(p=>p.aerialWalk==='flora-west'));
+  assert.ok(geo.paths.some(p=>p.aerialWalk==='flora-entrance'));
+});
+
+test('the full spread of Quad shrubs clears Green Hall’s small portal and both stair cheeks',async()=>{
+  const {atGreenSideSteps}=await import('../dist/green-side-steps.js');
+  assert.ok(atGreenSideSteps(17.4,-9.4));
+  const nearby=beds.plants.filter(({x,z})=>Math.hypot(x-17.4,z+9.4)<6);
+  assert.ok(nearby.length);
+  for(const {x,z,r} of nearby)assert.ok(!atGreenSideSteps(x,z,1.6*r),'foliage at '+[x,z]);
+});
+
+test('Harris bank sprays root in the slope, with their long axes following the fall of the ground',async()=>{
+  const {harrisShrubs,harrisPlanting}=await import('../dist/harris-courtyard.js');
+  const bank=harrisPlanting.flatMap(row=>harrisShrubs(row,land)??[]);
+  assert.ok(bank.length>20);
+  for(const [x,y,z,,depth,,yaw,tilt] of bank){
+    assert.ok(y>land(x,z)&&y-depth<land(x,z));
+    const dx=.2*Math.cos(yaw),dz=-.2*Math.sin(yaw);
+    assert.ok(tilt>=0&&land(x+dx,z+dz)>=land(x-dx,z-dz)-.05);
+    assert.ok(grounds.surface.groundAt(x,z)===null,'root in paving at '+[x,z]);
+  }
 });

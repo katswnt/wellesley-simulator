@@ -1,3 +1,5 @@
+import {upperPlan,upperSlabs,upperWalls,upperCoping} from './harris-upper.js';
+export {harrisUpperTreadLines,upperWalls} from './harris-upper.js';
 import {contains} from './campus-passages.js';
 import {edgeDistance,triangleFanHeight} from './walk-geometry.js';
 import {walkLift} from './pavement-dimensions.js';
@@ -29,9 +31,9 @@ const band=(i,a,b)=>[...edge(i,a),...edge(i,b).reverse()];
 // Each convex polygon is also used for the local terrain and map.
 export const harrisStairPlan=[
   ...segments.slice(0,3).map((_,i)=>band(i,0,1)),
-  band(3,0,.15),band(3,.15,1)
+  band(3,0,.15),band(3,.15,1),...upperPlan(edge(0,0))
 ];
-export const harrisStairBounds=[37,40,50,56];
+export const harrisStairBounds=[37,35,50,56];
 const [west,north,east,south]=harrisStairBounds;
 const nearHarris=(x,z)=>x>=west&&x<=east&&z>=north&&z<=south;
 export function harrisStairPaving(x,z){
@@ -78,8 +80,10 @@ export const harrisLowerPlanting=[
 ];
 
 export function createHarrisStair(ground){
-  const slabs=[];
   const upper=line.slice(0,4).map(([x,z],i)=>ground(x,z)+walkLift+(i===3?lowerLandingRise:0));
+  const top=ground(42.3,37.1)+walkLift;
+  const slabs=upperSlabs(top,upper[0],edge(0,0));
+  const coping=upperCoping(top,upper[0]);
   const toe=ground(...cross(3,stairToe,0))+.01;
   const low=upper.concat(toe);
   const point=(i,t,side,y)=>{
@@ -123,7 +127,12 @@ export function createHarrisStair(ground){
     const t=((x-a[0])*(b[0]-a[0])+(z-a[1])*(b[1]-a[1]))/(length*length);
     return mix(upper[3]+.35,toe+.36,Math.max(0,Math.min(1,(t-.10)/.37)));
   };
-  const guard=(x,z,feet=-Infinity,margin=0)=>x>39&&x<46&&z>48&&z<55&&
-    harrisCheeks.some(poly=>(contains(poly,x,z)||margin>0&&edgeDistance(poly,x,z)<Math.min(.17,margin))&&feet<cheekTop(x,z));
-  return {slabs,height,guard,cheekTop};
+  function guard(x,z,feet=-Infinity,margin=0){
+    if(!nearHarris(x,z))return false;
+    const near=poly=>contains(poly,x,z)||margin>0&&edgeDistance(poly,x,z)<Math.min(.17,margin);
+    if(z<43)return upperWalls.some((poly,i)=>near(poly)&&
+      feet<(triangleFanHeight(x,z,coping[i])??Math.min(...coping[i].map(p=>p[1]))));
+    return z>48&&harrisCheeks.some(poly=>near(poly)&&feet<cheekTop(x,z));
+  }
+  return {slabs,height,guard,cheekTop,coping};
 }

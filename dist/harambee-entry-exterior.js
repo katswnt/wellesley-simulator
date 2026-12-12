@@ -13,7 +13,8 @@ export function addHarambeeEntry(batch,ground){
   for(const [i,b] of harambeeEntryBands.entries()){
     const {left:l,right:r,front:a,back:c,rise,tone}=b,y=base+rise;
     const prev=harambeeEntryBands[i-1],prevY=base+(prev?.rise??0);
-    level(l,r,a,c,y,tone);
+    // The landing and treads are cleared after snow.
+    batch.part('pavement').quad(point(l,a,y),point(r,a,y),point(r,c,y),point(l,c,y),tone);
     if(y>prevY){
       face(l,r,a,i===0?Math.min(land(l,a),land(r,a))-.02:prevY-.008,y,i<2?'#77746b':'#a8a08e');
       level(l,r,a-.013,a+.028,y+.006,i<2?'#b0a994':'#e0d9c9');

@@ -27,8 +27,10 @@ export function build(ground=terrain){
   globalThis.document={createElement:()=>({getContext:()=>paint})};
   const {appendTriangle,quad,mesh}=Batch.prototype,made=[],drawnBy=new Map();
   let current=-1;
+  // Every sixteenth triangle of a batch is traced to its file. At every sixty-fourth a few
+  // extra stone blocks on Pendleton shifted the samples off the generic walls entirely.
   const note=batch=>{
-    if(batch.last===current&&++batch.count&63)return;
+    if(batch.last===current&&++batch.count&15)return;
     batch.last=current;batch.count=0;
     for(const line of new Error().stack.split('\n').slice(1)){
       const file=/([\w-]+)\.m?js:\d+/.exec(line)?.[1];

@@ -1,3 +1,4 @@
+import {routingWays,stairIntervals} from './campus-ways.js';
 // Directions on foot: the shortest way along the campus's drawn walks, roads and steps.
 // Coordinates are the outdoor world's metres, x east and z south.
 
@@ -15,7 +16,7 @@ const lawnReach=120;
 // and the steepest bank such a crossing climbs (rise over run).
 const crossReach=25,crossPath=2.5,maxGrade=.3;
 const cell=25;
-// People walk about this fast; the minutes on the directions card are a real visitor's.
+// Reference pace for callers requesting a real-world walk. The HUD uses the active game pace.
 export const walkingPace=1.35;
 
 const cellKey=(i,j)=>i+','+j;
@@ -29,6 +30,7 @@ function project(x,z,a,b){
 // ways: [{points:[[x,z],…],kind,name}]. Ways meet where they share a point, and where one
 // ends within snapReach of another.
 export function createRouteNetwork(ways){
+  ways=routingWays(ways);
   const nodes=[],index=new Map();
   function node(x,z){
     const key=Math.round(x*100)+','+Math.round(z*100);
@@ -119,16 +121,60 @@ export function clearLine(a,b,walkable,spacing=.2){
   }
   return true;
 }
-// A walk is open if every stretch of it has room to pass: the centre line, or a step to one side.
-function openWalk(a,b,walkable){
-  const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  if(!len)return true;
-  const ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len,n=Math.max(1,Math.ceil(len));
-  for(let k=0;k<=n;k++){
-    const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;
-    if(![0,.6,-.6,1.2,-1.2].some(side=>walkable(x-uz*side,z+ux*side)))return false;
+// Keep the actual lane we tested. A sequence of independently clear samples
+// can otherwise alternate between opposite sides of an unbroken wall.
+function openLane(a,b,walkable){
+  if(clearLine(a,b,walkable))return [];
+  const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  if(len<1||!walkable(...a)||!walkable(...b))return null;
+  const t=Math.min(.4,2/len);
+  for(const side of [.6,-.6,1.2,-1.2]){
+    const offset=f=>[a[0]+dx*f-dz*side/len,a[1]+dz*f+dx*side/len];
+    const p=offset(t),q=offset(1-t);
+    if(clearLine(a,p,walkable)&&clearLine(p,q,walkable)&&clearLine(q,b,walkable))return [p,q];
   }
-  return true;
+  return null;
+}
+
+// Look at intermediate grades as well as the net climb. Ignore the few cm
+// at a pavement edge. A modeled stair is assessed separately for bicycles.
+function steepLink(a,b,height){
+  if(!height)return false;
+  const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(len<.5)return false;
+  const n=Math.max(1,Math.ceil(len/2)),rise=len/n*maxGrade;
+  let y=height(...a);
+  for(let k=1;k<=n;k++){
+    const h=height(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);
+    if(Math.abs(h-y)>rise)return true;
+    y=h;
+  }
+  return false;
+}
+
+// Split at the actual first and last tread, including stairs reached by a
+// short connector. Instructions, the map and the 3D trail use the same line.
+function traceRoute(route,lanes,height){
+  const points=[route.points[0]],legs=[];
+  let length=0,steep=false;
+  function add(p,leg){
+    const a=points.at(-1),d=Math.hypot(p[0]-a[0],p[1]-a[1]);
+    if(d<1e-5)return;
+    length+=d;points.push(p);legs.push(leg);
+    if(!leg.edge&&!leg.steps&&steepLink(a,p,height))steep=true;
+  }
+  route.legs.forEach((leg,i)=>{
+    for(const b of [...lanes[i],route.points[i+1]]){
+      const a=points.at(-1);
+      const point=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+      for(const [start,end] of leg.steps?[]:stairIntervals(a,b,height)){
+        add(point(start),leg);
+        add(point(end),{...leg,steps:true,kind:'steps'});
+      }
+      add(b,leg);
+    }
+  });
+  return {points,legs,length,steep};
 }
 
 class Heap{
@@ -159,37 +205,53 @@ class Heap{
 // Returns {points, legs, length}, legs[i] describing points[i] to points[i+1], or null.
 // height(x, z), if given, keeps a crossing of open ground off banks too steep to walk up.
 export function findRoute(network,from,to,{bike=false,walkable=null,height=null,reach=60}={}){
-  if(!walkable)return search(network,from,to,{bike,reach,banned:new Set(),crossings:null});
-  // What has been learnt about the ground is kept for the next route found with the same test.
-  if(!network.known.has(walkable))network.known.set(walkable,{open:new Map(),crossings:new Map()});
-  const known=network.known.get(walkable),banned=new Set();
-  for(const [edge,open] of known.open)if(!open)banned.add(edge);
-  const isOpen=(leg,a,b)=>{
-    const whole=nodes=>[nodes[leg.edge.a],nodes[leg.edge.b]].every(n=>[a,b].some(p=>Math.abs(p[0]-n.x)<1e-6&&Math.abs(p[1]-n.z)<1e-6));
-    if(!whole(network.nodes))return openWalk(a,b,walkable);
-    if(!known.open.has(leg.edge))known.open.set(leg.edge,openWalk(a,b,walkable));
-    return known.open.get(leg.edge);
+  // Each renderer, height layer and travel mode needs its own crossing
+  // cache. A walking result cannot authorize riding down the same flight.
+  const key=walkable??network;
+  if(!network.known.has(key))network.known.set(key,{layers:new Map(),lanes:new Map()});
+  const {layers,lanes}=network.known.get(key);
+  if(!layers.has(height))layers.set(height,[false,true].map(()=>({
+    crossings:new Map(),connectors:new Map(),closed:new Set()
+  })));
+  const {crossings,connectors,closed}=layers.get(height)[bike?1:0];
+  const banned=new Set(closed);
+  const lane=(e,a,b)=>{
+    const A=network.nodes[e.a],B=network.nodes[e.b],at=(p,q)=>Math.hypot(p[0]-q.x,p[1]-q.z)<1e-6;
+    const forward=at(a,A)&&at(b,B);
+    if(!forward&&!(at(a,B)&&at(b,A)))return openLane(a,b,walkable);
+    if(!lanes.has(e))lanes.set(e,openLane([A.x,A.z],[B.x,B.z],walkable));
+    const path=lanes.get(e);
+    if(!path)closed.add(e);
+    return forward||!path?.length?path:path.slice().reverse();
   };
   function attempt(crossings){
     for(let tries=0;tries<12;tries++){
-      const route=search(network,from,to,{bike,walkable,height,reach,banned,crossings});
+      const route=search(network,from,to,{bike,walkable,height,reach,banned,crossings,connectors});
       if(!route)return null;
-      const blocked=route.legs.findIndex((leg,i)=>leg.edge&&!isOpen(leg,route.points[i],route.points[i+1]));
-      if(blocked<0)return route;
-      banned.add(route.legs[blocked].edge);
+      const paths=[];
+      let blocked=false;
+      for(let i=0;i<route.legs.length;i++){
+        const {edge}=route.legs[i],a=route.points[i],b=route.points[i+1];
+        const path=edge?lane(edge,a,b):[];
+        if(!path||(bike&&edge&&[a,...path].some((p,j)=>stairIntervals(p,path[j]??b,height).length))){
+          banned.add(edge);blocked=true;break;
+        }
+        paths.push(path);
+      }
+      if(!blocked)return traceRoute(route,paths,height);
     }
     return null;
   }
   // The walks alone first. Only if they go a long way round is a crossing of open ground looked for.
   const walked=attempt(null),straight=Math.hypot(to[0]-from[0],to[1]-from[1]);
-  if(walked&&walked.length<straight*1.6+60)return walked;
-  const crossed=attempt(known.crossings);
+  if(!walkable||walked&&walked.length<straight*1.6+60)return walked;
+  const crossed=attempt(crossings);
   return !walked||crossed&&crossed.length<walked.length?crossed:walked;
 }
 
 const link={edge:null,kind:'link',name:'',steps:false};
 
-function search(network,from,to,{bike,walkable,height,reach,banned,crossings}){
+function search(network,from,to,{bike,walkable,height,reach,banned,crossings,connectors}){
   const {nodes}=network;
   const usable=e=>!banned.has(e)&&!(bike&&e.steps);
   const unit=e=>e.cost/(e.length||1);
@@ -202,16 +264,37 @@ function search(network,from,to,{bike,walkable,height,reach,banned,crossings}){
         {to:c.edge.b,cost:off+(1-c.t)*along*unit(c.edge),via:c,edge:c.edge,from:point}];
     });
   }
+  const fitsMode=(a,b)=>!bike||!stairIntervals(a,b,height).length;
   function ends(point){
+    // The same door can be considered repeatedly during rerouting. Remember
+    // each tested link, but cap the cache as the player moves across campus.
+    const key=point.join(',');
+    if(!connectors.has(key)){
+      if(connectors.size>=128)connectors.delete(connectors.keys().next().value);
+      connectors.set(key,new Map());
+    }
+    const known=connectors.get(key),fallback=[];
+    const seen=new Set();
     for(const r of [reach,reach*2.5]){
       const found=[];
       for(const c of network.nearest(point[0],point[1],r,usable)){
         if(found.length>=8)break;
-        if(clearLine(point,[c.x,c.z],walkable))found.push(c);
+        if(seen.has(c.edge))continue;
+        seen.add(c.edge);
+        if(!known.has(c.edge)){
+          const b=[c.x,c.z];
+          const steep=steepLink(point,b,height);
+          if(steep&&(found.length||fallback.length>=8))continue;
+          known.set(c.edge,fitsMode(point,b)&&clearLine(point,b,walkable)?{steep}:null);
+        }
+        const status=known.get(c.edge);
+        if(status)(status.steep?fallback:found).push(c);
       }
       if(found.length)return found;
     }
-    return [];
+    // A few isolated doors have only a steep approach. Retain directions,
+    // but surface this in traceRoute so the visitor can be warned.
+    return fallback;
   }
   // Where two mapped walks pass close by without meeting, the visitor crosses the grass between
   // them. A crossing costs more than a walk, so it is taken only where the walks go a long way round,
@@ -227,8 +310,8 @@ function search(network,from,to,{bike,walkable,height,reach,banned,crossings}){
   }
   function passable(step){
     const {from:a,via:c}=step;
-    if(height&&Math.abs(height(c.x,c.z)-height(...a))>c.d*maxGrade)return false;
-    return clearLine(a,[c.x,c.z],walkable,.35);
+    const b=[c.x,c.z];
+    return fitsMode(a,b)&&!steepLink(a,b,height)&&clearLine(a,b,walkable);
   }
   const starts=ends(from),goals=ends(to);
   if(!starts.length||!goals.length)return null;
@@ -245,7 +328,7 @@ function search(network,from,to,{bike,walkable,height,reach,banned,crossings}){
   }
   // Near enough, and with nothing in the way, the visitor can simply cross the grass.
   const across=Math.hypot(to[0]-from[0],to[1]-from[1]);
-  if(across<lawnReach&&(walkable?clearLine(from,to,walkable):across<snapReach))startLinks.push({to:G,cost:across*offPath,lawn:true});
+  if(across<lawnReach&&fitsMode(from,to)&&!steepLink(from,to,height)&&(walkable?clearLine(from,to,walkable):across<snapReach))startLinks.push({to:G,cost:across*offPath,lawn:true});
   // The start and the goal on one walk join along it directly.
   for(const s of starts)for(const g of goals)if(s.edge===g.edge){
     startLinks.push({to:G,cost:s.d*offPath+g.d*offPath+Math.abs(s.t-g.t)*s.edge.length*unit(s.edge),via:s,goal:g,edge:s.edge});
@@ -313,35 +396,42 @@ export function routeInstructions(route,{name='your destination',height=null,pla
   }
   const out=[];
   let lastName=legs[0]?.name||'',lastNoun=wayNoun[legs[0]?.kind]??'',lastPlace='';
-  for(let i=1;i<points.length-1;i++){
-    const before=legs[i-1],after=legs[i],d=along[i];
-    if(d<4||total-d<8||after.kind==='link')continue;
+  for(let i=0;i<points.length-1;i++){
+    const before=legs[i-1],after=legs[i],d=along[i],flight=after.steps&&!before?.steps;
+    if(!flight&&(d<4||total-d<8||after.steps||after.kind==='link'&&along[i+1]-d<12))continue;
     const p=at(d-10),q=points[i],r=at(d+10);
     const ax=q[0]-p[0],az=q[1]-p[1],bx=r[0]-q[0],bz=r[1]-q[1];
     const turn=Math.atan2(ax*bz-az*bx,ax*bx+az*bz),side=turn>0?'right':'left',deg=Math.abs(turn)*180/Math.PI;
     const named=after.name&&after.name!==lastName,noun=after.name||wayNoun[after.kind]||'';
-    const changed=named||!after.name&&noun&&noun!==lastNoun&&before.kind!=='link';
-    let text=null;
-    if(after.steps&&!before.steps){
+    const changed=named||!after.name&&noun&&noun!==lastNoun&&before?.kind!=='link';
+    let text=null,through;
+    if(flight){
       let end=i;while(end<legs.length&&legs[end].steps)end++;
+      through=points[end];
       const rise=height?height(...points[end])-height(...points[i]):0;
       text=rise>.4?'Take the steps up':rise< -.4?'Take the steps down':'Take the steps';
     }else if(deg>45)text='Turn '+side+(changed?' onto '+noun:'');
     else if(deg>25&&changed)text='Bear '+side+' onto '+noun;
-    else if(named&&before.kind!=='link')text='Continue onto '+after.name;
+    else if(named&&before?.kind!=='link')text='Continue onto '+after.name;
     if(!text)continue;
     const previous=out.at(-1);
-    // Two changes close together are one: keep the first, which is the one to act on.
-    if(previous&&d-previous.along<15)continue;
+    // Hold the cue through adjacent flights in the same direction.
+    // Keep a change from down to up, even across a very short landing.
+    if(previous&&d-previous.along<15){
+      if(!flight)continue;
+      if(previous.flight&&previous.cue===text){previous.through=through;continue;}
+      if(!previous.flight)out.pop();
+    }
+    const cue=text;
     const place=placeNear?.(q[0],q[1]);
     if(place&&place!==lastPlace&&place!==name)text+=' by '+place;
     if(after.name)lastName=after.name;
     if(noun)lastNoun=noun;
     lastPlace=place||lastPlace;
-    out.push({to:q,along:d,text});
+    out.push({to:q,along:d,text,cue,flight,through});
   }
   out.push({to:points.at(-1),along:total,text:'Arrive at '+name});
-  return out.map(({to,text})=>({to,text}));
+  return out.map(({to,text,through})=>through?{to,text,through}:{to,text});
 }
 
 export function walkingMinutes(metres){return Math.max(1,Math.round(metres/walkingPace/60));}

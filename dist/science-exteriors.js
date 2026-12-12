@@ -374,7 +374,7 @@ function drawScience(scene,building,height) {
   const pave=p=>up(p,height(p[0],p[1])+.14);
   for(let n=1;n<apron.length;n++) {
     const [a,b]=apron[n-1],[c,d]=apron[n];
-    wall.quad(pave(a),pave(b),pave(d),pave(c),n%2?'#c2bfb4':'#bdbbb0');
+    wall.part('pavement').quad(pave(a),pave(b),pave(d),pave(c),n%2?'#c2bfb4':'#bdbbb0');
   }
   // At the garden entrance the long four-storey laboratory elevation ends in a
   // projecting glazed stair bay above the lower headhouse. Its perpendicular
@@ -455,7 +455,7 @@ function drawScience(scene,building,height) {
       const paving=(t,n)=>{const v=f.at(t,0,n);v[1]=height(v[0],v[2])+.068;return v;};
       for(let k=0;k<columns;k++)for(let j=0;j<2;j++) {
         const a=k*f.length/columns,b=(k+1)*f.length/columns,l=j*width/2,r=(j+1)*width/2;
-        wall.quad(paving(a,l),paving(b,l),paving(b,r),paving(a,r),k%3?'#b9b7aa':'#bbb9ac');
+        wall.part('pavement').quad(paving(a,l),paving(b,l),paving(b,r),paving(a,r),k%3?'#b9b7aa':'#bbb9ac');
       }
     }
   }

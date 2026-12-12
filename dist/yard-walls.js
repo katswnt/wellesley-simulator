@@ -836,7 +836,7 @@ export function addYardWalls(batch,ground){
       }
       if(site.name==='alumnae'){
         const {from,to,stone}=alumnaeTerrace,y=alumnaeTerraceTop+.016;
-        batch.quad(v3(alumnaeAt(from,.02),y),v3(alumnaeAt(from,stone),y),v3(alumnaeAt(to,stone),y),v3(alumnaeAt(to,.02),y),'#b3ab99');
+        batch.part('pavement').quad(v3(alumnaeAt(from,.02),y),v3(alumnaeAt(from,stone),y),v3(alumnaeAt(to,stone),y),v3(alumnaeAt(to,.02),y),'#b3ab99');
       }
       // And the band's two ends are closed with soil up to the drawn ground beside them.
       if(site.bed)for(const [i,k] of [[run.from,[0,3]],[run.to-1,[1,2]]]){
@@ -862,7 +862,7 @@ export function addYardWalls(batch,ground){
   // Wang's patio walk: concrete under the cantilever and across the notch, running in under the ground
   // storey's walls (cells well inside them are left out); 3 cm over the walked level, clear of the grid
   // the cut leaves under it.
-  for(const band of wangSite.bands)gridQuad(batch,band,.75,x=>wangPatioLevel(x)+.03,'#a9a69c',(x,z)=>![[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([dx,dz])=>contains(wangGroundStorey,x+dx,z+dz)));
+  for(const band of wangSite.bands)gridQuad(batch.part('pavement'),band,.75,x=>wangPatioLevel(x)+.03,'#a9a69c',(x,z)=>![[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].every(([dx,dz])=>contains(wangGroundStorey,x+dx,z+dz)));
   closeBandEnds(batch,wangSite,ground,.03,'#9b988e');
   // Jewett's loading dock and the flight up to it at its north end.
   const {west,east,north,south,risers,rise,run}=jewettDockStair,dock=jewettDock;
@@ -870,7 +870,7 @@ export function addYardWalls(batch,ground){
   const deck='#b3b0a5',side='#a19e94',tread='#b8b5aa',nosing='#c9c6bb';
   // The deck and treads stand a centimetre proud of the walked height, over the yard's paving verge.
   const proud=.012;
-  batch.quad(v3(j(dock.west,dock.north),jewettDockTop+proud),v3(j(dock.east,dock.north),jewettDockTop+proud),
+  batch.part('pavement').quad(v3(j(dock.west,dock.north),jewettDockTop+proud),v3(j(dock.east,dock.north),jewettDockTop+proud),
     v3(j(dock.east,dock.south),jewettDockTop+proud),v3(j(dock.west,dock.south),jewettDockTop+proud),deck);
   upright(j(dock.west,south),j(dock.west,dock.south),yard(dock.west,south),jewettDockTop+proud,side,yard(dock.west,dock.south),jewettDockTop+proud);
   upright(j(dock.west,dock.south),j(dock.east,dock.south),yard(dock.west,dock.south),jewettDockTop+proud,side);
@@ -901,7 +901,7 @@ export function addYardWalls(batch,ground){
   // four risers down to the court at its south end, with a pipe rail beside them.
   {
     const sd=shaferDock,ss=shaferDockStair,p=(x,z)=>[x,z],court=(x,z)=>shaferLevel(x,z)-.25,top=sd.top+proud;
-    batch.quad(v3(p(sd.west,sd.north),top),v3(p(sd.east,sd.north),top),v3(p(sd.east,sd.south),top),v3(p(sd.west,sd.south),top),deck);
+    batch.part('pavement').quad(v3(p(sd.west,sd.north),top),v3(p(sd.east,sd.north),top),v3(p(sd.east,sd.south),top),v3(p(sd.west,sd.south),top),deck);
     upright(p(sd.east,sd.north),p(sd.east,sd.south),court(sd.east,sd.north),top,side,court(sd.east,sd.south),top);
     upright(p(sd.west,sd.north),p(sd.east,sd.north),court(sd.west,sd.north),top,side,court(sd.east,sd.north),top);
     upright(p(sd.east+.006,sd.north),p(sd.east+.006,sd.south),sd.top-.08,sd.top,'#6f716d');
@@ -921,7 +921,7 @@ export function addYardWalls(batch,ground){
       const z0=ss.north+(k-1)*ss.run,z1=k<ss.risers?z0+ss.run:ss.south,y0=sd.top-(k-1)*rise+proud,y1=sd.top-k*rise+proud;
       upright(p(sd.west,z0),p(sd.east,z0),y1,y0,side);
       if(k<ss.risers){
-        batch.quad(v3(p(sd.west,z0),y1),v3(p(sd.east,z0),y1),v3(p(sd.east,z1),y1),v3(p(sd.west,z1),y1),tread);
+        batch.part('pavement').quad(v3(p(sd.west,z0),y1),v3(p(sd.east,z0),y1),v3(p(sd.east,z1),y1),v3(p(sd.west,z1),y1),tread);
         batch.quad(v3(p(sd.west,z1-.05),y1+.004),v3(p(sd.east,z1-.05),y1+.004),v3(p(sd.east,z1),y1+.004),v3(p(sd.west,z1),y1+.004),nosing);
         upright(p(sd.east,z0),p(sd.east,z1),court(sd.east,z0),y1,side,court(sd.east,z1),y1);
       }

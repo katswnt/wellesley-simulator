@@ -1,4 +1,5 @@
 import {modeledEntrances} from './modeled-entrances.js';
+import {aliases} from './destination-aliases.js';
 import {visitorRooms} from './additional-visitor-rooms.js';
 import {campusRooms} from './campus-rooms.js';
 import {buildingStudies} from './building-studies.js';
@@ -86,7 +87,7 @@ const buildingCodePattern=new RegExp('\\b('+Object.keys(codeToBuilding).join('|'
 const searchIndex=new Map();
 for(const building of buildings){
   for(const room of roomsIn(building.id)){
-    const fields=[building.name,building.id.replaceAll('-',' '),buildingAliases[building.id]||'',room.name,room.kind,room.number||''];
+    const fields=[building.name,building.id.replaceAll('-',' '),buildingAliases[building.id]||'',...(aliases[building.id]??[]),room.name,room.kind,room.number||''];
     searchIndex.set(room.id,searchable(fields.join(' ')));
   }
 }
@@ -96,23 +97,26 @@ export function matchingRooms(query){
   const code=buildingCodePattern.exec(text)?.[1];
   const buildingId=codeToBuilding[code];
   const terms=text.replace(buildingCodePattern,' ').split(/\s+/).filter(term=>term&&term!=='room'&&term!=='the');
+  // An exact campus nickname outranks coincidental words in different room descriptions.
+  const exact=buildings.filter(b=>aliases[b.id]?.some(alias=>searchable(alias)===text));
   const result=[];
-  for(const building of buildings){
+  for(const building of exact.length?exact:buildings){
     if(buildingId&&building.id!==buildingId)continue;
     const rooms=roomsIn(building.id).filter(room=>{
       if(!terms.length)return true;
       const value=searchIndex.get(room.id);
-      return terms.every(term=>value.includes(term));
+      return terms.every(term=>value.split(/\s+/).some(word=>word.startsWith(term)));
     });
     if(rooms.length)result.push({building,rooms});
   }
   return result;
 }
 
-export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside}){
+export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside,canWalk,onWalk}){
   const get=id=>container.querySelector('#'+id);
   const search=get('roomSearch'),buildingSelect=get('roomBuilding'),roomSelect=get('roomPick');
   const status=get('roomDirectoryStatus'),source=get('roomSource');
+  const walk=get('walkToDoor');
   let matches=[];
   function selection(){return matches.find(row=>row.building.id===buildingSelect.value);}
   function room(){return selection()?.rooms.find(room=>room.id===roomSelect.value);}
@@ -127,7 +131,9 @@ export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside})
     const choices=selection()?.rooms||[];
     roomSelect.replaceChildren(...choices.map(r=>new Option(r.name,r.id)));
     if(choices.some(r=>r.id===prefer))roomSelect.value=prefer;
-    const approach=selection()?.building.approach;
+    const choice=selection();
+    if(walk)walk.hidden=!choice||!canWalk?.(choice.building.id);
+    const approach=choice?.building.approach;
     get('visitDoor').textContent=approach?.exteriorOnly?'Start at '+approach.approachLabel:'Start outside';
     showReference();
   }
@@ -161,6 +167,12 @@ export function showRoomChoices(container,{buildingId,roomId,onVisit,onOutside})
     else if(choice&&r)onVisit(choice.building,r.id);
   };
   get('visitDoor').onclick=startOutside;
+  if(walk)walk.onclick=()=>{
+    const id=selection()?.building.id;
+    if(!id||!canWalk?.(id))return;
+    if(onWalk(id))container.close();
+    else status.textContent='No route reaches this building from here. You can still start outside.';
+  };
   // With interiors closed, the directory finds a building and starts at its door.
   for(const el of [roomSelect,roomSelect.labels[0],get('roomFacts'),get('visitRoom')])el.hidden=!interiorsOpen;
   if(!interiorsOpen){search.labels[0].textContent='Find a building';search.placeholder='Hall or building name';}

@@ -5,6 +5,7 @@ import {geo} from '../dist/map-data.js';
 import {createGame} from '../dist/game.js';
 import {jumpSpeed} from '../dist/jump-physics.js';
 import {createMapGame} from '../dist/walk-map.js';
+import {paces} from '../dist/pace.js';
 
 function browser() {
   const labels = [];
@@ -68,6 +69,56 @@ test('walk, collide, mount, dismount and pause using the game controls', () => {
   game.resume(); assert.ok(game.state.active);
   game.teleport(-60,20); assert.equal(game.state.x,-60);
   game.dispose(); assert.equal(world.scene.children.length,0);
+});
+
+test('each pace from Jog up is at least 1.4 times the one below, on foot', () => {
+  assert.equal(paces[1].foot,3.8,'Walk is the pace the campus has always had');
+  for (let i=2; i<paces.length; i++) assert.ok(paces[i].foot>=1.4*paces[i-1].foot,paces[i].name);
+  for (let i=1; i<paces.length; i++) assert.ok(paces[i].bike>paces[i-1].bike,paces[i].name+' on the bicycle');
+});
+
+test('a sprint or a fast bicycle in long frames cannot pass through a thin wall', () => {
+  const {Element,key}=browser();
+  // A wall 0.4 m thick across the way at z = 20.
+  const world={...worldStub(Element),canWalk:(x,z)=>z<45&&z>-45&&Math.abs(z-20)>.2};
+  const game=createGame(world);
+  game.setPace(paces.length-1);
+  for (const bike of [false,true]) {
+    // Several starting points, so that some long frame would otherwise end just beyond the wall.
+    for (let k=0; k<12; k++) {
+      game.start({x:125,z:30+k*.08,yaw:Math.PI});
+      if (bike) {game.toggleBike(); advance(game,50);}
+      key('keydown','KeyW');
+      for (let i=0; i<300; i++) game.update(.06,i*.06);
+      key('keyup','KeyW');
+      assert.ok(game.state.z>20.2,(bike?'the bicycle':'the sprinter')+' stopped at z '+game.state.z.toFixed(2));
+      if (bike) {game.toggleBike(); advance(game,250);}
+    }
+  }
+  game.dispose();
+});
+
+test('the view widens with speed, and not at all under reduced motion', () => {
+  for (const reduced of [false,true]) {
+    const {Element,key}=browser();
+    if (reduced) window.matchMedia = () => Object.assign(new EventTarget(),{matches:true});
+    const world=worldStub(Element),game=createGame(world);
+    for (const [mode,degrees,most] of [['walk',62,8],['first-person',76,6]]) {
+      game.setCamera(mode);game.start({x:125,z:30,yaw:Math.PI});
+      game.setPace(1);key('keydown','KeyW');advance(game,120);
+      const walking=world.camera.fov;
+      game.setPace(paces.length-1);advance(game,180);
+      const sprinting=world.camera.fov;
+      key('keyup','KeyW');advance(game,180);
+      if (reduced) assert.deepEqual([walking,sprinting,world.camera.fov],[degrees,degrees,degrees],mode);
+      else {
+        assert.ok(Math.abs(walking-degrees)<.1,mode+' at a walk: '+walking);
+        assert.ok(sprinting>degrees+most-.5&&sprinting<=degrees+most,mode+' at a sprint: '+sprinting);
+        assert.ok(Math.abs(world.camera.fov-degrees)<.1,mode+' standing: '+world.camera.fov);
+      }
+    }
+    game.dispose();
+  }
 });
 
 test('appearance and camera lenses persist between games', () => {
@@ -241,7 +292,7 @@ test('the walking map preserves movement and bicycle controls configured in 3D',
   hold('KeyL',5);assert.ok(game.state.x<start.x-.1);
   hold('KeyJ',5);assert.ok(Math.abs(game.state.x-start.x)<.01);
   // The run key, rebound to U, goes one pace faster: a walk becomes a jog.
-  key('keydown','KeyU');hold('ArrowUp',5);key('keyup','KeyU');assert.ok(game.state.z-start.z>walk*1.35);
+  key('keydown','KeyU');hold('ArrowUp',5);key('keyup','KeyU');assert.ok(game.state.z-start.z>walk*1.6);
   hold('Digit3',5);const yaw=game.state.yaw;assert.ok(yaw>0);
   hold('Digit4',5);assert.ok(Math.abs(game.state.yaw)<.01);
   hold('Digit2',1);assert.equal(game.state.riding,true);

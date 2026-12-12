@@ -12,10 +12,10 @@ export const hoopRadius=.45;
 // Wobble runs from 0 to `limit`, where the hoop falls. `turn` is wobble per radian
 // of turning at a run, `down` is wobble per metre descended beyond `free` m/s,
 // `air` is wobble per second off the ground and `ease` is what a steady roll
-// sheds each second. `rush` is wobble per second at a flat-out run, fading to none at
+// sheds each second. `rush` is wobble per second at a flat-out run (`runPace`, Jog or Walk with Shift), fading to none at
 // `steady` m/s, so a sprint has to be broken up. For `grace` seconds after a pick-up
 // the hoop cannot wobble, so turning back down the lane does not drop it again. A fallen hoop takes `pickup` seconds within `reach` metres.
-export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,ease:.3,runPace:7.2,
+export const hoopRules=Object.freeze({limit:1,turn:.5,down:3.1,free:.15,air:1.4,ease:.3,runPace:6.5,
   pickup:2.5,reach:2.5,recovered:.25,near:7,stray:35,lead:.6,aside:.7,rush:.42,steady:4.5,grace:2,slack:.6});
 
 const turnTo=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -157,11 +157,15 @@ const el=(tag,name,text)=>{
   if(text)node.textContent=text;
   return node;
 };
-export function createHoopActivity({container,course,run,game,visuals,readState=()=>game.state}) {
+// promptHost, if given, takes the Take-a-hoop prompt and the lake caption, so the page can stack them with its other notes.
+export function createHoopActivity({container,promptHost=container,course,run,game,onStart,visuals,readState=()=>game.state}) {
   const prompt=el('button','hoop-prompt'),promptText=el('span',''),promptKey=el('kbd','','Enter');
   prompt.type='button';prompt.hidden=true;prompt.append(promptText,promptKey);
   const card=el('div','hoop-card'),clock=el('b','hoop-time','0:00.0'),meter=el('div','hoop-meter'),fill=el('i',''),note=el('p','hoop-note');
-  card.hidden=true;card.setAttribute('role','status');card.setAttribute('aria-label','Hoop rolling');
+  card.hidden=true;card.setAttribute('role','group');card.setAttribute('aria-label','Hoop rolling');
+  // Only announce changes of phase. The running clock and distances update every frame.
+  const announcement=el('span','visually-hidden');
+  announcement.setAttribute('role','status');
   meter.setAttribute('role','meter');meter.setAttribute('aria-label','Wobble');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');
   meter.append(fill);card.append(el('span','hoop-name','Hoop rolling'),clock,meter,note);
   const caption=el('p','hoop-caption','By tradition, the winner goes into Lake Waban.');
@@ -170,7 +174,7 @@ export function createHoopActivity({container,course,run,game,visuals,readState=
   result.hidden=true;result.setAttribute('role','dialog');result.setAttribute('aria-label','Hoop rolling result');
   again.type=onward.type='button';
   result.append(el('h2','','Down Tupelo Lane'),resultTime,resultBest,el('p','hoop-lore','By tradition, the winner goes into Lake Waban.'),again,onward);
-  container.append(prompt,card,caption,result);
+  promptHost.append(prompt,caption);container.append(card,result,announcement);
 
   let cutAt=-1,shown='',wide=-1,noteText='',label=null;
   const write=(node,text)=>{if(node.textContent!==text)node.textContent=text;};
@@ -187,12 +191,14 @@ export function createHoopActivity({container,course,run,game,visuals,readState=
     if(run.phase==='ready'){run.reset();draw(state);return true;}
     if(run.phase==='done'){dismiss();return true;}
     if(!run.take(state))return false;
+    onStart?.();
     draw(state);return true;
   }
   function dismiss() {
     result.hidden=true;run.reset();draw(game.state);
   }
   function goToStart() {
+    onStart?.();
     cutAt=-1;visuals.shot?.show(false);caption.hidden=true;result.hidden=true;run.reset();
     const {x,z,yaw}=course.approach;
     const went=visuals.toStart(x,z,yaw);
@@ -204,13 +210,22 @@ export function createHoopActivity({container,course,run,game,visuals,readState=
     visuals.draw(state);
     const next=keyLabel();
     if(next!==label) {
-      label=next;prompt.hidden=!next;
+      label=next;
       if(next)write(promptText,next==='Take hoop'?'Take a hoop and stick':'Put the hoop back');
     }
+    // On a touch screen the key beside the pad says the same, so it is not shown twice.
+    const hidePrompt=!next||Boolean(state?.touchInput);
+    if(prompt.hidden!==hidePrompt)prompt.hidden=hidePrompt;
     const showCard=cutAt<0&&(phase==='ready'||phase==='rolling'||phase==='down');
     if(card.hidden===showCard)card.hidden=!showCard;
-    if(!showCard)return;
-    if(shown!==phase){shown=phase;card.dataset.phase=phase;}
+    if(!showCard){shown='';return;}
+    if(shown!==phase){
+      const old=shown;
+      shown=phase;card.dataset.phase=phase;
+      write(announcement,phase==='down'?'The hoop is down. Stand by it to pick it up.':
+        phase==='ready'?'Roll through the blue ribbon to start the clock.':
+        old==='down'?'Hoop picked up.':'Race started. Roll to the gold ribbon.');
+    }
     write(clock,clockText(run.time));
     const amount=Math.round((phase==='down'?run.pickup:run.wobble/hoopRules.limit)*100);
     if(amount!==wide){wide=amount;fill.style.width=amount+'%';meter.setAttribute('aria-valuenow',String(amount));}
@@ -223,6 +238,7 @@ export function createHoopActivity({container,course,run,game,visuals,readState=
   function finish() {
     const {best,first,improved}=recordTime(globalThis.localStorage,run.time);
     write(resultTime,clockText(run.time));
+    write(announcement,'Race finished in '+clockText(run.time)+'.');
     write(resultBest,(first?'Your first time on this device.':improved?'A new best on this device.':'Best on this device '+clockText(best)+'.')+
       (run.falls?' The hoop fell '+(run.falls===1?'once.':run.falls+' times.'):' The hoop never fell.'));
     if(visuals.shot){cutAt=0;visuals.shot.show(true);caption.hidden=false;}
@@ -255,5 +271,5 @@ export function createHoopActivity({container,course,run,game,visuals,readState=
   prompt.onclick=()=>{press();container.querySelector('#viewport')?.focus({preventScroll:true});};
   again.onclick=goToStart;onward.onclick=dismiss;
   return {course,run,update,press,keyLabel,goToStart,
-    dispose(){abort.abort();visuals.dispose();for(const node of [prompt,card,caption,result])node.remove();}};
+    dispose(){abort.abort();visuals.dispose();for(const node of [prompt,card,caption,result,announcement])node.remove();}};
 }

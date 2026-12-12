@@ -7,7 +7,7 @@ export function addStudyEntry(batch,ground){
  const land=(t,d)=>{const [x,z]=studyPoint(t,d);return ground(x,z);};
  for(const b of studyBands){
   const y=base+b.rise,lo=y-.18;
-  batch.quad(p(left,b.front,y),p(right,b.front,y),p(right,b.back,y),p(left,b.back,y),'#aaa999');
+  batch.part('pavement').quad(p(left,b.front,y),p(right,b.front,y),p(right,b.back,y),p(left,b.back,y),'#aaa999');
   batch.quad(p(left,b.back,lo),p(right,b.back,lo),p(right,b.back,y),p(left,b.back,y),'#8f9082');
  }
  // Stone cheeks slope down beside the stair, clear of its walking surface.

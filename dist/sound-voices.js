@@ -1,7 +1,9 @@
-// Every voice of the campus soundscape, worked out sample by sample. No recording ships: a
-// voice is a short list of facts about the real sound (how high, how long, what rhythm) turned
-// into arithmetic. Each make(random) returns the samples of one call, or a left and right pair
-// for a bed that plays round and round. The facts beside each voice are what the tests measure.
+// Every voice of the campus soundscape, worked out sample by sample. A voice is a short list of
+// facts about the real sound (how high, how long, what rhythm) turned into arithmetic. Where a
+// voice has recordings (sound-recordings.js) those play instead, and these stand in only if they
+// cannot be had; the rain is the recording alone, with no drops made in code (owner, 11 December
+// 2026). Each make(random) returns the samples of one call, or a left and right pair for a bed
+// that plays round and round. The facts beside each voice are what the tests measure.
 
 const TAU=Math.PI*2;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -280,38 +282,11 @@ export const voices={
     for(const side of sides)lay(side,endlessHiss(rate,seconds,random,x=>filter(x,rate,'low',500)),rate,0,.06);
     return level(sides);
   }},
-  // Rain falling everywhere but here: a soft, dark wash far under the drops, which are separate
-  // voices. A steady hiss with drops laid in it was the old rain, and it sounded like a radio.
+  // Rain all round: a soft, dark wash. It stands in for the recorded rain (sound-recordings.js)
+  // only where the recording cannot be had. A steady, bright hiss was the old rain, and it sounded like a radio.
   rain:{rate:16000,loop:true,facts:{centre:[150,800],seconds:[10,10],above:[2000,.06]},make(random){
     const rate=this.rate,seconds=10;
     return level([0,1].map(()=>endlessHiss(rate,seconds,random,x=>filter(filter(x,rate,'high',120),rate,'low',1000),pink)));
-  }},
-  // One raindrop on a path or on wet ground: a short splat over a faint thud. A big drop is
-  // lower and lasts longer than a small one. Nothing in it is brighter than twice its own pitch.
-  drop:{rate:32000,facts:{seconds:[.008,.1],centre:[500,4200],above:[6000,.05]},make(random){
-    const rate=this.rate,out=new Float32Array(Math.round(rate*.09)),hertz=700*5**random(),fade=between(random,.006,.014)*(1500/hertz)**.4;
-    const splat=filter(filter(hiss(rate,.09,random),rate,'band',hertz,between(random,1.5,3.5)),rate,'low',hertz*2),low=between(random,170,380);
-    for(let i=0;i<out.length;i++){
-      const t=i/rate;
-      out[i]=Math.min(1,t/.0004)*Math.exp(-t/fade)*splat[i]+.012*Math.exp(-t/.007)*Math.sin(TAU*low*t*(1-3*t));
-    }
-    return one(out);
-  }},
-  // One drop on a leaf: a dull pat, lower and softer than a drop on the ground.
-  drip:{rate:32000,facts:{seconds:[.01,.13],centre:[250,1700],above:[4000,.03]},make(random){
-    const rate=this.rate,out=new Float32Array(Math.round(rate*.12)),hertz=450*2.9**random(),fade=between(random,.009,.02);
-    const pat=filter(filter(hiss(rate,.12,random),rate,'band',hertz,between(random,1.2,2)),rate,'low',hertz*1.6);
-    for(let i=0;i<out.length;i++){const t=i/rate;out[i]=Math.min(1,t/.0015)*Math.exp(-t/fade)*pat[i];}
-    return one(out);
-  }},
-  // One drop on the lake: a tick, and the bubble it pulls under ringing briefly as it closes, its note rising.
-  plink:{rate:32000,facts:{seconds:[.01,.11],hertz:[850,4200]},make(random){
-    const rate=this.rate,out=new Float32Array(Math.round(rate*.1)),hertz=900*3.1**random(),rise=between(random,1.2,1.45),fade=between(random,.01,.024)*(2000/hertz)**.5;
-    const tick=filter(filter(hiss(rate,.1,random),rate,'high',1500),rate,'low',5000);
-    whistle(out,rate,.002,.095,glide(hertz,hertz*rise),{attack:.0015,release:.02,loudness:u=>Math.exp(-u*.095/fade)});
-    for(let i=0;i<out.length;i++)out[i]+=.25*Math.exp(-i/rate/.0012)*tick[i];
-    // A ringing note carries further than a splat of the same height, so it is kept lower.
-    return level([out],.6)[0];
   }},
   // Traffic on a road some way off: a low rumble, and a car passing now and then.
   traffic:{rate:16000,loop:true,facts:{centre:[40,520],seconds:[12,12]},make(random){

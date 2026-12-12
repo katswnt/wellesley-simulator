@@ -4,6 +4,8 @@
 import {writeFileSync} from 'node:fs';
 import {greenDriveAprons} from '../dist/green-drive.js';
 import {kaoPoint} from '../dist/kao-site.js';
+import {clappApproachHeight} from '../dist/library-and-sculpture.js';
+import {roadOutline} from '../dist/road-widths.js';
 import {geo} from '../dist/map-data.js';
 import {contains,edgeDistance,extent,foot,Grid} from '../dist/landscape-kit.js';
 
@@ -45,12 +47,12 @@ add(...kaoVerge,Math.atan2(kaoRail[1]-kaoVerge[1],kaoVerge[0]-kaoRail[0]),-4);
 add(51.5,196.2,Math.PI-.26,-5);
 const pathLength=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 const [xmin,zmin,xmax,zmax]=geo.bounds;
-function clear(x,z){
+function clear(x,z,own){
   if(x<xmin+4||z<zmin+4||x>xmax-4||z>zmax-4||!contains(geo.campus,x,z))return false;
   if(buildings.at(x,z).some(b=>(contains(b.poly,x,z)||edgeDistance(b.poly,x,z)<1.2)&&!b.holes?.some(h=>contains(h,x,z))))return false;
   if(geo.water.some(w=>contains(w.poly,x,z)||edgeDistance(w.poly,x,z)<1.2))return false;
   if(trees.at(x,z).some(p=>Math.hypot(x-p[0],z-p[1])<1.1))return false;
-  if(lamps.at(x,z).some(p=>Math.hypot(x-p[0],z-p[1])<minimumSeparation))return false;
+  if(lamps.at(x,z).some(p=>p!==own&&Math.hypot(x-p[0],z-p[1])<minimumSeparation))return false;
   return !routes.at(x,z).some(s=>{const p=foot(x,z,s.a,s.b);return Math.hypot(x-p[0],z-p[1])<s.width/2+.35;});
 }
 
@@ -104,10 +106,68 @@ const dowerPosts=[
 
 // Filter the generated layout after positioning it so adding a survey point
 // cannot displace other lamps down a path. Preserve photographed verges.
+// The hand-built Clapp ramp and forecourt are not mapped ways, so a verge
+// beside the front walk can land on them: keep the plinth off that paving.
+const onClappApproach=(x,z)=>[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].some(([dx,dz])=>clappApproachHeight(()=>0,x+dx,z+dz)!==null);
 const visible=sites.filter(([x,z,,source])=>
-  !greenDriveAprons.some(poly=>contains(poly,x,z))&&
+  !greenDriveAprons.some(poly=>contains(poly,x,z))&&(source<0||!onClappApproach(x,z))&&
   (source<0||!dowerPosts.some(([px,pz])=>Math.hypot(px-x,pz-z)<minimumSeparation))
 );
+// Preserve the published verge on path 111 and Tower Court's stair adjustment
+// (e66b623) when rebuilding. Only apply these to the original candidate sites.
+for(const site of visible){
+  const [x,z,,source]=site;
+  if(source===111&&x===145.8&&z===196.8)site.splice(0,3,143.9,193,2.03);
+  if(source===232&&x===-266.7&&z===135.7)site[0]=-268.1;
+}
+// Keep the original candidate order and the 15 m exclusion. Only move inferred
+// plinths covered by the wider College Road. Never move a surveyed or photographed
+// lamp or the next candidate down the street to make a new site possible.
+const road=roadOutline(geo.paths.find(path=>path.name==='College Road'));
+const offRoad=(x,z)=>!contains(road,x,z)&&edgeDistance(road,x,z)>.64;
+if(road)for(const site of visible){
+  const [x,z,yaw,source]=site;
+  if(source<0||offRoad(x,z))continue;
+  const dx=Math.cos(yaw),dz=-Math.sin(yaw);
+  let moved=false;
+  for(const slide of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6]){
+    for(const step of [1,2,3,4,5,6,7,8,9,10,-13,-14,-15,-16,-17,-18,-19,-20]){
+      const u=+(x+dx*step*.5-dz*slide).toFixed(1),v=+(z+dz*step*.5+dx*slide).toFixed(1);
+      if(!offRoad(u,v)||!clear(u,v,site))continue;
+      if([...visible,...dowerPosts].some(s=>s!==site&&Math.hypot(s[0]-u,s[1]-v)<minimumSeparation))continue;
+      site[0]=u;site[1]=v;if(step<0)site[2]=+(yaw+Math.PI).toFixed(2);moved=true;break;
+    }
+    if(moved)break;
+  }
+  if(!moved)throw new Error('Review lamp beside College Road at '+[x,z]);
+}
+// Reviewed adjustments from a full plinth check against the finished campus
+// triangles, car parks, stair and Global Flora plans. Each row is the source
+// way, previous x and z, and clear verge x and z. Apply them last to keep the
+// placement sequence independent of rendering and of this generated module.
+// A changed source should trigger review, never move the next post instead.
+const vergeAdjustments=[
+  [248,-32.6,23.9,-32.9,23.5],[248,-7.2,11.6,-7.6,11.3],
+  [248,4.2,-16,3.7,-16.2],[248,8.9,-47.7,9,-48.5],
+  [248,39.4,-42.9,40.4,-43.3],[250,-52.1,-15.6,-52,-15.8],
+  [250,-17.7,-5.7,-17.6,-5.9],[73,-96.8,-117.7,-97.1,-117.8],
+  [123,-270.3,-274.4,-270.1,-274.3],[124,-307.8,-194.7,-307.9,-194.9],
+  [135,-989.9,-167.8,-990,-167.6],[135,-958.3,-170.7,-958.3,-170.5],
+  [135,-928.1,-178.7,-928,-178.5],[135,-899.3,-190,-899.2,-189.8],
+  [135,-873.8,-184.4,-874,-184.2],[135,-861.3,-157.1,-861.5,-157],
+  [149,-405.3,4.5,-405.2,4.3],[157,-10.1,192.9,-10.3,192.9],
+  [190,571.6,-238.9,568.8,-236.8],[227,214.7,201.4,218.4,204.4],
+  [249,-36.8,7.6,-36.7,7.4],[249,-65.7,-1.1,-65.9,-1.1],
+  [249,-51.7,25.2,-51.8,25.4],[254,-68.5,-17.5,-69.5,-17.8],
+  [256,-131.2,-34.7,-131.9,-34.9],[263,-295.8,59.6,-295.6,59.6],
+  [405,-303.6,116,-304.1,115.5],[469,175.8,-113.7,175.9,-113.4],
+];
+for(const [id,x,z,u,v] of vergeAdjustments){
+  const site=visible.find(s=>s[3]===id&&s[0]===x&&s[1]===z);
+  if(!site||!clear(u,v,site)||[...visible,...dowerPosts].some(s=>s!==site&&Math.hypot(s[0]-u,s[1]-v)<minimumSeparation))
+    throw new Error('Review lamp verge on way '+id+' at '+[x,z]);
+  site[0]=u;site[1]=v;
+}
 const header=`// Local x, z, illustrative yaw and source: path index, photo verge −1…−5, or
 // Dower survey −6 with the fifth field documenting evidence for each shaft.
 // Generated by tools/build-lamp-sites.mjs. See DATA-SOURCES.md.

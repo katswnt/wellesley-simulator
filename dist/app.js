@@ -11,12 +11,12 @@ import {createVisitorCount,createCountLine} from './visitor-count.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
-import {mountMovementSettings,movementKeyLabel} from './movement-settings.js';
-import {createSoundEngine,soundscape} from './sound-engine.js';
+import {mountMovementSettings,movementKeyLabel,loadMovementSettings} from './movement-settings.js';
+import {createSoundEngine,soundscape,defaultBirdActivity,defaultMix,defaultVolume} from './sound-engine.js';
 import {createRadio} from './wzly-radio.js';
 import {visitorsAddress} from './visitors-config.js';
 import {clearSpot} from './visitors-spot.js';
-import {paces,paceIndex} from './pace.js';
+import {paces,paceIndex,paceForKey} from './pace.js';
 
 const $ = id => document.getElementById(id);
 // The room for Other visitors. The deployed room lets in only this site's own https pages, so a page
@@ -76,12 +76,25 @@ const exteriorView=Object.hasOwn(exteriorViews,viewId)?exteriorViews[viewId]:nul
 const visit=places.find(place=>place.id===launchParams.get('visit'));
 choose(visit?.id||launchParams.get('place')||selected.id);
 select.onchange=()=>choose(select.value);
+// Fit the eight starts to the part of the sheet that remains beside or above the card.
+// Zoom keeps this centre, and dragging still reaches the edges of the full sheet.
+const markerXs=places.map(p=>atlasMarkers[p.id][0]),markerYs=places.map(p=>atlasMarkers[p.id][1]);
+const pinBounds=[Math.min(...markerXs),Math.min(...markerYs),Math.max(...markerXs),Math.max(...markerYs)];
 function sizeArt(){
   if(atlas.hidden)return;
-  const w=Math.max(atlas.clientWidth,atlas.clientHeight*1.5)*zoom, h=w/1.5;
-  const extentX=(w-atlas.clientWidth)/2,extentY=(h-atlas.clientHeight)/2;
-  panX=clamp(panX,-extentX,extentX);panY=clamp(panY,-extentY,extentY);
-  Object.assign(art.style,{width:w+'px',height:h+'px',transform:'translate('+panX+'px,'+panY+'px)'});
+  const card=atlas.querySelector('.intro'),controls=atlas.querySelector('.zoom');
+  const width=atlas.clientWidth,height=atlas.clientHeight;
+  const above=card.offsetTop>height*.25;
+  const left=above?8:card.offsetLeft+card.offsetWidth+8,right=above?width-8:Math.min(width-8,controls.offsetLeft-6);
+  const bottom=above?card.offsetTop-8:height-12;
+  const [x0,y0,x1,y1]=pinBounds;
+  const fit=Math.min((right-left-52)/(x1-x0),(bottom-52)*1.5/(y1-y0));
+  const w=Math.max(width,height*1.5,fit)*zoom,h=w/1.5;
+  const originX=(left+right-width)/2+(.5-(x0+x1)/2)*w;
+  const originY=(bottom+44-height)/2+(.5-(y0+y1)/2)*h;
+  const extentX=(w-width)/2,extentY=(h-height)/2;
+  panX=clamp(originX+panX,-extentX,extentX)-originX;panY=clamp(originY+panY,-extentY,extentY)-originY;
+  Object.assign(art.style,{width:w+'px',height:h+'px',transform:'translate('+(originX+panX)+'px,'+(originY+panY)+'px)'});
   $('zoomIn').disabled=zoom>=2; $('zoomOut').disabled=zoom<=1;
 }
 function scale(delta){zoom=clamp(zoom+delta,1,2);sizeArt()}
@@ -91,7 +104,11 @@ art.onpointerdown=e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e
 art.onpointermove=e=>{if(drag){panX=drag.px+e.clientX-drag.x;panY=drag.py+e.clientY-drag.y;sizeArt()}};
 art.onlostpointercapture=()=>drag=null;
 art.onwheel=e=>{e.preventDefault();scale(e.deltaY<0?.1:-.1)};
-window.addEventListener('resize',()=>{sizeArt();if(inGame)world?.resize()});
+window.addEventListener('resize',()=>{
+  if(zoom===1)panX=panY=0;
+  sizeArt();
+  if(inGame){world?.resize();campusClock.tick(true);}
+});
 let world,game,geo,minimap,inGame=false,loading=false,fallback=false,frame=0,last=0,clock=0;
 // Directions to a chosen place. ?to= names the place, so a link can share the way there.
 let navigation=null,pendingRoute=launchParams.get('to');
@@ -135,7 +152,11 @@ function soundSeason([,conditions]){
   ambience?.setSeason(conditions.season,(day-seasonStart[conditions.season]+365)%365<45);
 }
 const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
-const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),initialWeather:launchParams.get('weather'),seasonChoice:$('season'),active:()=>inGame});
+const light=launchParams.get('light');
+if(['day','dusk','night'].includes(light))$('light').value=light;
+// season=spring, summer, autumn (or fall) or winter opens the campus in that season.
+if(launchParams.has('season'))$('season').value=seasonChoice(launchParams.get('season'));
+const campusClock=createCampusClock({world:()=>world&&skyAndSound,mode:$('light'),clockLabel:$('campusClock'),dateLabel:$('campusDate'),weatherLabel:$('weatherLine'),weatherChoice:$('weather'),initialWeather:launchParams.get('weather'),sharedSeason:launchParams.has('season'),seasonChoice:$('season'),active:()=>inGame});
 // One line, on the title and in the map card, says how many are here: the room's count while
 // Other visitors is connected, the heartbeat's otherwise.
 const countLine=createCountLine({labels:[$('titleVisitors'),$('hudVisitors')],live:$('visitorsLive')});
@@ -216,13 +237,54 @@ function paint(){
   world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
 }
+// Holding Shift for a few seconds at a stroll, walk or jog: once a visit, say that the number keys go faster still.
+let shiftSince=0,paceHintShown=false,paceHintTimer=0;
+function showPaceHint(state){
+  if(paceHintShown)return;
+  if(!state.holdingRun||state.touchInput||state.speed<.5||paceIndex(state.pace)>=3){shiftSince=0;return;}
+  const now=performance.now();
+  shiftSince||=now;
+  if(now-shiftSince<4000)return;
+  const faster=paceShortcuts(currentBindings()).filter(([n])=>n>=4);
+  if(!faster.length)return;
+  $('paceHint').textContent='Go faster with '+faster.map(([n,name])=>n+' for '+name.toLowerCase()).join(' or ')+'.';
+  paceHintShown=true;$('paceHint').hidden=false;
+  paceHintTimer=setTimeout(()=>{$('paceHint').hidden=true},9000);
+}
+// A crew coming into sight on Lake Waban is named, whenever one is out: each boat once an outing,
+// and no more than one note a minute.
+const greetedCrews=new Set();
+let lastCrewNote=-Infinity,crewTimer=0;
+function greetCrew(state){
+  const crew=world?.crewNear?.(state.x,state.z);
+  if(!crew){if(!world?.crewNear?.(state.x,state.z,400))greetedCrews.clear();return;}
+  const now=performance.now();
+  if(greetedCrews.has(crew.id)||now-lastCrewNote<60000)return;
+  greetedCrews.add(crew.id);lastCrewNote=now;
+  $('crewNote').textContent=crew.crew==='team'?'Wellesley crew, out on Lake Waban in a '+crew.kind.toLowerCase()+'.':'A rowing class, out on Lake Waban in a barge.';
+  $('crewNote').hidden=false;clearTimeout(crewTimer);crewTimer=setTimeout(()=>{$('crewNote').hidden=true},8000);
+}
+const currentBindings=()=>game?.getMovementSettings?.().bindings??loadMovementSettings().bindings;
+const touchScreen=()=>matchMedia('(any-pointer:coarse)').matches;
+function paceShortcuts(bindings){
+  return paces.flatMap(({name},i)=>paceForKey('Digit'+(i+1),bindings)===null?[]:[[i+1,name]]);
+}
 function showControls(){
-  const rows=fallback?[['W A S D / ↑ ↓ ← →','Move'],['Shift','One pace faster'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['B','Bicycle'],['Space','Jump'],['Esc','Pause']]:
-    [['W A S D / ↑ ↓ ← →','Move'],['Shift','One pace faster'],['1 2 3 4 5','Pace: stroll, walk, jog, run, sprint'],['Space','Jump'],['B','Bicycle'],['Drag / Q E','Look around'],['Scroll','Camera distance'],['C','Camera view'],['Space / Z','Climb or drop from a ledge'],['Esc','Pause']];
-  rows.push(['M','Open campus map'],['Y','Toggle north-up minimap']);
-  if(!fallback&&game?.getMovementSettings)rows.push([movementKeyLabel(game.getMovementSettings().bindings.wave),'Wave to other visitors']);
+  const bindings=currentBindings(),key=action=>movementKeyLabel(bindings[action]);
+  const move=['forward','left','back','right'].map(key).join(' ');
+  const rows=[[move+' / ↑ ← ↓ →','Move'],[key('run'),'One pace faster'],[key('jump'),'Jump'],[key('bike'),'Bicycle'],
+    ['Drag / '+key('lookLeft')+' '+key('lookRight'),'Look around'],['Scroll','Camera distance']];
+  if(!fallback){
+    rows.push([key('view'),'Camera view'],[key('drop')+' / '+key('jump'),'Dive / surface'],
+      [key('jump')+' / '+key('drop'),'Climb / drop from a ledge'],[key('wave'),'Wave to other visitors']);
+  }
+  rows.push(['M','Open campus map'],['Y','Toggle north-up minimap'],['Esc','Pause']);
   if(hoop)rows.push(['Enter','Take a hoop at the Tupelo Lane start ribbon']);
-  showPanel('Controls',rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('')+'<p>On touch screens, steer with the pad at bottom left and tap the pace key beside it to go from a stroll to a walk, a jog, a run and a sprint, and round again. Find a place in the Menu shows the way to any building or landmark. Drag one finger anywhere else to look, and drag two fingers up or down to zoom. Enter the water on foot to wade. Keep moving in deeper water to swim, or stop to tread water. On a bike, push forward to pedal, back to brake, and sideways to steer.</p>');
+  for(const [number,name] of paceShortcuts(bindings))rows.push([number,name]);
+  const keys=rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('');
+  const touch='<p>Steer with the pad at bottom left. Tap the pace key beside it to go faster. Drag with one finger to look around and slide two fingers up or down together to zoom.</p>';
+  const tips='<p>Choose Find a place on the campus map for directions. Walk into the water to wade and keep going to swim. On a bike, push forward to pedal, back to brake and sideways to steer.</p>';
+  showPanel('Controls',touchScreen()?touch+tips+'<details class="guide-row"><summary>Keyboard controls</summary>'+keys+'</details>':keys+tips+touch);
 }
 function showPanel(heading,body){
   if(loading)return;
@@ -238,7 +300,8 @@ function guide(){
 }
 dialog.addEventListener('close',()=>{
   $('guideTab').classList.remove('active');$('exploreTab').classList.add('active');
-  if(resumeOnClose && inGame)game.resume();resumeOnClose=false;
+  if(resumeOnClose && inGame&&!document.querySelector('dialog[open]'))game.resume();
+  resumeOnClose=false;
 });
 $('guideTab').onclick=e=>{e.preventDefault();guide()};$('close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
@@ -249,6 +312,7 @@ function campusMap(){
   loadBar.done();
   minimap?.clearTrail();$('osmCredit').hidden=true;inGame=false;game?.title();cancelAnimationFrame(frame);
   screen('atlas');
+  zoom=1;panX=panY=0;
   loadAtlasPhoto();
   sizeArt();
   select.focus({preventScroll:true});
@@ -290,6 +354,8 @@ function stateUpdate(state){
   const inLake=Boolean(waterAction&&state.waterName==='Lake Waban');
   if(inLake&&!wasInLake){$('lakeWarning').hidden=false;clearTimeout(lakeTimer);lakeTimer=setTimeout(()=>{$('lakeWarning').hidden=true},8000);}
   wasInLake=inLake;
+  showPaceHint(state);
+  greetCrew(state);
   if(comparisonStation&&Math.hypot(state.x-comparisonStation.arrival[0],state.z-comparisonStation.arrival[1])>8)comparisonStation=null;
   const garden=nearbyGarden?.(state.x,state.z);
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
@@ -301,7 +367,8 @@ function stateUpdate(state){
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
 function pauseMenu(){
-  showPanel('Exploration paused','<button class="primary" id="resumeGame">Resume exploring</button><button class="paper-btn" id="backAtlas" style="width:100%;justify-content:center;margin-top:8px">Return to campus map</button><button class="paper-btn" id="pauseHome" style="width:100%;justify-content:center;margin-top:8px">Main menu</button>');
+  showPanel('Exploration paused','<button class="primary" id="resumeGame">Resume exploring</button><button class="paper-btn" id="backAtlas" style="width:100%;justify-content:center;margin-top:8px">Choose a starting point</button><button class="paper-btn" id="pauseHome" style="width:100%;justify-content:center;margin-top:8px">Main menu</button>');
+  if(minimap?.trail)$('backAtlas').textContent='End directions and choose a starting point';
   $('pauseHome').onclick=()=>{resumeOnClose=false;dialog.close();home()};
   $('resumeGame').onclick=()=>dialog.close();$('backAtlas').onclick=()=>{resumeOnClose=false;dialog.close();campusMap()};
 }
@@ -363,7 +430,7 @@ async function enter(resume=false,building=null,view=null){
     if(!minimap){
       const {createMinimap}=await import('./minimap.js');
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,
-        onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
+        onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),onFindPlace:()=>navigation?.open(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
     }
     if(!navigation){
       const {createNavigation}=await import('./navigation.js');
@@ -374,7 +441,7 @@ async function enter(resume=false,building=null,view=null){
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
     if(!hoop){
       const {createHoopRolling}=fallback?await import('./hoop-map.js'):await import('./hoop-rolling.js');
-      hoop=createHoopRolling({container:$('play'),geo,game,world});
+      hoop=createHoopRolling({container:$('play'),promptHost:$('playNotes'),geo,game,world,onStart:minimap.clearTrail});
     }
     $('hoopMenu').hidden=!hoop;
     const l=geo.landmarks.find(l=>l.id===selected.id);
@@ -478,16 +545,18 @@ async function openDirectory(buildingId,roomId){
     const catalog=await loadRoomDirectory();
     if(!directory.open)return;
     catalog.showRoomChoices(directory,{buildingId,roomId,
+      canWalk:id=>inGame&&navigation?.places.some(place=>place.id===id),
+      onWalk:id=>navigation.startById(id),
       onVisit:visitInterior,onOutside:(building,roomId)=>{dismissDirectory();enterAtRoomDoor(building,roomId);}
     });
-    $('roomBuilding').focus({preventScroll:true});
+    $(touchScreen()?'roomBuilding':'roomSearch').focus({preventScroll:true});
   }catch{
     if(directory.open)$('roomDirectoryStatus').textContent='Buildings could not load. Close the directory and try again.';
   }
 }
 directory.addEventListener('close',()=>{
   const origin=directoryOrigin;directoryOrigin=null;
-  if(origin==='play'&&inGame)game.resume();
+  if(origin==='play'&&inGame&&!document.querySelector('dialog[open]'))game.resume();
   else if(origin==='title'&&visibleScreen()==='title')startTour();
 });
 $('closeDirectory').onclick=()=>directory.close();
@@ -615,15 +684,42 @@ $('muteMenu').onclick=()=>{sound.setMuted(!sound.muted);showSound();radio.refres
 const radioWords={off:'Off',tuning:'Tuning…',playing:'On',silent:'No signal'};
 const radio=createRadio({engine:sound,onChange:state=>{$('radioStatus').textContent=radioWords[state];}});
 $('radioMenu').onclick=()=>{radio.setOn(!radio.on);$('radioMenu').setAttribute('aria-pressed',String(radio.on));};
+// Each slider answers with what it sets; the returned function moves it, as Reset levels does.
 function soundSlider(id,initial,set,describe){
   const input=$(id);
-  input.value=String(Math.round(initial*100));
   const describeValue=()=>input.setAttribute('aria-valuetext',describe(input.valueAsNumber));
+  const show=value=>{input.value=String(Math.round(value*100));describeValue();};
   input.oninput=()=>{set(input.valueAsNumber/100);describeValue();};
-  describeValue();
+  show(initial);
+  return value=>{set(value);show(value);};
 }
-soundSlider('volume',sound.volume,value=>{sound.setVolume(value);radio.refresh();},value=>value+'%');
-soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls');
+const percent=value=>value===0?'Off':value+'%';
+const soundLevels=[
+  [soundSlider('volume',sound.volume,value=>{sound.setVolume(value);radio.refresh();},value=>value+'%'),defaultVolume],
+  [soundSlider('birdActivity',sound.birdActivity,sound.setBirdActivity,value=>value===0?'Off':value+'% of bird calls'),defaultBirdActivity],
+  ...[...$('soundMixer').querySelectorAll('[data-mix]')].map(input=>{
+    const name=input.dataset.mix;
+    return [soundSlider(input.id,sound.mix[name],value=>{sound.setMix(name,value);if(name==='radio')radio.refresh();},percent),defaultMix];
+  })];
+$('resetMix').onclick=()=>{for(const [move,value] of soundLevels)move(value);};
+// The walk goes on while the Sound window is open, so every change is heard as it is made.
+// The game's windows open over the walk without pausing it. Settings leads to Sound, which opens over it
+// and goes back to it when closed; once the last window closes, the walk has the keys again.
+const openWindow=id=>{
+  if(document.querySelector('dialog[open]:not(.game-window)'))return;
+  game?.resetInput();
+  if(id==='settingsWindow'){
+    const bindings=currentBindings(),keys=paceShortcuts(bindings).map(([n,name])=>n+' '+name.toLowerCase());
+    $('paceKeys').textContent=touchScreen()?'Tap the pace key by the pad to speed up. After Sprint, it returns to Stroll.':
+      (keys.length?keys.join(', ')+'. ':'')+'Hold '+movementKeyLabel(bindings.run)+' to go one pace faster.';
+  }
+  $(id).showModal();
+};
+$('settingsMenu').onclick=()=>openWindow('settingsWindow');
+$('timeButton').onclick=()=>openWindow('timeWindow');
+$('soundWindow').onclick=()=>openWindow('soundMixer');
+$('controlsWindow').onclick=()=>{$('settingsWindow').close();showControls();};
+for(const id of ['settingsWindow','timeWindow','soundMixer'])$(id).addEventListener('close',()=>{if(inGame&&!document.querySelector('dialog[open]'))$('viewport').focus({preventScroll:true});});
 showSound();
 sizeArt();
 
@@ -643,6 +739,7 @@ function showVisitors(){
   const shown=Boolean(visitorsRoom)&&visitorsOn;
   $('nameRow').hidden=$('namesMenu').hidden=!shown;
   $('wave').hidden=!shown||fallback;
+  $('wave').setAttribute('aria-keyshortcuts',movementKeyLabel(currentBindings().wave));
   $('namesMenu').setAttribute('aria-pressed',String(namesOn));
   $('namesStatus').textContent=namesOn?'On':'Off';
   $('othersBellsMenu').hidden=!shown;
@@ -752,8 +849,22 @@ startLink();
 
 $('settings').onclick=()=>{
   if(!game?.setAppearance)return;
-  showPanel('Explorer settings','<div id="preferences"></div>');
-  const form=$('preferences');
+  showPanel('Explorer settings','<div id="outfitPreview" role="group" aria-label="Explorer preview"></div><div id="preferences"></div>');
+  const form=$('preferences'),stage=$('outfitPreview');
+  let preview;
+  dialog.addEventListener('close',()=>preview?.dispose(),{once:true});
+  game.previewAppearance(stage).then(made=>{
+    if(!stage.isConnected||!dialog.open){made.dispose();return;}
+    preview=made;
+    preview.setOutfit(game.appearance);
+    const turn=document.createElement('button');
+    turn.type='button';turn.textContent='Turn';turn.onclick=()=>preview.rotate(Math.PI/2);
+    stage.append(turn);
+  }).catch(()=>{stage.textContent='Preview unavailable';});
+  function applyAppearance(change){
+    game.setAppearance(change);
+    preview?.setOutfit(game.appearance);
+  }
   function setting(label,options,current,change) {
     const row=document.createElement('label');
     row.className='preference';
@@ -772,25 +883,28 @@ $('settings').onclick=()=>{
     const chip=document.createElement('span');
     chip.className='preference-chip';chip.style.backgroundColor=look[key];summary.append(chip);
     const {field}=outfitColours(label,key,look[key],colour=>{
-      game.setAppearance({[key]:colour});
+      applyAppearance({[key]:colour});
       chip.style.backgroundColor=colour;
     });
     row.append(summary,field);form.append(row);
   }
   setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
-  setting('Build',builds,look.build,v=>game.setAppearance({build:v}));
-  setting('Dressed for',seasons,look.season,v=>game.setAppearance({season:v}));
+  setting('Build',builds,look.build,v=>applyAppearance({build:v}));
+  setting('Dressed for',seasons,look.season,v=>applyAppearance({season:v}));
   colourSetting('Skin tone','skin');
-  setting('Hair style',hairStyles,look.hairStyle,v=>game.setAppearance({hairStyle:v}));
+  setting('Hair style',hairStyles,look.hairStyle,v=>applyAppearance({hairStyle:v}));
   colourSetting('Hair colour','hair');
   colourSetting('Coat or top colour','coat');
   colourSetting('Hat and scarf colour','hat');
   colourSetting('Trousers or shorts colour','legs');
   colourSetting('Boots or shoes colour','shoes');
-  setting('Backpack',[['on','Carried'],['off','Left behind']],look.pack?'on':'off',v=>game.setAppearance({pack:v==='on'}));
+  setting('Backpack',[['on','Carried'],['off','Left behind']],look.pack?'on':'off',v=>applyAppearance({pack:v==='on'}));
   colourSetting('Backpack colour','bag');
   if(world.setQuality)setting('Graphics',[['auto','Automatic'],['low','Low'],['high','High']],world.quality||'auto',v=>world.setQuality(v));
-  if(game.getMovementSettings)mountMovementSettings(form,game);
+  if(game.getMovementSettings){
+    mountMovementSettings(form,game);
+    dialog.addEventListener('close',showVisitors,{once:true});
+  }
 };
 
 $('titlePlay').onclick=()=>enter(true);
@@ -799,7 +913,6 @@ $('titleAtlas').onclick=campusMap;
 $('atlasHome').onclick=home;
 $('menuHome').onclick=home;
 $('fullMap').onclick=()=>minimap?.open();
-$('findPlace').onclick=()=>navigation?.open();
 for(const p of paces)$('pace').add(new Option(p.name,p.id));
 $('pace').onchange=()=>game?.setPace?.(paceIndex($('pace').value));
 // The address names the place directions lead to, so the way there can be shared, and forgets it when they end.
@@ -808,7 +921,22 @@ function routeAddress(place){
   if(place?.id)url.searchParams.set('to',place.id);else url.searchParams.delete('to');
   if(url.href!==location.href)history.replaceState(history.state,'',url);
 }
-$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button:not(#muteMenu,#soundMenu,#visitorsMenu,#namesMenu,#visitorNameSave)'))$('hudOptions').open=false});
+// The menu, its native controls and any open dialog take precedence over play shortcuts.
+$('hudOptions').addEventListener('toggle',()=>{
+  if(!$('hudOptions').open)return;
+  game?.resetInput();
+  $('leave').textContent=minimap?.trail?'End directions and choose a starting point':'Choose a starting point';
+});
+window.addEventListener('keydown',event=>{
+  if(!$('hudOptions').open||document.querySelector('dialog[open]'))return;
+  if(event.key==='Escape'){
+    event.preventDefault();
+    $('hudOptions').open=false;
+    $('hudOptions').querySelector('summary').focus({preventScroll:true});
+  }
+  event.stopImmediatePropagation();
+},true);
+$('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
@@ -833,7 +961,7 @@ $('reportBug').onclick=async()=>{
 function loadCarillon(){
   carillonLoading??=import('./carillon.js').then(module=>{
     carillonBells=module;
-    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.outdoors});
+    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.channel('carillon')});
     return carillon;
   }).catch(e=>{carillonLoading=null;throw e;});
   return carillonLoading;
@@ -845,7 +973,12 @@ async function openCarillonConsole(){
   if(!geo)return;
   try{
     await loadCarillon();
-    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound:showSound,
+    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound(){
+      showSound();radio.refresh();
+      for(const [input,value] of [[$('volume'),sound.volume],[$('mixCarillon'),sound.mix.carillon]]){
+        input.value=String(Math.round(value*100));input.setAttribute('aria-valuetext',percent(input.valueAsNumber));
+      }
+    },
       onRing:bell=>link?.ring(bell),onTune:id=>link?.playTune(id),heard:()=>Boolean(link?.heard),onClose(){
       carillon.seat(false);
       if(inGame)game.resume();
@@ -899,10 +1032,6 @@ $('titleCustomize').onclick=async()=>{
     home();$('titleStatus').textContent='Character editor could not open. Please try again.';
   }
 };
-const light=launchParams.get('light');
-if(['day','dusk','night'].includes(light))$('light').value=light;
-// season=spring, summer, autumn (or fall) or winter opens the campus in that season.
-if(launchParams.has('season'))$('season').value=seasonChoice(launchParams.get('season'));
 async function startDavisWalk(){
   if(loading)return;
   try{

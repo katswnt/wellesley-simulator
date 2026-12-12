@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../dist/vendor/three.module.min.js';
-import {createCampusClock,readObservation,weatherKindOf,weatherKinds} from '../dist/campus-time.js';
+import {createCampusClock,readObservation,weatherKindOf,weatherKinds,snowFits} from '../dist/campus-time.js';
 import {createWeather} from '../dist/weather.js';
 
 test('a reported observation names its own kind of weather',()=>{
@@ -101,4 +101,42 @@ test('a shared post-storm scene leaves the stored weather choice intact and uses
     assert.equal(observation('Light Rain').ground,undefined);
     assert.equal(observation('Clear').ground,undefined);
   }finally{if(original)globalThis.localStorage=original;else delete globalThis.localStorage;}
+});
+
+test('snow chosen in winter does not carry into a summer chosen after it',()=>{
+  const store=new Map();
+  globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))};
+  const option=value=>({value,disabled:false});
+  const calls=[],world={setTime:(phase,conditions)=>calls.push(conditions.weather)};
+  const weather={value:'',options:['clear','rain','snow','after-snow','live'].map(option)},season={value:'winter'};
+  const clock=createCampusClock({world:()=>world,mode:{value:'day'},clockLabel:{},weatherLabel:{},weatherChoice:weather,seasonChoice:season,active:()=>true});
+  weather.value='snow';weather.onchange();
+  assert.equal(calls.at(-1).kind,'snow');
+  season.value='summer';season.onchange();
+  assert.equal(weather.value,'clear','the snow stops');
+  assert.equal(calls.at(-1),null,'and the summer campus is clear');
+  assert.equal(store.get('wellesley.weather'),'clear');
+  assert.deepEqual(weather.options.filter(o=>o.disabled).map(o=>o.value),['snow','after-snow'],'snow is not offered in summer');
+  season.value='winter';season.onchange();
+  assert.deepEqual(weather.options.filter(o=>o.disabled),[],'and is offered again in winter');
+  clock.tick(true);
+  // Following the date: from November to April it may snow.
+  assert.equal(snowFits('today',new Date('2026-12-11T17:00:00Z')),true);
+  assert.equal(snowFits('today',new Date('2026-04-20T17:00:00Z')),true);
+  assert.equal(snowFits('today',new Date('2026-07-04T17:00:00Z')),false);
+  assert.equal(snowFits('autumn'),false);assert.equal(snowFits('spring'),false);
+  delete globalThis.localStorage;
+});
+
+test('the clock shows the date the campus shows: today, or a chosen season’s day',()=>{
+  const store=new Map();
+  globalThis.localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))};
+  const date={},season={value:'summer'};
+  const clock=createCampusClock({world:()=>({setTime(){}}),mode:{value:'day'},clockLabel:{},dateLabel:date,weatherLabel:{},weatherChoice:{value:''},seasonChoice:season,active:()=>true});
+  clock.tick(true);
+  assert.match(date.textContent,/Jul/);assert.match(date.textContent,/\b16\b/);
+  season.value='today';season.onchange();
+  const today=new Intl.DateTimeFormat(undefined,{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric'}).format(new Date());
+  assert.equal(date.textContent,today);
+  delete globalThis.localStorage;
 });

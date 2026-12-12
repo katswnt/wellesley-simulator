@@ -81,7 +81,8 @@ test('the walks modelled on their own evidence keep their look whatever the surv
   const quad=geo.paths.find(p=>p.osmWay===543827734);
   assert.equal(pathLook(quad,loud).color,'#898782');
   const collegeRoad=geo.paths.find(p=>p.name==='College Road');
-  assert.deepEqual([pathLook(collegeRoad,loud).color,pathLook(collegeRoad,loud).width],['#686969',collegeRoad.width]);
+  assert.equal(collegeRoad.width,4.5,'the original map keeps its service-road width');
+  assert.deepEqual([pathLook(collegeRoad,loud).color,pathLook(collegeRoad,loud).width],['#686969',6.6]);
   const garden=geo.paths.find(harrisCourtyardWalk);
   assert.deepEqual([pathLook(garden,loud).color,pathLook(garden,loud).width],['#c3bdb0',garden.width]);
   const boardwalk=geo.paths.find(isPaintshopBoardwalk);

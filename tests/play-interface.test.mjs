@@ -25,21 +25,35 @@ const media=(css,query)=>{
   return blocks.join('\n');
 };
 
-test('every select in the Menu takes one styled rule, at touch size on a touch screen',async()=>{
+test('every select in the game windows takes one styled rule, at touch size on a touch screen',async()=>{
   const [html,css]=await Promise.all([read('index.html'),read('styles.css')]);
-  const menu=html.match(/<div class="hud-options-list">[\s\S]*?<\/details>/)[0];
-  const selects=[...menu.matchAll(/<select id="(\w+)"/g)].map(m=>m[1]);
+  const windows=[...html.matchAll(/<dialog id="\w+" class="game-window"[\s\S]*?<\/dialog>/g)].map(m=>m[0]).join('');
+  const selects=[...windows.matchAll(/<select id="(\w+)"/g)].map(m=>m[1]);
   assert.deepEqual(selects,['pace','light','season','weather']);
-  const shared=rule(css,'.hud-options-list select');
+  const shared=rule(css,'.game-window select');
   // A native select takes the system's colours unless both are given.
   assert.match(shared,/background-color:#[0-9a-f]{6}/);assert.match(shared,/(^|;)color:var\(--ink\)/);
   assert.match(shared,/touch-action:manipulation/);
-  // The longest choice is cut short instead of widening the row past the list.
+  // The longest choice is cut short instead of widening the row past the window.
   assert.match(shared,/min-width:0/);assert.match(shared,/text-overflow:ellipsis/);
-  const touch=rule(media(css,'any-pointer:coarse'),'.hud-options-list select');
+  const touch=rule(media(css,'any-pointer:coarse'),'.game-window select');
   assert.match(touch,/min-height:44px/);assert.match(touch,/font-size:16px/);
   // No rule picks the selects out one by one, which is how Weather came to be left unstyled.
   for(const id of selects)assert.doesNotMatch(css,new RegExp('#'+id+'\\b'),'#'+id+' is styled by the shared rule alone');
+});
+
+test('the Menu is short: time and weather open from the clock, settings and Find a place have their own homes',async()=>{
+  const [html,app,map]=await Promise.all([read('index.html'),read('app.js'),read('campus-map.js')]);
+  const menu=html.match(/<div class="hud-options-list">([\s\S]*?)<\/div>/)[1];
+  assert.ok([...menu.matchAll(/<button /g)].length<=10,'ten rows or fewer');
+  assert.doesNotMatch(menu,/<select|type="range"|id="findPlace"|id="soundWindow"/);
+  // The clock on the map card is a button, named for what it does, that opens Time and weather.
+  assert.match(html,/<button id="timeButton" class="campus-weather" type="button" aria-haspopup="dialog">[\s\S]*?change time, season and weather<\/span><\/button>/);
+  assert.match(app,/\$\('timeButton'\)\.onclick=\(\)=>openWindow\('timeWindow'\)/);
+  assert.match(app,/\$\('settingsMenu'\)\.onclick=\(\)=>openWindow\('settingsWindow'\)/);
+  // Find a place opens from the campus map.
+  assert.match(map,/data-find aria-haspopup="dialog"/);
+  assert.match(app,/onFindPlace:\(\)=>navigation\?\.open\(\)/);
 });
 
 test('on a short screen the touch keys stack on top of the map card in one column',async()=>{

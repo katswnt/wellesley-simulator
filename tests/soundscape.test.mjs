@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import {createSoundEngine,shelters} from '../dist/sound-engine.js';
 import {createSoundscape,maxVoices,bedLevel,callLevel} from '../dist/soundscape.js';
 import {voices,seeded} from '../dist/sound-voices.js';
-import {rainLevel,maxDrops,dropLevels,dropPans,dropsPerSecond} from '../dist/sound-weather.js';
 import {trainTimes} from '../dist/train-times.js';
 
 // A stand-in audio context that records every source started and what it played through.
 function fakeContext(){
-  const param=value=>({value,set:[],ramps:[],setTargetAtTime(v){this.set.push(v);this.value=v;},setValueAtTime(){},cancelScheduledValues(){},
+  const param=value=>({value,set:[],ramps:[],at:[],setTargetAtTime(v){this.set.push(v);this.value=v;},setValueAtTime(v,when){this.at.push([v,when]);},cancelScheduledValues(){},
     linearRampToValueAtTime(v,when){this.ramps.push([v,when]);this.value=v;}});
   const node=(kind,more={})=>Object.assign({kind,to:[],connect(next){this.to.push(next);return next;},disconnect(){this.off=true;}},more);
   const context={currentTime:0,sampleRate:8000,state:'running',destination:node('out'),sources:[],filters:[],
@@ -17,22 +16,26 @@ function fakeContext(){
     createBiquadFilter(){const f=node('filter',{type:'',frequency:param(0),Q:param(1)});this.filters.push(f);return f;},
     createStereoPanner(){return node('pan',{pan:{value:0}});},
     createBuffer(channels,length,rate){const data=Array.from({length:channels},()=>new Float32Array(length));return {numberOfChannels:channels,length,sampleRate:rate,duration:length/rate,getChannelData:c=>data[c]};},
-    createBufferSource(){const s=node('source',{loop:false,playbackRate:{value:1},start(when=0){this.at=when;},stop(when){this.stopped=when??true;}});this.sources.push(s);return s;}};
+    createBufferSource(){const s=node('source',{loop:false,playbackRate:{value:1},start(when=0,offset){this.at=when;this.offset=offset;},stop(when){this.stopped=when??true;}});this.sources.push(s);return s;}};
   return context;
 }
 // The chain a source plays through, as far as the engine: its own gain, a far-off filter and
 // a pan, then either the master gain or the gain that leads the open air through the shelter filter.
+// Follows a sound from its source towards the master gain: its own level (the first gain),
+// filter and place, and whether it passes through the engine's shelter on the way.
+const engines=[];
 function chain(source,master){
-  const found={sheltered:false};
+  const found={sheltered:false},outdoors=engines.find(e=>e.input===master)?.outdoors;
   for(let n=source.to[0];n&&n!==master;n=n.to[0]){
-    if(n.kind==='gain'&&found.gain){found.sheltered=true;break;}
-    found[n.kind]=n;
+    if(n===outdoors){found.sheltered=true;break;}
+    found[n.kind]??=n;
   }
   return found;
 }
 const lawn={shore:400,water:400,lake:400,road:600,woods:.2,loud:null};
 function scene({place=lawn,seed=7,birdActivity=1,start=Date.UTC(2026,11,9,8)}={}){
   const context=fakeContext(),engine=createSoundEngine({makeContext:()=>context,store:null,page:null});
+  engines.push(engine);
   engine.setBirdActivity(birdActivity);
   const heard=[],world={place,now:start};
   const scape=createSoundscape({engine,onSound:kind=>heard.push(kind),random:seeded(seed),clock:()=>world.now,season:{name:'spring',early:false},
@@ -40,14 +43,18 @@ function scene({place=lawn,seed=7,birdActivity=1,start=Date.UTC(2026,11,9,8)}={}
   // Runs the soundscape for some seconds at sixty frames a second.
   const run=(seconds,step=1/60)=>{for(let t=0;t<seconds;t+=step){context.currentTime+=step;world.now+=step*1000;scape.update(step);}};
   const stand=(more={})=>scape.hear({x:0,z:0,yaw:0,move:'ground',active:true,...more});
-  // Everything started so far except the rain's drops.
-  const played=()=>context.sources.filter(source=>!isDrop(source));
+  // Everything started so far.
+  const played=()=>context.sources;
   return {context,engine,scape,world,run,stand,played,heard};
 }
-// A drop shows in the length of its buffer: on the ground it is 2880 samples, on a leaf 3840 and on water 3200.
-const dropKind={2880:'drop',3840:'drip',3200:'plink'},isDrop=source=>!source.loop&&source.buffer.length in dropKind;
-// The deep bed is eight seconds at 16 kHz and the rain's wash ten.
-const isDeep=source=>source.loop&&source.buffer.length===128000,isRain=source=>source.loop&&source.buffer.length===160000;
+// The deep bed is eight seconds at 16 kHz, the rain's wash ten and the lapping water nine at 32 kHz.
+// The water and the deep are laid as stretches of their pieces, not looped; the rain loops.
+const isDeep=source=>source.buffer.length===128000,isRain=source=>source.loop&&source.buffer.length===160000,isWater=source=>source.buffer.length===288000;
+// The gain that sets a bed's level: the first on the way out that is eased to its targets.
+function levelOf(source){
+  for(let n=source.to[0];n;n=n.to[0])if(n.kind==='gain'&&n.gain.set.length)return n;
+  return null;
+}
 
 test('nothing sounds until a gesture has started the audio, and then everything does without being asked',()=>{
   const s=scene({place:{...lawn,shore:2,water:2,lake:2}});
@@ -60,7 +67,7 @@ test('nothing sounds until a gesture has started the audio, and then everything 
   s.engine.wake();
   s.run(1);
   assert.ok(s.played().length>1,'rain and water begin');
-  assert.ok(s.context.sources.some(isDrop),'and so do the drops');
+  assert.ok(s.played().some(isRain),'the recorded rain among them');
   assert.equal(s.scape.voice('goose',10,10),true,'an animal on the map is heard too');
   s.scape.dispose();
 });
@@ -108,7 +115,7 @@ test('beds fade in where the plan calls for them and stop when it no longer does
   assert.ok(isRain(rain));
   assert.equal(gain.gain.set.at(-1),bedLevel.rain*s.scape.plan.beds.rain);
   assert.equal(s.scape.plan.rain,1);
-  assert.ok(s.scape.plan.beds.rain>.4&&s.scape.plan.beds.rain<.7,'the wash under a steady rain is well short of a downpour’s');
+  assert.ok(s.scape.plan.beds.rain>.6&&s.scape.plan.beds.rain<.9,'the wash under a steady rain is short of a downpour’s');
   const loops=s.played().filter(source=>source.loop).length;
   s.run(3);
   assert.equal(s.played().filter(source=>source.loop).length,loops,'a bed already playing is not started again');
@@ -121,19 +128,40 @@ test('beds fade in where the plan calls for them and stop when it no longer does
   s.scape.dispose();
 });
 
-test('the walker hears lapping at the shore and not a few steps inland',()=>{
-  const s=scene({place:{...lawn,shore:2,water:2,lake:2}});
+test('the walker hears lapping at the shore and not thirty metres inland',()=>{
+  const s=scene({place:{...lawn,shore:1,water:1,lake:1}});
   s.engine.setEnabled(true);s.scape.setTime('day',{hour:13});s.stand();
   s.run(.5);
-  // The lapping bed is nine seconds at 32 kHz.
-  const lapping=source=>source.loop&&source.buffer.length===288000;
-  assert.ok(s.scape.plan.beds.water===1&&s.played().some(lapping));
+  assert.ok(s.scape.plan.beds.water===1&&s.played().some(isWater));
   const t=scene({place:{...lawn,shore:30,water:30,lake:30}});
   t.engine.setEnabled(true);t.scape.setTime('day',{hour:13});t.stand();
   t.run(.5);
   assert.equal(t.scape.plan.beds.water,0);
-  assert.ok(!t.played().some(lapping));
+  assert.ok(!t.played().some(isWater));
   s.scape.dispose();t.scape.dispose();
+});
+
+test('the lake is never one piece played round: every stretch and lap fades in from silence and out before it stops',()=>{
+  const s=scene({place:{...lawn,shore:1,water:1,lake:1}});
+  s.engine.setEnabled(true);s.scape.setTime('night',{hour:23});s.stand();
+  s.run(60);
+  const water=s.played().filter(isWater);
+  assert.ok(water.length>20,water.length+' stretches and laps in a minute');
+  for(const source of water){
+    assert.equal(source.loop,false,'no piece loops end to start');
+    const fade=source.to[0].gain,ramps=fade.ramps;
+    assert.ok(fade.at[0][0]===0&&fade.at[0][1]<ramps[0][1]&&ramps[0][0]>0,'it rises from silence');
+    assert.ok(Math.abs(source.at-fade.at[0][1])<1e-9,'from the moment it starts');
+    assert.equal(ramps.at(-1)[0],0,'and falls to silence');
+    assert.ok(source.stopped>=ramps.at(-1)[1]-1e-9,'before it stops');
+  }
+  // Two strands, one to each side of the head.
+  const sides=new Set(water.map(source=>source.to[0].to[0]).filter(n=>n.kind==='pan').map(n=>n.pan.value));
+  assert.ok([...sides].some(p=>p<-.5)&&[...sides].some(p=>p>.5),'water to the left and to the right');
+  // Stretches start from many places in the piece, not from one.
+  const starts=new Set(water.map(source=>source.offset).filter(v=>v!==undefined).map(v=>Math.round(v*10)));
+  assert.ok(starts.size>15,starts.size+' different starting places');
+  s.scape.dispose();
 });
 
 test('birds call from places around the walker on a spring morning, and none at night',()=>{
@@ -184,7 +212,8 @@ test('no more than twelve voices sound at once',()=>{
   assert.equal(maxVoices,12);
   assert.equal(s.scape.sounding,12);
   assert.ok(granted>0&&granted<12,'the beds already playing count toward the twelve');
-  assert.equal(s.played().length,12);
+  // The lake's two strands are one voice, and each of its laps another.
+  assert.equal(s.played().filter(source=>!isWater(source)).length+s.heard.filter(kind=>kind==='lap').length+1,12);
   s.run(6);
   assert.ok(s.scape.sounding<12,'voices that have finished make room');
   assert.equal(s.scape.voice('goose',0,0),true);
@@ -289,8 +318,7 @@ test('indoors the open air is muffled, nothing calls and the rain is faint',()=>
   assert.equal(s.scape.plan.rain,.5);
   assert.ok(Math.abs(rain.gain.set.at(-1)-.5*outside*bedLevel.rain)<1e-9,'the rain on the roof is fainter');
   for(const kind of ['water','peepers','crickets'])assert.equal(s.scape.plan.beds[kind],0,kind+' does not come through the wall');
-  assert.equal(s.scape.plan.drops.leaves,0,'nor does rain on the leaves');
-  assert.equal(s.played().length,before,'in a minute at dawn no bird calls');
+  assert.equal(s.played().filter(source=>!isWater(source)).length,before-s.played().slice(0,before).filter(isWater).length,'in a minute at dawn no bird calls');
   assert.ok(s.played().some(isRain)&&!s.played().find(isRain).stopped,'the rain bed keeps playing while the building’s loop steps the soundscape');
   s.scape.setIndoors(false);
   assert.equal(s.engine.shelter,null);
@@ -305,17 +333,17 @@ test('under water the open air is muffled, a low rumble plays close by and nothi
   s.stand({move:'swim'});s.run(2);
   assert.equal(s.engine.shelter,null);
   assert.ok(!s.played().some(isDeep));
-  const lapping=s.played().find(source=>source.loop&&source.buffer.length===288000);
+  const lapping=s.played().find(isWater);
   assert.ok(lapping,'lapping while swimming at the surface');
   s.stand({move:'swim',underwater:true});
   assert.equal(s.engine.shelter,'underwater','muffled as the head goes under');
   s.run(1);
-  const deep=s.played().find(isDeep),heard=chain(deep,s.engine.input);
+  const deep=s.played().find(isDeep),heard=chain(deep,s.engine.input),deepLevel=levelOf(deep);
   assert.ok(deep,'the rumble starts');
   assert.equal(heard.sheltered,false,'and is not itself muffled');
-  assert.equal(heard.gain.gain.set.at(-1),bedLevel.deep);
-  assert.equal(chain(lapping,s.engine.input).gain.gain.set.at(-1),0,'the lapping fades');
-  const calls=()=>s.played().filter(source=>!source.loop).length,before=calls();
+  assert.equal(deepLevel.gain.set.at(-1),bedLevel.deep);
+  assert.equal(levelOf(lapping).gain.set.at(-1),0,'the lapping fades');
+  const calls=()=>s.played().filter(source=>!source.loop&&!isWater(source)&&!isDeep(source)).length,before=calls();
   s.run(60);
   assert.equal(calls(),before,'a minute under water at dawn and no bird is heard');
   assert.ok(s.scape.sounding<=maxVoices);
@@ -324,8 +352,8 @@ test('under water the open air is muffled, a low rumble plays close by and nothi
   s.stand({move:'swim',underwater:false});
   assert.equal(s.engine.shelter,null,'surfacing opens the air again');
   s.run(6);
-  assert.equal(heard.gain.gain.set.at(-1),0);
-  assert.ok(deep.stopped,'the rumble stops');
+  assert.equal(deepLevel.gain.set.at(-1),0);
+  assert.ok(s.played().filter(isDeep).every(source=>source.stopped!==undefined),'the rumble stops');
   assert.ok(shelters.underwater.hertz<500);
   s.scape.dispose();
 });
@@ -343,82 +371,68 @@ test('leaving the walk under water or indoors does not leave the air muffled',()
   s.scape.dispose();
 });
 
-test('rain falls as separate drops, each with its own pitch, level and side',()=>{
-  const fall=(label,seconds=20,place=lawn,season='winter')=>{
+test('while it rains the only rain sound is the recorded bed: no drops are made or played',()=>{
+  // The drops once made in code sounded like pebbles; the owner chose the recording alone on 11 December 2026.
+  for(const kind of ['drop','drip','plink'])assert.ok(!(kind in voices),kind+' is not a voice');
+  for(const [label,place,season] of [['Light Rain',lawn,'winter'],['Heavy Rain',lawn,'summer'],['Rain',{...lawn,shore:2,water:2,lake:2},'summer'],['Rain',{...lawn,woods:1},'summer']]){
     const s=scene({place});
     s.engine.wake();s.scape.setTime('night',{weather:{kind:'rain',label},hour:2});s.scape.setSeason(season,false);s.stand();
-    let most=0;
-    for(let t=0;t<seconds;t+=.25){s.run(.25);most=Math.max(most,s.scape.drops);}
-    return Object.assign(s,{most,fallen:s.context.sources.filter(isDrop)});
+    s.run(20);
+    const rain=s.played().filter(isRain),calls=s.played().filter(source=>!source.loop&&!isWater(source));
+    assert.equal(rain.length,1,label+': one recorded rain, looping');
+    assert.equal(chain(rain[0],s.engine.input).sheltered,true,'a sound of the open air, which a roof muffles');
+    assert.ok(!('drops' in s.scape.plan),'the plan says nothing of where drops land');
+    // Every sound played once rather than looped is a call the soundscape announced: a bird, a frog or the train.
+    // The lake's stretches and laps are its own, not calls.
+    const heard=s.heard.filter(kind=>kind!=='lap');
+    assert.equal(calls.length,heard.length,label);
+    assert.ok(heard.every(kind=>kind in callLevel),label+': '+heard.join(' '));
+    s.scape.dispose();
+  }
+});
+
+test('the recorded rain grows with how hard it rains',()=>{
+  const level=label=>{
+    const s=scene();
+    s.engine.wake();s.scape.setTime('night',{weather:{kind:'rain',label},hour:2});s.stand();s.run(1);
+    const gain=chain(s.played().find(isRain),s.engine.input).gain.gain.set.at(-1);
+    s.scape.dispose();
+    return gain;
   };
-  const light=fall('Light Rain'),heavy=fall('Heavy Rain');
-  assert.ok(Math.abs(light.fallen.length/20-dropsPerSecond(.3))<3,'a light rain is a few drops a second: '+light.fallen.length/20);
-  assert.ok(light.fallen.length/20<15&&heavy.fallen.length/20>100,'and a heavy one is a hundred and more: '+heavy.fallen.length/20);
-  assert.ok(heavy.most<=maxDrops&&heavy.most>maxDrops/2,'no more than '+maxDrops+' drops wait or sound at once: '+heavy.most);
-  const drops=heavy.fallen;
-  assert.ok(new Set(drops.map(d=>d.playbackRate.value)).size>drops.length*.9,'no two at the same pitch');
-  assert.ok(drops.every(d=>d.playbackRate.value>=.8&&d.playbackRate.value<=1.25));
-  assert.ok(new Set(drops.map(d=>d.buffer)).size>=6,'from several renderings of a drop');
-  // Each drop is one node, played through a shared level and a shared place from left to right.
-  const levels=drops.map(d=>d.to[0].gain.value),pans=drops.map(d=>d.to[0].to[0].pan.value);
-  assert.deepEqual([...new Set(levels)].sort((a,b)=>a-b),dropLevels);
-  assert.deepEqual([...new Set(pans)].sort((a,b)=>a-b),dropPans);
-  assert.ok(levels.filter(v=>v===dropLevels[0]).length>levels.filter(v=>v===dropLevels.at(-1)).length*2,'most drops are far off and faint');
-  const send=drops[0].to[0].to[0].to[0];
-  assert.equal(send.gain.set.at(-1),rainLevel);
-  assert.equal(send.to[0],heavy.engine.outdoors,'the drops are out in the air, and a roof muffles them');
-  const times=drops.map(d=>d.at),gaps=times.slice(1).map((t,i)=>t-times[i]);
-  assert.ok(times.every((t,i)=>i===0||t>=times[i-1]),'in order');
-  assert.ok(Math.max(...gaps)>8*gaps.reduce((a,b)=>a+b,0)/gaps.length,'and at random, not on a beat');
-  assert.ok(drops.every(d=>dropKind[d.buffer.length]==='drop'),'on an open lawn in winter every drop lands on the ground');
-  const shore=fall('Rain',10,{...lawn,shore:2,water:2,lake:2}),trees=fall('Rain',10,{...lawn,woods:1},'summer');
-  const part=(s,kind)=>s.fallen.filter(d=>dropKind[d.buffer.length]===kind).length/s.fallen.length;
-  assert.ok(part(shore,'plink')>.55&&part(shore,'drip')===0,'at the lake’s edge most drops plink on the water');
-  assert.ok(part(trees,'drip')>.5&&part(trees,'plink')===0,'under trees in leaf most drops pat on leaves');
-  for(const s of [light,heavy,shore,trees])s.scape.dispose();
+  const light=level('Light Rain'),steady=level('Rain'),heavy=level('Heavy Rain');
+  assert.ok(light>0&&light<steady&&steady<heavy,[light,steady,heavy].join(' < '));
+  assert.equal(heavy,bedLevel.rain,'a downpour plays the recording at its full level');
 });
 
 test('the rain stops when the weather clears, when sound is turned off and when the walk is left',()=>{
   const s=scene();
   s.engine.wake();s.scape.setTime('day',{weather:{kind:'rain'},hour:13});s.stand();
   s.run(2);
-  const drops=()=>s.context.sources.filter(isDrop).length,sendOf=()=>s.context.sources.filter(isDrop).at(-1).to[0].to[0].to[0];
-  const send=sendOf();
-  assert.ok(drops()>20);
+  const rains=()=>s.context.sources.filter(isRain),level=source=>chain(source,s.engine.input).gain.gain.set.at(-1);
+  const first=rains()[0];
+  assert.equal(rains().length,1);
+  assert.ok(level(first)>0);
   s.scape.setTime('day',{weather:null,hour:13});
   s.run(1);
-  const fallen=drops();
-  assert.equal(send.gain.set.at(-1),0,'the drops fade');
-  s.run(3);
-  assert.equal(drops(),fallen,'and no more fall');
-  assert.equal(s.scape.drops,0);
+  assert.equal(level(first),0,'it fades when the weather clears');
+  s.run(5);
+  assert.ok(first.stopped,'and stops');
   s.scape.setTime('day',{weather:{kind:'rain'},hour:13});
   s.run(2);
-  const again=sendOf();
-  assert.ok(drops()>fallen&&again!==send,'they start afresh when the weather turns');
+  const second=rains().at(-1);
+  assert.ok(second!==first&&level(second)>0,'it starts afresh when the weather turns');
   s.engine.setEnabled(false);s.run(.1);
-  assert.equal(again.gain.set.at(-1),0,'turning sound off fades the rain');
-  const off=drops();
+  assert.equal(level(second),0,'turning sound off fades the rain');
+  assert.ok(second.stopped,'and stops it');
+  const off=rains().length;
   s.run(3);
-  assert.equal(drops(),off,'and no more fall');
+  assert.equal(rains().length,off,'and no rain starts while sound is off');
   s.engine.setEnabled(true);s.run(2);
-  const third=sendOf();
-  assert.ok(third!==again&&third.gain.set.at(-1)>0);
+  const third=rains().at(-1);
+  assert.ok(third!==second&&level(third)>0);
   s.scape.rest();
-  assert.equal(third.gain.set.at(-1),0,'leaving the walk stops it too');
-  s.scape.dispose();
-});
-
-test('indoors the drops on the roof are half as loud',()=>{
-  const s=scene();
-  s.engine.wake();s.scape.setTime('day',{weather:{kind:'rain'},hour:13});s.stand();
-  s.run(20);
-  const send=s.context.sources.find(isDrop).to[0].to[0].to[0];
-  assert.equal(send.gain.set.at(-1),rainLevel);
-  s.scape.setIndoors(true);
-  s.run(20);
-  assert.ok(Math.abs(send.gain.set.at(-1)-.5*rainLevel)<1e-9);
-  assert.equal(s.engine.shelter,'indoors');
+  assert.equal(level(third),0,'leaving the walk stops it too');
+  assert.ok(third.stopped);
   s.scape.dispose();
 });
 

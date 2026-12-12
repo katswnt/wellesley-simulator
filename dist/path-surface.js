@@ -33,5 +33,32 @@ export function createPavementSurface(){
     }
     return top;
   }
-  return {triangle,quad,groundAt:(x,z)=>height(ground,x,z),deckAt:(x,z)=>height(decks,x,z)};
+  // A corner test misses a narrow path crossing the middle of a seat. Work in
+  // the seat's frame and check the two rectangle and three triangle normals.
+  function overlapsFootprint(x,z,angle,halfLength,halfDepth){
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const rx=Math.abs(cos)*halfLength+Math.abs(sin)*halfDepth;
+    const rz=Math.abs(sin)*halfLength+Math.abs(cos)*halfDepth;
+    const separated=(a,b,c,d,e,f)=>{
+      const nx=b-d,nz=c-a;
+      const edge=nx*a+nz*b,third=nx*e+nz*f;
+      const span=Math.abs(nx)*halfLength+Math.abs(nz)*halfDepth;
+      return edge>span&&third>span||edge< -span&&third< -span;
+    };
+    for(const grid of [ground,decks]){
+      const size=grid.size;
+      for(let i=Math.floor((x-rx)/size);i<=Math.floor((x+rx)/size);i++)
+        for(let j=Math.floor((z-rz)/size);j<=Math.floor((z+rz)/size);j++)
+          for(const t of grid.at(i*size,j*size)){
+            const dx=t.x-x,dz=t.z-z,a=dx*cos-dz*sin,b=dx*sin+dz*cos;
+            const c=a+t.ux*cos-t.uz*sin,e=a+t.vx*cos-t.vz*sin;
+            if(Math.min(a,c,e)>halfLength||Math.max(a,c,e)< -halfLength)continue;
+            const d=b+t.ux*sin+t.uz*cos,f=b+t.vx*sin+t.vz*cos;
+            if(Math.min(b,d,f)>halfDepth||Math.max(b,d,f)< -halfDepth)continue;
+            if(!separated(a,b,c,d,e,f)&&!separated(c,d,e,f,a,b)&&!separated(e,f,a,b,c,d))return true;
+          }
+    }
+    return false;
+  }
+  return {triangle,quad,overlapsFootprint,groundAt:(x,z)=>height(ground,x,z),deckAt:(x,z)=>height(decks,x,z)};
 }

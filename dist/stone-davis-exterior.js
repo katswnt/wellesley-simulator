@@ -44,7 +44,7 @@ export function addStoneDavisForecourt(batch,ground){
       const d0=setts+(apronEnd-setts)*k/3,d1=setts+(apronEnd-setts)*(k+1)/3;
       const u=(d,t)=>lo(d)+(hi(d)-lo(d))*t,a=i/n,b=(i+1)/n;
       const q=[[u(d0,a),d0],[u(d0,b),d0],[u(d1,b),d1],[u(d1,a),d1]];
-      batch.quad(...q.map(([uu,dd])=>p(uu,dd,level(uu,dd)+.1)),tones[(i+k)%3]);
+      batch.part('pavement').quad(...q.map(([uu,dd])=>p(uu,dd,level(uu,dd)+.1)),tones[(i+k)%3]);
     }
   }
   // The setts' back stands a few centimetres over the bed's foot, and their front and the apron's
@@ -156,7 +156,7 @@ export function addStoneDavisDining(scene,ground,{bricks,trim,roofs}){
 export function addStoneDavisSteps(trim,ground){
   const {halfWidth:w,landing,run,rise,steps,front}=stoneDavisSteps;
   const point=(u,d,y)=>{const [x,z]=stoneDavisEntryPoint(u,d);return [x,y,z];};
-  const slab=(a,b,y,color='#b3afa1')=>trim.quad(point(-w,a,y),point(w,a,y),point(w,b,y),point(-w,b,y),color);
+  const slab=(a,b,y,color='#b3afa1')=>trim.part('pavement').quad(point(-w,a,y),point(w,a,y),point(w,b,y),point(-w,b,y),color);
   const face=(l,r,d,lo,hi,color)=>trim.quad(point(l,d,lo),point(r,d,lo),point(r,d,hi),point(l,d,hi),color);
   // Each side stands to the higher of the tread and the lawn or bed beside the flight, which
   // the panorama shows held level with the landing by stone cheeks. Beside the landing the lawn
@@ -177,7 +177,7 @@ export function addStoneDavisSteps(trim,ground){
     for(const u of [-w,w])cheek(u,back,back+run,y);
   }
   const {faces}=createStoneDavisApron(ground);
-  for(const face of faces)trim.quad(...face,'#a3a094');
+  for(const face of faces)trim.part('pavement').quad(...face,'#a3a094');
   for(const u of [-w+.10,w-.10]){
     for(let i=0;i<4;i++){
       const d=i===0?.41:landing+(front-landing)*(i-1)/2-.02;

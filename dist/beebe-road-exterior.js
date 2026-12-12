@@ -82,10 +82,16 @@ export function addBeebeRoadDoor(trim,glass,ground){
     at(.40,d+.05,deck+.946),at(.25,d+.05,deck+.946),'#afac98');
 }
 
-export function addBeebeRoadGround(walks,trim,surface,ground){
+export function addBeebeRoadGround(walks,trim,surface,ground,joins=null){
   const model=createBeebeRoadSite(ground);
   addBeebeRoadStair(trim,ground,model);
   for(const face of model.faces){
+    // The west arm continues into College Road. Let the carriageway trim
+    // the path to the actual curb, without dropping the road under it.
+    if(joins&&face.some(([x])=>x< -228)){
+      joins.push({face,way:'beebe',priority:1,batch:walks,color:'#666b69'});
+      continue;
+    }
     walks.quad(...face,'#666b69');
     surface.quad(...face);
   }

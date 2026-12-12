@@ -22,3 +22,23 @@ export const harrisPlanting=[
   [46.2,-5.2,.70,.75,.63], [48.0,-4.0,.75,.70,.57], [50.7,-2.7,.78,.67,.70],
   [52.4,-1.9,.86,.79,.74], [54.4,-.7,.83,.82,.62]
 ];
+
+// Plant the steep strip between the Harris walk and the lower drive in the
+// local tangent plane. A horizontal crown sat halfway out of the bank.
+// Each pair of lower sprays roots separately, following changes in grade.
+export function harrisShrubs(row,ground){
+  const [x,z,rx,rz,height]=row;
+  function slope(u,v){
+    const dx=ground(u+.3,v)-ground(u-.3,v),dz=ground(u,v+.3)-ground(u,v-.3);
+    return [Math.atan2(-dz,dx),Math.atan(Math.hypot(dx,dz)/.6)];
+  }
+  const [angle,tilt]=slope(x,z);
+  if(tilt<.48)return null;
+  return [[0,0,1],[.4,.46,.72],[-.36,-.56,.82]].map(([d,t,size])=>{
+    const u=x+rx*(Math.cos(angle)*d+Math.sin(angle)*t);
+    const v=z+rz*(-Math.sin(angle)*d+Math.cos(angle)*t);
+    const [yaw,pitch]=slope(u,v);
+    const thickness=height*size*.66;
+    return [u,ground(u,v)+thickness*.42,v,rx*size*1.14,thickness,rz*size,yaw,pitch];
+  });
+}
