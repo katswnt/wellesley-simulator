@@ -1,6 +1,6 @@
 import {seatedSill,sillClears,Batch} from './landscape-kit.js';
 import {addMiddleLeaf,addCornerTracery,addPortalLamp} from './pendleton-middle-door.js';
-import {westRange,eastRange,middleBay,upperDoorPosition,frontSteps,upperStepLevel} from './pendleton-front-site.js';
+import {westRange,eastRange,westLobbyPosition,middleBay,upperDoorPosition,frontSteps,upperStepLevel} from './pendleton-front-site.js';
 
 const stone='#c6beaa',cut='#ded5c1',shade='#918b7b',plinth='#a9a290';
 const doorUV=Array.from({length:4},()=>[.5,.03]);
@@ -410,4 +410,50 @@ export function addPendletonWestEnd(scene,parts,ground){
   box(parts.trim,flat.x0-.06,flat.z0,flat.x0+.25,flat.z1,flat.top-.3,flat.top+.12,white);
   for(const [z0,z1] of [[flat.z0,link.z0],[link.z1,flat.z1]])
     faceX(parts.bricks,flat.x0,z0,z1,e.roof,flat.top-.3,parts.wallColor,brickUV(z0,z1,e.roof,flat.top-.3));
+}
+// The Quad view in the Architectural Record reprint (PDF p.17) shows
+// the west lobby under the low roof. The square stone surround, timber
+// recess, V in the glazing and the adjacent casements follow that view.
+// Dimensions and hardware are estimates. Keep the jambs inside the wall's
+// collision margin and use the same at-grade threshold as the portal.
+export function addPendletonWestLobby(parts,v,groundAt){
+  const {trim,doors}=parts,t=westLobbyPosition,y=groundAt(t);
+  for(const [a,b] of [[0,t-1.23],[t+1.23,18.2]]){
+    panel(trim,v,a,b,y-1.1,y+.61,.094,plinth);
+    panel(trim,v,a,b,y+.59,y+.69,.105,cut);
+  }
+  for(const [centre,width,lights] of [[1.66,2.04,3],[5.33,3.08,4],[14.68,3.64,4]])
+    addPendletonCasement(parts,v,centre,width,y+.84,y+3.23,lights);
+  addPendletonCasement(parts,v,14.68,3.12,y+4.85,y+7.15,3);
+
+  const pt=(u,h,d)=>v(t+u,y+h,d);
+  const face=(l,r,b,h,d,c)=>panel(trim,pt,l,r,b,h,d,c);
+  face(-1.23,1.23,-.17,3.46,.068,stone);
+  face(-1.29,1.29,3.37,3.48,.25,cut);
+  face(-1.06,1.06,-.06,3.21,.076,'#745138');
+  for(let i=0;i<18;i++){
+    const a=-1.06+i*2.12/18;
+    face(a,a+.111,-.05,3.21,.084,['#886747','#967554','#8f6f4e'][i%3]);
+  }
+  trim.quad(pt(-1.06,3.21,.07),pt(1.06,3.21,.07),pt(1.06,3.21,.21),pt(-1.06,3.21,.21),shade);
+  trim.quad(pt(-1.23,3.46,0),pt(1.23,3.46,0),pt(1.23,3.46,.25),pt(-1.23,3.46,.25),cut);
+  face(-1.23,1.23,3.21,3.37,.21,stone);
+  panel(doors,pt,-.83,.83,.01,2.66,.10,'#392f25',doorUV);
+  for(const side of [-1,1]){
+    const s=(a,b,c,d,z,color)=>face(...(side===1?[a,b]:[-b,-a]),c,d,z,color);
+    s(1.06,1.23,-.17,3.37,.21,stone);
+    for(const x of [1.06,1.23]){
+      const u=x*side;
+      trim.quad(pt(u,-.17,.01),pt(u,-.17,.21),pt(u,3.37,.21),pt(u,3.37,.01),shade);
+    }
+    for(const bottom of [.94,1.97,2.94])s(1.22,1.30,bottom,bottom+.19,.18,cut);
+    s(.016,.80,.03,2.61,.113,'#5f422c');
+    s(.068,.73,.20,2.54,.122,'#3c5052');
+    s(.068,.73,1.87,2.48,.127,'#536365');
+    trim.quad(pt(.07*side,.44,.14),pt(.07*side,.93,.14),pt(.53*side,2.54,.14),pt(.70*side,2.54,.14),'#82918b');
+    s(.018,.80,.035,.18,.14,'#967858');
+    s(.10,.20,.80,1.35,.152,'#473726');
+    s(.129,.172,.84,1.31,.19,'#d9bc84');
+  }
+  face(-1.05,1.05,-.09,.07,.20,shade);
 }

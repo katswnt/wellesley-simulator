@@ -1,6 +1,6 @@
 import {gardenPavilion} from './landscape-grounds.js';
 import {pendletonAtticSurvey,addPendletonNorthAttics} from './pendleton-north-attic.js';
-import {addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable,addPendletonWestEnd,clearPendletonWestEnd} from './pendleton-quad-front.js';
+import {addPendletonWestLobby,addPendletonQuadFront,addPendletonCasement,addPendletonEastGable,pendletonEastGable,addPendletonWestWing,pendletonWestWing,addPendletonWestGable,addPendletonWestEnd,clearPendletonWestEnd} from './pendleton-quad-front.js';
 import {addClubWing} from './college-club-exterior.js';
 import {createCampusPublicExteriors} from './campus-public-facades.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
@@ -281,6 +281,10 @@ export function buildCampus(scene,geo,hAt) {
         }
         // The original straight and angled Quad facades have a photographed
         // window and entrance layout. The low east wing keeps its own doorway.
+        if(index===48&&ring===facadePoly&&i===7){
+          addPendletonWestLobby({trim,plainWindows,doors},vert,groundAt);
+          continue;
+        }
         const quadFront=index===48&&ring===facadePoly&&i>=8&&i<=10;
         if(quadFront&&i<10){
           if(formerChemistryDoor?.edge===i){

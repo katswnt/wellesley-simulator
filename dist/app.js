@@ -1015,7 +1015,7 @@ async function beginHall(startAt){
   try{
     game.setVisiting?.(true);
     const {openCollegeHall}=await import('./college-hall-visit.js');
-    hallVisit=await openCollegeHall({world,game,calm:reducedMotion,container:$('play'),fallback,leave,startAt});
+    hallVisit=await openCollegeHall({world,geo,game,ghost:launchParams.get('ghost')==='1',calm:reducedMotion,container:$('play'),fallback,leave,startAt});
   }catch(error){
     leave();console.warn('College Hall unavailable',error);
     showPanel('College Hall','<p>This visit could not load. You can keep walking on campus.</p>');

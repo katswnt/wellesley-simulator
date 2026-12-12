@@ -754,3 +754,16 @@ body[data-screen="play"]:has(#hallTour.today) #osmCredit{padding:0;margin:0}
  #hallTour .hall-actions{gap:3px}.hall-year{font-size:12px;letter-spacing:0}
  #hallTour .hall-actions button{font-size:12px;padding-inline:5px}
 }
+.hall-orient{position:absolute;top:calc(90px + var(--pad-t));left:calc(16px + var(--pad-l))}
+#hallTour .hall-toggle[aria-pressed="true"]{color:#fff;background:#244e60}
+#hallChart{width:min(210px,28vw);padding:5px;border-radius:5px;background:var(--hall);margin:6px 0 0;border:1px solid var(--edge)}
+#hallChart canvas{display:block;width:100%}
+#hallChart figcaption{display:flex;justify-content:space-around;font:600 12px var(--sans)}
+#hallChart span:first-child{color:#92361d}#hallChart span+span{color:#235372}
+body[data-screen="play"]:has(#hallTour.today) #atlasFooter{left:auto;right:calc(12px + var(--pad-r))}
+@media(max-width:640px),(max-height:520px){
+ .hall-orient{top:calc(64px + var(--pad-t));left:calc(8px + var(--pad-l))}
+ #hallTour .hall-toggle{font-size:12px;padding:8px}
+ #hallChart{width:134px}
+}
+@media(max-height:410px){#hallChart{width:100px}#hallChart figcaption{display:none}}

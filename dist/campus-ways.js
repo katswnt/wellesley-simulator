@@ -1,3 +1,4 @@
+import {pendletonQuadWays} from './pendleton-front-site.js';
 import {publicShoreWays,tupeloTrail} from './landscape-sites.js';
 import {stoneDavisTreadLines} from './stone-davis-site.js';
 import {slaterTreadLines} from './slater-entry-site.js';
@@ -15,7 +16,7 @@ import {schneiderEntryWalks} from './schneider-entry-site.js';
 // Every way drawn on the ground: the mapped ways, less the yards drawn as paving of their own,
 // and the short walks seen in the aerial survey. The grounds pave these, and directions follow them.
 export function campusWays(geo){
-  return [...geo.paths.map(stopRibbonAtYard),...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks,tupeloTrail]
+  return [...pendletonQuadWays(geo.paths).map(stopRibbonAtYard),...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks,tupeloTrail]
     .filter(p=>p.points.length>1);
 }
 

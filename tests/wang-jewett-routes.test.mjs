@@ -86,7 +86,7 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
     camera,renderer:{domElement:element}});
   const map=createMapGame(element,geo);
   t.after(()=>{game.dispose();map.game.dispose();});
-  await t.test('ride through Green Hall and turn off College Road at Beebe in either direction',()=>{
+  await t.test('ride through Green Hall, off College Road at Beebe and along Pendleton in either direction',()=>{
     // Compare the lens with the same arch lining the scene draws, independently of canPass.
     const lining=[],green=geo.buildings.find(b=>b.name==='Green Hall and Founders Hall');
     const tri=(a,b,c)=>{
@@ -98,6 +98,7 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
     const routes=[
       [[73.1,-10.8],[71.9,-3.8],[69.7,.7],[67.7,5],[52.1,37.1],[51.2,43],[52,48.2],[54,53.1],[57.5,62.7]],
       [[-249,-186.4],[-235.5,-171.3],[-220.4,-152.4]],
+      [[-59.38,-72.4],[-12.8,-72.87]],
       [[-245,-181.9],[-237,-173],[-234,-172.4],[-228,-172.8]]
     ];
     for(const fps of [30,60])for(const route of routes)for(const line of [route,route.toReversed()]){
@@ -236,6 +237,21 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
           assert.ok(trail.points.some(([x,z])=>x===tree.approach[1][0]&&z===tree.approach[1][1]));
           assert.doesNotMatch(trail.next(state).text,/Steep approach/);
           if(!riding)follow(walker,trail.points.slice(-3),30,4);
+        }
+      }
+    });
+    await t.test(mode+' reaches the west lobby from the Quad on foot and by bike',async()=>{
+      const {westLobbyEntrance:{door,arrival}}=await import('../dist/pendleton-front-site.js');
+      const goal=target('pendleton-west');
+      assert.deepEqual(goal,arrival);
+      for(const bike of [false,true]){
+        const path=findRoute(network,visit(tower),goal,{walkable:open,height,bike});
+        assert.ok(path&&!path.steep);
+        assert.deepEqual(path.points.at(-1),goal);
+        if(bike)assert.ok(!path.legs.some(leg=>leg.steps));
+        else {
+          const approach=[...path.points.slice(-4),[door[0],door[1]+.55]];
+          for(const points of [approach,approach.toReversed()])follow(walker,points,30,2);
         }
       }
     });

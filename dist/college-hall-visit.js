@@ -1,3 +1,4 @@
+import {modernContext} from './college-hall-overlay.js';
 import {collegeHallAnchors as stops,collegeHallSources as sources,collegeHallTimeline as history} from './college-hall-site.js';
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -30,7 +31,7 @@ async function footShadow(){
 }
 
 // No WebGL dependency for the illustrated version. Only the 3D visit constructs a second scene.
-export async function openCollegeHall({world,game,calm,container,fallback,leave,startAt}){
+export async function openCollegeHall({world,geo,game,calm,container,fallback,leave,startAt,ghost}){
   const hall=fallback?null:(await import('./college-hall.js')).createCollegeHall();
   const figure=hall?(await import('./explorer.js')).createFigure(game.state.outfit):null;
   const contact=figure?await footShadow():null;
@@ -45,6 +46,11 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
       <div class="hall-brand"><span>Reconstruction</span><strong>College Hall</strong></div>
       <button class="hall-read">Evidence</button><button class="hall-exit">Return to campus</button>
     </div>
+    <aside class="hall-orient">
+      <button aria-pressed="false" aria-controls="hallChart" class="hall-toggle">Modern outlines</button>
+      <figure id="hallChart" hidden><canvas role="img" aria-label="North-up overlay of your position and heading, College Hall in rust and current buildings in blue"></canvas>
+        <figcaption><span>1890</span><span>Today</span></figcaption></figure>
+    </aside>
     <div class="hall-caption">
       <div class="hall-stop"><button class="hall-prev" aria-label="Previous viewpoint">‹</button>
         <select aria-label="Viewpoint">${stops.map((a,i)=>'<option value="'+i+'">'+(i+1)+' · '+a.label+'</option>').join('')}</select>
@@ -63,6 +69,7 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
       <p><b>What we estimated.</b> The stair runs and step counts, gallery heights, room proportions, lighting, finishes and plant positions are interpretations. The frames stand in for pictures whose subjects are unclear. Only Center and one gallery are walkable. The wings are exterior views.</p>
       <p><a href="${sources[0].url}" target="_blank" rel="noopener">Compare the ground-floor photograph</a> · <a href="${sources[1].url}" target="_blank" rel="noopener">See the galleries</a></p>
       <p>${fallback?'This illustrated tour uses stills from the reconstruction. Open the 3D campus for a walk inside and a comparison with today.':'Drag to look. Move with WASD, the arrow keys or the touch pad. Q and E turn. At marked views, switch to today to compare the sites from the same angle. Press Escape to return.'}</p>
+      <p>Modern outlines overlays the current campus in blue. The original Music Hall section of Schneider dates to 1880–81. Other familiar buildings came later, including the original library in 1910 and Lake House in 1912–13.</p>
       <h3>In this view</h3><p class="hall-detail"></p>
       <ol>${history.map(h=>'<li><span>'+h.date+'</span><strong>'+h.title+'</strong><p>'+h.detail+'</p></li>').join('')}</ol>
       <h3>Sources</h3><ul>${sources.map(s=>'<li><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">'+s.label+'</a></li>').join('')}</ul>
@@ -71,9 +78,24 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
   const keys=new Set(),touch=new Map(),selector=el('select'),era=el('.hall-era');
   let drag=null,i=0,x,z,yaw,pitch,today=false,atStop=true,closed=false;
   container.classList.add('hall-open');container.append(route);
+  const toggle=el('.hall-toggle'),chart=el('#hallChart');
+  let overlay=null,pending=false;
+  async function toggleOutlines(){
+    if(pending)return;
+    if(overlay){overlay.dispose();overlay=null;chart.hidden=true;toggle.setAttribute('aria-pressed','false');return;}
+    pending=true;
+    try{
+      const next=await modernContext(geo,hall,world.groundHeight,chart.querySelector('canvas'));
+      if(closed){next.dispose();return;}
+      overlay=next;chart.hidden=false;toggle.setAttribute('aria-pressed','true');
+      overlay.update(x,z,yaw,today);
+    }finally{pending=false;}
+  }
+  toggle.onclick=toggleOutlines;
   function reset(){keys.clear();touch.clear();drag=null;}
   function updateCaption(){
     route.classList.toggle("today",today);
+    overlay?.update(x,z,yaw,today);
     const stop=stops[i];selector.value=String(i);
     el('.hall-year').textContent=today?'Today':'c. 1890';
     el('.hall-caption p').textContent=today?'Tower Court area · Return to 1890 to keep walking.':stop.detail;
@@ -86,7 +108,7 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
     pad.hidden=fallback||today;el('.hall-help').hidden=fallback||today;
     if(fallback){
       const still=el('img');still.alt=stop.label+' in the College Hall reconstruction';
-      still.src='./assets/hall-'+stop.id+'.jpg';
+      still.src='./assets/hall-'+stop.id+'.webp';
     }
   }
   function go(index){
@@ -102,7 +124,7 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
       camera.position.copy(pose.position);camera.quaternion.copy(pose.rotation);
       camera.near=pose.near;camera.updateProjectionMatrix();
     }
-    contact?.dispose();figure?.dispose();hall?.dispose();leave();
+    overlay?.dispose();contact?.dispose();figure?.dispose();hall?.dispose();leave();
   }
   el('.hall-prev').onclick=()=>go(i-1);el('.hall-next').onclick=()=>go(i+1);
   selector.onchange=()=>go(Number(selector.value));el('.hall-reset').onclick=()=>go(i);
@@ -165,6 +187,7 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
   function frame(dt,time){
     if(!hall||closed)return;
     if(!book.open&&!document.hidden)step(dt,new Set([...Array.from(keys,k=>held.get(k)),...touch.values()]));
+    overlay?.update(x,z,yaw,today);
     const base=today?world.groundHeight(x,z):hall.groundHeight(x,z);
     const dx=Math.sin(yaw)*Math.cos(pitch),dz=Math.cos(yaw)*Math.cos(pitch),dy=-Math.sin(pitch);
     const y=base+(follow?1.36:1.62);
@@ -201,5 +224,6 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
   }
   go(Math.max(0,stops.findIndex(a=>a.id===startAt)));
   route.focus({preventScroll:true});
+  if(ghost)toggleOutlines();
   return {frame,end};
 }

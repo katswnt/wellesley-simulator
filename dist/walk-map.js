@@ -33,7 +33,7 @@ import {daffodilHill,daffodilsInBloom,isPaintshopBoardwalk,isSpoonholder,spoonho
 import {valleyMarsh,valleyMeadows} from './alumnae-valley.js';
 import {butlerDocks,butlerApproaches} from './butler-waterfront.js';
 import {gradePendletonEastLanding,pendletonBlocks,pendletonTerrace,pendletonFacadeClearance,pendletonBridgePassage,pendletonGuard,pendletonHeight} from './pendleton-site.js';
-import {eastRange,frontSteps} from './pendleton-front-site.js';
+import {eastRange,frontSteps,pendletonQuadWays} from './pendleton-front-site.js';
 import {golfPorchPassage} from './golf-porch-site.js';
 import {whitinHouseIndex} from './whitin-house-site.js';
 import {createSimpsonPorch,simpsonRails,simpsonStairPlan,simpsonTreads,simpsonWalkPlan} from './simpson-porch-site.js';
@@ -166,7 +166,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
   container.replaceChildren(canvas);
   const ctx=canvas.getContext('2d');
   const abort=new AbortController(), signal=abort.signal;
-  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,greenOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...geo.paths.flatMap(publicShoreWays),tupeloTrail,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(way=>{
+  const buildings=geo.buildings.map(currentBuildingFootprint).map(shepardWalkingFootprint).map(scienceCourtWalkingFootprint).concat(pendletonBlocks,quadBlocks,arcadePiers,arcadeBackings,[...stoneDavisDiningBlocks].reverse(),stoneDavisOrielBlock,greenOrielBlock,residenceProjectionBlocks,cheeverPorchColumns,presidentPorticoColumns,tzeShedBlock,westLodgeBayBlock,wabanPorchBlocks,continuingEducationColumns,keohaneDoorHull,{name:'',poly:keohanePlanter},plantYardParts,classroomStones.map(poly=>({name:'',poly}))).map(feature), water=geo.water.map(b=>feature({...b,poly:waterShoreline(b)})), paths=[...pendletonQuadWays(geo.paths).flatMap(publicShoreWays),tupeloTrail,...artsApproaches,...quadResidenceWalks,continuingEducationWalk,...schneiderEntryWalks].map(way=>{
     const poly=roadOutline(way);
     return feature(poly?{...way,poly,profiled:true}:way);
   });

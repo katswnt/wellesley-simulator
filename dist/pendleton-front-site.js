@@ -44,3 +44,25 @@ export function pendletonFrontBarrier(x,z,feet=-Infinity,ground){
   const end=Math.abs(t-s.end)<.20&&d>s.inner&&d<=s.outer;
   return (side||end)&&(!ground||feet<Math.max(upperStepLevel(Math.min(t,s.end)),ground(x,z))+.62);
 }
+// The renovated west lobby opens onto the Quad under the low sedum roof.
+// Architectural Record (November 2017), p.106, entrance 1. The centre of
+// the approach is ~9.4 m east of the building's south-west corner in the
+// 2025 orthophoto and the Town's paved walks. Geometry is approximate.
+const lowWing=frontage(-68.8,-76.2,18.2,-.1);
+export const westLobbyPosition=9.4;
+export const westLobbyEntrance={
+  door:lowWing.point(westLobbyPosition,.10),
+  arrival:lowWing.point(westLobbyPosition,3.85)
+};
+
+// Replace only the old diagonal that dead-ended against the brickwork.
+// The short spur joins the walk along the facade. Tie its ends to the
+// existing Jewett walk and the walk to the middle bay, as in the site plan.
+export function pendletonQuadWays(paths){
+  const diagonal=paths.find(p=>p.osmWay===543827743);
+  if(!diagonal||diagonal.points[0][0]!==-50.6||diagonal.points[0][1]!==-76.3)return paths;
+  const {door,arrival}=westLobbyEntrance;
+  const spur={...diagonal,points:[door,arrival]};
+  const frontageWalk={kind:'footway',width:1.82,points:[[-67.6,-72.3],arrival,[-12.8,-72.87]]};
+  return [...paths.map(p=>p===diagonal?spur:p),frontageWalk];
+}

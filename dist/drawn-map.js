@@ -1,3 +1,4 @@
+import {pendletonQuadWays} from './pendleton-front-site.js';
 import {publicShoreWays,tupeloTrail} from './landscape-sites.js';
 import {roadOutline} from './road-widths.js';
 import {quadResidenceWalks} from './quad-plan.js';
@@ -82,7 +83,7 @@ export function paintAtlas(canvas,geo,pixels=3000) {
   for(const w of water){g.beginPath();ring(w.poly);g.stroke();}
   g.globalAlpha=1;
   const line=p=>{g.beginPath();p.points.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();};
-  const visible=(geo.paths??[]).flatMap(publicShoreWays);
+  const visible=pendletonQuadWays((geo.paths??[])).flatMap(publicShoreWays);
   const roads=visible.filter(p=>!trails.has(p.kind)),walks=[...visible.filter(p=>trails.has(p.kind)),tupeloTrail,...quadResidenceWalks];
   const profiles=roads.map(roadOutline);
   for(const border of [true,false]){

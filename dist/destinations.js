@@ -3,6 +3,7 @@ import {aliases} from './destination-aliases.js';
 import {hoopCourse} from './hoop-activity.js';
 import {roomBuildings} from './room-buildings.js';
 import {places} from './places.js';
+import {westLobbyEntrance} from './pendleton-front-site.js';
 import {beebeQuadEntrance} from './quad-plan.js';
 import {acornsStairPoint,acornsTerrace} from './acorns-lakeside-site.js';
 import {foundersPortal} from './green-side-steps.js';
@@ -27,6 +28,8 @@ export function campusDestinations(geo,{activities=false}={}){
     if(b.id==='founders-hall'){
       target=foundersPortal.point(0,3.2);
       door=foundersPortal.point(0,0);
+    }else if(b.id==='pendleton-west'){
+      ({arrival:target,door}=westLobbyEntrance);
     }else if(b.id==='beebe-hall'){
       ({arrival:target,door}=beebeQuadEntrance);
     }else if(b.id==='slater-international-center'){

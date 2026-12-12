@@ -3,8 +3,9 @@
 // The archaeology project places Center in Tower Courtyard. Registration, heights
 // and room sizes are estimates. See the linked plans and photographs below.
 export const collegeHallSources=[
-  {label:'Center, from the floor · photograph',url:'https://wellesleyhistory.wordpress.com/wp-content/uploads/2013/05/center_collegehall_byseaver_cropped.jpg'},
-  {label:'Center, from the galleries · photograph',url:'https://wellesleyhistory.wordpress.com/wp-content/uploads/2013/05/collegehall_cropped.jpg'},
+  {label:'Center from ground level',url:'https://wellesleyhistory.wordpress.com/wp-content/uploads/2013/05/center_collegehall_byseaver_cropped.jpg'},
+  {label:'The galleries in Center',url:'https://wellesleyhistory.wordpress.com/wp-content/uploads/2013/05/collegehall_cropped.jpg'},
+  {label:'Building dates from the Town of Wellesley',url:'https://wellesleyma.gov/2298/Historic-Home-Plaque-Profiles'},
   {label:'Guild’s description, pp. 421–422',url:'https://www.govinfo.gov/content/pkg/GOVPUB-I16-3b1b5a216ba164040c2558c79c950411/html/GOVPUB-I16-3b1b5a216ba164040c2558c79c950411.htm'},
   {label:'Billings’s preliminary plan, figure 3',url:'https://images.historicnewengland.org/rs/12818/pdf/default.pdf#page=5'},
   {label:'The green and College Hall',url:'https://www1.wellesley.edu/sites/default/files/carousel_images/ss7730035_7730035_8401019.jpg'},

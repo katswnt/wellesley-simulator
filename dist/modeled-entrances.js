@@ -1,4 +1,4 @@
-import {middleEntrance,upperEntrance} from './pendleton-front-site.js';
+import {middleEntrance,upperEntrance,westLobbyEntrance} from './pendleton-front-site.js';
 import {pendletonQuadDoor} from './pendleton-site.js';
 import {kaoUpperEntrance} from './kao-site.js';
 import {weaverEntry,onWeaverFrontSteps} from './weaver-entry-site.js';
@@ -29,6 +29,8 @@ export const modeledEntrances=[
   {buildingId:'pendleton-east',...middleEntrance,approachLabel:'Walk in through the middle Quad door'},
   {buildingId:'pendleton-east',...upperEntrance,approachLabel:'Walk in from the raised green door'},
   {buildingId:'founders-hall',...foundersTerraceEntrance,approachLabel:'Founders Hall second-floor entrance'},
+  // Entry 1 leads to a second-floor lobby serving the art studios.
+  {buildingId:'pendleton-west',...westLobbyEntrance,approachLabel:'Walk in from the Academic Quad'},
   // The 2017 addition opens onto the east terrace. The game connects that
   // public entrance to the rehearsal-hall visit.
   {buildingId:'pendleton-west',door:[-72.95,-95.06],arrival:[-69.75,-95.06],roomId:'pendleton-west-rehearsal-hall',approachLabel:'Walk in from the east terrace'},
