@@ -1,5 +1,5 @@
 // The phone layout check, run by boot-check.mjs: one touch phone walks through the first screen,
-// the atlas, the walk and every window at four iPhone sizes, upright and on its side, and fails on
+// the atlas, the walk and every window at six phone sizes, upright and on its side, and fails on
 // what a visitor's thumb would meet: a page that scrolls sideways, pieces of the walking screen
 // lying on top of one another, a control smaller than 44 by 44, a text box under 16 px (iOS zooms
 // into it), a control under the notch or the home bar, and a window taller than the screen that
@@ -12,7 +12,9 @@ export const phoneSizes=[
   {name:'375×812',width:375,height:812,safe:{t:44,r:0,b:34,l:0}},
   {name:'390×844',width:390,height:844,safe:{t:47,r:0,b:34,l:0}},
   {name:'430×932',width:430,height:932,safe:{t:59,r:0,b:34,l:0}},
-  {name:'844×390',width:844,height:390,safe:{t:0,r:47,b:21,l:47}}
+  {name:'844×390',width:844,height:390,safe:{t:0,r:47,b:21,l:47}},
+  {name:'320×568',width:320,height:568,safe:{t:0,r:0,b:0,l:0}},
+  {name:'568×320',width:568,height:320,safe:{t:0,r:0,b:0,l:0}}
 ];
 // The fixed pieces of each screen, which must never lie on one another. The door prompts and
 // notes are one piece, #playNotes, a column that stacks whichever are showing. The open Menu is a
@@ -191,6 +193,24 @@ export async function checkPhoneLayout(browser,base,{shots=null,seconds=300}={})
     await page.waitForFunction(()=>document.querySelector('#hudVisitors')?.textContent.trim(),null,{timeout:20000})
       .catch(()=>problems.push('the stand-in visitors room was never joined'));
     await look('the walk');
+    // Confirm the controls crowded around the map really take a tap on the smallest phones.
+    for(const phone of phoneSizes.filter(p=>Math.min(p.width,p.height)===320)){
+      await size(phone);
+      const pace=page.locator('.touch-run'),bike=page.locator('.touch-key[data-key="bike"]');
+      const before=await pace.textContent();
+      await pace.tap();
+      if(await pace.textContent()===before)problems.push('pace key did not change pace at '+phone.name);
+      for(let n=0;n<4&&await pace.textContent()!==before;n++)await pace.tap();
+      // Touch input polls the bike label every 300 ms.
+      for(const label of ['Dismount','Bicycle']){
+        await bike.tap();
+        await bike.filter({hasText:label})
+          .waitFor({timeout:3000}).catch(()=>problems.push('bike key did not change to '+label+' at '+phone.name));
+      }
+      await tap('.walking-minimap button');
+      await tap('.full-campus-map [data-close]');
+    }
+    await size(phoneSizes[1]);
     await page.evaluate(([crew])=>{document.getElementById('crewNote').textContent=crew;document.getElementById('nearbyDoor').textContent='Enter Green Hall';},[crew]);
     for(const ids of notes){
       // The walk hides a door prompt again on its next frame when no door is near, so each is held shown by its own display.

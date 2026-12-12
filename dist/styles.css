@@ -551,5 +551,25 @@ body[data-screen="interior"] #atlasFooter{display:none}
   /* The directions drop below the credit's touch area, level with the foot of the Menu. */
   .touch-controls #play .walk-directions{top:calc(56px + var(--pad-t))}
 }
-/* During a hoop race on a touch screen the race card takes the directions' place; the way stays drawn on the ground and on the map. */
+/* If a new walk is requested mid-race, the race card retains this space. */
 .touch-controls #play:has(.hoop-card:not([hidden])) .walk-directions{display:none}
+
+/* The smallest phones have room for the pad, pace key and map on one row with a smaller pad.
+   Stack the action keys above the actual card so a longer place name cannot cover a key. */
+@media(any-pointer:coarse) and (max-width:359px) and (min-height:461px){
+  .touch-pad{left:calc(8px + var(--pad-l));width:108px;height:108px}
+  .touch-run{left:calc(124px + var(--pad-l))}
+  #hudCorner{position:absolute;right:calc(10px + var(--pad-r));bottom:calc(10px + var(--pad-b));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+  #hudCorner>*{position:static;transform:none;pointer-events:auto}
+  #hudCorner .touch-actions{gap:6px}
+  #hudCorner .touch-key{width:52px;height:52px;padding:0 3px}
+  body[data-screen="play"] #atlasFooter{left:calc(112px + var(--pad-l));right:calc(80px + var(--pad-r));transform:none;justify-content:center;text-align:center}
+  body[data-screen="play"] #osmCredit{padding-bottom:20px;margin-bottom:-20px}
+}
+@media(max-height:460px) and (max-width:700px){
+  .reel-caption{display:none}
+  .reel-card{padding-block:6px;max-height:calc(100dvh - 20px - var(--pad-t) - var(--pad-b));overflow-y:auto}
+  .touch-controls #play .walk-directions{right:calc(170px + var(--pad-r))}
+  #playNotes{left:calc(154px + var(--pad-l));right:calc(170px + var(--pad-r));bottom:calc(104px + var(--pad-b))}
+  .touch-controls body[data-screen="play"] #atlasFooter{left:42%}
+}

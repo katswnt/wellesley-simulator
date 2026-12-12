@@ -1,3 +1,4 @@
+import {routingWays} from './campus-ways.js';
 // Directions on foot: the shortest way along the campus's drawn walks, roads and steps.
 // Coordinates are the outdoor world's metres, x east and z south.
 
@@ -29,6 +30,7 @@ function project(x,z,a,b){
 // ways: [{points:[[x,z],…],kind,name}]. Ways meet where they share a point, and where one
 // ends within snapReach of another.
 export function createRouteNetwork(ways){
+  ways=routingWays(ways);
   const nodes=[],index=new Map();
   function node(x,z){
     const key=Math.round(x*100)+','+Math.round(z*100);

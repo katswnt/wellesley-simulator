@@ -252,7 +252,7 @@ A disagreement is a wall top more than 2.5 m under or 1.5 m over the measured ea
 
 ## Claflin Hall, Severance Hall, Tower Court
 
-<a id="claflin-hall--severance-hall--tower-court"></a>Footprint 51 (“Tower Court / Claflin Hall / Severance Hall” on the map). Drawn by `green-drive-arches`, `tower-court`, `tower-court-drive`, `tower-court-figure`; bespoke.
+<a id="claflin-hall--severance-hall--tower-court"></a>Footprint 51 (“Tower Court / Claflin Hall / Severance Hall” on the map). Drawn by `green-drive-arches`, `tower-court`, `tower-court-figure`; bespoke.
 
 - **Measured.** Eave 10.6 m. Surveyed roof up to 31.33 m, its rim at 9.73 m. Ground 41 to 49.3 m under the outline; the steepest wall (23.21 m) climbs 3.98 m.
 - **Modelled.** Walls top out at 11.13 m (5.59 to 16.87 m), over 100% of the outline. Eave: set inside the bespoke module. 511 panes in 6 rows on the fullest wall; the sill nearest the ground stands 0.04 m over it; 0 buried, 0 heads over the wall.

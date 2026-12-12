@@ -1,3 +1,4 @@
+import {roadOutline} from './road-widths.js';
 import {quadResidenceWalks} from './quad-plan.js';
 import {butlerShoreline} from './butler-waterfront.js';
 import {coarseGrid} from './height-grid.js';
@@ -81,8 +82,15 @@ export function paintAtlas(canvas,geo,pixels=3000) {
   g.globalAlpha=1;
   const line=p=>{g.beginPath();p.points.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.stroke();};
   const roads=(geo.paths??[]).filter(p=>!trails.has(p.kind)),walks=[...(geo.paths??[]).filter(p=>trails.has(p.kind)),...quadResidenceWalks];
-  g.strokeStyle=sheet.kerb;for(const p of roads){g.lineWidth=Math.max(3,p.width||3)+2.2;line(p);}
-  g.strokeStyle=sheet.road;for(const p of roads){g.lineWidth=Math.max(3,p.width||3);line(p);}
+  const profiles=roads.map(roadOutline);
+  for(const border of [true,false]){
+    g.fillStyle=g.strokeStyle=border?sheet.kerb:sheet.road;
+    roads.forEach((p,i)=>{
+      if(!profiles[i]){g.lineWidth=Math.max(3,p.width||3)+(border?2.2:0);line(p);return;}
+      g.beginPath();ring(profiles[i]);
+      if(border){g.lineWidth=2.2;g.stroke();}else g.fill();
+    });
+  }
   g.strokeStyle=sheet.kerb;for(const p of walks){g.lineWidth=2.9;line(p);}
   g.strokeStyle=sheet.walk;for(const p of walks){g.lineWidth=1.7;line(p);}
   fill(geo.buildings??[],sheet.roof);

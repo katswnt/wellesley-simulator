@@ -317,7 +317,17 @@ function at(x,z) {
   return null;
 }
 export const campusStairPaving=(x,z)=>mungerCourtPaving(x,z)||at(x,z)!==null;
+// Farther down the Jewett cut the high bank is also a wall when approached
+// from above. Sample the bank just outside the cut on both approaches.
+export function jewettSideBarrier(ground,x,z,feet=-Infinity){
+  if(x< -135||x> -79||z< -39||z> -10)return false;
+  const p=jewettStair,a=x-p.x,b=z-p.z,s=a*p.dx+b*p.dz,v=-a*p.dz+b*p.dx;
+  if(s<12||s>p.rows.at(-1)[0]-.25||Math.abs(Math.abs(v)-p.width/2)>.24)return false;
+  const edge=Math.sign(v)*p.width/2,bank=ground(...point(p,s,edge*1.05));
+  return feet<bank+.45&&bank-campusStairHeight(ground,...point(p,s,edge*.99))>.48;
+}
 export function stairBarrier(ground,x,z,feet=-Infinity) {
+  if(jewettSideBarrier(ground,x,z,feet))return true;
   if(feet<stairGuardTop(ground,x,z)||towerLakeLandingBarrier(x,z,feet))return true;
   for(const p of campusStairs){
     if(p===towerLakeLanding&&x>-270.4&&x<-267.6&&z>142.45)continue;

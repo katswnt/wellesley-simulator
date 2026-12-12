@@ -3,7 +3,7 @@ import {Grid} from './landscape-kit.js';
 import {kerb,roadLift,walkLift} from './path-surface.js';
 
 // Clip at vertical planes in world space, preserving the slope of every visible triangle.
-export function outsidePaving(points,ring){
+function splitPaving(points,ring){
   let inside=points;
   const visible=[];
   for(let k=0;k<ring.length&&inside.length>=3;k++){
@@ -23,7 +23,20 @@ export function outsidePaving(points,ring){
     if(outer.length>=3)visible.push(outer);
     inside=inner;
   }
-  return visible;
+  return {visible,inside};
+}
+
+export function outsidePaving(points,ring){
+  return splitPaving(points,ring).visible;
+}
+
+// Intersect the stripe with each *finished* road triangle. Its new vertices
+// inherit that triangle's slope, including across a bank or a clipped junction.
+export function stripeOnPaving(paint,mark,a,b,c){
+  const inside=splitPaving([a,b,c],mark.ring).inside;
+  if(inside.length<3)return;
+  const raised=inside.map(([x,y,z])=>[x,y+.009,z]);
+  for(let i=1;i+1<raised.length;i++)paint.tri(raised[0],raised[i],raised[i+1],mark.color);
 }
 
 function maskFor(face){
@@ -58,7 +71,7 @@ function junctionVertex([x,,z],nearby,ground){
     if(x<m.minX-1||x>m.maxX+1||z<m.minZ-1||z>m.maxZ+1)continue;
     const sample=distanceToFace(x,z,m.face);
     if(!m.batch){if(!nearestApron||sample.distance<nearestApron.distance)nearestApron=sample;}
-    else if(m.priority===2)nearestRoad=Math.min(nearestRoad,sample.distance);
+    else if(m.priority>=2)nearestRoad=Math.min(nearestRoad,sample.distance);
     else nearestWalk=Math.min(nearestWalk,sample.distance);
   }
   const onWalk=Math.max(0,1-nearestWalk/kerb),onRoad=Math.max(0,1-nearestRoad/kerb);
@@ -93,7 +106,7 @@ export function joinPaving(faces,ground,emit){
   for(const [index,item] of masks.entries()){
     if(!item.batch)continue; // The library draws its own apron.
     const {face}=item,around=near(item);
-    let pieces=[[face[0],face[1],face[2]],[face[0],face[2],face[3]]];
+    let pieces=face.length===3?[face]:[[face[0],face[1],face[2]],[face[0],face[2],face[3]]];
     for(const m of around){
       if(m.index>=index||!pieces.length)break;
       if(m.way!==item.way&&overlaps(m,item,0))pieces=pieces.flatMap(piece=>outsidePaving(piece,m.ring));

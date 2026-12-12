@@ -158,7 +158,7 @@ const el=(tag,name,text)=>{
   return node;
 };
 // promptHost, if given, takes the Take-a-hoop prompt and the lake caption, so the page can stack them with its other notes.
-export function createHoopActivity({container,promptHost=container,course,run,game,visuals,readState=()=>game.state}) {
+export function createHoopActivity({container,promptHost=container,course,run,game,onStart,visuals,readState=()=>game.state}) {
   const prompt=el('button','hoop-prompt'),promptText=el('span',''),promptKey=el('kbd','','Enter');
   prompt.type='button';prompt.hidden=true;prompt.append(promptText,promptKey);
   const card=el('div','hoop-card'),clock=el('b','hoop-time','0:00.0'),meter=el('div','hoop-meter'),fill=el('i',''),note=el('p','hoop-note');
@@ -188,12 +188,14 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
     if(run.phase==='ready'){run.reset();draw(state);return true;}
     if(run.phase==='done'){dismiss();return true;}
     if(!run.take(state))return false;
+    onStart?.();
     draw(state);return true;
   }
   function dismiss() {
     result.hidden=true;run.reset();draw(game.state);
   }
   function goToStart() {
+    onStart?.();
     cutAt=-1;visuals.shot?.show(false);caption.hidden=true;result.hidden=true;run.reset();
     const {x,z,yaw}=course.approach;
     const went=visuals.toStart(x,z,yaw);

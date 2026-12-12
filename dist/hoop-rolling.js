@@ -83,7 +83,7 @@ function lakeShot(scene,course,ground,surfaceAt,trees) {
   };
 }
 
-export function createHoopRolling({container,promptHost,geo,game,world}) {
+export function createHoopRolling({container,promptHost,geo,game,world,onStart}) {
   const course=hoopCourse(geo);
   if(!course)return null;
   const run=createHoopRun(course),ground=world.groundHeight;
@@ -126,7 +126,7 @@ export function createHoopRolling({container,promptHost,geo,game,world}) {
       stick.quaternion.setFromUnitVectors(up,to.sub(from).normalize());
     }
   }
-  return createHoopActivity({container,promptHost,course,run,game,visuals:{
+  return createHoopActivity({container,promptHost,course,run,game,onStart,visuals:{
     draw,toStart:(x,z,yaw)=>game.teleport(x,z,yaw,.2),
     shot:shot&&{seconds:cut.seconds,show:shot.show,frame:t=>shot.frame(t,world.camera)},
     restoreCamera:()=>game.setCamera(game.cameraMode,{persist:false}),

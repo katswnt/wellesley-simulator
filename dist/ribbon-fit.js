@@ -52,19 +52,23 @@ function cutsFor(ground,at,len,spacing,columns,tolerance){
 // ground. Returns the number of pieces across, one count for the whole way so that neighbouring
 // pieces share every edge, and the cuts along each segment: of the counts that leave fewest pieces
 // sagging more than the tolerance, the one with fewest pieces.
-export function fitRibbon(points,normals,half,ground,{spacing=4,tolerance=.05}={}){
+export function fitRibbon(points,normals,half,ground,{spacing=4,tolerance=.05,profile=null}={}){
   const segments=[];
+  let distance=0;
   for(let i=1;i<points.length;i++){
     const a=points[i-1],b=points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
     if(len<.1){segments.push(null);continue;}
-    const na=normals[i-1],nb=normals[i];
+    const na=normals[i-1],nb=normals[i],start=distance;
+    distance+=len;
     const at=(t,f)=>{
-      const offset=half*(2*f-1),x=a[0]+(b[0]-a[0])*t+(na[0]+(nb[0]-na[0])*t)*offset,z=a[1]+(b[1]-a[1])*t+(na[1]+(nb[1]-na[1])*t)*offset;
+      const section=profile?.at(start+t*len);
+      const offset=(section?.offset??0)+(section?.half??half)*(2*f-1);
+      const x=a[0]+(b[0]-a[0])*t+(na[0]+(nb[0]-na[0])*t)*offset,z=a[1]+(b[1]-a[1])*t+(na[1]+(nb[1]-na[1])*t)*offset;
       return [x,ground(x,z),z];
     };
     segments.push({at,len});
   }
-  const widest=Math.max(1,Math.ceil(2*half/columnWidth));
+  const widest=Math.max(1,Math.ceil(2*(profile?.reach??half)/columnWidth));
   let best=null;
   for(let columns=1;columns<=widest;columns++){
     const cuts=segments.map(s=>s?cutsFor(ground,s.at,s.len,spacing,columns,tolerance):[0,1]);

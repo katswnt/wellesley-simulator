@@ -1462,7 +1462,7 @@
     ]
    },
    "modelled":{
-    "drawnBy":["green-drive-arches","tower-court","tower-court-drive","tower-court-figure"],
+    "drawnBy":["green-drive-arches","tower-court","tower-court-figure"],
     "path":"bespoke",
     "wallTop":{"median":57.5,"aboveGround":11.13,"low":51.96,"high":63.24,"coverage":1},
     "eave":{"from":"set inside the bespoke module","level":null},
@@ -3594,6 +3594,269 @@
    ]
   },
   {
+   "key":"fiske-house",
+   "ids":["fiske-house"],
+   "footprint":78,
+   "names":["Fiske House"],
+   "outline":"Fiske",
+   "measured":{
+    "eave":{
+     "aboveGround":8.4,
+     "level":55.05,
+     "estimated":false,
+     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
+    },
+    "roof":{"highest":62.1,"rimMedian":56.7},
+    "ground":{"lowest":46.32,"highest":47.02,"meanAtCorners":46.65},
+    "walls":[
+     {
+      "ring":0,
+      "edge":0,
+      "length":23.38,
+      "groundMin":46.32,
+      "groundMax":46.74,
+      "rise":0.43,
+      "wallTop":57.2,
+      "panes":20,
+      "windowRows":3,
+      "rowSills":[47.39,50.87,54.01],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":1,
+      "length":2.75,
+      "groundMin":46.61,
+      "groundMax":46.62,
+      "rise":0.01,
+      "wallTop":54.97,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[52.1,55.91],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":2,
+      "length":9.06,
+      "groundMin":46.61,
+      "groundMax":46.64,
+      "rise":0.04,
+      "wallTop":51.2,
+      "panes":5,
+      "windowRows":3,
+      "rowSills":[47.31,52.1,55.91],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":3,
+      "length":3.06,
+      "groundMin":46.64,
+      "groundMax":46.66,
+      "rise":0.02,
+      "wallTop":59.5,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[52.1],
+      "buriedSills":0
+     },
+     {"ring":0,"edge":4,"length":1.94,"groundMin":46.65,"groundMax":46.66,"rise":0.01,"wallTop":59.5},
+     {
+      "ring":0,
+      "edge":5,
+      "length":15.67,
+      "groundMin":46.62,
+      "groundMax":46.82,
+      "rise":0.2,
+      "wallTop":59.5,
+      "panes":9,
+      "windowRows":3,
+      "rowSills":[47.3,50.78,55.91],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":6,
+      "length":13.61,
+      "groundMin":46.83,
+      "groundMax":47.02,
+      "rise":0.18,
+      "wallTop":59.5,
+      "panes":11,
+      "windowRows":3,
+      "rowSills":[47.64,51.12,55.91],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":7,
+      "length":5.2,
+      "groundMin":46.84,
+      "groundMax":46.87,
+      "rise":0.03,
+      "wallTop":59.5,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[47.51,50.99,55.91],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":8,
+      "length":15.26,
+      "groundMin":46.71,
+      "groundMax":46.86,
+      "rise":0.15,
+      "wallTop":50.7,
+      "panes":13,
+      "windowRows":3,
+      "rowSills":[47.47,51.23,54.01],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":9,
+      "length":5.1,
+      "groundMin":46.63,
+      "groundMax":46.7,
+      "rise":0.07,
+      "wallTop":50.9,
+      "panes":3,
+      "windowRows":3,
+      "rowSills":[47.31,51.3,54.01],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":10,
+      "length":5.49,
+      "groundMin":46.43,
+      "groundMax":46.63,
+      "rise":0.21,
+      "wallTop":54.47,
+      "panes":2,
+      "windowRows":2,
+      "rowSills":[47.22,50.7],
+      "buriedSills":0
+     },
+     {
+      "ring":0,
+      "edge":11,
+      "length":5.59,
+      "groundMin":46.32,
+      "groundMax":46.4,
+      "rise":0.08,
+      "wallTop":54.3,
+      "panes":1,
+      "windowRows":1,
+      "rowSills":[48.77],
+      "buriedSills":0
+     }
+    ]
+   },
+   "modelled":{
+    "drawnBy":["campus-public-facades","survey-roof"],
+    "path":"bespoke",
+    "wallTop":{"median":57.2,"aboveGround":10.55,"low":50.7,"high":59.5,"coverage":1},
+    "eave":{"from":"surveyed roof rim","level":56.7},
+    "windowRows":3,
+    "lowestSill":47.22,
+    "sillNearestGround":{"level":47.3,"aboveGround":0.59},
+    "panes":70,
+    "buriedSills":0,
+    "headsAboveWall":0
+   },
+   "recorded":{
+    "fiske-house":{
+     "year":{
+      "value":1880,
+      "source":"MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
+     },
+     "makers":{
+      "value":["Hurd, Frank","Shepley, Rutan and Coolidge"],
+      "source":"MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
+     },
+     "style":{
+      "value":["Second Empire"],
+      "source":"MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
+     },
+     "storeys":{
+      "value":3,
+      "halfStorey":false,
+      "basement":false,
+      "parts":{
+       "main mansard block":"3 storeys (p.3)",
+       "side/rear ell on the west":"3 storeys (p.3)",
+       "north ell":"1 storey (p.3)",
+       "additions":"three 1-storey and one 2-storey (p.3)"
+      },
+      "source":"MHC Form B (area G, form 13, G. Schuler) (1989-03)",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97",
+      "readings":[
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{
+         "main mansard block":"3 storeys (p.3)",
+         "side/rear ell on the west":"3 storeys (p.3)",
+         "north ell":"1 storey (p.3)",
+         "additions":"three 1-storey and one 2-storey (p.3)"
+        },
+        "source":"MHC Form B (area G, form 13, G. Schuler) (1989-03)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
+       },
+       {
+        "value":3,
+        "halfStorey":false,
+        "basement":false,
+        "parts":{"main block":"mansard roof, 3 stories (p.4)","rear":"large ell; screened front porch (p.4)"},
+        "source":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07)",
+        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
+       }
+      ]
+     },
+     "formYear":{
+      "value":1870,
+      "source":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5",
+      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
+     }
+    }
+   },
+   "assumptions":[
+    {
+     "building":"fiske-house",
+     "what":"Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure.",
+     "why":"Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph.",
+     "source":"Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR",
+     "where":"dist/campus-public-facades.js; dist/lakeside-wing.js",
+     "stated":"DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35"
+    },
+    {
+     "building":"fiske-house",
+     "what":"Height of the exposed grey foundation on the campus side; basement openings left out.",
+     "why":"Foliage and perspective do not fix them.",
+     "source":"Street View (July 2017)",
+     "where":"dist/campus-public-facades.js (fiskeWing)"
+    }
+   ],
+   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
+   "disagreements":[
+    {
+     "kind":"eave",
+     "note":"walls top out 2.2 m over the LiDAR eave (10.55 m against 8.4 m over the ground; they follow the surveyed roof rim)"
+    },
+    {
+     "kind":"year",
+     "note":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 gives 1870; MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it gives 1880"
+    }
+   ]
+  },
+  {
    "key":"campus-center",
    "ids":["campus-center"],
    "footprint":43,
@@ -3968,269 +4231,6 @@
     ]
    },
    "disagreements":[]
-  },
-  {
-   "key":"fiske-house",
-   "ids":["fiske-house"],
-   "footprint":78,
-   "names":["Fiske House"],
-   "outline":"Fiske",
-   "measured":{
-    "eave":{
-     "aboveGround":8.4,
-     "level":55.05,
-     "estimated":false,
-     "source":"2021 LiDAR, 35th percentile of roof returns above the ground"
-    },
-    "roof":{"highest":62.1,"rimMedian":56.7},
-    "ground":{"lowest":46.32,"highest":47.02,"meanAtCorners":46.65},
-    "walls":[
-     {
-      "ring":0,
-      "edge":0,
-      "length":23.38,
-      "groundMin":46.32,
-      "groundMax":46.74,
-      "rise":0.43,
-      "wallTop":57.2,
-      "panes":20,
-      "windowRows":3,
-      "rowSills":[47.39,50.87,54.01],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":1,
-      "length":2.75,
-      "groundMin":46.61,
-      "groundMax":46.62,
-      "rise":0.01,
-      "wallTop":54.97,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[52.1,55.91],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":2,
-      "length":9.06,
-      "groundMin":46.61,
-      "groundMax":46.64,
-      "rise":0.04,
-      "wallTop":51.2,
-      "panes":5,
-      "windowRows":3,
-      "rowSills":[47.31,52.1,55.91],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":3,
-      "length":3.06,
-      "groundMin":46.64,
-      "groundMax":46.66,
-      "rise":0.02,
-      "wallTop":59.5,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[52.1],
-      "buriedSills":0
-     },
-     {"ring":0,"edge":4,"length":1.94,"groundMin":46.65,"groundMax":46.66,"rise":0.01,"wallTop":59.5},
-     {
-      "ring":0,
-      "edge":5,
-      "length":15.67,
-      "groundMin":46.62,
-      "groundMax":46.82,
-      "rise":0.2,
-      "wallTop":59.5,
-      "panes":9,
-      "windowRows":3,
-      "rowSills":[47.3,50.78,55.91],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":6,
-      "length":13.61,
-      "groundMin":46.83,
-      "groundMax":47.02,
-      "rise":0.18,
-      "wallTop":59.5,
-      "panes":11,
-      "windowRows":3,
-      "rowSills":[47.64,51.12,55.91],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":7,
-      "length":5.2,
-      "groundMin":46.84,
-      "groundMax":46.87,
-      "rise":0.03,
-      "wallTop":59.5,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[47.51,50.99,55.91],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":8,
-      "length":15.26,
-      "groundMin":46.71,
-      "groundMax":46.86,
-      "rise":0.15,
-      "wallTop":50.7,
-      "panes":13,
-      "windowRows":3,
-      "rowSills":[47.47,51.23,54.01],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":9,
-      "length":5.1,
-      "groundMin":46.63,
-      "groundMax":46.7,
-      "rise":0.07,
-      "wallTop":50.9,
-      "panes":3,
-      "windowRows":3,
-      "rowSills":[47.31,51.3,54.01],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":10,
-      "length":5.49,
-      "groundMin":46.43,
-      "groundMax":46.63,
-      "rise":0.21,
-      "wallTop":54.47,
-      "panes":2,
-      "windowRows":2,
-      "rowSills":[47.22,50.7],
-      "buriedSills":0
-     },
-     {
-      "ring":0,
-      "edge":11,
-      "length":5.59,
-      "groundMin":46.32,
-      "groundMax":46.4,
-      "rise":0.08,
-      "wallTop":54.3,
-      "panes":1,
-      "windowRows":1,
-      "rowSills":[48.77],
-      "buriedSills":0
-     }
-    ]
-   },
-   "modelled":{
-    "drawnBy":["campus-public-facades","survey-roof"],
-    "path":"bespoke",
-    "wallTop":{"median":57.2,"aboveGround":10.55,"low":50.7,"high":59.5,"coverage":1},
-    "eave":{"from":"surveyed roof rim","level":56.7},
-    "windowRows":3,
-    "lowestSill":47.22,
-    "sillNearestGround":{"level":47.3,"aboveGround":0.59},
-    "panes":70,
-    "buriedSills":0,
-    "headsAboveWall":0
-   },
-   "recorded":{
-    "fiske-house":{
-     "year":{
-      "value":1880,
-      "source":"MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
-     },
-     "makers":{
-      "value":["Hurd, Frank","Shepley, Rutan and Coolidge"],
-      "source":"MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
-     },
-     "style":{
-      "value":["Second Empire"],
-      "source":"MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
-     },
-     "storeys":{
-      "value":3,
-      "halfStorey":false,
-      "basement":false,
-      "parts":{
-       "main mansard block":"3 storeys (p.3)",
-       "side/rear ell on the west":"3 storeys (p.3)",
-       "north ell":"1 storey (p.3)",
-       "additions":"three 1-storey and one 2-storey (p.3)"
-      },
-      "source":"MHC Form B (area G, form 13, G. Schuler) (1989-03)",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97",
-      "readings":[
-       {
-        "value":3,
-        "halfStorey":false,
-        "basement":false,
-        "parts":{
-         "main mansard block":"3 storeys (p.3)",
-         "side/rear ell on the west":"3 storeys (p.3)",
-         "north ell":"1 storey (p.3)",
-         "additions":"three 1-storey and one 2-storey (p.3)"
-        },
-        "source":"MHC Form B (area G, form 13, G. Schuler) (1989-03)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
-       },
-       {
-        "value":3,
-        "halfStorey":false,
-        "basement":false,
-        "parts":{"main block":"mansard roof, 3 stories (p.4)","rear":"large ell; screened front porch (p.4)"},
-        "source":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07)",
-        "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
-       }
-      ]
-     },
-     "formYear":{
-      "value":1870,
-      "source":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5",
-      "url":"https://mhc-macris.net/#!/details?mhcid=WEL.97"
-     }
-    }
-   },
-   "assumptions":[
-    {
-     "building":"fiske-house",
-     "what":"Roof pitches and the positions of small roof features; the façade of the aerial-only Lakeside structure.",
-     "why":"Profiles combine a photograph, the aerial and survey heights; the Lakeside structure has no ground photograph.",
-     "source":"Street photograph (2013); College Schneider photograph; 2025 aerial; 2021 LiDAR",
-     "where":"dist/campus-public-facades.js; dist/lakeside-wing.js",
-     "stated":"DATA-SOURCES.md#fiske-house-schneider-center-and-lakeside-structure-35"
-    },
-    {
-     "building":"fiske-house",
-     "what":"Height of the exposed grey foundation on the campus side; basement openings left out.",
-     "why":"Foliage and perspective do not fix them.",
-     "source":"Street View (July 2017)",
-     "where":"dist/campus-public-facades.js (fiskeWing)"
-    }
-   ],
-   "references":{"collection":{"folders":[],"files":{},"comparisonSheet":null,"sources":[]},"streetView":[]},
-   "disagreements":[
-    {
-     "kind":"eave",
-     "note":"walls top out 2.2 m over the LiDAR eave (10.55 m against 8.4 m over the ground; they follow the surveyed roof rim)"
-    },
-    {
-     "kind":"year",
-     "note":"MHC Form B (older form, E. C. Ballou, Wellesley Historical Commission) (1977-07), p.4-5 gives 1870; MHC inventory WEL.97 (“Fiske House”), as MassGIS publishes it gives 1880"
-    }
-   ]
   },
   {
    "key":"weaver-house",

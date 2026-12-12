@@ -51,12 +51,18 @@ export function wangNorthPaving(x,z){
 
 // Collision is tested at deck height so the lower level can stay open.
 // Canvas shares the same plan and has no stacked walking surfaces.
-export function wangNorthGuard(x,z,feet){
-  if(x< -304||x> -294||z< -185||z> -170.8)return false;
+export function wangNorthGuardTop(x,z){
+  if(x< -304||x> -294||z< -185||z> -170.8)return -Infinity;
   const [u,d]=station(x,z);
-  return d>=.25&&d<=length&&
-    (Math.abs(u-west)<.42||Math.abs(u-east)<.37)&&
-    (feet===undefined||feet>=elevation(d)-.33&&feet<elevation(d)+1.08);
+  if(d<.25||d>length)return -Infinity;
+  if(Math.abs(u-west)<.42)return elevation(d)+(d>join ? .93 : .91);
+  if(Math.abs(u-east)<.37)return elevation(d)+1.02;
+  return -Infinity;
+}
+export function wangNorthGuard(x,z,feet){
+  const top=wangNorthGuardTop(x,z);
+  if(top===-Infinity)return false;
+  return feet===undefined||feet<top&&feet+1.6>=elevation(station(x,z)[1])-.30;
 }
 
 export function wangNorthPassage(x,z,feet=-Infinity){

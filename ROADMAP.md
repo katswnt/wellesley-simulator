@@ -244,7 +244,7 @@ Found in the December 2026 review. These are defects in what exists today, separ
 
 - [x] Graphics quality persists between visits. The browser check selects High, reloads and reopens settings (#51).
 - [x] Joined the paths across the Clapp Library forecourt and its nearby service-road junction. The marked walks, road and library apron meet along their actual edges, with the same surface under the explorer on foot and by bicycle. This trial covered only those checked junctions; other campus junctions still use the original mapped ribbons.
-- [ ] Review other overlapping paving junctions before extending the Clapp approach. In the preview, two paths that meet end to end are drawn as one ribbon (134 of 147 such joins were torn; `dist/path-joins.js`). Where two surfaces overlap, which one is drawn on top can still flip, near (−35, 29) and (556, −293).
+- [ ] Review other overlapping paving junctions before extending the Clapp approach. In the preview, two paths that meet end to end are drawn as one ribbon (134 of 147 such joins were torn; `dist/path-joins.js`). Check which surface wins where the paths overlap near (556, −293).
 - [x] The in-game Menu has sound controls on desktop and phones. It shares the campus sounds setting with the atlas, and one volume and one mute govern all sound. The preview turns sound on by default.
 - [ ] Walking into Bates or Shafer lands in a generic "Apartment", because the entry room defaults to the first in sort order. (With Phase 2.)
 - [ ] Eight plan-study rooms have a dead-end corridor and cannot be left on foot. (With Phase 2.)
@@ -308,6 +308,11 @@ Built in the December 3 work and not listed above when it was planned.
 
 ### In the preview
 
+- [x] Green Hall and Jewett have graded roadbeds. The aprons at Green and the sheltered drive at Tower Court share their edges with the surrounding paving. The College Road stripe follows the finished surface at Beebe.
+- [x] Six measured road sections give the parallel sidewalks room along Central Street, Washington Street and Service Drive. The entrance flare on Service Drive and east end of Central still need a visual check.
+- [x] The directions to Wang distinguish the deck from the ground below. The Davis route uses the Jewett landing and steps. The route tests cover both directions at walking and sprint speed.
+- [x] Map selections preserve the selected destination. Same-place links acknowledge arrival and starting a hoop race clears the old route. The phone checks include 320 × 568 and 568 × 320.
+
 - [ ] "Sound…" in the Menu opens a Sound window: campus sounds on or off, Mute all, the volume, a slider each for birds, how often birds call, frogs and insects, water and rain, roads and trains, the carillon and WZLY, "Others at the carillon", the WZLY switch, Reset levels and the credits. The walk goes on behind it, so each change is heard as it is made. Each slider is a gain in the shared engine (`setMix`, `channel` in `dist/sound-engine.js`), remembered between visits. The Menu goes from 25 rows to 18.
 - [ ] The rain is now the recorded rain alone, by the owner’s decision on 11 December 2026: the drops made in code over it sounded like pebbles, even softened. `dist/sound-weather.js` and the drop voices are gone. The recording is about 1 dB louder than it was under the drops, so a steady rain is as loud as before; it grows with the rainfall, is half as loud and muffled indoors, and stops with the rain, with sound turned off or when the walk ends (`tests/soundscape.test.mjs`, `tests/sound-weather.test.mjs`).
 - [ ] Geese on the path across Severance Green, between Severance, Clapp and the art library, where there always were (owner's Easter egg, 11 December 2026). Seven Canada geese by day and dusk in every season, two of them standing on the footway; at 11 m each stands its ground a moment, then waddles aside off the walker's line, and they walk back once the walker has passed (`severanceGreenGeese` in `dist/wildlife-habitat.js`, `tests/wildlife.test.mjs`).
@@ -350,7 +355,7 @@ Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
 - [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
 - [ ] The raised-edge audit lists 7 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
-- [ ] Where two path surfaces overlap, which one is drawn on top can flip near (556, −293), and where the green drive's apron meets a road (it sits 1.3 cm above it). Fixed near (−35, 29) in the preview.
+- [ ] Review overlapping path surfaces near (556, −293) and the steep turn at the Harris Courtyard stairs. The preview resolves the overlap near (−35, 29) and at Green Hall’s drive aprons.
 - [ ] Clouds still drift under reduced motion.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.

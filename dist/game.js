@@ -445,14 +445,24 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     } else {
       // Reject a facade until the feet are above its roof. Resolve axes separately so
       // walking parallel to an irregular building still slides along the wall.
-      const permitted=(x,z)=>parkour.canOccupy(x,z,pos.y)&&(!avatar.riding||!waterAt(x,z,pos.y));
+      // A rail can be clear at the old elevation but solid after stepping up.
+      // Validate both heights before committing either axis, including a landing.
+      let floor;
+      const permitted=(x,z)=>{
+        if(!parkour.canOccupy(x,z,pos.y))return false;
+        if(avatar.riding)return !waterAt(x,z,pos.y);
+        floor=parkour.support(x,z,Math.max(pos.y,previous.y));
+        const falling=airborne||previous.y-floor>.45;
+        const finalY=falling?Math.max(floor,pos.y+(jumpVelocity-.5*jumpGravity*dt)*dt):floor;
+        return waterState.swimming||finalY===pos.y||parkour.canOccupy(x,z,finalY);
+      };
       if (!permitted(pos.x,pos.z)) {
         if (permitted(pos.x,previous.z)) pos.z = previous.z;
         else if (permitted(previous.x,pos.z)) pos.x = previous.x;
-        else {pos.x = previous.x; pos.z = previous.z;}
+        else {pos.x = previous.x; pos.z = previous.z; floor=undefined;}
       }
       if (!avatar.riding) {
-        const floor=parkour.support(pos.x,pos.z,Math.max(pos.y,previous.y));
+        floor??=parkour.support(pos.x,pos.z,Math.max(pos.y,previous.y));
         if (!airborne && !waterState.swimming && previous.y-floor>.45) airborne=true;
         if (airborne) {
           pos.y+=(jumpVelocity-.5*jumpGravity*dt)*dt;

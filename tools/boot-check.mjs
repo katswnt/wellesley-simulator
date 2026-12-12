@@ -3,7 +3,7 @@
 // On a desktop, a touch phone, and the same phone with WebGL refused, it opens the first
 // screen, then enters the campus through the public ?visit= link and takes a few steps.
 // A script error, console error, failed request or request to another origin fails it.
-// Then tools/phone-layout.mjs walks a touch phone through every screen and window at four iPhone
+// Then tools/phone-layout.mjs walks a touch phone through every screen and window at six phone
 // sizes; PHONE_SHOTS=<folder>/ keeps a screenshot of each.
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';

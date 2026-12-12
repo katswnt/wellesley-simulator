@@ -27,10 +27,11 @@ const scene=new THREE.Scene();
 makeGrounds(scene,geo,hAt,rooted,terrain.waterAt,terrain.bridgeHeight,()=>false,ground);
 
 // Every path, trail and road triangle, binned by 2 m cell.
-const cell=2,bins=new Map();
+const cell=2,bins=new Map(),colours=new Map();
 for(const mesh of scene.children){
   if(!mesh.geometry?.userData?.campusBatch)continue;
   const p=mesh.geometry.attributes.position.array;
+  colours.set(p.buffer,mesh.geometry.attributes.color.array);
   for(let i=0;i<p.length;i+=9){
     const t=p.subarray(i,i+9);
     for(let x=Math.floor(Math.min(t[0],t[3],t[6])/cell);x<=Math.floor(Math.max(t[0],t[3],t[6])/cell);x++)
@@ -46,9 +47,14 @@ function heightAt(p,x,z){
   return w0<-1e-6||w1<-1e-6||w2<-1e-6?null:w0*p[1]+w1*p[4]+w2*p[7];
 }
 // The highest pavement over (x, z), or null where there is none.
-function pavementAt(x,z){
+function pavementAt(x,z,hit){
   let top=null;
-  for(const t of bins.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]){const y=heightAt(t,x,z);if(y!==null&&(top===null||y>top))top=y;}
+  for(const t of bins.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]){
+    const y=heightAt(t,x,z);
+    if(y===null||top!==null&&y<=top)continue;
+    top=y;
+    if(hit)hit.fromArray(colours.get(t.buffer),t.byteOffset/t.BYTES_PER_ELEMENT);
+  }
   return top;
 }
 // Points on open ground: not in a building or the water, not on a stair, and not on one of the
@@ -58,6 +64,30 @@ const open=(x,z)=>!rooted(x,z,0)&&!terrain.waterAt(x,z)&&!campusStairPaving(x,z)
   &&!(x>-80&&x<5&&z>137&&z<183);
 const facts=pathFactsFor(geo.paths);
 const ways=campusWays(geo).map(p=>({p,look:pathLook(p,facts.get(p))})).filter(({p,look})=>!p.bridge&&!look.spoonholder&&!look.boardwalk);
+
+test('the top of the finished pavement keeps the Central and Washington walks visible between crossings',()=>{
+  const hit=new THREE.Color();
+  const material=i=>pathLook(geo.paths[i],facts.get(geo.paths[i])).color;
+  for(const id of [122,444,446,448,450,452]){
+    const points=geo.paths[id].points,walk=material(id);
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[u,v]=points[i],n=Math.ceil(Math.hypot(u-x,v-z)*4);
+      // Midpoints avoid the shared material boundary at a footway join and
+      // sub-millimetre rounding at the last Float32 edge of a dead end.
+      for(let s=.5;s<n;s++){
+        const px=x+(u-x)*s/n,pz=z+(v-z)*s/n,y=pavementAt(px,pz,hit);
+        const where='walk '+id+' at '+[px,pz];
+        assert.ok(y!==null&&y>ground(px,pz)+.003,'missing or buried '+where);
+        const colour='#'+hit.getHexString();
+        if(colour===walk)continue;
+        // Central crosses a striped apron and then the College Road mouth.
+        if(id===122&&px>=-788&&px<=-775&&(colour==='#868785'||colour==='#e7e5d9'))continue;
+        if(id===122&&px>=-294&&px<=-284&&colour===material(73))continue;
+        assert.fail(colour+' covers '+where+' instead of '+walk);
+      }
+    }
+  }
+});
 
 test('the ground does not show through the paths and roads',()=>{
   // Every metre along each way's centreline, on it and halfway to each edge.

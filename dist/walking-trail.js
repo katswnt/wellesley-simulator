@@ -1,4 +1,5 @@
 // All distances and projections use the outdoor world's local metre coordinates.
+export const arrivalRadius=3.4;
 const distance=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
 
 // title names the walk on its card; arrival is said at the end; ending labels the card's close button.
@@ -28,7 +29,7 @@ export function createWalkingTrail(points,instructions,{title='Davis to Lulu',ar
   function next(state){
     const {x,z}=state,near=project(x,z),off=near.offset>10;
     const end=points.at(-1),remaining=total-near.along;
-    const arrived=remaining<5&&Math.hypot(x-end[0],z-end[1])<3.4;
+    const arrived=remaining<5&&Math.hypot(x-end[0],z-end[1])<arrivalRadius;
     const stage=stages.find(s=>s.end>near.along+1.3)??stages.at(-1);
     const [tx,tz]=off?[near.x,near.z]:at(Math.min(total,near.along+7));
     return {arrived,off,arrow:(state.yaw||0)-Math.atan2(tx-x,tz-z),

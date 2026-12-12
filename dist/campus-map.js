@@ -182,6 +182,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   treePanel.querySelector('[data-nearest]').onclick=()=>{
     const here=state();if(here)treeDetails(nearestTree(trees,here.x,here.z),true);
   };
+  const landmarkPin=({id,x,z,name})=>({id,x,z,name});
   function drop(u,v){
     const {x,z}=point(u,v);
     if(x<west||x>east||z<north||z>south)return;
@@ -193,7 +194,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     }
     const near=geo.landmarks.find(l=>Math.hypot(x-l.x,z-l.z)<Math.min(18,8/scale));
     // A tap on a building names it, so the pin can be walked to as that building.
-    setMarker(near?{x:near.x,z:near.z,name:near.name}:{x,z,name:nameAt?.(x,z)??undefined});
+    setMarker(near?landmarkPin(near):{x,z,name:nameAt?.(x,z)??undefined});
     select.value=near?.id||'';draw();
   }
   function teleport(){
@@ -211,7 +212,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     if(dialog.open)return true;
     if(container.hidden||!game?.state?.active||document.querySelector('dialog[open]'))return false;
     resume=true;game.pause();if(document.pointerLockElement)document.exitPointerLock();
-    dialog.showModal();orientation.checked=getNorthUp();select.value=geo.landmarks.find(l=>marker()?.name===l.name)?.id||'';reset();if(trail?.()&&!treeMode)fitTrail();canvas.focus({preventScroll:true});return true;
+    dialog.showModal();orientation.checked=getNorthUp();select.value=marker()?.id||'';reset();if(trail?.()&&!treeMode)fitTrail();canvas.focus({preventScroll:true});return true;
   }
   function close(){if(dialog.open)dialog.close();}
   dialog.addEventListener('close',()=>{pointers.clear();if(resume){resume=false;game?.resume();}});
@@ -222,7 +223,12 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   dialog.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>zoomAt(width/2,height/2,Number(b.dataset.zoom)));
   const orientation=dialog.querySelector('.map-orientation input');
   orientation.onchange=()=>setNorthUp(orientation.checked);
-  select.onchange=()=>{const mark=geo.landmarks.find(l=>l.id===select.value);if(!mark)return;setMarker({x:mark.x,z:mark.z,name:mark.name});centerX=mark.x;centerZ=mark.z;draw();};
+  select.onchange=()=>{
+    const mark=geo.landmarks.find(l=>l.id===select.value);
+    setMarker(mark?landmarkPin(mark):null);
+    if(mark){centerX=mark.x;centerZ=mark.z;}
+    draw();
+  };
   go.onclick=teleport;
   routeButton.hidden=!onRouteRequest;
   routeButton.onclick=()=>{

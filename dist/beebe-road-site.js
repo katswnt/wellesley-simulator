@@ -43,6 +43,12 @@ const across=(points,width)=>points.map(([x,z],i)=>{
   return [[x-vx*width,z-vz*width],[x,z],[x+vx*width,z+vz*width]];
 });
 const crossRows=across(cross,.94),spurRows=across(spur,.86);
+// Give the approach a short flare where a rider turns off College Road.
+// Taper back to the mapped walk before the first railing post.
+for(const [i,extra] of [[0,.35],[1,.25]]){
+  const [,m,p]=crossRows[i];
+  crossRows[i][2]=p.map((v,k)=>v+(v-m[k])*extra/.94);
+}
 // The spur meets the inside edge on either side of the cross-path bend.
 const [from]=crossRows[3],[join]=crossRows[4],[next]=crossRows[5];
 const toward=(p,q,d)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return p.map((v,i)=>v+(q[i]-v)*d/l);};

@@ -114,14 +114,15 @@ test('the outfitting desk and the rooms indoors keep inside the notch and take t
   assert.match(rooms,/\.room-world select\{min-height:44px;font-size:16px\}/);
 });
 
-test('the boot check walks a touch phone through every screen at four iPhone sizes, upright and on its side',async()=>{
+test('the boot check walks a touch phone through every screen at six phone sizes, upright and on its side',async()=>{
   const boot=await read('tools/boot-check.mjs');
   assert.match(boot,/import \{checkPhoneLayout\} from '\.\/phone-layout\.mjs'/);
   assert.match(boot,/problems\.push\(\.\.\.layout\)/);
-  assert.deepEqual(phoneSizes.map(p=>p.width+'×'+p.height),['375×812','390×844','430×932','844×390']);
+  assert.deepEqual(phoneSizes.map(p=>p.width+'×'+p.height),['375×812','390×844','430×932','844×390','320×568','568×320']);
   for(const phone of phoneSizes){
     const {t,r,b,l}=phone.safe,upright=phone.height>phone.width;
-    assert.ok(upright?t>0&&b>0:l>0&&r>0&&b>0,phone.name+' stands in for a notch and a home bar');
+    if(Math.min(phone.width,phone.height)===320)assert.deepEqual(phone.safe,{t:0,r:0,b:0,l:0});
+    else assert.ok(upright?t>0&&b>0:l>0&&r>0&&b>0,phone.name+' stands in for a notch and a home bar');
   }
   for(const piece of ['#mapCard','.touch-pad','.touch-run','.touch-actions','#play .actions','#playNotes','#play .walk-directions','.hoop-card'])
     assert.ok(hudPieces.includes(piece),piece+' is among the pieces that must not overlap');

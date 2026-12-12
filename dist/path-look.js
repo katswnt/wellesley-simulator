@@ -3,6 +3,7 @@
 // (path-facts.js); the walks modelled from their own evidence keep their own look.
 import {schneiderEntryWalks,schneiderWalkLift} from './schneider-entry-site.js';
 import {continuingEducationWalk} from './continuing-education-site.js';
+import {roadProfile} from './road-widths.js';
 import {pathFacts} from './path-facts.js';
 import {harrisCourtyardWalk} from './harris-courtyard.js';
 import {isPaintshopBoardwalk,isSpoonholder,spoonholderWidth} from './lakeside-sites.js';
@@ -46,14 +47,17 @@ export function pathLook(p,fact){
   const road=roadKinds.has(p.kind),collegeRoad=p.name==='College Road';
   const quadWalk=p.osmWay===543827734||p.points.some(([x,z])=>x===-62.6&&z===-5.7);
   const gardenWalk=harrisCourtyardWalk(p);
-  const mapped=p.width||2.3;
+  const profile=road?roadProfile(p):null;
+  const mapped=profile?.width??(p.width||2.3);
   // The courtyard walk, the boardwalk, the Spoonholder, the traced pavements and
   // the bridge decks were built to their own widths.
   const own=road||gardenWalk||boardwalk||spoonholder||p.aerialWalk||p.bridge;
   const measured=!own&&fact?.width||0;
   const width=spoonholder?spoonholderWidth:measured||mapped;
-  const carriage=road&&mapped>4.5;
-  const base={width,mapped:spoonholder?width:mapped,road,carriage,collegeRoad,quadWalk,gardenWalk,boardwalk,spoonholder,soft:false,lift:0};
+  // Keep the source road class for the material, kerb and roadside props.
+  // A pavement correction cannot promote a service drive to a main street.
+  const carriage=road&&p.width>4.5;
+  const base={width,profile,mapped:spoonholder?width:mapped,road,carriage,collegeRoad,quadWalk,gardenWalk,boardwalk,spoonholder,soft:false,lift:0};
   if(quadWalk)return {...base,color:'#898782',edge:'#908f87'};
   if(gardenWalk)return {...base,color:'#c3bdb0',edge:'#aaa395'};
   if(p.greenDrive&&road)return {...base,color:driveColor,edge:'#a7a197'};

@@ -5,36 +5,13 @@
 // https://theswellesleyreport.com/artsentertainment/wellesley-outdoor-art-gallery/
 import {archRise} from './tower-court-passages.js';
 
-export function addTowerCourtDrive({ashlar,trim,roofs,face,ground,hAt,box,quad}){
+export function addTowerCourtDrive({ashlar,trim,roofs,face,ground,box,quad}){
   const stone='#c2bfb7',highlight='#d6d0c6',recess='#a8a498',mortar='#99978e',base=46.67;
   const north=-8.14,south=-.05,east=2.99,west=-2.92,ceiling=base+3.83,wallTop=53.16;
   const ash=(f,l,r,lo,hi,d=0,col=stone)=>f.panel(ashlar,l,r,lo,hi,col,d,[[l/2.8,lo/2.8],[r/2.8,lo/2.8],[r/2.8,hi/2.8],[l/2.8,hi/2.8]]);
   const plain=(f,l,r,y,h,d,col)=>f.panel(trim,l,r,y,h,col,d);
-  // The service loop returns to College Road on both sides of the porch.
-  // Subdivide the surveyed line so the resurfaced drive follows the terrain.
-  const drive=[[-289.4,23.6],[-284.4,31.3],[-278.2,36.1],[-272.9,36.7],[-269.5,37.1],[-267,36.2],[-263.7,34.6],[-260.7,30.9],[-258.5,21.9],[-258.2,17.6],[-260.1,12.3]];
-  const sections=drive.map(([x,z],i)=>{
-    const prev=drive[Math.max(0,i-1)],next=drive[Math.min(i+1,drive.length-1)];
-    const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz);
-    return [[x+dz/len*2.27,z-dx/len*2.27],[x-dz/len*2.27,z+dx/len*2.27]];
-  });
-  // It is ploughed with the campus roads; the floor under the shelter stays dry. It is cut across
-  // as well as along: laid edge to edge in one piece, it stood up to 0.38 m over the hollow in its
-  // middle, above the walk the visitor stands on beneath it.
-  const surf=(x,z)=>[x,hAt(x,z)+.172,z],across=4,drivePaving=trim.part('pavement'),shelterFloor=trim.part('sheltered');
-  for(let i=1;i<drive.length;i++){
-    const last=sections[i-1],next=sections[i],steps=Math.ceil(Math.hypot(drive[i][0]-drive[i-1][0],drive[i][1]-drive[i-1][1])/1.1);
-    const station=(side,t)=>[last[side][0]+(next[side][0]-last[side][0])*t,last[side][1]+(next[side][1]-last[side][1])*t];
-    const at=(f,t)=>{const a=station(0,t),b=station(1,t);return surf(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f);};
-    for(let j=0;j<steps;j++)for(let k=0;k<across;k++)
-      drivePaving.quad(at(k/across,j/steps),at((k+1)/across,j/steps),at((k+1)/across,(j+1)/steps),at(k/across,(j+1)/steps),'#747573');
-  }
-  // The pavement widens inside the shelter beneath the ceiling.
-  const floorPoint=(u,v)=>[u,ground(u,v)+.188,v];
-  for(let i=0;i<4;i++)for(let j=0;j<5;j++){
-    const u=west+.12+i*1.424,v=north+.75+j*1.38;
-    quad(shelterFloor,[floorPoint(u,v),floorPoint(u,v+1.38),floorPoint(u+1.424,v+1.38),floorPoint(u+1.424,v)],'#737472');
-  }
+  // The grounds builder clips the service loop to the sheltered floor in
+  // drive-paving.js. The same triangles now support the visitor and the bicycle.
   function portal(f,left,right,center,half,spring,rise,upperWindows){
     const sill=base-.66;
     function pt(t,y,d){return f.at(t,y,d);}

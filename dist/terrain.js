@@ -1,3 +1,4 @@
+import {gradeCampusDrives,drivePatches,drivePatchCut} from './drive-grades.js';
 import {stoneDavisEntryBounds,stoneDavisTerrainCut} from './stone-davis-site.js';
 import {addStoneDavisForecourt} from './stone-davis-exterior.js';
 import {hayAmphitheaterBounds,hayTerrainCut} from './hay-amphitheater-site.js';
@@ -409,8 +410,8 @@ function gradeCheeverApproach(grid) {
 export function buildTerrain(scene,geo) {
   const source=geo.dem;
   // The carved grid is filled in below. The water query only needs the ground once it is asked.
-  let grid=source;
-  const groundHeight=(x,z)=>foundersTerrainHeight((u,v)=>gridSample(grid,u,v),x,z);
+  let grid=source,bank;
+  const groundHeight=(x,z)=>bank?.(x,z)??foundersTerrainHeight((u,v)=>gridSample(grid,u,v),x,z);
   const waterSample=buildWaterQuery(geo,groundHeight);
   const waterAt=(x,z)=>waterSample.waterBody(x,z)?.body??null;
   const carved=carveGround(source,waterSample);
@@ -427,6 +428,7 @@ export function buildTerrain(scene,geo) {
   gradeYardWalls(grid);
   gradeBanks(grid);
   gradeSlaterForecourt(grid,groundHeight);
+  bank=gradeCampusDrives(grid);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
@@ -469,7 +471,7 @@ export function buildTerrain(scene,geo) {
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
   const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
-  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut+yardWallTerrainCut);
+  stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+drivePatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut+yardWallTerrainCut);
   const localLawn=lawnMaterial.clone();
   localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
@@ -478,7 +480,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||yardWallBounds.some(box=>touches(b,box))||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||drivePatches.some(patch=>touches(b,patch.bounds))||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||yardWallBounds.some(box=>touches(b,box))||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);
@@ -517,13 +519,12 @@ export function buildTerrain(scene,geo) {
       if(level!==tile.level)draw(tile,level);
     }
   }
-  // Fill the small cut with a one-metre mesh of the sampled 2021 ground.
-  // Its perimeter blends to the unchanged campus DEM, so no separate
-  // trapezoidal grass bank is piled up around the stair.
-  {
-    const [west,north,east,south]=foundersGroundPatchBounds,w=east-west+1,h=south-north+1;
+  // Finer grids for the banks where both nearby levels need to be kept.
+  // Their perimeter nodes use the same survey as the neighbouring ground.
+  function groundPatch(bounds,spacing,name){
+    const [west,north,east,south]=bounds,w=(east-west)/spacing+1,h=(south-north)/spacing+1;
     const position=[],index=[];
-    for(let z=north;z<=south;z++)for(let x=west;x<=east;x++)position.push(x,groundHeight(x,z)+.004,z);
+    for(let z=north;z<=south;z+=spacing)for(let x=west;x<=east;x+=spacing)position.push(x,groundHeight(x,z)+.004,z);
     for(let z=0;z<h-1;z++)for(let x=0;x<w-1;x++){
       const i=z*w+x;index.push(i,i+w,i+w+1,i,i+w+1,i+1);
     }
@@ -548,14 +549,16 @@ export function buildTerrain(scene,geo) {
     const normal=geometry.attributes.normal,first=w*h;
     // The ground's own slope across each node, reaching past the edge, so the patch is shaded as the
     // grid beside it is and no line of lighter grass shows where they meet.
-    for(let z=north,i=0;z<=south;z++)for(let x=west;x<=east;x++,i++){
+    for(let z=north,i=0;z<=south;z+=spacing)for(let x=west;x<=east;x+=spacing,i++){
       const nx=groundHeight(x-1,z)-groundHeight(x+1,z),nz=groundHeight(x,z-1)-groundHeight(x,z+1),l=Math.hypot(nx,2,nz);
       normal.setXYZ(i,nx/l,2/l,nz/l);
     }
     sources.forEach((source,i)=>normal.setXYZ(first+i,normal.getX(source),normal.getY(source),normal.getZ(source)));
     const patch=new T.Mesh(geometry,localLawn);
-    patch.name='Founders measured south bank';patch.receiveShadow=true;scene.add(patch);
+    patch.name=name;patch.receiveShadow=true;scene.add(patch);
   }
+  groundPatch(foundersGroundPatchBounds,1,'Founders measured south bank');
+  for(const patch of drivePatches)groundPatch(patch.bounds,patch.step,patch.name);
   const hills=buildHorizon(scene,grid,seamDrop);
 
   const surfacePositions=[],shores=[];

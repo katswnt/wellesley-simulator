@@ -242,6 +242,35 @@ Limits: the Town’s polygons were drawn for mapping at 1 inch to 40 feet and th
 python tools/build-path-facts.py --cache /tmp/wellesley-paths
 ```
 
+### Road edges at the campus approaches
+
+On December 11, 2026 we compared six road sections with the [Town of Wellesley road polygons](https://services6.arcgis.com/f6G5SbcwuEVmR1CW/ArcGIS/rest/services/Open_Data_Layers/FeatureServer/16) and the [MassDOT Road Inventory](https://gis.massdot.state.ma.us/arcgis/rest/services/Roads/RoadInventory/FeatureServer/0). The [state data dictionary](https://www.mass.gov/doc/road-inventory-data-dictionary/download#page=2) distinguishes the right of way from the travelled way and shoulders. For example, near the midpoint of Central Street the right of way is 60 ft (18.3 m). The travelled way is 24 ft with 8 ft and 6 ft shoulders. Drawing the whole right of way as pavement buried the sidewalk. College Road has zeroes for those state widths, so the Town polygons guide the estimate there.
+
+| Way in this map | Original width | Valid sections | Town median | New typical width |
+| --- | ---: | ---: | ---: | ---: |
+| Washington Street #65 | 18.3 m | 470 / 503 | 12.02 m | 12.0 m |
+| Central Street #66 | 18.3 m | 1,545 / 1,567 | 12.53 m | 12.5 m |
+| College Road #73 | 4.5 m | 1,192 / 1,196 | 6.67 m | 6.6 m |
+| Central Street #217, adjoining #66 | 18.3 m | 161 / 165 | 13.34 m | 13.3 m |
+| Service Drive #462, along the south end of walk #452 | 10.7 m | 71 / 83 | 7.03 m | 7.0 m |
+| Washington Street #463, adjoining #65 | 15.2 m | 86 / 86 | 9.59 m | 9.6 m |
+
+To repeat the measurement, request the envelope `-71.318,42.282,-71.294,42.299` with `inSR=4326` and `outSR=4269`. Project against the map origin and union the Town road polygons. The adjustment for paths above does not apply. Starting 5 m from the first node, take a perpendicular every metre until 5 m from the last node. Use the tangent between points 0.7 m either side and extend the perpendicular 16 m each way. Count only sections with a single continuous piece through the centre and both edges inside that reach.
+
+The [road profiles](dist/road-widths.js) interpolate separate left and right distances from the original centreline. These are estimates. Local medians help remove spikes where a driveway joins, with selected flares retained at the campus entrances. The long straight on eastern Central and the Washington bends give priority to the traced sidewalks where the two sources converge. The west edge of the map continues Central’s first offset. The profile near 164 m on College Road leaves room for a photographed lamp, and the surveyed Dower posts stay in place. The [lamp builder](tools/build-lamp-sites.mjs) moves 31 inferred lamps to clear the new road, keeping the existing candidate order and minimum spacing. No Town polygon geometry is bundled. The original map, road materials and sidewalk centrelines remain unchanged.
+
+Review the flare in the first 15 m of Service Drive and the narrowing at 70–90 m on Central #217 against any newer survey. The road polygons cannot separate all the joining turn lanes. These two extensions matter even though each starts beyond the original test road. Without them Service Drive still covered 37.5 m of walk #452 and the east end of Central covered 2.5 m of #122.
+
+The [road checks](tests/road-widths.test.mjs) sample the six parallel walks at intervals of at most 0.25 m, check inventoried tree centres and reserve space for lamp plinths. The [mesh test](tests/path-gaps.test.mjs) checks the top visible paving at the same spacing, allowing for the striped crossing, the College Road entrance and shared footway endpoints. Crossings and junction tapers still need visual review after any new map import.
+
+### Drive grades and the Harris Courtyard bank
+
+The [local profiles](dist/drive-grades.js) interpolate elevations from the simulator’s 2 m terrain grid along Green Hall, the adjoining path, Jewett and Tower Court. The roadbed width, shoulder transitions and cross slopes are modeling estimates. The Harris walk and drive are close enough to share terrain triangles despite a height difference of over three metres. A half-metre mesh interpolates the bank between them. At the west arch, a quarter-metre mesh follows the edge of the road to keep the lowered window well open. Both use the existing survey.
+
+At Beebe, the outside of the turn off College Road widens by 25–35 cm, tapering back before the railing. This small flare is an estimate based on bicycle turning clearance.
+
+The [paving checks](tests/drive-paving.test.mjs) sample the finished surface, including the pavement under the bicycle. They compare three tracks at 25 cm intervals and check the College Road paint against the triangles beneath it. The 5 cm chord deviation and 11.5% cross slope limits flag visual defects in these examples. They are not accessibility ratings.
+
 ## Parking areas
 
 The 26 car parks are OpenStreetMap’s `amenity=parking` areas inside the play area, 47,420 m² in all, fetched from an Overpass server on December 3, 2026. Multi-storey and covered parking is left to the building model. Mapped building footprints are cut out with a 0.6 m margin and mapped water with a 1.5 m margin. Each area keeps its OpenStreetMap way number. The geometry is under the Open Database License 1.0, as the campus database is. [Parking areas](dist/parking-sites.js) · [OpenStreetMap copyright](https://www.openstreetmap.org/copyright)

@@ -403,7 +403,7 @@ async function enter(resume=false,building=null,view=null){
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
     if(!hoop){
       const {createHoopRolling}=fallback?await import('./hoop-map.js'):await import('./hoop-rolling.js');
-      hoop=createHoopRolling({container:$('play'),promptHost:$('playNotes'),geo,game,world});
+      hoop=createHoopRolling({container:$('play'),promptHost:$('playNotes'),geo,game,world,onStart:minimap.clearTrail});
     }
     $('hoopMenu').hidden=!hoop;
     const l=geo.landmarks.find(l=>l.id===selected.id);

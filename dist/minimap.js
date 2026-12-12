@@ -1,3 +1,4 @@
+import {roadOutline} from './road-widths.js';
 import {plantYardParts} from './physical-plant-site.js';
 import {serviceCourts} from './service-courts.js';
 import {clubBridgeWay,drawClubBridgePlan} from './college-club-site.js';
@@ -49,7 +50,9 @@ function drawCampus(geo) {
   g.lineJoin=g.lineCap='round';
   for(const p of [...geo.paths,...quadResidenceWalks]) {
     g.strokeStyle=p.width>=5?'#eae4cb':'#f8f2d9';g.lineWidth=Math.max(1.6,p.width||2);
-    g.beginPath();trace(p.points);g.stroke();
+    const outline=roadOutline(p);
+    g.beginPath();trace(outline??p.points,Boolean(outline));
+    if(outline){g.fillStyle=g.strokeStyle;g.fill();}else g.stroke();
     if(p.osmWay===clubBridgeWay)drawClubBridgePlan(g);
   }
   if(geo.paths.length)createBotanicMap(geo).draw(g);
@@ -86,6 +89,11 @@ export function createMinimap(container,geo,{game,world,onWalkRequest,onRouteReq
     const had=Boolean(trail);
     setTrail(null);directions?.hide();update(game?.state??state);full.draw();
     if(had)onTrailEnd?.('ended');
+  }
+  function showArrival(step){
+    clearTrail();
+    directions??=createWalkDirections(container,clearTrail);
+    directions.describe(step);directions.show(step);
   }
   function startWalk(value){
     directions??=createWalkDirections(container,clearTrail);
@@ -158,7 +166,7 @@ export function createMinimap(container,geo,{game,world,onWalkRequest,onRouteReq
     e.preventDefault();e.stopImmediatePropagation();
   }
   window.addEventListener('keydown',shortcuts,true);button.onclick=full.open;
-  return {open:full.open,close:full.close,update,setNorthUp,startWalk,clearTrail,get trail(){return trail;},get northUp(){return northUp;},get isOpen(){return full.isOpen;},
+  return {open:full.open,close:full.close,update,setNorthUp,startWalk,clearTrail,showArrival,get trail(){return trail;},get northUp(){return northUp;},get isOpen(){return full.isOpen;},
     dispose(){window.removeEventListener('keydown',shortcuts,true);directions?.dispose();full.dispose();outline.remove();image.width=image.height=1;}
   };
 }
