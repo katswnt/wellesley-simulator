@@ -28,6 +28,26 @@ export const wangNorthPlanting=[
   [5.75,6.9,1.45,1.16,2.4]
 ].map(([u,d,...shape])=>[...at(u,d),...shape]);
 
+// Two rows of the 2 m survey straddle the break from the upper walk
+// (43.0 m) to the lawn below the bridge (38.4 m). At (-302,-178) an
+// isolated upper-level return rises 4.6 m above its western neighbour.
+// Grade the bank along the lower diagonal and ease its western shoulder
+// past the bend in the upper walk. These are modelled intermediate levels.
+// Keep both landings and the upper apron intact.
+const bankRows=[
+  // [first x, z, successive levels from west to east]
+  [-306,-180,[42.6,41.95,41.0,39.95]],
+  [-316,-178,[42.1,41.9,41.5,41.1,40.6,40.2,40.05,40.0,39.25]],
+];
+export function gradeWangNorthBank({x,z,cols,rows,step,heights}){
+  if(step!==2)return;
+  for(const [left,south,levels] of bankRows){
+    const row=(south-z)/step,col=(left-x)/step;
+    if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||row>=rows||col<0||col+levels.length>cols)continue;
+    levels.forEach((y,i)=>{heights[row*cols+col+i]=y;});
+  }
+}
+
 export function wangNorthHeight(x,z){
   if(x< -304||x> -295||z< -185||z> -170.8)return null;
   const [u,d]=station(x,z);
@@ -60,11 +80,22 @@ export function wangNorthGuardTop(x,z){
   return -Infinity;
 }
 export function wangNorthGuard(x,z,feet){
+  if(feet!==undefined&&feet<sill&&x>=-304&&x<=-295&&z>=-185&&z<=-170.8){
+    const [u,d]=station(x,z);
+    // The sloping approach rests on a concrete abutment. Past it the
+    // lower level stays open wherever a walker fits below the soffit.
+    const top=elevation(d);
+    if(u>=west&&u<=east&&d>=0&&d<=length&&feet<top-.35&&
+      (d<join||feet+1.6>=top-.30))return true;
+  }
   const top=wangNorthGuardTop(x,z);
   if(top===-Infinity)return false;
   return feet===undefined||feet<top&&feet+1.6>=elevation(station(x,z)[1])-.30;
 }
 
-export function wangNorthPassage(x,z,feet=-Infinity){
-  return feet<ceiling-1.55&&wangNorthHeight(x,z)!==null;
+export function wangNorthPassage(x,z,feet){
+  // The upper opening does not cut through the brick storey below.
+  // Plan-only queries refer to the signed walk over the bridge.
+  const deck=wangNorthHeight(x,z);
+  return deck!==null&&(feet===undefined||feet>=deck-.35&&feet<ceiling-1.55);
 }

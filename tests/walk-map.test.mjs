@@ -6,6 +6,10 @@ import {atlasMarkers} from '../dist/atlas-markers.js';
 import {lanternSites} from '../dist/lantern-sites.js';
 import {campusSculptures} from '../dist/sculpture-sites.js';
 import {diningRotundas,stoneDavisDiningBlocks,stoneDavisEntryPoint} from '../dist/stone-davis-site.js';
+import {shepardHedge} from '../dist/shepard-house-site.js';
+import {roomBuildingById} from '../dist/room-buildings.js';
+import {keohanePoint,keohaneStair,keohaneStairSections} from '../dist/keohane-walk.js';
+import {keohaneDoor2} from '../dist/keohane-door-site.js';
 import {createMapGame} from '../dist/walk-map.js';
 import {longfellowBasinContains,longfellowBasinOutline,longfellowFountainCenter} from '../dist/longfellow-basin.js';
 import {exteriorViews} from '../dist/exterior-views.js';
@@ -87,6 +91,52 @@ function mapBrowser(t) {
 }
 
 const tower=geo.landmarks.find(p=>p.id==='galen-stone-tower');
+
+test('both walkers stop at Shepard’s clipped hedge and can enter its two-metre clear aisle',t=>{
+  const {world,game,fills,render}=mapBrowser(t);
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),rules=campusCollision(ground);
+  const {door,arrival,yaw}=roomBuildingById.get('shepard-house');
+  game.start({x:arrival[0],z:arrival[1],yaw});render();
+  for(const {x,z,height,poly} of shepardHedge){
+    assert.ok(fills.some(f=>f.start?.every((v,i)=>v===poly[0][i])),'the blocked shrub is drawn');
+    assert.equal(world.canWalk(x,z),false);
+    assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),false);
+    const top=rules.guardTop(x,z);
+    assert.ok(top>=ground(x,z)+height&&rules.canTraverse(x,z,top),'land on the hedge without getting trapped');
+  }
+  const a=arrival[0]-door[0],b=arrival[1]-door[1],length=Math.hypot(a,b);
+  for(const offset of [-1,0,1])for(let d=.5;d<=5.4;d+=.1){
+    const x=door[0]+(a*d-b*offset)/length,z=door[1]+(b*d+a*offset)/length;
+    assert.ok(world.canWalk(x,z)&&rules.canTraverse(x,z,rules.hAt(x,z)),`door approach at ${d}, ${offset}`);
+  }
+});
+
+test('Keohane’s rail blocks both walkers across the flight while leaving each landing and door 2 open',t=>{
+  const {world,game,fills,render}=mapBrowser(t);
+  const ground=(x,z)=>sampleGrid(geo.dem,x,z),rules=campusCollision(ground);
+  const at=(s,v)=>{const [x,,z]=keohanePoint(s,0,v);return [x,z];};
+  const check=([x,z],open)=>{
+    assert.equal(world.canWalk(x,z),open,`map at ${x}, ${z}`);
+    assert.equal(rules.canTraverse(x,z,rules.hAt(x,z)),open,`3D at ${x}, ${z}`);
+  };
+  const [x,z]=keohaneDoor2.arrival;
+  game.start({x,z,yaw:0});render();
+  for(const [[x,,z]] of keohaneStairSections(ground))assert.ok(fills.some(f=>f.start?.[0]===x&&f.start[1]===z),'each tread is visible');
+  const v=keohaneStair.left+.11;
+  for(let s=23.6;s<=30.5;s+=.10){
+    const [x,z]=at(s,v);
+    check([x,z],false);
+    const top=rules.guardTop(x,z);
+    assert.ok(top>rules.hAt(x,z)+.7&&rules.canTraverse(x,z,top),'a jump can land on the sloping rail');
+  }
+  for(const v of [-1.5,-.6,0])for(let s=22.8;s<30.8;s+=.1)check(at(s,v),true);
+  for(const s of [23.1,30.85])check(at(s,v),true);
+  check(keohaneDoor2.arrival,true);
+  check(keohaneDoor2.door,false);
+  // Grazing rays on the window at the exterior corner and the door return.
+  check([-440.746,-230.511],false);
+  check([-461.30,-245],false);
+});
 
 test('the drawn Beebe road path reaches the quad and the wood landing without crossing a rail',t=>{
   const {game,world,fills,render}=mapBrowser(t);

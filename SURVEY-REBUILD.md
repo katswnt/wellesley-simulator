@@ -371,3 +371,24 @@ Continuing Education (3.1 m²) and West Lodge (1.8 m²) were on the list until t
 **Not looked at one by one.** The other seventeen lines are measured, not classified. The large ones are paved courts drawn a step over the footing (Davis plaza, 0.25 m; Global Flora's court; the Science Center's), where the fault may be the footing and not the paving. Pendleton's hovering pieces are at the rebuilt east terrace. Clapp, Ridgeway, Munger, Cheever and Wang were being rebuilt on December 3 and are left to that work.
 
 **Looked at** (winter day, from the owner's two views, on the bicycle and on foot, each beside the same view of `892fc4b`): Slater's portico. **Walked and ridden** with the scripted walker from each side: Slater only.
+
+### Preview 4 review of the twelve remaining surface reports
+
+The December 3 table above records earlier builds. Preview 3 (`25e36fe`) had three pass-through reports and nine hover reports. With the same 25 cm sampling grid, minimum area and height limits, Preview 4 has **zero pass-through reports and six hover reports**. Each report below is located by its original centre in campus metres, east then south. A reported gap measures height above the lawn. It can include a solid wall, a raised terrace or the space under a seat.
+
+| Site and original centre | Finding and current treatment |
+|---|---|
+| Pendleton West (−62.1, −96.1) | The 21.4 m² patch is mortar under terrace pavers. The top is 10 mm above the walking level and the mortar is 18 mm below it. The retaining wall now closes the outside return. Keep this report. |
+| Pendleton West (−72.6, −96.7) | The 6.8 m² patch is the same 28 mm build-up beside the glazing. The rehearsal entrance still has a clear approach. Keep this report. |
+| Pendleton West (−75.9, −92.8) | The 2.6 m² patch lies inside the 2017 glazed addition, beyond the older footprint. The walker could enter none of its 42 sampled points. Keep the interior floor and this report. |
+| Davis Museum and Collins Cinema (−143.7, −28.8) | A circular garden lay over a different, offset oval opening. Stone showed through the soil. The aggregate, joints and planting now follow the same 4.46 m radius circle traced in the Collins study from the 2025 MassGIS image. The court reaches the café seating. Both sets have collision and leave the north–south route open. Cleared. |
+| Clapp Library (−34.4, 190.7) | A projecting 28 cm thick sill above a recessed masonry wall accounts for 1.8 m². The backing meets the sill and continues into the bank. A horizontal ray checks the wall below it. Keep this report. |
+| Clapp Library (−55.5, 159.9) | The upper tread's original block ended as much as 13 cm above the east bank. The whole entrance stair now reaches below the lowest sampled edge. Cleared. |
+| President’s House (219.5, 528.9) and (226.2, 519.3) | Both reports followed the tops of the lake-side hedge. The shrubs now reach the lawn, stop a walker and support a landing from above. The steps between the runs have actual footing. Both cleared. |
+| President’s House (218.3, 536.3) | The hedge hid the short sunroom flight and crossed its approach. A gap now leaves the rail and steps visible, with a clear way in along the wall. Cleared. |
+| Kao Center (290.5, 22.1) | The report paired a raised sheet of paving with the café set. Original footing followed bare earth. The terrace now follows each survey triangle with a 24 mm finish. It meets the wall and approach rail. All 24 chair feet seat individually. A second set with a 74 cm elevation difference between chairs moved to the gentler part of the same terrace. Cleared. |
+| Global Flora (299, −44.3) and (301, −48.5) | Gravel is the lower surface and the furniture is the upper surface. The two patches total 2.7 m². None of the 43 sampled points admitted a walker. The six chairs now have four legs apiece reaching the actual gravel triangles. Keep both café sets and both reports. |
+
+The Pendleton walk also revealed lawn crossing the north flight. The new 18 equal risers start at the surveyed shoulder near x = −62 and descend to the drive landing. The stair count, furniture placements, inferred tree stem and exact edge details are modeling choices. The measured tree crown stays in place above the Davis garden. The model gives no assurance of real-world step dimensions or accessible routes.
+
+Run `node tools/audit-drawn-floors.mjs` for the current list. Run `node --test tests/courtyard-surfaces.test.mjs tests/drawn-floors.test.mjs tests/feature-heights.test.mjs` for the site geometry, the shrinking limits and the independent footing check. These checks continue to sample every site above.

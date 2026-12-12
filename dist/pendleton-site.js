@@ -5,6 +5,11 @@ import {pendletonFrontHeight,pendletonFrontBarrier} from './pendleton-front-site
 const rect=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
 export const pendletonTerraceLevel=44.47;
 export const pendletonDeckBounds=[-73.08,-100.70,-52.24,-93.03];
+// The north flight is cut into the hillside. Its step count is an estimate.
+// The surveyed shoulder holds near 44.4 m until x = -62. Start the
+// descent there so the two landings are joined above the bank.
+export const pendletonFlight={north:-103.74,head:-61.95,toe:-57.45,count:18};
+export const pendletonPavingBounds=[pendletonDeckBounds[0],pendletonFlight.north,...pendletonDeckBounds.slice(2)];
 export const pendletonBlocks=[
   {name:'Pendleton West rehearsal hall',poly:rect(-92.45,-103.4,-79.95,-87.05),roofY:60.39},
   {name:'Pendleton West glazed circulation',poly:rect(-79.98,-101.9,-73.08,-86.98),roofY:56.65},
@@ -32,18 +37,24 @@ export function pendletonHeight(x,z,ground){
   const quadSteps=pendletonFrontHeight(x,z,ground);
   if(quadSteps!==null)return quadSteps;
   if(x< -73.13||x> -52.22||z< -103.74||z> -93.0)return null;
-  if(z< -100.7&&x> -66.55){
-    // The northern flight descends eastwards to the wooded service-road side.
-    // Match the local bare-earth surface at its east landing.
-    const low=ground(-54.68,-103.72),t=Math.max(0,Math.min(1,(-55.55-x)/10.85));
-    return Math.max(ground(x,z)+.025,low+(pendletonTerraceLevel-low)*t);
+  const {head,toe,count}=pendletonFlight;
+  if(z<pendletonDeckBounds[1]&&x>head){
+    // Use the highest side of the bottom tread, then fan the landing
+    // back to driveway grade across the open pocket by the east wall.
+    const low=ground(toe-(toe-head)/count,pendletonDeckBounds[1])+.025;
+    if(x>=toe){
+      const t=Math.min(1,(x-toe)/2.5);
+      return low+(ground(x,z)+.025-low)*t;
+    }
+    const step=Math.ceil(count*(x-head)/(toe-head));
+    return pendletonTerraceLevel+(low-pendletonTerraceLevel)*step/count;
   }
   return pendletonTerraceLevel;
 }
 export function pendletonGuard(x,z,feet=-Infinity,ground){
   if(pendletonFrontBarrier(x,z,feet,ground))return true;
   if(x< -73.2||x> -52.1||z< -103.92||z> -100.39||feet>pendletonTerraceLevel+1.05)return false;
-  return (z< -103.58&&x< -55.8)||(Math.abs(z+100.63)<.13&&x> -66.12);
+  return (z< -103.58&&x<pendletonFlight.toe)||(Math.abs(z+100.63)<.13&&x>pendletonFlight.head);
 }
 
 // The low east wing and its arched Quad door appear in the College history,

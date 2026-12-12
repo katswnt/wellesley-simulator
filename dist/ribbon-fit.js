@@ -4,15 +4,17 @@
 // These choose how many pieces a way is cut into across its width, and where each stretch is cut
 // along it, so that no piece sags more than a few centimetres under the ground it covers.
 
-// Pieces are never shorter than this along a way, nor narrower than columnWidth across one.
-const shortest=1,columnWidth=2;
-// Ground is read about this far apart inside each piece.
-const reading=1;
+// A 1.8 m walk on a bank may need two strips to cross the crest.
+// Use smaller cuts only where the coarser faces sag into the lawn.
+const walkLimits={shortest:.45,columnWidth:.8},roadLimits={shortest:1,columnWidth:2};
+const reading=.75;
 
 // How far the ground stands above one flat triangle, at its worst. Corners are [x, ground, z].
 function triangleSag(ground,p,q,r){
   const span=Math.max(Math.hypot(p[0]-q[0],p[2]-q[2]),Math.hypot(q[0]-r[0],q[2]-r[2]),Math.hypot(r[0]-p[0],r[2]-p[2]));
-  const steps=Math.max(2,Math.ceil(span/reading));
+  // A short survey ridge can run between readings on a steep bank.
+  const rise=Math.max(p[1],q[1],r[1])-Math.min(p[1],q[1],r[1]);
+  const steps=Math.max(2,Math.ceil(span/(rise>span*.25 ? .25 : reading)));
   let worst=-Infinity;
   for(let i=0;i<=steps;i++)for(let j=0;i+j<=steps;j++){
     if(i===steps||j===steps||i+j===0)continue;
@@ -35,12 +37,12 @@ function stretchSag(ground,at,t,u,columns){
 
 // The cuts along one segment from a to b, as fractions from 0 to 1. The segment starts in pieces
 // of `spacing` metres, as before, and a piece that sags is halved until it does not.
-function cutsFor(ground,at,len,spacing,columns,tolerance){
+function cutsFor(ground,at,len,spacing,columns,tolerance,minimum){
   const n=Math.max(1,Math.ceil(len/spacing)),cuts=[0];
   let sagging=0;
   const refine=(t,u)=>{
     if(stretchSag(ground,at,t,u,columns)<=tolerance)cuts.push(u);
-    else if((u-t)*len<2*shortest){cuts.push(u);sagging++;}
+    else if((u-t)*len<2*minimum){cuts.push(u);sagging++;}
     else{const middle=(t+u)/2;refine(t,middle);refine(middle,u);}
   };
   for(let j=0;j<n;j++)refine(j/n,j+1===n?1:(j+1)/n);
@@ -52,7 +54,7 @@ function cutsFor(ground,at,len,spacing,columns,tolerance){
 // ground. Returns the number of pieces across, one count for the whole way so that neighbouring
 // pieces share every edge, and the cuts along each segment: of the counts that leave fewest pieces
 // sagging more than the tolerance, the one with fewest pieces.
-export function fitRibbon(points,normals,half,ground,{spacing=4,tolerance=.05,profile=null}={}){
+export function fitRibbon(points,normals,half,ground,{spacing=4,tolerance=.05,profile=null,road=false}={}){
   const segments=[];
   let distance=0;
   for(let i=1;i<points.length;i++){
@@ -68,10 +70,11 @@ export function fitRibbon(points,normals,half,ground,{spacing=4,tolerance=.05,pr
     };
     segments.push({at,len});
   }
+  const {shortest,columnWidth}=road?roadLimits:walkLimits;
   const widest=Math.max(1,Math.ceil(2*(profile?.reach??half)/columnWidth));
   let best=null;
   for(let columns=1;columns<=widest;columns++){
-    const cuts=segments.map(s=>s?cutsFor(ground,s.at,s.len,spacing,columns,tolerance):[0,1]);
+    const cuts=segments.map(s=>s?cutsFor(ground,s.at,s.len,spacing,columns,tolerance,shortest):[0,1]);
     const pieces=columns*cuts.reduce((sum,c)=>sum+c.length-1,0),sagging=cuts.reduce((sum,c)=>sum+(c.sagging??0),0);
     // Fewest pieces still sagging first, then fewest triangles.
     if(!best||sagging<best.sagging||sagging===best.sagging&&pieces<best.pieces)best={columns,cuts,pieces,sagging};

@@ -343,11 +343,14 @@ function entrance(trim,raw,textBatch){
   // surfaces, sharing these limits/elevations with clappApproachHeight.
   // They are cleared after snow with the walks they join.
   const paved=builders(trim.part('pavement'),front);
-  paved.block(-7.2,7.2,y-1.8,y,0,landing,'#c6c0b3');
+  // Tie the whole flight into one foundation below the lowest exposed
+  // edge. The top tread's old 75 cm block missed the east bank by 13 cm.
+  const base=lowestGround([0,1,3,2].map(i=>[stairCorners[i][0],stairCorners[i][2]]),raw,.45)-.18;
+  paved.block(-7.2,7.2,base,y,0,landing,'#c6c0b3');
   panel(-7.2,7.2,y-stepRise,y-.025,landing+.001,'#959288');
   for(let i=0;i<steps;i++){
     const t=y-(i+1)*stepRise,v=landing+i*stepRun;
-    paved.block(-7.2,7.2,t-.75,t,v,v+stepRun,'#cdc8bb');
+    paved.block(-7.2,7.2,base,t,v,v+stepRun,'#cdc8bb');
     panel(-7.2,7.2,t-stepRise,t-.025,v+stepRun+.001,'#959288');
     paved.block(-7.20,7.20,t-.032,t+.005,v+stepRun-.055,v+stepRun+.008,'#e2dccd');
   }
@@ -592,7 +595,8 @@ function stackFront(g,n,floor,high,west,ground){
     block(l,r,floor,high,.079,.50,pale);
     for(let y=36.76;y<high;y+=3.04)panel(l,r,y,y+.022,.507,'#bcb9ad');
   }
-  panel(left,right,floor,37.07,.099,'#5c615a');
+  // Run the recessed masonry into the back of the projecting sill.
+  panel(left,right,floor,37.07,.11,'#5c615a');
   const beams=[39.80,42.84,45.91,48.83],face=1.82,baseDepth=west?.81:.42;
   function pane(x0,x1,lo,hi,index){
     const sill=seatedSill(ground,lo,hi,g.point(x0,lo,.130),g.point(x1,lo,.130));

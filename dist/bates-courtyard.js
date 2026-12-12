@@ -21,7 +21,11 @@ export function addBatesCourtyard(scene,ground) {
       batch.quad(point(a,base(...a)),point(b,base(...b)),point(b,high),point(a,high),sides);
     }
   }
-  raised(surfaces,batesCourtyard,(x,z)=>ground(x,z)-.18,batesCourtyardLevel,wall,'#b4b3ae');
+  // The long north wall spans a hollow in the kitchen drive. The two
+  // corner heights alone would leave daylight where the ground dips.
+  const [nw,ne]=batesCourtyard;
+  const foot=Math.min(...Array.from({length:21},(_,i)=>ground(...mix(nw,ne,i/20))))-.18;
+  raised(surfaces,batesCourtyard,(x,z)=>Math.min(foot,ground(x,z)-.18),batesCourtyardLevel,wall,'#b4b3ae');
   raised(surfaces,batesKitchenProjection,(x,z)=>ground(x,z)-.18,batesKitchenRoofLevel,wall,'#646761');
 
   // The approach top is joined with the driveway in campus-grounds.js.

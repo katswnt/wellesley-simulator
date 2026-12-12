@@ -3,7 +3,7 @@
 // shared map coordinate system, including the narrow modular connections.
 import {sillClears,triangles} from './landscape-kit.js';
 import {modularBands,modularEntryPlan} from './modulars-entry-site.js';
-import {presidentFloor,presidentPortico,presidentPorticoSteps} from './presidents-portico-site.js';
+import {presidentFloor,presidentPortico,presidentPorticoSteps,createPresidentGarden} from './presidents-portico-site.js';
 
 function facade(a,b,ground,batch) {
   const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
@@ -47,9 +47,12 @@ function sixOverSix(w,x,y,width,height,frame) {
 
 function lawnShrub(w,batch,s,n,radius,height) {
   const y=w.sill(s,n), palette=['#52683e','#728448','#5d783e'];
-  const at=(i,r,h)=>w.point(s+r*radius*Math.cos(i*Math.PI/4),y+h*height,n+r*radius*.75*Math.sin(i*Math.PI/4));
+  const at=(i,r,h)=>{
+    const u=s+r*radius*Math.cos(i*Math.PI/4),v=n+r*radius*.75*Math.sin(i*Math.PI/4);
+    return w.point(u,h?y+h*height:w.sill(u,v)-.045,v);
+  };
   for(let i=0;i<8;i++) {
-    batch.quad(at(i,.8,.1),at(i+1,.8,.1),at(i+1,1,.6),at(i,1,.6),palette[i%3]);
+    batch.quad(at(i,.8,0),at(i+1,.8,0),at(i+1,1,.6),at(i,1,.6),palette[i%3]);
     batch.quad(at(i,1,.6),at(i+1,1,.6),at(i+1,.56,.94),at(i,.56,.94),palette[(i+1)%3]);
     batch.tri(at(i,.56,.94),at(i+1,.56,.94),w.point(s,y+height,n),palette[(i+2)%3]);
   }
@@ -182,13 +185,7 @@ function services(building,ground,{trim,roofs}) {
       parapet(w,l*.6,.7,l-3,.7);parapet(w,l-3,.7,l,.25);
     }
     if(i===0)parapet(w,0,.25,3,.7),parapet(w,3,.7,15,.7);
-    // Paved yard visible in the official photo and on both long sides in the orthophoto.
-    if(i===0 || i===1 || i===2 || i===5) {
-      for(let t=0;t<l;t+=5) {
-        const r=Math.min(l,t+5),points=[[t,0],[r,0],[r,4.0],[t,4.0]].map(([s,n])=>w.point(s,w.sill(s,n)+.055,n));
-        trim.part('pavement').quad(...points,'#a8a399');
-      }
-    }
+
   }
 }
 
@@ -269,14 +266,10 @@ function modulars(building,ground,{trim,roofs}) {
       w.rect(door-.87,door+.87,floor,floor+2.36,'#58626b',.04);
       for(const s of [door-.42,door+.42])w.rect(s-.29,s+.29,floor+.98,floor+2.08,'#76868a',.06);
       const left=door-2.6,right=door+2.6,n=1.9;
-      const gravel=[[-1.2,.04],[right+1.2,.04],[right+1.2,4.4],[-1.2,4.4]].map(([s,n])=>w.point(s,w.sill(s,n)+.048,n));
-      trim.quad(...gravel,'#b9b6a8');
       w.slab(left,right,0,n,floor-.01,'#9a7f66');
       w.rect(left,right,Math.min(w.sill(left,n),w.sill(right,n))-.05,floor-.01,'#6e6a63',n);
       // The ramp runs north along the wall, past the block's corner.
       const rampStart=left-9.6,rw=1.5,rampBase=Math.min(w.sill(rampStart,.1),w.sill(rampStart,rw))+.035;
-      // The gravel bed runs on under the ramp, as in the photograph.
-      trim.quad(...[[rampStart,.1],[left,.1],[left,rw],[rampStart,rw]].map(([s,n])=>w.point(s,w.sill(s,n)+.03,n)),'#b9b6a8');
       trim.quad(w.point(rampStart,rampBase,.1),w.point(left,floor,.1),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#9a7f66');
       trim.quad(w.point(rampStart,rampBase-.05,rw),w.point(left,Math.min(floor,w.sill(left,rw))-.05,rw),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#6e6a63');
       for(const offset of [.12,rw]) {
@@ -317,7 +310,7 @@ function modulars(building,ground,{trim,roofs}) {
 }
 
 function president(building,ground,{trim,roofs}) {
-  const ring=building.poly,front=facade(ring[8],ring[9],ground,trim);
+  const ring=building.poly,front=facade(ring[8],ring[9],ground,trim),garden=createPresidentGarden(ground,ring);
   // The College lawn photographs show pale blue-gray clapboard under white
   // trim, a deep white cornice and black shutters.
   const point=front.point,white='#f3f5f6',edge='#f8f8f3',frame='#fcf9eb';
@@ -376,14 +369,11 @@ function president(building,ground,{trim,roofs}) {
       w.rect(c-.09,c+.09,lo+.05,lo+.33,'#d9c9a0',.165);
       w.rect(c-.16,c+.16,lo+.40,lo+.46,'#1b1d1e',.17);
     }
-    // Stone steps from the lawn: each riser below eye height a step out.
-    const grade=Math.min(w.sill(x-.75,1.6),w.sill(x+.75,1.6));
-    const count=Math.max(1,Math.round((floor-grade)/.19)),rise=(floor-grade)/count;
-    for(let k=0;k<count;k++){
-      const y=floor-k*rise,near=k*.3,far=(k+1)*.3;
-      w.slab(x-.8,x+.8,near,far,y,'#b9b6ad');
-      w.rect(x-.8,x+.8,y-rise,y,'#a19e95',far);
-      for(const e of [x-.8,x+.8])trim.quad(w.point(e,y,near),w.point(e,y,far),w.point(e,grade-.1,far),w.point(e,grade-.1,near),'#a19e95');
+    for(const {l,r,n,f,y} of garden.steps.filter(t=>t.wall===garden.lake)){
+      front.slab(l,r,n,f,y,'#b9b6ad');
+      const base=Math.min(front.sill(l,f),front.sill(r,f))-.12;
+      front.rect(l,r,base,y,'#a19e95',f);
+      for(const e of [l,r])trim.quad(front.point(e,y,n),front.point(e,y,f),front.point(e,base,f),front.point(e,base,n),'#a19e95');
     }
   }
   function elevation(w,terrace,low,bays,door=false) {
@@ -448,15 +438,12 @@ function president(building,ground,{trim,roofs}) {
     w.rect(3.30-.08,3.30+.08,floor+1.65,floor+1.92,'#d9c9a0',.155);
     // Landing and steps stay within half a metre of the wall, with the
     // white rail on their open side, as in the photograph.
-    const depth=.46,stepRise=.17;
-    w.slab(d-half-.1,d+half+.1,0,depth,floor,'#b9b6ad');
-    w.rect(d-half-.1,d+half+.1,w.sill(d,depth)-.1,floor,'#a19e95',depth);
-    let s=d-half-.1,y=floor;
-    while(y-stepRise>w.sill(s-.3,depth)+.04){
-      y-=stepRise;w.slab(s-.3,s,0,depth,y,'#b9b6ad');
-      w.rect(s-.3,s,Math.min(w.sill(s-.3,depth),w.sill(s,depth))-.1,y,'#a19e95',depth);
-      trim.quad(w.point(s,y,0),w.point(s,y,depth),w.point(s,y+stepRise,depth),w.point(s,y+stepRise,0),'#a19e95');
-      s-=.3;
+    const flight=garden.steps.filter(t=>t.wall===garden.end),{l:s,y,f:depth}=flight.at(-1);
+    for(const {l,r,n,f,y} of flight){
+      w.slab(l,r,n,f,y,'#b9b6ad');
+      const bottom=Math.min(w.sill(l,f),w.sill(r,f))-.12;
+      w.rect(l,r,bottom,y,'#a19e95',f);
+      trim.quad(w.point(l,bottom,n),w.point(l,bottom,f),w.point(l,y,f),w.point(l,y,n),'#a19e95');
     }
     const railN=depth-.05;
     trim.quad(w.point(d+half+.1,floor+.88,railN),w.point(s,y+.88,railN),w.point(s,y+.80,railN),w.point(d+half+.1,floor+.80,railN),edge);
@@ -582,8 +569,7 @@ function president(building,ground,{trim,roofs}) {
     else elevation(w,i===6,[0,9,10,11].includes(i),i===11?3:undefined);
     if(i===11)wingNorthEnd(w);
     if([0,9,10,11].includes(i))wingRail(w);
-    // The hedge breaks for the steps up to the lake door (local 11.33).
-    if([7,8].includes(i))for(let t=.1;t<w.length;t+=.88)if(i!==8||Math.abs(t-11.33)>1.25)lawnShrub(w,trim,t,1.05,.85,1.1+.13*Math.sin(t));
+    for(const b of garden.shrubs)if(b.wall.edge===i)lawnShrub(w,trim,b.s,b.d,b.r,b.h);
   }
   // Three windows look over the terrace from the main block's lake end.
   elevation(localWall(4.85,-7.23,4.85,0),false,false,3);

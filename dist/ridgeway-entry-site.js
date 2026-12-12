@@ -60,7 +60,16 @@ export function createRidgewayEntry(ground){
   return {base,approach,treads,railTop,height};
 }
 
+const front=geo.buildings[159].poly[7],end=geo.buildings[159].poly[0];
+const span=Math.hypot(end[0]-front[0],end[1]-front[1]);
+const tx=(end[0]-front[0])/span,tz=(end[1]-front[1])/span;
+export const ridgewayWall={from:span*.08,to:span*.91,depth:3,top:48.06};
 export function ridgewayEntryBarrier(x,z,feet=-Infinity){
+  const dx=x-front[0],dz=z-front[1];
+  if(Math.abs(dx)<span+4&&Math.abs(dz)<span+4&&feet<ridgewayWall.top){
+    const s=dx*tx+dz*tz,n=dx*tz-dz*tx;
+    if(s>ridgewayWall.from-.25&&s<ridgewayWall.to+.25&&Math.abs(n-ridgewayWall.depth)<.44)return true;
+  }
   if(!nearby(x,z))return false;
   const [s,d]=local(x,z);
   if(isRail(s,d)&&feet<floor+.9)return true;

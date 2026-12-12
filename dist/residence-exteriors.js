@@ -14,7 +14,7 @@ import {seeded,lowestGround,seatedSill} from './landscape-kit.js';
 import {dowerPorch,dowerPorchBase} from './dower-porch-site.js';
 import {createInsteadPorch,insteadWall,insteadStation,insteadPoint,insteadPorch,insteadTreadBands,insteadStairFoot,insteadRailOffset,insteadWalkRow,insteadWalkDepths} from './instead-porch-site.js';
 import {homesteadRoofSurvey} from './homestead-roof.js';
-import {lakeSouth,frenchStairBay,frenchGardenPorches,dowerNorthPorch} from './residence-projections-site.js';
+import {casaPorch,casaReturn,casaReturnHeight,insteadSill,lakeSouth,frenchStairBay,frenchGardenPorches,dowerNorthPorch} from './residence-projections-site.js';
 import {mcafeeCanopy,mcafeeCanopyWall,mcafeeCourtPoint,mcafeePierStations} from './mcafee-court-site.js';
 
 const types=new Map([[50,'lake'],[52,'munger'],[66,'stoneDavis'],[68,'homestead'],[70,'dower'],[72,'east'],[81,'casa'],[215,'french'],[229,'cedar']]);
@@ -389,8 +389,16 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       }
     }
     if(kind==='casa'&&i===7){
-      const t=f.len*.5,w=3.92;
-      box(f,t,.68,w,1.40,floor+.04,floor+.23,'#b5b39f');
+      const t=f.len*.5,w=casaPorch.half*2;
+      const bottom=Math.min(...casaPorch.plan.map(p=>hAt(...p)))-.28;
+      box(f,t,.68,w,1.40,bottom,floor+casaPorch.rise,'#b5b39f');
+      const {start,end,width,breakAt}=casaReturn;
+      const stone=(u,d)=>f.pt(t+u,casaReturnHeight(u,d,hAt),d);
+      for(const [a,b] of [[0,breakAt],[breakAt,width]]){
+        trim.quad(stone(start,a),stone(end,a),stone(end,b),stone(start,b),'#b5b39f');
+        trim.quad(stone(end,a),f.pt(t+end,bottom,a),f.pt(t+end,bottom,b),stone(end,b),'#948f7f');
+      }
+      trim.quad(stone(start,width),stone(end,width),f.pt(t+end,bottom,width),f.pt(t+start,bottom,width),'#948f7f');
       box(f,t,.76,w+.12,1.66,floor+2.45,floor+2.66,'#727766');
       for(const a of [-1,1])box(f,t+a*(w*.5-.15),1.36,.13,.16,floor+.23,floor+2.46,'#d7d9c5');
       door(f,t,floor+.22,1.22,'#677b65');
@@ -457,8 +465,8 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
     if(kind==='homestead'&&i===insteadWall)insteadEntry(f);
     if(kind==='homestead'&&i===7)insteadSunroom(f,floor);
     if(kind==='homestead'&&i===3){
-      const t=f.len*.5,w=f.len-.18;
-      box(f,t,.40,w,.86,floor+.18,floor+.41,'#b9b5a6');
+      const t=f.len*.5,w=insteadSill.half*2;
+      box(f,t,.40,w,.86,floor-.25,floor+insteadSill.rise,'#b9b5a6');
       box(f,t,.40,w+.14,.98,floor+2.66,floor+2.88,'#e3dfd0');
       for(let j=0;j<4;j++){
         const cx=t+w*((j+.5)/4-.5);
@@ -513,7 +521,14 @@ export function createResidenceExteriors(geo,hAt,{bricks,trim,roofs,gothicWindow
       door(f,t,floor+rise,1.09,'#aa4e3b');door(f,t,floor+2.9,.96,'#b34c36');
     }
     if(f.len>6 && ((kind==='casa'&&i===7)||(kind==='homestead'&&i===3)||(kind==='dower'&&i===7)||(kind==='french'&&i===5))){
-      const r=seeded(341+i);for(const a of [-1,1])shrub(f,f.len*(.5+a*.39),floor,.95,1.13,1.08,r);
+      const r=seeded(341+i);
+      for(const a of [-1,1]){
+        if(kind==='casa'){
+          // Keep the uphill return open and root each shrub on its side of the slope.
+          const u=a*(casaPorch.half+.95),d=a>0?2.22:.95;
+          shrub(f,f.len/2+u,hAt(...casaPorch.point(u,d))-.12,d,.72,.92,r);
+        }else shrub(f,f.len*(.5+a*.39),floor,.95,1.13,1.08,r);
+      }
     }
   }
   function cedar(f,i,floor){

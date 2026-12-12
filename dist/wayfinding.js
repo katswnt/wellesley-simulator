@@ -161,7 +161,7 @@ function traceRoute(route,lanes,height){
     const a=points.at(-1),d=Math.hypot(p[0]-a[0],p[1]-a[1]);
     if(d<1e-5)return;
     length+=d;points.push(p);legs.push(leg);
-    if(!leg.edge&&!leg.steps&&steepLink(a,p,height))steep=true;
+    if(leg.kind==='link'&&!leg.steps&&steepLink(a,p,height))steep=true;
   }
   route.legs.forEach((leg,i)=>{
     for(const b of [...lanes[i],route.points[i+1]]){
@@ -395,21 +395,28 @@ export function routeInstructions(route,{name='your destination',height=null,pla
     return [points[i-1][0]+(points[i][0]-points[i-1][0])*t,points[i-1][1]+(points[i][1]-points[i-1][1])*t];
   }
   const out=[];
+  // A surveyed walk can give way to an explicit route across the lawn.
+  // Keep its turns, even on a short switchback. The automatic few metres
+  // between a door and the nearest walk need no separate instruction.
+  const crossing=leg=>leg?.kind==='link'&&leg.edge?.length>=snapReach;
   let lastName=legs[0]?.name||'',lastNoun=wayNoun[legs[0]?.kind]??'',lastPlace='';
   for(let i=0;i<points.length-1;i++){
     const before=legs[i-1],after=legs[i],d=along[i],flight=after.steps&&!before?.steps;
-    if(!flight&&(d<4||total-d<8||after.steps||after.kind==='link'&&along[i+1]-d<12))continue;
+    const lawn=crossing(after);
+    if(!flight&&(d<4||total-d<8||after.steps||!lawn&&after.kind==='link'&&along[i+1]-d<12))continue;
     const p=at(d-10),q=points[i],r=at(d+10);
     const ax=q[0]-p[0],az=q[1]-p[1],bx=r[0]-q[0],bz=r[1]-q[1];
     const turn=Math.atan2(ax*bz-az*bx,ax*bx+az*bz),side=turn>0?'right':'left',deg=Math.abs(turn)*180/Math.PI;
     const named=after.name&&after.name!==lastName,noun=after.name||wayNoun[after.kind]||'';
-    const changed=named||!after.name&&noun&&noun!==lastNoun&&before?.kind!=='link';
+    const changed=named||!after.name&&noun&&noun!==lastNoun&&(before?.kind!=='link'||crossing(before));
     let text=null,through;
     if(flight){
       let end=i;while(end<legs.length&&legs[end].steps)end++;
       through=points[end];
       const rise=height?height(...points[end])-height(...points[i]):0;
       text=rise>.4?'Take the steps up':rise< -.4?'Take the steps down':'Take the steps';
+    }else if(lawn&&!crossing(before)){
+      text=deg>25?(deg>45?'Turn ':'Bear ')+side+' across the grass':'Cross the grass';
     }else if(deg>45)text='Turn '+side+(changed?' onto '+noun:'');
     else if(deg>25&&changed)text='Bear '+side+' onto '+noun;
     else if(named&&before?.kind!=='link')text='Continue onto '+after.name;
@@ -417,7 +424,7 @@ export function routeInstructions(route,{name='your destination',height=null,pla
     const previous=out.at(-1);
     // Hold the cue through adjacent flights in the same direction.
     // Keep a change from down to up, even across a very short landing.
-    if(previous&&d-previous.along<15){
+    if(previous&&d-previous.along<(lawn?6:15)){
       if(!flight)continue;
       if(previous.flight&&previous.cue===text){previous.through=through;continue;}
       if(!previous.flight)out.pop();

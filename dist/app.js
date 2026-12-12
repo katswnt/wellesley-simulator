@@ -13,6 +13,8 @@ import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {outfitColours} from './outfit-colours.js';
 import {mountMovementSettings,movementKeyLabel,loadMovementSettings} from './movement-settings.js';
 import {createSoundEngine,soundscape,defaultBirdActivity,defaultMix,defaultVolume} from './sound-engine.js';
+import {createCarillon,tunes,hourStrike} from './carillon.js';
+import {createCarillonConsole} from './carillon-console.js';
 import {createRadio} from './wzly-radio.js';
 import {visitorsAddress} from './visitors-config.js';
 import {clearSpot} from './visitors-spot.js';
@@ -118,7 +120,7 @@ let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=fals
 let hoop=null;
 let wasInLake=false,lakeTimer=0;
 const TOWER_REACH=34;
-let carillon=null,carillonBells=null,carillonLoading=null,carillonConsole=null,carillonTimer=0;
+let carillon=null,carillonConsole=null,carillonTimer=0;
 // One engine carries the carillon and the campus soundscape. Sound is on, at the middle of its
 // volume, unless the visitor has turned it off or muted it. A browser lets it start only from a
 // click, tap or key press: the one that enters the campus starts it, and if the browser still
@@ -232,7 +234,7 @@ function paint(){
   hoop?.update(dt);
   visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
-  if(carillon)carillon.hear(game.state.x,game.state.z);else if(sound.running)loadCarillon().catch(()=>{});
+  carillon.hear(game.state.x,game.state.z);
   if(!inGame)return;
   world.update(dt,clock,game.state);world.render();
   frame=requestAnimationFrame(paint);
@@ -432,6 +434,9 @@ async function enter(resume=false,building=null,view=null){
       minimap=createMinimap($('play'),geo,{game,world,onWalkRequest:startDavisWalk,
         onRouteRequest:pin=>navigation?.startAt(pin)??false,onTrailEnd:()=>navigation?.ended(),onFindPlace:()=>navigation?.open(),nameAt:(x,z)=>navigation?.placeAt(x,z)});
     }
+    // Keep the bells in the session across deploys. Audio still starts only after a gesture.
+    carillon??=createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),
+      makeContext:sound.unlock,output:()=>sound.channel('carillon')});
     if(!navigation){
       const {createNavigation}=await import('./navigation.js');
       navigation=createNavigation({geo,game,world,minimap,dialog:$('placeFinder'),onChange:routeAddress,
@@ -752,17 +757,15 @@ let othersNoteTimer=0;
 function hearOthersBells(kind,id,value){
   if(kind!=='bells'&&kind!=='tune')return;
   if(!othersBellsOn||visibleScreen()!=='play'||!sound.running)return;
-  loadCarillon().then(bells=>{
-    if(!othersBellsOn||visibleScreen()!=='play')return;
-    const tune=kind==='tune'&&value?carillonBells.tunes.find(t=>t.id===value):null;
-    if(kind==='bells')bells.echo(value);else bells.echoTune(tune);
-    if(kind==='tune'&&!tune)return;
-    const who=(namesOn&&link?.known.get(id)?.name)||'Another visitor';
-    const text=tune?.popup??(tune?who+' is playing “'+tune.title+'” on the carillon.':who+' is playing the carillon.');
-    const note=$('carillonNote');
-    if(note.textContent!==text||note.hidden){note.textContent=text;note.hidden=false;}
-    clearTimeout(othersNoteTimer);othersNoteTimer=setTimeout(()=>{note.hidden=true;},tune?12000:6000);
-  }).catch(()=>{});
+  if(!carillon)return;
+  const tune=kind==='tune'&&value?tunes.find(t=>t.id===value):null;
+  if(kind==='bells')carillon.echo(value);else carillon.echoTune(tune);
+  if(kind==='tune'&&!tune)return;
+  const who=(namesOn&&link?.known.get(id)?.name)||'Another visitor';
+  const text=tune?.popup??(tune?who+' is playing “'+tune.title+'” on the carillon.':who+' is playing the carillon.');
+  const note=$('carillonNote');
+  if(note.textContent!==text||note.hidden){note.textContent=text;note.hidden=false;}
+  clearTimeout(othersNoteTimer);othersNoteTimer=setTimeout(()=>{note.hidden=true;},tune?12000:6000);
 }
 function startLink(){
   if(!visitorsRoom)return Promise.resolve(null);
@@ -955,25 +958,13 @@ $('reportBug').onclick=async()=>{
     showPanel('Report a bug','<p>The bug reporter could not load. Check your connection and try again.</p>');
   }
 };
-// The bells are synthesised, and heard louder the nearer the explorer stands to the tower. The
-// module loads once campus sounds are running, so the tower can strike the hour, or when the
-// console is first opened.
-function loadCarillon(){
-  carillonLoading??=import('./carillon.js').then(module=>{
-    carillonBells=module;
-    carillon??=module.createCarillon({tower:geo.landmarks.find(l=>l.id==='galen-stone-tower'),makeContext:sound.unlock,output:()=>sound.channel('carillon')});
-    return carillon;
-  }).catch(e=>{carillonLoading=null;throw e;});
-  return carillonLoading;
-}
 // The console opens from the Menu, or from the button at the foot of the tower. While it is
 // open the walk is paused and the bells are heard as the player in the cabin hears them.
-async function openCarillonConsole(){
+function openCarillonConsole(){
   $('hudOptions').open=false;
-  if(!geo)return;
+  if(!carillon)return;
   try{
-    await loadCarillon();
-    carillonConsole??=(await import('./carillon-console.js')).createCarillonConsole({carillon,sound,onSound(){
+    carillonConsole??=createCarillonConsole({carillon,sound,onSound(){
       showSound();radio.refresh();
       for(const [input,value] of [[$('volume'),sound.volume],[$('mixCarillon'),sound.mix.carillon]]){
         input.value=String(Math.round(value*100));input.setAttribute('aria-valuetext',percent(input.valueAsNumber));
@@ -1007,8 +998,8 @@ function showTowerConsole(state){
 let hourChecked=Date.now(),hourWaiting=null;
 setInterval(()=>{
   const now=Date.now(),last=hourChecked;hourChecked=now;
-  if(!carillonBells)return;
-  const due=carillonBells.hourStrike(last,now);
+  if(!carillon)return;
+  const due=hourStrike(last,now);
   if(due)hourWaiting={count:due.count,until:now+120000};
   if(!hourWaiting)return;
   if(now>hourWaiting.until||!sound.running||!['play','interior'].includes(visibleScreen())){hourWaiting=null;return;}

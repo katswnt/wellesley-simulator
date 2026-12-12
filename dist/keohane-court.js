@@ -4,7 +4,7 @@ import {nearKeohaneTower} from './keohane-inner-site.js';
 import {triangles,seatedSill} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {createPavementSurface} from './path-surface.js';
-import {keohaneBridges,keohaneHalfWidth,keohanePoint,keohaneStation,keohaneStair,keohaneStairSections,keohanePavingLift} from './keohane-walk.js';
+import {createKeohaneRail,keohaneBridges,keohaneHalfWidth,keohanePoint,keohaneStation,keohaneStair,keohaneStairSections,keohanePavingLift} from './keohane-walk.js';
 
 // Keep the original measured roof, generic facades outside the courtyard, and
 // all their UVs. Cut two rectangular passages in the four exterior wall planes
@@ -243,21 +243,20 @@ export function createKeohaneFloor(ground,court){
   for(const t of paving)surface.triangle(...t);
   for(const face of steps)surface.quad(...face);
   const height=(x,z)=>x> -471&&x< -441&&z> -249&&z< -229?surface.groundAt(x,z):null;
-  const floor={court,paving,steps,height};
+  const floor={court,paving,steps,height,rail:createKeohaneRail(steps)};
   floors.set(ground,floor);
   return floor;
 }
 
-function furnishSteps(batch,steps,ground){
+function furnishSteps(batch,steps,ground,{posts,v,half}){
   const color='#b3a795',rail='#54534f',riser='#918675';
-  const {left}=keohaneStair;
   function post(s,bot,top){
-    const v=left+.11,w=.031;
+    const w=.031;
     const a=keohanePoint(s-w,bot,v-w),b=keohanePoint(s+w,bot,v-w),c=keohanePoint(s+w,bot,v+w),d=keohanePoint(s-w,bot,v+w);
     const raised=q=>[q[0],top,q[2]];
     for(const [x,y] of [[a,b],[b,c],[c,d],[d,a]])batch.quad(x,y,raised(y),raised(x),rail);
   }
-  const railPoints=[],base=([x,,z])=>[x,ground(x,z)-.10,z];
+  const base=([x,,z])=>[x,ground(x,z)-.10,z];
   steps.forEach(([a,b,c,d],i)=>{
     batch.part('pavement').quad(a,b,c,d,color);
     batch.quad(a,d,base(d),base(a),riser);
@@ -266,15 +265,11 @@ function furnishSteps(batch,steps,ground){
       const [e,f]=steps[i+1];
       batch.quad(d,c,f,e,riser);
     }
-    if(i%3!==1&&i!==steps.length-2)return;
-    const [s]=keohaneStation((a[0]+d[0])/2,(a[2]+d[2])/2);
-    const bottom=(a[1]+d[1])/2,top=bottom+.94;
-    post(s,bottom,top);railPoints.push([s,top]);
   });
-  for(let i=1;i<railPoints.length;i++){
-    const [a,y]=railPoints[i-1],[b,z]=railPoints[i],v=left+.11;
-    const ring=(s,h)=>[[-.035,-.035],[.035,-.035],[.035,.035],[-.035,.035]].map(([dv,dy])=>keohanePoint(s,h+dy,v+dv));
-    const p=ring(a,y),q=ring(b,z);
+  for(const {s,bottom,top} of posts)post(s,bottom,top);
+  const ring=({s,top})=>[[-half,-half],[half,-half],[half,half],[-half,half]].map(([dv,dy])=>keohanePoint(s,top+dy,v+dv));
+  for(let i=1;i<posts.length;i++){
+    const p=ring(posts[i-1]),q=ring(posts[i]);
     for(let j=0;j<4;j++)batch.quad(p[j],q[j],q[(j+1)%4],p[(j+1)%4],rail);
   }
 }
@@ -288,9 +283,9 @@ export function beginKeohaneCourt(building,ground,{modernWall,trim,plainWindows,
     const edge=(r,i)=>[r[i],r[(i+1)%r.length]],outside=building.poly,court=building.holes[0];
     furnishBridge(trim,keohaneBridges[0],[edge(outside,16),edge(court,10)],ground);
     furnishBridge(trim,keohaneBridges[1],[edge(outside,10),edge(court,16)],ground);
-    const {paving,steps,height}=createKeohaneFloor(ground,court);
+    const {paving,steps,height,rail}=createKeohaneFloor(ground,court);
     for(const [a,b,c] of paving)trim.part('pavement').tri(a,b,c,'#aba398');
-    furnishSteps(trim,steps,ground);
+    furnishSteps(trim,steps,ground,rail);
     addKeohaneDoor({bricks,trim,roofs,doors},(x,z)=>height(x,z)??ground(x,z));
     // The stair tower, the old hall's high windows and the round-windowed gable, inside the outline.
     if(survey)addKeohaneInner({bricks,trim,plainWindows},(x,z)=>height(x,z)??ground(x,z),court,survey);

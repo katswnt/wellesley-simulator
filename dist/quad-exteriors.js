@@ -747,6 +747,11 @@ export function addHazardQuad(building,hAt,{bricks,trim,roofs,plainWindows,doors
         const near=-2.65-i*.56,far=near-.56,y=baseY+(i+1)*.16;
         trim.part('pavement').quad(f.at(left,y,near),f.at(right,y,near),f.at(right,y,far),f.at(left,y,far),'#aa9f8c');
         trim.quad(f.at(left,y-.16,near),f.at(right,y-.16,near),f.at(right,y,near),f.at(left,y,near),'#817b6f');
+        // The leading steps project out of the recess, exposing their sides.
+        for(const u of [left,right]){
+          const low=Math.min(hAt(...cornerPoint(u,near)),hAt(...cornerPoint(u,far)))-.08;
+          trim.quad(f.at(u,low,near),f.at(u,low,far),f.at(u,y,far),f.at(u,y,near),'#817b6f');
+        }
       }
       trim.quad(f.at(left,threshold,-4.33),f.at(right,threshold,-4.33),f.at(right,threshold,-5.24),f.at(left,threshold,-5.24),'#a79f8d');
       for(const u of [left,right])bricks.quad(f.at(u,backY,back),f.at(u,backY,-5.25),f.at(u,52.05,-5.25),f.at(u,52.05,back),brick);

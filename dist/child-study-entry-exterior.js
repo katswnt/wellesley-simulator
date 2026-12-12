@@ -10,6 +10,12 @@ export function addStudyEntry(batch,ground){
   batch.part('pavement').quad(p(left,b.front,y),p(right,b.front,y),p(right,b.back,y),p(left,b.back,y),'#aaa999');
   batch.quad(p(left,b.back,lo),p(right,b.back,lo),p(right,b.back,y),p(left,b.back,y),'#8f9082');
  }
+ // The landing runs past the ends of the cheeks to the recessed door.
+ const landing=studyBands.at(-1);
+ for(const t of [left,right]){
+  const {front,back}=landing,top=base+landing.rise;
+  batch.quad(p(t,front,land(t,front)-.08),p(t,back,land(t,back)-.08),p(t,back,top),p(t,front,top),'#929489');
+ }
  // Stone cheeks slope down beside the stair, clear of its walking surface.
  for(const [l,r] of [[left-.48,left],[right,right+.48]]){
   const top=(d)=>base+.12+(2.6-d)*.30;

@@ -34,6 +34,21 @@ test('both ends and direct links avoid a bank hidden by level endpoints',()=>{
   assert.ok(one.steep,'retain and flag an isolated approach');
 });
 
+test('directions across a lawn still warn on a steep bank and announce close turns',()=>{
+  const points=[[0,0],[20,0],[20,10],[40,10],[60,10]];
+  const network=createRouteNetwork([
+    {kind:'footway',points:points.slice(0,2)},
+    {kind:'link',points:points.slice(1,4)},
+    {kind:'footway',points:points.slice(3)}
+  ]);
+  const height=(x,z)=>Math.max(0,2-Math.abs(z-5));
+  const path=findRoute(network,points[0],points.at(-1),{height,reach:3});
+  assert.ok(path.steep);
+  const cues=routeInstructions(path,{height});
+  assert.equal(cues[0].text,'Turn right across the grass');
+  assert.equal(cues[1].text,'Turn left');
+});
+
 test('the same map coordinate can be a stair or a clear bridge overhead',()=>{
   const a=[-262.41,126.2],b=[-262.41,138.8],walkable=()=>true;
   const height=(_x,z)=>47.4-(z-126.6)*4.09/11.3;

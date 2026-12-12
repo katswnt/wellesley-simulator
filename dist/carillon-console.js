@@ -1,6 +1,6 @@
 // The playing console of the carillon: the batons of the tower's clavier drawn as two rows,
 // naturals below and sharps above, rung with a mouse, a finger or the computer keys printed on
-// each baton. It also chooses and plays a tune. Loaded the first time it is opened.
+// each baton. It also chooses and plays a tune. Created the first time it is opened.
 import {defaultVolume,defaultMix} from './sound-engine.js';
 import {bells,keyMap,keyLabel,bellForKey,tunes,QUIET_FROM,QUIET_UNTIL,BELL_COUNT} from './carillon.js';
 

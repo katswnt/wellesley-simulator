@@ -34,6 +34,7 @@ async function check(canvas){
     assert.equal(idInURL(),id);
     const expected=places.find(d=>d.id===id);
     await page.getByRole('region',{name:'Directions: '+expected.name,exact:true}).waitFor();
+    assert.equal(await card.locator('[role=status]').getAttribute('aria-live'),'polite');
     const [x,z]=await page.evaluate(()=>window.session().minimap.trail.points.at(-1));
     assert.ok(Math.hypot(x-expected.target[0],z-expected.target[1])<.05,id);
   }

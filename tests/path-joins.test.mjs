@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {geo} from '../dist/map-data.js';
-import {endJoins,joinFlare,joinTaper,tornJoins} from '../dist/path-joins.js';
+import {endJoins,joinFlare,joinPeak,joinTaper,tornJoins} from '../dist/path-joins.js';
 import {drawnPathEnds} from '../tools/check-path-joins.mjs';
 
 const way=(kind,width,...points)=>({kind,points,half:[width/2,width/2]});
@@ -46,6 +46,18 @@ test('the wider way tapers to the shared width and is itself again within its ow
   assert.equal(joinTaper(join,1.9,2,2),1.9);
   assert.equal(joinTaper(join,.95,0,50),.95);
   assert.equal(joinTaper(null,1.9,0,50),1.9);
+});
+
+test('two short flares share the space without losing the full width of an island',()=>{
+  const a={half:1},b={half:1.5};
+  assert.equal(joinPeak(a,b,2,9),null,'no overlap');
+  assert.equal(joinPeak(a,null,2,3),null,'open end');
+  assert.equal(joinPeak(a,b,1.5,3),null,'only one taper');
+  const at=joinPeak(a,b,2,3);
+  assert.equal(at,2);
+  assert.equal(joinPeak(b,a,2,3),3-at);
+  assert.equal(joinTaper(a,2,at,at),2);
+  assert.equal(joinTaper(b,2,3-at,3-at),2);
 });
 
 test('the check finds a bend and a change of width between square ends, and passes one shared edge',()=>{

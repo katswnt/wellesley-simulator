@@ -7,6 +7,7 @@ import {foundersTerraceEntrance} from './campus-stairs.js';
 import {cornerEntrances} from './quad-corner-porches.js';
 import {lakeHousePortal} from './lake-house-entry-site.js';
 import {keohaneDoor2} from './keohane-door-site.js';
+import {beebeQuadEntrance} from './quad-plan.js';
 import {greenQuadPoint} from './green-quad-entry.js';
 
 // Walk-in targets taken from the visible, original meshes in green-hall.js,
@@ -23,7 +24,7 @@ export const modeledEntrances=[
   {buildingId:'weaver-house',door:weaverEntry.door,arrival:weaverEntry.arrival,approachLabel:'Walk in by the front steps',approachOwns:onWeaverFrontSteps},
   {buildingId:'health-services',...kaoUpperEntrance,roomId:'health-services-kao-upper-seating',view:'terrace',approachLabel:'Walk in from the terrace'},
   // Beebe's recessed green arch faces east onto the Quad, south of the ramp.
-  {buildingId:'beebe-hall',door:[-212.485,-211.70],arrival:[-209.285,-211.70],cameraArrival:[-206.6,-211.70],pitch:-.208,roomId:'beebe-hall-bedroom-and-hall',view:'hallway',approachLabel:'Walk in through the Quad door'},
+  {buildingId:'beebe-hall',...beebeQuadEntrance,cameraArrival:[-206.6,-211.70],pitch:-.208,roomId:'beebe-hall-bedroom-and-hall',view:'hallway',approachLabel:'Walk in through the Quad door'},
   {buildingId:'pendleton-east',...pendletonQuadDoor,approachLabel:'Walk in from the Academic Quad'},
   {buildingId:'pendleton-east',...middleEntrance,approachLabel:'Walk in through the middle Quad door'},
   {buildingId:'pendleton-east',...upperEntrance,approachLabel:'Walk in from the raised green door'},
