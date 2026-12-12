@@ -42,8 +42,8 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
   route.innerHTML=`
     <div class="hall-stage" aria-label="Look around" role="group">${fallback?'<img class="hall-still" alt="">':''}</div>
     <div class="hall-head">
-      <div class="hall-brand"><span>Then and now</span><strong>College Hall</strong></div>
-      <button class="hall-read">History</button><button class="hall-exit">Return to campus</button>
+      <div class="hall-brand"><span>Reconstruction</span><strong>College Hall</strong></div>
+      <button class="hall-read">Evidence</button><button class="hall-exit">Return to campus</button>
     </div>
     <div class="hall-caption">
       <div class="hall-stop"><button class="hall-prev" aria-label="Previous viewpoint">‹</button>
@@ -59,7 +59,9 @@ export async function openCollegeHall({world,game,calm,container,fallback,leave,
     <dialog class="hall-book" aria-labelledby="hallTitle"><button class="hall-close">Close</button>
       <span>Then and now</span><h2 id="hallTitle">College Hall</h2>
       <p>Today’s Tower Court stands on the site of College Hall. Follow the viewpoints to see the front, walk through the doors and climb the stairs in Center.</p>
-      <p>This reconstruction draws on plans, photographs and written accounts. The footprint, colors, room dimensions and planting are approximate. The central hall and galleries are open. The wings are modeled from outside.</p>
+      <p><b>What we know.</b> Period photographs show arches, openwork gallery rails, a checkered floor, stairs and a planted basin. Contemporary accounts describe ten granite columns, gaslight, the skylight and a view of palms from the entrance.</p>
+      <p><b>What we estimated.</b> The stair runs and step counts, gallery heights, room proportions, lighting, finishes and plant positions are interpretations. The frames stand in for pictures whose subjects are unclear. Only Center and one gallery are walkable. The wings are exterior views.</p>
+      <p><a href="${sources[0].url}" target="_blank" rel="noopener">Compare the ground-floor photograph</a> · <a href="${sources[1].url}" target="_blank" rel="noopener">See the galleries</a></p>
       <p>${fallback?'This illustrated tour uses stills from the reconstruction. Open the 3D campus for a walk inside and a comparison with today.':'Drag to look. Move with WASD, the arrow keys or the touch pad. Q and E turn. At marked views, switch to today to compare the sites from the same angle. Press Escape to return.'}</p>
       <h3>In this view</h3><p class="hall-detail"></p>
       <ol>${history.map(h=>'<li><span>'+h.date+'</span><strong>'+h.title+'</strong><p>'+h.detail+'</p></li>').join('')}</ol>

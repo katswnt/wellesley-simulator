@@ -994,13 +994,14 @@ async function topiaryView(){
     if(inGame)openTopiaryView(world,showPanel,dialog);
   }catch{showPanel('Hunnewell topiary','<p>This view could not load. You can still look across the lake from Tupelo Point.</p>');}
 }
-async function clappVisit(){
-  const catalog=await loadRoomDirectory();
-  const library=catalog.buildings.find(b=>b.id==='clapp-library');
-  if(!library||!dialog.open)return;
-  resumeOnClose=false;dialog.close();
-  await enterAtRoomDoor(library,'clapp-library-special-collections');
-  if(inGame)$('viewport').focus({preventScroll:true});
+function clappVisit(){
+  showPanel('Clapp Library','<h3>Special Collections · Fourth floor</h3>'+
+    '<p>The library reopened in 2025. Removing a wall turned the narrow teaching room into a larger space with movable furniture.</p>'+
+    '<p>The layout is still being verified. This visit stops outside the library.</p>'+
+    '<p><a href="https://magazine.wellesley.edu/issues/summer-2026/reimagined" target="_blank" rel="noopener">Read about the renovation</a> · '+
+    '<a href="https://library.wellesley.edu/special-collections/" target="_blank" rel="noopener">Explore the collections</a></p>'+
+    '<button class="primary" id="walkClapp">Walk outside Clapp</button>');
+  $('walkClapp').onclick=()=>visitFromMenu(exteriorViews['clapp-library-front']);
 }
 async function beginHall(startAt){
   if(!inGame||loading||hallVisit||hoop?.active)return;
@@ -1028,7 +1029,7 @@ function showExplore(){
     ['Tupelo Point','Follow the woodland trail to Lake Waban.',()=>visitFromMenu(landscapeVisit('tupelo-point'))],
     ['H. H. Hunnewell Arboretum','Visit the Kettle and look for the spring pool.',()=>visitFromMenu(landscapeVisit('hunnewell-arboretum'))],
     ['Hunnewell topiary','See the private Italian garden from across the lake.',()=>visitFromMenu(landscapeVisit('hunnewell-topiary'),topiaryView)],
-    ...(interiorsOpen?[['Clapp Library','Start at the entrance for Special Collections.',clappVisit]]:[]),
+    ['Clapp Library','Read about Special Collections and visit the exterior.',clappVisit],
     ['Class trees','Choose a class year and walk to its tree.',()=>showClassTree.open()]
   ];
   exploreCampus({showPanel,dialog,level:population,choices,fallback,
@@ -1156,6 +1157,9 @@ if(reportedSpot){
   const {x,z,yaw,facing,pitch}=reportedSpot;
   enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
 }else if(classVisit)enter(false,null,{arrival:classVisit.arrival,target:classVisit.marker,pitch:.46,comparison:true,name:classVisit.name});
+else if(/^rare-books(?:-manuscript|-botanical|-blake|-letters)?$/.test(viewId)){
+  enter(false,null,exteriorViews['clapp-library-front']).then(()=>{if(inGame)clappVisit();});
+}
 else if(landscapeVisit(viewId)){
   enter(false,null,landscapeVisit(viewId)).then(()=>{if(viewId==='hunnewell-topiary')topiaryView();});
 }

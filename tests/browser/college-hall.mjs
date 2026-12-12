@@ -17,7 +17,7 @@ try{
         await page.waitForFunction(()=>document.querySelector('.hall-still')?.naturalWidth>0);
       }else if(stop.compare){
         await page.locator('.hall-era').tap();
-        assert.equal(await page.locator('.hall-year').innerText(),'Today');
+        assert.equal(await page.locator('.hall-year').textContent(),'Today');
         await page.locator('.hall-era').tap();
       }
     }

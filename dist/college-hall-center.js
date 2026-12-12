@@ -12,8 +12,9 @@ export function buildHallCenter(k){
   function picture(f,u,y,w,h){
     f.trim(u,y,w+.21,h+.21,.083,mahogany,.05);
     f.trim(u,y,w+.11,h+.11,.06,gold,.12);
-    batch('art').quad(f.point(u-w/2,y-h/2,.165),f.point(u+w/2,y-h/2,.165),
-      f.point(u+w/2,y+h/2,.165),f.point(u-w/2,y+h/2,.165),'#fff5da');
+    // Only the frames are legible. Leave the image field unillustrated.
+    batch().quad(f.point(u-w/2,y-h/2,.165),f.point(u+w/2,y-h/2,.165),
+      f.point(u+w/2,y+h/2,.165),f.point(u-w/2,y+h/2,.165),'#978771');
   }
   function wall(f,u,w){
     f.panel(u,-.13,w,19.4,plaster,0);
@@ -57,7 +58,7 @@ export function buildHallCenter(k){
   // Floor, central stone apron and runner along the arrival corridor.
   horizontal(0,.006,-.36,20,17.84,'#a16d4b','boards',3.16);
   horizontal(0,.007,-12.61,4.2,6.79,'#bc8a5d','boards',3.16);
-  horizontal(0,.013,-12.5,2.62,6.4,'#8b3931');
+
   for(const s of [-1,1])for(const x of [1.19,1.09])horizontal(x*s,.016,-12.5,.038,6.39,gold);
   box(0,4,-12.63,4.24,.21,6.85,cream);
   for(let i=0;i<22;i++)for(let j=0;j<14;j++){
@@ -120,19 +121,15 @@ export function buildHallCenter(k){
     }
   }
 
-  // The back of the lower court is closed with paneling directly under the landing.
-  box(0,2.02,3.26,19.8,4.05,.32,'#f3dcba');
-  box(0,.56,3.052,19.74,1.12,.15,wood);
-  for(let i=-12;i<=12;i++)box(i*.78,.52,2.96,.055,.92,.088,oak);
-  box(0,1.08,2.973,19.86,.09,.13,gold);
-  picture(face(0,3.068,0,-1),0,2.18,2.15,1.42);
+  // Center opens along the axis visible in the gallery photograph.
+  // The portion beyond the landing lies outside this walking study.
   for(const sign of [-1,1]){
     const x=stair.x*sign,run=(stair.end-stair.start)/stair.count;
     for(let i=0;i<stair.count;i++){
       const height=(i+1)*stair.rise/stair.count,z=stair.start+(i+.5)*run;
       box(x,height/2,z,2*stair.halfWidth,height,run,wood);
       box(x,height-.027,z,2*stair.halfWidth,.054,run+.039,oak);
-      box(x,height-.023,z,1.46,.052,run+.01,'#8c4537');
+
       for(const side of [-1,1]){
         const px=x+side*(stair.halfWidth-.034);
         post(px,height+.44,z,.04,.9,mahogany);

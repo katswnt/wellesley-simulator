@@ -1,7 +1,6 @@
-// Original studies of spaces shown in visitor and College photographs.
+// Original studies of the four spaces shown in visitor photographs.
 // The furniture and window reveals have depth so the view changes while walking.
 import * as T from './vendor/three.module.min.js';
-import {specialCollections} from './clapp-special-collections.js';
 import {campusRoomKit} from './campus-room-kit.js';
 import {seeded} from './landscape-kit.js';
 import {timberFloor} from './campus-room-surfaces.js';
@@ -328,7 +327,6 @@ function classroom(group,k){
   b.box(2.255,1.61,-2.28,.93,.12,.074,'#856341');k.solid(2.255,-2.28,.98,.59);return k.finish();
 }
 const models={
-  'clapp-library-special-collections':specialCollections,
   'founders-hall-entry-window':entry,'founders-hall-arched-classroom':classroom,
   'whitin-observatory-glass-corridor':corridor,'whitin-observatory-seminar-library':seminar
 };

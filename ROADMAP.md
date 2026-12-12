@@ -190,7 +190,7 @@ Starts when Phase 1 is complete.
 
 ## Historical walks
 
-- [x] Preview 8 places College Hall circa 1890 on the site of Tower Court. Nine views cover the green, entry, Center, gallery, wings and lakeside. The central staircases connect. See the History panel for the sources and limits of this reconstruction.
+- [x] Preview 8 places College Hall circa 1890 on the site of Tower Court. Nine views cover the green, entry, Center, gallery, wings and lakeside. The central staircases connect. See the Evidence panel for the sources and limits of this reconstruction.
 
 ## Later
 

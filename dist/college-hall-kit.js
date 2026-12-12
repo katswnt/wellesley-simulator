@@ -50,15 +50,6 @@ export function pattern(type){
     for(let i=0;i<4000;i++){
       fill(random()<.65?'rgba(75,47,36,.23)':'rgba(255,255,255,.65)',random()*n,random()*n,random()*5,random()*5);
     }
-  }else if(type==='art'){
-    const fade=g.createLinearGradient(0,0,0,512);
-    fade.addColorStop(0,'#88999b');fade.addColorStop(.47,'#fce6b5');fade.addColorStop(.5,'#687471');fade.addColorStop(1,'#af855a');
-    fill(fade);
-    for(let i=0;i<180;i++){
-      const x=random()*512,y=185+60*random()-34*Math.sin(x*.017);
-      g.fillStyle=i<100?'#6f7148':'#424d3e';g.beginPath();g.ellipse(x,y,18,25*random()+10,0,0,2*Math.PI);g.fill();
-    }
-    for(let i=0;i<2400;i++)fill('rgba(239,198,124,.13)',random()*512,random()*512,random()*26,random()*4);
   }
   const map=new T.CanvasTexture(canvas);
   map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;map.colorSpace=T.SRGBColorSpace;
