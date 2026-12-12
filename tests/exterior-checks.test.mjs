@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {curtainWall,exteriorCampus,exteriorChecks,sillBuried,wallSpikes,steepRoof} from '../tools/exterior-checks.mjs';
+import {diningLink} from '../dist/stone-davis-site.js';
+import {parkour,rules,walk} from './support/campus-walker.mjs';
 
 // The scripted exterior audit, pinned. Each College footprint may be no worse than
 // it is today, on every side: a measure that is zero stays zero, and one that is not
 // may only fall. Lower a ceiling when a fix lowers the measure.
 // The ceilings are the published ones. When the surveyed 2 m ground replaced the 15 m grid, three steep-roof
 // cells moved by 0.1 or 0.2 of a point (the survey cleaner trims a roof's skirt at the ground, so the same
-// roof reads slightly differently) and were re-pinned here. Every other measure that the swap pushed over
-// its ceiling is a fault and is listed, with what it is, in sinceSurvey below: it is not allowed for here.
+// roof reads slightly differently) and were re-pinned here. The one remaining raw overrun is
+// recorded in sinceSurvey and checked against the actual wall at several heights below.
 // Columns: wall-top spikes, steep roof %, invisible-wall rays, walk-through rays,
 // window heads above their wall, sills in the ground, worst entrance-to-door gap in metres.
 // On 7 December the walk-through probe began ending a walk cut short by something solid
@@ -32,7 +34,7 @@ const ceilings={
   'shakespeare-house'                       :[0, 11.7,  64,  0,  0,  0,     0],
   'cheever-house'                           :[0, 34.4,  18,  0,  0,  0,     0],
   'cazenove-hall'                           :[0, 46.2,   0,  2,  0,  0,  0.04],
-  'shepard-house'                           :[0, 14.9,   0, 57,  0,  0,     0],
+  'shepard-house'                           :[0, 14.9,   0,  3,  0,  0,     0],
   'shafer-hall'                             :[0, 47.1,   0,  2,  0,  0,  0.02],
   'beebe-hall'                              :[0, 44.7,   0,  0,  0,  0, 17.87],
   'weaver-house'                            :[0,   26,   8, 16,  0,  0,     0],
@@ -54,7 +56,7 @@ const ceilings={
   'science-modulars'                        :[0,    0,   0,  0,  0,  0,     0],
   'east-lodge'                              :[0, 27.2,   0,  0,  0,  0,  0.08],
   'cedar-lodge'                             :[0, 25.2,   0,  0,  0,  0,     0],
-  'keohane-sports-center'                   :[0, 16.3,   0,  5,  0,  0,  0.08],
+  'keohane-sports-center'                   :[0, 16.3,   0,  2,  0,  0,  0.08],
   'presidents-house'                        :[0, 22.9,   0,  2,  0,  0,     0],
   'hallowell-house'                         :[0, 20.9,   0,  2,  0,  0,     0],
   'casa-cervantes'                          :[0,  4.8,   0,  3,  0,  0,     0],
@@ -94,14 +96,10 @@ const ceilings={
   'structure-308'                           :[0,    0,   0,  0,  0,  0,  0.06],
   'structure-309'                           :[0,    0,   0,  0,  0,  0,  0.06],
 };
-// Faults the surveyed ground exposed and that are not yet fixed: [column, measure now, what it is].
+// Raw overruns exposed by the surveyed ground: [column, measure now, what it is].
 // A listed measure may not grow, and its line must go once it is back under the ceiling above.
-// SURVEY-REBUILD.md says what each needs.
-const walked='the waist-height ray follows the ground and now meets trim drawn 1 to 6 m before the wall; not looked at one by one';
 const sinceSurvey={
-  'shepard-house':[[3,71,walked]],
-  'keohane-sports-center':[[3,6,walked]],
-  'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']],
+  'stone-davis-hall':[[2,1,'the 1.20 m ray clears the low dining-link roof by 0.034 m']],
 };
 const measures=[['spikes','wall-top spikes'],['steepRoof','% of roof steeper than 60 degrees'],['invisible','rays stopped short of any drawn wall'],
   ['through','rays reaching a drawn wall before the outline'],['headsAbove','window heads above their wall'],['sillsBelow','window sills in the ground'],['doorGap','m from a mapped entrance to a drawn door']];
@@ -135,6 +133,34 @@ test('no College exterior is worse than its ceiling',()=>{
   });
   assert.deepEqual(worse,[]);
   for(const key of Object.keys(sinceSurvey))assert.ok(ceilings[key],key+' is listed but has no ceiling');
+});
+
+test('the remaining Shepard and Keohane rays graze solid corners within the walker’s clearance',()=>{
+  for(const [key,minimum] of [['shepard-house',239],['keohane-sports-center',1207]]){
+    const row=rows.find(r=>r.key===key);
+    assert.ok(row.rays>=minimum,key+' still probes every exposed edge');
+    assert.equal(row.blockedHits.length,row.through,key+' has a traversable hit');
+    for(const [x,z] of row.blockedHits)assert.equal(parkour.canOccupy(x,z,rules.hAt(x,z)),false,`${key} at ${x}, ${z}`);
+  }
+});
+
+test('the high bank beside Stone–Davis meets solid brick below the low dining-link roof',()=>{
+  const row=rows.find(r=>r.key==='stone-davis-hall');
+  assert.ok(row.rays>=727);
+  assert.equal(row.invisible,1,'retain the unmodified 1.20 m miss');
+  assert.deepEqual(row.lowWalls,[[222.08,222.06,'bricks','bricks']]);
+  const a=diningLink.poly.at(-1),b=diningLink.poly[0],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;
+  const at=d=>[a[0]+dx*.25+dz*d,a[1]+dz*.25-dx*d];
+  const [x,z]=at(1.5),[u,v]=at(-.1),grade=rules.hAt(...at(.4));
+  assert.ok(grade+1.2>diningLink.roofY&&grade+1.15<diningLink.roofY);
+  for(const lift of [.30,.90,1.15]){
+    const hit=exteriorCampus().tris.cast(x,grade+lift,z,-dz,dx,2);
+    assert.ok(hit&&Math.abs(hit.distance-1.5)<.005,'the visible face coincides with the walking outline');
+  }
+  assert.ok(walk([at(1.5),at(.4)]).open,'clear to the foot of the wall');
+  assert.equal(walk([at(1.5),at(-.1)]).open,false);
+  assert.equal(parkour.support(u,v,diningLink.roofY),diningLink.roofY);
 });
 
 // The rule in sillClears holds everywhere, on footprints outside the College list too.

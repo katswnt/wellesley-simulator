@@ -11,7 +11,9 @@ import {exteriorViews} from '../dist/exterior-views.js';
 import {modeledEntrances} from '../dist/modeled-entrances.js';
 import {middleEntrance,upperEntrance} from '../dist/pendleton-front-site.js';
 import {pendletonQuadDoor} from '../dist/pendleton-site.js';
-import {contains,foot} from '../dist/landscape-kit.js';
+import {Batch,contains,foot} from '../dist/landscape-kit.js';
+import {createFacultyEastExteriors} from '../dist/faculty-east-exteriors.js';
+import {shepardHedge} from '../dist/shepard-house-site.js';
 import {bedSeason,bedKinds,dayOf} from '../dist/season.js';
 import {bedSources,entranceStyles,ivyWalls,placeBeds,woodlandBeds} from '../dist/campus-beds.js';
 import {doorClearance,plantSlope,tileKind,walkClearance} from '../dist/campus-planting.js';
@@ -68,6 +70,27 @@ test('every planted spot has a recorded source',()=>{
 
 test('planting reaches the doors, courtyards, quads, and a wall, in few draw calls',()=>{
   const places=new Set(beds.plants.map(p=>p.place));
+  // Shepard's photographed hedge is solid and built into the exterior mesh.
+  // Check its actual crowns and roots before crediting the planting at this door.
+  const house=roomBuildings.find(b=>b.id==='shepard-house'),trim=new Batch();
+  assert.ok(createFacultyEastExteriors(geo,land,{trim,roofs:new Batch()})(geo.buildings[house.footprint]));
+  const key=(...p)=>p.map(n=>n.toFixed(3)).join(',');
+  const drawn=new Set();
+  for(let i=0;i<trim.pos.length;i+=3)drawn.add(key(trim.pos[i],trim.pos[i+1],trim.pos[i+2]));
+  const {door,arrival}=house,dx=arrival[0]-door[0],dz=arrival[1]-door[1],l=Math.hypot(dx,dz);
+  const end=[door[0]+dx*doorClearance.depth/l,door[1]+dz*doorClearance.depth/l];
+  assert.ok(shepardHedge.length>=30);
+  for(const {x,z,height,poly} of shepardHedge){
+    assert.ok(drawn.has(key(x,land(x,z)+height,z)),'the crown is drawn');
+    for(const [u,v] of poly){
+      const a=x+.66*(u-x),b=z+.66*(v-z);
+      assert.ok(drawn.has(key(a,land(a,b)-.03,b)),'the base meets the bank');
+      const [px,pz]=foot(u,v,door,end);
+      assert.ok(Math.hypot(px-u,pz-v)>=doorClearance.half,'the foliage leaves the approach clear');
+      assert.equal(grounds.surface.groundAt(u,v),null,'the hedge stays off the drive');
+    }
+  }
+  places.add(house.id);
   assert.deepEqual(Object.keys(entranceStyles).filter(id=>!places.has(id)),[],'every listed door has planting');
   for(const place of ['Academic Quad','Tower Court courtyard','Harris Courtyard','Woodland edge'])assert.ok(places.has(place),place);
   assert.ok(beds.ivy.length>80,'ivy covers the Founders base');
@@ -236,10 +259,24 @@ test('the explorer stands on the drawn gravel triangles and cannot walk through 
   const {createFloraCourt,floraFurniturePlan}=await import('../dist/global-flora-site.js');
   const {kaoFurniturePlan}=await import('../dist/kao-site.js');
   const {canTraverse}=campusCollision(land),court=createFloraCourt(land);
-  for(const [a,b,c,d] of court.faces)for(const tri of [[a,b,c],[a,c,d]]){
-    const [x,y,z]=a.map((_,i)=>tri.reduce((sum,p)=>sum+p[i]/3,0));
+  for(const tri of court.faces){
+    const [x,y,z]=tri[0].map((_,i)=>tri.reduce((sum,p)=>sum+p[i]/3,0));
     assert.ok(Math.abs(y-hAt(x,z))<1e-5);
     assert.ok((grounds.surface.groundAt(x,z)??-Infinity)<y+.01);
+  }
+  // The gravel also needs to clear the lawn between the old panel corners.
+  let checked=0;
+  for(let z=-67.4;z< -38.3;z+=.15)for(let x=284;x<=310;x+=.15){
+    const y=court.height(x,z);
+    if(y===null)continue;
+    checked++;
+    assert.ok(y-land(x,z)>.02,'grass breaking through the court at '+[x,z]);
+  }
+  assert.ok(checked>17000);
+  // No roof-height lawn poking through the Camellia Pavilion link.
+  for(const x of [294,296,298]){
+    const z=x===294?-38:-36;
+    assert.ok(Math.abs(land(x,z)-land(x+4,z))<.2,'bank above the court by the link');
   }
   for(const [x,z] of [...floraFurniturePlan,...kaoFurniturePlan])
     assert.equal(canTraverse(x,z,hAt(x,z)),false,'furniture at '+[x,z]);

@@ -1,5 +1,6 @@
+import {stoneDavisTreadLines} from './stone-davis-site.js';
 import {slaterTreadLines} from './slater-entry-site.js';
-import {acornsTerraceTreads} from './acorns-lakeside-site.js';
+import {acornsLawnApproach,acornsTerraceTreads} from './acorns-lakeside-site.js';
 import {harrisStairBounds,harrisStairRibbon,harrisTreadLines,harrisUpperTreadLines} from './harris-stair.js';
 import {towerLakeRails,towerLakeLowerStair,campusStairs} from './campus-stairs.js';
 import {jewettStairPoint} from './jewett-stair-site.js';
@@ -22,15 +23,31 @@ export function campusWays(geo){
 // by coordinate, independent of survey order, and leave the source ways intact.
 export function routingWays(ways){
   const at=([x,z]=[],a,b)=>x===a&&z===b;
+  const driveAt=(x,z)=>ways.some(w=>w.kind==='service'&&w.points.some(p=>at(p,x,z)));
   const landing=jewettStairPoint(-2,0);
   const lane=(a,b)=>(towerLakeRails[a][0][0]+towerLakeRails[b][0][0])/2;
   const east=lane(0,1),west=lane(1,2);
   return ways.flatMap(way=>{
     const p=way.points;
+    // Directions across open ground only. Leave the shoreline path at
+    // its north bend, follow the contour, then face the Acorns stair.
+    if(way.kind==='path'&&p.some(q=>at(q,...acornsLawnApproach[1])))
+      return [way,{kind:'link',points:acornsLawnApproach}];
+    // Round the northern corner of Science Center to reach the drive.
+    // Cross from the end of its parking strip to the garden drive, clear
+    // of the steep eastern bank. Neither crossing adds surveyed paving.
+    if(way.aerialWalk==='science-north-loop'&&at(p.at(-1),216.4,-135)&&driveAt(243.2,-142.3))
+      return [way,{kind:'link',points:[p.at(-1),[232,-141.5],[243.2,-142.3]]}];
+    if(way.kind==='service'&&at(p.at(-1),295.1,-86.3)&&driveAt(271.6,-127.7))
+      return [way,{kind:'link',points:[[271.6,-127.7],p.at(-1)]}];
+    // From the south, skirt the steep cut below the garden entrance
+    // before turning up between the greenhouse and Science Center.
+    if(way.aerialWalk==='flora-entrance'&&at(p.at(-1),255.5,-33.3)&&driveAt(240.6,-15.6))
+      return [way,{kind:'link',points:[[240.6,-15.6],[252.5,-16.5],[250,-23.5],p.at(-1)]}];
     // A grass crossing, not new paving. The direct line between the Wang
     // and Alumnae walks drops over a cut. Traverse the gentler bank west of it.
-    if(way.aerialWalk==='alumnae-north'&&at(p[3],-326.9,-166.1)&&ways.some(w=>at(w.points[1],-329.3,-185.2)))
-      return [way,{kind:'link',points:[[-329.3,-185.2],[-335.3,-176.2],p[3]]}];
+    if(way.aerialWalk==='alumnae-north'&&at(p[2],-332,-165)&&ways.some(w=>at(w.points[1],-329.3,-185.2)))
+      return [way,{kind:'link',points:[[-329.3,-185.2],[-341.25,-175.25],[-336.25,-167.75],p[2]]}];
     // The upper garden turn continues through the covered Harris stair.
     if(way.kind==='footway'&&at(p.at(-3),42.3,37.1)&&at(p.at(-2),45,38.4)&&at(p.at(-1),43.3,41.8))
       return [{...way,points:p.slice(0,-2)},{...way,kind:'steps',points:p.slice(-3)}];
@@ -90,7 +107,7 @@ function treadGroup(lines){
 }
 const treadGroups=[
   {lines:[...harrisUpperTreadLines,...harrisTreadLines],bounds:harrisStairBounds},
-  treadGroup(slaterTreadLines),treadGroup(acornsTerraceTreads)
+  treadGroup(slaterTreadLines),treadGroup(acornsTerraceTreads),treadGroup(stoneDavisTreadLines)
 ];
 export function stairIntervals(a,b,height){
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),out=[];

@@ -5,6 +5,7 @@ import {places} from './places.js';
 import {beebeQuadEntrance} from './quad-plan.js';
 import {acornsStairPoint,acornsTerrace} from './acorns-lakeside-site.js';
 import {foundersPortal} from './green-side-steps.js';
+import {stoneDavisEntryPoint,stoneDavisSteps} from './stone-davis-site.js';
 import {slaterEntry,slaterPoint} from './slater-entry-site.js';
 
 // Places a visitor can ask the way to: every named building with a mapped door, and the
@@ -30,6 +31,11 @@ export function campusDestinations(geo,{activities=false}={}){
     }else if(b.id==='slater-international-center'){
       // Ride to the brick patio. The final four steps are on foot.
       bikeTarget=slaterPoint(slaterEntry.center,slaterEntry.foot+.5);
+    }else if(b.id==='stone-davis-hall'){
+      // The directory arrival lies on a tread. Walk up to the landing,
+      // or stop a bicycle on the concrete apron below the flight.
+      target=stoneDavisEntryPoint(0,stoneDavisSteps.landing-.5);
+      bikeTarget=stoneDavisEntryPoint(0,stoneDavisSteps.front+.55);
     }else if(b.id==='acorns-house'){
       target=acornsStairPoint(acornsTerrace.front-.6);
       bikeTarget=acornsStairPoint(acornsTerrace.stairEnd+.55);

@@ -9,15 +9,12 @@ import {drawnFloors,limits} from '../tools/audit-drawn-floors.mjs';
 // Each building may be no worse than it is today: pieces a walker passes through and their
 // square metres, slabs hovering over the lawn and theirs. Lower a line when a repair lowers it,
 // and take it out at nothing. SURVEY-REBUILD.md says what each is, as far as it has been looked at.
-// Some remaining hits are intentionally level furniture, window ledges,
-// planting and mortar under the Pendleton pavers. Keep sampling all of them.
+// Keep sampling the projecting sill, the occupied gravel under two café
+// sets, and Pendleton’s enclosed atrium and terrace bedding.
 const ceilings={
-  'Clapp Library'                                 :[0,  0, 2,  3.3],
-  'Collins Cinema / Davis Museum'                 :[0,  0, 1,  2.3],
-  'Global Flora Conservatory'                     :[0,  0, 2,  2.7],
-  'Pendleton East / Pendleton West'               :[0,  0, 3, 30.8],
-  'President’s House'                             :[3,3.7, 0,    0],
-  'Simpson Cottage · Wellesley Centers for Women / Vivian A. Kao ’04 Health and Counseling Center':[0,0,1,1.5],
+  'Clapp Library'                                :[0, 0, 1,  1.8],
+  'Global Flora Conservatory'                    :[0, 0, 2,  2.7],
+  'Pendleton East / Pendleton West'              :[0, 0, 3, 30.8],
 };
 const {pieces}=drawnFloors(),measured=new Map();
 for(const p of pieces){
@@ -40,7 +37,7 @@ test('no building draws more floor that a walker passes through, or more slab ov
 test('a listed building still has what its line allows for',()=>{
   // A line for a building that is now clean must go, so the list only shrinks.
   assert.deepEqual(Object.keys(ceilings).filter(building=>!measured.has(building)),[]);
-  assert.ok(Object.keys(ceilings).length<=6,'a new line needs a repair, not a place in the list');
+  assert.ok(Object.keys(ceilings).length<=3,'a new line needs a repair, not a place in the list');
 });
 
 test('Slater’s portico, where this began, is clean',()=>{

@@ -6,6 +6,9 @@ import {addHayAmphitheater} from './hay-amphitheater.js';
 import {iceMargin,iceCoverageShader} from './lake-ice.js';
 import {peacePlazaBounds,peacePlazaTerrainCut} from './houghton-peace-plaza.js';
 import {gradeQuadForecourts} from './quad-forecourts.js';
+import {gradeJewettWalk} from './jewett-stair-site.js';
+import {gradeFloraLink} from './global-flora-site.js';
+import {gradeWangNorthBank} from './wang-north-entry.js';
 import {gradeTowerBankTrails,fillSeveranceHollow} from './tower-court-bank.js';
 import {gradeClubBanks} from './college-club-site.js';
 import {smoothAlumnaeValley,valleyMarsh,valleyMeadows} from './alumnae-valley.js';
@@ -19,9 +22,10 @@ import {harrisStairBounds,harrisStairTerrainCut} from './harris-stair.js';
 import {foundersWestBounds,foundersWestTerrainCut} from './founders-west-stair.js';
 import {stairTerrainCut,terrainNeedsStairCut,foundersGroundPatchBounds,foundersGroundPatchCut,foundersTerrainHeight} from './campus-stairs.js';
 import {gradeClappApproach,clappTerrainBounds,clappTerrainCut} from './library-and-sculpture.js';
-import {gradePendletonEastLanding,pendletonDeckBounds,pendletonTerraceLevel} from './pendleton-site.js';
+import {gradePendletonEastLanding,pendletonDeckBounds,pendletonPavingBounds,pendletonTerraceLevel} from './pendleton-site.js';
 import {garageTerrainBounds,garageTerrainCut} from './davis-garage-entry.js';
 import {gradeAcornsApproach} from './acorns-lakeside-site.js';
+import {gradeFoundersApproach} from './green-side-steps.js';
 import {lakeHouseEntryBounds,lakeHouseTerrainCut} from './lake-house-entry-site.js';
 import {horizonHeights,horizonScales} from './horizon-data.js';
 import {groundTint as seasonTint,setGroundTint} from './season-tint.js';
@@ -421,10 +425,14 @@ export function buildTerrain(scene,geo) {
   fillSeveranceHollow(grid);
   gradeClubBanks(grid,waterSample);
   gradeAcornsApproach(grid,groundHeight);
+  gradeFoundersApproach(grid,groundHeight);
   gradeClappApproach(grid,groundHeight);
   gradeCheeverApproach(grid);
   gradeQuadForecourts(grid);
   gradePendletonEastLanding(grid);
+  gradeJewettWalk(grid);
+  gradeWangNorthBank(grid);
+  gradeFloraLink(grid);
   gradeYardWalls(grid);
   gradeBanks(grid);
   gradeSlaterForecourt(grid,groundHeight);
@@ -466,10 +474,10 @@ export function buildTerrain(scene,geo) {
   };
   const stairLawn=lawnMaterial.clone();
   const peacePlazaCut=peacePlazaTerrainCut(groundHeight);
-  // Survey ground reaches the paving surface at the glazed entrance. Mask it
-  // only above the mortar bed on the flat part of the podium.
+  // The north flight is excavated across its full width. The raised deck
+  // only needs the crown of the bank removed above its mortar bed.
   const [deckWest,deckNorth,deckEast,deckSouth]=pendletonDeckBounds;
-  const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${deckNorth}&&p.y<=${deckSouth}&&vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)})discard;`;
+  const pendletonCut=`if(p.x>=${deckWest}&&p.x<=${deckEast}&&p.y>=${pendletonPavingBounds[1]}&&p.y<=${deckSouth}&&(p.y<${deckNorth}||vCampusPosition.y>=${(pendletonTerraceLevel-.022).toFixed(3)}))discard;`;
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
   stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+drivePatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut+yardWallTerrainCut);
   const localLawn=lawnMaterial.clone();
@@ -480,7 +488,7 @@ export function buildTerrain(scene,geo) {
     const geometry=tileGeometry(grid,tile,level);
     tile.level=level;
     if(tile.mesh){tile.mesh.geometry.dispose();tile.mesh.geometry=geometry;return;}
-    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||drivePatches.some(patch=>touches(b,patch.bounds))||touches(b,pendletonDeckBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||yardWallBounds.some(box=>touches(b,box))||
+    const b=tile.box,cut=touches(b,clappTerrainBounds)||touches(b,garageTerrainBounds)||touches(b,foundersGroundPatchBounds)||drivePatches.some(patch=>touches(b,patch.bounds))||touches(b,pendletonPavingBounds)||touches(b,lakeHouseEntryBounds)||touches(b,peacePlazaBounds)||touches(b,hayAmphitheaterBounds)||touches(b,harrisStairBounds)||touches(b,foundersWestBounds)||touches(b,stoneDavisEntryBounds)||yardWallBounds.some(box=>touches(b,box))||
       terrainNeedsStairCut(b.min.x,b.min.z,b.max.x,b.max.z);
     tile.mesh=new T.Mesh(geometry,cut?stairLawn:lawnMaterial);
     tile.mesh.name='Wellesley campus terrain';tile.mesh.receiveShadow=true;scene.add(tile.mesh);

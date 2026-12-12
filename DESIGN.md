@@ -127,19 +127,21 @@ It is drawn in the 3D campus only. The 2D map shown without WebGL has no hoop ro
 
 ## Performance
 
-Counted by `npm run bench` on 11 December 2026 from the meshes inside the camera's view, High graphics, on the 2 m terrain. The 2 December counts before the terrain rebuild, and the change it made, are in [SURVEY-REBUILD.md](SURVEY-REBUILD.md):
+The 11 December 2026 measurements use the 2 m terrain. `node tools/bench-scene.mjs --route` counts meshes in view on High. Add `--mobile` for the mobile profile. The counts include visible scene batches across the campus. See [SURVEY-REBUILD.md](SURVEY-REBUILD.md) for the earlier terrain comparison.
 
-| View | Draw calls | Triangles |
-| --- | --- | --- |
-| Galen Stone Tower (where a visitor starts) | 164 | 512,901 |
-| Tower Court | 136 | 336,707 |
-| Lake Waban | 138 | 202,844 |
-| Davis Museum | 128 | 335,203 |
-| Science Center | 140 | 336,748 |
+| View | High calls | High triangles | Mobile calls | Mobile triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Galen Stone Tower (start) | 169 | 698,780 | 113 | 484,202 |
+| Tower Court | 139 | 407,575 | 85 | 278,789 |
+| Lake Waban | 141 | 224,819 | 89 | 162,817 |
+| Davis Museum | 131 | 448,499 | 79 | 249,654 |
+| Science Center | 144 | 435,380 | 92 | 278,880 |
 
 The campus beds and ivy ([dist/campus-planting.js](dist/campus-planting.js)) are one mesh for each 160-metre square that has planting, 23 in all with 9,378 triangles, drawn only within the planting distance. They add at most two draw calls and 2,400 triangles to any view above (none at the Science Center, two and 2,368 at Galen Stone Tower).
 
-The whole site is 3.2 MB to download with Brotli (the build's own figure for the complete distribution, December 3 preview). Script bundles, images and fonts have content-hashed addresses and are cached for a year. At the Galen Stone Tower start on High, a 1024 × 720 CSS viewport at DPR 2 drew a 2048 × 1440 buffer on an Apple M1 Pro. Both 240-frame stationary samples measured 16.7 ms median and 16.8 ms at the 95th percentile between animation frames. The check used Chromium 141 with a Metal renderer on 2 December 2026. These results cover this desktop and view. Landmarks are not separate models here: all 406 buildings are drawn as 40 batched meshes totalling 253,171 triangles, so there is no count per landmark. The counts per view above are the comparable figure.
+The complete distribution contains 218 files and measures 5.23 MB with Brotli applied to text, including assets loaded on demand. Script bundles, images and fonts have content-hashed addresses and are cached for a year.
+
+[Frame measurements](tests/browser/README.md) used headless Chromium 151 with Metal on an Apple M1 Pro. Each of two runs at Galen Stone Tower recorded 240 intervals at rest and 240 turning, after 60 warm-up frames per sample. All eight samples had an 8.3 ms median. Both desktop runs at 1024 × 720 on High drew at 2048 × 1440. Their 95th percentiles ranged from 9.7 to 10.1 ms. The emulated 390 × 844 touch viewport on Auto drew at 663 × 1434 and ranged from 9.5 to 9.9 ms at the 95th percentile. No interval exceeded 50 ms. These figures describe browser timing on this Mac. Physical phone performance remains unmeasured.
 
 ## Devices
 

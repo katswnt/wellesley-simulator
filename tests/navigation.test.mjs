@@ -77,7 +77,7 @@ test('a rider stops on the Slater patio and gets a dismount cue',()=>{
 });
 
 test('walking directions wait for the landing even at a short final stair',()=>{
-  for(const id of ['slater-international-center','acorns-house']){
+  for(const id of ['slater-international-center','acorns-house','stone-davis-hall']){
     const session=setup(),place=session.navigation.places.find(p=>p.id===id);
     Object.assign(session.state,{x:place.bikeTarget[0],z:place.bikeTarget[1]});
     assert.ok(session.navigation.startById(id));

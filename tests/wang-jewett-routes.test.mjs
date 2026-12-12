@@ -13,7 +13,7 @@ import {createGame} from '../dist/game.js';
 import {createMapGame} from '../dist/walk-map.js';
 import {jewettStairPoint} from '../dist/jewett-stair-site.js';
 import {davisWangWalk} from '../dist/arts-campus-walk.js';
-import {wangRamp} from '../dist/campus-passages.js';
+import {wangEdge,wangRamp,wangSetback} from '../dist/campus-passages.js';
 import {wangNorthEntry} from '../dist/wang-north-entry.js';
 import {campusWays} from '../dist/campus-ways.js';
 import {createRouteMarks} from '../dist/route-marks.js';
@@ -152,12 +152,12 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
       }
     }
   });
-  await t.test('the Quad portal and Slater patio are reachable in both travel modes',async()=>{
+  await t.test('named entrance points match the portals and patios',async()=>{
     const {foundersPortal}=await import('../dist/green-side-steps.js');
     const {slaterTreadLines}=await import('../dist/slater-entry-site.js');
     const {stairIntervals}=await import('../dist/campus-ways.js');
     const place=id=>targets.find(d=>d.id===id);
-    const from=visit(tower),founders=place('founders-hall');
+    const founders=place('founders-hall');
     const slater=place('slater-international-center'),height=footing.routeHeight;
     assert.deepEqual(founders.door,foundersPortal.point(0,0));
     assert.ok(Math.hypot(founders.target[0]+15.19,founders.target[1]-54.17)<3.5);
@@ -165,15 +165,6 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
     assert.deepEqual(place('beebe-hall').door,[-212.485,-211.7]);
     assert.deepEqual(place('shafer-hall').door,[-147.5,-214.4]);
     assert.ok(stairIntervals(slater.bikeTarget,slater.target,height).length);
-    for(const bike of [false,true]){
-      const quad=findRoute(network,from,founders.target,{walkable,bike,height});
-      assert.equal(quad.steep,false);
-      const goal=bike?slater.bikeTarget:slater.target;
-      const path=findRoute(network,from,goal,{walkable,bike,height});
-      assert.ok(path);
-      assert.equal(path.legs.some(l=>l.steps),!bike);
-      assert.ok(Math.hypot(path.points.at(-1)[0]-goal[0],path.points.at(-1)[1]-goal[1])<.05);
-    }
   });
   await t.test('the Nehoiden bridge supports the center and every tip of the 3D arrows',()=>{
     const height=footing.routeHeight;
@@ -203,6 +194,65 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
   });
   for(const [mode,walker,open] of [['3D',game,walkable],['Canvas',map.game,map.world.canWalk]]){
     const height=mode==='3D'?footing.routeHeight:map.world.routeHeight;
+    await t.test(mode+' approaches Founders, Slater and Stone-Davis on the right level',async()=>{
+      const {foundersPortal:{point}}=await import('../dist/green-side-steps.js');
+      const {stoneDavisThreshold}=await import('../dist/stone-davis-site.js');
+      for(const id of ['founders-hall','slater-international-center','stone-davis-hall']){
+        const place=targets.find(p=>p.id===id);
+        for(const bike of [false,true]){
+          const goal=bike&&place.bikeTarget||place.target;
+          const path=findRoute(network,visit(tower),goal,{walkable:open,height,bike});
+          assert.ok(path&&!path.steep,id);
+          assert.equal(path.legs.some(l=>l.steps),!bike&&id!=='founders-hall',id);
+          assert.deepEqual(path.points.at(-1),goal);
+          if(id==='stone-davis-hall'){
+            if(bike)assert.ok(height(...goal)<stoneDavisThreshold-1);
+            else assert.equal(height(...goal),stoneDavisThreshold);
+          }
+          if(!bike){
+            const end=path.points.slice(-5);
+            for(const points of [end,end.toReversed()])follow(walker,points,30,4);
+          }
+        }
+      }
+      // Sample the whole width of the Quad approach. The original terrain
+      // hid the bottom step behind a sharp drop in the last two metres.
+      for(const u of [-1.45,0,1.45])for(let d=1.55;d<=7.8;d+=.1){
+        const p=point(u,d);
+        assert.ok(open(...p),'blocked at '+p);
+        if(mode==='3D')assert.ok(height(...p)>ground(...p)+.015,'buried at '+p);
+        if(d>=3.55)assert.ok(Math.abs(height(...p)-height(...point(u,d-2)))<.6,'steep at '+p);
+      }
+      const apron=[point(0,7.8),point(0,.63)];
+      for(const points of [apron,apron.toReversed()])follow(walker,points,30,4);
+    });
+    await t.test(mode+' follows the gentler Acorns, garden and Alumnae crossings',()=>{
+      for(const [start,id,limit] of [['lake-waban','acorns-house',135],['science-center','global-flora',245],
+          ['houghton-chapel','global-flora',525],[wang,'beebe-hall',335]]){
+        const place=targets.find(p=>p.id===id),from=visit(start);
+        for(const bike of [false,true]){
+          const goal=bike&&place.bikeTarget||place.target;
+          const route=findRoute(network,from,goal,{walkable:open,height,bike});
+          assert.ok(route&&route.length<limit,start+' to '+id+': '+route?.length);
+          assert.equal(route.steep,false);
+          assert.deepEqual(route.points.at(-1),goal);
+          if(bike)assert.ok(!route.legs.some(l=>l.steps));
+          const cues=routeInstructions(route,{height});
+          assert.ok(cues.some(c=>c.text.includes('grass')),start+' to '+id);
+          if(id==='acorns-house')assert.equal(cues.some(c=>c.text==='Take the steps up'),!bike);
+          // Check every overlapping 2 m span of the off-path approaches.
+          // A gentle average grade can hide a short, steep climb.
+          for(const [i,leg] of route.legs.entries()){
+            if(leg.kind!=='link'||!leg.edge)continue;
+            const [x,z]=route.points[i],dx=route.points[i+1][0]-x,dz=route.points[i+1][1]-z;
+            const len=Math.hypot(dx,dz),at=s=>height(x+dx*s/len,z+dz*s/len);
+            for(let s=2;s<=len;s+=.2)
+              assert.ok(Math.abs(at(s)-at(s-2))<=.6,'steep crossing near '+[x,z]+' at '+s);
+          }
+          if(!bike)for(const points of [route.points,route.points.toReversed()])follow(walker,points,30,4);
+        }
+      }
+    });
     await t.test(mode+' clears the Davis wall and holds a single Tower Court lane in both directions',()=>{
       for(const [a,b] of [['tower-court','lake-waban'],[davis,'collins-cinema']]){
         const route=findRoute(network,visit(a),target(b),{walkable:open,height});
@@ -253,6 +303,32 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
       assert.equal(footing.routeHeight(...p),upper);
     }
   });
+  await t.test('the newly exposed west edge of the north bridge stays open at ground level',()=>{
+    assert.ok(Math.abs(ground(-302,-180)-41)<.01);
+    assert.equal(footing.bridgeHeight(-301,-180),43.24);
+    for(const points of [[[-302.6,-180],[-298.5,-180]],[[-298.5,-180],[-302.6,-180]]]){
+      const end=follow(game,points,60,1);
+      assert.ok(end.y<42,'the walker stayed beneath the bridge');
+    }
+  });
+  await t.test('the Wang bank leaves both paved walks clear across their tread, including below the deck',()=>{
+    // Sample both shoulders as well as the centre. The crest used to
+    // break through just one side of the upper walk at its bend.
+    for(const [a,b,half] of [[[-321.3,-182.2],[-313.1,-180.5],.65],[[-313.1,-180.5],[-304.9,-181.8],.65],
+      [[-304.9,-181.8],[-299.8,-175.4],.90]]){
+      const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+      for(const offset of [-half,-half/2,0,half/2,half]){
+        let prev;
+        for(let i=0;i<=120;i++){
+          const x=a[0]+dx*i/120-dz*offset/length,z=a[1]+dz*i/120+dx*offset/length;
+          const paved=grounds.surface.groundAt(x,z),lift=paved-ground(x,z);
+          assert.ok(paved!==null&&lift>.01&&lift<.30,'pavement lift '+lift+' at '+[x,z]);
+          if(offset===0&&i>0)assert.ok(Math.abs(paved-prev)<.80*length/120,'spike on the lower walk at '+[x,z]);
+          prev=paved;
+        }
+      }
+    }
+  });
   for(const fps of [30,60])for(const pace of [1,4]){
     await t.test('3D Wang above and below, '+fps+' Hz at '+footSpeed(pace)+' m/s',()=>{
       const east=[[-212.5,-125.5],...wangRamp.map(([x,,z])=>[x,z])];
@@ -261,13 +337,31 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
         assert.ok(follow(game,points,fps,pace).y>42);
         follow(game,points.toReversed(),fps,pace);
       }
-      // Both old north rail traps, plus the east crossing under the parapet.
-      for(const [a,b] of [[[-296.02,-176.48],[-303.07,-174.45]],[[-304.9,-181.8],[-298.16,-173.09]],
-        [[-239.67,-143.95],[-243.4,-138.55]]]){
+      // Cross beneath both spans, then descend the lower north walk.
+      for(const [a,b] of [[[-296.02,-176.48],[-303.07,-174.45]],[[-303.07,-174.45],[-296.02,-176.48]],
+        [[-239.67,-143.95],[-243.4,-138.55]],[[-304.9,-181.8],[-299.8,-175.4]]]){
         const end=follow(game,[a,b],fps,pace);
         assert.ok(end.y<40,'lifted onto the bridge');
       }
+      // The old end point was 1.46 m inside the ground storey. Approach
+      // the brick below the upper door and walk back out without a reset.
+      assert.equal(r.canTraverse(-298.16,-173.09,footing.groundHeight(-298.16,-173.09)),false);
+      const e=wangEdge(1),out=()=>e.station(game.state.x,game.state.z)[1];
+      for(const sign of [-1,1]){
+        game.setTouchMove(-sign*e.nx,sign*e.nz);
+        for(let i=0;i<fps*.45;i++){
+          game.update(1/fps,i/fps);
+          assert.ok(out()>-wangSetback(1)+.30,'entered the brick wall');
+          assert.ok(game.state.y<42&&!game.state.airborne,'lost the lower surface');
+        }
+        assert.ok(sign<0?out()<-.42:out()>.3,'reach the lower wall and leave it again');
+      }
       follow(game,[-3,12,20].map(s=>jewettStairPoint(s,0)),fps,pace);
+      // The upper walk on the south bank stays above the two flights.
+      for(const stations of [[0,8,16],[16,8,0]]){
+        const upper=follow(game,stations.map(s=>jewettStairPoint(s,-7)),fps,pace);
+        assert.ok(upper.y>47.5,'fell into the Jewett stair cut');
+      }
     });
   }
   await t.test('ordinary jumps still launch and land',()=>{

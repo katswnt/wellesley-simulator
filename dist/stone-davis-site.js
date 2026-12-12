@@ -1,3 +1,5 @@
+import {triangleFanHeight} from './walk-geometry.js';
+
 // Spring 2025 MassGIS orthophotography locates the two dining roofs and the
 // low connecting volume. The mapped 2009 dormitory outline omits the 1964 addition.
 const circle=(x,z,r,n)=>Array.from({length:n},(_,i)=>{
@@ -135,6 +137,40 @@ export function stoneDavisFrontCap(x,z){
     if(out>0&&out<8)cap=Math.min(cap,base+.28-.14+.2*Math.max(0,out-1));
   }
   return cap;
+}
+
+// The concrete apron runs from the lowest tread to the forecourt's kerb between the setts.
+// From the tread it runs evenly to the forecourt's level at the setts' back and on with the
+// forecourt to the kerb; the College Road panorama shows it all but level.
+// Both render and walking use these quads.
+const aprons=new WeakMap();
+export function createStoneDavisApron(ground){
+  if(aprons.has(ground))return aprons.get(ground);
+  const {front,apronEnd,setts,apronHalf,rise,steps:treads}=stoneDavisSteps,foot=stoneDavisThreshold-rise*treads;
+  const across=10;
+  const ds=[];for(let d=front;d<setts-1e-6;d+=(setts-front)/8)ds.push(d);for(let d=setts;d<=apronEnd+1e-6;d+=(apronEnd-setts)/3)ds.push(d);
+  const lift=.1,level=(x,z)=>stoneDavisForecourtLevel(x,z)+lift;
+  const rows=ds.map(d=>Array.from({length:across+1},(_,j)=>{
+    const [x,z]=stoneDavisEntryPoint(apronHalf*(2*j/across-1),d);
+    const [sx,sz]=stoneDavisEntryPoint(apronHalf*(2*j/across-1),setts),t=Math.min(1,(d-front)/(setts-front));
+    return [x,d<setts?foot+(level(sx,sz)-foot)*t:level(x,z),z];
+  }));
+  const faces=[];
+  for(let i=0;i<rows.length-1;i++)for(let j=0;j<across;j++){
+    const face=[rows[i][j],rows[i][j+1],rows[i+1][j+1],rows[i+1][j]];
+    faces.push(face);
+  }
+  function height(x,z){
+    if(x<=196||x>=213||z<=201||z>=218)return null;
+    for(const face of faces){
+      const y=triangleFanHeight(x,z,face);
+      if(y!==null)return y;
+    }
+    return null;
+  }
+  const apron={height,faces,rows};
+  aprons.set(ground,apron);
+  return apron;
 }
 
 // The map surfaces use the same entry frame and stair dimensions as the 3D approach.

@@ -1,6 +1,6 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
 import * as T from './vendor/three.module.min.js';
-import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
+import {jewettStair,jewettWall,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHeight} from './jewett-stair-site.js';
 import {campusStairHeight} from './campus-stairs.js';
 import {jewettDockTop} from './yard-walls.js';
 import {Batch,seatedSill,triangles} from './landscape-kit.js';
@@ -45,7 +45,7 @@ function addQuadStairWalls(bricks,trim){
   // Brick retaining cheeks have a continuous stone coping. The handrail,
   // independently fixed to the inside face, follows the change in level.
   for(const side of [-1,1]){
-    const inner=side*half,outer=side*(half+.29),start=-.55,end=12;
+    const inner=side*half,outer=side*(half+.29),{start,end}=jewettWall;
     function face(v){
       const quad=[xyz(start,v,44.42),xyz(end,v,44.42),xyz(end,v,jewettCopingHeight(end)),xyz(start,v,jewettCopingHeight(start))];
       bricks.quad(...quad,'#925f51',[[0,0],[3.8,0],[3.8,(jewettCopingHeight(end)-44.42)/3.3],[0,(jewettCopingHeight(start)-44.42)/3.3]]);

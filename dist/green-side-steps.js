@@ -28,6 +28,27 @@ function portal(face,fraction,width,front,count,run,rise,lip=0){
 }
 export const sidePortal={...portal(32,.16,3.34+1.15,2.29,4,.35,.085,.004),doorWidth:3.34};
 export const foundersPortal=portal(40,.43,3.45,1.47,3,.30,.09);
+export const foundersApronEnd=8.2;
+
+// The survey puts nearly the whole drop from the Quad into one 2 m cell
+// beside the bottom step. Spread that drop along the paved approach,
+// keeping the door datum and the lawn beyond the shoulders unchanged.
+export function gradeFoundersApproach(grid,ground){
+  const {x,z,step,cols,rows,heights}=grid;
+  const {x0,z0,front,point,local}=foundersPortal;
+  const toe=ground(x0,z0)-.078,top=ground(...point(0,foundersApronEnd));
+  const start=front+.75,end=foundersApronEnd-1,reach=10;
+  const firstCol=Math.max(0,Math.ceil((x0-reach-x)/step)),lastCol=Math.min(cols-1,Math.floor((x0+reach-x)/step));
+  const firstRow=Math.max(0,Math.ceil((z0-reach-z)/step)),lastRow=Math.min(rows-1,Math.floor((z0+reach-z)/step));
+  for(let row=firstRow;row<=lastRow;row++)for(let col=firstCol;col<=lastCol;col++){
+    const [u,d]=local(x+col*step,z+row*step);
+    if(d<front||d>=end||Math.abs(u)>=5.15)continue;
+    const t=Math.max(0,(d-start)/(end-start));
+    const weight=Math.min(1,(5.15-Math.abs(u))/1.8),index=row*cols+col;
+    heights[index]+=(toe+(top-toe)*t-heights[index])*weight;
+  }
+}
+
 export function greenPortalHeight(x,z,ground){
   return sidePortal.height(x,z,ground)??foundersPortal.height(x,z,ground);
 }

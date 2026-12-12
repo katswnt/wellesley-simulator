@@ -3,7 +3,7 @@
 import * as T from './vendor/three.module.min.js';
 import {Batch,seeded} from './landscape-kit.js';
 import {addDoorwayLettering} from './doorway-lettering.js';
-import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers,wangOpenCorners,wangOpenCeiling} from './campus-passages.js';
+import {wangDeck,wangEntrance as entrance,wangSetback,wangProwSide,wangProwDepth,wangProwFront,wangProwFlanks,wangEdge,wangPiers,wangOpenCorners,wangOpenCeiling,wangNorthJoint} from './campus-passages.js';
 import {wangNorthEntry,wangNorthDeck,wangNorthApronRows,wangNorthApronHeight,wangNorthCover,wangNorthDoorDistance} from './wang-north-entry.js';
 export {wangApproachHeight,wangApproachPassage} from './campus-passages.js';
 
@@ -317,7 +317,8 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
     const glassMid=west||valley||i===6||i===1;
     // Under the prow the side elevation is cut back too. The curved east ramp
     // terminates in a recessed entrance; its doorway is modelled separately.
-    const firstLow=i===15?l:i===8?entrance.jamb:i===17?wangProwSide:0,to=i===7?entrance.stub:l;
+    const firstLow=i===15?l:i===8?entrance.jamb:i===17?wangProwSide:i===1?wangEdge(1).station(...wangNorthJoint)[0]:0;
+    const to=i===7?entrance.stub:i===0?wangEdge(0).station(...wangNorthJoint)[0]:l;
     if((i===15||i===17)&&firstLow>0){
       const [a0,b0]=wangProwFlanks[i===15?0:1],dx=b0[0]-a0[0],dz=b0[1]-a0[1],length=Math.hypot(dx,dz);
       const flank=facade({a:a0,ux:dx/length,uz:dz/length,l:length,samples:[[0,49.42],[length,49.42]]},i);
@@ -428,8 +429,12 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const A=f.top(left),B=f.top(right);
       trim.quad(f.at(left,A-.20,.14),f.at(right,B-.20,.14),f.at(right,B+.015,.14),f.at(left,A+.015,.14),bronze);
     }
-    // Nothing returns across the ramp landing at the corner of edges 7 and 8.
-    if(i!==7&&i!==15){if(i!==17&&i!==0)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);f.endReturn(l,floor,42.53,recess,oxide);}
+    // No return across the upper ramp landing or through the lower north
+    // walk. The continuous recessed wall turns at wangNorthJoint.
+    if(i!==7&&i!==15){
+      if(i!==17&&i!==0&&i!==1)f.endReturn(i===8?firstLow:0,floor,42.53,recess,oxide);
+      if(i!==0)f.endReturn(l,floor,42.53,recess,oxide);
+    }
   }
   function pier(x,z,low,high,radius){
     for(let j=0;j<8;j++){
@@ -454,7 +459,12 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const [a,b]=wangNorthDeck[i-1],[c,d]=wangNorthDeck[i];
       trim.part('pavement').quad(a,c,d,b,'#979087');
       for(const [p,q] of [[a,c],[d,b]])trim.quad(lift(p,-.30),lift(q,-.30),q,p,bronze);
-      if(i===wangNorthDeck.length-1)trim.quad(lift(a,-.30),lift(b,-.30),lift(d,-.30),lift(c,-.30),soffit);
+      // The first, sloping panel beds into the bank. Carry its abutment
+      // down through the steep break, then close the open span underneath.
+      if(i===1){
+        for(const [p,q] of [[a,c],[c,d],[d,b]])
+          trim.quad(lift(p,-3),lift(q,-3),lift(q,-.30),lift(p,-.30),'#88847a');
+      }else trim.quad(lift(a,-.30),lift(b,-.30),lift(d,-.30),lift(c,-.30),soffit);
       const l=Math.hypot(c[0]-a[0],c[2]-a[2]);
       const thick=p=>lift([p[0]-.28,p[1],p[2]+.08],.91);
       if(i>1){

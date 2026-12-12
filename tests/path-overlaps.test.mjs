@@ -36,14 +36,24 @@ function heightAt(p,x,z){
   return w0<-1e-6||w1<-1e-6||w2<-1e-6?null:w0*p[1]+w1*p[4]+w2*p[7];
 }
 
-test('where paths meet by Green Hall and east of Galen Stone Tower, one surface shows, never two cutting through each other',()=>{
+test('overlapping walks, roads and islands each show one continuous surface',()=>{
   const {tris,ground}=groundsTriangles();
   // The inside curb of a closed service drive used to slash across its own asphalt.
   const asphalt=new THREE.Color('#868b98').toArray().map(v=>v.toFixed(3)).join();
   const hairpin=tris.filter(t=>heightAt(t.p,389.27,373)!==null);
   assert.deepEqual([...new Set(hairpin.map(t=>t.colour))],[asphalt]);
-  // The Quad walk’s two ends on the walk overlooking Green Hall, and two junctions east of Galen Stone Tower.
-  const joins=[[-34.7,28.8],[-21.7,16.2],[42.3,37.1],[25.7,27.4]];
+  // The two Weston crossings used to leave short tan strips between
+  // concrete and asphalt. Sample both sides of the island and the
+  // middle of its wider tread, including the formerly pinched edges.
+  const island=tris.filter(t=>Math.hypot(t.p[0]-560,t.p[2]+293)<25);
+  const only=(x,z,hex)=>{
+    const colours=island.filter(t=>heightAt(t.p,x,z)!==null).map(t=>t.colour);
+    assert.deepEqual([...new Set(colours)],[new THREE.Color(hex).toArray().map(v=>v.toFixed(3)).join()],x+','+z);
+  };
+  for(const [x,z] of [[552.8,-289.9],[568.3,-293.3]])only(x,z,'#888a88');
+  for(const [x,z] of [[556,-293],[560.5,-291],[560.4,-294.9],[565.1,-293.2],[571.4,-293.6]])
+    only(x,z,'#c3bdb0');
+  const joins=[[-34.7,28.8],[-21.7,16.2],[42.3,37.1],[25.7,27.4],[556,-293],[565,-293]];
   const fights=[];
   for(const [cx,cz] of joins){
     const near=tris.filter(t=>Math.hypot((t.p[0]+t.p[3]+t.p[6])/3-cx,(t.p[2]+t.p[5]+t.p[8])/3-cz)<10);

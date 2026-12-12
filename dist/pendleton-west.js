@@ -4,7 +4,7 @@
 // The podium, frames, visible circulation and low planting are visual approximations.
 import * as T from './vendor/three.module.min.js';
 import {Batch,sillClears,triangles} from './landscape-kit.js';
-import {pendletonBlocks,pendletonHeight,pendletonTerraceLevel as deck,pendletonBeds,pendletonDeckBounds} from './pendleton-site.js';
+import {pendletonBlocks,pendletonHeight,pendletonTerraceLevel as deck,pendletonBeds,pendletonDeckBounds,pendletonFlight} from './pendleton-site.js';
 
 // Weathered board-form concrete. Mipmaps retain the broad boards at walking
 // distances without subpixel line geometry on the west face.
@@ -178,7 +178,8 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
 
   const height=(x,z)=>pendletonHeight(x,z,ground)??deck;
   const paving=['#c3c0b3','#c6c3b7','#c0bdb0','#c7c4b9'];
-  const [west,deckNorth,east,sEdge]=pendletonDeckBounds,nEdge=-103.74;
+  const [west,deckNorth,east,sEdge]=pendletonDeckBounds;
+  const {north:nEdge,head,toe,count}=pendletonFlight;
   // Joints are actual narrow gaps over a continuous mortar-colored podium.
   // The terrace and its steps are cleared after snow.
   const paved=trim.part('pavement');
@@ -188,37 +189,38 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
     const z0=deckNorth+iz*.86,z1=Math.min(sEdge,z0+.852);
     horizontal(paved,x0,z0,x1,z1,deck+.01,paving[(ix*3+iz*7)%4]);
   }
-  // Northern approach steps descend towards the existing service drive.
-  const treads=24;
-  for(let i=0;i<treads;i++){
-    const x=west+(east-west)*i/treads,xx=west+(east-west)*(i+1)/treads;
-    const h=height((x+xx)/2,-102.25)+.035;
-    if(x>=-56.6){
-      // The last stretch is a sloped landing, rising southwards from
-      // the drive. Four flat slabs projected out over the low end.
-      const at=(u,z)=>[u,height(u,Math.min(z,deckNorth-.001))+.035,z];
-      for(let j=0;j<3;j++){
-        const z=nEdge+(deckNorth-nEdge)*j/3,next=nEdge+(deckNorth-nEdge)*(j+1)/3;
-        paved.quad(at(x,z),at(x,next),at(xx,next),at(xx,z),paving[i%4]);
-      }
-    }else{
-      horizontal(paved,x,nEdge,xx,deckNorth,h,paving[i%4]);
-      faceX(xx,nEdge,deckNorth,h-.34,h,'#a49f90');
-    }
-    const g=ground(x,nEdge),gg=ground(xx,nEdge),hh=height(xx,nEdge+.07);
-    if(xx> -55.8)continue;
-    trim.quad([x,g-.17,nEdge],[xx,gg-.17,nEdge],[xx,hh+.71,nEdge],[x,h+.71,nEdge],'#a9a799');
-    trim.quad([x,h+.70,nEdge-.05],[xx,hh+.70,nEdge-.05],[xx,hh+.70,nEdge+.15],[x,h+.70,nEdge+.15],'#c4c3b7');
+  // The old treads followed the bank at their centre only. Along the
+  // opposite edge, earth rose through the stone and the risers left holes.
+  // Give each tread a full-width riser. Both landings share its end levels.
+  const capAt=x=>deck+.72+(height(toe,-102.25)-deck)*Math.max(0,(x-head)/(toe-head));
+  let previous=deck+.01;
+  for(let i=-1;i<count;i++){
+    const x=i<0?west:head+(toe-head)*i/count,xx=head+(toe-head)*(i+1)/count;
+    const h=height((x+xx)/2,-102.25)+.01;
+    horizontal(paved,x,nEdge,xx,deckNorth,h,paving[(i+4)%4]);
+    if(i>=0)faceX(x,nEdge,deckNorth,h-.025,previous,'#a49f90');
+    const cap=capAt(x),end=capAt(xx);
+    trim.quad([x,ground(x,nEdge)-.3,nEdge],[xx,ground(xx,nEdge)-.3,nEdge],[xx,end,nEdge],[x,cap,nEdge],'#a9a799');
+    trim.quad([x,cap,nEdge-.05],[xx,end,nEdge-.05],[xx,end,nEdge+.15],[x,cap,nEdge+.15],'#c4c3b7');
+    previous=h;
+  }
+  // The last landing spreads back to the grade of the drive.
+  const at=(x,z)=>[x,height(x,Math.min(z,deckNorth-.001))+.01,z];
+  for(let i=0;i<10;i++)for(let j=0;j<5;j++){
+    const x=toe+(east-toe)*i/10,xx=toe+(east-toe)*(i+1)/10;
+    const z=nEdge+(deckNorth-nEdge)*j/5,next=nEdge+(deckNorth-nEdge)*(j+1)/5;
+    paved.quad(at(x,z),at(x,next),at(xx,next),at(xx,z),paving[i%4]);
+    if(!j)trim.quad(at(x,z),at(xx,z),[xx,ground(xx,z)-.2,z],[x,ground(x,z)-.2,z],'#aaa595');
+    if(i===9)trim.quad(at(xx,z),at(xx,next),[xx,ground(xx,next)-.2,next],[xx,ground(xx,z)-.2,z],'#aaa595');
   }
   // The glazed circulation block stops short of the top landing. Close
   // the exposed west end down to the bank, clear of the lower passage.
   faceX(west,nEdge,pendletonBlocks[1].poly[0][1],ground(west,nEdge)-.25,deck+.035,'#a9a799');
-  // Leave the low eastern end open for the approach from the north.
-  const entranceX=-55.8;
-  const start=height(entranceX,nEdge+.07);
-  faceZ(nEdge-.021,entranceX,east,ground(east,nEdge)-.12,Math.min(start,ground(east,nEdge)+.10),'#aaa595');
-  faceZ(-100.68,-66.12,east,ground(east,nEdge)-.15,deck+.08,'#a7a698');
-  faceZ(sEdge,west,east,39.5,deck,'#a7a698');
+  // The high deck rests against the glass, the east wing and this
+  // retaining wall. Close both ends, including the return at the foot.
+  faceZ(deckNorth,head,east,39.5,deck+.01,'#a7a698');
+  faceX(east,deckNorth,sEdge,39.5,deck+.01,'#a7a698');
+  faceZ(sEdge,west,east,39.5,deck+.01,'#a7a698');
   // Low groundcover beds and a young deciduous tree, without assigning species.
   for(const [x0,z0,x1,z1] of pendletonBeds){
     box(x0,z0,x1,z1,deck+.014,deck+.107,'#adae9f');

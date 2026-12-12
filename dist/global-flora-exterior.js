@@ -59,7 +59,7 @@ function courtyard(frame,plants,height,bar) {
   const ground=(p,lift)=>up(p,height(...p)+lift);
   const court=createFloraCourt(height);
   for(const face of court.faces){
-    frame.quad(...face,'#ccbd9e',face.map(v=>[400+v[0]-270,v[2]+80]));
+    frame.tri(...face,'#ccbd9e',face.map(v=>[400+v[0]-270,v[2]+80]));
   }
   // The mapped flora-west and flora-entrance walks meet the court. Drawing
   // the older approximate approach here also ran across the west verge.
@@ -87,13 +87,21 @@ function courtyard(frame,plants,height,bar) {
     const y=court.height(x,z),top=y+.75;
     const rim=t=>[x+.60*Math.cos(t),top,z+.60*Math.sin(t)];
     for(let i=0;i<9;i++)frame.tri([x,top,z],rim(i*2*Math.PI/9),rim((i+1)*2*Math.PI/9),'#626c69');
-    bar([x,y,z],[x,top,z],.086,'#575f5c');
+    bar([x,y-.012,z],[x,top,z],.086,'#575f5c');
     for(const angle of floraChairs){
       const sx=x+.95*Math.cos(angle),sz=z+.95*Math.sin(angle),sy=court.height(sx,sz);
       const chair=(side,front,h)=>[sx+side*Math.sin(angle)+front*Math.cos(angle),sy+h,sz-side*Math.cos(angle)+front*Math.sin(angle)];
       frame.quad(chair(-.2,-.2,.46),chair(.2,-.2,.46),chair(.2,.2,.46),chair(-.2,.2,.46),'#597764');
       frame.quad(chair(-.2,.2,.59),chair(.2,.2,.59),chair(.2,.24,.85),chair(-.2,.24,.85),'#597764');
-      for(const side of [-.18,.18])bar(chair(side,-.17,.01),chair(side,.21,.82),.033,'#53625a');
+      // Give each chair four contact points on its own gravel triangles.
+      // The two rear supports continue up to the backrest.
+      for(const side of [-.18,.18])for(const end of [-1,1]){
+        const foot=chair(side,.17*end,0);
+        foot[1]=court.height(foot[0],foot[2])-.008;
+        const seat=chair(side,.16*end,.46);
+        bar(foot,seat,.033,'#53625a');
+        if(end>0)bar(seat,chair(side,.236,.84),.033,'#53625a');
+      }
     }
   }
 }

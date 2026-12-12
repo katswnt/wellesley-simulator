@@ -1,30 +1,7 @@
+import {splitPaving} from './paving-clip.js';
 import {triangleFanHeight} from './walk-geometry.js';
 import {Grid} from './landscape-kit.js';
 import {kerb,roadLift,walkLift} from './path-surface.js';
-
-// Clip at vertical planes in world space, preserving the slope of every visible triangle.
-function splitPaving(points,ring){
-  let inside=points;
-  const visible=[];
-  for(let k=0;k<ring.length&&inside.length>=3;k++){
-    const [x,z]=ring[k],[xx,zz]=ring[(k+1)%ring.length];
-    const side=p=>(xx-x)*(p[2]-z)-(zz-z)*(p[0]-x);
-    const inner=[],outer=[];
-    let a=inside.at(-1),da=side(a);
-    for(const b of inside){
-      const db=side(b);
-      if((da>=0)!==(db>=0)){
-        const t=da/(da-db),point=a.map((v,i)=>v+(b[i]-v)*t);
-        inner.push(point);outer.push(point);
-      }
-      (db>=0?inner:outer).push(b);
-      a=b;da=db;
-    }
-    if(outer.length>=3)visible.push(outer);
-    inside=inner;
-  }
-  return {visible,inside};
-}
 
 export function outsidePaving(points,ring){
   return splitPaving(points,ring).visible;
@@ -70,6 +47,11 @@ function junctionVertex([x,,z],nearby,ground){
   for(const m of nearby){
     if(x<m.minX-1||x>m.maxX+1||z<m.minZ-1||z>m.maxZ+1)continue;
     const sample=distanceToFace(x,z,m.face);
+    if(m.joinHeight){
+      const level=m.joinHeight(ground,sample.x,sample.z);
+      if(level===null)continue;
+      sample.height=Math.max(level,ground(sample.x,sample.z)+.025);
+    }
     if(!m.batch||m.apron){if(!nearestApron||sample.distance<nearestApron.distance)nearestApron=sample;}
     else if(m.priority>=2)nearestRoad=Math.min(nearestRoad,sample.distance);
     else nearestWalk=Math.min(nearestWalk,sample.distance);

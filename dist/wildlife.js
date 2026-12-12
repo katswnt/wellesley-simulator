@@ -49,7 +49,9 @@ function fireflyCloud(scene,sites){
 }
 
 export function addWildlife(scene,env){
-  const {ground,water}=env,random=seeded(env.seed??90210);
+  // Choose habitat on the landscape. Animals crossing a paved walk stand
+  // on the same lower surface as a walker, including beneath a bridge.
+  const {footing:ground=env.ground,water}=env,random=seeded(env.seed??90210);
   const placed=placeWildlife(env),{habitat}=placed;
   const sites=env.sites===false?null:addWildlifeSites(scene,env,habitat);
   let season=seasons.includes(env.season)?env.season:seasonOf(),phase='day',conditions={};
@@ -149,8 +151,11 @@ export function addWildlife(scene,env){
   function roam(a,dt,speed,pause,radius,test=habitat.lawn){
     if(a.moving){
       const dx=a.tx-a.x,dz=a.tz-a.z,far=Math.hypot(dx,dz);
-      turnTo(a,Math.atan2(dx,dz),5,dt);
-      if(far<Math.max(.12,speed*dt)||!tread(a,far>9?speed*2:speed,dt)){a.moving=false;a.speed=0;a.gait=0;a.timer=pause[0]+random()*(pause[1]-pause[0]);}
+      // At full speed a nearby target can lie inside the animal's turning
+      // circle forever. Keep the turn radius below half the distance left.
+      const turnRate=5,pace=Math.min(far>9?speed*2:speed,far*turnRate/2);
+      turnTo(a,Math.atan2(dx,dz),turnRate,dt);
+      if(far<Math.max(.12,pace*dt)||!tread(a,pace,dt)){a.moving=false;a.speed=0;a.gait=0;a.timer=pause[0]+random()*(pause[1]-pause[0]);}
       return;
     }
     a.timer-=dt;

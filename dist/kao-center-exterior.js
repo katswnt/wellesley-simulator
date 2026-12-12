@@ -2,7 +2,7 @@
 // Public exterior photographs by James Ewing / JBSA (Bowdoin and Bensonwood),
 // the College’s named west façade, and the spring 2025 MassGIS orthophoto.
 import {sillClears,triangles} from './landscape-kit.js';
-import {kaoCottageSeam,kaoLocal,kaoPoint,kaoWingLocal,kaoWestLobbyU,kaoTables,kaoSeats} from './kao-site.js';
+import {kaoCottageSeam,kaoLocal,kaoPoint,kaoWingLocal,kaoWestLobbyU,kaoTables,kaoSeats,createKaoCourt} from './kao-site.js';
 
 // Cut the old hospital off the 2021 survey without re-triangulating the intact
 // cottage. The matching wall cutter uses the same vertical plane at the join.
@@ -184,39 +184,48 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
 
   // Abutting terrace pavers, planted edge, café tables and a rail along the
   // approach are visible from the public paths in both project photo sets.
-  function slab(u0,u1,v0,v1,tone){
-    for(let u=u0;u<u1;u+=1.5)for(let v=v0;v<v1;v+=1.5){
-      const p=[[u,v],[Math.min(u+1.5,u1),v],[Math.min(u+1.5,u1),Math.min(v+1.5,v1)],[u,Math.min(v+1.5,v1)]];
-      trim.quad(...p.map(([x,z])=>point(x,grade(x,z)+.085,z)),tone);
-    }
+  const court=createKaoCourt(ground),pavers=trim.part('pavement');
+  court.faces.forEach((face,i)=>pavers.tri(...face,court.tones[i]));
+  const base=([x,y,z])=>[x,y-.12,z];
+  for(const [a,b] of court.sides){
+    const length=Math.hypot(a[0]-b[0],a[2]-b[2]);
+    bricks.quad(a,b,base(b),base(a),'#a09988',[[0,0],[length/3,0],[length/3,.04],[0,.04]]);
   }
-  slab(-5.5,.68,1.1,15.9,'#bcb9a8');slab(-15.0,-5.45,8.95,11.70,'#97998d');
-  slab(1.55,10.35,19.35,23.75,'#c2bcad');
+  const floor=(u,v)=>court.height(...kaoPoint(u,v));
   function rail(u0,u1,v){
     const f=face([u0,v],[u1,v]);const n=Math.ceil(f.len/1.6);
     for(let j=0;j<=n;j++){
-      const s=f.len*j/n,y=grade(u0+s,v)+.08;
+      const s=f.len*j/n,y=floor(u0+s,v)-.01;
       f.box(s-.035,s+.035,y,y+.93,-.035,.035,iron);
-      if(j<n){const end=f.len*(j+1)/n,y2=grade(u0+end,v)+.08;
+      if(j<n){const end=f.len*(j+1)/n,y2=floor(u0+end,v)-.01;
         for(const h of [.40,.89])f.quad([[s,y+h,-.03],[end,y2+h,-.03],[end,y2+h+.044,.03],[s,y+h+.044,.03]],iron);
       }
     }
   }
   for(const v of [8.95,11.70])rail(-15,-6.15,v);
   function table(u,v){
-    const y=grade(u,v)+.09,at=[u,v];
-    function disc(a,b,r,tone,n=10){for(let j=0;j<n;j++){
+    const y=floor(u,v),at=[u,v];
+    function disc(a,b,r,tone,n=10,cap=true){for(let j=0;j<n;j++){
       const pos=(k,y,rad)=>{const t=k*2*Math.PI/n;return point(at[0]+rad*Math.cos(t),y,at[1]+rad*Math.sin(t));};
-      trim.tri(point(at[0],b,at[1]),pos(j,b,r),pos(j+1,b,r),tone);
+      if(cap)trim.tri(point(at[0],b,at[1]),pos(j,b,r),pos(j+1,b,r),tone);
       trim.quad(pos(j,a,r),pos(j+1,a,r),pos(j+1,b,r),pos(j,b,r),tone);
     }}
-    disc(y+.68,y+.73,.60,iron);disc(y,y+.69,.065,iron,6);
+    disc(y+.68,y+.73,.60,iron);disc(y-.016,y+.69,.065,iron,6,false);
     for(const offset of kaoSeats){
       const f=face([u-.27,v+offset],[u+.27,v+offset]);
-      const h=grade(u,v+offset)+.075;
+      const h=floor(u,v+offset);
       f.box(.01,.53,h+.42,h+.46,-.22,.22,'#6b695d');
-      f.box(.01,.53,h+.45,h+.89,.19,.22,'#6b695d');
-      for(const x of [.055,.48])for(const d of [-.17,.17])f.box(x-.023,x+.023,h,h+.43,d-.022,d+.022,iron);
+      const back=Math.sign(offset)*.205;
+      f.box(.01,.53,h+.45,h+.89,back-.015,back+.015,'#6b695d');
+      for(const x of [.055,.48])for(const d of [-.17,.17]){
+        // Four sides, both ends seated in solid material.
+        const bottom=floor(u-.27+x,v+offset+d)-.008,top=h+.43;
+        for(const side of [-1,1]){
+          const a=x+.023*side;
+          f.rect(x-.023,x+.023,bottom,top,d+.022*side,iron);
+          f.quad([[a,bottom,d-.022],[a,bottom,d+.022],[a,top,d+.022],[a,top,d-.022]],iron);
+        }
+      }
     }
   }
   for(const [u,v] of kaoTables)table(u,v);

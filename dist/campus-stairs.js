@@ -3,7 +3,7 @@ import {houghtonWestStair,chapelWestRailTop} from './houghton-west-stair.js';
 import {quadForecourtHeight} from './quad-forecourts.js';
 import {shaferStairWidth,shaferThreshold} from './shafer-quad-door.js';
 import {shaferQuadEntrance,shaferWall} from './quad-plan.js';
-import {jewettStair,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
+import {jewettStair,jewettWall,jewettStairGuardTop,onJewettLanding,jewettLandingHeight} from './jewett-stair-site.js';
 import {mungerCourtPaving} from './munger-court.js';
 import {davisStair} from './arts-campus-walk.js';
 import {contains} from './campus-passages.js';
@@ -266,9 +266,26 @@ export const foundersTerraceRails=[-1,1].map(side=>{
   const p=foundersTerraceStair,w=side*p.width/2;
   return [point(p,0,w),point(p,14.4,w)];
 });
-export const towerLakePlans=[towerLakeStair,towerLakeLanding,towerLakeLowerStair].map(p=>{
+const flightPlan=p=>{
   const w=p.width/2,near=p.rows[0][0],far=p.rows.at(-1)[0];
   return [point(p,near,-w),point(p,near,w),point(p,far,w),point(p,far,-w)];
+};
+export const towerLakePlans=[towerLakeStair,towerLakeLanding,towerLakeLowerStair].map(flightPlan);
+// These flights interrupt paths diagonally. Keep the remaining tread all
+// the way to the edge of the flight even when its centre is on a stair.
+export const stairWalkCuts=[towerLakeStair,towerLakeLanding,towerLakeLowerStair,jewettStair,foundersTerraceStair,shaferQuadStair].map(p=>{
+  // Only a join at the foot of a flight or the open end of a landing
+  // shares elevation with the walk. Retaining walls separate two levels.
+  function joinHeight(ground,x,z){
+    const s=(x-p.x)*p.dx+(z-p.z)*p.dz;
+    const atFoot=(p===towerLakeStair||p===foundersTerraceStair)&&s<=p.rows[1][0];
+    const atEnd=(p===towerLakeLanding||p===shaferQuadStair)&&s>=p.rows.at(-2)[0];
+    if(!atFoot&&!atEnd)return null;
+    // Sample just inside the stair to resolve rounding along a cut edge.
+    const mid=(p.rows[0][0]+p.rows.at(-1)[0])/2;
+    return campusStairHeight(ground,x+(p.x+p.dx*mid-x)*1e-6,z+(p.z+p.dz*mid-z)*1e-6);
+  }
+  return {ring:flightPlan(p),joinHeight};
 });
 export const towerLakeTreads=Array.from({length:22},(_,i)=>{
   const p=towerLakeStair,s=2.6+i*(13.9-2.6)/22,w=p.width/2;
@@ -465,6 +482,18 @@ export function addCampusStairs(batch,ground) {
             founders?'#88867e':upperJewett?'#999991':p===towerLakeStair||p===towerLakeLowerStair?'#797871':p===campusStairs[1]?'#95968d':'#b9b6a8');
         }
         for(const [side,top,far] of [[-1,al,bl],[1,ar,br]]){
+          // Jewett's brick cheek already closes this face. A second surface
+          // at exactly that position flickered as the camera moved.
+          if(p===jewettStair&&end>jewettWall.start&&s<jewettWall.end){
+            if(s>=jewettWall.start&&end<=jewettWall.end)continue;
+            const lo=s<jewettWall.start?s:jewettWall.end;
+            const hi=end>jewettWall.end?end:jewettWall.start;
+            const edge=d=>[0,1,2].map(k=>top[k]+(far[k]-top[k])*(d-s)/(end-s));
+            const bottom=([x,,z])=>[x,ground(x,z)-.10,z];
+            const left=edge(lo),right=edge(hi);
+            batch.quad(left,right,bottom(right),bottom(left),p.sides);
+            continue;
+          }
           if(p===foundersTerraceStair){
             // Close the hairline cut against the measured terrain with a
             // narrow stone skirt, without adding a separate lawn bank.

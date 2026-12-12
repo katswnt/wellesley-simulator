@@ -1,8 +1,8 @@
 import {triangles} from './landscape-kit.js';
 import {outsidePaving} from './paving-junction.js';
 import {parkingSites} from './parking-sites.js';
-import {drape} from './parking.js';
-import {foundersPortal} from './green-side-steps.js';
+import {drape} from './surface-fit.js';
+import {foundersApronEnd,foundersPortal} from './green-side-steps.js';
 import {modularEntryPlan} from './modulars-entry-site.js';
 
 // These yards meet mapped walks and drives. Cut them together in makeGrounds
@@ -48,7 +48,7 @@ export function addEntranceAprons(geo,ground,forecourt,walks,roads){
   // Join the Quad walk at grade. A short strip of turf previously split
   // the north door's approach where the terrain rises towards the Quad.
   const quad=foundersPortal.point;
-  strip(quad(-1.72,1.47),quad(1.72,1.47),quad(-1.87,8.2),quad(1.87,8.2),
+  strip(quad(-1.72,foundersPortal.front),quad(1.72,foundersPortal.front),quad(-1.87,foundersApronEnd),quad(1.87,foundersApronEnd),
     foundersPortal,walks,'#686b67',.078,1.5);
 
   // The overhead image resolves the light concrete apron widening into the

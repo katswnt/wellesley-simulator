@@ -127,6 +127,9 @@ function offsetMeet(i,d,j,e){
 // under edge 0.
 export const wangOpenDepth=6;
 export const wangOpenCorners=[offsetMeet(23,-wangSetback(23),24,-wangOpenDepth),offsetMeet(24,-wangOpenDepth,0,-wangSetback(0))];
+// The two north faces turn less than a degree under the bridge. Their
+// recessed walls meet each other, without a return to the roof outline.
+export const wangNorthJoint=offsetMeet(0,-wangSetback(0),1,-wangSetback(1));
 // The covered plan of the open undercroft, from the outline of edge 24 to the inner line.
 export const wangOpenCeiling=[offsetMeet(23,-wangSetback(23),24,0),wangOpenCorners[0],wangOpenCorners[1],offsetMeet(24,0,0,-wangSetback(0))];
 // Slender piers stand 35 cm inside the outline of the longer glazed sides, and
@@ -149,7 +152,8 @@ export const wangGroundStorey=wangRing.flatMap((_,i)=>{
   // turns north to meet the wall under edge 0.
   if(i===23)return [e.at(0,d),wangOpenCorners[0]];
   if(i===24)return [wangOpenCorners[1]];
-  if(i===0)return [e.at(e.l,d),e.b];
+  if(i===0)return [wangNorthJoint];
+  if(i===1)return [e.at(e.l,d),e.b];
   return [e.at(0,d),e.at(e.l,d),e.b];
 });
 // Jewett's white dock doors (jewett-arts.js) stand out from the surveyed west

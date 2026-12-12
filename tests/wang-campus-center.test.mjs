@@ -29,6 +29,10 @@ test('Wang retains the survey topology, corrects two undercroft returns and buil
     assert.deepEqual(positions.slice(i*3,i*3+3),[x,corrected,z]);
   }
   assert.ok(scene.getObjectByName('Wang Campus Center slate and copper cladding'));
+  // Look up from the newly exposed lower walk at the signed north deck.
+  const up=new THREE.Raycaster(new THREE.Vector3(-301,41,-180),new THREE.Vector3(0,1,0),0,3);
+  const soffit=up.intersectObject(batches.trim.mesh(scene))[0];
+  assert.ok(soffit&&Math.abs(soffit.point.y-42.94)<.005,'the 30 cm fascia meets the underside of the deck');
   const west=wangEdge(22),trim=batches.trim.pos;
   let outerEave=false;
   for(let i=0;i<trim.length;i+=3){
@@ -163,6 +167,22 @@ test('the east doors stand in a wall across the head of the ramp with a clear la
   assert.ok(Math.hypot(origin[0]+249.88,origin[1]+145.47)<.25);
 });
 
+test('the recessed brick continues under the north bridge without a panel through the lower walk',()=>{
+  const cast=drawnWang(),rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z));
+  const x=-296.02,z=-176.48,dx=-303.07-x,dz=-174.45-z,len=Math.hypot(dx,dz);
+  const e=wangEdge(1),[px,pz]=e.at(.65,.7);
+  for(const y of [38.8,39.5,40.1]){
+    assert.equal(cast(x,y,z,dx/len,dz/len,len),len,'the full crossing is open');
+    const wall=cast(px,y,pz,-e.nx,-e.nz,4);
+    assert.ok(Math.abs(wall-.70-wangSetback(1))<.01,'the ground wall meets the recessed line');
+  }
+  const at=d=>e.at(.65,d);
+  assert.ok(rules.canTraverse(...at(-.65),38.55),'clear to within one step of the wall');
+  assert.equal(rules.canTraverse(...at(-.75),38.55),false,'the walker stops before touching the brick');
+  assert.equal(rules.canTraverse(...at(-1.2),38.55),false,'the upper doorway cannot open the wall below');
+  assert.ok(rules.canTraverse(...at(-1.2),wangNorthEntry.sill),'the deck still leads to the upper door');
+});
+
 test('3D movement clears the ramp and recessed south front in both directions',()=>{
   const rules=campusCollision((x,z)=>sampleGrid(geo.dem,x,z)),edge=wangEdge(16);
   const routes=[wangRamp.map(([x,,z])=>[x,z]),[edge.at(12,2),edge.at(12,-4.3),edge.at(16,-4.3)]];
@@ -237,6 +257,9 @@ test('the signed north bridge admits a walk both ways and the recessed leaves st
     const q=at(0,end-.31-(d+4));
     assert.equal(rules.canTraverse(...q,rules.hAt(...q)),true,'open return centerline at '+d);
   }
+  assert.equal(rules.canTraverse(...at(0,3.2),42),false,'the concrete abutment is solid below deck');
+  assert.equal(rules.canTraverse(...at(0,5),40),true,'the underpass opens beyond the abutment');
+  assert.equal(rules.canTraverse(...at(0,5),41.8),false,'insufficient headroom below the soffit');
   for(const [a,b] of wangNorthDeck){
     for(const [x,y,z] of [a,b])assert.ok(ground(x,z)<y,'deck visible beyond the terrain');
   }

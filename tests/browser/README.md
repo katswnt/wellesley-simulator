@@ -12,6 +12,8 @@ Each run creates fresh Chromium contexts for a 1366 × 768 desktop and a 390 × 
 
 To test the optimized release locally, run `npm run build`, serve `build/` with `python3 -m http.server 18789 --bind 127.0.0.1 --directory build`, and point the same script at `http://127.0.0.1:18789/`.
 
+For frame times, stop other checks and serve a local release as above. Run `node tests/browser/frame-times.mjs http://127.0.0.1:18789/` with a hardware WebGL 2 renderer. The check uses Chromium with a desktop High viewport and a touch phone viewport on Auto, both at DPR 2. It starts at Galen Stone Tower in summer daylight. For each stationary or turning sample it warms up for 60 frames, then records 240 animation-frame intervals with the game drawing normally. It reports median, 95th percentile, maximum, intervals over 50 ms and drawing-buffer sizes. The phone uses the host GPU. Repeat on the same display and machine when comparing builds.
+
 The `indoors`, `public-interiors`, `floorplans`, `nehoiden`, `golf-porch`, `beebe-dorm-studies` and `room-exit-touch` checks enter buildings. Run them with `interiorsOpen` set to `true` in `dist/release.js`.
 
 Run the buildings and rooms regression with `node tests/browser/indoors.mjs http://127.0.0.1:8787/`.

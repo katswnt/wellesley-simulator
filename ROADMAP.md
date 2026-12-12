@@ -353,13 +353,13 @@ To build or decide:
 Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
-- [ ] Recheck the 12 remaining drawn-floor flags in six groups at Clapp, Davis, Global Flora, Kao, Pendleton and the President’s House. The scan includes furniture, planting and layers beneath paving. Keep the limits in `tests/drawn-floors.test.mjs` until each is accounted for.
+- [x] Reviewed all 12 drawn-floor warnings at six sites. No walk-through warnings remain. Six readings still cover a Clapp sill, enclosed or covered floors at Pendleton and gravel under two Global Flora café sets. See `SURVEY-REBUILD.md` for the evidence and `tests/drawn-floors.test.mjs` for the tightened limits.
 - [x] Closed the unsupported edges at Acorns, Bates, the Child Study landing, the Quad arcade and Pendleton West. The only openings left in `tests/raised-edges.test.mjs` are beneath Wang’s two bridges.
-- [ ] Review overlapping path surfaces near (556, −293). The service drive at (389, 373) now has a continuous asphalt surface. The upper Harris turn passed movement checks in both directions.
+- [x] Matched the concrete ends across the Weston traffic island at (556, −293) and restored the full walking width. The service drive at (389, 373) has continuous asphalt. The upper Harris turn passed movement checks in both directions.
 - [x] Cloud drift pauses when reduced motion is enabled, including during a walk.
-- [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
+- [x] Measured stationary and turning frame intervals on the 2 m terrain. See `DESIGN.md` and `tests/browser/frame-times.mjs`. A physical phone remains untested.
 - [ ] The land-cover ground mask was planned and not done.
-- [ ] Three buildings remain above the exterior-check ceilings in `tests/exterior-checks.test.mjs`. Inspect the walk-through rays at Shepard House and Keohane Sports Center and the invisible wall ray by the Stone-Davis dining link.
+- [x] Repaired the Shepard hedge and Keohane rails. All five remaining grazing hits are blocked by the player collision model. At Stone-Davis the 1.20 m ray clears the dining link roof and lower rays meet brick. The diagnostic retains the high miss.
 - [ ] Nobody has listened to the new rain; it was tuned by measurement.
 - [ ] Seeing other live visitors: being built on `wip/visitors`, not yet on `main` or the preview.
 - [ ] Waiting on the owner: licences for the class noise survey, the sky survey and the MBTA timetable; the softball, fence, gate and court-colour assumptions; Houghton's date (1898 or 1899); Slater's wall colour; how to refit the roofs against the outline offset.

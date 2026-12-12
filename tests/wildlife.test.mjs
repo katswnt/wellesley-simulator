@@ -5,7 +5,7 @@ import * as T from '../dist/vendor/three.module.min.js';
 import {geo} from '../dist/map-data.js';
 import {buildTerrain} from '../dist/terrain.js';
 import {makeGrounds} from '../dist/campus-grounds.js';
-import {campusCollision} from '../dist/world.js';
+import {campusCollision,campusFooting} from '../dist/world.js';
 import {contains,foot} from '../dist/landscape-kit.js';
 import {addWildlife} from '../dist/wildlife.js';
 import {severanceGreenGeese} from '../dist/wildlife-habitat.js';
@@ -17,13 +17,14 @@ import {wildlifeSites} from '../dist/wildlife-sites.js';
 const paint=new Proxy({},{get:()=>()=>paint});
 globalThis.document??={createElement:()=>({getContext:()=>paint})};
 const terrain=buildTerrain(new T.Scene(),geo);
-const {hAt,rooted}=campusCollision(terrain.groundHeight);
+const {hAt,lowerAt,rooted}=campusCollision(terrain.groundHeight);
 const grounds=makeGrounds(new T.Scene(),geo,hAt,rooted,terrain.waterAt,terrain.bridgeHeight,()=>false,terrain.groundHeight);
+const {groundHeight:footing}=campusFooting(terrain,grounds,lowerAt);
 const phases=['day','dusk','night'];
 
 function wildlife(options={}){
   const scene=new T.Scene(),voices=[];
-  const wild=addWildlife(scene,{geo,ground:hAt,water:terrain.waterSample,blocked:rooted,paths:grounds.paths,season:'summer',reducedMotion:false,
+  const wild=addWildlife(scene,{geo,ground:hAt,footing,water:terrain.waterSample,blocked:rooted,paths:grounds.paths,season:'summer',reducedMotion:false,
     onVoice:(kind,x,z)=>voices.push({kind,x,z}),...options});
   return {scene,wild,voices};
 }
@@ -117,7 +118,7 @@ test('geese stand on dry lawn near the lake, never in a building or on a path',(
       assert.ok(!terrain.waterAt(a.x,a.z),'dry');
       assert.equal(inBuilding(a.x,a.z),false,'outside');assert.equal(rooted(a.x,a.z,.5),false,'free ground');
       assert.equal(onPath(a.x,a.z),false,'off the path');
-      assert.ok(Math.abs(a.y-hAt(a.x,a.z))<.01,'feet on the ground');
+      assert.ok(Math.abs(a.y-footing(a.x,a.z))<.01,'feet on the ground');
       const shore=terrain.waterSample.shoreAt(a.x,a.z);
       assert.ok(shore.distance<60,`within a short walk of the water (${shore.distance.toFixed(0)} m)`);
     }
@@ -218,9 +219,10 @@ test('geese graze Severance Green and a pair stands on the footway across it',()
   for(const a of gaggle.animals){
     assert.ok(contains(severanceGreen.poly,a.x,a.z),'on Severance Green');
     assert.ok(!terrain.waterAt(a.x,a.z)&&!inBuilding(a.x,a.z)&&!rooted(a.x,a.z,.4),'dry, free ground');
-    assert.ok(Math.abs(a.y-hAt(a.x,a.z))<.01,'feet on the ground');
+    assert.ok(Math.abs(a.y-footing(a.x,a.z))<.01,'feet on the ground');
   }
   const standing=gaggle.animals.filter(a=>onPath(a.x,a.z));
+  assert.ok(standing.some(a=>a.y>hAt(a.x,a.z)+.02),'feet clear the grass beneath the paving');
   assert.ok(standing.length>=2,`${standing.length} on the path`);
   assert.ok(gaggle.animals.some(a=>!onPath(a.x,a.z)),'the rest graze');
   // The path is the mapped footway between Severance Hall, the Jewett Arts Center and Clapp Library.
@@ -423,6 +425,18 @@ test('with reduced motion the animals near the walker are simply there, out of v
     }
   }});
   assert.ok(placements>=4,`${placements} placed`);
+});
+
+test('a nearby foraging spot inside the turning circle does not leave a squirrel running in circles',()=>{
+  const {wild}=wildlife({sites:false});wild.setTime('day');
+  const squirrel=wild.groups.find(g=>g.kind==='squirrel'&&!g.seasons).animals[0];
+  const at={x:squirrel.ox+60,z:squirrel.oz};
+  const clock=stand(wild,at,.1);
+  // A quarter turn to a spot one turning radius away at full speed.
+  const target={x:squirrel.x+2.6/5,z:squirrel.z};
+  Object.assign(squirrel,{heading:0,moving:true,tx:target.x,tz:target.z,urge:10});
+  stand(wild,at,1,clock);
+  assert.ok(!squirrel.moving&&far(squirrel,target)<.12,'slowed, arrived and paused');
 });
 
 test('a squirrel left alone scampers up its trunk now and then, and a sparrow flits to another patch of grass',()=>{

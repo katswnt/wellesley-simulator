@@ -1,3 +1,6 @@
+import {triangleFanHeight} from './walk-geometry.js';
+import {paveSurvey} from './paving-clip.js';
+import {geo} from './map-data.js';
 import {physicalPlantFootprint} from './physical-plant-site.js';
 import {clubOutline} from './college-club-site.js';
 import {butlerWalls,butlerRoof} from './butler-roof.js';
@@ -15,7 +18,10 @@ export function kaoPoint(u,v){return [origin[0]+ux*u-uz*v,origin[1]+uz*u+ux*v];}
 export function kaoLocal(x,z){
   const dx=x-origin[0],dz=z-origin[1];return [dx*ux+dz*uz,-dx*uz+dz*ux];
 }
-export const kaoTables=[[-2.6,4.2],[-2.8,14.2],[8.7,21.77]];
+// The second set used to straddle a bank, with its chairs at elevations
+// 74 cm apart. Seat the two lower groups on the gentle part of the same
+// terrace, clear of the direct approach. The upper set stays by the cottage.
+export const kaoTables=[[-2.6,4.2],[-1.74,7.3],[8.7,22.35]];
 export const kaoSeats=[-.93,.93];
 export const kaoFurniturePlan=kaoTables.flatMap(([u,v])=>[[...kaoPoint(u,v),.6],
   ...kaoSeats.map(d=>[...kaoPoint(u,v+d),.25])]);
@@ -24,6 +30,39 @@ export function kaoFurniture(x,z,margin=0){
   const [u,v]=kaoLocal(x,z);
   return kaoTables.some(([a,b])=>(u-a)**2+(v-b)**2<(.6+margin)**2||
     Math.abs(u-a)<.26+margin&&kaoSeats.some(offset=>Math.abs(v-b-offset)<.22+margin));
+}
+
+// Match the lobby threshold. The two apron surfaces abut at u = -5.5
+// without the old 5 cm overlap. Cut each at the survey's own grade breaks.
+const panels=[[-5.5,.68,1.1,15.9,'#bcb9a8'],[-15,-5.5,8.95,11.7,'#97998d'],[1.55,10.35,19.35,23.75,'#c2bcad'],
+  [.68,1.05,1.1,6.05,'#bcb9a8']];
+export const kaoPavers=panels.map(([l,r,n,f])=>[kaoPoint(l,n),kaoPoint(r,n),kaoPoint(r,f),kaoPoint(l,f)]);
+export const kaoLift=.024;
+export function createKaoCourt(ground){
+  const faces=[],tones=[],sides=[];
+  for(const [i,poly] of kaoPavers.entries()){
+    function edge(a,b,k){
+      // Retain the exposed sides. Skip walls and the shared approach end.
+      if(k===1&&i<2||i===2&&k===0||i===3&&k!==0)return;
+      if(i===0&&k===3){
+        const v=kaoLocal((a[0]+b[0])/2,(a[2]+b[2])/2)[1];
+        if(v>8.95&&v<11.7)return;
+      }
+      sides.push([a,b]);
+    }
+    for(const face of paveSurvey(poly,geo.dem,ground,kaoLift,edge)){
+      faces.push(face);tones.push(panels[i][4]);
+    }
+  }
+  function height(x,z){
+    if(x<277||x>312||z<17||z>39)return null;
+    for(const face of faces){
+      const y=triangleFanHeight(x,z,face);
+      if(y!==null)return y;
+    }
+    return null;
+  }
+  return {faces,tones,sides,height};
 }
 
 export const kaoCottageSeam=24;

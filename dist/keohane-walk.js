@@ -32,6 +32,33 @@ export function keohaneStairSections(ground){
     return [keohanePoint(a,al,left),keohanePoint(a,ar,right),keohanePoint(b,br,right),keohanePoint(b,bl,left)];
   });
 }
+
+// The single handrail follows the left stringer. Use the same posts and
+// interpolated top for drawing and collision, including at the two landings.
+export function createKeohaneRail(steps){
+  const v=keohaneStair.left+.11,half=.035,posts=[];
+  steps.forEach(([a,,,d],i)=>{
+    if(i%3!==1&&i!==steps.length-2)return;
+    const [s]=keohaneStation((a[0]+d[0])/2,(a[2]+d[2])/2);
+    const bottom=(a[1]+d[1])/2;
+    posts.push({s,bottom,top:bottom+.94});
+  });
+  const trace=posts.map(({s})=>{
+    const [x,,z]=keohanePoint(s,0,v);
+    return [x,z];
+  });
+  function guardTop(x,z){
+    if(x< -455||x> -446||z< -243||z> -239)return -Infinity;
+    const [s,across]=keohaneStation(x,z);
+    // Match the handrail clearance on the Stone–Davis flight.
+    if(Math.abs(across-v)>.23||s<posts[0].s-.23||s>posts.at(-1).s+.23)return -Infinity;
+    const i=posts.findIndex(p=>p.s>=s);
+    if(i<=0)return (i===0?posts[0]:posts.at(-1)).top+half;
+    const a=posts[i-1],b=posts[i];
+    return a.top+(b.top-a.top)*(s-a.s)/(b.s-a.s)+half;
+  }
+  return {posts,trace,v,half,guardTop};
+}
 export const keohaneHalfWidth=1.76;
 export const keohaneCoveredTraces=keohaneBridges.map(b=>[b.outer,b.inner].map(s=>{
   const [x,,z]=keohanePoint(s,0,0);return [x,z];
