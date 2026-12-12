@@ -8,7 +8,10 @@ const output = process.env.BROWSER_SCREENSHOTS;
 if (output) await mkdir(output,{recursive:true});
 const browser = await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH || undefined,
-  args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
+  // The first exit builds the entire outdoor campus. As in frame-times,
+  // let Chromium use Metal on macOS instead of rasterizing it on the CPU.
+  args:process.platform==='darwin'?['--use-angle=metal','--enable-gpu']:
+    ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 });
 const indoors = '#interiorViewport canvas[aria-label="Interior exploration view"]';
 const picker = '#wellesley-indoor-select';
@@ -180,13 +183,18 @@ async function run(name,mobile) {
       await verifyRoomPixels(page);
       await capture(page,name+'-context-recovery');
     }
-    await page.locator('#leaveBuilding').click();await nearby.waitFor();
-    assert.match(await nearby.textContent(),/Global Flora/);
+    await page.locator('#leaveBuilding').click();
+    // The signed arbor is the exterior-only Visitor Center entrance.
+    // It must not offer a walk-in door to the conservatory biomes.
+    await page.waitForFunction(()=>document.body.dataset.screen==='play'&&
+      document.querySelector('#currentPlace')?.textContent==='Botanic Gardens Visitor Center');
+    assert.ok(await nearby.isHidden(),'No interior threshold at the Visitor Center arbor');
+    assert.equal(await page.locator('.room-world').count(),0);
     assert.ok(await directory.isHidden());
     assert.deepEqual(errors,[]);
     console.log(name+': directory, deep link, physical room transition, academic/residence/conservatory rendering, exterior arrival and re-entry passed');
   } catch(e) {
-    await capture(page,name+'-failure');
+    await capture(page,name+'-failure').catch(err=>console.warn('Could not capture failed screen',err.message));
     console.error(name,await page.locator('#roomLoad').textContent(),errors);
     throw e;
   } finally {await context.close();}

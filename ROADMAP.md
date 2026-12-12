@@ -188,6 +188,10 @@ Starts when Phase 1 is complete.
 - [ ] Kat's dorm rooms in Beebe Hall, across the different years. Room numbers and photographs to come from Kat.
 - [ ] The rare books room and the archives in Clapp Library.
 
+## Historical walks
+
+- [x] Preview 8 places College Hall circa 1890 on the site of Tower Court. Nine views cover the green, entry, Center, gallery, wings and lakeside. The central staircases connect. See the History panel for the sources and limits of this reconstruction.
+
 ## Later
 
 Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each is planned when its turn comes.

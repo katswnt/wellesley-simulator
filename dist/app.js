@@ -125,7 +125,7 @@ let navigation=null,pendingRoute=launchParams.get('to');
 let resumeOnClose=false;
 let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
-let hoop=null,life=null;
+let hoop=null,life=null,hallVisit=null;
 let population=campusLevel(launchParams.get('life'));
 const gathering={arrival:[-50.25,19.7],target:[-51.5,16],pitch:.24,comparison:true,name:"Academic Quad"};
 let wasInLake=false,lakeTimer=0;
@@ -239,7 +239,12 @@ reducedMotion.addEventListener('change',()=>{if(visibleScreen()==='title')startT
 function paint(){
   if(!inGame)return;
   const now=performance.now(),dt=Math.min(.075,(now-last)/1000);
-  last=now;clock+=dt;
+  last=now;
+  if(hallVisit){
+    hallVisit.frame(dt,clock);
+    frame=requestAnimationFrame(paint);return;
+  }
+  clock+=dt;
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
@@ -997,9 +1002,28 @@ async function clappVisit(){
   await enterAtRoomDoor(library,'clapp-library-special-collections');
   if(inGame)$('viewport').focus({preventScroll:true});
 }
+async function beginHall(startAt){
+  if(!inGame||loading||hallVisit||hoop?.active)return;
+  resumeOnClose=false;dialog.close();game.pause();visitors?.setPresent(false);
+  $('hudOptions').open=false;
+  const leave=()=>{
+    hallVisit=null;game.setVisiting?.(false);
+    visitors?.setPresent(true);game.resume();world.resize();last=performance.now();
+    $('viewport').focus({preventScroll:true});
+  };
+  try{
+    game.setVisiting?.(true);
+    const {openCollegeHall}=await import('./college-hall-visit.js');
+    hallVisit=await openCollegeHall({world,game,calm:reducedMotion,container:$('play'),fallback,leave,startAt});
+  }catch(error){
+    leave();console.warn('College Hall unavailable',error);
+    showPanel('College Hall','<p>This visit could not load. You can keep walking on campus.</p>');
+  }
+}
 function showExplore(){
   $('hudOptions').open=false;
   const choices=[
+    ['Then and now · College Hall','Explore the green, Center and its galleries circa 1890.',()=>beginHall()],
     ['Academic Quad','Watch campus life between classes.',()=>visitFromMenu(gathering)],
     ['Tupelo Point','Follow the woodland trail to Lake Waban.',()=>visitFromMenu(landscapeVisit('tupelo-point'))],
     ['H. H. Hunnewell Arboretum','Visit the Kettle and look for the spring pool.',()=>visitFromMenu(landscapeVisit('hunnewell-arboretum'))],
@@ -1135,6 +1159,7 @@ if(reportedSpot){
 else if(landscapeVisit(viewId)){
   enter(false,null,landscapeVisit(viewId)).then(()=>{if(viewId==='hunnewell-topiary')topiaryView();});
 }
+else if(viewId==='college-hall')enter(false,null,{arrival:[-260.1,119.7],target:[-264,92],pitch:.12}).then(()=>beginHall(launchParams.get('stop')));
 else if(viewId==='academic-quad')enter(false,null,gathering);
 else if(viewId==='hoop-rolling')startHoop();
 else if(viewId===davisWalkId)startDavisWalk();

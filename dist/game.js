@@ -552,6 +552,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, canSi
   }
   refreshVisibility();
   return {
+    setVisiting(on){if(on)avatar.show(false,false);else refreshVisibility();},
     setCelebrating(active){
       celebrating=active;
       resetInput();

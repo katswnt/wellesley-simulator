@@ -682,3 +682,75 @@ body[data-screen="interior"] #atlasFooter{display:none}
 .explore-campus label{display:flex;justify-content:space-between;align-items:center;font:600 16px var(--sans)}
 .explore-campus select{width:auto;padding:8px 26px 8px 12px;min-height:44px;background-color:var(--paper);border:1px solid var(--line);border-radius:4px;color:inherit;font:500 16px var(--sans)}
 #play:has(#hudOptions[open]) #lifeNote{display:none}
+/* Then and now shares the campus renderer. Its controls take over until the visitor returns. */
+#play.hall-open>:not(#viewport,#hallTour){display:none!important}
+#hallTour{position:absolute;inset:0;z-index:60;isolation:isolate;outline:none;color:#263f47;--hall:rgba(251,247,232,.965);--edge:rgba(58,62,50,.28);user-select:none}
+#hallTour .hall-stage{position:absolute;inset:0;z-index:-1;touch-action:none;cursor:grab}
+#hallTour .hall-stage:active{cursor:grabbing}
+.hall-still{display:block;background:#202f39;width:100%;height:100%;object-fit:contain}
+#hallTour button,#hallTour select{border:1px solid var(--edge);border-radius:5px;font:600 14px/1.15 var(--sans);color:inherit;min-height:44px;padding:8px 13px;background:var(--hall);cursor:pointer}
+#hallTour button:hover,#hallTour button:active{background:#ede3c8}
+#hallTour :focus-visible{outline:3px solid #205ba0;outline-offset:2px}
+.hall-head{display:flex;align-items:start;gap:7px;position:absolute;top:calc(16px + var(--pad-t));left:calc(16px + var(--pad-l));right:calc(16px + var(--pad-r));pointer-events:none}
+.hall-head>*{pointer-events:auto}
+.hall-brand,.hall-caption,.hall-help{border:1px solid var(--edge);background:var(--hall);border-radius:6px;box-shadow:0 3px 12px #13252e26}
+.hall-brand{padding:9px 16px 10px;margin-right:auto}
+.hall-brand strong,.hall-book strong{display:block;font:400 25px/1.2 var(--serif)}
+.hall-year,.hall-brand span,.hall-book span{display:block;font:700 12px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#894128}
+.hall-caption{position:absolute;bottom:calc(18px + var(--pad-b));left:calc(18px + var(--pad-l));width:min(402px,calc(100% - 36px));padding:8px 13px 10px}
+.hall-stop,.hall-actions{display:flex;align-items:center;gap:6px}
+#hallTour .hall-stop select{appearance:auto;flex:1;min-width:0;padding:0 4px;background:none;border:0;font:400 20px var(--serif)}
+#hallTour .hall-stop button{font:400 27px/1 var(--serif);padding:0;min-width:40px;background:none;border:0}
+.hall-caption p{font:400 14px/1.4 var(--sans);margin:3px 4px 10px}
+.hall-year{margin-right:auto;font-size:14px}
+#hallTour .hall-era{background:#214754;color:#fffaec}
+#hallTour .hall-era:hover{background:#142e37}
+.hall-help{position:absolute;right:calc(18px + var(--pad-r));bottom:calc(18px + var(--pad-b));padding:8px 13px;font:500 13px var(--sans)}
+.hall-pad{display:none;grid-template-columns:repeat(3,44px);gap:4px;position:absolute;bottom:calc(18px + var(--pad-b));right:calc(18px + var(--pad-r))}
+#hallTour .hall-pad button{touch-action:none;font:500 20px var(--sans);padding:0}
+.hall-pad button:first-child{grid-column:2}
+.hall-pad button:nth-child(2){grid-column:1}
+#hallTour .hall-book{color:inherit;padding:22px 26px;user-select:text;max-height:86dvh;overflow:auto;background:var(--paper);width:min(92vw,560px);border:1px solid var(--edge)}
+.hall-book::backdrop{background:#15200f68}
+.hall-book .hall-close{float:right;position:sticky;top:0}
+.hall-book h2{font:400 34px var(--serif);margin:4px 0 14px}
+.hall-book h3{font:400 23px var(--serif);margin:22px 0 4px}
+.hall-book p,.hall-book ul{font:400 15px/1.5 var(--sans);margin:8px 0}
+.hall-book li{margin-bottom:10px}
+.hall-book ol{list-style:none;padding:0;margin:18px 0}
+.hall-book ol li{padding:12px 0 0;border-top:1px solid var(--edge)}
+.hall-book strong{font-size:22px;margin-top:4px}
+@media(pointer:coarse),(max-width:790px){
+ .hall-help{display:none}.hall-pad{display:grid}
+}
+@media(max-width:640px),(max-height:520px){
+ .hall-brand{padding:7px 9px}.hall-brand strong{font-size:17px}.hall-brand span{font-size:10px}
+ .hall-head{gap:4px;left:calc(8px + var(--pad-l));right:calc(8px + var(--pad-r));top:calc(8px + var(--pad-t))}
+ #hallTour .hall-head button{font-size:12px;padding:6px 8px;max-width:112px}
+ .hall-help{display:none}.hall-caption{left:calc(8px + var(--pad-l));width:min(360px,calc(100% - 16px - var(--pad-l) - var(--pad-r)));padding:4px 8px;bottom:calc(8px + var(--pad-b))}
+ .hall-pad{right:calc(8px + var(--pad-r));bottom:calc(8px + var(--pad-b))}
+ #hallTour .hall-stop select{font-size:17px}
+ .hall-caption p{font-size:13px}
+ #hallTour .hall-actions button{padding:4px 8px;font-size:13px}
+}
+@media(max-width:560px){
+ .hall-caption{width:calc(100% - 16px - var(--pad-l) - var(--pad-r))}
+ .hall-pad{bottom:calc(214px + var(--pad-b))}
+ .hall-still{padding:calc(64px + var(--pad-t)) 0 calc(172px + var(--pad-b))}
+}
+@media(max-height:590px){
+ .hall-caption p{display:none}.hall-pad{bottom:calc(8px + var(--pad-b))}
+}
+@media(max-width:560px) and (max-height:590px){.hall-pad{bottom:calc(116px + var(--pad-b))}}
+body:has(#hallTour:not(.today)) #atlasFooter{display:none}
+body[data-screen="play"]:has(#hallTour.today) #atlasFooter{top:calc(90px + var(--pad-t));left:calc(16px + var(--pad-l));right:auto;bottom:auto;transform:none}
+body[data-screen="play"]:has(#hallTour.today) #osmCredit{padding:0;margin:0}
+@media(max-width:640px),(max-height:520px){
+ body[data-screen="play"]:has(#hallTour.today) #atlasFooter{top:calc(62px + var(--pad-t));left:calc(8px + var(--pad-l))}
+}
+
+#hallTour .hall-actions button{padding-inline:8px}
+@media(max-width:420px){
+ #hallTour .hall-actions{gap:3px}.hall-year{font-size:12px;letter-spacing:0}
+ #hallTour .hall-actions button{font-size:12px;padding-inline:5px}
+}
