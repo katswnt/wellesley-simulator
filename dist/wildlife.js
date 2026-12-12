@@ -587,9 +587,10 @@ export function addWildlife(scene,env){
   // A place 6 to 18 m off in the half of the campus the camera faces, out of reach of the
   // animal's alarm, on open grass the walker can see: a squirrel by a climbable trunk.
   function spotFor(g,look){
-    const rule=wildlifeKinds[g.kind],near=Math.max(6,(rule.flush??rule.flee)+2.5),farther=g.kind==='crow'?19:Math.min(18,near+9);
+    const rule=wildlifeKinds[g.kind],near=Math.max(6,(rule.flush??rule.flee)+1.5),farther=g.kind==='crow'?19:Math.min(18,near+9);
     for(let i=0;i<20;i++){
-      const t=look+(random()-.5)*Math.PI*.9,r=near+random()*(farther-near);
+      // Nearer places more often than further ones: close is the point.
+      const t=look+(random()-.5)*Math.PI*.9,r=near+random()**1.7*(farther-near);
       let x=walker.x+Math.sin(t)*r,z=walker.z+Math.cos(t)*r,tree=null;
       if(g.kind==='squirrel'){
         tree=habitat.nearestTrunk(x,z,10);
