@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import * as THREE from '../dist/vendor/three.module.min.js';
 import {encodeState,readState,outfitFrom,paceFor,spend,mapBounds,dailyBudget,modes,maxMessageBytes} from '../dist/visitors-protocol.js';
 import {sampleTrack,renderDelay,silent} from '../dist/visitors-motion.js';
-import {createVisitors} from '../dist/visitors.js';
+import {seatedPoint} from '../dist/bench-action.js';
+import {createVisitors,seatLookup} from '../dist/visitors.js';
 import {defaultOutfit} from '../dist/explorer-outfit.js';
 import {makeRoom,roomCap} from '../visitors-worker/src/room.js';
 import {allowedOrigin} from '../visitors-worker/src/origins.js';
@@ -279,5 +280,21 @@ test('when the room goes away the others fade, and the page waits before trying 
   for(let i=0;i<120;i++){page.tick(16);page.visitors.update(.016);}
   assert.equal(page.visitors.stats.peers,0);
   assert.equal(page.socket,first,'no new connection straight away');
+  page.visitors.dispose();
+});
+
+test('sit and stand send once each at rest, with no room protocol change',()=>{
+  const page=fakePage();
+  const bench={x:-10.037,y:1.888,z:4.938,angle:4.65357,height:.52};
+  const [x,z]=seatedPoint(bench),find=seatLookup([bench]);
+  const sit=state(x,0,{y:bench.y,z,facing:bench.angle,seated:true});
+  page.visitors.report(state(-9,0));
+  page.visitors.report(sit);page.visitors.report(sit);
+  page.visitors.report(state(-9,0));page.visitors.report(state(-9,0));
+  assert.equal(page.sent.length,3);
+  const s=sampleTrack([{t:0,s:readState(JSON.stringify(page.sent[1]))}],0);
+  assert.equal(find(s),bench);
+  for(const other of [{v:.1},{m:modes.ride},{h:s.h+.005},{x:s.x+.02},{y:s.y+.03}])
+    assert.equal(find({...s,...other}),undefined);
   page.visitors.dispose();
 });

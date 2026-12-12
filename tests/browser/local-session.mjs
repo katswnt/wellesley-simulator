@@ -20,7 +20,7 @@ export async function localSession(browser,canvas,{mobile=true}={}){
     let body;
     try{body=await readFile(path);}catch{return route.fulfill({status:404});}
     // A test-only view of the real session to check endpoints and advance through the race.
-    if(url.pathname==='/app.js')body=body.toString()+'\nwindow.session=()=>({game,navigation,minimap,hoop,world});';
+    if(url.pathname==='/app.js')body=body.toString()+'\nwindow.session=()=>({game,navigation,minimap,hoop,world,life});';
     await route.fulfill({body,contentType:types[extname(path)]||'application/octet-stream'});
   });
   await page.addInitScript(canvas=>{

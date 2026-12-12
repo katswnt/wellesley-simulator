@@ -341,7 +341,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
   let rightPad=0, forwardPad=0, bikeSpeed=0;
   let waterHere=null, speed=0, strokeX=0, strokeZ=0, lastStroke=0, lastWaveDraw=0;
   let progress=seasonLook('summer').progress,palette=walkingSeason(palettes.day,progress,null);
-  let hoopOverlay=null,pace=loadPace();
+  let hoopOverlay=null,lifeOverlay=null,pace=loadPace();
   let entrance=null,entryShapes=[],walkingTrail=null;
   let seat=null;
   const segments=geo.paths.flatMap(p=>p.points.slice(1).map((b,i)=>({a:p.points[i],b,width:p.width||2.3})));
@@ -938,6 +938,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
       ctx.beginPath();ctx.moveTo(0,-5.4);ctx.lineTo(4.7,0);ctx.lineTo(0,5.4);ctx.lineTo(-4.7,0);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(-2,1.4);ctx.lineTo(-.9,-1.6);ctx.lineTo(1.7,1.4);ctx.stroke();ctx.restore();
     }
+    lifeOverlay?.(ctx,project,angle);
     drawBenchSymbols(ctx,benches,project,historicalWhitinHouse,width,height);
     const [sx,sz]=project(x,z);
     const boxes=[];
@@ -1028,6 +1029,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,canS
     get historicalWhitinHouse(){return historicalWhitinHouse;},
     setHistoricalLabyrinth(value){historicalLabyrinth=Boolean(value);dirty=true;},
     setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);dirty=true;},
+    setLifeOverlay(draw){lifeOverlay=draw;dirty=true;},
+    refreshLife(){dirty=true;},
     setHoopOverlay(draw){hoopOverlay=draw;dirty=true;},
     setWalkingTrail(points){walkingTrail=points;dirty=true;},
     setEntrancePortal(portal){

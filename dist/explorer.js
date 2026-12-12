@@ -294,7 +294,8 @@ export function createFigure(initial){
       want.kneeL=1.32;want.kneeR=1.57;
       want.splayL=want.splayR=.065;
       want.bend=.12+.014*alive*Math.sin(clock*1.55);
-      want.nod=-.1;want.look=.26*alive*Math.sin(clock*.37);
+      want.nod=s.reading?.48:-.1;
+      want.look=(s.reading?.055:.26)*alive*Math.sin(clock*.37);
       want.armL=want.armR=s.table?-.31:.02;
       want.elbowL=want.elbowR=s.table?-1.63:-1.22;
       want.outL=want.outR=-.11;
@@ -318,6 +319,11 @@ export function createFigure(initial){
       step(speed,.7*deep);
       if(deep){want.outL=want.outR=.07+.4*deep;want.elbowL=want.elbowR=-.5;}
       if(speed<.2&&alive)idle();
+      if(s.talking&&alive){
+        want.elbowL-=1.13*s.talking;
+        want.outL+=.25*s.talking;want.bend+=.075*s.talking;
+        want.nod=.09*Math.sin(clock*4.4)*s.talking;
+      }
     }
     if(!s.swimming)crawl=0;
     // A wave to another visitor: s.wave runs from 0 to 1 over its two seconds. The right arm goes up

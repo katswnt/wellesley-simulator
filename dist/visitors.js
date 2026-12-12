@@ -2,6 +2,7 @@
 // the name each chose (if any) floating over their head, and waving when they wave. The connection
 // is visitors-link.js; this file only draws what it hears.
 import * as THREE from './vendor/three.module.min.js';
+import {seatedPoint} from './bench-action.js';
 import {createFigure} from './explorer.js';
 import {createCycle} from './explorer-bike.js';
 import {outfitFrom,modes} from './visitors-protocol.js';
@@ -12,9 +13,26 @@ import {makeNameTag,labelOpacity,nameRange} from './visitor-label.js';
 // A figure is some sixty meshes, so only the nearest few within sight are drawn.
 const drawLimit=8,drawRange=160,trackLength=6,waveSeconds=2;
 
+// The existing room rounds positions to centimetres and headings to milliradians.
+// A sitter snaps to one specific point and direction. Match both, so a visitor
+// who stops beside the seat stays standing. Older clients still see a walker.
+export function seatLookup(benches){
+  const seats=new Map();
+  for(const bench of benches){
+    const [x,z]=seatedPoint(bench);
+    seats.set(Math.round(100*x)+','+Math.round(100*z),bench);
+  }
+  return s=>{
+    if(s.v!==0||s.m!==modes.walk)return;
+    const b=seats.get(Math.round(100*s.x)+','+Math.round(100*s.z));
+    if(b&&Math.abs(s.y-b.y)<.016&&Math.cos(s.h-b.angle)>1-2e-7)return b;
+  };
+}
+
 // Pass a link made on the title screen, or an address to make one here.
 export function createVisitors({link:given,address,scene,camera=null,ground=()=>null,calm=()=>false,names=()=>true,
-  open,clock=()=>performance.now()}){
+  benches=[],open,clock=()=>performance.now()}){
+  const seatAt=seatLookup(benches);
   const link=given??createVisitorLink({address,open,clock});
   const group=new THREE.Group();group.name='Other visitors';scene.add(group);
   const peers=new Map();
@@ -96,7 +114,8 @@ export function createVisitors({link:given,address,scene,camera=null,ground=()=>
     // Stood on the ground as this page works it out, so nobody floats over a step the other page smoothed.
     let y=s.y;
     if(!swimming){const g=ground(s.x,s.z,s.y+.6);if(Number.isFinite(g)&&Math.abs(g-s.y)<4)y=g;}
-    at.set(s.x,y,s.z);
+    const seat=seatAt(s);
+    at.set(s.x,seat?.y??y,s.z);
     figure.root.visible=true;
     const waving=(now-peer.waved)/waveSeconds,wave=waving>=0&&waving<1?waving:undefined;
     if(riding){
@@ -107,7 +126,8 @@ export function createVisitors({link:given,address,scene,camera=null,ground=()=>
     }else{
       if(peer.cycle)peer.cycle.root.visible=false;
       figure.root.position.copy(at);figure.root.rotation.set(0,s.h,0);
-      figure.pose(dt,{speed:s.v,swimming,calm:still,wave});
+      figure.pose(dt,{speed:s.v,swimming,calm:still,wave,
+        seated:!!seat,seatHeight:seat?.height,table:seat?.kind==='picnic'});
     }
     setAlpha(peer,peer.opacity);
     // The name: made once, shown within forty metres, fading towards the edge of that.
@@ -115,7 +135,7 @@ export function createVisitors({link:given,address,scene,camera=null,ground=()=>
     if(shown>0){
       peer.tag??=makeNameTag(peer.name);
       if(!peer.tag.sprite.parent)group.add(peer.tag.sprite);
-      peer.tag.sprite.position.set(at.x,at.y+(riding?2.35:swimming?.9:2.1),at.z);
+      peer.tag.sprite.position.set(at.x,at.y+(riding?2.35:swimming?.9:seat?seat.height+1.35:2.1),at.z);
       clearOwnHead(peer.tag);
       peer.tag.sprite.material.opacity=shown;peer.tag.sprite.visible=true;
     }else if(peer.tag)peer.tag.sprite.visible=false;

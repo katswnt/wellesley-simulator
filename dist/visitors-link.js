@@ -161,7 +161,8 @@ export function createVisitorLink({address,open=url=>new WebSocket(url),clock=()
     if(!ready())return;
     const mode=state.swimming?modes.swim:state.riding?modes.ride:modes.walk;
     const speed=Math.abs(state.speed||0),moving=speed>.15;
-    const look=mode+JSON.stringify(state.outfit);
+    // Sitting and standing change position even with no intervening steps.
+    const look=mode+JSON.stringify(state.outfit)+(state.seated?'/seat':'');
     const now=clock();
     if(owed||sentAway||look!==lastLook||moving&&now>=due||!moving&&wasMoving){
       sendState({x:state.x,y:state.y,z:state.z,heading:state.facing,speed:moving?speed:0,mode,outfit:state.outfit});

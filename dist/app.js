@@ -11,6 +11,7 @@ import {createVisitorCount,createCountLine} from './visitor-count.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {classPicker} from './class-colours.js';
+import {campusLevel,exploreCampus,createLifeController} from './explore-campus.js';
 import {classTrees} from './class-trees.js';
 import {classTreeGuide} from './class-tree-guide.js';
 import {outfitColours} from './outfit-colours.js';
@@ -121,7 +122,9 @@ let navigation=null,pendingRoute=launchParams.get('to');
 let resumeOnClose=false;
 let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
-let hoop=null;
+let hoop=null,life=null;
+let population=campusLevel(launchParams.get('life'));
+const gathering={arrival:[-50.25,19.7],target:[-50,16],pitch:.08,comparison:true,name:"Academic Quad"};
 let wasInLake=false,lakeTimer=0;
 const TOWER_REACH=34;
 let carillon=null,carillonConsole=null,carillonTimer=0;
@@ -157,7 +160,7 @@ function soundSeason([,conditions]){
   const day=(conditions.yearProgress??0)*365;
   ambience?.setSeason(conditions.season,(day-seasonStart[conditions.season]+365)%365<45);
 }
-const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
+const skyAndSound={setTime(phase,conditions){sky=[phase,conditions];life?.setTime(phase,conditions);world.setTime(phase,conditions);soundSeason(sky);ambience?.setTime(phase,conditions);}};
 const light=launchParams.get('light');
 if(['day','dusk','night'].includes(light))$('light').value=light;
 // season=spring, summer, autumn (or fall) or winter opens the campus in that season.
@@ -215,7 +218,7 @@ async function startTour(){
 }
 function home(){
   if(loading)return;
-  hoop?.reset();
+  hoop?.reset();life?.setLevel('off');
   minimap?.clearTrail();
   inGame=false;game?.title();cancelAnimationFrame(frame);
   $('osmCredit').hidden=true;
@@ -237,6 +240,7 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
+  life?.update(dt,clock,population!=='off');
   visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
   carillon.hear(game.state.x,game.state.z);
@@ -460,6 +464,14 @@ async function enter(resume=false,building=null,view=null){
       hoop=createHoopRolling({container:$('play'),promptHost:$('playNotes'),geo,game,world,onStart:minimap.clearTrail});
     }
     $('hoopMenu').hidden=!hoop;
+    if(!life){
+      try{
+        const actors=fallback?(await import('./campus-life-map.js')).createMapLife(world,geo)
+          :(await import('./campus-life.js')).createCampusLife(world);
+        life=createLifeController(actors,world,game,reducedMotion,$('lifeNote'));
+      }catch(error){console.warn('Campus life unavailable',error);}
+    }
+    life?.setLevel(population);life?.setTime(...sky);showVisitors();
     const l=geo.landmarks.find(l=>l.id===selected.id);
     if(!l)throw new Error('Missing destination');
     const [x,z]=l.arrival||[l.x,l.z];
@@ -754,7 +766,7 @@ function showVisitors(){
   $('visitorsStatus').textContent=visitorsOn?visitorsWords[linkStatus]??'On':'Off';
   const shown=Boolean(visitorsRoom)&&visitorsOn;
   $('nameRow').hidden=$('namesMenu').hidden=!shown;
-  $('wave').hidden=!shown||fallback;
+  $('wave').hidden=fallback||(!shown&&(!life||population==='off'));
   $('wave').setAttribute('aria-keyshortcuts',movementKeyLabel(currentBindings().wave));
   $('namesMenu').setAttribute('aria-pressed',String(namesOn));
   $('namesStatus').textContent=namesOn?'On':'Off';
@@ -798,7 +810,7 @@ async function startVisitors(){
   if(!shared||visitors||!inGame)return;
   try{
     const {createVisitors}=await import('./visitors.js');
-    visitors??=createVisitors({link:shared,scene:world.scene,camera:world.camera,ground:game.groundAt,calm:()=>reducedMotion.matches,names:()=>namesOn});
+    visitors??=createVisitors({link:shared,scene:world.scene,camera:world.camera,ground:game.groundAt,benches:world.benches,calm:()=>reducedMotion.matches,names:()=>namesOn});
     visitors.setPresent(visibleScreen()==='play');
   }catch(e){console.warn('Other visitors unavailable',e);}
 }
@@ -966,6 +978,25 @@ window.addEventListener('keydown',event=>{
   event.stopImmediatePropagation();
 },true);
 $('hudOptions').addEventListener('click',e=>{if(e.target.closest('button'))$('hudOptions').open=false});
+function visitFromMenu(view,after){
+  if(hoop?.active)return;
+  resumeOnClose=false;dialog.close();minimap?.clearTrail();
+  enter(false,null,view).then(()=>{if(inGame){$('viewport').focus({preventScroll:true});after?.();}});
+}
+function showExplore(){
+  $('hudOptions').open=false;
+  const choices=[
+    ['Academic Quad','Watch campus life between classes.',()=>visitFromMenu(gathering)],
+    ['Class trees','Choose a class year and walk to its tree.',()=>$('classTreesMenu').click()]
+  ];
+  exploreCampus({showPanel,dialog,level:population,choices,fallback,
+    setLevel(value){population=value;life?.setLevel(value);showVisitors();}});
+  if(hoop?.active){
+    const list=dialog.querySelector('.explore-choices');
+    list.textContent='Finish the race to visit another part of campus.';
+  }
+}
+$('exploreMenu').onclick=showExplore;
 $('hoopMenu').onclick=()=>{$('hudOptions').open=false;hoop?.goToStart();$('viewport').focus();};
 // The report records where the explorer stands when the menu item is chosen. The dialog loads on first use.
 let bugReport=null;
@@ -1079,6 +1110,7 @@ if(reportedSpot){
   const {x,z,yaw,facing,pitch}=reportedSpot;
   enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
 }else if(classVisit)enter(false,null,{arrival:classVisit.arrival,target:classVisit.marker,pitch:.46,comparison:true,name:classVisit.name});
+else if(viewId==='academic-quad')enter(false,null,gathering);
 else if(viewId==='hoop-rolling')startHoop();
 else if(viewId===davisWalkId)startDavisWalk();
 else if(exteriorView){openExteriorView(viewId);
