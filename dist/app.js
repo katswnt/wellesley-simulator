@@ -124,7 +124,7 @@ let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null,life=null;
 let population=campusLevel(launchParams.get('life'));
-const gathering={arrival:[-50.25,19.7],target:[-50,16],pitch:.08,comparison:true,name:"Academic Quad"};
+const gathering={arrival:[-50.25,19.7],target:[-51.5,16],pitch:.24,comparison:true,name:"Academic Quad"};
 let wasInLake=false,lakeTimer=0;
 const TOWER_REACH=34;
 let carillon=null,carillonConsole=null,carillonTimer=0;
@@ -386,7 +386,7 @@ function pauseMenu(){
   $('pauseHome').onclick=()=>{resumeOnClose=false;dialog.close();home()};
   $('resumeGame').onclick=()=>dialog.close();$('backAtlas').onclick=()=>{resumeOnClose=false;dialog.close();campusMap()};
 }
-let nearbyGarden,preWalkCamera,showClassTree;
+let nearbyGarden,showClassTree;
 const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
 // The room takes a wave every two seconds; alone, or with the room off, the explorer still waves.
 callbacks.onWave=()=>link?link.wave():true;
@@ -485,15 +485,7 @@ async function enter(resume=false,building=null,view=null){
       $('houseHistory').textContent=historicalWhitinHouse?'Whitin House · 2023 | Return to today':'See Whitin House in 2023';
     }
     screen('play');inGame=true;world.resize();campusClock.tick(true);
-    if(!resume && game.setCamera){
-      if(view?.comparison){
-        if(preWalkCamera===undefined)preWalkCamera=game.cameraMode;
-        game.setCamera('first-person',{persist:false});
-      }else if(preWalkCamera!==undefined){
-        if(game.cameraMode==='first-person')game.setCamera(preWalkCamera,{persist:false});
-        preWalkCamera=undefined;
-      }
-    }
+    // View links choose a location and bearing. Keep the player's camera preference.
     if(view){
       const [vx,vz]=view.arrival;
       game.start({x:vx,z:vz,yaw:Math.atan2(view.target[0]-vx,view.target[1]-vz),facing:view.facing,pitch:view.pitch,mapZoom:view.mapZoom});
@@ -923,7 +915,7 @@ $('settings').onclick=()=>{
     pickers.push({key,chip,setValue});
     row.append(summary,field);form.append(row);
   }
-  setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
+  setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>game.setCamera(v));
   setting('Build',builds,look.build,v=>applyAppearance({build:v}));
   setting('Dressed for',seasons,look.season,v=>applyAppearance({season:v}));
   const classes=classPicker(form,()=>game.appearance,change=>{
