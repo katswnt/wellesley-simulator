@@ -125,7 +125,9 @@ async function boot(browser,base,{name,webgl=true,...device}){
       const graphics=page.getByLabel(/^Graphics/);
       await openSettings();
       if(await graphics.inputValue({timeout:5000})!=='auto')throw new Error('Graphics did not default to Automatic.');
-      await graphics.selectOption('high',{timeout:5000});
+      // Graphics is the last row of the explorer window, below the fold on a laptop screen.
+      await graphics.scrollIntoViewIfNeeded({timeout:15000});
+      await graphics.selectOption('high',{timeout:15000});
       await page.reload();
       await page.waitForFunction(()=>document.body.dataset.screen==='play');
       await openSettings();
