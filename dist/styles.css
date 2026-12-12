@@ -100,7 +100,7 @@ body[data-screen] noscript a{color:inherit}
 #play{position:fixed;inset:0;background:#dfe6dc;font-family:var(--sans)}
 #playHud{position:absolute;inset:0;z-index:5;pointer-events:none;color:var(--ink)}
 #playHud>*{pointer-events:auto}
-#hudOptions summary,.hud-options-list,.hud-action,#mapCard,#benchAction,#landscapeInfo,#chemistryWay,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote,#leaveBuilding,#play #houseHistory,#play .walk-directions{
+#hudOptions summary,.hud-options-list,.hud-action,#mapCard,#benchAction,#cardPrompt,#landscapeInfo,#chemistryWay,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole,#interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote,#leaveBuilding,#play #houseHistory,#play .walk-directions{
   background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:4px;box-shadow:0 2px 7px #17305c29;
 }
 #play summary:focus-visible{outline:3px solid #c47838;outline-offset:3px}
@@ -171,7 +171,7 @@ body[data-screen] noscript a{color:inherit}
 #playNotes{position:absolute;z-index:5;left:50%;bottom:calc(74px + var(--pad-b));transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;width:max-content;max-width:min(82vw,440px);pointer-events:none}
 #playNotes>*{max-width:100%;margin:0}
 #playNotes>button{pointer-events:auto}
-#landscapeInfo,#chemistryWay,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole{min-height:44px;padding:0 16px;font:600 13px var(--sans)}
+#cardPrompt,#landscapeInfo,#chemistryWay,#classTree,#arcadeDoor,#nearbyDoor,#towerConsole{min-height:44px;padding:0 16px;font:600 13px var(--sans)}
 #interiorsSoon,#lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote{display:grid;place-items:center;min-height:44px;padding:0 16px;font:italic 400 16px var(--serif)}
 #lakeWarning,#carillonNote,#paceHint,#lifeNote,#crewNote{padding:9px 16px;line-height:1.3;text-align:center}
 #play #houseHistory{position:absolute;z-index:4;top:calc(14px + var(--pad-t));right:calc(14px + var(--pad-r));max-width:calc(100% - 150px);min-height:44px;padding:7px 12px;font:600 13px/1.26 var(--sans);cursor:pointer}
@@ -767,3 +767,31 @@ body[data-screen="play"]:has(#hallTour.today) #atlasFooter{left:auto;right:calc(
  #hallChart{width:134px}
 }
 @media(max-height:410px){#hallChart{width:100px}#hallChart figcaption{display:none}}
+#cardPrompt{background:var(--ink);color:var(--paper);font-size:14px}
+#play:has(#hudOptions[open]) #cardPrompt{display:none}
+.journal{font:400 15px/1.5 var(--sans);color:var(--ink)}
+.journal h3{font:400 26px/1.15 var(--serif);margin:8px 0}
+.journal p{margin:10px 0}
+.journal .journal-poem{font:italic 22px/1.45 var(--serif);margin:20px 0}
+.journal progress{display:block;accent-color:#296951;width:100%;height:10px;margin:10px 0}
+.journal-kicker{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--rust)}
+.journal-list{border-bottom:1px solid var(--line)}
+.journal-item{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;text-align:left;border:0;border-top:1px solid var(--line);color:inherit;background:transparent;padding:7px 2px;font:400 16px/1.3 var(--serif)}
+.journal-item b{flex:1;font-weight:400}
+.journal-item span,.journal-item img{display:grid;place-items:center;width:48px;height:36px;font:700 13px var(--mono);color:#766350;background:#eee8d5;object-fit:cover}
+.journal-item small{font:500 12px var(--sans);color:#50636d}
+.journal-item.found small{color:#28664a}
+.journal-item:hover,.journal summary:hover{background:#e9e6d8}
+.journal summary{cursor:pointer;padding:12px 0;font-weight:600;min-height:44px}
+.journal .journal-hint,.journal .journal-bonus{border-block:1px solid var(--line);margin:14px 0}
+.journal-card{margin:16px 3px 20px;padding:8px 8px 12px;background:#fffdf4;box-shadow:0 3px 9px #5145342b;transform:rotate(-1deg)}
+.journal-card img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover}
+.journal-card figcaption{text-align:center;font:italic 16px/1.3 var(--serif);margin-top:10px}
+.journal .journal-actions{display:flex;gap:8px;flex-wrap:wrap}
+.journal-actions button,.journal button.primary,.journal-reset button{flex:1 1 auto;min-height:44px;width:auto;margin:0;padding:10px 14px;font:600 15px var(--sans)}
+.journal textarea{display:block;width:100%;max-width:100%;margin-top:6px;padding:10px 12px;resize:vertical;background:#fffdf4;border:1px solid #999e89;border-radius:4px;font:400 16px/1.45 var(--sans);color:#183b55}
+.journal-label{display:block;font-weight:600;margin-top:15px}
+.journal-saved{display:block;margin-top:4px;color:#475c68}
+.journal-status{font-weight:600;color:var(--rust)}
+.journal-status:empty{display:none}
+.journal-reset{color:#854026;margin-top:14px;font-size:14px}

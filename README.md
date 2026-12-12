@@ -28,6 +28,10 @@ The editable browser modules live in `dist/`. The build generates the standalone
 
 ## Explore
 
+Use `?visit=scavenger-hunt` or Menu → Explore campus → Scavenger hunt & journal. Start the hunt and take the eight clues in any order. Collect the postcard at the landmark. Each image downloads without your notes. The journal, challenges and discoveries stay in this browser at this address. Restart clears discoveries and keeps your notes.
+
+For orientation in College Hall, choose Modern outlines or open `?visit=college-hall&ghost=1`. Blue forms use present-day survey geometry. Rust on the north-up map shows the reconstructed hall. It is possible to walk through the outlines. Evidence links to period photographs and describes the estimates. For present-day rooms, the public and preview builds both keep unverified interiors closed.
+
 In the preview, select Menu → Explore campus for Tupelo Point, both Hunnewell views, Clapp Library references and the College Hall walk. Open `?visit=rare-books` for the Special Collections sources or `?visit=college-hall` for the historical reconstruction. Pick a viewpoint, walk using WASD or touch, then select See today at a matching location. Escape returns to your previous spot. Devices without WebGL get an illustrated tour.
 
 WASD or arrow keys move, Shift runs, 1 to 5 choose a pace from a stroll to a sprint, Space jumps, and B toggles the bicycle. "Find a place…" in the Menu marks the walk to any building or landmark, and `?to=` shares it. Drag to look. Touch devices get on-screen controls. Walk into Lake Waban to wade and swim. Mapped footbridges remain walkable. Jump at a low wall to catch its edge, then Space climbs up and Z lets go. Hoop rolling, the College's spring tradition, starts from the first screen or the in-game Menu: roll a wooden hoop down Tupelo Lane against the clock without letting it fall. Camera, character, graphics quality and movement settings are available in the game.

@@ -1,7 +1,7 @@
 import {classTrees,nearbyClassTree} from './class-trees.js';
 import {currentClass} from './class-colours.js';
 
-export function classTreeGuide({geo,prompt,showPanel,dialog,route}){
+export function classTreeGuide({geo,prompt,showPanel,dialog,route,read}){
   const trees=classTrees(geo);
   const sources='https://www.wellesley.edu/news/a-digital-map-celebrates-a-wellesley-tradition-class-trees';
   let nearby=null;
@@ -37,7 +37,7 @@ export function classTreeGuide({geo,prompt,showPanel,dialog,route}){
     };
     display(tree);
   }
-  prompt.onclick=()=>show();
+  prompt.onclick=()=>{if(nearby)read?.();show();};
   const update=({x,z,swimming,airborne})=>{
     const next=swimming||airborne?null:nearbyClassTree(geo,x,z);
     if(next===nearby)return nearby;

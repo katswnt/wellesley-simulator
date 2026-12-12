@@ -10,6 +10,9 @@ try{
     await select.waitFor({timeout:90000});
     const position=()=>page.evaluate(()=>{const {x,z,yaw,pitch,cameraMode}=window.session().game.state;return [x,z,yaw,pitch,cameraMode];});
     const before=await position();
+    await page.locator('.hall-toggle').tap();
+    await page.waitForSelector('#hallChart canvas');
+    assert.equal(await page.locator('.hall-toggle').getAttribute('aria-pressed'),'true');
     for(const [i,stop] of collegeHallAnchors.entries()){
       await select.selectOption(String(i));
       assert.equal(await page.locator('.hall-caption p').innerText(),stop.detail);

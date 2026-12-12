@@ -13,6 +13,7 @@ import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
 import {classPicker} from './class-colours.js';
 import {pendletonChemistryArch} from './pendleton-site.js';
+import {campusJournal} from './campus-journal.js';
 import {landscapeVisit} from './landscape-sites.js';
 import {campusLevel,exploreCampus,createLifeController} from './explore-campus.js';
 import {classTrees} from './class-trees.js';
@@ -126,6 +127,9 @@ let resumeOnClose=false;
 let visitors=null;
 let scenePromise, tourFrame=0, tourTime=0, previousTourFrame=0, hasExplored=false;
 let hoop=null,life=null,hallVisit=null;
+const journal=campusJournal({showPanel,dialog,prompt:$('cardPrompt'),
+  route:place=>navigation.start(place),clear:()=>minimap.clearTrail(),active:()=>navigation?.current,
+  viewMaze:()=>visitFromMenu({...exteriorViews['woodland-labyrinth'],comparison:true})});
 let population=campusLevel(launchParams.get('life'));
 const gathering={arrival:[-50.25,19.7],target:[-51.5,16],pitch:.24,comparison:true,name:"Academic Quad"};
 let wasInLake=false,lakeTimer=0;
@@ -248,6 +252,7 @@ function paint(){
   campusClock.tick();
   game.update(dt,clock);
   hoop?.update(dt);
+  if(hoop?.run.phase==='done')journal.visit('hoop');
   life?.update(dt,clock,population!=='off');
   visitors?.update(dt);
   if(ambience)ambience.update(dt);else if(sound.enabled)startAmbience();
@@ -367,6 +372,7 @@ function stateUpdate(state){
   showTowerConsole(state);
   const classTree=showClassTree?.(state);
   const landscape=showLandscape?.(state);
+  journal.update(state,{hoop,landscape,historicalLabyrinth});
   $('bike').disabled=Boolean(state.swimming||state.wading);
   if(state.pace&&$('pace').value!==state.pace)$('pace').value=state.pace;
   const jumpLabel=state.climbOut?'Climb out':'Jump';
@@ -467,7 +473,7 @@ async function enter(resume=false,building=null,view=null){
         afterClose(){if(inGame&&!document.querySelector('dialog[open]'))game.resume();if(inGame)$('viewport').focus({preventScroll:true});}});
     }
     showLandscape??=createLandscapeGuide({world,prompt:$('landscapeInfo'),showPanel,dialog,route:site=>navigation.start(site)});
-    showClassTree??=classTreeGuide({geo,prompt:$('classTree'),showPanel,dialog,
+    showClassTree??=classTreeGuide({geo,prompt:$('classTree'),showPanel,dialog,read:()=>journal.visit('tree'),
       route:tree=>navigation.start({id:null,name:tree.name,target:tree.target,approach:tree.approach})});
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
@@ -1016,6 +1022,7 @@ async function beginHall(startAt){
     game.setVisiting?.(true);
     const {openCollegeHall}=await import('./college-hall-visit.js');
     hallVisit=await openCollegeHall({world,geo,game,ghost:launchParams.get('ghost')==='1',calm:reducedMotion,container:$('play'),fallback,leave,startAt});
+    journal.visit('hall');
   }catch(error){
     leave();console.warn('College Hall unavailable',error);
     showPanel('College Hall','<p>This visit could not load. You can keep walking on campus.</p>');
@@ -1024,6 +1031,7 @@ async function beginHall(startAt){
 function showExplore(){
   $('hudOptions').open=false;
   const choices=[
+    ['Scavenger hunt & journal','Follow eight clues, collect postcards and keep notes.',journal.open],
     ['Then and now · College Hall','Explore the green, Center and its galleries circa 1890.',()=>beginHall()],
     ['Academic Quad','Watch campus life between classes.',()=>visitFromMenu(gathering)],
     ['Tupelo Point','Follow the woodland trail to Lake Waban.',()=>visitFromMenu(landscapeVisit('tupelo-point'))],
@@ -1163,6 +1171,7 @@ else if(/^rare-books(?:-manuscript|-botanical|-blake|-letters)?$/.test(viewId)){
 else if(landscapeVisit(viewId)){
   enter(false,null,landscapeVisit(viewId)).then(()=>{if(viewId==='hunnewell-topiary')topiaryView();});
 }
+else if(viewId==='scavenger-hunt')enter().then(()=>{if(inGame)journal.open();});
 else if(viewId==='college-hall')enter(false,null,{arrival:[-260.1,119.7],target:[-264,92],pitch:.12}).then(()=>beginHall(launchParams.get('stop')));
 else if(viewId==='academic-quad')enter(false,null,gathering);
 else if(viewId==='hoop-rolling')startHoop();

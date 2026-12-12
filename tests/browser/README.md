@@ -28,3 +28,7 @@ Run `node tests/browser/floorplans.mjs http://127.0.0.1:8787/` to operate the Be
 Run `node tests/browser/nehoiden.mjs http://127.0.0.1:8787/` to check the Nehoiden House entrance on the eastern extension. A desktop visitor walks across the threshold, and a touch visitor enters from the topographic map. Both checks verify the model exhibit, return to the driveway and open the building and room links. Set `BROWSER_SCREENSHOTS` to save both views on each device.
 
 Run `node tests/browser/arts-campus-walk.mjs` to walk and run continuously between the Davis courtyard and Wang Campus Center in both directions. It loads the checkout’s `dist/` modules directly into desktop WebGL and Canvas, checks the masonry and head clearances, and fails on a blocked waypoint, airborne frame or accidental room entry.
+
+## Preview walks
+
+Run `node tests/browser/class-traditions.mjs`, `node tests/browser/benches.mjs`, `node tests/browser/campus-life.mjs`, `node tests/browser/landscapes.mjs`, `node tests/browser/college-hall.mjs` and `node tests/browser/hunt.mjs` from the repository. Each uses an offline session. The hunt test follows eight directions in a nonsequential order, places the explorer at each arrival, checks the resulting card, downloads a PNG, reloads the page and restarts without changing personal notes. See `tests/hunt-routes.test.mjs` for arrival coverage. Tests for the older indoor studies require the room flag and stay separate.

@@ -188,6 +188,11 @@ Starts when Phase 1 is complete.
 - [ ] Kat's dorm rooms in Beebe Hall, across the different years. Room numbers and photographs to come from Kat.
 - [ ] The rare books room and the archives in Clapp Library.
 
+## Campus journal
+
+- [x] Preview 9 has eight Extraordinary Gems clues, optional directions, downloadable postcards, private notes and five optional challenges. It works on foot, by bicycle and in Canvas.
+- [ ] Reopen Special Collections once there is a dated, internally consistent floor plan and photographic coverage of the same space. The earlier room and the renovated parlor differ. Preserve the exterior visit and reference links until then.
+
 ## Historical walks
 
 - [x] Preview 8 places College Hall circa 1890 on the site of Tower Court. Nine views cover the green, entry, Center, gallery, wings and lakeside. The central staircases connect. See the Evidence panel for the sources and limits of this reconstruction.
