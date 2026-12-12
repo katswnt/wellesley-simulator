@@ -17,6 +17,20 @@ async function check(canvas){
   assert.equal(await page.locator('#season').inputValue(),'winter');
   assert.equal(await page.locator('#weather').inputValue(),'after-snow');
   assert.equal(await page.evaluate(()=>localStorage.getItem('wellesley.weather')),'rain');
+  if(!canvas){
+    // Watch the actual sky clock while the game runs and the OS preference changes.
+    const sky=()=>page.evaluate(async()=>{
+      const uniforms=window.session().world.scene.children.find(o=>o.material?.uniforms?.cloudSun).material.uniforms;
+      const start=uniforms.clock.value;
+      for(let i=0;i<5;i++)await new Promise(requestAnimationFrame);
+      return uniforms.clock.value-start;
+    });
+    assert.equal(await sky(),0);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.ok(await sky()>0);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await sky(),0);
+  }
   const start=await state();
   await click('#hudOptions summary');await key('b');await key('5');await key('Escape');
   assert.deepEqual(await dialogs(),[]);assert.deepEqual(await state(),start);

@@ -1,6 +1,8 @@
 // The north elevation faces the Academic Quad. Day & Klauder show three paired
 // classroom bays east of the landing window and four to the west (LOC 2016649910).
 // The central bay and the portal relief follow the alum's frontal photograph.
+import {foundersPortal} from './green-side-steps.js';
+
 export function foundersEntry(face,t,ground,{bricks,trim,window,block,hAt,eave}){
   const base=ground+.27;
   // Preserve human-scale doors below the pointed arch. The casement heads meet
@@ -149,15 +151,11 @@ export function foundersEntry(face,t,ground,{bricks,trim,window,block,hAt,eave})
   for(const off of [-.12,0,.12])panel(lx+off,1.45,.018,.25,.70,'#4a4e44');
   pinnacle(lx,1.70,.37,.28,.72);
   trim.tri(point(lx-.20,1.72,.736),point(lx+.20,1.72,.736),point(lx,1.97,.67),'#719483');
-  for(let i=0;i<3;i++)block(f,t,ground+i*.09,3.45,.09,1.47-i*.30,'#77776b',1.47-i*.30);
+  foundersPortal.draw(block,f,t,ground,'#77776b');
   // Follow the rising terrain to the edge of the Academic Quad walk.
   const walk=(u,d,raise=0)=>{
     const [x,,z]=face.pt(t+u,0,d);return [x,hAt(x,z)+.045+raise,z];
   };
-  for(let i=0;i<3;i++){
-    const d=1.39+i*1.44,w=1.72+i*.03;
-    trim.quad(walk(-w,d),walk(w,d),walk(w+.03,d+1.44),walk(-w-.03,d+1.44),'#686b67');
-  }
   for(const side of [-1,1]){
     const edge=(d,h,off=0)=>walk(side*(1.73+off),d,h);
     trim.quad(edge(.45,.35),edge(1.63,.23),edge(1.63,.23,.18),edge(.45,.35,.18),cream);

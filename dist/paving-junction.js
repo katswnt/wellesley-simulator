@@ -109,7 +109,10 @@ export function joinPaving(faces,ground,emit){
     let pieces=face.length===3?[face]:[[face[0],face[1],face[2]],[face[0],face[2],face[3]]];
     for(const m of around){
       if(m.index>=index||!pieces.length)break;
-      if(m.way!==item.way&&overlaps(m,item,0))pieces=pieces.flatMap(piece=>outsidePaving(piece,m.ring));
+      // A closed service loop meets its own starting pavement at the turn.
+      // Never let its curb run across that pavement.
+      const sameRoadEdge=item.priority===0&&m.priority===2&&m.way===item.way;
+      if((m.way!==item.way||sameRoadEdge)&&overlaps(m,item,0))pieces=pieces.flatMap(piece=>outsidePaving(piece,m.ring));
     }
     const nearby=around.filter(m=>m.priority>0&&overlaps(m,item,1));
     for(const piece of pieces){

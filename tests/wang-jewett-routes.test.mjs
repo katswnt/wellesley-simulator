@@ -141,6 +141,40 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
   const target=id=>targets.find(d=>d.id===id).target;
   const visit=id=>geo.landmarks.find(p=>p.id===id).arrival;
   const tower='galen-stone-tower',davis='davis-museum',wang='campus-center';
+  await t.test('both walkers turn at Harris and reach Casa from the high side',async()=>{
+    const {casaPorch}=await import('../dist/residence-projections-site.js');
+    const turn=[[42.4,37.1],[45,38.4],[43.4,41.6]];
+    const porch=[casaPorch.point(3.5,.7),casaPorch.point(.4,.7)];
+    for(const walker of [game,map.game])for(const route of [turn,porch]){
+      for(const points of [route,route.toReversed()]){
+        const at=follow(walker,points,60,1),[x,z]=points.at(-1);
+        assert.ok(Math.hypot(at.x-x,at.z-z)<.2);
+      }
+    }
+  });
+  await t.test('the Quad portal and Slater patio are reachable in both travel modes',async()=>{
+    const {foundersPortal}=await import('../dist/green-side-steps.js');
+    const {slaterTreadLines}=await import('../dist/slater-entry-site.js');
+    const {stairIntervals}=await import('../dist/campus-ways.js');
+    const place=id=>targets.find(d=>d.id===id);
+    const from=visit(tower),founders=place('founders-hall');
+    const slater=place('slater-international-center'),height=footing.routeHeight;
+    assert.deepEqual(founders.door,foundersPortal.point(0,0));
+    assert.ok(Math.hypot(founders.target[0]+15.19,founders.target[1]-54.17)<3.5);
+    assert.equal(slaterTreadLines.length,4);
+    assert.deepEqual(place('beebe-hall').door,[-212.485,-211.7]);
+    assert.deepEqual(place('shafer-hall').door,[-147.5,-214.4]);
+    assert.ok(stairIntervals(slater.bikeTarget,slater.target,height).length);
+    for(const bike of [false,true]){
+      const quad=findRoute(network,from,founders.target,{walkable,bike,height});
+      assert.equal(quad.steep,false);
+      const goal=bike?slater.bikeTarget:slater.target;
+      const path=findRoute(network,from,goal,{walkable,bike,height});
+      assert.ok(path);
+      assert.equal(path.legs.some(l=>l.steps),!bike);
+      assert.ok(Math.hypot(path.points.at(-1)[0]-goal[0],path.points.at(-1)[1]-goal[1])<.05);
+    }
+  });
   await t.test('the Nehoiden bridge supports the center and every tip of the 3D arrows',()=>{
     const height=footing.routeHeight;
     const route=findRoute(network,visit(tower),target('nehoiden-house'),{walkable,height});

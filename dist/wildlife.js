@@ -383,6 +383,11 @@ export function addWildlife(scene,env){
       const rule=wildlifeKinds.squirrel,tree=g.tree,reach=tree.radius+.05;
       if(a.state==='idle'){
         if(calm)return;
+        // A blocked dash can end on paving. Head back to the forage spot
+        // without waiting out another feeding pause in the middle of a path.
+        if(!a.moving&&habitat.nearPath(a.x,a.z,0)){
+          a.tx=a.hx;a.tz=a.hz;a.moving=true;
+        }
         roam(a,dt,2.6,[.8,4.5],6.5);
         // The tail flicks while it sits.
         ease(a,'flap',a.moving?-.5:Math.max(0,Math.sin(now*9+a.beat))*(a.timer%2.4<.5?.5:0),dt,12);

@@ -15,6 +15,17 @@ export function kaoPoint(u,v){return [origin[0]+ux*u-uz*v,origin[1]+uz*u+ux*v];}
 export function kaoLocal(x,z){
   const dx=x-origin[0],dz=z-origin[1];return [dx*ux+dz*uz,-dx*uz+dz*ux];
 }
+export const kaoTables=[[-2.6,4.2],[-2.8,14.2],[8.7,21.77]];
+export const kaoSeats=[-.93,.93];
+export const kaoFurniturePlan=kaoTables.flatMap(([u,v])=>[[...kaoPoint(u,v),.6],
+  ...kaoSeats.map(d=>[...kaoPoint(u,v+d),.25])]);
+export function kaoFurniture(x,z,margin=0){
+  if(Math.abs(x-origin[0])>24+margin||Math.abs(z-origin[1])>24+margin)return false;
+  const [u,v]=kaoLocal(x,z);
+  return kaoTables.some(([a,b])=>(u-a)**2+(v-b)**2<(.6+margin)**2||
+    Math.abs(u-a)<.26+margin&&kaoSeats.some(offset=>Math.abs(v-b-offset)<.22+margin));
+}
+
 export const kaoCottageSeam=24;
 export function kaoCottageSide(x,z){return kaoLocal(x,z)[1]>=kaoCottageSeam;}
 

@@ -48,7 +48,7 @@ function crest(a,b,c,height){
 }
 const middle=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
 const span=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2;
-function drape(a,b,c,height,emit,depth=0){
+export function drape(a,b,c,height,emit,depth=0){
   // The depth limit only ends the cutting at a wall of ground no face can follow.
   const ab=depth<deepest&&cut(a,b,height),bc=depth<deepest&&cut(b,c,height),ca=depth<deepest&&cut(c,a,height);
   const count=ab+bc+ca,next=(p,q,r)=>drape(p,q,r,height,emit,depth+1);

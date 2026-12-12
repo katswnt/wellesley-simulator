@@ -2,6 +2,10 @@ import {aliases} from './destination-aliases.js';
 import {hoopCourse} from './hoop-activity.js';
 import {roomBuildings} from './room-buildings.js';
 import {places} from './places.js';
+import {beebeQuadEntrance} from './quad-plan.js';
+import {acornsStairPoint,acornsTerrace} from './acorns-lakeside-site.js';
+import {foundersPortal} from './green-side-steps.js';
+import {slaterEntry,slaterPoint} from './slater-entry-site.js';
 
 // Places a visitor can ask the way to: every named building with a mapped door, and the
 // landmarks that are not buildings (the lake shore, the greens, the gardens, the tower walk).
@@ -15,8 +19,23 @@ export function campusDestinations(geo,{activities=false}={}){
   const list=[];
   for(const b of roomBuildings){
     if(b.id.startsWith('structure-'))continue;
+    // Walking directions use the visible Academic Quad portal. Preserve
+    // the College's separate access pin and other room entrances.
+    let {arrival:target,door}=b,bikeTarget=null;
+    if(b.id==='founders-hall'){
+      target=foundersPortal.point(0,3.2);
+      door=foundersPortal.point(0,0);
+    }else if(b.id==='beebe-hall'){
+      ({arrival:target,door}=beebeQuadEntrance);
+    }else if(b.id==='slater-international-center'){
+      // Ride to the brick patio. The final four steps are on foot.
+      bikeTarget=slaterPoint(slaterEntry.center,slaterEntry.foot+.5);
+    }else if(b.id==='acorns-house'){
+      target=acornsStairPoint(acornsTerrace.front-.6);
+      bikeTarget=acornsStairPoint(acornsTerrace.stairEnd+.55);
+    }
     list.push({id:b.id,name:b.name,kind:categoryNames[b.category]??'Campus building',
-      target:b.arrival,door:b.door,center:b.center,footprint:geo.buildings[b.footprint]?.poly??null,aliases:aliases[b.id]??[]});
+      target,bikeTarget,door,center:b.center,footprint:geo.buildings[b.footprint]?.poly??null,aliases:aliases[b.id]??[]});
   }
   for(const l of geo.landmarks){
     if(list.some(d=>d.id===l.id))continue;

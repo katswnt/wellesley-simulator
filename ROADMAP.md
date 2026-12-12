@@ -353,13 +353,13 @@ To build or decide:
 Recorded in pull request 82, `SURVEY-REBUILD.md` and `EXTERIOR-NOTES.md`.
 
 - [ ] Lake House: the window rule raises the sills of the drive front's round-headed row and the south end's pointed row where they met the surveyed ground, and leaves out two that would be too short. A close photograph of the drive front and of the south end would say whether the floor is higher or the ground dips to the wall.
-- [ ] The drawn-floor audit lists 18 buildings where floor is drawn that the walker is not given (`tests/drawn-floors.test.mjs`). The worst are the Modular buildings' four timber decks, Simpson Cottage's front steps (0.53 m over the lawn) and the Davis plaza, Global Flora and Science Center courts.
-- [ ] The raised-edge audit lists 7 places with open air beneath (`tests/raised-edges.test.mjs`): Wang's east bridge, behind the Acorns platform, Pendleton West's terrace, the Bates deck edge, by the Cazenove arcade, the Founders green-door flight and the Child Study landing.
-- [ ] Review overlapping path surfaces near (556, −293) and the steep turn at the Harris Courtyard stairs. The preview resolves the overlap near (−35, 29) and at Green Hall’s drive aprons.
-- [ ] Clouds still drift under reduced motion.
+- [ ] Recheck the 12 remaining drawn-floor flags in six groups at Clapp, Davis, Global Flora, Kao, Pendleton and the President’s House. The scan includes furniture, planting and layers beneath paving. Keep the limits in `tests/drawn-floors.test.mjs` until each is accounted for.
+- [x] Closed the unsupported edges at Acorns, Bates, the Child Study landing, the Quad arcade and Pendleton West. The only openings left in `tests/raised-edges.test.mjs` are beneath Wang’s two bridges.
+- [ ] Review overlapping path surfaces near (556, −293). The service drive at (389, 373) now has a continuous asphalt surface. The upper Harris turn passed movement checks in both directions.
+- [x] Cloud drift pauses when reduced motion is enabled, including during a walk.
 - [ ] Frame rate has not been measured since the 2 m terrain, and the bench table in `DESIGN.md` predates it.
 - [ ] The land-cover ground mask was planned and not done.
-- [ ] 21 buildings still stand over their published exterior-check ceilings since the surveyed ground, each listed in `sinceSurvey` in `tests/exterior-checks.test.mjs`. Among them: Shepard 73 walk-through rays. No building is listed for sills any more.
+- [ ] Three buildings remain above the exterior-check ceilings in `tests/exterior-checks.test.mjs`. Inspect the walk-through rays at Shepard House and Keohane Sports Center and the invisible wall ray by the Stone-Davis dining link.
 - [ ] Nobody has listened to the new rain; it was tuned by measurement.
 - [ ] Seeing other live visitors: being built on `wip/visitors`, not yet on `main` or the preview.
 - [ ] Waiting on the owner: licences for the class noise survey, the sky survey and the MBTA timetable; the softball, fence, gate and court-colour assumptions; Houghton's date (1898 or 1899); Slater's wall colour; how to refit the roofs against the outline offset.

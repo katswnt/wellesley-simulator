@@ -12,7 +12,7 @@ import {peacePlazaBarrier,peacePlazaEdge,peacePlazaHeight,peacePlazaPlans} from 
 import {cedarGabledPierBarrier} from './cedar-gabled-site.js';
 import {stoneDavisOrielBlock} from './stone-davis-oriel-site.js';
 import {greenOrielBlock} from './green-oriel-site.js';
-import {residenceProjectionBlocks} from './residence-projections-site.js';
+import {casaBarrier,cottageHeight,residenceProjectionBlocks} from './residence-projections-site.js';
 import {cheeverPorchColumns,cheeverPorchHeight} from './cheever-porch-site.js';
 import {presidentPorticoColumns,presidentPorticoHeight} from './presidents-portico-site.js';
 import {tzeShedBlock} from './tze-shed-site.js';
@@ -42,7 +42,9 @@ import {createWhitinWestEntry,whitinWestApron,whitinWestPlan,whitinWestRails,whi
 import {childrensCenterPlan,childrensCenterTreads,cedarPorchPlan,cedarPorchTreads,houghtonPaving,foundersTerraceStairPlan,foundersTerraceUpperPlans,foundersTerraceTreads,foundersTerraceRails,towerLakePlans,towerLakeTreads,towerLakeRails,towerLakePosts,towerLakeLandingBarrier,campusStairOrForecourtHeight,foundersTerrainHeight,stairGuardTop,jewettSideBarrier,beebeStairPlan,beebeTreadLines,shaferStairPlan,shaferTreadLines} from './campus-stairs.js';
 import {arcadeBackings,arcadeGateApproach,arcadePaving,arcadePiers,pavilions,quadBlocks,quadResidenceWalks} from './quad-plan.js';
 import {edgeDistance,walkingClearance} from './walk-geometry.js';
-import {currentBuildingFootprint,kaoVergeTrees} from './kao-site.js';
+import {createFloraCourt,floraFurniture,floraFurniturePlan,floraOutline} from './global-flora-site.js';
+import {greenPortalHeight} from './green-side-steps.js';
+import {currentBuildingFootprint,kaoFurniture,kaoFurniturePlan,kaoVergeTrees} from './kao-site.js';
 import {scienceCourtWalkingFootprint} from './science-court-bay.js';
 import {keohaneDoorHull,keohanePlanter} from './keohane-door-site.js';
 import {shepardGroundFloor,shepardWalkingFootprint} from './shepard-house-site.js';
@@ -95,7 +97,7 @@ import {continuingEducationColumns,continuingEducationWalk,continuingEducationHe
 import {buildWaterQuery,sampleGrid,waterShoreline,waterSpeed} from './swimming.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
 import {wangNorthDeck,wangNorthHeight,wangNorthApronHeight,wangNorthApronPlan,wangNorthPassage,wangNorthGuard} from './wang-north-entry.js';
-import {jewettPassage,porchPassage,wangApproachGuard,wangApproachHeight,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
+import {jewettLowWallAt,jewettPassage,porchPassage,wangApproachGuard,wangApproachHeight,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 // The most the walker or rider moves between two collision checks, so a long frame at a sprint
@@ -219,6 +221,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const acornsTreads=acornsTerraceTreads.map(points=>makePath(points,false));
   const acornsRails=acornsTerraceRails.map(points=>makePath(points,false));
   const acornsScreen=makePath(acornsScreenLine,false);
+  const gravel=feature({poly:floraOutline});
   const slaterEntry=slaterPavingPlan.map(poly=>feature({poly}));
   const slaterTreads=slaterTreadLines.map(points=>makePath(points,false));
   const slaterRails=slaterRailLines.map(points=>makePath(points,false));
@@ -295,7 +298,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const instead=createInsteadPorch(terrain),whitinWest=createWhitinWestEntry(terrain),simpson=createSimpsonPorch(terrain);
   const hay=createHayAmphitheater(terrain),harris=createHarrisStair(terrain),westStair=createFoundersWestStair(terrain);
   const beebeRoad=createBeebeRoadSite(terrain);
-  const stairFloor=(x,z)=>modularEntryHeight(x,z,terrain)??childrensEastDeckHeight(x,z,terrain)??westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??davisServiceHeight(x,z,terrain)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,terrain)??presidentPorticoHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
+  const floraCourt=createFloraCourt(terrain);
+  const stairFloor=(x,z)=>cottageHeight(x,z,terrain)??greenPortalHeight(x,z,terrain)??floraCourt.height(x,z)??modularEntryHeight(x,z,terrain)??childrensEastDeckHeight(x,z,terrain)??westStair.height(x,z)??harris.height(x,z)??hay.height(x,z)??ridgeway.height(x,z)??mungerNorth.height(x,z)??lakeHouse.height(x,z)??lakeHouseEast.height(x,z)??instead.height(x,z)??simpson.height(x,z)??beebeRoad.height(x,z)??whitinWest.height(x,z)??continuingEducationHeight(terrain,x,z)??pendletonHeight(x,z,terrain)??studyHeight(x,z,terrain)??davisServiceHeight(x,z,terrain)??yardWallHeight(x,z)??cheeverPorchHeight(x,z,terrain)??presidentPorticoHeight(x,z,terrain)??peacePlazaHeight(terrain,x,z)??campusStairOrForecourtHeight(terrain,x,z);
   const gardenMap=createBotanicMap(geo);
   const ripples=[];
   const held=new Set();
@@ -334,7 +338,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
-  function openAt(px,pz,feet=-Infinity){
+  function openAt(px,pz,feet=-Infinity,approach=feet){
+    if(casaBarrier(px,pz,approach,terrain)||jewettLowWallAt(px,pz,walkingClearance)||floraFurniture(px,pz,walkingClearance)||kaoFurniture(px,pz,walkingClearance))return false;
     if(childrensCenterPierBarrier(px,pz,.3)||feet<westStair.guardTop(px,pz)||harris.guard(px,pz,feet,walkingClearance)||hay.barrier(px,pz,feet)||cedarGabledPierBarrier(px,pz,.3)||onSlaterRail(px,pz)||onSlaterColumn(px,pz)||ridgewayEntryBarrier(px,pz,feet)||lakeHouseRailBarrier(px,pz,feet)||lakeHouseEastGuard(px,pz,feet)||instead.guard(px,pz,feet)||simpson.guard(px,pz,feet)||beebeRoad.guard(px,pz,feet)||whitinWest.guard(px,pz,feet))return false;
     if(wangNorthGuard(px,pz)||wangApproachGuard(px,pz)||jewettSideBarrier(terrain,px,pz,feet)||wangPierAt(px,pz)||inside(px,pz,pendletonStairWall)||feet<stairGuardTop(terrain,px,pz)||towerLakeLandingBarrier(px,pz))return false;
     return px>xmin&&px<xmax&&pz>zmin&&pz<zmax&&!clubBridgeBarrier(px,pz)&&!spoonholders.some(site=>site.railAt(px,pz))&&!garageEntryBarrier(px,pz)&&!batesCourtyardBarrier(px,pz,.3)&&!longfellowBasinContains(px,pz)&&!persephoneBlocks(px,pz,.3)&&!eastLodgeBlocks(px,pz,.3)&&!mcafeePierBarrier(px,pz,.3)&&!pendletonFacadeClearance(px,pz)&&!pendletonGuard(px,pz,feet,terrain)&&!mungerCourtBarrier(px,pz)&&!peacePlazaBarrier(px,pz,walkingClearance)&&!harambeeEntryBarrier(px,pz)&&!dowerPorchBarrier(px,pz)&&!acornsTerraceBarrier(px,pz)&&!stoneDavisEntryBarrier(px,pz)&&!davisServiceBarrier(px,pz,feet,terrain)&&!yardWallBarrier(px,pz,feet)&&!buildings.some(shape=>
@@ -458,7 +463,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       const dx=(forward*Math.sin(yaw)-right*Math.cos(yaw))*stride;
       const dz=(forward*Math.cos(yaw)+right*Math.sin(yaw))*stride;
       for(let i=0,parts=Math.max(1,Math.ceil(stride/longestStep));i<parts;i++){
-        if(openAt(x+dx/parts,z,feet))x+=dx/parts;if(openAt(x,z+dz/parts,feet))z+=dz/parts;
+        // Walk onto the porch from its high side. A location query or
+        // spawn has no previous step, so it tests just the standing space.
+        const approach=walkingJump?feet:stairFloor(x,z);
+        if(openAt(x+dx/parts,z,feet,approach))x+=dx/parts;
+        if(openAt(x,z+dz/parts,feet,approach))z+=dz/parts;
       }
       facing=Math.atan2(dx,dz);phase+=Math.hypot(x-oldX,z-oldZ);dirty=true;
     }
@@ -720,6 +729,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const tread of ridgewayStepLines)ctx.stroke(tread);
       ctx.strokeStyle=p.rim;ctx.lineWidth=.16;for(const rail of ridgewayRailLines)ctx.stroke(rail);
     }
+    if(visible(gravel)){ctx.fillStyle=p.path;ctx.fill(gravel.path);}
+    ctx.fillStyle=p.rim;ctx.beginPath();
+    for(const group of [floraFurniturePlan,kaoFurniturePlan])for(const [x,z,r] of group){
+      ctx.moveTo(x+r,z);ctx.arc(x,z,r,0,TAU);
+    }
+    ctx.fill();
     if(slaterEntry.some(visible)){
       ctx.fillStyle=p.road;for(const shape of slaterEntry)ctx.fill(shape.path);
       ctx.strokeStyle=p.edge;ctx.lineWidth=.15;for(const tread of slaterTreads)ctx.stroke(tread);

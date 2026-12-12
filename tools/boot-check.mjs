@@ -82,11 +82,12 @@ async function boot(browser,base,{name,webgl=true,...device}){
     await page.goto(new URL('?visit=galen-stone-tower&light=day',base).href,{waitUntil:'load'});
     await page.waitForFunction(()=>document.body.dataset.screen==='play');
     await frames(page,5);
+    // Block before the first audio-unlocking gesture so a slow bell import cannot
+    // race the test. Normal loading is exercised separately by the phone layout check.
+    const scripts=url=>url.pathname.endsWith('.js');
+    if(webgl)await page.route(scripts,route=>route.abort('failed'));
     await page.keyboard.down('w');await frames(page,3);await page.keyboard.up('w');
     if(webgl){
-      // An existing session must keep its settings when the host changes builds.
-      const scripts=url=>url.pathname.endsWith('.js');
-      await page.route(scripts,route=>route.abort('failed'));
       try{
         await openSettings();
         await page.locator('#outfitPreview canvas').waitFor({state:'visible',timeout:15000});
@@ -108,6 +109,12 @@ async function boot(browser,base,{name,webgl=true,...device}){
         if(await auburn.getAttribute('aria-pressed')!=='false'||await page.evaluate(()=>JSON.parse(localStorage.getItem('wellesley.explorer')).hair)!=='#735386')
           throw new Error('The custom hair colour did not replace the in-game preset.');
         await activate(page.locator('#close'));
+        await activate(page.locator('#hudOptions summary'));
+        await activate(page.locator('#carillonMenu'));
+        const consolePanel=page.locator('#carillonConsole[open]');
+        await consolePanel.waitFor({state:'visible',timeout:15000});
+        if(await consolePanel.locator('button[data-bell]').count()!==32)throw new Error('Incomplete carillon after a build change.');
+        await activate(consolePanel.locator('.carillon-close'));
       }finally{await page.unroute(scripts);}
     }
     // Chunks that load after arrival get three seconds to fail.

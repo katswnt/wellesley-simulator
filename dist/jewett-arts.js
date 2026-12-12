@@ -4,7 +4,7 @@ import {jewettStair,jewettPosts,jewettPostRadius,jewettStairPoint,jewettCopingHe
 import {campusStairHeight} from './campus-stairs.js';
 import {jewettDockTop} from './yard-walls.js';
 import {Batch,seatedSill,triangles} from './landscape-kit.js';
-import {jewettPoint as point,passageTop,passageLeft,passageRight,jewettRecess,jewettDockDoors,jewettRecessBed,jewettRecessBedGround} from './campus-passages.js';
+import {jewettPoint as point,jewettLowWalls,passageTop,passageLeft,passageRight,jewettRecess,jewettDockDoors,jewettRecessBed,jewettRecessBedGround} from './campus-passages.js';
 export {jewettPassage,jewettPaving} from './campus-passages.js';
 
 // Paul Rudolph's ground and third-floor drawings, checked against the built
@@ -348,10 +348,15 @@ export function addJewett(scene,b,raw,{bricks,roofs,trim}){
     });
     trim.quad(...corners,((Math.round(u*5)+Math.round(-v))%3)?'#b9b8aa':'#b1b1a3');
   }
-  for(const side of [passageLeft-.22,passageRight+.22])for(const [l,r] of [[1.5,8.77],[27.81,32.58]]){
+  for(const {v:side,l,r} of jewettLowWalls){
     const ends=[l,r].map(u=>{const p=point(u,0,side);return raw(p[0],p[2]);});
-    const [yl,yr]=ends,wl=point(l,yl+.70,side),wr=point(r,yr+.70,side);
-    trim.quad(point(l,yl,side),point(r,yr,side),wr,wl,'#996d58');
+    const [yl,yr]=ends;
+    for(const offset of [-.15,.15]){
+      const v=side+offset;
+      trim.quad(point(l,yl-.45,v),point(r,yr-.45,v),point(r,yr+.70,v),point(l,yl+.70,v),'#996d58');
+    }
+    for(const [u,y] of [[l,yl],[r,yr]])quad(trim,[[u,y-.45,side-.15],[u,y-.45,side+.15],
+      [u,y+.70,side+.15],[u,y+.70,side-.15]],'#996d58');
     quad(trim,[[l,yl+.70,side-.15],[r,yr+.70,side-.15],[r,yr+.70,side+.15],[l,yl+.70,side+.15]],precast);
   }
   if(asBuilt){

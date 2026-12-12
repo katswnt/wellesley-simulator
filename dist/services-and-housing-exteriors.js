@@ -182,13 +182,7 @@ function services(building,ground,{trim,roofs}) {
       parapet(w,l*.6,.7,l-3,.7);parapet(w,l-3,.7,l,.25);
     }
     if(i===0)parapet(w,0,.25,3,.7),parapet(w,3,.7,15,.7);
-    // Paved yard visible in the official photo and on both long sides in the orthophoto.
-    if(i===0 || i===1 || i===2 || i===5) {
-      for(let t=0;t<l;t+=5) {
-        const r=Math.min(l,t+5),points=[[t,0],[r,0],[r,4.0],[t,4.0]].map(([s,n])=>w.point(s,w.sill(s,n)+.055,n));
-        trim.part('pavement').quad(...points,'#a8a399');
-      }
-    }
+
   }
 }
 
@@ -269,14 +263,10 @@ function modulars(building,ground,{trim,roofs}) {
       w.rect(door-.87,door+.87,floor,floor+2.36,'#58626b',.04);
       for(const s of [door-.42,door+.42])w.rect(s-.29,s+.29,floor+.98,floor+2.08,'#76868a',.06);
       const left=door-2.6,right=door+2.6,n=1.9;
-      const gravel=[[-1.2,.04],[right+1.2,.04],[right+1.2,4.4],[-1.2,4.4]].map(([s,n])=>w.point(s,w.sill(s,n)+.048,n));
-      trim.quad(...gravel,'#b9b6a8');
       w.slab(left,right,0,n,floor-.01,'#9a7f66');
       w.rect(left,right,Math.min(w.sill(left,n),w.sill(right,n))-.05,floor-.01,'#6e6a63',n);
       // The ramp runs north along the wall, past the block's corner.
       const rampStart=left-9.6,rw=1.5,rampBase=Math.min(w.sill(rampStart,.1),w.sill(rampStart,rw))+.035;
-      // The gravel bed runs on under the ramp, as in the photograph.
-      trim.quad(...[[rampStart,.1],[left,.1],[left,rw],[rampStart,rw]].map(([s,n])=>w.point(s,w.sill(s,n)+.03,n)),'#b9b6a8');
       trim.quad(w.point(rampStart,rampBase,.1),w.point(left,floor,.1),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#9a7f66');
       trim.quad(w.point(rampStart,rampBase-.05,rw),w.point(left,Math.min(floor,w.sill(left,rw))-.05,rw),w.point(left,floor,rw),w.point(rampStart,rampBase,rw),'#6e6a63');
       for(const offset of [.12,rw]) {

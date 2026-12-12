@@ -2,7 +2,7 @@
 // Public exterior photographs by James Ewing / JBSA (Bowdoin and Bensonwood),
 // the College’s named west façade, and the spring 2025 MassGIS orthophoto.
 import {sillClears,triangles} from './landscape-kit.js';
-import {kaoCottageSeam,kaoLocal,kaoPoint,kaoWingLocal,kaoWestLobbyU} from './kao-site.js';
+import {kaoCottageSeam,kaoLocal,kaoPoint,kaoWingLocal,kaoWestLobbyU,kaoTables,kaoSeats} from './kao-site.js';
 
 // Cut the old hospital off the 2021 survey without re-triangulating the intact
 // cottage. The matching wall cutter uses the same vertical plane at the join.
@@ -211,7 +211,7 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
       trim.quad(pos(j,a,r),pos(j+1,a,r),pos(j+1,b,r),pos(j,b,r),tone);
     }}
     disc(y+.68,y+.73,.60,iron);disc(y,y+.69,.065,iron,6);
-    for(const offset of [-.93,.93]){
+    for(const offset of kaoSeats){
       const f=face([u-.27,v+offset],[u+.27,v+offset]);
       const h=grade(u,v+offset)+.075;
       f.box(.01,.53,h+.42,h+.46,-.22,.22,'#6b695d');
@@ -219,7 +219,7 @@ export function addKaoExterior(parts,ground,makeFace,shrub){
       for(const x of [.055,.48])for(const d of [-.17,.17])f.box(x-.023,x+.023,h,h+.43,d-.022,d+.022,iron);
     }
   }
-  table(-2.6,4.2);table(-2.8,14.2);table(8.7,21.77);
+  for(const [u,v] of kaoTables)table(u,v);
   // Narrow arching blades soften the planted strip shown next to the rail.
   // Their positions avoid the pavers and both clear visitor approaches.
   function grasses(u,v,seed){

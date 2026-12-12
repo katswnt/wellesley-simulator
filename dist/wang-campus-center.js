@@ -296,7 +296,9 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const back=-wangProwDepth,lid=49.42;
       const [start,end]=wangProwFront.map(p=>(p[0]-e.a[0])*e.ux+(p[1]-e.a[1])*e.uz);
       f.panel(skin,start,end,floor,40.28,back,oxide);
-      f.glass(start,end,40.28,42.37,back,false);
+      // The rear of the simulated room crosses the recessed flank
+      // at the tip of the prow. Leave this corner glazed all the way through.
+      f.glass(start,end,40.28,42.37,back,false,false,false);
       f.panel(skin,start,end,42.37,43.19,back,oxide);
       f.glass(start,end,43.19,46.12,back+.22,false,true);
       f.panel(skin,start,end,46.12,46.59,back+.22,bronze);
@@ -320,7 +322,7 @@ export function addWangCampusCenter(scene,building,ground,{trim,roofs,modernWall
       const [a0,b0]=wangProwFlanks[i===15?0:1],dx=b0[0]-a0[0],dz=b0[1]-a0[1],length=Math.hypot(dx,dz);
       const flank=facade({a:a0,ux:dx/length,uz:dz/length,l:length,samples:[[0,49.42],[length,49.42]]},i);
       flank.panel(skin,0,length,floor,40.32,0,oxide);
-      flank.glass(0,length,40.32,45.36,0,false,true);
+      flank.glass(0,length,40.32,45.36,0,false,true,false);
       flank.panel(skin,0,length,45.36,46.06,0,bronze);
       flank.glass(0,length,46.06,49.42,0,false,true);
       f.reveal(0,firstLow,49.42,-3.85,.06,'#dedbce');

@@ -64,3 +64,27 @@ test('a recalculation landing at its destination returns an arrival without a de
   assert.ok(step.arrived);
   assert.equal(step.text,'You’ve reached Clapp Library.');
 });
+
+test('a rider stops on the Slater patio and gets a dismount cue',()=>{
+  const id='slater-international-center',session=setup([-135.6,278.2]);
+  session.state.riding=true;
+  const {bikeTarget}=session.navigation.places.find(p=>p.id===id);
+  assert.ok(session.navigation.startById(id));
+  assert.deepEqual(session.trail.points.at(-1),bikeTarget);
+  const step=session.trail.next({x:bikeTarget[0],z:bikeTarget[1],riding:true});
+  assert.ok(step.arrived);
+  assert.match(step.text,/Dismount at the steps/);
+});
+
+test('walking directions wait for the landing even at a short final stair',()=>{
+  for(const id of ['slater-international-center','acorns-house']){
+    const session=setup(),place=session.navigation.places.find(p=>p.id===id);
+    Object.assign(session.state,{x:place.bikeTarget[0],z:place.bikeTarget[1]});
+    assert.ok(session.navigation.startById(id));
+    assert.equal(session.arrival,null);
+    const bottom=session.trail.next(session.state);
+    assert.ok(!bottom.arrived&&bottom.text.includes('steps'),bottom.text);
+    const top=session.trail.next({x:place.target[0],z:place.target[1]});
+    assert.ok(top.arrived);
+  }
+});

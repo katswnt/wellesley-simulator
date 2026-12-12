@@ -1,3 +1,6 @@
+import {acornsStairPoint,acornsTerrace} from './acorns-lakeside-site.js';
+import {casaPorch,casaReturn} from './residence-projections-site.js';
+import {addEntranceAprons} from './entrance-aprons.js';
 import {batesApproachPoint} from './bates-courtyard-site.js';
 import {chapelDellBlend,chapelDellPaving,chapelDellTree} from './chapel-dell-site.js';
 import {alumnaeNorthPlanting} from './alumnae-north-site.js';
@@ -19,7 +22,7 @@ import {addClubTerrace,clubTerraceCore} from './club-terrace-site.js';
 import {addDistributionFront} from './distribution-front-site.js';
 import {longfellowUnderstory,longfellowUnderstoryFoliage,longfellowGroundcover} from './longfellow-fountain-planting.js';
 import {keohaneDoorTree,keohanePlanterHeight} from './keohane-door-site.js';
-import {onFloraPaving} from './global-flora-site.js';
+import {onFloraPaving,createFloraCourt} from './global-flora-site.js';
 import {atGreenSideSteps} from './green-side-steps.js';
 import {fitBenches,addPathBench} from './path-benches.js';
 import {greenQuadPlanting,onGreenQuadEntry} from './green-quad-entry.js';
@@ -98,6 +101,8 @@ function scatterShade() {
 // exterior views look at. Nothing is planted across any of them or on the walk up to it.
 export const plantingDoorways=[...roomBuildings.map(({door,arrival})=>[door,arrival]),
   ...modeledEntrances.map(({door,arrival})=>[door,arrival]),
+  [acornsStairPoint(acornsTerrace.front),acornsStairPoint(acornsTerrace.stairEnd)],
+  [casaPorch.point(casaReturn.start,casaReturn.width/2),casaPorch.point(casaReturn.end,casaReturn.width/2)],
   ...Object.values(exteriorViews).filter(v=>v.buildingId).map(v=>[v.target,v.arrival])];
 export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,landHeight=hAt) {
   const rng=seeded(16237),pathGrid=new Grid();
@@ -106,6 +111,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   const forecourt=clappApronFaces(landHeight).map(face=>({face,priority:3,way:'clapp'}));
   addBeebeRoadGround(walks,paint,surface,landHeight,forecourt);
   addDriveJunctions(forecourt,highways,landHeight);
+  addEntranceAprons(geo,landHeight,forecourt,walks,highways);
+  // The mapped walk continues across the court for directions. End its
+  // paving at the edge of the actual gravel, with no extra lift on top.
+  for(const face of createFloraCourt(landHeight).faces)
+    forecourt.push({face,priority:3,way:'flora'});
   // Cut the shore trail at the full outline of each platform, so the
   // raised dirt and the tapered verge cannot poke through the planks.
   // The last half metre of the path meets the first board at its level.
@@ -167,7 +177,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
   // Neighbouring ribbons must also be clipped when the only other surface
   // is a custom apron. Register every face by its bounds, including the curb.
   const apronGrid=new Grid(8);
-  for(const {face,batch} of forecourt)if(batch){
+  for(const {face,batch,way} of forecourt)if(batch||way==='flora'){
     const xs=face.map(p=>p[0]),zs=face.map(p=>p[2]);
     const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
     apronGrid.add({x0,x1,z0,z1},[x0-12,z0-12,x1+12,z1+12]);
@@ -249,7 +259,11 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       const beebeJoin=collegeRoad&&Math.hypot(a[0]+235.5,a[1]+171.3)<34;
       const abutment=(t)=>i===1&&begin!=null?{y:begin,d:t*len}:
         i===last&&end!=null?{y:end,d:(1-t)*len}:null;
+      // The west end of this walk opens directly onto grass. Ease the
+      // 14.5 cm pavement lift down over the last two metres.
+      const westEnd=p.kind==='footway'&&i===1&&a[0]===-341.6&&a[1]===-191.2;
       const cross=(t,offset,dy)=>{
+        if(westEnd)dy*=.12+.88*Math.min(1,t*len/2);
         if(profile)offset+=profile.at(distance+len*t).offset;
         const nx=T.MathUtils.lerp(normals[i-1][0],normals[i][0],t),nz=T.MathUtils.lerp(normals[i-1][1],normals[i][1],t);
         const x=T.MathUtils.lerp(a[0],b[0],t)+nx*offset,z=T.MathUtils.lerp(a[1],b[1],t)+nz*offset;
@@ -282,7 +296,7 @@ export function makeGrounds(scene,geo,hAt,isSolid,isWet,bridgeHeight,pavedAt,lan
       // stations would cut the chord under the lawn's shoulder.
       // The footway ending east of Green climbs a narrow verge beside the drive.
       const greenVerge=p.kind==='footway'&&b[0]===73.9&&b[1]===5.6;
-      const fineWalk=greenVerge||onBank||valleyFootway||onSlaterBench(p,a,b)||p.osmWay===pendletonEastFootway;
+      const fineWalk=westEnd||greenVerge||onBank||valleyFootway||onSlaterBench(p,a,b)||p.osmWay===pendletonEastFootway;
       const spacing=greenVerge ? .35 : towerLoop||beebeJoin||weston?1:flagstone&&Math.max(a[1],b[1])>=105.7?.72:boardwalk?.235:westSteps||meetsStair?.4:schneiderWalk?.75:fineWalk?1:gardenWalk?1.55:4;
       const steps=Math.max(1,Math.ceil(len/spacing));
       const cuts=spacing===4&&fitted?fitted.cuts[i-1]:Array.from({length:steps+1},(_,j)=>j/steps),n=cuts.length-1;

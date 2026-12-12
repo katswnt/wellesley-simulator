@@ -4,7 +4,7 @@
 import {shepardBay} from './shepard-house-site.js';
 import {addSurveyRoof,addSurveyWalls,surveyEaves} from './survey-roof.js';
 import {seatedSill,seeded,sillClears} from './landscape-kit.js';
-import {createRidgewayEntry,ridgewayEntry,ridgewayPiers} from './ridgeway-entry-site.js';
+import {createRidgewayEntry,ridgewayEntry,ridgewayPiers,ridgewayWall} from './ridgeway-entry-site.js';
 
 function face(a,b,batch,ground,eaves) {
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
@@ -450,10 +450,10 @@ function ridgeway(building,ground,trim,roofs) {
     front.p(mx+1.14,hi+.46,far+.28),front.p(mx-1.14,hi+.46,far+.28),'#77746a');
   // A low stone retaining wall, also photographed below the first row of
   // windows, follows the terrace and leaves both side approaches open.
-  const l=front.len*.08,h=front.len*.91,n=3.0;
+  const {from:l,to:h,depth:n}=ridgewayWall;
   for(let s=l;s<h;s+=.60){
     const t=Math.min(h,s+.60),low=Math.min(front.grade(s,n),front.grade(t,n))-.1;
-    const top=47.93;
+    const top=ridgewayWall.top-.13;
     front.rect(s,t,low,top,foundation,n);
     front.rect(s,t,top,top+.13,'#a59b81',n+.085);
     for(let y=low+.16;y<top-.10;y+=.23)front.rect(s+.015,t-.015,y,y+.14,'#928b77',n+.015);

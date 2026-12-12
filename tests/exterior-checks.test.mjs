@@ -100,10 +100,7 @@ const ceilings={
 const walked='the waist-height ray follows the ground and now meets trim drawn 1 to 6 m before the wall; not looked at one by one';
 const sinceSurvey={
   'shepard-house':[[3,71,walked]],
-  'founders-hall+green-hall':[[3,26,walked]],
   'keohane-sports-center':[[3,6,walked]],
-  'ridgeway-apartments':[[3,25,walked]],
-  'casa-cervantes':[[3,5,walked]],
   'stone-davis-hall':[[2,1,'one ray at the dining link meets nothing drawn']],
 };
 const measures=[['spikes','wall-top spikes'],['steepRoof','% of roof steeper than 60 degrees'],['invisible','rays stopped short of any drawn wall'],

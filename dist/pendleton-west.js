@@ -193,13 +193,26 @@ export function addPendletonWest(scene,ground,{trim,roofs,bricks}){
   for(let i=0;i<treads;i++){
     const x=west+(east-west)*i/treads,xx=west+(east-west)*(i+1)/treads;
     const h=height((x+xx)/2,-102.25)+.035;
-    horizontal(paved,x,nEdge,xx,deckNorth,h,paving[i%4]);
-    faceX(xx,nEdge,deckNorth,h-.29,h,'#a49f90');
+    if(x>=-56.6){
+      // The last stretch is a sloped landing, rising southwards from
+      // the drive. Four flat slabs projected out over the low end.
+      const at=(u,z)=>[u,height(u,Math.min(z,deckNorth-.001))+.035,z];
+      for(let j=0;j<3;j++){
+        const z=nEdge+(deckNorth-nEdge)*j/3,next=nEdge+(deckNorth-nEdge)*(j+1)/3;
+        paved.quad(at(x,z),at(x,next),at(xx,next),at(xx,z),paving[i%4]);
+      }
+    }else{
+      horizontal(paved,x,nEdge,xx,deckNorth,h,paving[i%4]);
+      faceX(xx,nEdge,deckNorth,h-.34,h,'#a49f90');
+    }
     const g=ground(x,nEdge),gg=ground(xx,nEdge),hh=height(xx,nEdge+.07);
     if(xx> -55.8)continue;
     trim.quad([x,g-.17,nEdge],[xx,gg-.17,nEdge],[xx,hh+.71,nEdge],[x,h+.71,nEdge],'#a9a799');
     trim.quad([x,h+.70,nEdge-.05],[xx,hh+.70,nEdge-.05],[xx,hh+.70,nEdge+.15],[x,h+.70,nEdge+.15],'#c4c3b7');
   }
+  // The glazed circulation block stops short of the top landing. Close
+  // the exposed west end down to the bank, clear of the lower passage.
+  faceX(west,nEdge,pendletonBlocks[1].poly[0][1],ground(west,nEdge)-.25,deck+.035,'#a9a799');
   // Leave the low eastern end open for the approach from the north.
   const entranceX=-55.8;
   const start=height(entranceX,nEdge+.07);

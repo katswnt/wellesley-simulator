@@ -13,6 +13,13 @@ export const jewettPoint=(u,y,v)=>[x0+u*ux-v*uz,y,z0+u*uz+v*ux];
 const station=(x,z)=>[(x-x0)*ux+(z-z0)*uz,-(x-x0)*uz+(z-z0)*ux];
 const inBounds=(x,z)=>x>-143&&x<-79&&z>-47&&z<-1;
 export const passageTop=50.31,passageLeft=-34.25,passageRight=-24.08;
+export const jewettLowWalls=[passageLeft-.22,passageRight+.22].flatMap(v=>
+  [[1.5,8.77],[27.81,32.58]].map(([l,r])=>({v,l,r})));
+export function jewettLowWallAt(x,z,margin=0){
+  if(!inBounds(x,z))return false;
+  const [u,d]=station(x,z);
+  return jewettLowWalls.some(({v,l,r})=>u>=l-margin&&u<=r+margin&&Math.abs(d-v)<=.15+margin);
+}
 export function jewettPaving(x,z){
   if(!inBounds(x,z))return false;
   const [u,v]=station(x,z);

@@ -1,3 +1,5 @@
+import {slaterTreadLines} from './slater-entry-site.js';
+import {acornsTerraceTreads} from './acorns-lakeside-site.js';
 import {harrisStairBounds,harrisStairRibbon,harrisTreadLines,harrisUpperTreadLines} from './harris-stair.js';
 import {towerLakeRails,towerLakeLowerStair,campusStairs} from './campus-stairs.js';
 import {jewettStairPoint} from './jewett-stair-site.js';
@@ -80,7 +82,16 @@ const flights=campusStairs.flatMap(p=>p.rows.flatMap(([end,y1,count],i)=>{
   const [start,y0]=p.rows[i-1],mid=(end+start)/2,r=(end-start+p.width)/2;
   return [{p,start,end,y0,y1,x:p.x+p.dx*mid,z:p.z+p.dz*mid,r}];
 }));
-const harrisTreads=[...harrisUpperTreadLines,...harrisTreadLines];
+// A mapped path can end before a hand-built flight. Check the actual tread
+// lines on the final link too, including when leaving the landing.
+function treadGroup(lines){
+  const points=lines.flat(),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+  return {lines,bounds:[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]};
+}
+const treadGroups=[
+  {lines:[...harrisUpperTreadLines,...harrisTreadLines],bounds:harrisStairBounds},
+  treadGroup(slaterTreadLines),treadGroup(acornsTerraceTreads)
+];
 export function stairIntervals(a,b,height){
   const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),out=[];
   const left=Math.min(a[0],b[0]),right=Math.max(a[0],b[0]),north=Math.min(a[1],b[1]),south=Math.max(a[1],b[1]);
@@ -100,12 +111,10 @@ export function stairIntervals(a,b,height){
     if(height&&Math.abs(height(a[0]+dx*t,a[1]+dz*t)-y)>.45)continue;
     out.push([lo,hi]);
   }
-  // Harris bends around a right-angle landing. Test the drawn tread
-  // lines directly so a short link cannot cut across the corner on a bike.
-  const [w,n,e,s]=harrisStairBounds;
-  if(right>=w&&left<=e&&south>=n&&north<=s&&len>.05){
+  for(const {lines,bounds:[w,n,e,s]} of treadGroups){
+    if(right<w||left>e||south<n||north>s||len<=.05)continue;
     let first=Infinity,last=-Infinity;
-    for(const [[x,z],[u,v]] of harrisTreads){
+    for(const [[x,z],[u,v]] of lines){
       const ex=u-x,ez=v-z,det=dx*ez-dz*ex;
       if(Math.abs(det)<1e-8)continue;
       const t=((x-a[0])*ez-(z-a[1])*ex)/det,h=((x-a[0])*dz-(z-a[1])*dx)/det;

@@ -31,8 +31,10 @@ export function createWalkingTrail(points,instructions,{title='Davis to Lulu',ar
   function next(state){
     const {x,z}=state,near=project(x,z),off=near.offset>10;
     const end=points.at(-1),remaining=total-near.along;
-    const arrived=remaining<5&&Math.hypot(x-end[0],z-end[1])<arrivalRadius;
     const stage=stages.find(s=>s.end>near.along+1.3||s.through>near.along)??stages.at(-1);
+    // The landing can be inside the arrival radius before the first step.
+    // Keep the cue until the visitor actually clears the flight.
+    const arrived=remaining<5&&Math.hypot(x-end[0],z-end[1])<arrivalRadius&&!(stage.through>near.along+.05);
     const dismount=stage.onFoot&&state.riding;
     const text=dismount?'Dismount for the steps.':stage.arrival&&remaining>8?'Follow the path to '+title:stage.text;
     const [tx,tz]=off?[near.x,near.z]:at(Math.min(total,near.along+7));

@@ -409,7 +409,12 @@ function placeCampusLife({habitat,geo,group,ofKind,scatter,far,seed,lake,offshor
       if(count('beaver')>=2)break;
       const spot=offshore(p,22+random()*14,8);
       if(!spot||!far('beaver',spot.x,spot.z,150))continue;
-      const far2=offshore(p,60,10)??spot;
+      // Both offshore searches can stop at the very same point in a cove.
+      // Swim back towards shore on the same stretch of verified open water.
+      let far2=offshore(p,60,10);
+      if(!far2||Math.hypot(far2.x-spot.x,far2.z-spot.z)<16)
+        far2=offshore(p,Math.hypot(spot.x-p.x,spot.z-p.z)-16,8);
+      if(!far2)continue;
       group('beaver',spot.x,spot.z,[{x:spot.x,z:spot.z,turn:Math.atan2(p.nz,p.nx)}],{beat:[[spot.x,spot.z],[far2.x,far2.z]]});
     }
   }

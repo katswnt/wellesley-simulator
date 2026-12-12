@@ -1,4 +1,4 @@
-import {campusWays} from './campus-ways.js';
+import {campusWays,stairIntervals} from './campus-ways.js';
 import {createRouteNetwork,findRoute,routeInstructions} from './wayfinding.js';
 import {campusDestinations,destinationAt,searchDestinations} from './destinations.js';
 import {arrivalRadius,createWalkingTrail} from './walking-trail.js';
@@ -31,15 +31,16 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
   let current=null;
 
   function plan(place,from,bike){
-    const arrival='You’ve reached '+place.name+'.';
+    const target=bike&&place.bikeTarget||place.target;
+    const arrival=bike&&place.bikeTarget?'Dismount at the steps to '+place.name+'.':'You’ve reached '+place.name+'.';
     // The start and goal can coincide, including when recalculating a walk.
-    if(Math.hypot(from[0]-place.target[0],from[1]-place.target[1])<arrivalRadius){
+    if(Math.hypot(from[0]-target[0],from[1]-target[1])<arrivalRadius&&!stairIntervals(from,target,height).length){
       return {arrived:true,title:place.name,text:arrival,remaining:0,arrow:0};
     }
     const options={walkable,height,bike};
-    let route=findRoute(network,from,place.target,options),dismount=false;
+    let route=findRoute(network,from,target,options),dismount=false;
     if(!route&&bike){
-      route=findRoute(network,from,place.target,{...options,bike:false});
+      route=findRoute(network,from,target,{...options,bike:false});
       dismount=true;
     }
     if(!route)return null;

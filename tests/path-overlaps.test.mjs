@@ -38,6 +38,10 @@ function heightAt(p,x,z){
 
 test('where paths meet by Green Hall and east of Galen Stone Tower, one surface shows, never two cutting through each other',()=>{
   const {tris,ground}=groundsTriangles();
+  // The inside curb of a closed service drive used to slash across its own asphalt.
+  const asphalt=new THREE.Color('#868b98').toArray().map(v=>v.toFixed(3)).join();
+  const hairpin=tris.filter(t=>heightAt(t.p,389.27,373)!==null);
+  assert.deepEqual([...new Set(hairpin.map(t=>t.colour))],[asphalt]);
   // The Quad walk’s two ends on the walk overlooking Green Hall, and two junctions east of Galen Stone Tower.
   const joins=[[-34.7,28.8],[-21.7,16.2],[42.3,37.1],[25.7,27.4]];
   const fights=[];

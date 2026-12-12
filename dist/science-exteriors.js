@@ -367,15 +367,6 @@ function drawScience(scene,building,height) {
   timberDoor(northDoor,doorGrade,52.32,2.1,wall,windows);
   const aperture=facade(northEnd[0],northEnd[1]);
   lanternFace(aperture,52.27,56.26,wall,windows,{jambs:3,wood:true});
-  // The overhead image resolves the light concrete apron widening into the
-  // curved drop-off. Short strips keep its surface on the sloping terrain.
-  const apron=[[[250,-118.1],[252.2,-115.9]],[[250.3,-121.8],[253.4,-116.7]],
-    [[252.2,-123.3],[256.9,-117.9]],[[253.8,-123.4],[257.8,-118.1]],[[256.3,-122.9],[259.9,-119.9]]];
-  const pave=p=>up(p,height(p[0],p[1])+.14);
-  for(let n=1;n<apron.length;n++) {
-    const [a,b]=apron[n-1],[c,d]=apron[n];
-    wall.part('pavement').quad(pave(a),pave(b),pave(d),pave(c),n%2?'#c2bfb4':'#bdbbb0');
-  }
   // At the garden entrance the long four-storey laboratory elevation ends in a
   // projecting glazed stair bay above the lower headhouse. Its perpendicular
   // curtain wall and side return read separately from the zinc window bands.
@@ -448,16 +439,7 @@ function drawScience(scene,building,height) {
     }
     if(i===27)f.rect(wall,0,f.length,56.23,60.35,concrete);
     if(i===26)f.rect(wall,0,f.length,60.12,60.35,'#babfbb');
-    if(i>=6&&i<=10 || i>=18&&i<=20) {
-      // Two paved approaches fan out between the wings. Short panels follow
-      // the surveyed grade rather than making a single floating entrance slab.
-      const width=i===8||i===19?7:3.25,columns=Math.ceil(f.length/3.45);
-      const paving=(t,n)=>{const v=f.at(t,0,n);v[1]=height(v[0],v[2])+.068;return v;};
-      for(let k=0;k<columns;k++)for(let j=0;j<2;j++) {
-        const a=k*f.length/columns,b=(k+1)*f.length/columns,l=j*width/2,r=(j+1)*width/2;
-        wall.part('pavement').quad(paving(a,l),paving(b,l),paving(b,r),paving(a,r),k%3?'#b9b7aa':'#bbb9ac');
-      }
-    }
+
   }
   // Repeating row of exhaust housings above the original L-wing: a conspicuous
   // part of its skyline in the architect's aerial.
