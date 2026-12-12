@@ -1,6 +1,7 @@
 import {isTzeMember,setTzeMember} from './society-affiliation.js';
 import {interiorsOpen} from './release.js';
 import {cleanOutfit,loadOutfit,saveOutfit,defaultOutfit,builds,seasons,hairStyles} from './explorer-outfit.js';
+import {classPicker} from './class-colours.js';
 import {outfitColours} from './outfit-colours.js';
 
 // The outfitting desk: a paper card in the campus map's ink and type, with the
@@ -88,7 +89,7 @@ export function openCharacter({game,onClose}={}){
     b.onclick=()=>apply({[key]:value});controls.push(b);return b;
   }
   function swatches(label,key){
-    const {field,setValue}=outfitColours(label,key,outfit[key],colour=>apply({[key]:colour}));
+    const {field,setValue}=outfitColours(label,key,outfit[key],colour=>{classes.custom(key);apply({[key]:colour});});
     form.append(field);pickers.push({setValue,key});
   }
   // One row of buttons for a choice that changes the figure's shape.
@@ -98,6 +99,7 @@ export function openCharacter({game,onClose}={}){
     field.append(el('legend','',label),row);form.append(field);
   }
   options('Build','build',builds);options('Dressed for','season',seasons);
+  const classes=classPicker(form,()=>outfit,apply);
   swatches('Skin tone','skin');
   options('Hair style','hairStyle',hairStyles);swatches('Hair','hair');
   swatches('Coat or top','coat');swatches('Hat and scarf','hat');
@@ -127,11 +129,13 @@ export function openCharacter({game,onClose}={}){
   let beforeReset=null;
   reset.onclick=()=>{
     if(beforeReset){
+      classes.restore(beforeReset.classYear);
       setTzeMember(beforeReset.member);
       apply(beforeReset.outfit);
       beforeReset=null;
     }else{
-      beforeReset={outfit:{...outfit},member:isTzeMember()};
+      beforeReset={outfit:{...outfit},member:isTzeMember(),classYear:classes.snapshot()};
+      classes.restore(null);
       setTzeMember(false);
       apply({...defaultOutfit});
     }

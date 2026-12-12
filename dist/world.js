@@ -53,6 +53,7 @@ import {createFoundersWestStair,foundersWestPaving} from './founders-west-stair.
 import {createGreenDrive} from './green-drive.js';
 import {createHarrisStair,harrisStairPaving} from './harris-stair.js';
 import {makeTowerPassages} from './tower-court-passages.js';
+import {addClassTreeStones} from './class-tree-stones.js';
 import {addCampusSculptures,clappApproachHeight} from './library-and-sculpture.js';
 import {addLongfellowFountain} from './longfellow-fountain.js';
 import {addBatesCourtyard} from './bates-courtyard.js';
@@ -89,6 +90,7 @@ import {windSway} from './campus-time.js';
 import {groundSeason,seasonLook} from './season.js';
 import {moonSunDirection} from './night-sky.js';
 import {skyBrightnessAt,starShare} from './night-sky.js';
+import {campusBenches} from './bench-sites.js';
 import {addWildlife} from './wildlife.js';
 import {addCommuterTrain} from './commuter-train.js';
 import {addLakeRowing,boatKinds} from './lake-rowing.js';
@@ -309,12 +311,14 @@ export function createWorld(container, context) {
     if(labyrinthMesh)labyrinthMesh.visible=Boolean(show);
   }
   addCampusSculptures(scene,terrain.groundHeight);
+  addClassTreeStones(scene,geo,terrain.groundHeight);
   addBatesPersephone(scene,terrain.groundHeight);
   addBatesCourtyard(scene,terrain.groundHeight);
   addLongfellowFountain(scene,terrain.groundHeight);
   addGolfCourse(scene,hAt);
   addSportGrounds(scene,hAt);
   const wildlife=addWildlife(scene,{geo,ground:hAt,footing:groundHeight,water:terrain.waterSample,blocked:rooted,paths:grounds.paths});
+  const benches=campusBenches({paths:geo.paths,ground:hAt,garden:wildlife.sites.placed.benches,trail:grounds.benches});
   const commuterTrain=addCommuterTrain(scene,{ground:hAt,deck:terrain.bridgeHeight,bounds:geo.bounds});
   // The team's eight and fours, crews aboard, by the owner's choice; 'barges' is what rows there now.
   const lakeRowing=addLakeRowing(scene,{surface:terrain.waterHeights.get(geo.water.find(body=>body.name==='Lake Waban')),fleet:'shells',rowers:true});
@@ -532,5 +536,5 @@ export function createWorld(container, context) {
     }
     return near&&{id:near.boat.id,crew:near.boat.crew,kind:boatKinds[near.boat.kind].name};
   }
-  return {scene,camera,renderer,geo:walkingGeo,crewNear,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,setWalkingTrail:routeMarks.set,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,routeHeight,stairGuardTop:guardTop,passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
+  return {benches,scene,camera,renderer,geo:walkingGeo,crewNear,buildingPresent,setHistoricalLabyrinth,setHistoricalWhitinHouse,get historicalWhitinHouse(){return historicalWhitinHouse;},get season(){return season.season;},get yearProgress(){return season.progress;},get lakeIced(){return terrain.lakeIced;},lakeIceMap:terrain.lakeIceMap,setEntrancePortal,setWalkingTrail:routeMarks.set,treeTops:grounds.treeTops,groundHeight,landHeight:hAt,routeHeight,stairGuardTop:guardTop,passageAt,waterSample,bridgeHeight,canTraverse,canWalk,findSpawn,setTime,setQuality,wildlife,get quality(){return quality;},update,render,resize,titleView,dispose};
 }

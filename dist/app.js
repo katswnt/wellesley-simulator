@@ -10,7 +10,11 @@ import {seasonChoice} from './season.js';
 import {createVisitorCount,createCountLine} from './visitor-count.js';
 import {interiorsOpen} from './release.js';
 import {builds,seasons,hairStyles} from './explorer-outfit.js';
+import {classPicker} from './class-colours.js';
+import {classTrees} from './class-trees.js';
+import {classTreeGuide} from './class-tree-guide.js';
 import {outfitColours} from './outfit-colours.js';
+import {createBenchPrompt} from './bench-prompt.js';
 import {mountMovementSettings,movementKeyLabel,loadMovementSettings} from './movement-settings.js';
 import {createSoundEngine,soundscape,defaultBirdActivity,defaultMix,defaultVolume} from './sound-engine.js';
 import {createCarillon,tunes,hourStrike} from './carillon.js';
@@ -211,6 +215,7 @@ async function startTour(){
 }
 function home(){
   if(loading)return;
+  hoop?.reset();
   minimap?.clearTrail();
   inGame=false;game?.title();cancelAnimationFrame(frame);
   $('osmCredit').hidden=true;
@@ -275,7 +280,7 @@ function showControls(){
   const bindings=currentBindings(),key=action=>movementKeyLabel(bindings[action]);
   const move=['forward','left','back','right'].map(key).join(' ');
   const rows=[[move+' / ↑ ← ↓ →','Move'],[key('run'),'One pace faster'],[key('jump'),'Jump'],[key('bike'),'Bicycle'],
-    ['Drag / '+key('lookLeft')+' '+key('lookRight'),'Look around'],['Scroll','Camera distance']];
+    [key('sit'),'Sit on a nearby bench or stand up'],['Drag / '+key('lookLeft')+' '+key('lookRight'),'Look around'],['Scroll','Camera distance']];
   if(!fallback){
     rows.push([key('view'),'Camera view'],[key('drop')+' / '+key('jump'),'Dive / surface'],
       [key('jump')+' / '+key('drop'),'Climb / drop from a ledge'],[key('wave'),'Wave to other visitors']);
@@ -285,7 +290,7 @@ function showControls(){
   for(const [number,name] of paceShortcuts(bindings))rows.push([number,name]);
   const keys=rows.map(([key,value])=>'<div class="keyline"><span>'+value+'</span><kbd>'+key+'</kbd></div>').join('');
   const touch='<p>Steer with the pad at bottom left. Tap the pace key beside it to go faster. Drag with one finger to look around and slide two fingers up or down together to zoom.</p>';
-  const tips='<p>Choose Find a place on the campus map for directions. Walk into the water to wade and keep going to swim. On a bike, push forward to pedal, back to brake and sideways to steer.</p>';
+  const tips='<p>Walk up to a bench and choose Sit. Look around or move to stand up.</p><p>Choose Find a place on the campus map for directions. Walk into the water to wade and keep going to swim. On a bike, push forward to pedal, back to brake and sideways to steer.</p>';
   showPanel('Controls',touchScreen()?touch+tips+'<details class="guide-row"><summary>Keyboard controls</summary>'+keys+'</details>':keys+tips+touch);
 }
 function showPanel(heading,body){
@@ -336,6 +341,7 @@ function showWaterDepth(state){
   if(readout.textContent!==text)readout.textContent=text;
   readout.hidden=!text;
 }
+const showBench=createBenchPrompt($('benchAction'),$('benchHint'),$('viewport'),()=>game);
 function stateUpdate(state){
   if(!geo||!inGame)return;
   const atHouseSite=Math.hypot(state.x-258,state.z+155)<32;
@@ -344,8 +350,10 @@ function stateUpdate(state){
   ambience?.hear(state);
   visitors?.report(state);
   stepAside(state);
+  showBench(state);
   updateEntrance(state);
   showTowerConsole(state);
+  const classTree=showClassTree?.(state);
   $('bike').disabled=Boolean(state.swimming||state.wading);
   if(state.pace&&$('pace').value!==state.pace)$('pace').value=state.pace;
   const jumpLabel=state.climbOut?'Climb out':'Jump';
@@ -363,9 +371,9 @@ function stateUpdate(state){
   const gardenName=historicalLabyrinth&&garden?.id==='woodland-labyrinth'?exteriorViews['woodland-labyrinth'].name:garden?.name;
   // An entrance shown from outside only (no rooms yet) is named by its approach.
   const approachName=nearPortal?.exteriorOnly?nearPortal.approachLabel:null;
-  const place=(waterAction&&state.waterName)||approachName||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name,
+  const place=(waterAction&&state.waterName)||approachName||classTree?.name||placeNames?.at(state.x,state.z,{door:atDoor,garden:gardenName,station:comparisonStation?.name,
     approach:roomDirectory?.exteriorApproachAt?.(state.x,state.z)?.name})||'Wellesley College';
-  const locationText=waterAction?place+' · '+waterAction:place;
+  const locationText=state.seated?(state.bench.kind==='path'?place:state.bench.name)+' · Seated':waterAction?place+' · '+waterAction:place;
   if($('currentPlace').textContent!==locationText)$('currentPlace').textContent=locationText;
 }
 function pauseMenu(){
@@ -374,10 +382,11 @@ function pauseMenu(){
   $('pauseHome').onclick=()=>{resumeOnClose=false;dialog.close();home()};
   $('resumeGame').onclick=()=>dialog.close();$('backAtlas').onclick=()=>{resumeOnClose=false;dialog.close();campusMap()};
 }
-let nearbyGarden,preWalkCamera;
+let nearbyGarden,preWalkCamera,showClassTree;
 const callbacks={onState:stateUpdate,onBikeChange:riding=>{$('bike').querySelector('span').textContent=riding?'Dismount':'Bicycle'},onPause:pauseMenu};
 // The room takes a wave every two seconds; alone, or with the room off, the explorer still waves.
 callbacks.onWave=()=>link?link.wave():true;
+callbacks.canSit=()=>!hoop?.active;
 callbacks.hoopKey={label:()=>hoop?.keyLabel()??null,press:()=>hoop?.press()};
 // The touch keys go in the same corner as the map card, so the page's layout keeps the two apart.
 callbacks.keysHost=$('hudCorner');
@@ -442,6 +451,8 @@ async function enter(resume=false,building=null,view=null){
       navigation=createNavigation({geo,game,world,minimap,dialog:$('placeFinder'),onChange:routeAddress,
         afterClose(){if(inGame&&!document.querySelector('dialog[open]'))game.resume();if(inGame)$('viewport').focus({preventScroll:true});}});
     }
+    showClassTree??=classTreeGuide({geo,menu:$('classTreesMenu'),prompt:$('classTree'),showPanel,dialog,
+      route:tree=>navigation.start({id:null,name:tree.name,target:tree.target,approach:tree.approach})});
     if(!nearbyGarden)({nearbyBotanicCollection:nearbyGarden}=await import('./botanic-map.js'));
     placeNames??=(await import('./place-name.js')).createPlaceNames(geo,id=>id!=='whitin-house'||historicalWhitinHouse);
     if(!hoop){
@@ -482,7 +493,7 @@ async function enter(resume=false,building=null,view=null){
     hasExplored=true;$('osmCredit').hidden=false;
     $('play').setAttribute('aria-label',fallback?'Campus walking map':'3D campus');
     cancelAnimationFrame(frame);last=performance.now();paint();
-    $('settings').hidden=fallback;
+    $('settings').hidden=false;
     startVisitors();
     arrivalCheck=performance.now()+3000;
     stateUpdate(game.state);
@@ -592,7 +603,7 @@ async function visitInterior(building,roomId,approach=null,initialView=null){
   const controller=new AbortController();
   indoorAbort=controller;returnPortal=approach??roomDirectory?.roomEntrance(building.id,roomId);priorWalk=null;
   dismissDirectory();
-  inGame=false;game?.pause();cancelAnimationFrame(frame);
+  inGame=false;game?.stand();game?.pause();cancelAnimationFrame(frame);
   nearDoor=null;$('nearbyDoor').hidden=true;
   indoorBuilding=building;
   soundIndoors(true);
@@ -851,7 +862,14 @@ showVisitors();
 startLink();
 
 $('settings').onclick=()=>{
-  if(!game?.setAppearance)return;
+  if(!game?.setAppearance){
+    if(fallback&&game){
+      game.pause();
+      import('./character.js').then(({openCharacter})=>openCharacter({onClose:()=>{game.resume();$('viewport').focus();}}))
+        .catch(()=>showPanel('Your explorer','<p>The outfitting desk could not load.</p>'));
+    }
+    return;
+  }
   showPanel('Explorer settings','<div id="outfitPreview" role="group" aria-label="Explorer preview"></div><div id="preferences"></div>');
   const form=$('preferences'),stage=$('outfitPreview');
   let preview;
@@ -878,22 +896,30 @@ $('settings').onclick=()=>{
     input.onchange=()=>change(input.value);
     row.append(input);form.append(row);
   }
-  const look=game.appearance;
+  const look=game.appearance,pickers=[];
   function colourSetting(label,key){
     const row=document.createElement('details'),summary=document.createElement('summary');
     row.className='colour-preference';row.name='explorer-colour';
     summary.className='preference';summary.textContent=label;
     const chip=document.createElement('span');
     chip.className='preference-chip';chip.style.backgroundColor=look[key];summary.append(chip);
-    const {field}=outfitColours(label,key,look[key],colour=>{
+    const {field,setValue}=outfitColours(label,key,look[key],colour=>{
+      classes.custom(key);
       applyAppearance({[key]:colour});
       chip.style.backgroundColor=colour;
     });
+    pickers.push({key,chip,setValue});
     row.append(summary,field);form.append(row);
   }
   setting('Camera',[['walk','Walk'],['lawn','Lawn'],['tower','Tower'],['first-person','First person']],game.cameraMode,v=>{preWalkCamera=undefined;game.setCamera(v)});
   setting('Build',builds,look.build,v=>applyAppearance({build:v}));
   setting('Dressed for',seasons,look.season,v=>applyAppearance({season:v}));
+  const classes=classPicker(form,()=>game.appearance,change=>{
+    applyAppearance(change);
+    for(const {key,chip,setValue} of pickers)if(change[key]){
+      setValue(change[key]);chip.style.backgroundColor=change[key];
+    }
+  });
   colourSetting('Skin tone','skin');
   setting('Hair style',hairStyles,look.hairStyle,v=>applyAppearance({hairStyle:v}));
   colourSetting('Hair colour','hair');
@@ -1046,10 +1072,14 @@ async function openExteriorView(id){
 const reportedSpot=launchParams.has('at')
   ? await import('./bug-report-shared.js').then(({parseReportLink})=>parseReportLink(location.search)).catch(()=>null)
   : null;
+const classVisit=launchParams.has('classTree')
+  ?classTrees((await import('./map-data.js')).geo).find(t=>String(t.year)===launchParams.get('classTree'))
+  :null;
 if(reportedSpot){
   const {x,z,yaw,facing,pitch}=reportedSpot;
   enter(false,null,{arrival:[x,z],target:[x+Math.sin(yaw),z+Math.cos(yaw)],facing,pitch:pitch??.18});
-}else if(viewId==='hoop-rolling')startHoop();
+}else if(classVisit)enter(false,null,{arrival:classVisit.arrival,target:classVisit.marker,pitch:.46,comparison:true,name:classVisit.name});
+else if(viewId==='hoop-rolling')startHoop();
 else if(viewId===davisWalkId)startDavisWalk();
 else if(exteriorView){openExteriorView(viewId);
 }else if(Object.hasOwn(featuredRooms,viewId)){

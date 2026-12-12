@@ -1,3 +1,4 @@
+import {classTreeRecord} from './class-trees.js';
 import {mirrorPondCherry} from './botanic-beds.js';
 
 // The canopy series and the independently recorded Mirror Pond specimen
@@ -24,8 +25,10 @@ const sources={
 export function inventoryTrees(geo) {
   const records=Object.entries(geo.treeInventory||{}).map(([index,[source,id,taxon]])=>{
     const [x,z,height]=geo.trees[index],survey=sources[source];
+    const info=source==='class'?classTreeRecord(id):null;
     return {x,z,height,name:geo.treeTaxa[taxon],id,source,sourceName:survey.name,
-      url:survey.url+'/'+id,position:survey.position};
+      url:survey.url+'/'+(info?.record??id),position:survey.position,
+      ...(info&&{classYear:info.year,colour:info.colour,visitUrl:info.visitUrl,species:info.species})};
   });
   const cherry=mirrorPondCherry;
   if(geo.landmarks?.some(l=>l.id==='botanic-gardens')){
@@ -53,7 +56,7 @@ export function drawTreeLayer(ctx,trees,selected,screen,width,height) {
     const [x,y]=screen(tree.x,tree.z);
     if(x<-8||y<-8||x>width+8||y>height+8)return;
     ctx.beginPath();ctx.arc(x,y,chosen?6:3.5,0,Math.PI*2);
-    ctx.fillStyle=chosen?'#12473a':'#28784e';ctx.strokeStyle='#fffdf0';ctx.lineWidth=chosen?2:1;
+    ctx.fillStyle=tree.colour?.hex??(chosen?'#12473a':'#28784e');ctx.strokeStyle='#fffdf0';ctx.lineWidth=chosen?2:1;
     ctx.fill();ctx.stroke();
     if(chosen){ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.strokeStyle='#12473a';ctx.lineWidth=2;ctx.stroke();}
   };

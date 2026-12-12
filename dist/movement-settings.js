@@ -1,6 +1,6 @@
 const bindings = Object.freeze({
   forward:'KeyW', left:'KeyA', back:'KeyS', right:'KeyD', run:'ShiftLeft',
-  jump:'Space', bike:'KeyB', lookLeft:'KeyQ', lookRight:'KeyE', view:'KeyC', drop:'KeyZ', wave:'KeyH'
+  jump:'Space', bike:'KeyB', lookLeft:'KeyQ', lookRight:'KeyE', view:'KeyC', drop:'KeyZ', wave:'KeyH', sit:'KeyV'
 });
 
 const abilities = Object.freeze({ledge:true});
@@ -10,7 +10,7 @@ const storageKey = 'wellesley.movement.v1';
 const actionLabels = {
   forward:'Move forward', left:'Move left', back:'Move back', right:'Move right',
   run:'Run', jump:'Jump', bike:'Mount or dismount', lookLeft:'Look left',
-  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge, or dive', wave:'Wave'
+  lookRight:'Look right', view:'Change camera', drop:'Drop from ledge, or dive', wave:'Wave', sit:'Sit or stand up'
 };
 const abilityLabels = {ledge:'Ledge grab'};
 

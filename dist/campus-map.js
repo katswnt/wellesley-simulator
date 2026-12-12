@@ -101,7 +101,8 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   const trees=inventoryTrees(geo);
   let treeMode=false,selectedTree=null;
   treeToggle.hidden=!trees.length;
-  for(const [i,tree] of trees.entries())treeSelect.add(new Option(tree.name+' · '+tree.sourceName+' #'+tree.id,String(i)));
+  const treeTitle=tree=>tree.classYear?'Class of '+tree.classYear+' · '+tree.species:tree.name;
+  for(const [i,tree] of trees.entries())treeSelect.add(new Option(treeTitle(tree)+' · '+tree.sourceName+' #'+tree.id,String(i)));
   for(const mark of geo.landmarks)select.add(new Option(mark.name,mark.id));
   // At fit scale the northern landmarks compete for the same row.
   const northern=['hazard-quadrangle','whitin-observatory'];
@@ -210,7 +211,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     treeNote.replaceChildren();
     if(tree){
       const name=document.createElement('strong'),source=document.createElement('a');
-      name.textContent=tree.name;source.href=tree.url;source.target='_blank';source.rel='noreferrer';
+      name.textContent=tree.classYear?treeTitle(tree)+' · '+tree.colour.name:tree.name;source.href=tree.url;source.target='_blank';source.rel='noreferrer';
       source.textContent=tree.sourceName+' #'+tree.id;
       treeNote.append(name,' · ',source,document.createElement('br'),
         (tree.heightNote??('Estimated height '+Math.round(tree.height)+' m in the 2021 lidar survey.'))+' '+tree.position);
@@ -220,7 +221,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
       }
       if(focus){centerX=tree.x;centerZ=tree.z;zoom=Math.max(zoom,5);}
     }else{
-      treeNote.textContent='Tap a green dot or choose one of the '+trees.length+' inventory trees.';
+      treeNote.textContent='Tap a dot or choose one of the '+trees.length+' inventory trees.';
     }
     draw();
   }

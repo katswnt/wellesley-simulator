@@ -1,4 +1,5 @@
-import {Batch,foot} from './landscape-kit.js';
+import {gardenBenches} from './bench-sites.js';
+import {Batch} from './landscape-kit.js';
 import {wildlifeSites} from './wildlife-sites.js';
 
 // Small true things at recorded places: trees the beavers have cut by the lake,
@@ -158,19 +159,8 @@ export function addWildlifeSites(scene,env,habitat){
     placed.birdHouses.push(spot);
     birdHouse(fittings,spot.x,ground(spot.x,spot.z),spot.z,chance(site.x,site.z)*TAU);
   }
-  for(const site of wildlifeSites.benches){
-    const spot=settle(site.x,site.z,.9,7,placed.benches,1.9);
-    if(!spot||!seats[site.kind])continue;
-    // A seat faces the nearest walk, or downhill where there is none.
-    let angle=null,best=12;
-    for(const s of env.paths??[]){
-      const q=foot(spot.x,spot.z,s.a,s.b),d=Math.hypot(q[0]-spot.x,q[1]-spot.z);
-      if(d<best){best=d;angle=Math.atan2(q[0]-spot.x,q[1]-spot.z);}
-    }
-    if(angle===null)angle=Math.atan2(ground(spot.x-1,spot.z)-ground(spot.x+1,spot.z),ground(spot.x,spot.z-1)-ground(spot.x,spot.z+1));
-    placed.benches.push({...spot,kind:site.kind,name:site.name});
-    seats[site.kind](fittings,spot.x,ground(spot.x,spot.z),spot.z,angle);
-  }
+  placed.benches=gardenBenches(ground,env.paths??[],land);
+  for(const {kind,x,y,z,angle} of placed.benches)seats[kind](fittings,x,y,z,angle);
   const fittingsMesh=fittings.mesh(scene);
   if(fittingsMesh)fittingsMesh.name='Recorded bird houses and garden benches';
   return {placed,meshes:[beaverMesh,fittingsMesh].filter(Boolean)};

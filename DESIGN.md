@@ -121,9 +121,9 @@ Hoop rolling, the College's spring tradition: seniors race down Tupelo Lane roll
 - **Where.** The 258-metre game course follows Tupelo Lane past the Zeta Alpha and Tau Zeta Epsilon houses. The blue start ribbon and gold finish ribbon are gameplay estimates. [Tupelo Lane and Hooprolling sources](DATA-SOURCES.md#tupelo-lane-and-hooprolling)
 - **How to start:** "Hoop rolling" on the first screen's card or in the in-game Menu sets the explorer down just short of the start. Enter, the on-screen prompt or the Hoop touch key takes a hoop and stick.
 - **The skill:** the hoop wobbles on a turn, on a downhill, in the air and at a flat-out run, and settles on a steady straight roll. Past its limit it falls, and the explorer has to stand by it for 2.5 seconds to pick it up while the clock runs. Walking the whole lane is safe and slow; running in bursts is quickest.
-- **The finish:** the clock stops at the gold ribbon, the view cuts to a splash in Lake Waban, and a card shows the time, the best time on this device and the number of falls.
+- **The finish.** Time stops at the gold ribbon. Four classmates carry the winner to the lake. The winner, still in their chosen outfit, splashes down, surfaces and swims. The result card shows time, personal best and falls.
 
-It is drawn in the 3D campus only. The 2D map shown without WebGL has no hoop rolling. ([dist/hoop-rolling.js](dist/hoop-rolling.js))
+Races work in 3D and on the 2D map. The latter and reduced-motion visits go straight to the result. In 3D you can skip the celebration or watch it again. See [hoop activity](dist/hoop-activity.js) and [celebration](dist/hoop-celebration.js).
 
 ## Performance
 

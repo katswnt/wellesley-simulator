@@ -34,9 +34,9 @@ test('reserved inputs and conflicting bindings leave the active layout intact', 
   assert.equal(assignBinding(settings,'run','ShiftLeft'),false);
 });
 
-test('the layout holds only walking, the bicycle, the camera and the ledge', () => {
+test('the layout lists current controls and discards retired actions', () => {
   assert.deepEqual(Object.keys(movementDefaults.bindings).sort(),
-    ['back','bike','drop','forward','jump','left','lookLeft','lookRight','right','run','view','wave']);
+    ['back','bike','drop','forward','jump','left','lookLeft','lookRight','right','run','sit','view','wave']);
   assert.deepEqual(movementDefaults.abilities,{ledge:true});
   // A layout saved by an earlier release may name actions that no longer exist.
   globalThis.localStorage={getItem:()=>JSON.stringify({

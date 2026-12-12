@@ -2,6 +2,7 @@ import {createCharacterPreview} from './character-preview.js';
 import {createGreenDrive} from './green-drive.js';
 import {followCameraHeight} from './camera-height.js';
 import * as THREE from './vendor/three.module.min.js';
+import {nearbySeat,seatCameraFits} from './bench-action.js';
 import {createExplorer} from './explorer.js';
 import {saveOutfit} from './explorer-outfit.js';
 import {createTouchInput} from './touch-input.js';
@@ -46,7 +47,7 @@ function remember(key, value) {
   try { localStorage.setItem(key,value); } catch {}
 }
 
-export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopKey, keysHost} = {}) {
+export function createGame(world, {onState, onBikeChange, onPause, onWave, canSit, hoopKey, keysHost} = {}) {
   const {camera, renderer, groundHeight} = world;
   const canvas = renderer.domElement;
   const parkour = createParkour(world);
@@ -78,6 +79,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   const held = new Set();
   const abort = new AbortController();
   const signal = abort.signal;
+  let celebrating=false;
   let screen = 'title', facing = Math.PI, yaw = Math.PI;
   let cameraMode = readCameraMode(), zoom = 1;
   let pitch = 0.18, touchRight = 0, touchForward = 0;
@@ -139,13 +141,52 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     touch.sync();
   }
   // Whether the run key (Shift) or the touch pad's sprint was held on the last frame.
-  let holdingRun = false;
+  let holdingRun = false,seat=null;
+  function freeApproach(x,z,level) {
+    const y=parkour.support(x,z,level);
+    return Math.abs(y-level)<.58&&!waterAt(x,z,y)&&parkour.canOccupy(x,z,y);
+  }
+  function seatOption() {
+    if(screen!=='play'||seat||celebrating||avatar.riding||airborne||parkour.mode!=='air'||
+      waterState.swimming||waterState.wading||canSit?.()===false)return null;
+    return nearbySeat(world.benches??[],pos,freeApproach,world.historicalWhitinHouse);
+  }
+  function stand(){
+    if(!seat)return;
+    const {exit:[x,z],bench}=seat;
+    seat=null;
+    pos.set(x,parkour.support(x,z,bench.y),z);
+    previous.copy(pos);
+  }
+  function frameSeat(mode){
+    // First person looks out from the seat. In follow view leave room
+    // to see the sitter in profile. The porch opens only to the front.
+    const porch=seat.bench.kind==='porch';
+    yaw=facing+(mode==='first-person'?0:porch?Math.PI+.26:2.12);
+    pitch=mode==='first-person'?.06:porch?-.04:.25;
+  }
+  function toggleSeat(){
+    if(screen!=='play'||celebrating)return false;
+    if(seat)stand();
+    else{
+      const option=seatOption();
+      if(!option)return false;
+      seat=option;
+      const {x,z,bench}=seat;
+      pos.set(x,bench.y,z);previous.copy(pos);
+      facing=bench.angle;
+      frameSeat(cameraMode);
+      velocity.set(0,0,0);jumpVelocity=hurry=0;
+    }
+    resetInput();moveCamera(true,0);notify();
+    return true;
+  }
   function currentState() {
-    return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, pitch, riding:avatar.riding, active:screen === 'play',
+    return {x:pos.x, y:pos.y, z:pos.z, yaw, facing, pitch, seated:!!seat,bench:seat?.bench,sitKey:settings.bindings.sit, riding:avatar.riding, active:screen === 'play',celebrating,
       swimming:waterState.swimming,wading:waterState.wading,waterName:waterState.water?.body.name||undefined,
       climbOut:Boolean(landing()),
       underwater:headIsUnder(),diveDepth:waterState.under,waterDepth:waterState.water?.depth,
-      move:waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
+      move:seat?'sit':waterState.swimming?'swim':waterState.wading?'wade':avatar.riding?'ride':airborne?'air':'ground',
       touchInput:touch.detected, airborne, traversal:parkour.mode, speed:avatar.riding ? avatar.speed : Math.hypot(velocity.x,velocity.z),
       vy:jumpVelocity, outfit:avatar.outfit, cameraMode, pace:paces[pace].id, holdingRun};
   }
@@ -164,6 +205,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     touch.reset();touchRight=touchForward=0;
   }
   function setScreen(next) {
+    if(next==='title')stand();
     screen = next;
     resetInput();
     refreshVisibility();
@@ -183,27 +225,31 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
       camera.updateProjectionMatrix();
     }
     if (cameraMode === 'first-person') {
-      const headHeight = avatar.riding ? 1.65 : 1.58;
+      const headHeight = seat ? seat.bench.height+.80 : avatar.riding ? 1.65 : 1.58;
       const head=cameraFloor.y+headHeight;
       camera.position.set(pos.x, cameraUnder?Math.min(head,surface-.3):Math.max(head,surface+.17),pos.z);
       camera.lookAt(target.set(pos.x + Math.sin(yaw)*Math.cos(pitch), camera.position.y-Math.sin(pitch), pos.z+Math.cos(yaw)*Math.cos(pitch)));
       return;
     }
-    const back = (view.trail + (view.drawBack ?? 0)*hurry) * zoom + (avatar.riding ? 0.9 : 0);
-    const dx = -Math.sin(yaw) * Math.cos(pitch);
-    const dz = -Math.cos(yaw) * Math.cos(pitch);
-    target.set(pos.x, cameraFloor.y + 1.3, pos.z);
+    const back = ((seat&&cameraMode==='walk'?2.85:view.trail) + (view.drawBack ?? 0)*hurry) * zoom + (avatar.riding ? 0.9 : 0);
+    // A camera outside the porch can only look in through its open side.
+    const porchView=seat?.bench.kind==='porch';
+    const bearing=porchView?facing+Math.PI+clamp(angleDelta(facing+Math.PI,yaw),-.52,.74):yaw;
+    const tilt=porchView?clamp(pitch,-.20,.08):seat?.bench.access?Math.max(.16,pitch):pitch;
+    const dx = -Math.sin(bearing) * Math.cos(tilt);
+    const dz = -Math.cos(bearing) * Math.cos(tilt);
+    target.set(pos.x, cameraFloor.y + (seat ? seat.bench.height+.57 : 1.3), pos.z);
     // Keep the view on the player's side of a wall when backing up against it.
     let arm = back;
     for (let i = 0.5; i < back; i += 0.55) {
-      const x=pos.x + dx*i, z=pos.z + dz*i, y=target.y+Math.sin(pitch)*i;
+      const x=pos.x + dx*i, z=pos.z + dz*i, y=target.y+Math.sin(tilt)*i;
       // Under water the view also stops short of a bank too shallow to hold it.
-      if ((!parkour.canOccupy(x,z,y) && !greenDrive.cameraFits(x,z,y)) || (cameraUnder && parkour.support(x,z,Math.max(y,target.y))+.45>surface-.3)) {
+      if ((!parkour.canOccupy(x,z,y) && !greenDrive.cameraFits(x,z,y) && !(seat&&seatCameraFits(seat.bench,x,z,y))) || (cameraUnder && parkour.support(x,z,Math.max(y,target.y))+.45>surface-.3)) {
         arm = Math.max(0.35, i-0.45);
         break;
       }
     }
-    eye.set(pos.x + dx*arm, target.y + Math.sin(pitch)*arm, pos.z + dz*arm);
+    eye.set(pos.x + dx*arm, target.y + Math.sin(tilt)*arm, pos.z + dz*arm);
     eye.y = Math.max(eye.y, parkour.support(eye.x,eye.z,Math.max(eye.y,target.y)) + 0.45);
     if (cameraUnder) eye.y = Math.min(eye.y, Math.max(surface-.3, parkour.support(eye.x,eye.z,eye.y)+.1));
     if (snap) camera.position.copy(eye);
@@ -222,6 +268,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   }
   function teleport(x, z, bearing, angle = 0.18, avatarFacing) {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+    seat=null;
     const spawn = world.findSpawn ? world.findSpawn(x,z) : {x,z};
     pos.set(spawn.x, Math.max(groundHeight(spawn.x,spawn.z),world.bridgeHeight?.(spawn.x,spawn.z)??-Infinity),spawn.z);
     waterState.reset();waterTrail.reset();
@@ -241,6 +288,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   }
   function setCamera(mode,{persist=true}={}) {
     if (!cameraModes.includes(mode)) return false;
+    if(seat&&(mode==='first-person'||cameraMode==='first-person'))frameSeat(mode);
     cameraMode = mode;
     zoom = 1;
     if(persist)remember('wellesley.camera', mode);
@@ -256,6 +304,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   }
   function toggleBike() {
     if (screen !== 'play' || airborne || waterState.swimming || waterState.wading) return;
+    stand();
     if (!avatar.riding) {
       // The bicycle is wheeled out facing the current view. Looking around on foot
       // before mounting never reverses the meaning of the first forward pedal stroke.
@@ -281,6 +330,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   }
   function jump() {
     if (screen !== 'play') return;
+    stand();
     if(waterState.swimming){
       // Space/tap can pull the swimmer onto a low deck or a firm shore ahead.
       const out=landing();
@@ -326,7 +376,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     resetInput();saveMovementSettings(settings);notify();
   }
   window.addEventListener('keydown', e => {
-    if (screen !== 'play' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (screen !== 'play' || celebrating || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable=true]')) return;
     // A window left open over a running walk (Sound) keeps its own keys: Escape closes it.
     if (e.defaultPrevented || e.target?.closest?.('dialog') || document.querySelector?.('dialog[open], #hudOptions[open]')) return;
@@ -335,13 +385,16 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     const chosen=paceForKey(code,b);
     if (chosen!==null) {e.preventDefault();if(!e.repeat)setPace(chosen);return;}
     if (code!=='Escape' && !Object.values(b).includes(code) && !Object.values(arrowKeys).includes(code)) return;
-    e.preventDefault();held.add(code);
+    e.preventDefault();
+    if(seat&&e.repeat&&!held.has(code))return;
+    held.add(code);
     if (e.repeat) return;
     if (code === 'Escape') {setScreen('pause'); onPause?.(); return;}
     if (code===b.jump) jump();
     if (code===b.bike) toggleBike();
     if (code===b.drop) dropLedge();
     if (code===b.wave) wave();
+    if (code===b.sit) toggleSeat();
     if (code===b.view) setCamera(cameraModes[(cameraModes.indexOf(cameraMode)+1)%cameraModes.length]);
   },{signal});
   window.addEventListener('keyup', e => {held.delete(normalKey(e.code));},{signal});
@@ -373,6 +426,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   function update(delta, elapsed) {
     if (screen === 'title') {underwater.surface(); world.titleView(elapsed); return;}
     if (screen !== 'play') return;
+    if(celebrating)return;
     const dt = Math.min(Math.max(0,delta),0.06);
     frameElapsed += dt;
     const forward = touchForward + Number(pressed('forward')) - Number(pressed('back'));
@@ -388,8 +442,9 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     const top = forward||right ? (avatar.riding ? bikeTop : footSpeed)(pace,sprint) : 0;
     const most = Math.max(top, avatar.riding ? Math.abs(avatar.speed) : Math.hypot(velocity.x,velocity.z));
     const steps = Math.max(1,Math.ceil(most*dt/longestStep));
+    if(seat&&(forward||right)){stand();notify();}
     frameStart.copy(pos);
-    for (let i=0; i<steps; i++) move(dt/steps,forward,right,sprint);
+    if(!seat)for (let i=0; i<steps; i++) move(dt/steps,forward,right,sprint);
     // The camera follows the whole frame's climb or fall, not only the last step's.
     previous.copy(frameStart);
     const speed=Math.hypot(velocity.x,velocity.z);
@@ -397,7 +452,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     const moving=avatar.riding?Math.abs(avatar.speed):speed;
     hurry=calm?.matches?0:hurry+(clamp((moving-calmSpeed)/(fullSpeed-calmSpeed),0,1)-hurry)*blend(4,dt);
     waveLeft=Math.max(0,waveLeft-dt);
-    avatar.animate(dt,{pos,facing,speed,vy:jumpVelocity,airborne,hold:parkour.mode,amount:parkour.progress||0,
+    avatar.animate(dt,{pos,facing,seated:!!seat,seatHeight:seat?.bench.height,table:seat?.bench.kind==='picnic',speed,vy:jumpVelocity,airborne,hold:parkour.mode,amount:parkour.progress||0,
       swimming:waterState.swimming,wading:waterState.wading,depth:waterState.water?.depth,calm:Boolean(calm?.matches),
       wave:waveLeft>0?1-waveLeft/2:undefined});
     waterTrail.update(pos,facing,speed,waterState,dt);
@@ -497,6 +552,13 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   }
   refreshVisibility();
   return {
+    setCelebrating(active){
+      celebrating=active;
+      resetInput();
+      velocity.set(0,0,0);
+      if(!active)moveCamera(true,0);
+    },
+    nearbyBench:()=>seatOption()?.bench,toggleSeat,stand,
     update, resetInput, teleport, toggleBike, jump, wave, setCamera, setAppearance, dropLedge,
     // Whether the explorer could stand at x, z: on walkable ground, out of the water and clear of walls.
     spotFree(x,z) {return !waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)&&Math.abs(parkour.support(x,z,pos.y+.6)-pos.y)<.6;},

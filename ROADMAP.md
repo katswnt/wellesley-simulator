@@ -10,9 +10,9 @@ Goals for the Wellesley College Simulator, in the order they will be worked. Thi
 
 ## Release status
 
-On December 3, the approved campus playtest went live at main revision `7727682`. It includes the 2 m terrain, seasonal trees, lake diving, opt-in sound, Jewett’s bike route and the shared outfit palettes. The Vercel production domain serves that revision. [Play the release](https://wellesleysimulator.katswint.com/) · [Release PR #81](https://github.com/katswnt/wellesley-simulator/pull/81)
+On December 11 the approved campus repairs through Preview 4 merged into `main` at `35396c4`. [Public site](https://wellesleysimulator.katswint.com/) · [Release PR #86](https://github.com/katswnt/wellesley-simulator/pull/86). New features starting at Preview 5 are on `preview/next` for review.
 
-On December 3, pull request 81 put the 2 m surveyed terrain, sound, wildlife, seasons and the night sky, the measured lake bed and diving, path surfaces and car parks, the golf course and courts, the commuter train and building repairs on `main`. Pull request 82 (`preview/next`) holds the playtest fixes made since and is awaiting the owner's review. See [Built on December 3](#built-on-december-3) and [Known open faults](#known-open-faults). Seeing other live visitors is being built on the local branch `wip/visitors` and is on neither.
+The following lists include earlier release notes and reviews. Dates in those notes describe the state at the time.
 
 ## Release 1: exterior preview
 
@@ -194,7 +194,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 
 ### On the lake
 
-- [ ] Hoop rolling victory celebration. The current lake toss looks like a black tube. Show the winning explorer in their chosen outfit being tossed into Lake Waban, then have them surface and swim.
+- [x] Preview 5 adds a skippable celebration in the chosen outfit, the Lake Waban toss, resurfacing and swimming.
 
 - [x] Crew shells rowing on Lake Waban. A blue eight and two coxed fours, with plain faceless rowers and coxes, go out from Butler's docks at dawn and on weekday afternoons in spring and fall, round their own loops and home again, oars and bodies in time and a light wake behind. None at night, in summer or winter, or on the ice; still on the water for reduced motion. The owner's choice: the team has rowed on the Charles since 1998, and the lake now has Class Crew barges, which are built and switched off ([DATA-SOURCES.md](DATA-SOURCES.md#rowing-on-lake-waban)).
 - [ ] Rowing as something the visitor does: a crew rowing mechanic.
@@ -202,7 +202,7 @@ Long-term goals, noted by the owner on 2 December 2026. Not yet sequenced; each 
 ### The explorer and getting around
 
 - [ ] Photo mode for taking pictures around campus.
-- [ ] Class colour. A visitor picks a way to show their class year's colour: purple, yellow, green or red.
+- [x] Preview 5 adds class colours on tops or shoes, a guide to class trees with routes to matching stones, and seats on campus benches. The class year stays on this device.
 - [ ] More hair styles (also in the walker's next pass, above).
 - [x] More speed options than there are now. Five paces: stroll, walk (as before), jog, run (as Shift before) and sprint, from the 1 to 5 keys, the Menu or the touch pace key. Remembered on this device; Shift still runs, and on the bicycle the pace sets the top speed (`dist/pace.js`).
 - [x] A navigation display: where a chosen place is and how to walk there. "Find a place…" in the Menu, or "Show the way" from a pin on the campus map, finds a walk along the mapped paths and steps to the building's door. Lantern marks lie on the next 60 m of it, the minimap and campus map draw all of it, and a card gives the next turn, the metres left and the minutes on foot. It finds a new way if the visitor wanders off. `?to=` in the address shares a route. No autopilot: the visitor walks (`dist/wayfinding.js`, `dist/navigation.js`).

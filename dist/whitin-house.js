@@ -2,6 +2,7 @@
 // 2016 photograph, College roofprint 72 and the spring 2021/2023 state surveys.
 // The 2025 orthophoto shows a planted clearing on the same site.
 import * as T from './vendor/three.module.min.js';
+import {whitinBench} from './bench-sites.js';
 import {Batch,seeded} from './landscape-kit.js';
 import {addSurveyRoof} from './survey-roof.js';
 
@@ -176,7 +177,7 @@ function addClearing(group,hAt){
   const work=new Batch(),grass='#848f65',rng=seeded(2025);
   const site=(x,z,offset=0)=>[x,hAt(x,z)+offset,z];
   // Elliptical gravel turnout and light bench trace the 2025 aerial.
-  const ox=257.77,oz=-159.83,angle=-.45,c=Math.cos(angle),s=Math.sin(angle);
+  const ox=257.77,oz=-159.83,angle=Math.PI-whitinBench.angle,c=Math.cos(angle),s=Math.sin(angle);
   const gravel=(a,b)=>site(ox+c*a-s*b,oz+s*a+c*b,.09);
   for(let i=0;i<28;i++){
     const p=i*Math.PI/14,q=(i+1)*Math.PI/14;
@@ -192,7 +193,7 @@ function addClearing(group,hAt){
     }
   }
   function bench(x,z,a,b,h){return [x+c*a-s*b,hAt(x,z)+h,z+s*a+c*b];}
-  const seat=(a,b,h)=>bench(257.48,-163.24,a,b,h);
+  const seat=(a,b,h)=>bench(whitinBench.x,whitinBench.z,a,b,h);
   for(let i=0;i<4;i++){const z=-.27+i*.14;
     work.quad(seat(-1,z,.52),seat(1,z,.52),seat(1,z+.11,.52),seat(-1,z+.11,.52),'#c6b48c');
   }

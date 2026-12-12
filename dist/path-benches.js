@@ -2,10 +2,8 @@
 // Test the complete footprint and a little space beside it after paving is built.
 import {Grid,foot} from './landscape-kit.js';
 
-export function benchPoint({x,z,angle},along,forward){
-  const c=Math.cos(angle),s=Math.sin(angle);
-  return [x+c*along+s*forward,z-s*along+c*forward];
-}
+import {benchPoint} from './bench-sites.js';
+export {benchPoint};
 
 export function fitBenches(candidates,{land,surface,isSolid,isWet,pavedAt,entries,obstacles}){
   const seats=[],busy=new Grid(6);
@@ -34,6 +32,11 @@ export function fitBenches(candidates,{land,surface,isSolid,isWet,pavedAt,entrie
     }
     const low=Math.min(...levels),high=Math.max(...levels);
     if(high-low>.18)return false;
+    // Leave room for knees and feet. A back clear of a stair can still
+    // put the sitter's legs through the handrail at its lower landing.
+    for(const forward of [.25,.45,.65,.86]){
+      if(isSolid(...benchPoint(p,0,forward),.025))return false;
+    }
     p.y=(low+high)/2;
     seats.push(p);
     reserve(x,z,1.45);

@@ -1,3 +1,4 @@
+import {createCelebration} from './hoop-celebration.js';
 import * as THREE from './vendor/three.module.min.js';
 import {hoopRadius,hoopCourse,createHoopRun,createHoopActivity} from './hoop-activity.js';
 export * from './hoop-activity.js';
@@ -32,57 +33,6 @@ export function hoopGate(gate,ground,ribbonColour) {
   return {group,posts};
 }
 
-// Seconds of the lake shot: a robed figure is in the air until `toss`, then the splash.
-const cut={seconds:4.4,toss:.9};
-function lakeShot(scene,course,ground,surfaceAt,trees) {
-  const {x,z,bank,out}=course.splash,level=surfaceAt(x,z);
-  const group=new THREE.Group();group.visible=false;scene.add(group);
-  const figure=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.9,3,8),paint(0x17181c));
-  const water=new THREE.MeshBasicMaterial({color:0xeaf4f6,transparent:true,opacity:.9});
-  const drops=[];
-  let seed=7;
-  const roll=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  for(let i=0;i<34;i++) {
-    const drop=new THREE.Mesh(new THREE.SphereGeometry(.05+roll()*.07,5,4),water),turn=roll()*Math.PI*2,spread=.4+roll()*2;
-    drops.push({drop,vx:Math.sin(turn)*spread,vz:Math.cos(turn)*spread,vy:3+roll()*4.2});
-    group.add(drop);
-  }
-  const rings=[0,.5].map(delay=>{
-    const ring=new THREE.Mesh(new THREE.RingGeometry(.82,1,28),new THREE.MeshBasicMaterial({color:0xf4fafa,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
-    ring.rotation.x=-Math.PI/2;ring.position.set(x,level+.04,z);group.add(ring);
-    return {ring,delay};
-  });
-  group.add(figure);
-  // Film from the bank, to whichever side stands clearest of tree trunks.
-  let eye=null,room=-1;
-  for(const side of [5,-5,8,-8]) {
-    const ex=bank[0]-out[0]*4+out[1]*side,ez=bank[1]-out[1]*4-out[0]*side;
-    const clear=Math.min(9,...trees.map(t=>Math.hypot(t[0]-ex,t[1]-ez)));
-    if(clear>room){room=clear;eye=[ex,Math.max(ground(ex,ez),level)+1.7,ez];}
-  }
-  const from=[bank[0]-out[0]*1.5,ground(bank[0]-out[0]*1.5,bank[1]-out[1]*1.5)+1,bank[1]-out[1]*1.5];
-  return {
-    show(on){group.visible=on;},
-    frame(t,camera) {
-      const k=Math.min(1,t/cut.toss),wet=t-cut.toss;
-      figure.visible=wet<.15;
-      figure.position.set(from[0]+(x-from[0])*k,from[1]+(level-from[1])*k+2.6*Math.sin(Math.PI*k),from[2]+(z-from[2])*k);
-      figure.rotation.set(k*5,0,k*2);
-      for(const {drop,vx,vz,vy} of drops) {
-        const y=level+vy*wet-4.9*wet*wet;
-        drop.visible=wet>0&&y>level-.05;
-        drop.position.set(x+vx*wet,y,z+vz*wet);
-      }
-      for(const {ring,delay} of rings) {
-        const age=wet-delay;
-        ring.visible=age>0;
-        ring.scale.setScalar(.6+age*2.1);ring.material.opacity=Math.max(0,.75-age*.26);
-      }
-      camera.position.set(...eye);camera.lookAt(x,level+.9,z);
-    }
-  };
-}
-
 export function createHoopRolling({container,promptHost,geo,game,world,onStart}) {
   const course=hoopCourse(geo);
   if(!course)return null;
@@ -106,11 +56,13 @@ export function createHoopRolling({container,promptHost,geo,game,world,onStart})
   const stick=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,1,6),wood);
   stick.visible=false;
   props.add(rolling,stick);
-  const shot=course.splash?lakeShot(world.scene,course,ground,(x,z)=>world.waterSample?.(x,z)?.surface??ground(x,z),geo.trees||[]):null;
+  const shot=course.splash?createCelebration({scene:world.scene,camera:world.camera,course,ground,
+    surfaceAt:(x,z)=>world.waterSample?.(x,z)?.surface??ground(x,z)}):null;
 
   const from=new THREE.Vector3(),to=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
-  function draw(state) {
-    const {phase,hoop}=run,held=phase!=='idle';
+  function draw(state,dt,calm) {
+    shot?.atGate(state,run,dt,calm);
+    const {phase,hoop}=run,held=phase!=='idle'&&phase!=='done';
     spare.visible=!held;rolling.visible=held;
     if(held) {
       rolling.position.set(hoop.x,ground(hoop.x,hoop.z),hoop.z);
@@ -128,8 +80,13 @@ export function createHoopRolling({container,promptHost,geo,game,world,onStart})
   }
   return createHoopActivity({container,promptHost,course,run,game,onStart,visuals:{
     draw,toStart:(x,z,yaw)=>game.teleport(x,z,yaw,.2),
-    shot:shot&&{seconds:cut.seconds,show:shot.show,frame:t=>shot.frame(t,world.camera)},
+    shot,
     restoreCamera:()=>game.setCamera(game.cameraMode,{persist:false}),
-    dispose:()=>props.removeFromParent()
+    dispose(){
+      shot?.dispose();props.removeFromParent();
+      const materials=new Set();
+      props.traverse(o=>{if(o.isMesh){o.geometry.dispose();materials.add(o.material);}});
+      for(const material of materials)material.dispose();
+    }
   }});
 }

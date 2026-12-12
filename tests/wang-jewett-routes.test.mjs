@@ -194,6 +194,28 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
   });
   for(const [mode,walker,open] of [['3D',game,walkable],['Canvas',map.game,map.world.canWalk]]){
     const height=mode==='3D'?footing.routeHeight:map.world.routeHeight;
+    await t.test(mode+' reaches each class stone and skirts the Severance bank',async()=>{
+      const {classTrees,nearbyClassTree}=await import('../dist/class-trees.js');
+      const {createNavigation}=await import('../dist/navigation.js');
+      const inert={addEventListener(){}},[x,z]=visit(tower),state={x,z,riding:false,pace:'walk'};
+      let trail;
+      const nav=createNavigation({geo,game:{state},world:{canWalk:open,routeHeight:height},
+        minimap:{startWalk(next){trail=next;}},dialog:{...inert,querySelector:()=>inert}});
+      for(const tree of classTrees(geo)){
+        for(const p of [tree.arrival,tree.marker,tree.target])assert.ok(open(...p),tree.name);
+        const end=follow(walker,[tree.arrival,tree.target],30,1);
+        assert.equal(nearbyClassTree(geo,end.x,end.z),tree);
+        if(!tree.approach)continue;
+        for(const riding of [false,true]){
+          state.riding=riding;
+          assert.ok(nav.start(tree));
+          assert.deepEqual(trail.points.at(-1),tree.target);
+          assert.ok(trail.points.some(([x,z])=>x===tree.approach[1][0]&&z===tree.approach[1][1]));
+          assert.doesNotMatch(trail.next(state).text,/Steep approach/);
+          if(!riding)follow(walker,trail.points.slice(-3),30,4);
+        }
+      }
+    });
     await t.test(mode+' approaches Founders, Slater and Stone-Davis on the right level',async()=>{
       const {foundersPortal:{point}}=await import('../dist/green-side-steps.js');
       const {stoneDavisThreshold}=await import('../dist/stone-davis-site.js');

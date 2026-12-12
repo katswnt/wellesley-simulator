@@ -365,3 +365,76 @@ test('a swimmer can climb back onto the low Paintshop boardwalk',()=>{
   assert.ok(world.waterAt.deckAt(game.state.x,game.state.z)!==null);
   game.dispose();
 });
+
+test('resting is stationary while looking around, waving, changing clothes or pausing',t=>{
+  const {Element,key}=browser(),world=worldStub(Element);
+  const bench={x:125,y:0,z:30,angle:0,height:.55,kind:'path'};
+  world.benches=[bench];
+  const game=createGame(world);
+  t.after(()=>game.dispose());
+  game.start({x:125,z:31.6,yaw:Math.PI});
+  assert.equal(game.nearbyBench(),bench);
+  assert.ok(game.setBinding('sit','KeyJ'));
+  key('keydown','KeyV');assert.ok(!game.state.seated);
+  key('keydown','KeyW');key('keydown','KeyJ');
+  window.dispatchEvent(Object.assign(new Event('keydown'),{code:'KeyW',repeat:true}));
+  key('keydown','KeyQ');advance(game,18);
+  assert.equal(game.state.bench,bench);
+  assert.equal(game.state.move,'sit');
+  const {x,y,z,facing,yaw}=game.state;
+  assert.ok(game.wave());game.setAppearance({season:'warm'});
+  advance(game,45);assert.notEqual(game.state.yaw,yaw);
+  assert.deepEqual([game.state.x,game.state.y,game.state.z,game.state.facing,game.state.speed],[x,y,z,facing,0]);
+  game.setCamera('first-person');
+  assert.equal(game.state.yaw,facing);
+  assert.ok(Math.abs(world.camera.position.y-(bench.y+bench.height+.8))<.01);
+  game.pause();assert.equal(game.toggleSeat(),false);
+  game.resume();assert.equal(game.state.seated,true);
+  game.setTouchMove(0,1);advance(game,3);
+  assert.equal(game.state.move,'ground');assert.ok(game.state.z>30.86);
+  assert.ok(game.toggleSeat());game.jump();
+  assert.ok(game.state.airborne&&!game.state.seated);
+  assert.equal(game.toggleSeat(),false);
+  advance(game,90);assert.ok(game.toggleSeat());
+  game.toggleBike();assert.ok(game.state.riding&&!game.state.seated);
+  assert.equal(game.toggleSeat(),false);
+  game.toggleBike();assert.ok(game.toggleSeat());
+  game.teleport(125,34);assert.ok(!game.state.seated&&!game.nearbyBench());
+});
+
+test('a seat cannot take a walker through a barrier, across water, off another level or out of a race',t=>{
+  const {Element}=browser(),world=worldStub(Element);
+  const bench={x:125,y:0,z:30,angle:0,height:.55,kind:'path'};
+  let wall=true,water=false,racing=false;
+  world.benches=[bench];
+  world.canWalk=(x,z)=>!(wall&&Math.abs(z-30.5)<.18);
+  world.waterSample=(x,z)=>water&&Math.abs(z-31.5)<.2?{depth:1}:null;
+  const game=createGame(world,{canSit:()=>!racing});
+  t.after(()=>game.dispose());
+  game.start({x:125,z:32});
+  assert.equal(game.toggleSeat(),false);
+  wall=false;water=true;assert.equal(game.toggleSeat(),false);
+  water=false;bench.y=-2;assert.equal(game.toggleSeat(),false);
+  bench.y=0;racing=true;assert.equal(game.toggleSeat(),false);
+  racing=false;game.setCelebrating(true);assert.equal(game.toggleSeat(),false);
+  game.setCelebrating(false);assert.ok(game.toggleSeat());
+  game.title();assert.equal(game.state.seated,false);
+});
+
+test('the walking map keeps visitors on the deck when they stand, and the historic Whitin view hides the garden seat',t=>{
+  const {Element}=browser(),{game,world}=createMapGame(new Element(),geo);
+  t.after(()=>game.dispose());
+  for(const b of world.benches.filter(b=>b.kind==='spoonholder')){
+    const [x,z]=b.access;
+    game.start({x,z});assert.ok(game.toggleSeat());
+    advance(game,6);world.render();
+    assert.equal(game.state.bench,b);
+    game.toggleBike();assert.ok(game.state.riding&&!game.state.seated);
+    assert.deepEqual([game.state.x,game.state.z],[x,z]);
+    assert.equal(world.waterAt(x,z),null);
+  }
+  const b=world.benches.find(b=>b.kind==='whitin');
+  game.start(b);assert.equal(game.nearbyBench(),b);
+  world.setHistoricalWhitinHouse(true);
+  assert.equal(game.toggleSeat(),false);
+});

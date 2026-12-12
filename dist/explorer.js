@@ -250,6 +250,29 @@ export function createFigure(initial){
         want['arm'+side]=arm-tip;want['elbow'+side]=elbow;want['out'+side]=.06;
       }
       quick=40;
+    }else if(s.toss!==undefined){
+      // Float in a shallow seated tuck, then straighten for the splash.
+      const tuck=Math.sin(Math.PI*(.23+.77*s.toss));
+      want.hipL=-1.32*tuck;want.hipR=-1.05*tuck;
+      want.kneeL=.95*tuck;want.kneeR=1.16*tuck;
+      want.outL=1.25+.94*tuck;want.outR=1.14+.91*tuck;
+      want.armL=want.armR=-.28;want.elbowL=want.elbowR=-.45;
+      want.bend=.26*tuck;want.nod=-.18*tuck;want.pitch=-.56*tuck;
+      quick=24;
+    }else if(s.lift!==undefined){
+      // Reach in together, straighten the knees, then follow the lift.
+      const dip=.16*(1-s.lift);
+      want.drop=-dip;want.kneeL=want.kneeR=dip*6.2;
+      want.hipL=want.hipR=-want.kneeL*.5;
+      const [arm,elbow]=reach(upperArm,foreArm,.18+s.lift*.32,.47-.19*s.lift,true);
+      want.armL=want.armR=arm;want.elbowL=want.elbowR=elbow;
+      want.nod=-.3;quick=30;
+    }else if(s.cheer!==undefined){
+      const beat=s.calm?0:Math.sin(s.cheer);
+      want.outL=2.38+.24*beat;want.outR=2.35-.28*beat;
+      want.elbowL=want.elbowR=-.3;want.nod=-.17;
+      want.drop=-.032*(1+beat);want.kneeL=want.kneeR=.22*(1+beat);
+      want.hipL=want.hipR=-want.kneeL/2;
     }else if(s.swimming){
       // Sculling and an eggbeater kick while still; a crawl once under way.
       crawl+=(clamp((speed-.3)/.9,0,1)-crawl)*ease(3.5,dt);
@@ -263,6 +286,19 @@ export function createFigure(initial){
       want.hipL=mix(-.5+.35*beat,.24*kick);want.hipR=mix(-.5-.35*beat,-.24*kick);
       want.splayL=mix(.24,.03);want.splayR=mix(.24,.03);
       want.kneeL=mix(1-.35*beat,.2+.22*Math.max(0,kick));want.kneeR=mix(1+.35*beat,.2+.22*Math.max(0,-kick));
+    }else if(s.seated){
+      // The bottom of the trousers is 10 cm below the hip joint. Settle
+      // onto the actual slab, fold the knees and rest both hands on the lap.
+      want.drop=(s.seatHeight??.55)+.096-hipHeight;
+      want.hipL=-1.48;want.hipR=-1.51;
+      want.kneeL=1.32;want.kneeR=1.57;
+      want.splayL=want.splayR=.065;
+      want.bend=.12+.014*alive*Math.sin(clock*1.55);
+      want.nod=-.1;want.look=.26*alive*Math.sin(clock*.37);
+      want.armL=want.armR=s.table?-.31:.02;
+      want.elbowL=want.elbowR=s.table?-1.63:-1.22;
+      want.outL=want.outR=-.11;
+      quick=10;
     }else if(s.hold==='ledge'||s.hold==='climb'){
       // Hanging by both mittens, then one knee comes up as the arms push down.
       const over=s.hold==='climb'?clamp(s.amount||0,0,1):0,heave=Math.sin(Math.PI*over),sway=s.hold==='ledge'?.05*alive*Math.sin(clock*1.6):0;
@@ -291,7 +327,7 @@ export function createFigure(initial){
       const swing=s.calm?0:Math.sin(s.wave*tau*4);
       want.armR=s.riding?-.35:-.15;want.outR=2.45+.32*swing;want.elbowR=-.45;
     }
-    const k=ease(quick,dt);
+    const k=s.calm&&s.seated?1:ease(quick,dt);
     for(const key of poseKeys)now[key]+=(want[key]-now[key])*k;
     const {hipL,hipR,kneeL,kneeR,armL,armR,elbowL,elbowR}=limbs;
     hipL.rotation.set(now.hipL,0,now.splayL);hipR.rotation.set(now.hipR,0,-now.splayR);
@@ -302,7 +338,7 @@ export function createFigure(initial){
     // The coat's skirt follows whichever thigh is further forward.
     hem.rotation.x=Math.min(now.hipL,now.hipR)*.55+now.bend*.4;
     // On the saddle the skirt gathers up clear of it, and a swimmer leaves the backpack on the bank.
-    hem.scale.y+=((s.riding&&longCoat?.42:1)-hem.scale.y)*k;
+    hem.scale.y+=((s.seated&&longCoat?.32:s.riding&&longCoat?.42:1)-hem.scale.y)*k;
     pack.visible=outfit.pack&&!s.swimming;
     lean.rotation.set(now.pitch,0,now.bank);lean.position.y=chest+now.float;pelvis.position.set(0,hipHeight+now.drop,now.shift);
     root.updateMatrixWorld(true);

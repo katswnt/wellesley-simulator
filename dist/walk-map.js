@@ -83,11 +83,15 @@ import {createGreenDrive,greenDriveAprons} from './green-drive.js';
 import {createHarrisStair,harrisStairPlan,harrisTreadLines,harrisUpperTreadLines,upperWalls,harrisCheeks} from './harris-stair.js';
 import {makeTowerPassages,towerPassageLines,towerBasin} from './tower-court-passages.js';
 import {loadMovementSettings,movementKeyLabel} from './movement-settings.js';
+import {campusBenches,gardenBenches} from './bench-sites.js';
+import {nearbySeat,drawBenchSymbols,drawSitter} from './bench-action.js';
 import {createTouchInput} from './touch-input.js';
 import {bikeControls} from './bike-input.js';
 import {bikeTop,fastStroke,footSpeed,loadPace,nextPace,paceForKey,paces,savePace} from './pace.js';
 import {lanternSites} from './lantern-sites.js';
 import {entranceInlay} from './entrance-inlay.js';
+import {classTrees,nearbyClassTree} from './class-trees.js';
+import {currentClass} from './class-colours.js';
 import {campusSculptures} from './sculpture-sites.js';
 import {batesCourtyard,batesCourtyardApproach,batesCourtyardBarrier,batesCourtyardGuards,batesCourtyardPlanter,batesKitchenProjection,batesTableFootprints} from './bates-courtyard-site.js';
 import {persephoneBlocks} from './bates-persephone-site.js';
@@ -150,11 +154,11 @@ function contourPath(dem) {
   return path;
 }
 
-export function createMapGame(container, geo, {onState,onBikeChange,onPause,keysHost} = {}) {
+export function createMapGame(container, geo, {onState,onBikeChange,onPause,canSit,keysHost} = {}) {
   const canvas=document.createElement('canvas');
   const {bindings}=loadMovementSettings();
   const paceKeys=paces.flatMap(({name},i)=>paceForKey('Digit'+(i+1),bindings)===null?[]:[(i+1)+' for '+name.toLowerCase()]);
-  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${paceKeys.length?paceKeys.join(', ')+', ':''}${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
+  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${paceKeys.length?paceKeys.join(', ')+', ':''}${movementKeyLabel(bindings.bike)} to bicycle on land, ${movementKeyLabel(bindings.sit)} to sit or stand near a bench and ${movementKeyLabel(bindings.jump)} to jump.`);
   mapLabel('topographic');
   canvas.tabIndex=0;
   canvas.style.cssText='display:block;width:100%;height:100%;outline-offset:-4px;touch-action:none';
@@ -329,6 +333,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const ripples=[];
   const held=new Set();
   const [xmin,zmin,xmax,zmax]=geo.bounds;
+  let celebrating=false;
   let x=0,z=0,yaw=Math.PI,facing=yaw,riding=false,screen='title',phase=0;
   let elevation=0,vY=0,walkingJump=false,airborne=false,time='day',elapsed=0,lastReport=-1,zoomFactor=1;
   let width=1,height=1,dpr=1,dirty=true,frameScale=1,touchRun=false;
@@ -338,6 +343,29 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   let progress=seasonLook('summer').progress,palette=walkingSeason(palettes.day,progress,null);
   let hoopOverlay=null,pace=loadPace();
   let entrance=null,entryShapes=[],walkingTrail=null;
+  let seat=null;
+  const segments=geo.paths.flatMap(p=>p.points.slice(1).map((b,i)=>({a:p.points[i],b,width:p.width||2.3})));
+  const garden=gardenBenches(terrain,segments,dryAt);
+  const benches=campusBenches({paths:geo.paths,ground:terrain,garden});
+  function seatOption(){
+    if(screen!=='play'||celebrating||seat||waterHere||riding||airborne||walkingJump||canSit?.()===false)return null;
+    return nearbySeat(benches,{x,z},dryAt,historicalWhitinHouse);
+  }
+  function stand(){
+    if(!seat)return;
+    [x,z]=seat.exit;seat=null;dirty=true;
+  }
+  function toggleSeat(){
+    if(screen!=='play'||celebrating)return false;
+    if(seat)stand();
+    else{
+      seat=seatOption();
+      if(!seat)return false;
+      x=seat.x;z=seat.z;facing=yaw=seat.bench.angle;
+      speed=0;
+    }
+    resetInput();dirty=true;notify();return true;
+  }
   function rotate(dx) {yaw-=dx*.006;dirty=true;}
   const touch=createTouchInput({
     canvas,signal,keysHost,active:()=>screen==='play',
@@ -358,11 +386,12 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   function resetInput(){held.clear();touch.reset();rightPad=forwardPad=0;touchRun=false;dragId=null;}
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
-    const move=swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
-    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play',pace:paces[pace].id,travelSpeed:riding?bikeTop(pace,touchRun||pressed('run'))+2.5:footSpeed(pace,touchRun||pressed('run'))};
+    const move=seat?'sit':swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
+    return {x,y:elevation,airborne,z,yaw,seated:!!seat,bench:seat?.bench,celebrating,sitKey:bindings.sit,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play',pace:paces[pace].id,travelSpeed:riding?bikeTop(pace,touchRun||pressed('run'))+2.5:footSpeed(pace,touchRun||pressed('run'))};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
-  function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
+  let classTint;
+  function setScreen(next){if(next==='play')classTint=currentClass()?.hex;if(next==='title')stand();screen=next;resetInput();touch.sync();dirty=true;notify();}
   function openAt(px,pz,feet=-Infinity,approach=feet){
     if(feet<shepardTop(px,pz,walkingClearance)||feet<keohaneRail.guardTop(px,pz))return false;
     if(feet<presidentGarden.guardTop(px,pz,walkingClearance)||casaBarrier(px,pz,approach,terrain)||jewettLowWallAt(px,pz,walkingClearance)||collinsFurniture(px,pz,walkingClearance)||floraFurniture(px,pz,walkingClearance)||kaoFurniture(px,pz,walkingClearance))return false;
@@ -396,14 +425,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     if(!Number.isFinite(px)||!Number.isFinite(pz))return false;
     const p=findSpawn(px,pz);
     if(!p)return false;
-    x=camX=p.x;z=camZ=p.z;yaw=bearing??Math.PI;facing=avatarFacing??yaw;
+    seat=null;x=camX=p.x;z=camZ=p.z;yaw=bearing??Math.PI;facing=avatarFacing??yaw;
     elevation=vY=bikeSpeed=speed=0;walkingJump=airborne=false;waterHere=null;ripples.length=0;resetInput();
     if(riding){riding=false;onBikeChange?.(false);}
     dirty=true;notify();return true;
   }
   function toggleBike(){
     if(screen!=='play'||waterHere)return;
-    riding=!riding;bikeSpeed=0;
+    stand();riding=!riding;bikeSpeed=0;
     if(riding)facing=yaw;
     onBikeChange?.(riding);dirty=true;notify();
   }
@@ -423,6 +452,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   }
   function jump(){
     if(screen!=='play'||airborne||vY)return;
+    stand();
     if(waterHere){
       const out=shoreAhead();
       if(!out)return;
@@ -433,19 +463,22 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     vY=riding?3.8:jumpSpeed;airborne=true;dirty=true;
   }
   const arrows={forward:'ArrowUp',back:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'};
-  const actions=['forward','back','left','right','run','bike','jump','lookLeft','lookRight'];
+  const actions=['forward','back','left','right','run','bike','jump','lookLeft','lookRight','sit'];
   const accepted=new Set(['Escape',...Object.values(arrows),...actions.map(action=>bindings[action])]);
   const pressed=action=>held.has(bindings[action])||(bindings[action]==='ShiftLeft'&&held.has('ShiftRight'))||held.has(arrows[action]);
   window.addEventListener('keydown',e=>{
     const code=e.code==='ShiftRight'?'ShiftLeft':e.code;
-    if(screen!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+    if(celebrating||screen!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
     if(e.defaultPrevented||e.target?.closest?.('dialog')||document.querySelector?.('dialog[open], #hudOptions[open]'))return;
     const chosen=paceForKey(code,bindings);
     if(chosen!==null){e.preventDefault();if(!e.repeat)setPace(chosen);return;}
     if(!accepted.has(code))return;
     if(e.code==='Space'&&e.target?.closest?.('button,a,summary')&&e.target.matches(':focus-visible'))return;
-    e.preventDefault();held.add(e.code);if(e.repeat)return;
+    e.preventDefault();
+    if(seat&&e.repeat&&!held.has(e.code))return;
+    held.add(e.code);if(e.repeat)return;
     if(e.code==='Escape'){setScreen('pause');onPause?.();}
+    if(code===bindings.sit)toggleSeat();
     if(code===bindings.bike)toggleBike();if(code===bindings.jump)jump();
   },{signal});
   window.addEventListener('keyup',e=>held.delete(e.code),{signal});
@@ -456,13 +489,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   for(const type of ['pointercancel','pointerup','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===dragId)dragId=null;},{signal});
   canvas.addEventListener('wheel',e=>{if(screen!=='play')return;e.preventDefault();zoomFactor=clamp(zoomFactor*Math.exp(-e.deltaY*(e.deltaMode===1?.07:.001)),.55,2.4);dirty=true;},{passive:false,signal});
   function update(delta) {
-    if(screen!=='play')return;
+    if(celebrating||screen!=='play')return;
     const dt=clamp(delta,0,.07);
-    const oldX=x,oldZ=z;
-    const feet=walkingJump?stairFloor(x,z)+elevation:-Infinity;
     elapsed+=dt;
     const forward=forwardPad+Number(pressed('forward'))-Number(pressed('back'));
     const right=rightPad+Number(pressed('right'))-Number(pressed('left'));
+    if(seat&&(forward||right)){stand();notify();}
+    const oldX=x,oldZ=z;
+    const feet=walkingJump?stairFloor(x,z)+elevation:-Infinity;
     const turn=Number(pressed('lookLeft'))-Number(pressed('lookRight'));
     if(turn){yaw+=turn*dt*1.65;dirty=true;}
     const sprint=touchRun||pressed('run');
@@ -887,6 +921,14 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     }
     ctx.globalAlpha=1;
     ctx.restore();
+    // Small square stones distinguish class trees from museum diamonds.
+    for(const tree of classTrees(geo)){
+      const [px,pz]=project(...tree.marker);
+      if(px<0||px>width||pz<0||pz>height)continue;
+      ctx.fillStyle='#2a3a36';ctx.fillRect(px-5,pz-5,10,10);
+      ctx.fillStyle='#fff8d9';ctx.fillRect(px-4,pz-4,8,8);
+      ctx.fillStyle=tree.colour.hex;ctx.fillRect(px-3,pz-3,6,6);
+    }
     // The nine lettered museum stops use a small geometric sculpture glyph.
     // Draw it at screen size so that zooming keeps the artwork easy to spot.
     for(const work of campusSculptures){
@@ -896,6 +938,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       ctx.beginPath();ctx.moveTo(0,-5.4);ctx.lineTo(4.7,0);ctx.lineTo(0,5.4);ctx.lineTo(-4.7,0);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(-2,1.4);ctx.lineTo(-.9,-1.6);ctx.lineTo(1.7,1.4);ctx.stroke();ctx.restore();
     }
+    drawBenchSymbols(ctx,benches,project,historicalWhitinHouse,width,height);
     const [sx,sz]=project(x,z);
     const boxes=[];
     ctx.font='600 14px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -913,8 +956,13 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     ctx.translate(0,-elevation*9);
     const marker=15+(riding?1:0);
     ctx.fillStyle=p.paper;ctx.beginPath();ctx.arc(0,0,marker,0,TAU);ctx.fill();
+    if(classTint){
+      ctx.strokeStyle=classTint;ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(0,0,marker+2,0,TAU);ctx.stroke();
+    }
     ctx.fillStyle=waterHere?'#256570':'#244f77';ctx.beginPath();ctx.arc(0,0,marker-2.4,0,TAU);ctx.fill();
-    if(riding){
+    if(seat)drawSitter(ctx);
+    else if(riding){
       ctx.save();ctx.rotate(yaw-facing);ctx.fillStyle=p.ink;
       ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(4,-15);ctx.lineTo(-4,-15);ctx.closePath();ctx.fill();ctx.restore();
       ctx.strokeStyle='#fffbef';ctx.lineWidth=1.25;ctx.lineJoin='round';
@@ -954,7 +1002,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     const bar=20*frameScale;ctx.fillStyle=p.paper;ctx.fillRect(15,69,bar+16,27);ctx.fillStyle=p.ink;
     ctx.fillRect(23,89,bar,1);ctx.fillRect(23,84,1,6);ctx.fillRect(22+bar,84,1,6);
     ctx.font='12px system-ui,sans-serif';ctx.fillText('20 m',23+bar/2,79);
-    const feature=nearbyLongfellowFountain(x,z)||nearbyBotanicCollection(x,z);
+    const tree=nearbyClassTree(geo,x,z);
+    const feature=tree?{x:tree.marker[0],z:tree.marker[1],name:tree.name}:nearbyLongfellowFountain(x,z)||nearbyBotanicCollection(x,z);
     if(feature){
       const [px,pz]=project(feature.x,feature.z),label=feature.name;
       ctx.save();ctx.font='600 12px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
@@ -966,7 +1015,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   }
   function dispose(){abort.abort();touch.dispose();canvas.remove();}
   touch.sync();resize();
-  const game={update,resetInput,teleport,toggleBike,jump,
+  const game={update,resetInput,setCelebrating(on){celebrating=on;resetInput();},teleport,toggleBike,jump,stand,toggleSeat,nearbyBench:()=>seatOption()?.bench,
     start(spawn){
       if(Number.isFinite(spawn?.mapZoom))zoomFactor=clamp(spawn.mapZoom,.55,2.4);
       teleport(spawn?.x??0,spawn?.z??0,spawn?.yaw,spawn?.facing);setScreen('play');
@@ -975,7 +1024,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     setTouchMove(right,forward){rightPad=clamp(right,-1,1);forwardPad=clamp(forward,-1,1);},
     setRun(run){touchRun=Boolean(run);},get pace(){return pace;},setPace,get state(){return state();},dispose
   };
-  const world={resize,render,update(){},dispose,
+  const world={benches,resize,render,update(){},dispose,
     get historicalWhitinHouse(){return historicalWhitinHouse;},
     setHistoricalLabyrinth(value){historicalLabyrinth=Boolean(value);dirty=true;},
     setHistoricalWhitinHouse(value){historicalWhitinHouse=Boolean(value);dirty=true;},

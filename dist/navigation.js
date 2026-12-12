@@ -11,7 +11,15 @@ const stray=2.5,between=1.5;
 
 // onChange hears the place directions now lead to, or null; afterClose runs when the place finder shuts.
 export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},afterClose=()=>{}}){
-  const network=createRouteNetwork(campusWays(geo));
+  const ways=campusWays(geo),campus=createRouteNetwork(ways);
+  // A tree visit may specify a gentler lawn approach. Only offer it on
+  // that visit, so ordinary directions never cut across a tree marker.
+  const approaches=new WeakMap();
+  function networkTo({approach}){
+    if(!approach)return campus;
+    if(!approaches.has(approach))approaches.set(approach,createRouteNetwork([...ways,{kind:'link',points:approach}]));
+    return approaches.get(approach);
+  }
   // Whitin House stands only in the 2023 view, so directions never lead to it.
   const places=campusDestinations(geo,{activities:true}).filter(d=>d.id!=='whitin-house');
   // The world's own test of where the explorer can stand; the walking map has a simpler one.
@@ -37,7 +45,7 @@ export function createNavigation({geo,game,world,minimap,dialog,onChange=()=>{},
     if(Math.hypot(from[0]-target[0],from[1]-target[1])<arrivalRadius&&!stairIntervals(from,target,height).length){
       return {arrived:true,title:place.name,text:arrival,remaining:0,arrow:0};
     }
-    const options={walkable,height,bike};
+    const options={walkable,height,bike},network=networkTo(place);
     let route=findRoute(network,from,target,options),dismount=false;
     if(!route&&bike){
       route=findRoute(network,from,target,{...options,bike:false});

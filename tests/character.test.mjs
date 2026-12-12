@@ -139,3 +139,36 @@ test('the in-game society choice is offered only while interiors are open',async
   assert.ok(elements.find(n=>n.textContent==='Skin tone').parentElement.parentElement);
   editor.close();
 });
+
+test('class colours restore custom clothes across years, garments, resets and visits',async()=>{
+  const {classColour,currentClass}=await import('../dist/class-colours.js');
+  for(const [year,name] of [[1879,'Yellow'],[1914,'Purple'],[1949,'Green'],[1952,'Red'],
+    [2027,'Yellow'],[2028,'Red'],[2029,'Green'],[2030,'Purple']])assert.equal(classColour(year).name,name);
+  for(const bad of [1878,2031,2026.5,null,'2028',NaN])assert.equal(classColour(bad),null);
+  const {elements,values,saved,pick}=editorBrowser();
+  values.set('wellesley.classColour','{"year":2028,"piece":"skin","original":"#555555"}');
+  assert.equal(currentClass(),null);
+  const original={coat:'#594f8e',shoes:'#72a850'};
+  saveOutfit(original);
+  let desk=openCharacter();
+  const control=label=>elements.findLast(e=>e.attrs['aria-label']===label);
+  const choose=(label,value)=>{const el=control(label);el.value=value;el.onchange();};
+  choose('Class year','2027');choose('Class year','2029');
+  assert.deepEqual(currentClass(),{year:2029,name:'Green',hex:'#6cb33f'});
+  assert.equal(saved().coat,currentClass().hex);
+  assert.equal(saved().year,undefined);
+  choose('Wear class colour on','shoes');
+  assert.equal(saved().coat,original.coat);
+  assert.equal(saved().shoes,currentClass().hex);
+  const reset=elements.find(e=>e.textContent==='Start over');
+  reset.onclick();assert.equal(currentClass(),null);
+  reset.onclick();assert.equal(currentClass().year,2029);
+  desk.close();desk=openCharacter();
+  assert.equal(control('Class year').value,'2029');
+  control('Clear class colour').onclick();
+  assert.equal(currentClass(),null);assert.equal(saved().shoes,original.shoes);
+  choose('Class year','2028');
+  pick('coat','#7a2e2a').onclick();
+  assert.equal(currentClass(),null);assert.equal(saved().coat,'#7a2e2a');
+  desk.close();
+});

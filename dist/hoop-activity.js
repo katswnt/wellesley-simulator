@@ -3,6 +3,7 @@
 // The hoop wobbles on a turn, on a downhill, in the air and at a flat-out run.
 
 
+import {currentClass} from './class-colours.js';
 import {nearestOn,tupeloLane} from './tupelo-lane.js';
 
 // Gameplay estimates. Metres from the head of the lane to the start ribbon and from the finish ribbon to the
@@ -70,7 +71,7 @@ export function createHoopRun(course,rules=hoopRules) {
   let last=null,descent=0,sway=0,grace=0;
   const past=(gate,p)=>(p.x-gate.x)*gate.dx+(p.z-gate.z)*gate.dz;
   const through=(gate,a,b)=>past(gate,a)<0&&past(gate,b)>=0&&Math.abs((b.x-gate.x)*gate.dz-(b.z-gate.z)*gate.dx)<gate.half+1.5;
-  const fit=s=>!s.riding&&!s.swimming&&!s.wading;
+  const fit=s=>!s.seated&&!s.riding&&!s.swimming&&!s.wading;
   // The hoop runs a stride ahead of the explorer's right hand.
   function follow(s,dt) {
     const fx=Math.sin(s.facing),fz=Math.cos(s.facing);
@@ -98,7 +99,7 @@ export function createHoopRun(course,rules=hoopRules) {
   };
   // Returns what happened this frame: 'start', 'fall', 'up', 'finish', 'left' or null.
   run.step=(dt,s)=>{
-    if(run.phase==='idle')return null;
+    if(run.phase==='idle'||run.phase==='done')return null;
     const before=last;last={x:s.x,y:s.y,z:s.z,facing:s.facing};
     if(!before||!(dt>0))return null;
     const far=course.locate(s.x,s.z);
@@ -168,12 +169,19 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
   announcement.setAttribute('role','status');
   meter.setAttribute('role','meter');meter.setAttribute('aria-label','Wobble');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');
   meter.append(fill);card.append(el('span','hoop-name','Hoop rolling'),clock,meter,note);
-  const caption=el('p','hoop-caption','By tradition, the winner goes into Lake Waban.');
+  const calm=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const caption=el('div','hoop-caption'),skip=el('button','paper-btn','Skip');
+  skip.type='button';skip.setAttribute('aria-label','Skip the lake celebration');
+  caption.append(el('span','','By tradition, the winner goes into Lake Waban.'),skip);
   caption.hidden=true;
   const result=el('div','hoop-result'),resultTime=el('b','hoop-time'),resultBest=el('p','hoop-note'),again=el('button','primary','Roll again'),onward=el('button','paper-btn','Keep walking');
   result.hidden=true;result.setAttribute('role','dialog');result.setAttribute('aria-label','Hoop rolling result');
   again.type=onward.type='button';
-  result.append(el('h2','','Down Tupelo Lane'),resultTime,resultBest,el('p','hoop-lore','By tradition, the winner goes into Lake Waban.'),again,onward);
+  const title=el('h2','','Down Tupelo Lane');
+  const lore=el('p','hoop-lore','By tradition, the winner goes into Lake Waban.');
+  const replay=el('button','hoop-replay','Replay the lake celebration');
+  replay.type='button';replay.hidden=!visuals.shot;
+  result.append(title,resultTime,resultBest,lore,again,onward,replay);
   promptHost.append(prompt,caption);container.append(card,result,announcement);
 
   let cutAt=-1,shown='',wide=-1,noteText='',label=null;
@@ -194,20 +202,38 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
     onStart?.();
     draw(state);return true;
   }
+  function endShot(){
+    if(cutAt<0)return;
+    cutAt=-1;visuals.shot.show(false);caption.hidden=true;
+    container.classList?.remove('lake-celebration');
+    visuals.restoreCamera?.();
+  }
+  function showResult(){
+    endShot();
+    replay.hidden=!visuals.shot||Boolean(calm?.matches);
+    container.classList?.add('hoop-finished');
+    result.hidden=false;again.focus({preventScroll:true});
+  }
+  function reset(){
+    endShot();
+    if(run.phase==='done')game.setCelebrating?.(false);
+    container.classList?.remove('hoop-finished');
+    result.hidden=true;run.reset();draw(readState());
+  }
   function dismiss() {
-    result.hidden=true;run.reset();draw(game.state);
+    reset();container.querySelector?.('#viewport')?.focus({preventScroll:true});
   }
   function goToStart() {
     onStart?.();
-    cutAt=-1;visuals.shot?.show(false);caption.hidden=true;result.hidden=true;run.reset();
+    reset();
     const {x,z,yaw}=course.approach;
     const went=visuals.toStart(x,z,yaw);
     draw(game.state);
     return went;
   }
-  function draw(state) {
+  function draw(state,dt=0) {
     const {phase}=run;
-    visuals.draw(state);
+    visuals.draw(state,dt,Boolean(calm?.matches));
     const next=keyLabel();
     if(next!==label) {
       label=next;
@@ -241,8 +267,20 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
     write(announcement,'Race finished in '+clockText(run.time)+'.');
     write(resultBest,(first?'Your first time on this device.':improved?'A new best on this device.':'Best on this device '+clockText(best)+'.')+
       (run.falls?' The hoop fell '+(run.falls===1?'once.':run.falls+' times.'):' The hoop never fell.'));
-    if(visuals.shot){cutAt=0;visuals.shot.show(true);caption.hidden=false;}
-    else {result.hidden=false;again.focus({preventScroll:true});}
+    const selected=currentClass();
+    write(title,selected?'Class of '+selected.year+' finishes!':'Across the finish line!');
+    write(lore,(selected?selected.name+' on Tupelo Lane. ':'')+'By tradition, the winner goes into Lake Waban.');
+    result.style.setProperty?.('--class-accent',selected?.hex||'#0f3d8c');
+    game.setCelebrating?.(true);
+    if(visuals.shot&&!calm?.matches)celebrate();
+    else showResult();
+  }
+  function celebrate(){
+    result.hidden=true;
+    cutAt=0;
+    visuals.shot.show(true,readState(),currentClass()?.hex);
+    container.classList?.add('lake-celebration');
+    caption.hidden=false;skip.focus({preventScroll:true});
   }
   // Called each frame after the game has moved the explorer and its camera.
   function update(dt) {
@@ -250,19 +288,30 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
     if(!state.active)return;
     if(cutAt>=0) {
       cutAt+=dt;
-      if(cutAt<visuals.shot.seconds)visuals.shot.frame(cutAt);
-      else {
-        cutAt=-1;visuals.shot.show(false);caption.hidden=true;result.hidden=false;
-        visuals.restoreCamera();
-        again.focus({preventScroll:true});
-      }
+      if(cutAt<visuals.shot.seconds&&!calm?.matches)visuals.shot.frame(cutAt);
+      else showResult();
+      return;
     }
     const event=run.step(dt,state);
     if(event==='finish')finish();
     if(event==='left')result.hidden=true;
-    draw(state);
+    draw(state,dt);
   }
   const abort=new AbortController();
+  skip.onclick=showResult;
+  replay.onclick=celebrate;
+  window.addEventListener('keydown',e=>{
+    if(run.phase!=='done'||container.hidden)return;
+    if(e.code==='Escape'){
+      e.preventDefault();e.stopImmediatePropagation?.();
+      if(cutAt>=0)showResult();else dismiss();
+    }else if(e.code==='Tab'){
+      const buttons=cutAt>=0?[skip]:replay.hidden?[again,onward]:[again,onward,replay];
+      const n=buttons.length;
+      e.preventDefault();
+      buttons[(buttons.indexOf(document.activeElement)+n+(e.shiftKey?-1:1))%n].focus({preventScroll:true});
+    }
+  },{capture:true,signal:abort.signal});
   window.addEventListener('keydown',e=>{
     if(e.code!=='Enter'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||container.hidden)return;
     if(e.target?.closest?.('button,a,summary,input,select,textarea,dialog'))return;
@@ -270,6 +319,6 @@ export function createHoopActivity({container,promptHost=container,course,run,ga
   },{signal:abort.signal});
   prompt.onclick=()=>{press();container.querySelector('#viewport')?.focus({preventScroll:true});};
   again.onclick=goToStart;onward.onclick=dismiss;
-  return {course,run,update,press,keyLabel,goToStart,
-    dispose(){abort.abort();visuals.dispose();for(const node of [prompt,card,caption,result,announcement])node.remove();}};
+  return {course,run,update,press,keyLabel,goToStart,reset,get active(){return run.phase!=='idle';},
+    dispose(){reset();abort.abort();visuals.dispose();for(const node of [prompt,card,caption,result,announcement])node.remove();}};
 }
