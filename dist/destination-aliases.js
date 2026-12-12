@@ -1,0 +1,26 @@
+// Names people use on campus, so a search for them finds the place.
+export const aliases={
+  'campus-center':['Lulu','Wang Center','Campus Center','student center','dining'],
+  'houghton-chapel':['chapel','Houghton'],
+  'clapp-library':['library','Clapp'],
+  'galen-stone-tower':['bell tower','carillon','Green Hall tower'],
+  'green-hall':['Galen Stone Tower','tower','administration'],
+  'science-center':['Sci Center','science'],
+  'lake-waban':['lake','Waban','shore'],
+  'keohane-sports-center':['gym','sports','pool','athletics'],
+  'alumnae-hall':['Alumnae Hall','theater','ballroom'],
+  'jewett-arts-center':['Jewett','art','art library','music'],
+  'davis-museum':['museum','Davis','art'],
+  'botanic-gardens':['greenhouses','gardens','botanic'],
+  'global-flora':['conservatory','greenhouse','botanic'],
+  'whitin-observatory':['observatory','telescope'],
+  'hazard-quadrangle':['Hazard Quad','quad','Beebe','Cazenove','Pomeroy','Shafer'],
+  'severance-green':['green','lawn'],
+  'tower-court':['Tower','Claflin','Severance'],
+  'butler-boathouse':['boathouse','boat house','crew','rowing'],
+  'billings-hall':['WZLY','radio','radio station'],
+  'tau-zeta-epsilon':['TZE'],
+  'collins-cinema':['Collins Café','cafe'],
+  'founders-hall':['El Table','cafe'],
+  'tupelo-start':['hoop','hoop rolling','race start']
+};

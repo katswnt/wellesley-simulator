@@ -4,6 +4,9 @@ import * as T from './vendor/three.module.min.js';
 // ballast plinth and diffuser proportions follow the Archives drawing and the
 // present-day College Road photograph. Dimensions are in metres.
 const iron='#26282a', rim='#3d4141';
+// The steepest sampled plinth corner is 23.3 cm below its centre.
+// Carry the foot into the soil without raising or lowering the lantern.
+export const lampFootDepth=.25;
 function builder(){
   const positions=[],colors=[],indices=[];
   const vertex=(x,y,z)=>{positions.push(x,y,z);return positions.length/3-1;};
@@ -46,7 +49,7 @@ export function campusLampGeometry(detail=true){
   if(!detail){
     // At these distances the diffuser is about one pixel wide. Keep the
     // plinth, taper, curved arm, six glass faces, cap and pointed finial.
-    frame.profile(0,[box(0,.258),box(.535,.198),box(.539,.035)],4,iron,Math.PI/4);
+    frame.profile(0,[box(-lampFootDepth,.258),box(0,.258),box(.535,.198),box(.539,.035)],4,iron,Math.PI/4);
     frame.profile(0,[[.534,.085],[.67,.045],[3.49,.028]],5,iron);
     frame.tube([[0,3.48,.028],[-.015,3.74,.027],[-.16,3.85,.026],[-.33,3.78,.024],[-.425,3.60,.023],[-.39,3.49,.022],[head,3.474,.018],[-.207,3.55,.015],[-.239,3.641,.009]],4,iron);
     frame.profile(head,[[3.257,.164],[3.29,.15],[3.34,.026],[3.47,.012]],glassSides,iron);
@@ -54,7 +57,7 @@ export function campusLampGeometry(detail=true){
     frame.profile(head,[[2.748,.003],[2.85,.071],[2.927,.105]],glassSides,iron);
     return {frame:frame.geometry(),panes:panes.geometry()};
   }
-  frame.profile(0,[box(0,.258),box(.025,.263),box(.51,.207),box(.535,.198),box(.539,.035)],4,iron,Math.PI/4);
+  frame.profile(0,[box(-lampFootDepth,.258),box(0,.258),box(.025,.263),box(.51,.207),box(.535,.198),box(.539,.035)],4,iron,Math.PI/4);
   frame.profile(0,[[.534,.108],[.57,.078],[.67,.045],[2.75,.035],[3.49,.028]],8,iron);
   frame.profile(0,[[2.74,.036],[2.746,.043],[2.77,.042],[2.778,.035]],8,rim);
   const line=[[0,3.465],[.001,3.64],[-.012,3.76],[-.087,3.845],[-.18,3.86],[-.282,3.821],[-.377,3.735],[-.426,3.635],[-.432,3.54],[-.408,3.484],[-.354,3.463],[head,3.474],[-.223,3.514],[-.198,3.565],[-.203,3.614],[-.227,3.645],[-.251,3.643],[-.274,3.621]];

@@ -34,11 +34,16 @@ dialog.outfit-desk[open]{position:fixed;inset:0;margin:0;width:100vw;max-width:n
  dialog.outfit-desk[open]{padding:var(--pad-t,0px) var(--pad-r,0px) var(--pad-b,0px) var(--pad-l,0px)}
  .outfit-desk .od-card{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,33dvh) minmax(0,1fr) auto;width:100%;height:100%;border-width:0;box-shadow:none}
  .outfit-desk .od-head{padding:10px 16px 8px}.outfit-desk h2{font-size:23px}
- .outfit-desk .od-view{border-right:0;border-bottom:1px solid #cdc9b8}.outfit-desk .od-turn{position:absolute;right:8px;bottom:0;padding:8px 0}
+ .outfit-desk .od-view{border-right:0;border-bottom:1px solid #cdc9b8}.outfit-desk .od-turn{position:absolute;left:8px;right:8px;bottom:0;padding:8px 0;justify-content:space-between;pointer-events:none}
+ .outfit-desk .od-turn button{padding-inline:9px;pointer-events:auto}
  .outfit-desk .od-form{padding:13px 16px 16px}.outfit-desk .od-foot{padding:10px 16px}
 }
 @media(max-height:520px) and (orientation:landscape){
  dialog.outfit-desk[open]{padding:var(--pad-t,0px) var(--pad-r,0px) var(--pad-b,0px) var(--pad-l,0px)}.outfit-desk .od-card{width:100%;height:100%;border-width:0;box-shadow:none}
+ .outfit-desk .od-card{grid-template-columns:minmax(0,1fr) minmax(280px,52%);grid-template-rows:auto minmax(0,1fr) auto}
+ .outfit-desk .od-view{border-bottom:none;border-right:1px solid #cdc9b8}
+ .outfit-desk .od-turn{position:static;justify-content:center;padding-block:3px}
+ .outfit-desk .od-turn button{padding-inline:8px}
  .outfit-desk .od-head{padding:7px 16px 5px}.outfit-desk h2{font-size:21px}.outfit-desk .od-foot{padding:7px 16px}
 }
 `;
@@ -61,7 +66,7 @@ export function openCharacter({game,onClose}={}){
   const dialog=el('dialog','outfit-desk'),style=el('style','',css),card=el('section','od-card');
   const head=el('div','od-head'),heading=el('h2','','Dress your explorer');
   heading.id='wellesley-outfit-title';dialog.setAttribute('aria-labelledby',heading.id);
-  head.append(heading,el('p','','Choose a build, clothes for the weather, and any colour you like for each piece.'));
+  head.append(heading,el('p','','Changes save automatically.'));
   const view=el('div','od-view'),stage=el('div','od-stage'),status=el('span','od-status','Fetching the coat…');
   stage.setAttribute('aria-label','Explorer preview');
   const turns=el('div','od-turn'),left=button('← Turn'),right=button('Turn →');
@@ -119,7 +124,21 @@ export function openCharacter({game,onClose}={}){
     if(dialog.open)dialog.close();dialog.remove();
     previous?.focus?.({preventScroll:true});onClose?.();
   }
-  reset.onclick=()=>{setTzeMember(false);showSociety();apply({...defaultOutfit});};done.onclick=close;
+  let beforeReset=null;
+  reset.onclick=()=>{
+    if(beforeReset){
+      setTzeMember(beforeReset.member);
+      apply(beforeReset.outfit);
+      beforeReset=null;
+    }else{
+      beforeReset={outfit:{...outfit},member:isTzeMember()};
+      setTzeMember(false);
+      apply({...defaultOutfit});
+    }
+    reset.textContent=beforeReset?'Undo reset':'Start over';
+    showSociety();
+  };
+  done.onclick=close;
   left.onclick=()=>preview?.rotate(-Math.PI/5);right.onclick=()=>preview?.rotate(Math.PI/5);
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   dialog.addEventListener('close',close);

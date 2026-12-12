@@ -7,6 +7,8 @@ import {campusCollision,campusFooting} from '../dist/world.js';
 import {cleanSurveys} from '../dist/survey-clean.js';
 import {makeGrounds} from '../dist/campus-grounds.js';
 import {onSportGround} from '../dist/sport-ground-site.js';
+import {createGreenDrive} from '../dist/green-drive.js';
+import {buildDriveArches} from '../dist/green-drive-arches.js';
 import {createGame} from '../dist/game.js';
 import {createMapGame} from '../dist/walk-map.js';
 import {jewettStairPoint} from '../dist/jewett-stair-site.js';
@@ -14,7 +16,8 @@ import {davisWangWalk} from '../dist/arts-campus-walk.js';
 import {wangRamp} from '../dist/campus-passages.js';
 import {wangNorthEntry} from '../dist/wang-north-entry.js';
 import {campusWays} from '../dist/campus-ways.js';
-import {createRouteNetwork,findRoute} from '../dist/wayfinding.js';
+import {createRouteMarks} from '../dist/route-marks.js';
+import {createRouteNetwork,findRoute,routeInstructions} from '../dist/wayfinding.js';
 import {campusDestinations} from '../dist/destinations.js';
 import {footSpeed} from '../dist/pace.js';
 
@@ -77,23 +80,34 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
   const grounds=makeGrounds(scene,geo,r.lowerAt,(x,z,m)=>r.rooted(x,z,m)||onSportGround(x,z),
     terrain.waterAt,terrain.bridgeHeight,r.paving,ground);
   const footing=campusFooting(terrain,grounds,r.lowerAt);
+  const camera=new T.PerspectiveCamera();
   const game=createGame({scene,geo:r.walkingGeo,landHeight:r.hAt,passageAt:r.passageAt,canTraverse:r.canTraverse,
     ...footing,stairGuardTop:r.guardTop,
-    camera:new T.PerspectiveCamera(),renderer:{domElement:element}});
+    camera,renderer:{domElement:element}});
   const map=createMapGame(element,geo);
   t.after(()=>{game.dispose();map.game.dispose();});
   await t.test('ride through Green Hall and turn off College Road at Beebe in either direction',()=>{
+    // Compare the lens with the same arch lining the scene draws, independently of canPass.
+    const lining=[],green=geo.buildings.find(b=>b.name==='Green Hall and Founders Hall');
+    const tri=(a,b,c)=>{
+      if(a[0]>60)lining.push(new T.Triangle(...[a,b,c].map(p=>new T.Vector3(...p))));
+    };
+    buildDriveArches(green.poly,createGreenDrive(geo.paths,r.hAt,ground),{tri,quad(a,b,c,d){tri(a,b,c);tri(c,d,a);}});
+    assert.ok(lining.length);
+    const closest=new T.Vector3();
     const routes=[
-      [[69.7,.7],[67.7,5],[52.1,37.1],[51.2,43],[52,48.2],[54,53.1],[57.5,62.7]],
+      [[73.1,-10.8],[71.9,-3.8],[69.7,.7],[67.7,5],[52.1,37.1],[51.2,43],[52,48.2],[54,53.1],[57.5,62.7]],
       [[-249,-186.4],[-235.5,-171.3],[-220.4,-152.4]],
       [[-245,-181.9],[-237,-173],[-234,-172.4],[-228,-172.8]]
     ];
-    for(const route of routes)for(const line of [route,route.toReversed()]){
+    for(const fps of [30,60])for(const route of routes)for(const line of [route,route.toReversed()]){
       const [[x,z],...targets]=line;
       game.start({x,z,yaw:Math.atan2(targets[0][0]-x,targets[0][1]-z)});
       game.setPace(1);
       game.toggleBike();
       assert.ok(game.state.riding);
+      // Let the view finish pulling back when the bicycle appears.
+      for(let i=0;i<fps;i++)game.update(1/fps,i/fps);
       let frames=0;
       for(const [tx,tz] of targets){
         while(Math.hypot(tx-game.state.x,tz-game.state.z)>1.35){
@@ -103,7 +117,15 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
           const turn=Math.atan2(tx-a.x,tz-a.z)-a.facing;
           const angle=Math.atan2(Math.sin(turn),Math.cos(turn));
           game.setTouchMove(-Math.sign(angle)*(.14+Math.abs(angle)*2.2),Math.abs(angle)<.65?1:0);
-          game.update(1/60,++frames/60);
+          const previousEye=camera.position.y;
+          game.update(1/fps,++frames/fps);
+          if(route===routes[0]){
+            const eye=camera.position;
+            assert.ok(Math.abs(eye.y-previousEye)<1/fps,'camera jumped near '+[eye.x,eye.z]);
+            if(eye.x>62&&eye.z> -1&&eye.z<7){
+              for(const face of lining)assert.ok(face.closestPointToPoint(eye,closest).distanceTo(eye)>.2,'lens clips the arch');
+            }
+          }
           const b=game.state;
           assert.ok(!b.airborne&&Math.abs(b.y-a.y)<.05,'pavement lip at '+[b.x,b.z]);
         }
@@ -111,15 +133,57 @@ test('Campus routes stay on the connected walking and riding surfaces',async t=>
       game.toggleBike();
     }
   });
-  const walkable=(x,z)=>r.canTraverse(x,z,r.hAt(x,z))&&!footing.waterSample(x,z,r.hAt(x,z));
+  const walkable=(x,z)=>{
+    const y=footing.routeHeight(x,z);
+    return r.canTraverse(x,z,y)&&!footing.waterSample(x,z,y);
+  };
   const network=createRouteNetwork(campusWays(geo)),targets=campusDestinations(geo);
   const target=id=>targets.find(d=>d.id===id).target;
   const visit=id=>geo.landmarks.find(p=>p.id===id).arrival;
   const tower='galen-stone-tower',davis='davis-museum',wang='campus-center';
+  await t.test('the Nehoiden bridge supports the center and every tip of the 3D arrows',()=>{
+    const height=footing.routeHeight;
+    const route=findRoute(network,visit(tower),target('nehoiden-house'),{walkable,height});
+    const markers=createRouteMarks(scene,height);
+    markers.set(route.points);markers.update(0,{x:680.1,z:1048});
+    const matrix=new T.Matrix4(),vertex=new T.Vector3();
+    for(const name of ['route-marks','route-mark-rims']){
+      const mesh=scene.getObjectByName(name),positions=mesh.geometry.getAttribute('position');
+      let over=0;
+      for(let i=0;i<mesh.count;i++){
+        mesh.getMatrixAt(i,matrix);
+        const {x,y,z}=vertex.setFromMatrixPosition(matrix);
+        if(!(x>693&&x<699&&z>1046&&z<1058))continue;
+        const deck=footing.bridgeHeight(x,z);
+        assert.ok(deck>footing.groundHeight(x,z)+.7);
+        assert.ok(y>deck&&y<deck+.15);
+        for(let k=0;k<positions.count;k++){
+          vertex.fromBufferAttribute(positions,k).applyMatrix4(matrix);
+          assert.ok(vertex.y>height(vertex.x,vertex.z)+.02,'buried arrow at '+vertex.toArray());
+        }
+        over++;
+      }
+      assert.ok(over>=3,'check the bridge crossing, not the approach');
+    }
+    markers.dispose();
+  });
   for(const [mode,walker,open] of [['3D',game,walkable],['Canvas',map.game,map.world.canWalk]]){
+    const height=mode==='3D'?footing.routeHeight:map.world.routeHeight;
+    await t.test(mode+' clears the Davis wall and holds a single Tower Court lane in both directions',()=>{
+      for(const [a,b] of [['tower-court','lake-waban'],[davis,'collins-cinema']]){
+        const route=findRoute(network,visit(a),target(b),{walkable:open,height});
+        const cues=routeInstructions(route,{height});
+        if(a==='tower-court'){
+          assert.ok(cues.some(c=>c.text==='Take the steps down'));
+          const bike=findRoute(network,visit(a),target(b),{walkable:open,height,bike:true});
+          assert.ok(bike&&!bike.legs.some(l=>l.steps));
+        }else assert.ok(cues.some(c=>c.text.startsWith('Turn left')));
+        for(const points of [route.points,route.points.toReversed()])follow(walker,points,30,4);
+      }
+    });
     await t.test(mode+' follows actual directions through the bollard gap and onto the north bridge',()=>{
       for(const [from,to,door] of [[tower,davis],[davis,tower],[davis,tower,true],[tower,wang],[wang,tower,true]]){
-        const route=findRoute(network,door?target(from):visit(from),target(to),{walkable:open});
+        const route=findRoute(network,door?target(from):visit(from),target(to),{walkable:open,height});
         assert.ok(route);
         if(to===davis||from===davis&&door){
           assert.ok(route.legs.some(l=>l.steps));

@@ -1,3 +1,5 @@
+import {gardenLevel} from './harris-upper.js';
+import {approachGrades} from './approach-grades.js';
 import {sampleGrid} from './swimming.js';
 
 // Short cross sections through the survey, in metres. The high bank beside Green's
@@ -20,9 +22,9 @@ const drives=[
 
 // Limit grading to the roadbed and fade into the original survey beyond each end.
 // Pick the nearest segment once per node so turn corners never get graded twice.
-function grade(grid,profiles){
+function grade(grid,profiles,waterAt){
   const {x,z,step,cols,rows,heights}=grid;
-  for(const {line,shoulder,left=shoulder,leftEnd=Infinity} of profiles){
+  for(const {line,shoulder,left=shoulder,leftEnd=Infinity,shore,join} of profiles){
     const nodes=new Map(),reach=shoulder+step;
     for(let i=1;i<line.length;i++){
       const [ax,az,lo]=line[i-1],[bx,bz,hi]=line[i];
@@ -34,12 +36,16 @@ function grade(grid,profiles){
           const u=x+c*step-ax,v=z+r*step-az,s=(u*dx+v*dz)/length;
           const t=Math.max(0,Math.min(1,s/length)),d=Math.hypot(u-t*dx,v-t*dz),at=r*cols+c;
           if(d>=reach||d>=(nodes.get(at)?.d??Infinity))continue;
+          if(shore&&waterAt?.(x+c*step,z+r*step))continue;
           const beyond=i===1&&s<0?-s:i===line.length-1&&s>length?s-length:0;
           // Green's east side abuts a separate footway climbing from below.
           const taper=Math.max(0,Math.min(1,(leftEnd-az-v)/6));
           const verge=u*dz-v*dx>0?shoulder+(left-shoulder)*taper:shoulder;
-          const w=Math.max(0,Math.min(1,(verge+step-d)/step,1-beyond/verge));
-          nodes.set(at,{d,y:lo+(hi-lo)*(beyond?s/length:t),weight:w*w*(3-2*w)});
+          // Keep the dry crest between the two bank trails undisturbed.
+          const fade=shore?Math.min(step,1.25):step;
+          const w=Math.max(0,Math.min(1,(verge+fade-d)/fade,1-beyond/verge));
+          const level=lo+(hi-lo)*(beyond?s/length:t);
+          nodes.set(at,{d,y:join?join(ax+u,az+v,level):level,weight:w*w*(3-2*w)});
         }
     }
     for(const [index,{y,weight}] of nodes)heights[index]+=(y-heights[index])*weight;
@@ -52,7 +58,7 @@ const westDrive={shoulder:2.51,line:[[15,44.6,44.03],[12.6,48.3,44.26],[9.5,50.3
   [4.8,51.6,44.66],[1.6,51.6,44.78]]};
 
 export const drivePatches=[
-  {name:'Harris Courtyard bank',bounds:[40,0,72,38],step:.5,height:harrisHeight},
+  {name:'Harris Courtyard bank',bounds:[40,0,72,44],step:.5,height:harrisHeight},
   {name:'Green Hall window well',bounds:[-2,40,20,56],step:.25,drive:westDrive}
 ];
 export const drivePatchCut=drivePatches.map(({bounds:[w,n,e,s]})=>
@@ -70,10 +76,11 @@ function harrisHeight(x,z,base){
   const upperEdge=5.05+.052*along;
   const target=low+(high-low)*smooth((side-3.35)/(upperEdge-3.35));
   const blend=smooth((side-1.2)/1.5)*smooth((9.5-side)/1.25)*smooth(z/4)*smooth((38-z)/3.75);
-  return base+(target-base)*blend;
+  return gardenLevel(x,z,base+(target-base)*blend);
 }
 
-export function gradeCampusDrives(grid){
+export function gradeCampusDrives(grid,paths,waterAt){
+  grade(grid,approachGrades(grid,paths),waterAt);
   grade(grid,drives);
   const [harris,west]=drivePatches.map(({bounds:[x,z,east,south],step,height,drive})=>{
     const cols=1+(east-x)/step,rows=1+(south-z)/step,heights=new Float32Array(cols*rows);

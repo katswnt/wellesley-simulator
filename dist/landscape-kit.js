@@ -94,7 +94,7 @@ const triangleUV = [[0,0],[0,1],[1,1]];
 const quadUV = [[0,0],[1,0],[1,1],[0,1]];
 
 // The weather a face is given, by its index in a batch's weatherSurface attribute.
-export const weatherSurfaces=['exposed','pavement','sheltered'];
+export const weatherSurfaces=['exposed','pavement','sheltered','verge'];
 
 export class Batch {
   constructor() {
@@ -105,7 +105,8 @@ export class Batch {
   }
   // Faces that weather treats apart from the rest of the batch: 'pavement' is
   // ploughed or swept after snow, 'sheltered' stays dry under a roof. A part is
-  // this batch in all but its surface: it draws here, marking each face (weather.js).
+  // this batch in all but its surface. A 'verge' holds snow beside a ploughed
+  // path. Each part marks its faces in the same batch (weather.js).
   part(surface) {
     const code=weatherSurfaces.indexOf(surface);
     if(!this.parts.has(surface))this.parts.set(surface,new Proxy(this,{get:(batch,key)=>key==='surface'?code:batch[key]}));

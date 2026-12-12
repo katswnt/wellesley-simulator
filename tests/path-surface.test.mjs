@@ -34,3 +34,16 @@ test('bridge triangles are separate from ground below them',()=>{
   assert.equal(surface.deckAt(1,2),4);
   assert.equal(surface.deckAt(3,2),null);
 });
+
+test('oriented furniture footprints meet even a thin crossing or the edge of the next paving cell',()=>{
+  const p=createPavementSurface();
+  p.quad([7.9,0,-1],[8.1,0,-1],[8.1,0,1],[7.9,0,1]);
+  // All four seat corners are outside this narrow strip.
+  assert.ok(p.overlapsFootprint(7.55,0,0,1,.3));
+  assert.ok(!p.overlapsFootprint(7.55,0,Math.PI/2,1,.3));
+  assert.ok(p.overlapsFootprint(7.55,0,Math.PI/4,1,.3));
+  assert.ok(!p.overlapsFootprint(7.55,1.75,-Math.PI/4,1,.3));
+  p.triangle([16.1,1,0],[17,1,0],[17,1,1],true);
+  assert.ok(p.overlapsFootprint(15.9,.1,0,.4,.12));
+  assert.ok(!p.overlapsFootprint(15.9,.85,0,.4,.12));
+});

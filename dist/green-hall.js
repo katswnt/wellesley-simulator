@@ -1,4 +1,5 @@
 import {addDoorwayLettering} from './doorway-lettering.js';
+import {sidePortal} from './green-side-steps.js';
 import {greenQuadThreshold,greenQuadPlinth} from './green-quad-entry.js';
 import {greenOriel} from './green-oriel-site.js';
 import * as T from './vendor/three.module.min.js';
@@ -149,7 +150,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     trim.tri(f.pt(t-.23,top-.43,.45),f.pt(t+.23,top-.43,.45),f.pt(t,top+.24,.43),limestone);
   }
   function portal(f,t,ground,grand){
-    const w=grand?4.38:3.34,h=grand?6.70:5.10,base=grand?greenQuadThreshold:ground+.34;
+    const w=grand?4.38:sidePortal.width,h=grand?6.70:5.10,base=grand?greenQuadThreshold:ground+.34;
     const wallWidth=w+1.85,cap=base+h+(grand?1.64:1.41);
     // The west entries project from the wall. The visible soffit narrows
     // back to the doors, with separate faces for the limestone mouldings.
@@ -227,7 +228,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
         trim.tri(f.pt(x-.19,y+.44,1.04),f.pt(x+.19,y+.44,1.04),f.pt(x,y+.84,1.04),limestone);
       }
     }
-    if(!grand)for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,2.29-i*.35,'#b4a690',1.75-i*.31);
+    if(!grand)for(let i=0;i<4;i++)block(f,t,ground+i*.085,w+1.15,.089,sidePortal.front-i*.35,'#b4a690',1.75-i*.31);
     for(const side of [-1,1]){
       if(grand){
         const {center,width,front,top}=greenQuadPlinth,x=t+side*center;
@@ -477,7 +478,7 @@ export function addGreenHall(scene,b,poly,hAt,batches,roofMesh,paths=[]){
     if(i===40){foundersNorth(f);continue;}
     addFoundersClimbers(f,trim);
     const quad=i===32||i===34,mainCourt=i===10,founders=i===46;
-    const portalT=i===34?f.len*.54:i===32?f.len*.16:null;
+    const portalT=i===34?f.len*.54:i===32?f.len*sidePortal.fraction:null;
     const floor=f.floor(f.len*.5),h=f.eave-floor;
     const stories=quad?2:Math.max(1,Math.min(4,Math.round((h+.80)/3.55)));
     const storey=quad?3.75:Math.max(3.05,Math.min(3.78,(h-.45)/stories));

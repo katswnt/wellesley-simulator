@@ -1,6 +1,7 @@
 // The playing console of the carillon: the batons of the tower's clavier drawn as two rows,
 // naturals below and sharps above, rung with a mouse, a finger or the computer keys printed on
 // each baton. It also chooses and plays a tune. Loaded the first time it is opened.
+import {defaultVolume,defaultMix} from './sound-engine.js';
 import {bells,keyMap,keyLabel,bellForKey,tunes,QUIET_FROM,QUIET_UNTIL,BELL_COUNT} from './carillon.js';
 
 const clock=hour=>new Intl.DateTimeFormat(undefined,{hour:'numeric'}).format(new Date(2000,0,1,hour));
@@ -58,7 +59,9 @@ export function createCarillonConsole({carillon,sound,onSound,onClose,onRing,onT
   // Said plainly when nothing can be heard, with the one button that fixes it.
   function showSound() {
     const [text,label,fix]=!sound.enabled?['Campus sounds are off.','Turn sounds on',()=>sound.setEnabled(true)]
-      :sound.muted?['All sound is muted.','Unmute',()=>sound.setMuted(false)]:[];
+      :sound.muted?['All sound is muted.','Unmute',()=>sound.setMuted(false)]
+      :sound.volume===0?['Master volume is zero.','Restore volume',()=>sound.setVolume(defaultVolume)]
+      :sound.mix?.carillon===0?['Carillon volume is zero.','Restore carillon',()=>sound.setMix('carillon',defaultMix)]:[];
     status.hidden=!text;
     if(!text)return;
     status.firstElementChild.textContent=text;

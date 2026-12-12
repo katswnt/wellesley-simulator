@@ -1,3 +1,4 @@
+import {roadLift} from './pavement-dimensions.js';
 import {contains} from './campus-passages.js';
 
 // The kitchen roof doubles as the Bates courtyard. The spring 2025 aerial
@@ -57,9 +58,15 @@ export function batesApproachHeight(x,z,ground) {
   // Meet the existing turnaround at its far side while staying near the
   // measured parking grade immediately beside the courtyard.
   const height=batesCourtyardLevel-.42*across;
-  const base=ground(x,z);
-  const blend=1-across**6;
-  return Math.max(base,base+(height-base)*blend);
+  const road=ground(x,z);
+  return Math.max(road,height+(road-height)*across**6);
+}
+
+// Share one boundary with the service loop, including the raised north lip.
+export function batesApproachPoint(u,v,ground){
+  const x=northeast[0]+(southeast[0]-northeast[0])*v+approachWidth*u;
+  const z=northeast[1]+(southeast[1]-northeast[1])*v;
+  return [x,batesApproachHeight(x,z,ground)+roadLift*u,z];
 }
 
 export function batesCourtyardHeight(x,z,ground) {

@@ -1,6 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 import {Grid,contains,extent,seeded} from './landscape-kit.js';
 import {foot} from './walk-geometry.js';
+import {onFloraPaving} from './global-flora-site.js';
+import {atGreenSideSteps} from './green-side-steps.js';
 import {geo} from './map-data.js';
 import {bedKinds,bedSeason} from './season.js';
 import {atlasSize,drawPlantAtlas,mulchRow,plantTiles} from './campus-planting-atlas.js';
@@ -45,7 +47,7 @@ export function campusBeds(buildings,solid=()=>false,woods=[]){
 // footprints: nothing grows under an arcade or a passage even where a visitor may walk.
 // trees and ways, the surveyed trees and mapped walks, say where a walk runs under close trees.
 export function addCampusPlanting(scene,{buildings,outlines=[],trees=geo.trees,ways=geo.paths,ground,land=ground,isSolid,isWet,nearPath,pavedAt=()=>false,surfaceAt=()=>null,doors=[],obstacles=[]}){
-  const first=seeded(52813),later=seeded(91127),cells=new Map(),plants=[],ivy=[];
+  const first=seeded(52813),cells=new Map(),plants=[],ivy=[];
   let random=first;
   const corridors=doors.map(([door,arrival])=>{
     const dx=arrival[0]-door[0],dz=arrival[1]-door[1],l=Math.hypot(dx,dz)||1;
@@ -57,6 +59,8 @@ export function addCampusPlanting(scene,{buildings,outlines=[],trees=geo.trees,w
   // The middle of a plant and eight points round the edge of its spread.
   const ring=(x,z,r)=>[[x,z],...Array.from({length:8},(_,k)=>[x+Math.cos(k*Math.PI/4)*r,z+Math.sin(k*Math.PI/4)*r])];
   function clear(x,z,r){
+    // Include the full card, its offset from the stem and the leaf lean.
+    if(atGreenSideSteps(x,z,1.6*r+.06)||onFloraPaving(x,z,1.6*r+.06))return false;
     if(isWet(x,z)||isSolid(x,z,Math.max(.05,r*.5))||nearPath(x,z,r+walkClearance)||under(x,z))return false;
     if(Math.abs(ground(x,z)-land(x,z))>.04)return false;
     const around=ring(x,z,r),heights=around.map(p=>land(...p));
@@ -102,7 +106,9 @@ export function addCampusPlanting(scene,{buildings,outlines=[],trees=geo.trees,w
   }
   const mulchUV=(s,t)=>{const u=(plantTiles.stems%4)/4+.01,v=1-(Math.floor(plantTiles.stems/4)+1)/4+.002;return [u+.23*s,v+.25*mulchRow*.9*t];};
   for(const bed of campusBeds(buildings,isSolid,woodlandBeds(trees,ways,outlines))){
-    random=bed.later?later:first;
+    // One sequence per bed. A moved post or a new stair cannot reshuffle the
+    // plantings outside that bed, or the ivy on a different wall.
+    random=seeded((bed.later?91127:52813)^Math.imul(Math.round(bed.x*100),73856093)^Math.imul(Math.round(bed.z*100),19349663));
     const mix=bedMixes[bed.mix],spots=[];
     const a=bed.angle*Math.PI/180,cos=Math.cos(a),sin=Math.sin(a),area=Math.PI*bed.rx*bed.rz;
     for(let i=0;i<Math.ceil(area*mix.density*2.4);i++){

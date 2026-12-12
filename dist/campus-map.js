@@ -12,7 +12,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
       <button class="tree-toggle" type="button" aria-pressed="false" aria-controls="full-map-trees">Trees</button>
       <div class="full-map-zoom"><button data-zoom="1.5" aria-label="Zoom in">+</button><button data-zoom="0.666667" aria-label="Zoom out">−</button><button data-fit>Fit</button></div>
     </div>
-    <div class="full-map-controls"><label>Landmark <select><option value="">Choose a landmark</option></select></label><label class="map-orientation"><input type="checkbox"> North-up minimap</label><p role="status"></p><button type="button" data-route>Show the way</button><button data-go>Teleport</button></div>
+    <div class="full-map-controls"><label>Landmark <select><option value="">Choose a landmark</option></select></label><label class="map-orientation"><input type="checkbox"> North-up minimap</label><p role="status"></p><button type="button" data-clear hidden>Clear pin</button><button type="button" data-route>Show the way</button><button data-go>Teleport</button></div>
     <div class="full-map-walk"><a href="?visit=${davisWalkId}">Walk from Davis courtyard to Lulu</a><button type="button" data-fit-walk hidden>Fit marked walk</button><button type="button" data-end-walk hidden>End walk</button></div>
     <div id="full-map-trees" hidden>
       <div class="tree-picker"><select aria-label="Find an inventory tree"><option value="">Find a tree</option></select><button type="button" data-nearest>Nearest to me</button></div>
@@ -53,10 +53,46 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     @media(max-height:490px){dialog.full-campus-map{width:min(720px,calc(100vw - 24px))}.full-map-frame canvas{height:47dvh;min-height:115px}.full-campus-map .full-map-heading{padding-bottom:5px}.full-campus-map .full-map-controls{padding-top:5px}}
     /* On a touch screen every control is a 44 px target, and the landmark list takes 16 px text so iOS does not zoom into it. */
     @media(any-pointer:coarse){.full-campus-map :is(button,select),.full-campus-map label.map-orientation{min-height:44px}.full-map-zoom button{min-width:44px}.full-campus-map select{font-size:16px}}
+    /* A toolbar outside the drawing keeps both the pin and its label tappable. */
+    .full-campus-map .full-map-frame{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;background:none}
+    .full-campus-map .tree-toggle,.full-campus-map .full-map-zoom{position:static}
+    .full-campus-map .full-map-frame canvas{order:1;min-width:0;max-height:54dvh}
+    .full-campus-map .full-map-controls{gap:6px}
+    .full-campus-map .full-map-controls p{order:4;flex-basis:100%}
+    .full-campus-map .full-map-controls [data-clear]{font-size:13px;padding-inline:6px}
+    @media(max-width:510px){
+      .full-campus-map .full-map-heading{gap:4px;padding-bottom:5px}
+      dialog.full-campus-map h2{font-size:17px}
+      .full-campus-map .full-map-heading [data-find]{font-size:13px;padding-inline:6px}
+      .full-campus-map .full-map-controls{gap:4px;padding-top:5px}
+      .full-campus-map .full-map-controls label:first-child{width:100%;gap:0}
+      .full-campus-map .full-map-controls select{max-width:none;width:100%}
+      .full-campus-map .full-map-controls [data-clear]{margin-left:auto}
+      .full-campus-map .full-map-controls:has([data-clear][hidden]) .map-orientation{width:100%}
+      .full-campus-map .full-map-controls [data-route]{margin-right:auto}
+      .full-campus-map .full-map-controls :is([data-route],[data-go]){width:48%;padding-inline:4px}
+      .full-campus-map .full-map-frame canvas{max-height:calc(100dvh - 358px)}
+      .full-campus-map .full-map-walk{margin-top:2px;font-size:13px}
+    }
+    @media(max-height:490px) and (min-width:530px){
+      dialog.full-campus-map[open]{display:grid;grid-template-columns:minmax(0,1fr) 246px;grid-template-rows:auto auto 1fr;column-gap:12px;padding:9px}
+      .full-campus-map .full-map-heading{grid-column:1/-1}
+      .full-campus-map .full-map-frame{grid-row:2/4;align-self:start}
+      .full-campus-map .full-map-frame canvas{height:calc(100dvh - 144px);min-height:110px;max-height:none}
+      .full-campus-map .full-map-controls{padding-top:0;gap:3px}
+      .full-campus-map .full-map-controls label:first-child{font-size:0;gap:0;width:100%}
+      .full-campus-map .full-map-controls select{width:100%;max-width:none}
+      .full-campus-map .full-map-controls p{font-size:13px}
+      .full-campus-map .full-map-controls [data-clear]{margin-left:auto}
+      .full-campus-map .full-map-controls [data-go]{margin-left:auto}
+      .full-campus-map .full-map-walk{margin-top:2px;align-self:start;font-size:13px}
+      .full-campus-map .full-map-walk button{font-size:13px}
+    }
   `;
   dialog.prepend(style);container.append(dialog);
   const canvas=dialog.querySelector('canvas'),ctx=canvas.getContext('2d');
   const select=dialog.querySelector('select'),status=dialog.querySelector('[role=status]'),go=dialog.querySelector('[data-go]'),routeButton=dialog.querySelector('[data-route]');
+  const clear=dialog.querySelector('[data-clear]');
   const travel=dialog.querySelector('.full-map-controls'),treePanel=dialog.querySelector('#full-map-trees');
   const treeToggle=dialog.querySelector('.tree-toggle'),treeSelect=treePanel.querySelector('select');
   const treeNote=treePanel.querySelector('.tree-note'),travelHint=canvas.getAttribute('aria-label');
@@ -67,6 +103,9 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   treeToggle.hidden=!trees.length;
   for(const [i,tree] of trees.entries())treeSelect.add(new Option(tree.name+' · '+tree.sourceName+' #'+tree.id,String(i)));
   for(const mark of geo.landmarks)select.add(new Option(mark.name,mark.id));
+  // At fit scale the northern landmarks compete for the same row.
+  const northern=['hazard-quadrangle','whitin-observatory'];
+  const labelOrder=[...geo.landmarks].sort((a,b)=>Number(northern.includes(b.id))-Number(northern.includes(a.id)));
   const [west,north,east,south]=geo.bounds;
   canvas.style.aspectRatio=(east-west)+'/'+(south-north);
   const midX=(west+east)/2,midZ=(north+south)/2;
@@ -88,45 +127,61 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     if(!dialog.open)return;
     measure();
     ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-    ctx.fillStyle='#b7c4a5';ctx.fillRect(0,0,width,height);
+    ctx.fillStyle='#45525a';ctx.fillRect(0,0,width,height);
     const [left,top]=screen(west,north);
     ctx.drawImage(image,left,top,(east-west)*scale,(south-north)*scale);
-    ctx.font='600 13px system-ui';ctx.textBaseline='middle';ctx.lineJoin='round';
+    ctx.font=width<370?'600 11px system-ui':'600 13px system-ui';ctx.textBaseline='middle';ctx.lineJoin='round';
     const walk=trail?.();
     if(walk&&!treeMode)drawWalkingTrail(ctx,walk.points,screen);
     walkBar.hidden=treeMode;
     walkLink.hidden=Boolean(walk);fitWalk.hidden=endWalk.hidden=!walk;
-    const used=[];
-    for(const l of geo.landmarks){
+    const pin=marker(),here=state(),used=[];
+    if(here&&Number.isFinite(here.x)){
+      const [u,v]=screen(here.x,here.z);
+      used.push([u-6,v,u+6]);
+    }
+    const labelAt=(x,z,name,highlight=false)=>{
+      const [u,v]=screen(x,z);
+      if(u<0||v<0||u>=width||v>=height)return;
+      const text=name.replace('Wellesley College ',''),w=ctx.measureText(text).width;
+      // Try either side and then above or below, keeping a margin around other labels.
+      for(const [a,b] of [[u+7,v],[u-w-8,v],[u-w/2,v+17],[u-w/2,v-18],[u+7,v+32],[u-w-8,v-33]]){
+        if((a<5||a+w>width-5)&&b===v)continue;
+        const tx=clamp(a,5,width-w-6),ty=clamp(b,11,height-11);
+        if(used.some(([x,y,r])=>Math.abs(ty-y)<19&&tx<r+6&&tx+w>x-6))continue;
+        used.push([tx,ty,tx+w]);
+        if(Math.abs(ty-v)>12){
+          ctx.beginPath();ctx.moveTo(u,v);
+          ctx.lineTo(clamp(u,tx,tx+w),ty+Math.sign(v-ty)*6);
+          ctx.strokeStyle='#614638';ctx.lineWidth=1;ctx.stroke();
+        }
+        if(highlight){
+          ctx.fillStyle='#22454a';ctx.fillRect(tx-3,ty-9,w+7,18);ctx.fillStyle='#f8faf0';
+        }else{
+          ctx.strokeStyle='#e6e6d2';ctx.lineWidth=3;ctx.strokeText(text,tx,ty);ctx.fillStyle='#634844';
+        }
+        ctx.fillText(text,tx,ty);break;
+      }
+    };
+    if(!treeMode&&pin?.name)labelAt(pin.x,pin.z,pin.name,true);
+    if(!treeMode&&walk)labelAt(...walk.points.at(-1),walk.title==='Davis to Lulu'?'Lulu entrance':walk.title,true);
+    for(const l of labelOrder){
       const [u,v]=screen(l.x,l.z);
       if(u<0||v<0||u>=width||v>=height)continue;
       ctx.fillStyle='#634844';ctx.beginPath();ctx.arc(u,v,2.5,0,2*Math.PI);ctx.fill();
-      const label=l.name.replace('Wellesley College ','');
-      const labelWidth=ctx.measureText(label).width;
-      const x=clamp(u+5,3,Math.max(3,width-labelWidth-3));
-      if(used.some(b=>v>b[1]-15&&v<b[1]+15&&x<b[2]+4&&x+labelWidth>b[0]-4))continue;
-      used.push([x,v,x+labelWidth]);ctx.strokeStyle='#e6e6d2';ctx.lineWidth=3;ctx.strokeText(label,x,v);ctx.fillText(label,x,v);
-    }
-    if(walk&&!treeMode){
-      const [u,v]=screen(...walk.points.at(-1));
-      if(u>=0&&u<=width&&v>=0&&v<=height){
-        const name=walk.title==='Davis to Lulu'?'Lulu entrance':walk.title,labelWidth=ctx.measureText(name).width;
-        const lx=clamp(u+9,3,width-labelWidth-8),ly=clamp(v,13,height-11);
-        ctx.fillStyle='#22454a';ctx.fillRect(lx-3,ly-9,labelWidth+7,18);
-        ctx.fillStyle='#f8faf0';ctx.fillText(name,lx,ly);
-      }
+      if(treeMode||l.id!==pin?.id&&l.id!==walk?.place?.id)labelAt(l.x,l.z,l.name);
     }
     if(treeMode)drawTreeLayer(ctx,trees,selectedTree,screen,width,height);
-    const here=state(); if(here&&Number.isFinite(here.x)){
+    if(here&&Number.isFinite(here.x)){
       const [u,v]=screen(here.x,here.z);ctx.save();ctx.translate(u,v);ctx.rotate(Math.PI-(here.yaw||0));
       ctx.fillStyle='#a03b38';ctx.strokeStyle='#fff9ec';ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(6,6);ctx.lineTo(0,3);ctx.lineTo(-6,6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
     }
-    const pin=marker(); if(pin&&!treeMode){
+    if(pin&&!treeMode){
       const [u,v]=screen(pin.x,pin.z);ctx.fillStyle='#183e56';ctx.strokeStyle='#fff';ctx.lineWidth=1.7;
       ctx.beginPath();ctx.moveTo(u,v);ctx.bezierCurveTo(u-2,v-5,u-7,v-7,u-7,v-12);ctx.arc(u,v-12,7,Math.PI,0);ctx.bezierCurveTo(u+7,v-7,u+2,v-5,u,v);ctx.closePath();ctx.fill();ctx.stroke();
     }
-    go.disabled=routeButton.disabled=!pin;
+    go.disabled=routeButton.disabled=!pin;clear.hidden=!pin;
     status.textContent=pin?pin.name||'Pinned location':'Tap the map to place a pin.';
   }
   function reset(){centerX=midX;centerZ=midZ;zoom=1;draw();}
@@ -135,8 +190,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     const xs=route.points.map(p=>p[0]),zs=route.points.map(p=>p[1]);
     const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
     const base=Math.min(width/(east-west),height/(south-north));
-    // Keep the northwestern endpoint below the floating Trees and zoom buttons.
-    const topPad=Math.min(61,height*.32),bottomPad=18,sidePad=Math.min(22,width*.08);
+    const topPad=18,bottomPad=18,sidePad=Math.min(22,width*.08);
     zoom=clamp(Math.min((width-2*sidePad)/Math.max(1,x1-x0),(height-topPad-bottomPad)/Math.max(1,z1-z0))/base,1,12);
     centerX=(x0+x1)/2;centerZ=(z0+z1)/2-(topPad-bottomPad)/(2*base*zoom);draw();
   }
@@ -185,7 +239,10 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   const landmarkPin=({id,x,z,name})=>({id,x,z,name});
   function drop(u,v){
     const {x,z}=point(u,v);
-    if(x<west||x>east||z<north||z>south)return;
+    if(x<west||x>east||z<north||z>south){
+      (treeMode?treeNote:status).textContent='Tap inside the campus map.';
+      return;
+    }
     if(treeMode){
       const tree=nearestTree(trees,x,z,20/scale);
       treeDetails(tree);
@@ -215,7 +272,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     dialog.showModal();orientation.checked=getNorthUp();select.value=marker()?.id||'';reset();if(trail?.()&&!treeMode)fitTrail();canvas.focus({preventScroll:true});return true;
   }
   function close(){if(dialog.open)dialog.close();}
-  dialog.addEventListener('close',()=>{pointers.clear();if(resume){resume=false;game?.resume();}});
+  dialog.addEventListener('close',()=>{pointers.clear();if(resume){resume=false;if(!document.querySelector('dialog[open]'))game?.resume();}});
   // Find a place searches every building and landmark by name, and marks the way there; it opens in place of the map.
   const find=dialog.querySelector('[data-find]');
   find.hidden=!onFindPlace;find.onclick=()=>{close();onFindPlace?.();};
@@ -229,6 +286,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
     if(mark){centerX=mark.x;centerZ=mark.z;}
     draw();
   };
+  clear.onclick=()=>{setMarker(null);select.value='';draw();canvas.focus({preventScroll:true});};
   go.onclick=teleport;
   routeButton.hidden=!onRouteRequest;
   routeButton.onclick=()=>{
@@ -252,6 +310,7 @@ export function createCampusMap({container,geo,image,game,world,state,marker,set
   canvas.onpointercancel=e=>{tap=null;pointers.delete(e.pointerId);};
   canvas.addEventListener('wheel',e=>{e.preventDefault();zoomAt(...local(e),Math.exp(clamp(-e.deltaY*.002,-1,1)));},{passive:false});
   dialog.addEventListener('keydown',e=>{
+    if(e.target?.closest?.('select,input')||e.isComposing)return;
     if(e.code==='KeyM'||e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
     if(e.target!==canvas)return;
     const step=Math.min(width,height)*.12/scale;

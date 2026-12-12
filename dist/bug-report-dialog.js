@@ -1,4 +1,4 @@
-import {REPORT_LIMITS} from './bug-report-shared.js';
+import {REPORT_LIMITS,cleanPosition} from './bug-report-shared.js';
 import {buildReport,newSubmissionId,normalizeScreenshot,sendReport} from './bug-report.js';
 
 const $=id=>document.getElementById(id);
@@ -8,7 +8,7 @@ export function createBugReportDialog({onClosed}={}){
   const dialog=$('bugReport'),form=$('bugForm'),text=$('bugText'),count=$('bugCount'),file=$('bugShot');
   const shotStatus=$('bugShotStatus'),remove=$('bugShotRemove'),error=$('bugError'),send=$('bugSend'),done=$('bugDone');
   // A draft survives closing the dialog until it is sent; so does the spot it was written at.
-  let draft=null,busy=false,shot=null,tickets=0,pending=0;
+  let current=null,draft=null,busy=false,shot=null,tickets=0,pending=0;
   const fresh=()=>({submissionId:newSubmissionId(),spot:null});
   const unavailable=()=>busy||pending!==0;
 
@@ -17,7 +17,20 @@ export function createBugReportDialog({onClosed}={}){
     text.removeAttribute('aria-invalid');file.removeAttribute('aria-invalid');
     if(problem&&field)field.setAttribute('aria-invalid','true');
   }
+  function locationStatus(){
+    const valid=Boolean(cleanPosition(current));
+    const included=!draft?.omitPosition;
+    $('bugPosition').textContent=included?'Includes the explorer’s saved spot and direction.':
+      valid?'Sending without a spot.':'This spot is outside the mapped campus. You can send without a spot or describe the location below.';
+    const moved=valid&&(!included||['x','z','yaw','facing','pitch'].some(k=>current[k]!==draft.spot[k]));
+    $('bugMove').hidden=!moved;
+    $('bugOmit').hidden=!included;
+    $('bugMove').disabled=$('bugOmit').disabled=busy;
+  }
+  $('bugMove').onclick=()=>{draft.spot=current;draft.omitPosition=false;locationStatus();text.focus();};
+  $('bugOmit').onclick=()=>{draft.omitPosition=true;locationStatus();text.focus();};
   function refresh(){
+    if(draft)locationStatus();
     count.textContent=text.value.length+' of '+REPORT_LIMITS.descriptionMax+' characters';
     send.setAttribute('aria-disabled',String(unavailable()));
     send.textContent=busy?'Sending…':'Send report';
@@ -59,8 +72,8 @@ export function createBugReportDialog({onClosed}={}){
       setError('Please describe the problem in at least '+REPORT_LIMITS.descriptionMin+' characters.',text);
       text.focus();return;
     }
-    const report=buildReport({submissionId:draft.submissionId,description,mode:draft.spot.mode,position:draft.spot,screenshot:shot});
-    if(!report){setError('The explorer’s position could not be read. Close this and try again from the game menu.');return;}
+    const report=buildReport({submissionId:draft.submissionId,description,mode:draft.spot.mode,position:draft.spot,omitPosition:draft.omitPosition,screenshot:shot});
+    if(!report){setError('Remove the saved spot or use a current position before sending.');return;}
     busy=true;setError('');refresh();
     const result=await sendReport(report);
     busy=false;
@@ -88,7 +101,8 @@ export function createBugReportDialog({onClosed}={}){
       if(dialog.open)return;
       if(form.dataset.state==='done'){form.dataset.state='';draft=null;}
       // A new report starts at the explorer's current spot; an unsent draft keeps the spot it began at.
-      if(!draft||(!text.value.trim()&&!shot))draft={...fresh(),spot};
+      current=spot;
+      if(!draft||(!text.value.trim()&&!shot&&!pending))draft={...fresh(),spot,omitPosition:!cleanPosition(spot)};
       setError('');refresh();
       dialog.showModal();
       text.focus();

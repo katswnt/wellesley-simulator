@@ -70,7 +70,7 @@ function junctionVertex([x,,z],nearby,ground){
   for(const m of nearby){
     if(x<m.minX-1||x>m.maxX+1||z<m.minZ-1||z>m.maxZ+1)continue;
     const sample=distanceToFace(x,z,m.face);
-    if(!m.batch){if(!nearestApron||sample.distance<nearestApron.distance)nearestApron=sample;}
+    if(!m.batch||m.apron){if(!nearestApron||sample.distance<nearestApron.distance)nearestApron=sample;}
     else if(m.priority>=2)nearestRoad=Math.min(nearestRoad,sample.distance);
     else nearestWalk=Math.min(nearestWalk,sample.distance);
   }

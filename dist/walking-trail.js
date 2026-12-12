@@ -25,16 +25,20 @@ export function createWalkingTrail(points,instructions,{title='Davis to Lulu',ar
     const t=Math.max(0,Math.min(1,(along-lengths[i-1])/(lengths[i]-lengths[i-1]||1)));
     return points[i-1].map((v,k)=>v+(points[i][k]-v)*t);
   }
-  const stages=instructions.map(({to,text})=>({end:project(...to).along,text})).sort((a,b)=>a.end-b.end);
+  const stages=instructions.map(({to,text,through,onFoot})=>({
+    end:project(...to).along,through:through&&project(...through).along,text,onFoot,arrival:text.startsWith('Arrive at ')
+  })).sort((a,b)=>a.end-b.end);
   function next(state){
     const {x,z}=state,near=project(x,z),off=near.offset>10;
     const end=points.at(-1),remaining=total-near.along;
     const arrived=remaining<5&&Math.hypot(x-end[0],z-end[1])<arrivalRadius;
-    const stage=stages.find(s=>s.end>near.along+1.3)??stages.at(-1);
+    const stage=stages.find(s=>s.end>near.along+1.3||s.through>near.along)??stages.at(-1);
+    const dismount=stage.onFoot&&state.riding;
+    const text=dismount?'Dismount for the steps.':stage.arrival&&remaining>8?'Follow the path to '+title:stage.text;
     const [tx,tz]=off?[near.x,near.z]:at(Math.min(total,near.along+7));
     return {arrived,off,arrow:(state.yaw||0)-Math.atan2(tx-x,tz-z),
-      text:arrived?arrival:off?'Return to the marked path.':stage.text,
-      distance:off?near.offset:Math.max(0,stage.end-near.along),remaining:remaining+near.offset};
+      text:arrived?arrival:off?'Return to the marked path.':text,final:stage.arrival,
+      distance:off?near.offset:dismount?0:Math.max(0,stage.end-near.along),remaining:remaining+near.offset};
   }
   return {points,next,total,title,ending,minutes};
 }
@@ -61,14 +65,18 @@ export function createWalkDirections(container,onEnd){
   panel.className='walk-directions';panel.hidden=true;
   const arrow=document.createElement('span'),body=document.createElement('div'),title=document.createElement('small');
   const name=document.createElement('span'),meters=document.createElement('span');
-  const instruction=document.createElement('span'),end=document.createElement('button');
+  const instruction=document.createElement('span'),distance=document.createElement('span'),end=document.createElement('button');
+  // Only the maneuver is live. The exact distance remains readable without
+  // interrupting a screen reader on every metre of progress.
+  const milestone=document.createElement('span');
+  milestone.className='visually-hidden';milestone.setAttribute('aria-live','polite');
   arrow.className='trail-heading';arrow.setAttribute('aria-hidden','true');
   meters.className='trail-meters';title.append(name,meters);
   instruction.setAttribute('role','status');instruction.setAttribute('aria-live','polite');
-  body.append(title,instruction);
+  body.append(title,instruction,distance,milestone);
   end.type='button';end.textContent='×';end.onclick=onEnd;
   panel.append(arrow,body,end);container.append(panel);
-  let timer,minutes=null;
+  let timer,minutes=null,lastDistance=Infinity;
   // The walk the card describes: its name, and what its close button is called.
   function describe(trail){
     name.textContent=trail?.title??'Davis to Lulu';minutes=trail?.minutes??null;
@@ -79,12 +87,22 @@ export function createWalkDirections(container,onEnd){
   function hide(){clearTimeout(timer);panel.hidden=true;}
   function show(step){
     if(panel.hidden){clearTimeout(timer);panel.hidden=false;}
-    const text=step.arrived||step.off||step.distance<3?step.text:step.text+' · '+Math.round(step.distance)+' m';
-    if(instruction.textContent!==text)instruction.textContent=text;
+    if(instruction.textContent!==step.text){
+      instruction.textContent=step.text;lastDistance=step.distance;milestone.textContent='';
+    }
+    const detail=step.arrived||step.off||step.final||step.distance<3?'':' · '+Math.round(step.distance)+' m';
+    if(distance.textContent!==detail)distance.textContent=detail;
+    if(!step.arrived&&!step.off&&step.distance<lastDistance){
+      const mark=[10,25,50,100].find(n=>lastDistance>n&&step.distance<=n);
+      if(mark)milestone.textContent=mark+' metres to '+(step.final?'the destination.':'the next direction.');
+      lastDistance=step.distance;
+    }
     arrow.style.transform='rotate('+step.arrow+'rad)';arrow.hidden=end.hidden=step.arrived;
-    // The header keeps the whole walk in view: how far is left, and about how long it takes on foot.
-    const left=Math.round(step.remaining/10)*10;
-    const label=step.arrived?'':' · '+left+' m'+(minutes?' · '+minutes(step.remaining)+' min':'');
+    const left=Math.round(step.remaining);
+    const eta=Number.isFinite(step.seconds)
+      ?step.seconds<60?Math.max(1,Math.round(step.seconds))+' sec':Math.round(step.seconds/60)+' min'
+      :minutes?minutes(step.remaining)+' min':'';
+    const label=step.arrived?'':' · '+left+' m'+(eta?' · ~'+eta:'');
     if(meters.textContent!==label)meters.textContent=label;
     if(step.arrived){clearTimeout(timer);timer=setTimeout(hide,4200);}
   }

@@ -1,44 +1,14 @@
 // Run from a checkout with Playwright installed. Only serve files in dist, with no visitor room.
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-import {extname,resolve,sep} from 'node:path';
 import {geo} from '../../dist/map-data.js';
 import {campusDestinations} from '../../dist/destinations.js';
 
-const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=resolve(import.meta.dirname,'../../dist'),base='http://127.0.0.1';
-const types={'.js':'application/javascript','.css':'text/css','.html':'text/html','.webp':'image/webp',
-  '.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json'};
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,
-  args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+import {launch,base,localSession} from './local-session.mjs';
+const browser=await launch();
 const places=campusDestinations(geo);
 async function check(canvas){
-  const mode=canvas?'Canvas':'WebGL',errors=[];
-  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',async route=>{
-    const url=new URL(route.request().url());
-    const path=resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
-    if(url.origin!==base||route.request().method()!=='GET'||!path.startsWith(root+sep))return route.abort();
-    let body;
-    try{body=await readFile(path);}catch{return route.fulfill({status:404});}
-    // A test-only view of the real session to check endpoints and advance through the race.
-    if(url.pathname==='/app.js')body=body.toString()+'\nwindow.session=()=>({game,navigation,minimap,hoop});';
-    await route.fulfill({body,contentType:types[extname(path)]||'application/octet-stream'});
-  });
-  await page.addInitScript(canvas=>{
-    if(canvas){
-      const context=HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext=function(kind,...args){
-        return kind.includes('webgl')?null:context.call(this,kind,...args);
-      };
-    }else{
-      // Retain the real renderer's world, controller and HUD. Skip expensive software GPU draws.
-      for(const gl of [window.WebGLRenderingContext,window.WebGL2RenderingContext].filter(Boolean))
-        for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements'])
-          if(gl.prototype[name])gl.prototype[name]=function(){};
-    }
-  },canvas);
+  const mode=canvas?'Canvas':'WebGL';
+  const {page,errors}=await localSession(browser,canvas);
   const tap=selector=>page.locator(selector).tap();
   const card=page.locator('.walk-directions'),mini='.walking-minimap button',map='.full-campus-map';
   const select=page.locator('.full-map-controls select'),status=page.locator('.full-map-controls [role=status]');

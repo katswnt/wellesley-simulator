@@ -152,8 +152,9 @@ const snowy=kind=>weatherKinds[kind]?.snow>0;
 // The season is the visitor's choice too: today's, or one of the four by name.
 const fixedHour={day:15.5,dusk:18.75,night:22};
 // The date on the clock, as the visitor's own language writes it.
+const compactDate=new Intl.DateTimeFormat(undefined,{timeZone:'America/New_York',month:'short',day:'numeric'});
 const shownDate=new Intl.DateTimeFormat(undefined,{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric'});
-export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,weatherChoice,seasonChoice,initialWeather,active}){
+export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,weatherChoice,seasonChoice,initialWeather,sharedSeason=false,active}){
   let choice='clear',pending=false,nextRefresh=0,nextTick=0,observation=null;
   try{
     const saved=localStorage.getItem('wellesley.weather');
@@ -161,7 +162,9 @@ export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,
     choice=(saved==='clear'||saved==='live'||Object.hasOwn(weatherKinds,saved))?saved:localStorage.getItem('wellesley.liveWeather')==='1'?'live':'clear';
   }catch{}
   // A shared scene can set a local weather preset for this visit.
-  if(initialWeather==='clear'||Object.hasOwn(weatherKinds,initialWeather))choice=initialWeather;
+  const sharedWeather=initialWeather==='clear'||Object.hasOwn(weatherKinds,initialWeather);
+  if(sharedWeather)choice=initialWeather;
+  let temporary=sharedWeather||sharedSeason;
   weatherChoice.value=choice;
   let enabled=choice==='live';
   // Snow and settled snow are offered only in a season that can have them; out of season the
@@ -172,7 +175,7 @@ export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,
     for(const option of weatherChoice.options??[])if(snowy(option.value))option.disabled=!fits;
     if(fits||!snowy(choice))return;
     choice='clear';weatherChoice.value=choice;
-    try{localStorage.setItem('wellesley.weather',choice)}catch{}
+    if(!temporary)try{localStorage.setItem('wellesley.weather',choice)}catch{}
   }
   fitWeather();
   // The season by name and how far the year has run, as setTime takes them.
@@ -185,7 +188,11 @@ export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,
     const local=campusTime(date),live=mode.value==='local',phase=live?local.phase:mode.value;
     clockLabel.textContent=live?local.label:({day:'3:30 PM',dusk:'6:45 PM',night:'10:00 PM'}[phase]||local.label);
     clockLabel.title=live?'Time in Wellesley, Massachusetts':'Simulated time';
-    if(dateLabel)dateLabel.textContent=shownDate.format(seasonDay(seasonChoice?.value,date));
+    if(dateLabel){
+      const day=seasonDay(seasonChoice?.value,date);
+      dateLabel.title=shownDate.format(day);
+      dateLabel.textContent=globalThis.matchMedia?.('(max-width:700px), (max-height:460px)').matches?compactDate.format(day):dateLabel.title;
+    }
     const wx=enabled?observation:weatherKinds[choice]??null;
     // A fixed time has no hour of its own, so the world uses the one its label shows,
     // and the moon is where it stands at that hour tonight.
@@ -214,7 +221,7 @@ export function createCampusClock({world,mode,clockLabel,dateLabel,weatherLabel,
     if(active())draw(new Date());
   }
   weatherChoice.onchange=()=>{
-    choice=weatherChoice.value;enabled=choice==='live';
+    temporary=false;choice=weatherChoice.value;enabled=choice==='live';
     try{localStorage.setItem('wellesley.weather',choice)}catch{}
     tick(true);
   };

@@ -77,7 +77,7 @@ import {createBotanicMap,nearbyBotanicCollection} from './botanic-map.js';
 import {drawWalkingTrail} from './walking-trail.js';
 import {createFoundersWestStair,foundersWestStairPlan,foundersWestTreads,foundersWestRail} from './founders-west-stair.js';
 import {createGreenDrive,greenDriveAprons} from './green-drive.js';
-import {createHarrisStair,harrisStairPlan,harrisTreadLines,harrisCheeks} from './harris-stair.js';
+import {createHarrisStair,harrisStairPlan,harrisTreadLines,harrisUpperTreadLines,upperWalls,harrisCheeks} from './harris-stair.js';
 import {makeTowerPassages,towerPassageLines,towerBasin} from './tower-court-passages.js';
 import {loadMovementSettings,movementKeyLabel} from './movement-settings.js';
 import {createTouchInput} from './touch-input.js';
@@ -94,8 +94,8 @@ import {schneiderEntryWalks} from './schneider-entry-site.js';
 import {continuingEducationColumns,continuingEducationWalk,continuingEducationHeight} from './continuing-education-site.js';
 import {buildWaterQuery,sampleGrid,waterShoreline,waterSpeed} from './swimming.js';
 import {jumpSpeed,jumpGravity} from './jump-physics.js';
-import {wangNorthDeck,wangNorthApronPlan,wangNorthPassage,wangNorthGuard} from './wang-north-entry.js';
-import {jewettPassage,porchPassage,wangApproachGuard,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
+import {wangNorthDeck,wangNorthHeight,wangNorthApronHeight,wangNorthApronPlan,wangNorthPassage,wangNorthGuard} from './wang-north-entry.js';
+import {jewettPassage,porchPassage,wangApproachGuard,wangApproachHeight,wangApproachPassage,wangUndercroft,wangBlocks,wangGroundStorey,wangPierAt,wangDeck} from './campus-passages.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 // The most the walker or rider moves between two collision checks, so a long frame at a sprint
@@ -150,7 +150,8 @@ function contourPath(dem) {
 export function createMapGame(container, geo, {onState,onBikeChange,onPause,keysHost} = {}) {
   const canvas=document.createElement('canvas');
   const {bindings}=loadMovementSettings();
-  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, 1 to 5 to choose a pace, ${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
+  const paceKeys=paces.flatMap(({name},i)=>paceForKey('Digit'+(i+1),bindings)===null?[]:[(i+1)+' for '+name.toLowerCase()]);
+  const mapLabel=surface=>canvas.setAttribute('aria-label',`Interactive ${surface} map of Wellesley College. Use arrow keys to walk or swim, ${movementKeyLabel(bindings.run)} to speed up, ${paceKeys.length?paceKeys.join(', ')+', ':''}${movementKeyLabel(bindings.bike)} to bicycle on land and ${movementKeyLabel(bindings.jump)} to jump.`);
   mapLabel('topographic');
   canvas.tabIndex=0;
   canvas.style.cssText='display:block;width:100%;height:100%;outline-offset:-4px;touch-action:none';
@@ -166,8 +167,8 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   const present=b=>b!==historicFootprint||historicalWhitinHouse;
   const drive=createGreenDrive(geo.paths),aprons=[...greenDriveAprons,pendletonTerrace,arcadePaving,arcadeGateApproach,clubTerraceCore,distributionFrontPaving,...houghtonPaving,...serviceCourts.map(site=>site.poly)].map(poly=>feature({poly}));
   const harrisPlan=harrisStairPlan.map(poly=>feature({poly}));
-  const harrisTreads=harrisTreadLines.map(line=>makePath(line,false));
-  const harrisWalls=harrisCheeks.map(poly=>makePath(poly));
+  const harrisTreads=[...harrisTreadLines,...harrisUpperTreadLines].map(line=>makePath(line,false));
+  const harrisWalls=[...harrisCheeks,...upperWalls].map(poly=>makePath(poly));
   const pendletonStairPlan=(start,end,inner,outer)=>[
     eastRange.point(start,inner),eastRange.point(end,inner),
     eastRange.point(end,outer),eastRange.point(start,outer)
@@ -285,8 +286,9 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
     smoothAlumnaeValley(mapGround,geo.paths);
     gradeTowerBankTrails(mapGround,geo.paths);
   }
-  const bank=mapGround?.heights?gradeCampusDrives(mapGround):null;
-  const contour=contourPath(coarseGrid(mapGround,10)), waterAt=buildWaterQuery(geo);
+  const waterAt=buildWaterQuery(geo);
+  const bank=mapGround?.heights?gradeCampusDrives(mapGround,geo.paths,waterAt.waterBody):null;
+  const contour=contourPath(coarseGrid(mapGround,10));
   const rawGround=(x,z)=>bank?.(x,z)??sampleGrid(mapGround,x,z);
   const terrain=(x,z)=>foundersTerrainHeight(rawGround,x,z);
   const ridgeway=createRidgewayEntry(terrain),lakeHouse=createLakeHouseEntry(terrain),lakeHouseEast=createLakeHouseEastApproach(terrain),mungerNorth=createMungerNorthEntry(terrain);
@@ -328,7 +330,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   function state(){
     const swimming=Boolean(waterHere?.deep),wading=Boolean(waterHere)&&!swimming;
     const move=swimming?'swim':wading?'wade':riding?'ride':airborne?'air':'ground';
-    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play',pace:paces[pace].id};
+    return {x,y:elevation,airborne,z,yaw,facing,riding,swimming,wading,climbOut:swimming&&Boolean(shoreAhead()),waterName:waterHere?.body.name||'',move,speed,active:screen==='play',pace:paces[pace].id,travelSpeed:riding?bikeTop(pace,touchRun||pressed('run'))+2.5:footSpeed(pace,touchRun||pressed('run'))};
   }
   function notify(){onState?.(state());lastReport=elapsed;}
   function setScreen(next){screen=next;resetInput();touch.sync();dirty=true;notify();}
@@ -406,10 +408,11 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   window.addEventListener('keydown',e=>{
     const code=e.code==='ShiftRight'?'ShiftLeft':e.code;
     if(screen!=='play'||e.altKey||e.ctrlKey||e.metaKey||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+    if(e.defaultPrevented||e.target?.closest?.('dialog')||document.querySelector?.('dialog[open], #hudOptions[open]'))return;
     const chosen=paceForKey(code,bindings);
     if(chosen!==null){e.preventDefault();if(!e.repeat)setPace(chosen);return;}
     if(!accepted.has(code))return;
-    if(e.code==='Space'&&e.target?.closest?.('button,a')&&e.target.matches(':focus-visible'))return;
+    if(e.code==='Space'&&e.target?.closest?.('button,a,summary')&&e.target.matches(':focus-visible'))return;
     e.preventDefault();held.add(e.code);if(e.repeat)return;
     if(e.code==='Escape'){setScreen('pause');onPause?.();}
     if(code===bindings.bike)toggleBike();if(code===bindings.jump)jump();
@@ -911,7 +914,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
   }
   function dispose(){abort.abort();touch.dispose();canvas.remove();}
   touch.sync();resize();
-  const game={update,teleport,toggleBike,jump,
+  const game={update,resetInput,teleport,toggleBike,jump,
     start(spawn){
       if(Number.isFinite(spawn?.mapZoom))zoomFactor=clamp(spawn.mapZoom,.55,2.4);
       teleport(spawn?.x??0,spawn?.z??0,spawn?.yaw,spawn?.facing);setScreen('play');
@@ -930,6 +933,7 @@ export function createMapGame(container, geo, {onState,onBikeChange,onPause,keys
       if(entrance===portal)return;
       entrance=portal;entryShapes=(entranceInlay(portal)??[]).map(points=>makePath(points));dirty=true;
     },findSpawn,canWalk:dryAt,waterAt,groundHeight(){return 0;},
+    routeHeight:(x,z)=>wangNorthHeight(x,z)??wangNorthApronHeight(x,z,terrain)??wangApproachHeight(x,z)??stairFloor(x,z),
     setTime(value,conditions={}){
       if(!palettes[value])return;
       time=value;

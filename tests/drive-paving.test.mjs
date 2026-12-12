@@ -8,6 +8,9 @@ import {campusCollision} from '../dist/world.js';
 import {makeGrounds} from '../dist/campus-grounds.js';
 import {onSportGround} from '../dist/sport-ground-site.js';
 import {towerPlan} from '../dist/tower-court-passages.js';
+import {spoonholderLayouts} from '../dist/lakeside-sites.js';
+import {roadLift,walkLift} from '../dist/path-surface.js';
+import {surfaceLooks} from '../dist/path-look.js';
 import {triangleFanHeight} from '../dist/walk-geometry.js';
 
 const canvas=new Proxy({},{get:()=>()=>canvas});
@@ -21,14 +24,14 @@ const {surface}=makeGrounds(scene,geo,lowerAt,(x,z,r)=>rooted(x,z,r)||onSportGro
 
 // Probe the whole tread, not just the road centre. A higher stripe or a
 // misplaced kerb must not hide a dip in the surface supporting the player.
-function profile([x,z],[u,v],offset){
+function profile([x,z],[u,v],offset,sample=surface.groundAt){
   const n=Math.hypot(u-x,v-z),dx=(u-x)/n,dz=(v-z)/n;
   const heights=[];
   let tilt=0,kink=0;
   for(let i=0;i<=Math.floor(4*n);i++){
     const t=i/4;
     const [left,center,right]=[-offset,0,offset].map(s=>{
-      const a=x+t*dx+s*dz,b=z+t*dz-s*dx,y=surface.groundAt(a,b);
+      const a=x+t*dx+s*dz,b=z+t*dz-s*dx,y=sample(a,b);
       assert.ok(y!==null&&y>ground(a,b),'exposed ground at '+[a,b]);
       return y;
     });
@@ -63,7 +66,7 @@ for(const mesh of scene.children){
   const {position:p,color:c}=g.attributes;
   for(let i=0;i<p.count;i+=3){
     const x=p.getX(i),z=p.getZ(i);
-    if(!(x>15&&x<85&&z> -48&&z<77||x> -300&&x< -214&&z> -200&&z<48))continue;
+    if(!(x>15&&x<85&&z> -48&&z<77||x> -300&&x< -214&&z> -200&&z<48||x>190&&x<230&&z>185&&z<210))continue;
     const face=[i,i+1,i+2].map(j=>[p.getX(j),p.getY(j),p.getZ(j)]);
     faces.push({face,color:tint.fromBufferAttribute(c,i).getHexString()});
   }
@@ -98,5 +101,71 @@ test('the College Road stripe is clipped to asphalt at the Beebe junction',()=>{
   for(let x=-235.4;x< -228;x+=.1){
     const z=-172.38-(x+235.44)*.055;
     assert.ok(surface.groundAt(x,z)>ground(x,z),'disconnected Beebe walk at '+[x,z]);
+  }
+});
+
+test('Alumnae Valley and both lake paths stay above the dry bank',()=>{
+  profile([-370.2,-20.1],[-354.6,-27.1],.88);
+  profile([-373.5,118.9],[-385.4,107.7],.72);
+  profile([-385.7,91.4],[-385.4,102.5],.72);
+  profile([-341,145.2],[-322.8,148.4],.48);
+});
+test('Stone-Davis and Whitin keep both shoulders through the bends',()=>{
+  profile([176.3,280.1],[197,265.8],.72);
+  profile([202.6,263.4],[210.1,262.3],.72);
+  profile([225.4,-245.5],[201.2,-236.1],.84);
+});
+test('the Bates, arts, Keohane and Simpson drives support the full lane',()=>{
+  profile([443,117.7],[447.3,122.5],1.8);
+  profile([-194.9,-51.1],[-214.8,-52.3],1.8);
+  profile([-440.4,-295.7],[-465.9,-294.2],1.8);
+  profile([321.6,54.5],[312.4,51.4],1.8);
+});
+test('Weston and Washington approaches stay above grade, with separate bridge decks at Weston',()=>{
+  // At the shared diagonal each tyre crosses the abutment at a
+  // different station. Include the deck where the approach ends.
+  profile([512.9,-333.2],[521.6,-320],3.2,(x,z)=>surface.deckAt(x,z)??surface.groundAt(x,z));
+  profile([393.2,437],[434.4,391.4],3.8);
+  for(const [id,lift] of [[9335328,roadLift],[851927578,walkLift+surfaceLooks.concrete.lift]]){
+    const {points:[[x,z],[u,v]],deckElevation}=geo.paths.find(p=>p.osmWay===id&&p.bridge);
+    for(let i=0;i<=100;i++){
+      const a=x+(u-x)*i/100,b=z+(v-z)*i/100;
+      assert.ok(Math.abs(surface.deckAt(a,b)-deckElevation-lift)<.001,'deck at '+[a,b]);
+    }
+    assert.ok(ground((x+u)/2,(z+v)/2)<deckElevation-1,'preserve rail cut');
+  }
+});
+
+test('all three lake landings meet the first plank across their full width',()=>{
+  const decks=spoonholderLayouts(geo.paths);
+  assert.equal(decks.length,3);
+  for(const {a,half,point} of decks){
+    const level=lowerAt(...a)+walkLift;
+    for(let i=-9;i<=9;i++){
+      for(const d of [-.01,.01,.20]){
+        const [x,z]=point(d,half*i/10);
+        assert.ok(Math.abs(surface.groundAt(x,z)-level)<.01,'plank at '+[x,z]);
+      }
+    }
+  }
+});
+test('the two blunt service road ends close against the bank',()=>{
+  for(const [x,z,dx,dz] of [[424.7,335.4,.894,-.447],[-465.9,-294.2,-.998,.059]]){
+    const center=surface.groundAt(x,z);
+    assert.ok(Math.abs(center-ground(x,z)-roadLift)<.01);
+    const lip=surface.groundAt(x+dx*.1,z+dz*.1);
+    assert.ok(lip!=null&&lip<center&&center-lip<.1);
+  }
+});
+
+test('the Stone-Davis parking edge never runs down the middle of the lane',()=>{
+  for(let z=201;z<=203;z+=.25){
+    const top=surface.groundAt(216,z);
+    assert.ok(top>ground(216,z)&&top-ground(216,z)<.2,'ridge at '+z);
+  }
+  for(let x=214.9;x<218.2;x+=.1){
+    const cover=at(x,198);
+    assert.ok(cover.length);
+    assert.deepEqual([...new Set(cover.map(h=>h.color))],['868b98'],'parking seam at '+x);
   }
 });

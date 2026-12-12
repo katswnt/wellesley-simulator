@@ -74,3 +74,14 @@ test('close-range limbs and foliage preserve the measured stem, crown center and
   assert.deepEqual(parts.distantCrowns.rows[0].slice(0,6),[22,45.5,-5,8,6.5,5]);
   assert.deepEqual(parts.clusters.rows,build().parts.clusters.rows);
 });
+
+test('an inferred trunk can clear the kerb without moving its measured crown',async()=>{
+  const {fitInferredStem}=await import('../dist/survey-trees.js');
+  const tree=Object.freeze([0,0,18,7,4,10,6,.65,.5,.2]);
+  const moved=fitInferredStem(tree,(x,z)=>x>.7&&Math.abs(z)<.2);
+  assert.ok(moved&&moved[0]>.7);
+  assert.equal(moved[0]+moved[8],tree[8]);
+  assert.equal(moved[1]+moved[9],tree[9]);
+  assert.deepEqual(moved.slice(2,8),tree.slice(2,8));
+  assert.equal(fitInferredStem(tree,()=>false),null);
+});

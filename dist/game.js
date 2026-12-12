@@ -1,3 +1,4 @@
+import {createGreenDrive} from './green-drive.js';
 import {followCameraHeight} from './camera-height.js';
 import * as THREE from './vendor/three.module.min.js';
 import {createExplorer} from './explorer.js';
@@ -48,6 +49,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   const {camera, renderer, groundHeight} = world;
   const canvas = renderer.domElement;
   const parkour = createParkour(world);
+  const greenDrive = createGreenDrive(world.geo?.paths??[],world.landHeight??groundHeight,groundHeight);
   const settings = loadMovementSettings();
   const waterState=createWaterState(),waterTrail=createWaterTrail(world.scene);
   const waterAt=world.waterSample??(()=>null);
@@ -195,7 +197,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     for (let i = 0.5; i < back; i += 0.55) {
       const x=pos.x + dx*i, z=pos.z + dz*i, y=target.y+Math.sin(pitch)*i;
       // Under water the view also stops short of a bank too shallow to hold it.
-      if (!parkour.canOccupy(x,z,y) || (cameraUnder && parkour.support(x,z,Math.max(y,target.y))+.45>surface-.3)) {
+      if ((!parkour.canOccupy(x,z,y) && !greenDrive.cameraFits(x,z,y)) || (cameraUnder && parkour.support(x,z,Math.max(y,target.y))+.45>surface-.3)) {
         arm = Math.max(0.35, i-0.45);
         break;
       }
@@ -326,8 +328,8 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
     if (screen !== 'play' || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.target?.matches?.('input, textarea, select, [contenteditable=true]')) return;
     // A window left open over a running walk (Sound) keeps its own keys: Escape closes it.
-    if (e.target?.closest?.('dialog')) return;
-    if (e.code === 'Space' && e.target?.closest?.('button,a') && e.target.matches(':focus-visible')) return;
+    if (e.defaultPrevented || e.target?.closest?.('dialog') || document.querySelector?.('dialog[open], #hudOptions[open]')) return;
+    if (e.code === 'Space' && e.target?.closest?.('button,a,summary') && e.target.matches(':focus-visible')) return;
     const code=normalKey(e.code), b=settings.bindings;
     const chosen=paceForKey(code,b);
     if (chosen!==null) {e.preventDefault();if(!e.repeat)setPace(chosen);return;}
@@ -494,7 +496,7 @@ export function createGame(world, {onState, onBikeChange, onPause, onWave, hoopK
   }
   refreshVisibility();
   return {
-    update, teleport, toggleBike, jump, wave, setCamera, setAppearance, dropLedge,
+    update, resetInput, teleport, toggleBike, jump, wave, setCamera, setAppearance, dropLedge,
     // Whether the explorer could stand at x, z: on walkable ground, out of the water and clear of walls.
     spotFree(x,z) {return !waterAt(x,z,pos.y)&&parkour.canOccupy(x,z,pos.y)&&Math.abs(parkour.support(x,z,pos.y+.6)-pos.y)<.6;},
     get waving() {return waveLeft>0;},

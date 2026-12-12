@@ -23,7 +23,7 @@ export function reportIdentity(value){
   return {receipt:newReceipt(digest.subarray(0,10)),digest:digest.toString('hex')};
 }
 
-const TOP_LEVEL=new Set(['version','submissionId','description','mode','position','screenshot']);
+const TOP_LEVEL=new Set(['version','submissionId','description','mode','position','screenshot','omitPosition']);
 const CONTROL=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 const BASE64=/^[A-Za-z0-9+/]+={0,2}$/;
 const bad=error=>({ok:false,status:400,error});
@@ -38,7 +38,10 @@ export function validateReport(body){
   if(description.length<REPORT_LIMITS.descriptionMin||description.length>REPORT_LIMITS.descriptionMax||CONTROL.test(description))return bad('invalid_description');
   if(body.mode!=='3d'&&body.mode!=='map')return bad('invalid_mode');
   const position=cleanPosition(body.position);
-  if(!position)return bad('invalid_position');
+  // Only an explicit omission can omit the position. Never accept malformed coordinates.
+  if(body.omitPosition!==undefined
+    ? body.omitPosition!==true||body.position!==null
+    : !position)return bad('invalid_position');
   let screenshot=null;
   if(body.screenshot!==undefined){
     const shot=body.screenshot;

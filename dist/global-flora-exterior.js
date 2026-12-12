@@ -3,6 +3,7 @@
 // https://www.kvarch.net/projects/wellesley-college-global-flora
 // https://www.daamprojects.com/global-flora-botanical-conservatory
 import * as T from './vendor/three.module.min.js';
+import {floraCourt as rows} from './global-flora-site.js';
 import { Batch, seeded } from './landscape-kit.js';
 import { leafCard,plantingTexture } from './greenhouse-planting.js';
 
@@ -56,9 +57,6 @@ function cushion(batch,a,b,c,d,normal,bulge,color) {
 // the surveyed ground so the short edges remain flush when walking through.
 function courtyard(frame,plants,height,bar) {
   const ground=(p,lift)=>up(p,height(...p)+lift);
-  const rows=[[295.5,307,-67.4],[295,309.4,-63],[294.8,310,-58],
-    [294.3,309.2,-54],[293.2,306.1,-50],[291.1,304.1,-46],
-    [288,301.4,-42],[284.4,297.5,-38.3]];
   const gravel=(a,b,c,d)=>{
     const corners=[a,b,c,d].map(q=>ground(q,.198));
     frame.quad(...corners,'#ccbd9e',corners.map(v=>[400+v[0]-270,v[2]+80]));
@@ -70,19 +68,8 @@ function courtyard(frame,plants,height,bar) {
       gravel([l+(r-l)*a,z],[l+(r-l)*b,z],[m+(n-m)*b,w],[m+(n-m)*a,w]);
     }
   }
-  const route=[[295,-67.5],[294,-62.3],[293.7,-56.2],[292.7,-51.2],
-    [290.7,-46.7],[287.3,-42.7],[282.9,-40.2],[278.7,-39.1],
-    [274.6,-39.2],[270.8,-40.6],[267.2,-42.5],[263.8,-43.1],
-    [260.8,-42.1],[258.7,-39.9],[257.3,-36.3],[255.4,-33.4]];
-  const path=route.map((p,i)=>{
-    const a=route[Math.max(0,i-1)],b=route[Math.min(route.length-1,i+1)];
-    const d=dist(a,b),x=(a[1]-b[1])/d,z=(b[0]-a[0])/d;
-    return [[p[0]+x,p[1]+z],[p[0]-x,p[1]-z]];
-  });
-  for(let i=1;i<path.length;i++){
-    const [a,b]=path[i-1],[c,d]=path[i];
-    frame.quad(ground(a,.216),ground(b,.216),ground(d,.216),ground(c,.216),'#d5c6aa');
-  }
+  // The mapped flora-west and flora-entrance walks meet the court. Drawing
+  // the older approximate approach here also ran across the west verge.
   // Low planted beds curve along the timber wall. Deliberately leave the
   // wide middle of the gravel terrace and the visitor approach open.
   for(const [x,z,r,h] of [[287.2,-36,.9,1.55],[285.1,-34.7,.67,.86],
@@ -90,14 +77,16 @@ function courtyard(frame,plants,height,bar) {
     [273.2,-34.7,.65,.88],[270.7,-35.15,.65,1.07],[266,-37,.91,1.72]]){
     const y=height(x,z)+.06;
     for(const a of [0,1.2,2.2])leafCard(plants,2,[x,y,z],a,2*r,h,'#d2d9be');
-    for(let i=0;i<7;i++){
-      const a=i*Math.PI*2/7,b=(i+1)*Math.PI*2/7;
-      if(i%2===0){
-        const q=[x+r*1.18*Math.cos(a),z+r*1.18*Math.sin(a)];
-        const v=[q[0]+.37*Math.cos(b),q[1]+.37*Math.sin(b)];
-        const base=ground(q,.06),end=ground(v,.06),lift=[x+(q[0]-x)*1.25,base[1]+.22,z+(q[1]-z)*1.25];
-        frame.tri(base,end,lift,'#a7a197');
-      }
+    // Small stones at the foot of the plants. Seat the whole perimeter in
+    // the soil so a view from the walk never sees a floating triangular face.
+    for(let i=0;i<7;i+=2){
+      const a=i*2*Math.PI/7,u=x+r*1.11*Math.cos(a),v=z+r*1.11*Math.sin(a);
+      const crown=ground([u,v],.08+.025*(i%3));
+      const rim=Array.from({length:5},(_,k)=>{
+        const t=a+k*2*Math.PI/5;
+        return ground([u+.18*Math.cos(t),v+.13*Math.sin(t)],-.025);
+      });
+      rim.forEach((p,j)=>frame.tri(p,crown,rim[(j+1)%rim.length],'#a7a197'));
     }
   }
   // The two green metal café sets give a pedestrian scale to the east court.

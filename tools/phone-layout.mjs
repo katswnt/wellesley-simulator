@@ -167,6 +167,18 @@ export async function checkPhoneLayout(browser,base,{shots=null,seconds=300}={})
         const line=view+' at '+phone.name+': '+problem;
         if(!seen.has(view+problem)){seen.add(view+problem);problems.push(line);}
       }
+      // Bounding boxes miss a pin beneath the atlas card, or a control hidden by an overlay.
+      const targets={
+        'the atlas':'.pin,#enter,#destination,#photoCompare,#earthCompare',
+        'the campus map':'.full-map-controls select,.full-map-zoom button,.tree-toggle,[data-find],[data-close],.full-map-walk a',
+        'the hoop race':'.touch-key:not(:disabled),.touch-run,.walking-minimap button',
+        'the outfitting desk':'.od-turn button,.od-foot button,.od-form fieldset:first-of-type button'
+      }[view];
+      if(targets)for(const label of await page.locator(targets).evaluateAll(els=>els.flatMap(el=>{
+        const {left,top,width,height}=el.getBoundingClientRect();
+        if(!width||!height)return [];
+        return el.contains(document.elementFromPoint(left+width/2,top+height/2))?[]:[el.id||el.dataset.id||el.textContent];
+      })))problems.push(view+' at '+phone.name+': cannot tap '+label);
       if(shots)await page.screenshot({path:shots+view.replace(/\W+/g,'-')+'-'+phone.name.replace('×','x')+'.png'});
     }
     await size(phoneSizes[1]);

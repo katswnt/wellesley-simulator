@@ -6,12 +6,15 @@ const harrisLowerBeds=[
   [[39.18,51.65],[41.65,53.31],[44.08,54.18],[43.43,55.21],[40.19,54.14],[38.39,52.78]],
   [[42.98,49.68],[44.58,50.45],[45.8,51.83],[44.8,51.99],[43.3,51.27]]
 ];
-export function addHarrisStair(walks,stone,surface,ground){
+export function addHarrisStair(walks,stone,surface,ground,covered=walks){
   const stair=createHarrisStair(ground);
   let end;
   for(const {face,i} of stair.slabs){
     const [a,b,c,d]=face;
-    walks.quad(a,b,c,d,i===3?'#a6a39a':'#908d89');
+    // The three segments of the mapped foot tunnel have a roof. Its upper
+    // approach and the foreflight beyond the south jamb remain exposed.
+    const tread=i>=0&&i<3?covered:walks;
+    tread.quad(a,b,c,d,i===3?'#a6a39a':'#908d89');
     surface.quad(a,b,c,d);
     if(end&&Math.abs(end[0][1]-a[1])>.002)stone.quad(end[0],end[1],d,a,'#7a7670');
     for(const [u,v] of [[a,b],[c,d]]){
@@ -19,6 +22,23 @@ export function addHarrisStair(walks,stone,surface,ground){
       stone.quad(u,v,under(v),under(u),'#79746b');
     }
     end=[b,c];
+  }
+  for(const cap of stair.coping){
+    stone.quad(...cap,'#b9b3a9');
+    // A sloping footing interpolated just between the two ends can
+    // bridge a hollow beside the switchback. Sink the whole wall to
+    // the lowest sampled point along either side.
+    const baseY=Math.min(...cap.flatMap(([x,y,z],i)=>{
+      const [u,,v]=cap[(i+1)%4];
+      return [y-.95,...[0,.25,.5,.75].map(t=>ground(x+t*(u-x),z+t*(v-z))-.25)];
+    }));
+    for(let i=0;i<4;i++){
+      const a=cap[i],b=cap[(i+1)%4];
+      const lip=([x,y,z])=>[x,y-.09,z];
+      const base=([x,,z])=>[x,baseY,z];
+      stone.quad(a,b,lip(b),lip(a),'#ada79b');
+      stone.quad(lip(a),lip(b),base(b),base(a),'#83796e');
+    }
   }
   for(const poly of harrisCheeks){
     const top=poly.map(([x,z])=>[x,stair.cheekTop(x,z),z]);

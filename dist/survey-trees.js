@@ -134,6 +134,29 @@ export function surveyTreeAppearance(row,taxon,evergreenHere){
   return westLodgeEvergreen?evergreenSpire:treeAppearance(taxon,taper,evergreenHere&&!shaferBayDeciduous);
 }
 
+export function stemRadius([,,height,major]){
+  return Math.max(.10,Math.min(.84,.018*height+major*.016));
+}
+
+// A lidar canopy peak is not an observed trunk. Try the crown centre first,
+// then nearby points within one 1.5 m survey cell of the peak. Keep the
+// measured crown fixed. Never call this for a surveyed stem.
+export function fitInferredStem(tree,available){
+  const [x,z,,,,,,,ox,oz]=tree,cx=x+ox,cz=z+oz;
+  const place=(u,v)=>{
+    const row=tree.slice();
+    row[0]=u;row[1]=v;row[8]=cx-u;row[9]=cz-v;
+    return row;
+  };
+  if(available(cx,cz))return place(cx,cz);
+  for(const distance of [.45,.9,1.35])for(let k=0;k<8;k++){
+    const angle=k*Math.PI/4,u=x+distance*Math.cos(angle),v=z+distance*Math.sin(angle);
+    if(Math.hypot(u-cx,v-cz)>Math.min(tree[4]*.7,2.4))continue;
+    if(available(u,v))return place(u,v);
+  }
+  return null;
+}
+
 export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrowns,fineWood},treeTops,evergreenHere=false) {
   const [x,z,height,major,minor,degrees,base,taper,offsetX,offsetZ]=row;
   const y=hAt(x,z),cx=x+offsetX,cz=z+offsetZ,angle=degrees*Math.PI/180;
@@ -142,7 +165,7 @@ export function addSurveyTree(row,taxon,hAt,{clusters,timber,shadows,distantCrow
   const hash=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453);
   const seed=hash%1,tint=colors[Math.floor(seed*colors.length)];
   const conifer=form==='spire'||form==='pine',birch=taxon.startsWith('Betula ');
-  const radius=Math.max(.10,Math.min(.84,.018*height+major*.016));
+  const radius=stemRadius(row);
   const bark=birch?'#bcad94':conifer?'#65594b':'#706659';
   const branchColor=birch?'#a99982':'#766e5d';
   function direction(u,v) {

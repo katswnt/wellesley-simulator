@@ -24,7 +24,7 @@
     <p id="titleVisitors" class="visitors"></p>
     <nav class="reel-links" aria-label="Main menu">
       <button id="titleBuildings" type="button">Buildings &amp; rooms</button>
-      <button id="titleAtlas" type="button">Campus map</button>
+      <button id="titleAtlas" type="button">Starting points</button>
       <button id="titleHoop" type="button">Hoop rolling</button>
       <a href="./field-guide/">Field guide</a>
       <a href="./field-guide/structures/#checklist">Building comparisons</a>
@@ -64,7 +64,7 @@
         <button id="settings" type="button">Your explorer…</button>
         <button id="settingsMenu" type="button" aria-haspopup="dialog">Settings…</button>
         <button id="reportBug" type="button">Report a bug</button>
-        <button id="leave" type="button">Leave to atlas</button>
+        <button id="leave" type="button">Choose a starting point</button>
         <button id="menuHome" type="button">Main menu</button>
       </div>
     </details>
@@ -100,7 +100,7 @@
     <label for="roomPick">Room</label><select id="roomPick"></select>
     <p id="roomFacts"></p>
     <a id="roomSource" target="_blank" rel="noopener">Room reference ↗</a>
-    <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="visitDoor">Start outside</button></div>
+    <div class="room-options"><button type="submit" id="visitRoom">Explore inside</button><button type="button" id="walkToDoor" hidden>Walk there</button><button type="button" id="visitDoor">Start outside</button></div>
   </form>
 </dialog>
 <dialog id="settingsWindow" class="game-window" aria-labelledby="settingsHeading">
@@ -158,7 +158,9 @@
   <form id="bugForm" novalidate>
     <div class="room-dialog-heading"><h2 id="bugHeading">Report a bug</h2><button type="button" id="bugClose" aria-label="Close bug report">×</button></div>
     <div class="bug-fields">
-      <p id="bugIntro">Describe what went wrong. The report includes where the explorer is standing and which way it is facing, so the spot can be revisited. It carries no name, account or device location.</p>
+      <p id="bugIntro">Describe what went wrong. A report carries no name, account or device location.</p>
+      <p id="bugPosition" class="bug-note" role="status"></p>
+      <div class="bug-location"><button type="button" id="bugMove" hidden>Use current spot</button><button type="button" id="bugOmit" hidden>Remove spot</button></div>
       <label for="bugText">What went wrong?</label>
       <textarea id="bugText" rows="6" maxlength="2000" required aria-describedby="bugCount bugError"></textarea>
       <p id="bugCount" class="bug-note"></p>

@@ -174,3 +174,29 @@ test('walking up under Jewett, the walker’s feet stay on the topmost drawn sur
   }
   assert.deepEqual(buried.slice(0,8),[]);
 });
+
+test('the four mapped Green passages stay dry, with snow along the open kerbs',()=>{
+  const ways=geo.paths.filter(p=>p.greenDrive&&p.tunnel==='building_passage');
+  assert.equal(ways.length,4);
+  const probes=ways.map(way=>{
+    const i=Math.floor((way.points.length-1)/2),[x,z]=way.points[i],[u,v]=way.points[i+1];
+    return {x:(x+u)/2,z:(z+v)/2,y:-Infinity};
+  });
+  probes.push({x:60.71,z:19.39,y:-Infinity});
+  let kerbs=0;
+  for(const mesh of meshes){
+    if(!mesh.geometry.userData.campusBatch)continue;
+    const marked=mesh.geometry.attributes.weatherSurface;
+    eachTriangle(mesh,(a,b,c,first)=>{
+      if(a.x<10||a.x>80||a.z< -25||a.z>55)return;
+      const finish=marked?weatherSurfaces[marked.getX(first)]:mesh.material.userData.weatherSurface;
+      if(finish==='verge')kerbs++;
+      for(const q of probes){
+        const y=heightIn({a,b,c},q.x,q.z);
+        if(y!==null&&y>q.y&&Math.abs(y-standing(q.x,q.z))<.06){q.y=y;q.finish=finish;}
+      }
+    });
+  }
+  assert.ok(kerbs>25);
+  assert.deepEqual(probes.map(p=>p.finish),['sheltered','sheltered','sheltered','sheltered','pavement']);
+});

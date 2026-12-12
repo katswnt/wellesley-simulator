@@ -1,4 +1,5 @@
 import {geo} from './map-data.js';
+import {roomBuildingById} from './room-buildings.js';
 
 // Limits and the restore-link format shared by the in-game reporter and the report API.
 // Keeping them in one module means the browser and the server cannot disagree about a bound.
@@ -22,6 +23,13 @@ export function normalizeAngle(value){
 }
 const round=(value,places)=>Number(value.toFixed(places));
 
+// These mapped College entrances lie outside the main outline. Accept just the arrival
+// point and its immediate approach, never the intervening streets or the entire DEM.
+const satelliteDoors=[
+  'cedar-lodge','cheever-house','french-house','french-carriage-house','hallowell-house',
+  'horton-house','nehoiden-golf-house','nehoiden-house','ridgeway-apartments','shepard-house','waban-house'
+].map(id=>roomBuildingById.get(id).arrival);
+
 // The playable map is smaller than its DEM and has a surveyed campus outline.
 // Refuse arbitrary coordinates in the enclosing rectangle outside that outline.
 export function onPlayableCampus(x,z){
@@ -33,7 +41,7 @@ export function onPlayableCampus(x,z){
     const [ax,az]=ring[i],[bx,bz]=ring[j];
     if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)inside=!inside;
   }
-  return inside;
+  return inside||satelliteDoors.some(([dx,dz])=>Math.hypot(dx-x,dz-z)<=3.4);
 }
 
 // The explorer's spot: campus x/z, camera yaw, avatar facing and optional 3D pitch.
@@ -41,7 +49,7 @@ export function cleanPosition(position){
   if(!position||typeof position!=='object')return null;
   const {x,z,yaw,facing,pitch}=position;
   for(const n of [x,z,yaw,facing])if(typeof n!=='number'||!Number.isFinite(n))return null;
-  if(!onPlayableCampus(x,z))return null;
+  if(!onPlayableCampus(x,z)||!onPlayableCampus(round(x,2),round(z,2)))return null;
   if(pitch!==undefined&&(typeof pitch!=='number'||!Number.isFinite(pitch)||pitch<-.95||pitch>1.12))return null;
   return {x:round(x,2),z:round(z,2),yaw:round(normalizeAngle(yaw),3),facing:round(normalizeAngle(facing),3),
     ...(pitch===undefined?{}:{pitch:round(pitch,3)})};

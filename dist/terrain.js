@@ -428,7 +428,7 @@ export function buildTerrain(scene,geo) {
   gradeYardWalls(grid);
   gradeBanks(grid);
   gradeSlaterForecourt(grid,groundHeight);
-  bank=gradeCampusDrives(grid);
+  bank=gradeCampusDrives(grid,geo.paths,waterAt);
   const {step}=grid;
   const lawnMaterial=new T.MeshLambertMaterial();
   // Mown lawns, playing fields and the wood floor are painted once from the
@@ -473,7 +473,7 @@ export function buildTerrain(scene,geo) {
   lawnMaterial.onBeforeCompile=shader=>shadeLawn(shader,'');
   stairLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+foundersGroundPatchCut+drivePatchCut+pendletonCut+lakeHouseTerrainCut+peacePlazaCut+hayTerrainCut+harrisStairTerrainCut+foundersWestTerrainCut+stoneDavisTerrainCut+yardWallTerrainCut);
   const localLawn=lawnMaterial.clone();
-  localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut);
+  localLawn.onBeforeCompile=shader=>shadeLawn(shader,stairTerrainCut+clappTerrainCut+garageTerrainCut+harrisStairTerrainCut);
   const seamDrop=seamDepth(grid),tiles=groundTiles(grid,seamDrop+1);
   const touches=(b,[west,north,east,south])=>b.min.x<=east&&b.max.x>=west&&b.min.z<=south&&b.max.z>=north;
   function draw(tile,level) {

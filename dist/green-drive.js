@@ -16,7 +16,7 @@ export function createGreenDrive(paths,groundHeight=()=>0,footGround=groundHeigh
     }
     return {half,foot,stations,segments,clearance};
   });
-  function canPass(x,z,feet=-Infinity) {
+  function fits(x,z,feet,height) {
     if(x<11||x>75||z< -22||z>53)return false;
     for(const r of routes)for(const {a,b,length,dx,dz} of r.segments){
       const along=(x-a.x)*dx+(z-a.z)*dz;
@@ -24,11 +24,14 @@ export function createGreenDrive(paths,groundHeight=()=>0,footGround=groundHeigh
       const side=(x-a.x)*dz-(z-a.z)*dx;
       if(Math.abs(side)>r.half-.20)continue;
       const base=a.base+Math.min(1,Math.max(0,along/length))*(b.base-a.base);
-      if(feet+1.45<base+r.clearance(side))return true;
+      if(feet+height<base+r.clearance(side))return true;
     }
     return false;
   }
-  return {routes,canPass};
+  // The chase camera needs space for its lens, not a second person's height above it.
+  const canPass=(x,z,feet=-Infinity)=>fits(x,z,feet,1.45);
+  const cameraFits=(x,z,y)=>fits(x,z,y,.20);
+  return {routes,canPass,cameraFits};
 }
 
 // Visible pavement at the junctions, traced from the 2025 MassGIS ortho.

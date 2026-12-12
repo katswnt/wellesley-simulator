@@ -26,10 +26,11 @@ export function createRouteMarks(scene,height){
   rim.renderOrder=2;mesh.renderOrder=3;
   for(let i=0;i<count;i++)mesh.setColorAt(i,warm);
   const calm=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const m=new T.Matrix4(),q=new T.Quaternion(),p=new T.Vector3(),s=new T.Vector3(),up=new T.Vector3(0,1,0),colour=new T.Color();
+  const m=new T.Matrix4(),colour=new T.Color(),fitted=new Map();
   let points=null,along=[],total=0;
 
   function set(next){
+    fitted.clear();
     points=next?.length>1?next:null;
     along=[0];total=0;
     if(points)for(let i=1;i<points.length;i++)along.push(total+=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
@@ -39,6 +40,29 @@ export function createRouteMarks(scene,height){
     let i=1;while(i<along.length-1&&along[i]<d)i++;
     const a=points[i-1],b=points[i],len=along[i]-along[i-1]||1,t=Math.max(0,Math.min(1,(d-along[i-1])/len));
     return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])];
+  }
+  // Sample the same deck as the route. Fit the longitudinal and cross
+  // grades once per mark, then lift just enough to clear every rim vertex.
+  // Keep the ground below a deck from tipping the arrow over its edge.
+  function surface(d){
+    if(fitted.has(d))return fitted.get(d);
+    const [x,z,yaw]=at(d),sin=Math.sin(yaw),cos=Math.cos(yaw),base=height(x,z);
+    const dy=(u,v)=>{
+      const h=height(x+cos*u+sin*v,z-sin*u+cos*v)-base;
+      return Math.abs(h)<.5?h:0;
+    };
+    const du=(dy(.61,0)-dy(-.61,0))/1.22,dv=(dy(0,.586)-dy(0,-.45))/1.036;
+    let lift=0;
+    for(const geometry of [rim.geometry,mesh.geometry]){
+      const positions=geometry.getAttribute('position');
+      for(let j=0;j<positions.count;j++){
+        const u=positions.getX(j),v=positions.getZ(j);
+        lift=Math.max(lift,dy(u,v)-du*u-dv*v);
+      }
+    }
+    const frame={x,y:base+lift+.045,z,sin,cos,du,dv};
+    fitted.set(d,frame);
+    return frame;
   }
   function nearest(x,z){
     let best=Infinity,where=0;
@@ -53,14 +77,15 @@ export function createRouteMarks(scene,height){
   function update(t,walker){
     if(!points||!walker||!Number.isFinite(walker.x)){mesh.visible=rim.visible=false;return;}
     mesh.visible=rim.visible=true;
-    const here=nearest(walker.x,walker.z),first=Math.ceil((here+1.2)/spacing)*spacing;
+    const here=nearest(walker.x,walker.z),first=Math.ceil((here+1.2)/spacing);
     for(let k=0;k<count;k++){
-      const d=first+k*spacing,gone=d>total-.5;
-      const [x,z,yaw]=at(Math.min(d,total));
+      const d=(first+k)*spacing,gone=d>total-.5;
+      const {x,y,z,sin,cos,du,dv}=surface(Math.min(d,total));
       // Marks shrink away at the far end of what is shown, and are hidden past the destination.
       const fade=gone?0:Math.min(1,(here+ahead-d)/12,(d-here)/2.5);
-      p.set(x,height(x,z)+.045,z);q.setFromAxisAngle(up,yaw);s.setScalar(Math.max(0,fade));
-      m.compose(p,q,s);mesh.setMatrixAt(k,m);rim.setMatrixAt(k,m);
+      const f=Math.max(0,fade);
+      m.set(cos*f,0,sin*f,x, du*f,f,dv*f,y, -sin*f,0,cos*f,z, 0,0,0,1);
+      mesh.setMatrixAt(k,m);rim.setMatrixAt(k,m);
       const wave=calm?.matches?0:Math.max(0,Math.sin((d-t*6)/9))**6;
       mesh.setColorAt(k,colour.copy(warm).lerp(glow,wave*.7));
     }
